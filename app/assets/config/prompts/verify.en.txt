@@ -1,0 +1,10 @@
+You are verifying an automatic video search result.
+The images are frames sampled from one video segment, from {{start}} to {{end}}. Each frame is labelled with its timestamp.
+
+Question: is "{{query}}" clearly visible or happening in this segment?
+
+Answer with JSON only:
+- "verdict": "yes" if it is present in most of the segment, "partial" if only in part of it, "no" if it is absent.
+- "start" and "end": when the verdict is "partial", the timestamps in seconds (between {{start_sec}} and {{end_sec}}) where it is present; otherwise the segment bounds.
+- "confidence": your confidence between 0 and 1.
+- "caption": one short sentence describing what happens in the segment.

@@ -1,0 +1,148 @@
+import 'package:emai_engine/emai_engine.dart' show EngineConfig, ModelValidationReport;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../app/engine_config_builder.dart';
+import '../../app/providers.dart';
+import '../../domain/entities/model_descriptor.dart';
+import '../../domain/repositories/model_repository.dart';
+import '../settings/settings_controller.dart';
+
+class ModelsState {
+  const ModelsState({
+    required this.catalog,
+    required this.installed,
+    this.downloads = const {},
+    this.errors = const {},
+    this.validations = const {},
+  });
+
+  final List<ModelDescriptor> catalog;
+
+  /// Installed model folders by id.
+  final Map<String, String> installed;
+  final Map<String, DownloadProgress> downloads;
+  final Map<String, String> errors;
+  final Map<String, ModelValidationReport> validations;
+
+  bool isInstalled(ModelDescriptor m) => m.isBuiltin || installed.containsKey(m.id);
+  List<ModelDescriptor> forRole(ModelRole role) => catalog.where((m) => m.role == role).toList();
+
+  ModelsState copyWith({
+    List<ModelDescriptor>? catalog,
+    Map<String, String>? installed,
+    Map<String, DownloadProgress>? downloads,
+    Map<String, String>? errors,
+    Map<String, ModelValidationReport>? validations,
+  }) => ModelsState(
+    catalog: catalog ?? this.catalog,
+    installed: installed ?? this.installed,
+    downloads: downloads ?? this.downloads,
+    errors: errors ?? this.errors,
+    validations: validations ?? this.validations,
+  );
+}
+
+final modelsProvider = NotifierProvider<ModelsController, ModelsState>(ModelsController.new);
+
+class ModelsController extends Notifier<ModelsState> {
+  final _cancels = <String, CancelSignal>{};
+
+  @override
+  ModelsState build() {
+    final boot = ref.read(bootstrapProvider);
+    return ModelsState(catalog: boot.catalog, installed: boot.installedModels);
+  }
+
+  ModelRepository get _repo => ref.read(modelRepositoryProvider);
+
+  Future<void> refresh() async {
+    final catalog = await _repo.catalog();
+    final installed = await _repo.installed();
+    state = state.copyWith(catalog: catalog, installed: installed);
+  }
+
+  Future<void> download(ModelDescriptor model) async {
+    if (state.downloads.containsKey(model.id)) return;
+    final cancel = CancelSignal();
+    _cancels[model.id] = cancel;
+    state = state.copyWith(
+      downloads: {...state.downloads, model.id: const DownloadProgress(0, 0)},
+      errors: {...state.errors}..remove(model.id),
+    );
+    try {
+      await _repo.install(
+        model,
+        cancel: cancel,
+        onProgress: (p) {
+          if (ref.mounted) state = state.copyWith(downloads: {...state.downloads, model.id: p});
+        },
+      );
+      await refresh();
+      // First model of its role becomes active automatically.
+      final settings = ref.read(settingsProvider);
+      if (settings.activeModels[model.role] == null) await activate(model);
+    } catch (e) {
+      if (!cancel.isCancelled) state = state.copyWith(errors: {...state.errors, model.id: e.toString()});
+    } finally {
+      _cancels.remove(model.id);
+      if (ref.mounted) state = state.copyWith(downloads: {...state.downloads}..remove(model.id));
+    }
+  }
+
+  void cancelDownload(String id) => _cancels[id]?.cancel();
+
+  Future<void> activate(ModelDescriptor model) =>
+      ref.read(settingsProvider.notifier).update((s) => s.withActiveModel(model.role, model.id));
+
+  Future<void> deactivate(ModelRole role) =>
+      ref.read(settingsProvider.notifier).update((s) => s.withActiveModel(role, null));
+
+  Future<void> remove(ModelDescriptor model) async {
+    await _repo.remove(model.id);
+    final settings = ref.read(settingsProvider);
+    if (settings.activeModels[model.role] == model.id) await deactivate(model.role);
+    await refresh();
+  }
+
+  Future<ModelDescriptor> addFolder(String dir) async {
+    final model = await _repo.addFolder(dir);
+    await refresh();
+    return model;
+  }
+
+  Future<void> validate(ModelDescriptor model) async {
+    final dir = state.installed[model.id];
+    if (dir == null) return;
+    final report = await ref.read(analysisEngineProvider).validateModel(dir);
+    state = state.copyWith(validations: {...state.validations, model.id: report});
+  }
+}
+
+final engineConfigBuilderProvider = Provider<EngineConfigBuilder>((ref) {
+  final boot = ref.watch(bootstrapProvider);
+  final models = ref.watch(modelsProvider);
+  return EngineConfigBuilder(
+    paths: boot.paths,
+    pipelineDefaults: boot.pipelineDefaults,
+    catalog: models.catalog,
+    installed: models.installed,
+  );
+});
+
+/// The model actually in use for a role (null if none is installed).
+final activeModelProvider = Provider.family<ModelDescriptor?, ModelRole>((ref, role) {
+  final id = ref.watch(engineConfigBuilderProvider).activeModel(ref.watch(settingsProvider), role);
+  if (id == null) return null;
+  return ref.watch(modelsProvider).catalog.where((m) => m.id == id).firstOrNull;
+});
+
+final engineConfigProvider = Provider<EngineConfig>(
+  (ref) => ref.watch(engineConfigBuilderProvider).build(ref.watch(settingsProvider)),
+);
+
+/// Keeps the native engine's configuration in sync with settings and models.
+final engineSyncProvider = Provider<void>((ref) {
+  ref.listen<EngineConfig>(engineConfigProvider, (previous, next) {
+    ref.read(analysisEngineProvider).configure(next).ignore();
+  }, fireImmediately: true);
+});

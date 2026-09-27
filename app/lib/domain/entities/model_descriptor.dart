@@ -1,0 +1,98 @@
+import '../../core/json.dart';
+
+enum ModelRole {
+  frameEncoder('frame_encoder'),
+  verifier('verifier'),
+  transcriber('transcriber'),
+  shotDetector('shot_detector');
+
+  const ModelRole(this.id);
+  final String id;
+
+  static ModelRole? parse(String? id) => ModelRole.values.where((r) => r.id == id).firstOrNull;
+}
+
+enum ModelSource { download, export, builtin }
+
+class ModelFile {
+  const ModelFile({required this.path, required this.url, this.sha256, this.sizeBytes});
+  factory ModelFile.fromJson(JsonMap j) => ModelFile(
+    path: j['path'] as String,
+    url: j['url'] as String,
+    sha256: asStringOrNull(j['sha256']),
+    sizeBytes: j['size_bytes'] is num ? (j['size_bytes'] as num).toInt() : null,
+  );
+  final String path;
+  final String url;
+  final String? sha256;
+  final int? sizeBytes;
+}
+
+/// A model as described by the catalog (config/models.catalog.json) or by a
+/// model folder's model.json.
+class ModelDescriptor {
+  const ModelDescriptor({
+    required this.id,
+    required this.name,
+    required this.role,
+    required this.backend,
+    required this.spec,
+    this.description = '',
+    this.licenseName = '',
+    this.licenseStatus = 'ok',
+    this.hardware = '',
+    this.sizeBytes = 0,
+    this.recommended = false,
+    this.source = ModelSource.download,
+    this.files = const [],
+    this.exportCommand,
+  });
+
+  factory ModelDescriptor.fromJson(JsonMap j) {
+    final source = asJsonMap(j['source']);
+    final license = j['license'];
+    return ModelDescriptor(
+      id: j['id'] as String,
+      name: j['name'] as String? ?? j['id'] as String,
+      role: ModelRole.parse(j['role'] as String?) ?? ModelRole.frameEncoder,
+      backend: j['backend'] as String? ?? '',
+      description: j['description'] as String? ?? '',
+      licenseName: license is Map ? (license['name'] as String? ?? '') : (license as String? ?? ''),
+      licenseStatus: license is Map ? (license['status'] as String? ?? 'ok') : 'ok',
+      hardware: j['hardware'] as String? ?? '',
+      sizeBytes: asIntOr(j['size_bytes'], 0),
+      recommended: asBoolOr(j['recommended'], false),
+      source:
+          ModelSource.values.asNameMap()[source['type']] ??
+          (j['backend'] == 'histogram' ? ModelSource.builtin : ModelSource.download),
+      files: asJsonList(source['files']).map((f) => ModelFile.fromJson(asJsonMap(f))).toList(growable: false),
+      exportCommand: asStringOrNull(source['export']),
+      spec: j,
+    );
+  }
+
+  final String id;
+  final String name;
+  final ModelRole role;
+  final String backend;
+  final String description;
+  final String licenseName;
+
+  /// "ok" or "review" (license must be checked before commercial use).
+  final String licenseStatus;
+  final String hardware;
+  final int sizeBytes;
+  final bool recommended;
+  final ModelSource source;
+  final List<ModelFile> files;
+  final String? exportCommand;
+
+  /// The raw entry; written as model.json when installed.
+  final JsonMap spec;
+
+  bool get isBuiltin => source == ModelSource.builtin;
+  bool get isDownloadable => source == ModelSource.download && files.isNotEmpty;
+
+  /// model.json content for an installed copy (install details stripped).
+  JsonMap get manifest => {...spec}..remove('source');
+}

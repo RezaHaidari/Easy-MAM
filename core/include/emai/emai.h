@@ -1,0 +1,111 @@
+/*
+ * Easy MAM AI core - stable C ABI.
+ *
+ * Conventions
+ *  - All strings are UTF-8. Requests and results are JSON (schemas: docs/c-api.md).
+ *  - Every `char*` returned by the library, including the event strings passed
+ *    to callbacks, is owned by the caller and must be released with
+ *    emai_string_free(). This allows asynchronous consumers (Dart's
+ *    NativeCallable.listener) to read events after the callback returns.
+ *  - Synchronous calls return an envelope: {"ok": true, ...} or
+ *    {"ok": false, "error": {"code": "...", "message": "..."}}.
+ *  - Jobs (index, query, analyze, search) run on engine threads. Callbacks are invoked from those
+ *    threads. Each job emits exactly one terminal event: "done", "error" or
+ *    "cancelled".
+ */
+#ifndef EMAI_H
+#define EMAI_H
+
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#if defined(_WIN32)
+#if defined(EMAI_BUILDING_LIBRARY)
+#define EMAI_API __declspec(dllexport)
+#else
+#define EMAI_API __declspec(dllimport)
+#endif
+#else
+#define EMAI_API __attribute__((visibility("default")))
+#endif
+
+#define EMAI_ABI_VERSION 3
+
+typedef struct emai_engine emai_engine;
+typedef int64_t emai_job_id;
+
+/* Job event callback. `event_json` must be released with emai_string_free(). */
+typedef void (*emai_event_callback)(emai_job_id job, char* event_json, void* user_data);
+
+/* Log callback. level: 0 debug, 1 info, 2 warn, 3 error. `message` must be released with emai_string_free(). */
+typedef void (*emai_log_callback)(int32_t level, char* message, void* user_data);
+
+EMAI_API int32_t emai_abi_version(void);
+
+/* {"emai": "...", "onnxruntime": "...", "llama_cpp": "...", ...} */
+EMAI_API char* emai_version_info(void);
+
+/* Create an engine from a JSON config. Returns NULL on failure and, when
+ * `error_json` is not NULL, stores an error envelope there. */
+EMAI_API emai_engine* emai_engine_create(const char* config_json, char** error_json);
+EMAI_API void emai_engine_destroy(emai_engine* engine);
+
+/* Replace the configuration. Returns an envelope. */
+EMAI_API char* emai_engine_reconfigure(emai_engine* engine, const char* config_json);
+
+/* Envelope with {"backends": [{"kind", "id", "description"}]} */
+EMAI_API char* emai_list_backends(emai_engine* engine);
+
+/* Envelope with {"info": {...}} describing the video. */
+EMAI_API char* emai_probe_video(emai_engine* engine, const char* video_path);
+
+/* Request {"video", "time_sec", "max_side", "output"}; envelope with {"path", "width", "height", "info"}. */
+EMAI_API char* emai_extract_thumbnail(emai_engine* engine, const char* request_json);
+
+/* Envelope with {"report": {"ok", "checks": [...]}} for a model folder. */
+EMAI_API char* emai_validate_model(emai_engine* engine, const char* model_dir);
+
+/* Start jobs. Return a job id (> 0), or -1 when `engine` is NULL. Request
+ * errors are reported as an "error" event. */
+EMAI_API emai_job_id emai_index_video(emai_engine* engine, const char* request_json, emai_event_callback callback,
+                                      void* user_data);
+EMAI_API emai_job_id emai_query(emai_engine* engine, const char* request_json, emai_event_callback callback,
+                                void* user_data);
+
+/* "Describe everything": request {"video", "depth": "quick|standard|deep", "stages": [...]}.
+ * Emits "annotation" events as the time-coded script is extracted. Needs an indexed video. */
+EMAI_API emai_job_id emai_analyze_video(emai_engine* engine, const char* request_json, emai_event_callback callback,
+                                        void* user_data);
+/* Library-wide hybrid search: request {"query", "videos": [...], "kinds": [...], "visual", "limit"}. */
+EMAI_API emai_job_id emai_search(emai_engine* engine, const char* request_json, emai_event_callback callback,
+                                 void* user_data);
+
+/* Request {"video"}; envelope with {"analysis": {...} | null}. */
+EMAI_API char* emai_get_analysis(emai_engine* engine, const char* request_json);
+
+/* Give memory back now instead of waiting for the idle timers (runtime.memory):
+ * level 0 returns freed heap to the OS, 1 also releases idle models' working
+ * buffers and caches, 2 also unloads idle models. Models used by running jobs
+ * are not touched. Envelope with {"rss_before", "rss_after", "released": [...]}. */
+EMAI_API char* emai_engine_trim(emai_engine* engine, int32_t level);
+
+/* Envelope with {"rss_bytes", "physical_bytes", "budget_bytes",
+ * "models": [{"role", "id", "bytes", "state": "active|ready|light", "idle_sec"}], "cache": {...}}. */
+EMAI_API char* emai_memory_info(emai_engine* engine);
+
+/* Request cancellation. Returns 1 if the job was found, 0 otherwise. */
+EMAI_API int32_t emai_job_cancel(emai_engine* engine, emai_job_id job);
+
+/* Install a process-wide log callback (NULL restores stderr logging). */
+EMAI_API void emai_set_log_callback(emai_log_callback callback, int32_t min_level, void* user_data);
+
+EMAI_API void emai_string_free(char* str);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* EMAI_H */

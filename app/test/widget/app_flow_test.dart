@@ -1,0 +1,196 @@
+import 'dart:async';
+
+import 'package:easy_mam/app/app.dart';
+import 'package:emai_engine/emai_engine.dart' show AnalysisDepth;
+import 'package:easy_mam/domain/entities/model_descriptor.dart';
+import 'package:easy_mam/features/library/library_controller.dart';
+import 'package:easy_mam/features/script/widgets/keywords_panel.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/fakes.dart';
+
+Future<void> pumpApp(WidgetTester tester, TestHarness h, {String location = '/'}) async {
+  tester.view.physicalSize = const Size(1440, 920);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: h.overrides(),
+      child: EasyMamApp(initialLocation: location),
+    ),
+  );
+  await tester.pump();
+}
+
+/// Let the fake engine's timers run.
+Future<void> settle(WidgetTester tester, {int steps = 40}) async {
+  for (var i = 0; i < steps; i++) {
+    await tester.pump(const Duration(milliseconds: 20));
+  }
+}
+
+ProviderContainer containerOf(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(find.byType(EasyMamApp)));
+
+void main() {
+  testWidgets('empty library invites the user to import', (tester) async {
+    await pumpApp(tester, TestHarness());
+    expect(find.text('Find any moment in your videos'), findsOneWidget);
+    expect(find.text('Import videos'), findsOneWidget);
+    expect(find.text('Library'), findsWidgets);
+  });
+
+  testWidgets('imported videos are indexed, then their script is written', (tester) async {
+    final h = TestHarness();
+    await pumpApp(tester, h);
+    await containerOf(tester)
+        .read(libraryProvider.notifier)
+        .addFiles(['/videos/beach.mp4', '/docs/notes.txt'], depth: AnalysisDepth.quick);
+    await tester.pump();
+    expect(find.text('beach.mp4'), findsOneWidget);
+    await settle(tester);
+    final video = h.library.videos.single;
+    expect(video.indexedWith, 'fake');
+    expect(video.depth, AnalysisDepth.quick);
+    expect(video.analyzedDepth, AnalysisDepth.quick);
+    expect(video.annotationCount, greaterThan(0));
+    expect(find.textContaining('Script · '), findsOneWidget);
+  });
+
+  testWidgets('the Script and Keywords tabs show what happens in the video', (tester) async {
+    final h = TestHarness(videos: [sampleVideo(indexedWith: 'fake')]);
+    await pumpApp(tester, h, location: '/video/v1');
+    await tester.tap(find.text('Script'));
+    await settle(tester, steps: 25);
+    expect(find.text('No script yet'), findsOneWidget);
+
+    await tester.tap(find.text('Analyze'));
+    await settle(tester, steps: 60);
+    expect(find.text('A brown horse gallops across an open field at sunset.'), findsWidgets);
+    expect(h.library.videos.single.analyzedDepth, AnalysisDepth.standard);
+
+    // Filter chips narrow the script to one kind.
+    await tester.tap(find.textContaining(RegExp(r'^Speech \d')));
+    await tester.pump();
+    expect(find.text('A brown horse gallops across an open field at sunset.'), findsNothing);
+
+    // A keyword leads back to the script, filtered to where it occurs.
+    await tester.tap(find.text('Keywords'));
+    await settle(tester, steps: 25);
+    final keywordList = find.descendant(of: find.byType(KeywordsPanel), matching: find.byType(ListView));
+    await tester.dragUntilVisible(find.text('TEAMS'), keywordList, const Offset(0, -150));
+    await tester.ensureVisible(find.textContaining('Manchester United').first);
+    await tester.pump();
+    await tester.tap(find.textContaining('Manchester United').first);
+    await settle(tester, steps: 25);
+    await tester.tap(find.textContaining(RegExp(r'^All \d')));
+    await tester.pump();
+    expect(find.textContaining('scoreboard shows 2-1'), findsWidgets);
+    expect(find.text('A brown horse gallops across an open field at sunset.'), findsNothing);
+  });
+
+  testWidgets('library search finds moments across videos and opens them', (tester) async {
+    final h = TestHarness(
+      videos: [
+        sampleVideo(indexedWith: 'fake'),
+        sampleVideo(id: 'v2', indexedWith: 'fake'),
+      ],
+    );
+    await pumpApp(tester, h);
+    final library = containerOf(tester).read(libraryProvider.notifier);
+    unawaited(library.analyze('v1'));
+    unawaited(library.analyze('v2'));
+    await settle(tester, steps: 60);
+    await tester.tap(find.text('Search').first);
+    await settle(tester, steps: 25);
+    expect(find.textContaining('with a script'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'someone drinking');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await settle(tester, steps: 10);
+    expect(find.text('Two men drink beer at a crowded bar.'), findsWidgets);
+    expect(find.textContaining('Holiday trip v1.mp4'), findsWidgets);
+    expect(find.textContaining('Holiday trip v2.mp4'), findsWidgets);
+
+    await tester.tap(find.text('Two men drink beer at a crowded bar.').first);
+    await settle(tester, steps: 25);
+    expect(find.text('Script'), findsOneWidget); // workspace opened on the script tab
+  });
+
+  testWidgets('searching a video shows labels and moments', (tester) async {
+    final h = TestHarness(videos: [sampleVideo(indexedWith: 'fake')]);
+    await pumpApp(tester, h, location: '/video/v1');
+    await tester.pump();
+    expect(find.text('Holiday trip v1.mp4'), findsOneWidget);
+    expect(find.text('What are you looking for?'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'a dog');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await settle(tester);
+
+    expect(find.text('a dog'), findsWidgets);
+    expect(find.textContaining('MOMENTS'), findsOneWidget);
+    final labels = h.library.labels['v1']!;
+    expect(labels.single.query, 'a dog');
+    expect(labels.single.segments, isNotEmpty);
+
+    // Feedback is stored with the label.
+    await tester.tap(find.byTooltip('Correct').first);
+    await tester.pump();
+    expect(h.library.labels['v1']!.single.feedback.values.single, isTrue);
+  });
+
+  testWidgets('models page downloads and activates a model', (tester) async {
+    final h = TestHarness();
+    await pumpApp(tester, h, location: '/models');
+    expect(find.text('Frame encoder'), findsOneWidget);
+    expect(find.text('SigLIP 2 · Base/16 · 224px'), findsOneWidget);
+
+    final siglipCard = find.ancestor(of: find.text('SigLIP 2 · Base/16 · 224px'), matching: find.byType(Card));
+    await tester.tap(find.descendant(of: siglipCard, matching: find.textContaining('Download')));
+    await settle(tester, steps: 25);
+    expect(h.models.installedDirs.containsKey('siglip2-base-p16-224'), isTrue);
+    expect(h.settingsRepo.settings.activeModels[ModelRole.frameEncoder], 'siglip2-base-p16-224');
+  });
+
+  testWidgets('settings changes are persisted', (tester) async {
+    final h = TestHarness();
+    await pumpApp(tester, h, location: '/settings');
+    await tester.tap(find.text('Dark'));
+    await tester.pump();
+    expect(h.settingsRepo.settings.themeMode, ThemeMode.dark);
+    await tester.tap(find.text('Reset to defaults'));
+    await tester.pump();
+    expect(h.settingsRepo.settings.themeMode, ThemeMode.system);
+  });
+
+  testWidgets('memory is given back when the app is hidden, under pressure and on request', (tester) async {
+    final h = TestHarness();
+    await pumpApp(tester, h, location: '/settings');
+    await settle(tester, steps: 5);
+    final binding = tester.binding;
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await tester.pump();
+    expect(h.engine.trims, [1]);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    binding.handleMemoryPressure();
+    await tester.pump();
+    expect(h.engine.trims, [1, 2]);
+
+    // Settings -> Memory shows live usage and frees memory on request.
+    final free = find.text('Free memory now');
+    await tester.dragUntilVisible(free, find.byType(ListView).first, const Offset(0, -200));
+    expect(find.text('200 MB of 16.0 GB'), findsOneWidget);
+    expect(find.text('Ready'), findsWidgets);
+    await tester.ensureVisible(free);
+    await tester.pump();
+    await tester.tap(free);
+    await settle(tester, steps: 5);
+    expect(h.engine.trims, [1, 2, 2]);
+    expect(find.text('Freed 100 MB'), findsOneWidget);
+  });
+}

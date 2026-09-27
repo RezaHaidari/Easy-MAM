@@ -1,0 +1,15 @@
+The images are {{frames}} frames sampled from one video segment, from {{start}} to {{end}}. Each frame is labelled with its timestamp.
+
+Describe this segment precisely for a searchable video log. Only state what is clearly visible. Use short noun phrases in the lists.
+- "summary": one or two sentences: who does what, where.
+- "setting": the place (e.g. "soccer stadium at night", "kitchen").
+- "actions": every activity or event, as "subject verb object" ("horse galloping on a beach", "man drinking beer", "two men wrestling").
+- "people": each visible person with notable traits: gender presentation, age range, clothing, role, and whether they are speaking to the camera.
+- "animals": each animal and what it does.
+- "objects": notable objects, vehicles, brands and logos.
+- "text": readable on-screen text: captions, scoreboards, signs, jersey names and numbers.
+- "sport": the sport being played or watched, or "".
+- "teams": team names if identifiable from scoreboards, jerseys or captions; otherwise [].
+- "score": the score if a scoreboard is visible (e.g. "2-1"), otherwise "".
+- "safety": any of revealing_clothing, nudity, alcohol, smoking, violence, weapon, blood, drugs that clearly appear; otherwise [].
+- "tags": up to 12 short keywords for search.

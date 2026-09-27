@@ -1,0 +1,48 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:media_kit/media_kit.dart';
+import 'package:path_provider/path_provider.dart';
+
+import 'app/app.dart';
+import 'app/bootstrap.dart';
+import 'app/engine_config_builder.dart';
+import 'app/providers.dart';
+import 'data/engine/fake_analysis_engine.dart';
+import 'data/engine/native_analysis_engine.dart';
+import 'domain/services/analysis_engine.dart';
+
+/// EMAI_FAKE_ENGINE=true (environment or --dart-define) runs the UI with a
+/// simulated engine, so the interface can be developed without models.
+bool get _useFakeEngine =>
+    const bool.fromEnvironment('EMAI_FAKE_ENGINE') || Platform.environment['EMAI_FAKE_ENGINE'] == 'true';
+
+/// EMAI_DATA_DIR=/path keeps all app data in another folder (portable installs, demos).
+String get _dataDir => Platform.environment['EMAI_DATA_DIR'] ?? const String.fromEnvironment('EMAI_DATA_DIR');
+
+Future<void> main(List<String> args) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  MediaKit.ensureInitialized();
+  // Posters and thumbnails are decoded at display size; 64 MB holds hundreds of them.
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 64 << 20;
+
+  final root = _dataDir.isNotEmpty ? Directory(_dataDir) : await getApplicationSupportDirectory();
+  final boot = await bootstrap(root);
+
+  final config = EngineConfigBuilder(
+    paths: boot.paths,
+    pipelineDefaults: boot.pipelineDefaults,
+    catalog: boot.catalog,
+    installed: boot.installedModels,
+  ).build(boot.settings);
+  final AnalysisEngine engine = _useFakeEngine ? FakeAnalysisEngine() : NativeAnalysisEngine.create(config);
+
+  runApp(
+    ProviderScope(
+      overrides: [bootstrapProvider.overrideWithValue(boot), analysisEngineProvider.overrideWithValue(engine)],
+      // Video paths on the command line ("Open with Easy MAM AI") are imported at startup.
+      child: EasyMamApp(openFiles: args.where((a) => !a.startsWith('-')).toList()),
+    ),
+  );
+}

@@ -1,0 +1,63 @@
+// Dependency injection: every service the UI uses is a provider here, so tests
+// (and alternative platforms) swap implementations with ProviderScope overrides.
+
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../core/app_paths.dart';
+import '../core/json.dart';
+import '../data/player/media_kit_player.dart';
+import '../data/repositories/catalog_model_repository.dart';
+import '../data/repositories/file_library_repository.dart';
+import '../data/repositories/file_settings_repository.dart';
+import '../domain/entities/app_settings.dart';
+import '../domain/entities/model_descriptor.dart';
+import '../domain/entities/video_item.dart';
+import '../domain/repositories/library_repository.dart';
+import '../domain/repositories/model_repository.dart';
+import '../domain/repositories/settings_repository.dart';
+import '../domain/services/analysis_engine.dart';
+import '../domain/services/media_player.dart';
+
+/// Values resolved once at startup (see bootstrap.dart) and injected as overrides.
+class BootstrapData {
+  const BootstrapData({
+    required this.paths,
+    required this.settings,
+    required this.pipelineDefaults,
+    required this.catalog,
+    required this.installedModels,
+    required this.videos,
+  });
+
+  final AppPaths paths;
+  final AppSettings settings;
+  final JsonMap pipelineDefaults;
+  final List<ModelDescriptor> catalog;
+  final Map<String, String> installedModels;
+  final List<VideoItem> videos;
+}
+
+final bootstrapProvider = Provider<BootstrapData>((ref) => throw UnimplementedError('override in main()'));
+
+final appPathsProvider = Provider<AppPaths>((ref) => ref.watch(bootstrapProvider).paths);
+
+final analysisEngineProvider = Provider<AnalysisEngine>((ref) => throw UnimplementedError('override in main()'));
+
+final libraryRepositoryProvider = Provider<LibraryRepository>(
+  (ref) => FileLibraryRepository(ref.watch(appPathsProvider)),
+);
+
+final settingsRepositoryProvider = Provider<SettingsRepository>(
+  (ref) => FileSettingsRepository(ref.watch(appPathsProvider)),
+);
+
+final modelRepositoryProvider = Provider<ModelRepository>(
+  (ref) => CatalogModelRepository(
+    paths: ref.watch(appPathsProvider),
+    loadBundledCatalog: () => rootBundle.loadString('assets/config/models.catalog.json'),
+  ),
+);
+
+/// Creates a video player for the workspace (fake in widget tests).
+final mediaPlayerFactoryProvider = Provider<MediaPlayer Function()>((ref) => MediaKitPlayer.new);

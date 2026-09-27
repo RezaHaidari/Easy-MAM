@@ -1,0 +1,473 @@
+{
+  "@@locale": "en",
+  "aboutDescription": "Offline AI video tagging",
+  "active": "Active",
+  "addFolderConfirm": "Add model",
+  "addFromFolder": "Add from folder",
+  "analysisFailed": "Analysis failed: {message}",
+  "@analysisFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "analyze": "Analyze",
+  "analyzeWith": "Write script · {depth}",
+  "@analyzeWith": {
+    "placeholders": {
+      "depth": {
+        "type": "String"
+      }
+    }
+  },
+  "analyzedAtDepth": "Current script was written at {depth} depth",
+  "@analyzedAtDepth": {
+    "placeholders": {
+      "depth": {
+        "type": "String"
+      }
+    }
+  },
+  "appTitle": "Easy MAM AI",
+  "autoAnalyze": "Write the script automatically",
+  "autoAnalyzeDescription": "Describe scenes, transcribe speech and tag objects right after a video is indexed.",
+  "autoIndex": "Index new videos automatically",
+  "autoIndexDescription": "Prepare videos for search as soon as they are imported.",
+  "back": "Back",
+  "cacheCleared": "Analysis cache cleared",
+  "cancel": "Cancel",
+  "cancelAnalysis": "Stop writing script",
+  "cancelIndexing": "Cancel indexing",
+  "cancelled": "Cancelled",
+  "clear": "Clear",
+  "clearCache": "Clear analysis cache",
+  "clearCacheBody": "Indexes are rebuilt the next time you search a video. Your searches are kept.",
+  "clearCacheDescription": "Deletes frame indexes. Videos will be re-indexed when searched.",
+  "clearCacheTitle": "Clear the analysis cache?",
+  "computeDevice": "Compute device",
+  "computeDeviceDescription": "Used by the frame encoder and shot detector. Falls back to the CPU when unavailable.",
+  "confidence": "Confidence {percent}",
+  "@confidence": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "copyCommand": "Copy command",
+  "dataFolder": "Data folder",
+  "defaultDepth": "Default depth",
+  "defaultDepthDescription": "How finely new videos are described. Each video can be changed in its Script tab.",
+  "defaultMode": "Default search mode",
+  "defaultModeDescription": "Accurate is slower but checks each result.",
+  "delete": "Delete",
+  "depthDeep": "Deep",
+  "depthDeepHint": "Short windows and more frames: every detail, slowest",
+  "depthQuick": "Quick",
+  "depthQuickHint": "One description every ~10 s: fastest",
+  "depthStandard": "Standard",
+  "depthStandardHint": "One description per shot: balanced",
+  "deviceAuto": "Automatic",
+  "deviceCpu": "CPU only",
+  "download": "Download",
+  "downloadProgress": "{received} of {total}",
+  "@downloadProgress": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadStarting": "Starting download…",
+  "downloadWithSize": "Download · {size}",
+  "@downloadWithSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "dropHint": "Drop videos to add them",
+  "emptyLibrarySubtitle": "Drop video files here or browse. Search them with plain words like \"a red car\" or \"people cheering\" — all offline.",
+  "emptyLibraryTitle": "Find any moment in your videos",
+  "engineUnavailable": "The analysis engine could not be loaded: {reason}",
+  "@engineUnavailable": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "example1": "a person riding a bicycle",
+  "example2": "a dog",
+  "example3": "crowd cheering",
+  "example4": "text on screen",
+  "example5": "a car driving at night",
+  "export": "Export",
+  "exportAs": "Export as {format}",
+  "@exportAs": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "exportRequired": "Not available as a download. Export it with the command, then add the folder.",
+  "exportScriptAs": "Script as {format}",
+  "@exportScriptAs": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "exportedTo": "Exported to {path}",
+  "@exportedTo": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "fileMissing": "The file was moved or deleted: {path}",
+  "@fileMissing": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "filterAll": "All",
+  "filterScript": "Filter the script…",
+  "fpsShort": "{value} fps",
+  "@fpsShort": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "framesPerSegment": "Frames checked per moment",
+  "framesPerSegmentDescription": "Accurate mode: more frames, better judgement, slower.",
+  "freeMemory": "Free memory now",
+  "hideOnTimeline": "Hide on timeline",
+  "hideRejected": "Hide rejected",
+  "importDepth": "Depth: {depth}",
+  "@importDepth": {
+    "placeholders": {
+      "depth": {
+        "type": "String"
+      }
+    }
+  },
+  "importDepthTooltip": "How finely newly added videos are described",
+  "importVideos": "Import videos",
+  "indexNow": "Index now",
+  "indexingVideo": "Indexing video… {percent}",
+  "@indexingVideo": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "keepAlways": "Until the app closes",
+  "keepMinutes": "{minutes, plural, =1{1 minute} other{{minutes} minutes}}",
+  "@keepMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "keepModelsReady": "Keep models ready",
+  "keepModelsReadyDescription": "How long an unused model stays loaded. Its large working buffers are released after one idle minute either way.",
+  "keywordsEmpty": "Keywords appear here once the video's script has been written.",
+  "kindSafety": "Safety",
+  "kindScene": "Scene",
+  "kindScenes": "Scenes",
+  "kindSpeech": "Speech",
+  "kindTag": "Tag",
+  "kindTags": "Tags",
+  "kindVisual": "Visual",
+  "kwActions": "Actions",
+  "kwAnimals": "Animals",
+  "kwDetected": "Detected concepts",
+  "kwObjects": "Objects",
+  "kwPeople": "People",
+  "kwPlaces": "Places",
+  "kwSafety": "Content flags",
+  "kwSports": "Sports",
+  "kwTags": "Tags",
+  "kwTeams": "Teams",
+  "labelFailed": "Search failed",
+  "labelNeedsIndex": "The video must be indexed first",
+  "labelSearching": "Searching…",
+  "labelVerifying": "Verifying… {percent}",
+  "@labelVerifying": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "languageAuto": "Detect automatically",
+  "librarySearchHint": "Search every video… e.g. horse running, final score, someone drinking",
+  "librarySearchIntro": "Search what happens, what is said and what is shown, across all videos. Try:",
+  "librarySubtitle": "{count, plural, =1{1 video} other{{count} videos}} · everything stays on this computer",
+  "@librarySubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "librarySubtitleEmpty": "Import a video to start finding moments in it.",
+  "licenseReview": "Check this license before commercial use",
+  "markCorrect": "Correct",
+  "markWrong": "Wrong",
+  "maxVerified": "Moments verified per search",
+  "memoryFreed": "Freed {amount}",
+  "@memoryFreed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "memoryInUse": "Memory in use",
+  "memoryLimit": "Memory limit for models",
+  "memoryLimitAuto": "Automatic (60% of RAM)",
+  "memoryLimitDescription": "When loading a model would exceed this, idle models are unloaded first.",
+  "memoryOfTotal": "{used} of {total}",
+  "@memoryOfTotal": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "mergeGap": "Merge moments closer than",
+  "methodHysteresis": "Hysteresis",
+  "methodThreshold": "Simple threshold",
+  "methodViterbi": "Viterbi (HMM)",
+  "minDuration": "Ignore moments shorter than",
+  "modeAccurate": "Accurate",
+  "modeAccurateTooltip": "Also checks every result with the vision-language model and writes a caption",
+  "modeAccurateUnavailable": "Install a verifier model to use Accurate mode",
+  "modeFast": "Fast",
+  "modeFastTooltip": "Instant results from the frame encoder",
+  "modelActive": "Working",
+  "modelAdded": "Added {name}",
+  "@modelAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "modelLight": "Idle",
+  "modelReady": "Ready",
+  "modelsSubtitle": "Everything runs locally. Pick one model per role; swap them any time.",
+  "momentsCount": "{count, plural, =0{no moments} =1{1 moment} other{{count} moments}}",
+  "@momentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "momentsFor": "Moments · {query}",
+  "@momentsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "moreActions": "More actions",
+  "navLibrary": "Library",
+  "navModels": "Models",
+  "navSearch": "Search",
+  "navSettings": "Settings",
+  "nextMoment": "Next moment (K)",
+  "noEncoderBanner": "Install a frame encoder model to start analysing videos.",
+  "noMoments": "Nothing found. Try other words, or lower the detection threshold in Settings.",
+  "noScriptMatches": "Nothing in the script matches this filter.",
+  "noSearchResults": "No moments found for “{query}”.",
+  "@noSearchResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "noSearchesBody": "Describe people, objects, actions or scenes. Separate alternative phrasings with \"|\".",
+  "noSearchesTitle": "What are you looking for?",
+  "onScreenText": "On-screen text",
+  "open": "Open",
+  "openFolder": "Open folder",
+  "openModels": "Open Models",
+  "platform": "Platform",
+  "playPause": "Play / pause (Space)",
+  "previousMoment": "Previous moment (J)",
+  "reanalyze": "Rewrite",
+  "recommended": "Recommended",
+  "reindex": "Re-index",
+  "relevance": "Relevance",
+  "remove": "Remove",
+  "removeFromLibrary": "Remove from library",
+  "rerunAccurate": "Run again (Accurate)",
+  "rerunFast": "Run again (Fast)",
+  "resetDefaults": "Reset to defaults",
+  "roleEncoder": "Frame encoder",
+  "roleEncoderDescription": "Turns video frames and your search text into comparable vectors. Required.",
+  "roleShots": "Shot detector",
+  "roleShotsDescription": "Finds scene cuts so results start and end on them.",
+  "roleTranscriber": "Speech transcriber",
+  "roleTranscriberDescription": "Turns speech into searchable, time-coded text. Optional.",
+  "roleVerifier": "Verifier (vision-language model)",
+  "roleVerifierDescription": "Double-checks candidate moments in Accurate mode and writes a caption. Optional.",
+  "samplingRate": "Frames analysed per second",
+  "samplingRateDescription": "Higher catches short moments but takes longer. Requires re-indexing.",
+  "scriptBeingWritten": "Writing the script…",
+  "scriptEmptyBody": "The script describes every segment: actions, people, animals, objects, on-screen text, teams and scores, speech and content flags. It is searchable here and in Search.",
+  "scriptEmptyTitle": "No script yet",
+  "search": "Search",
+  "searchHint": "Find a moment… e.g. a dog on the beach",
+  "searchResultCount": "{count, plural, =1{1 moment} other{{count} moments}}",
+  "@searchResultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchSubtitle": "{videos, plural, =1{1 video} other{{videos} videos}} · {analyzed} with a script",
+  "@searchSubtitle": {
+    "placeholders": {
+      "videos": {
+        "type": "int"
+      },
+      "analyzed": {
+        "type": "int"
+      }
+    }
+  },
+  "searches": "Searches",
+  "secondsShort": "{value} s",
+  "@secondsShort": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionAbout": "About",
+  "sectionAnalysis": "Video script",
+  "sectionAnalysisDescription": "What is extracted from each video and how finely.",
+  "sectionGeneral": "General",
+  "sectionIndexing": "Indexing",
+  "sectionMemory": "Memory",
+  "sectionMemoryDescription": "Models stay loaded while you work so every task starts at once, and give memory back when idle.",
+  "sectionPerformance": "Performance",
+  "sectionPerformanceDescription": "Choose the hardware the models run on.",
+  "sectionResults": "Result tuning",
+  "sectionResultsDescription": "How frame scores become time ranges.",
+  "sectionStorage": "Storage",
+  "segmentCandidate": "Not verified yet",
+  "segmentRejected": "Rejected by the verifier",
+  "segmentVerified": "Confirmed by the verifier",
+  "settingsFile": "Advanced settings file",
+  "settingsFileDescription": "All options, including ones not shown here, live in settings.json.",
+  "settingsSubtitle": "Tune performance and how results are detected. Changes apply immediately.",
+  "shotsCount": "{count, plural, =1{1 shot} other{{count} shots}}",
+  "@shotsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showOnTimeline": "Show on timeline",
+  "showRejected": "Show rejected",
+  "smoothingMethod": "Segmentation method",
+  "smoothingMethodDescription": "Viterbi gives the most stable segments.",
+  "smoothingWindow": "Smoothing window",
+  "snapToShots": "Snap to scene cuts",
+  "snapToShotsDescription": "Align start and end with the nearest cut.",
+  "someFilesSkipped": "{count, plural, =1{1 file was skipped (already added or not a video).} other{{count} files were skipped (already added or not videos).}}",
+  "@someFilesSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "speechLanguage": "Speech language",
+  "speechLanguageDescription": "Language spoken in your videos, or automatic detection.",
+  "stagePreparing": "Preparing",
+  "stageScenes": "Describing scenes",
+  "stageSpeech": "Transcribing speech",
+  "stageTags": "Tagging objects and actions",
+  "statusAnalysisFailed": "Script failed",
+  "statusAnalysisQueued": "Script queued",
+  "statusAnalyzing": "Writing script {percent}",
+  "@statusAnalyzing": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "statusFailed": "Failed",
+  "statusIndexing": "Indexing {percent}",
+  "@statusIndexing": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "statusNotIndexed": "Not indexed",
+  "statusOutdated": "Needs re-index",
+  "statusQueued": "Queued",
+  "statusReady": "Ready",
+  "statusScript": "{count, plural, =0{Script} =1{Script · 1 item} other{Script · {count} items}}",
+  "@statusScript": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusWaitingForModel": "Waiting for model",
+  "tabKeywords": "Keywords",
+  "tabScript": "Script",
+  "tabSearch": "Search",
+  "tagThreshold": "Tag sensitivity",
+  "tagThresholdDescription": "Confidence a detected object or action needs. Higher keeps fewer, surer tags.",
+  "theme": "Theme",
+  "themeDark": "Dark",
+  "themeLight": "Light",
+  "themeSystem": "System",
+  "threads": "CPU threads",
+  "threadsAuto": "Automatic",
+  "threshold": "Detection threshold",
+  "thresholdDescription": "Lower finds more moments, higher is stricter.",
+  "timelineEmpty": "Search results appear here as coloured bars",
+  "useModel": "Use",
+  "validate": "Validate",
+  "verifierOnGpu": "Run the verifier on the GPU",
+  "verifierOnGpuDescription": "Turn off if the GPU runs out of memory.",
+  "videoNotFound": "This video is no longer in the library.",
+  "videosTypeGroup": "Videos",
+  "visualMatch": "Visual match"
+}

@@ -1,0 +1,277 @@
+import 'package:emai_engine/emai_engine.dart';
+import 'package:flutter/material.dart';
+
+import '../../../app/l10n.dart';
+import '../../../app/theme.dart';
+import '../../../core/formatters.dart';
+
+/// Kinds a script can be filtered by.
+enum ScriptFilter {
+  all,
+  scene,
+  speech,
+  tag,
+  safety;
+
+  bool accepts(Annotation a) => this == all ? a.kind != 'tag' : a.kind == name;
+}
+
+/// Human-readable safety label ("revealing_clothing" -> "Revealing clothing").
+String safetyLabel(String label) {
+  final text = label.replaceAll('_', ' ');
+  return text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
+}
+
+/// Whether [a] mentions [needle] (case-insensitive) in any field.
+bool annotationMatches(Annotation a, String needle) {
+  if (needle.isEmpty) return true;
+  final n = needle.toLowerCase();
+  if (a.text.toLowerCase().contains(n) || a.label.toLowerCase().contains(n)) return true;
+  if (a.keywords.any((k) => k.contains(n))) return true;
+  final d = a.scene;
+  if (d == null) return false;
+  return [
+    d.setting,
+    d.sport,
+    d.score,
+    ...d.actions,
+    ...d.people,
+    ...d.animals,
+    ...d.objects,
+    ...d.text,
+    ...d.teams,
+  ].any((s) => s.toLowerCase().contains(n));
+}
+
+/// One entry of the script: time range, what happens, and its details.
+class ScriptEntry extends StatelessWidget {
+  const ScriptEntry({super.key, required this.annotation, required this.onSeek, this.active = false, this.onKeyword});
+
+  final Annotation annotation;
+  final ValueChanged<double> onSeek;
+  final bool active;
+  final ValueChanged<String>? onKeyword;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final a = annotation;
+    final color = AnnotationPalette.of(a.kind);
+    final body = switch (a.kind) {
+      'scene' => _SceneBody(annotation: a, onKeyword: onKeyword),
+      'speech' => Text(
+        '“${a.text}”',
+        style: theme.textTheme.bodyMedium?.copyWith(fontStyle: FontStyle.italic, height: 1.35),
+      ),
+      'safety' => Row(
+        children: [
+          Icon(Icons.warning_amber_rounded, size: 16, color: color),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              safetyLabel(a.label.isEmpty ? a.text : a.label),
+              style: theme.textTheme.bodyMedium?.copyWith(color: color, fontWeight: FontWeight.w600),
+            ),
+          ),
+          if (a.source == 'tags') ...[
+            const SizedBox(width: 6),
+            Text(
+              formatPercent(a.confidence),
+              style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+          ],
+        ],
+      ),
+      _ => Row(
+        children: [
+          Flexible(child: Text(a.text, style: theme.textTheme.bodyMedium)),
+          const SizedBox(width: 6),
+          Text(
+            '${a.category.isEmpty ? '' : '${a.category} · '}${formatPercent(a.confidence)}',
+            style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+          ),
+        ],
+      ),
+    };
+    return Material(
+      color: active ? scheme.primary.withValues(alpha: 0.06) : Colors.transparent,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: () => onSeek(a.start),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Gap.sm, Gap.sm, Gap.sm, Gap.sm),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 3,
+                height: 34,
+                margin: const EdgeInsets.only(top: 2, right: Gap.sm),
+                decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2)),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${formatClock(a.start)} – ${formatClock(a.end)}',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    body,
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SceneBody extends StatelessWidget {
+  const _SceneBody({required this.annotation, this.onKeyword});
+  final Annotation annotation;
+  final ValueChanged<String>? onKeyword;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final d = annotation.scene ?? SceneDetails(summary: annotation.text);
+    final sportLine = [
+      if (d.sport.isNotEmpty) d.sport,
+      if (d.teams.isNotEmpty) d.teams.join(' vs '),
+      if (d.score.isNotEmpty) d.score,
+    ].join(' · ');
+    Widget chips(IconData icon, List<String> items) => Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 3, right: 6),
+            child: Icon(icon, size: 14, color: scheme.onSurfaceVariant),
+          ),
+          Expanded(
+            child: Wrap(
+              spacing: 4,
+              runSpacing: 4,
+              children: [for (final item in items) _KeywordChip(label: item, onTap: onKeyword)],
+            ),
+          ),
+        ],
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          d.summary.isEmpty ? annotation.text : d.summary,
+          style: theme.textTheme.bodyMedium?.copyWith(height: 1.35),
+        ),
+        if (d.safety.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Wrap(spacing: 4, runSpacing: 4, children: [for (final s in d.safety) _SafetyBadge(label: s)]),
+          ),
+        if (sportLine.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Row(
+              children: [
+                Icon(Icons.sports_rounded, size: 14, color: scheme.onSurfaceVariant),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(sportLine, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600)),
+                ),
+              ],
+            ),
+          ),
+        if (d.actions.isNotEmpty) chips(Icons.directions_run_rounded, d.actions),
+        if (d.people.isNotEmpty) chips(Icons.person_outline_rounded, d.people),
+        if (d.animals.isNotEmpty) chips(Icons.pets_rounded, d.animals),
+        if (d.objects.isNotEmpty) chips(Icons.category_outlined, d.objects),
+        if (d.text.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 1, right: 6),
+                  child: Tooltip(
+                    message: l10n.onScreenText,
+                    child: Icon(Icons.text_fields_rounded, size: 14, color: scheme.onSurfaceVariant),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    d.text.join('  ·  '),
+                    style: theme.textTheme.bodySmall?.copyWith(fontFamily: 'monospace', color: scheme.onSurfaceVariant),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        if (d.setting.isNotEmpty || d.tags.isNotEmpty)
+          chips(Icons.sell_outlined, [d.setting, ...d.tags].where((s) => s.isNotEmpty).toList()),
+      ],
+    );
+  }
+}
+
+class _KeywordChip extends StatelessWidget {
+  const _KeywordChip({required this.label, this.onTap});
+  final String label;
+  final ValueChanged<String>? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.surfaceContainerHighest.withValues(alpha: 0.6),
+      borderRadius: BorderRadius.circular(6),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(6),
+        onTap: onTap == null ? null : () => onTap!(label),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          child: Text(label, style: const TextStyle(fontSize: 12, height: 1.3)),
+        ),
+      ),
+    );
+  }
+}
+
+class _SafetyBadge extends StatelessWidget {
+  const _SafetyBadge({required this.label});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    const color = AnnotationPalette.safety;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(6)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.warning_amber_rounded, size: 12, color: color),
+          const SizedBox(width: 3),
+          Text(
+            safetyLabel(label),
+            style: const TextStyle(fontSize: 11.5, color: color, fontWeight: FontWeight.w600, height: 1.2),
+          ),
+        ],
+      ),
+    );
+  }
+}

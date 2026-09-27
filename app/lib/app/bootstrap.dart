@@ -1,0 +1,50 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:path/path.dart' as p;
+
+import '../core/app_paths.dart';
+import '../core/json.dart';
+import '../data/repositories/catalog_model_repository.dart';
+import '../data/repositories/file_library_repository.dart';
+import '../data/repositories/file_settings_repository.dart';
+import 'providers.dart';
+
+/// Bundled resources the native engine reads from disk (prompts, tag vocabulary).
+const _resourceAssets = [
+  'assets/config/prompts/background.en.json',
+  'assets/config/prompts/verify.en.txt',
+  'assets/config/prompts/describe.en.txt',
+  'assets/config/vocabulary/tags.en.json',
+];
+
+/// Loads everything the first frame needs, so the UI never shows empty states
+/// while files are being read.
+Future<BootstrapData> bootstrap(Directory root) async {
+  final paths = AppPaths(root);
+  await paths.ensure();
+
+  // Copy prompt files next to the engine cache; the user may edit them there.
+  for (final asset in _resourceAssets) {
+    final target = File(p.join(paths.resourcesDir.path, p.relative(asset, from: 'assets/config')));
+    if (!await target.exists()) {
+      await target.parent.create(recursive: true);
+      await target.writeAsString(await rootBundle.loadString(asset));
+    }
+  }
+
+  final pipelineDefaults = asJsonMap(jsonDecode(await rootBundle.loadString('assets/config/pipeline.defaults.json')));
+  final models = CatalogModelRepository(
+    paths: paths,
+    loadBundledCatalog: () => rootBundle.loadString('assets/config/models.catalog.json'),
+  );
+  return BootstrapData(
+    paths: paths,
+    settings: await FileSettingsRepository(paths).load(),
+    pipelineDefaults: pipelineDefaults,
+    catalog: await models.catalog(),
+    installedModels: await models.installed(),
+    videos: await FileLibraryRepository(paths).loadVideos(),
+  );
+}

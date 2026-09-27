@@ -1,0 +1,16 @@
+{
+  "description": "Generic 'background' prompts. A concept only scores high when it beats the best of these, which suppresses frames that match any caption equally well.",
+  "prompts": [
+    "a video frame",
+    "a photo",
+    "an image",
+    "a blurry photo",
+    "a dark image",
+    "a blank screen",
+    "text on a screen",
+    "a scene",
+    "people",
+    "a room",
+    "outdoors"
+  ]
+}

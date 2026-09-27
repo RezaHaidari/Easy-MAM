@@ -1,0 +1,39 @@
+# Build outputs
+/build/
+/build-*/
+core/build/
+core/dist/
+*.o
+*.obj
+*.so
+*.dylib
+*.dll
+!packages/emai_engine/**/.gitkeep
+
+# Test fixtures and downloaded models (generated)
+/fixtures/
+/models/
+*.onnx
+*.gguf
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Flutter / Dart
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+**/build/
+**/ephemeral/
+.pub-cache/
+.pub/
+*.iml
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db

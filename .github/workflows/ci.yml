@@ -1,0 +1,134 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: "3.47.5"
+
+jobs:
+  core:
+    name: Core (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-14, windows-2022]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy onnx sentencepiece ftfy regex
+
+      - name: Install dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build pkg-config ffmpeg libavformat-dev libavcodec-dev libavutil-dev libswscale-dev
+
+      - name: Install dependencies (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ninja pkg-config ffmpeg
+
+      - name: Install FFmpeg (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $url = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n7.1-latest-win64-lgpl-shared-7.1.zip"
+          Invoke-WebRequest $url -OutFile ffmpeg.zip
+          Expand-Archive ffmpeg.zip -DestinationPath $env:RUNNER_TEMP
+          $dir = (Get-ChildItem "$env:RUNNER_TEMP" -Directory -Filter "ffmpeg-*").FullName
+          "FFMPEG_ROOT=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "$dir\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+
+      - name: Configure
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cmake -S core -B core/build -DFFMPEG_ROOT="$FFMPEG_ROOT"
+          else
+            cmake -S core -B core/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          fi
+
+      - name: Build
+        run: cmake --build core/build --config Release --parallel
+
+      - name: Test
+        run: ctest --test-dir core/build -C Release --output-on-failure
+
+      - name: CLIP tokenizer parity with open_clip
+        if: runner.os == 'Linux'
+        run: |
+          pip download open_clip_torch --no-deps -d /tmp/oc
+          (cd /tmp/oc && python -m zipfile -e open_clip_torch-*.whl .)
+          python tools/export/test_clip_tokenizer_parity.py --emai-cli core/build/emai_cli --open-clip-dir /tmp/oc
+
+      - name: Evaluate on fixtures
+        if: runner.os == 'Linux'
+        run: |
+          core/build/emai_cli eval --cache /tmp/emai-ci --resources config \
+            --encoder core/build/fixtures/models/fake-clip core/build/fixtures/eval.json --no-verify
+
+  flutter:
+    name: Flutter (analyze, test, Linux build)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build pkg-config clang libgtk-3-dev libmpv-dev \
+            ffmpeg libavformat-dev libavcodec-dev libavutil-dev libswscale-dev
+          pip install numpy onnx sentencepiece
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Bundled config is in sync
+        run: |
+          scripts/sync_assets.sh
+          git diff --exit-code app/assets/config
+
+      - name: Build core for native Dart tests
+        run: |
+          cmake -S core -B core/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DEMAI_WITH_LLAMA=OFF
+          cmake --build core/build --parallel
+          ctest --test-dir core/build -R make_fixtures
+
+      - name: emai_engine plugin
+        working-directory: packages/emai_engine
+        env:
+          EMAI_LIBRARY_PATH: ${{ github.workspace }}/core/build/libemai.so
+          EMAI_FIXTURES: ${{ github.workspace }}/core/build/fixtures
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+
+      - name: App analyze and test
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+
+      - name: App Linux build
+        working-directory: app
+        run: flutter build linux --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: easy-mam-linux
+          path: app/build/linux/x64/release/bundle

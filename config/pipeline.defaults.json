@@ -1,0 +1,73 @@
+{
+  "indexing": {
+    "decoder": "ffmpeg",
+    "fps": 1.0,
+    "hwaccel": "auto",
+    "decode_max_side": 512,
+    "thumbnails": {
+      "enabled": true,
+      "max_count": 120,
+      "min_interval_sec": 2.0,
+      "height": 90
+    }
+  },
+  "scoring": {
+    "background_prompts_file": "prompts/background.en.json",
+    "calibration": "model"
+  },
+  "smoothing": {
+    "filter": "median",
+    "window_sec": 3.0,
+    "method": "viterbi",
+    "threshold": 0.5,
+    "viterbi": {
+      "switch_penalty": 4.0
+    },
+    "hysteresis": {
+      "enter": 0.6,
+      "exit": 0.4
+    }
+  },
+  "segments": {
+    "min_duration_sec": 2.0,
+    "merge_gap_sec": 3.0,
+    "snap_to_shots": true,
+    "snap_tolerance_sec": 1.5
+  },
+  "verification": {
+    "enabled": true,
+    "frames_per_segment": 6,
+    "max_segments": 40,
+    "image_max_side": 448,
+    "refine_bounds": true,
+    "prompt_file": "prompts/verify.en.txt"
+  },
+  "analysis": {
+    "vocabulary_file": "vocabulary/tags.en.json",
+    "tag_threshold": 0.6,
+    "tag_min_duration_sec": 1.5,
+    "tag_top_k": 5,
+    "describe_prompt_file": "prompts/describe.en.txt",
+    "speech_language": "auto",
+    "depths": {
+      "quick": {
+        "use_shots": false,
+        "max_window_sec": 10.0,
+        "min_window_sec": 1.0,
+        "frames": 1
+      },
+      "standard": {
+        "use_shots": true,
+        "max_window_sec": 15.0,
+        "min_window_sec": 1.0,
+        "frames": 3
+      },
+      "deep": {
+        "use_shots": true,
+        "max_window_sec": 6.0,
+        "min_window_sec": 1.0,
+        "frames": 5
+      }
+    }
+  }
+}

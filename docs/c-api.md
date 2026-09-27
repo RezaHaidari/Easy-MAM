@@ -1,0 +1,121 @@
+# C API (`core/include/emai/emai.h`)
+
+A small, stable ABI (`EMAI_ABI_VERSION 3`). All strings are UTF-8 JSON. Every
+`char*` returned by the library, including event strings passed to callbacks,
+must be released with `emai_string_free()`.
+
+## Functions
+
+| Function | Returns |
+|---|---|
+| `emai_abi_version()` | `3` |
+| `emai_version_info()` | `{"emai","onnxruntime","onnxruntime_providers":[...],"llama_cpp","whisper_cpp","sentencepiece"}` |
+| `emai_engine_create(config_json, &error_json)` | handle or `NULL` (+ error envelope) |
+| `emai_engine_destroy(engine)` | cancels jobs, joins threads |
+| `emai_engine_reconfigure(engine, config_json)` | envelope |
+| `emai_list_backends(engine)` | envelope `{"backends":[{"kind","id","description"}]}` |
+| `emai_probe_video(engine, path)` | envelope `{"info": VideoInfo}` |
+| `emai_extract_thumbnail(engine, request)` | envelope `{"path","width","height","time_sec","info"}` |
+| `emai_validate_model(engine, dir)` | envelope `{"report":{"ok","model","checks":[{"name","ok","detail"}]}}` |
+| `emai_index_video(engine, request, cb, user)` | job id (events via `cb`) |
+| `emai_query(engine, request, cb, user)` | job id |
+| `emai_analyze_video(engine, request, cb, user)` | job id; writes the video script |
+| `emai_search(engine, request, cb, user)` | job id; library-wide search |
+| `emai_get_analysis(engine, request)` | envelope `{"analysis": Analysis \| null}` |
+| `emai_job_cancel(engine, job)` | `1` if found |
+| `emai_engine_trim(engine, level)` | envelope `{"rss_before","rss_after","released":[...]}`; 0 = heap, 1 = + idle models' buffers and caches, 2 = + unload idle models |
+| `emai_memory_info(engine)` | envelope `{"rss_bytes","physical_bytes","budget_bytes","models":[{"role","id","bytes","state","idle_sec"}],"cache":{...}}` |
+| `emai_set_log_callback(cb, min_level, user)` | — |
+
+**Envelope:** `{"ok": true, ...}` or `{"ok": false, "error": {"code", "message"}}`.
+
+**Error codes:** `invalid_argument`, `not_found`, `io`, `decode`, `model`,
+`unsupported`, `not_indexed`, `cancelled`, `internal`.
+
+## Engine config
+
+```json
+{
+  "cache_dir": "/path/cache",
+  "resources_dir": "/path/resources",
+  "log_level": "info",
+  "runtime": { "onnx_providers": ["auto"], "onnx_threads": 0, "llama_threads": 0, "llama_gpu_layers": null,
+               "memory": { "keep_warm_sec": 900, "context_idle_sec": 60, "budget_mb": 0, "index_cache_mb": 256 } },
+  "models": {
+    "frame_encoder": "/models/siglip2-base-p16-224",
+    "shot_detector": { "backend": "histogram", "params": { "threshold": 0.35 } },
+    "verifier": "/models/qwen3-vl-4b-instruct-q4_k_m",
+    "transcriber": "/models/whisper-small"
+  },
+  "pipeline": { "…": "same schema as config/pipeline.defaults.json" }
+}
+```
+
+A model can be given as a folder containing `model.json`, or as an inline spec
+(`{"backend", "params"}`). `null` means none.
+
+## Jobs
+
+**Index request:** `{"video": "/path.mp4", "force": false, "pipeline": {…optional overrides}}`
+
+**Query request:** `{"video": "/path.mp4", "query": "a red car | red vehicle", "verify": true, "pipeline": {…}}`
+
+Events (one JSON object per callback):
+
+| `type` | Payload |
+|---|---|
+| `progress` | `stage` (`preparing`, `indexing`, `saving`, `scoring`, `loading_verifier`, `verifying`), `fraction`, optional `frames` / `done` / `total` |
+| `scores` | `times[]`, `probs[]`, `smoothed[]` (≤ 1500 points, max-pooled) |
+| `segments` | `phase: "candidates"`, `segments[]` |
+| `segment` | `segment` (after verification) |
+| `warning` | `message` |
+| `done` | `result` (index: `fingerprint`, `info`, `frames`, `shots`, `cuts[]`, `thumbnails[]`, `cached`; query: `query`, `segments[]`, `stats`, `verified`) |
+| `error` | `code`, `message` |
+| `cancelled` | — |
+
+**Segment:** `{"id","start","end","confidence","peak","status":"candidate|verified|rejected","caption"?,"verifier_confidence"?,"refined"}`
+
+## Video script (analysis)
+
+**Analyze request:** `{"video": "/path.mp4", "depth": "quick|standard|deep", "stages": ["tags", "speech", "scenes"], "language": "auto"}`
+
+The video must be indexed. Each stage uses its model: `tags` the frame encoder
+(over the cached embeddings), `speech` the transcriber, `scenes` the verifier's
+vision-language model. A stage whose model is not configured is skipped with a
+`warning` and keeps its previous annotations; stages that run replace theirs.
+Results are stored in `<cache>/<fingerprint>/analysis.json`, and a cancelled
+job keeps what it finished.
+
+Additional events: `progress` stages `tags`, `loading_transcriber`, `audio`,
+`speech`, `loading_describer`, `scenes` (with `done` / `total`), and
+`annotation` with one `annotation` as soon as it is extracted.
+
+**Annotation:**
+
+```json
+{"id": "scenes-3", "kind": "scene|speech|tag|safety", "source": "scenes|speech|tags",
+ "start": 12.0, "end": 21.5, "confidence": 1.0, "text": "Two teams play soccer …",
+ "label": "alcohol", "category": "soccer", "keywords": ["manchester united", "2-1"],
+ "data": {"summary", "setting", "actions", "people", "animals", "objects", "text",
+          "sport", "teams", "score", "safety", "tags"}}
+```
+
+`label` is set for tags and safety flags (`revealing_clothing`, `nudity`,
+`alcohol`, `smoking`, `violence`, `weapon`, `blood`, `drugs`); `data` only for
+scenes. **Analysis** (the `done` result's `analysis` and `emai_get_analysis`):
+`{"depth", "encoder", "stages", "annotations": [...], "keywords": [{"keyword", "count", "first"}]}`.
+
+## Library search
+
+**Search request:** `{"query": "horse running | galloping", "videos": ["/a.mp4", …], "kinds": ["scene", "speech", "tag", "safety", "visual"], "visual": true, "limit": 100, "min_score": 0.05}`
+
+`videos` defaults to every video in the cache; `kinds` defaults to all. Works
+without a frame encoder (then only the script is searched).
+
+**Result:** `{"query", "terms", "hits": [...], "videos_searched", "annotations_searched"}` with
+
+```json
+{"video": "/a.mp4", "start": 60.0, "end": 75.0, "score": 0.82, "lexical": 0.8, "visual": 0.1,
+ "sources": ["scene", "visual"], "title": "A horse gallops across a field.",
+ "matches": [{"kind", "text", "annotation", "start", "end", "score"}]}
+```

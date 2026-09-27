@@ -1,0 +1,96 @@
+#pragma once
+
+#include <string>
+#include <vector>
+
+#include "config/json_util.h"
+
+namespace emai {
+
+struct ThumbnailOptions {
+    bool enabled = true;
+    int max_count = 120;
+    double min_interval_sec = 2.0;
+    int height = 90;
+};
+
+struct IndexingOptions {
+    std::string decoder = "ffmpeg";
+    double fps = 1.0;
+    std::string hwaccel = "auto";
+    int decode_max_side = 512;
+    ThumbnailOptions thumbnails;
+};
+
+struct ScoringOptions {
+    std::string background_prompts_file = "prompts/background.en.json";
+    std::vector<std::string> background_prompts;  // inline prompts take precedence over the file
+    Json calibration = "model";                   // "model" or a calibration object (see Calibration)
+};
+
+enum class SmoothingFilter { None, Median, Mean };
+enum class DecisionMethod { Threshold, Hysteresis, Viterbi };
+
+struct SmoothingOptions {
+    SmoothingFilter filter = SmoothingFilter::Median;
+    double window_sec = 3.0;
+    DecisionMethod method = DecisionMethod::Viterbi;
+    double threshold = 0.5;
+    double switch_penalty = 4.0;  // Viterbi: cost (nats) of entering/leaving a segment
+    double enter = 0.6;           // hysteresis: probability needed to start a segment
+    double exit = 0.4;            // hysteresis: probability below which a segment ends
+};
+
+struct SegmentOptions {
+    double min_duration_sec = 2.0;
+    double merge_gap_sec = 3.0;
+    bool snap_to_shots = true;
+    double snap_tolerance_sec = 1.5;
+};
+
+struct VerificationOptions {
+    bool enabled = true;
+    int frames_per_segment = 6;
+    int max_segments = 40;
+    int image_max_side = 448;
+    bool refine_bounds = true;
+    std::string prompt_file = "prompts/verify.en.txt";
+};
+
+// One analysis depth ("describe everything" mode).
+struct DepthOptions {
+    bool use_shots = true;        // windows follow shot cuts (split when longer than max_window_sec)
+    double max_window_sec = 15;   // longest segment described at once
+    double min_window_sec = 1.0;  // shorter windows are merged into their neighbour
+    int frames = 3;               // frames shown to the vision-language model per window
+};
+
+struct AnalysisOptions {
+    std::string vocabulary_file = "vocabulary/tags.en.json";
+    double tag_threshold = 0.6;         // probability a tag must reach
+    double tag_min_duration_sec = 1.5;
+    int tag_top_k = 5;                  // a tag must rank among the k best vocabulary entries of a frame
+    std::string describe_prompt_file = "prompts/describe.en.txt";
+    std::string speech_language = "auto";
+    DepthOptions quick{false, 10.0, 1.0, 1};
+    DepthOptions standard{true, 15.0, 1.0, 3};
+    DepthOptions deep{true, 6.0, 1.0, 5};
+
+    const DepthOptions& depth(const std::string& name) const;
+};
+
+// Algorithm parameters of the cascade. Defaults here mirror config/pipeline.defaults.json
+// (a unit test keeps the two in sync).
+struct PipelineConfig {
+    IndexingOptions indexing;
+    ScoringOptions scoring;
+    SmoothingOptions smoothing;
+    SegmentOptions segments;
+    VerificationOptions verification;
+    AnalysisOptions analysis;
+
+    static PipelineConfig from_json(const Json& j);
+    Json to_json() const;
+};
+
+}  // namespace emai

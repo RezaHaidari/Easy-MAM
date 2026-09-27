@@ -1,0 +1,64 @@
+import 'package:emai_engine/emai_engine.dart';
+
+import '../core/app_paths.dart';
+import '../core/json.dart';
+import '../domain/entities/app_settings.dart';
+import '../domain/entities/model_descriptor.dart';
+
+/// Translates user settings + installed models into the native engine's config.
+class EngineConfigBuilder {
+  const EngineConfigBuilder({
+    required this.paths,
+    required this.pipelineDefaults,
+    required this.catalog,
+    required this.installed,
+  });
+
+  final AppPaths paths;
+  final JsonMap pipelineDefaults;
+  final List<ModelDescriptor> catalog;
+  final Map<String, String> installed;
+
+  /// The model id used for [role]: the user's choice if it is usable, otherwise
+  /// the recommended (then any) installed model; built-ins always count as installed.
+  String? activeModel(AppSettings settings, ModelRole role) {
+    bool usable(String id) => installed.containsKey(id) || catalog.any((m) => m.id == id && m.isBuiltin);
+    final chosen = settings.activeModels[role];
+    if (chosen != null && usable(chosen)) return chosen;
+    final candidates = catalog.where((m) => m.role == role && usable(m.id)).toList()
+      ..sort((a, b) => (b.recommended ? 1 : 0) - (a.recommended ? 1 : 0));
+    return candidates.firstOrNull?.id;
+  }
+
+  Object? _modelRef(AppSettings settings, ModelRole role) {
+    final id = activeModel(settings, role);
+    if (id == null) return null;
+    final dir = installed[id];
+    if (dir != null) return dir;
+    final builtin = catalog.firstWhere((m) => m.id == id);
+    return {'id': builtin.id, 'backend': builtin.backend, 'role': role.id, 'params': builtin.spec['params'] ?? {}};
+  }
+
+  EngineConfig build(AppSettings settings) {
+    final provider = settings.onnxProvider;
+    return EngineConfig(
+      cacheDir: paths.cacheDir.path,
+      resourcesDir: paths.resourcesDir.path,
+      logLevel: settings.logLevel,
+      runtime: RuntimeOptions(
+        onnxProviders: provider == 'auto' ? const ['auto'] : [provider, 'cpu'],
+        onnxThreads: settings.threads,
+        llamaThreads: settings.threads,
+        llamaGpuLayers: settings.gpuLayers,
+        memory: MemoryOptions(keepWarmSec: settings.keepModelsMinutes * 60, budgetMb: settings.memoryLimitGb * 1024),
+      ),
+      models: ModelSelection(
+        frameEncoder: _modelRef(settings, ModelRole.frameEncoder),
+        shotDetector: _modelRef(settings, ModelRole.shotDetector),
+        verifier: _modelRef(settings, ModelRole.verifier),
+        transcriber: _modelRef(settings, ModelRole.transcriber),
+      ),
+      pipeline: deepMerge(pipelineDefaults, settings.pipeline),
+    );
+  }
+}

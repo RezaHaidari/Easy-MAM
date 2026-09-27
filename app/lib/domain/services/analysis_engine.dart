@@ -1,0 +1,47 @@
+import 'package:emai_engine/emai_engine.dart';
+
+/// A running engine job (indexing, search or analysis).
+abstract interface class AnalysisJob<R> {
+  Stream<EngineEvent> get events;
+  Future<R> get result;
+  void cancel();
+}
+
+/// The app's view of the AI engine. The native implementation wraps the C++
+/// core (package:emai_engine); a fake implementation drives tests and demos.
+///
+/// Value types (VideoInfo, SegmentResult, events ...) come from
+/// package:emai_engine, which is plain Dart and acts as the shared kernel.
+abstract interface class AnalysisEngine {
+  /// False when the native library could not be loaded; see [unavailableReason].
+  bool get isAvailable;
+  String? get unavailableReason;
+
+  /// Whether indexing needs an installed frame encoder (the fake engine does not).
+  bool get requiresFrameEncoder;
+
+  Future<void> configure(EngineConfig config);
+  Future<VideoInfo> probe(String videoPath);
+  Future<ThumbnailResult> extractPoster(String videoPath, String outputPath);
+  AnalysisJob<IndexResult> index(IndexRequest request);
+  AnalysisJob<QueryResult> query(QueryRequest request);
+
+  /// Extract the time-coded script of an indexed video (streams [AnnotationEvent]s).
+  AnalysisJob<AnalyzeResult> analyze(AnalyzeRequest request);
+
+  /// Search the whole library: descriptions, transcript, tags and visual matches.
+  AnalysisJob<SearchResult> search(SearchRequest request);
+
+  /// The stored script of a video, or null when it was never analyzed.
+  Future<VideoAnalysis?> analysis(String videoPath);
+  Future<ModelValidationReport> validateModel(String modelDir);
+
+  /// Give memory back now (0 = heap, 1 = idle models' buffers and caches,
+  /// 2 = unload idle models). Running jobs are not affected.
+  Future<TrimResult> trim([int level = 1]);
+
+  /// Process memory and the state of loaded models.
+  Future<MemoryInfo> memoryInfo();
+  Map<String, Object?> versionInfo();
+  Future<void> dispose();
+}
