@@ -1,0 +1,231 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../app/l10n.dart';
+import '../../app/providers.dart';
+import '../../app/theme.dart';
+import '../../shared/widgets/page_header.dart';
+import '../settings/settings_controller.dart';
+import 'activity_controller.dart';
+import 'widgets/activity_detail.dart';
+import 'widgets/activity_list.dart';
+import 'widgets/engine_log_view.dart';
+
+enum _Tab { processes, engine }
+
+/// Every process the app ran, step by step, plus the raw engine log.
+class ActivityPage extends ConsumerStatefulWidget {
+  const ActivityPage({super.key, this.videoPath});
+
+  /// Opens the newest process about this video (from a library card).
+  final String? videoPath;
+
+  @override
+  ConsumerState<ActivityPage> createState() => _ActivityPageState();
+}
+
+class _ActivityPageState extends ConsumerState<ActivityPage> {
+  static const _splitMinWidth = 900.0;
+  static const _listWidth = 380.0;
+
+  var _tab = _Tab.processes;
+  var _filter = ActivityFilter.all;
+  String? _selectedId;
+  bool _appliedVideo = false;
+  Timer? _ticker;
+  var _now = DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    // Running processes show live durations and "no progress" notices.
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (ref.read(activityProvider).records.any((r) => r.isRunning)) setState(() => _now = DateTime.now());
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _clearHistory() async {
+    final l10n = context.l10n;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.activityClearHistoryTitle),
+        content: Text(l10n.activityClearHistoryBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.activityClearHistory)),
+        ],
+      ),
+    );
+    if (ok == true) {
+      ref.read(activityProvider.notifier).clearHistory();
+      setState(() => _selectedId = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final state = ref.watch(activityProvider);
+    final settings = ref.watch(settingsProvider);
+    _now = DateTime.now();
+
+    if (!_appliedVideo && widget.videoPath != null) {
+      final match = state.latestFor(widget.videoPath!);
+      if (match != null) {
+        _appliedVideo = true;
+        _selectedId = match.id;
+      }
+    }
+    final records = state.records;
+    final selected = _selectedId == null ? null : state.byId(_selectedId!);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PageHeader(
+          title: l10n.navActivity,
+          subtitle: l10n.activitySubtitle,
+          actions: [
+            Tooltip(
+              message: l10n.activityDetailedLogsTooltip,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(l10n.activityDetailedLogs, style: Theme.of(context).textTheme.bodyMedium),
+                  const SizedBox(width: Gap.sm),
+                  Switch(
+                    value: settings.logLevel == 'debug',
+                    onChanged: (v) => unawaited(
+                      ref.read(settingsProvider.notifier).update((s) => s.copyWith(logLevel: v ? 'debug' : 'info')),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            TextButton(
+              onPressed: () => unawaited(launchUrl(Uri.directory(ref.read(activityRepositoryProvider).location))),
+              child: Text(l10n.activityOpenFolder),
+            ),
+            TextButton(
+              onPressed: records.any((r) => !r.isRunning) ? _clearHistory : null,
+              child: Text(l10n.activityClearHistory),
+            ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.xl, Gap.lg),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: SegmentedButton<_Tab>(
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(
+                  value: _Tab.processes,
+                  icon: const Icon(Icons.checklist_rounded, size: 18),
+                  label: Text(l10n.activityTabProcesses),
+                ),
+                ButtonSegment(
+                  value: _Tab.engine,
+                  icon: const Icon(Icons.terminal_rounded, size: 18),
+                  label: Text(l10n.activityTabEngineLog),
+                ),
+              ],
+              selected: {_tab},
+              onSelectionChanged: (s) => setState(() => _tab = s.first),
+            ),
+          ),
+        ),
+        const Divider(),
+        Expanded(
+          child: switch (_tab) {
+            _Tab.engine => Padding(
+              padding: const EdgeInsets.only(top: Gap.lg),
+              child: EngineLogView(
+                entries: state.engineLog,
+                onClear: () => ref.read(activityProvider.notifier).clearEngineLog(),
+              ),
+            ),
+            _Tab.processes => LayoutBuilder(
+              builder: (context, c) {
+                final list = Padding(
+                  padding: const EdgeInsets.only(top: Gap.lg),
+                  child: ActivityList(
+                    records: records,
+                    filter: _filter,
+                    onFilter: (f) => setState(() => _filter = f),
+                    selectedId: selected?.id,
+                    onSelect: (r) => setState(() => _selectedId = r.id),
+                    now: _now,
+                  ),
+                );
+                if (c.maxWidth < _splitMinWidth) {
+                  if (selected == null) return list;
+                  return Padding(
+                    padding: const EdgeInsets.only(top: Gap.lg),
+                    child: ActivityDetail(
+                      record: selected,
+                      now: _now,
+                      leading: IconButton(
+                        tooltip: l10n.activityBack,
+                        icon: const Icon(Icons.arrow_back_rounded),
+                        onPressed: () => setState(() => _selectedId = null),
+                      ),
+                    ),
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(width: _listWidth, child: list),
+                    const VerticalDivider(width: 1),
+                    Expanded(
+                      child: selected == null
+                          ? _SelectHint(hasRecords: records.isNotEmpty)
+                          : Padding(
+                              padding: const EdgeInsets.only(top: Gap.lg),
+                              child: ActivityDetail(key: ValueKey(selected.id), record: selected, now: _now),
+                            ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _SelectHint extends StatelessWidget {
+  const _SelectHint({required this.hasRecords});
+  final bool hasRecords;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.touch_app_outlined, size: 32, color: theme.colorScheme.onSurfaceVariant),
+          const SizedBox(height: Gap.sm),
+          Text(
+            hasRecords ? context.l10n.activitySelectHint : context.l10n.activityEmptyTitle,
+            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+        ],
+      ),
+    );
+  }
+}
