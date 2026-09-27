@@ -88,6 +88,14 @@ class _MemoryUsageState extends ConsumerState<MemoryUsage> {
                           : formatBytes(info.rssBytes),
                       style: theme.textTheme.bodySmall?.copyWith(color: muted),
                     ),
+                    if (info != null && info.peakRssBytes > 0)
+                      Text(
+                        [
+                          l10n.memoryPeak(formatBytes(info.peakRssBytes)),
+                          if (info.gpuBytes > 0) l10n.memoryGpu(formatBytes(info.gpuBytes)),
+                        ].join('  ·  '),
+                        style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                      ),
                   ],
                 ),
               ),

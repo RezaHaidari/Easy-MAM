@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -22,9 +23,18 @@ struct OrtSessionHandle {
     std::string provider;  // the provider that was actually used
 };
 
+// Runs one representative inference on a session (used to time providers).
+using OrtProbe = std::function<void(Ort::Session&)>;
+
 // Create a session trying the configured providers in order (see RuntimeOptions),
 // falling back to the next one on failure and finally to CPU.
-OrtSessionHandle create_ort_session(const fs::path& model, const RuntimeOptions& runtime);
+//
+// With "auto" and a `probe`, the first load of a model file times every available
+// provider and remembers the fastest (per file, size, date and ORT version): an
+// accelerator is not always faster, e.g. CoreML splits some graphs into dozens of
+// pieces and ends up slower than the CPU. Later loads use the remembered choice.
+OrtSessionHandle create_ort_session(const fs::path& model, const RuntimeOptions& runtime,
+                                    const OrtProbe& probe = {});
 
 // Names of a session's inputs/outputs.
 std::vector<std::string> ort_input_names(Ort::Session& session);

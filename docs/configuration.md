@@ -126,8 +126,33 @@ hidden (buffers and caches), on operating-system memory pressure (idle
 models), and from Settings → Memory → *Free memory now*, which also shows
 current usage and the state of each model.
 
-Engine keys (`runtime.memory` in the engine config; the app writes the first
-two from Settings):
+Models are loaded only when a job needs them: re-indexing a cached video loads
+no encoder, and text embeddings (the tag vocabulary, background prompts, recent
+searches) are cached on disk in `cache_dir/text`, so writing a script usually
+needs no text encoder at all. The two ONNX graphs of a frame encoder load
+separately (indexing needs the image graph, searching the text graph) and are
+released when the model goes light.
+
+On machines with 16 GB or less (`exclusive_models`), idle models are unloaded
+before another one loads, so the frame encoder, the speech model and the
+vision-language model are never in memory together: on unified memory the GPU
+shares RAM, and two large models push the system into swap or out of GPU memory.
+
+The vision-language model's context is sized to each request (prompt, frames and
+answer) instead of `n_ctx`, which is only the upper bound. If the GPU runs out of
+memory anyway, the request is retried once with a fresh, leaner context, so one
+failure does not spoil the rest of a script.
+
+**Near-lossless mode** (`near_lossless`, automatic on 8 GB machines; Settings →
+Performance → *Exact results* turns it off) saves more memory and time at the cost
+of very small numerical differences: an 8-bit KV cache for the vision-language
+model, flash attention for the speech model, the half-precision text encoder when
+`text_encoder.fp16.onnx` is installed (see `tools/export/prepare_models.py`), and
+the fixed part of each prompt placed before the frames so the model reuses it
+from the previous request instead of evaluating it again.
+
+Engine keys (`runtime.memory` in the engine config; the app writes
+`keep_warm_sec`, `budget_mb` and `near_lossless` from Settings):
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -136,6 +161,8 @@ two from Settings):
 | `budget_mb` | `0` | loaded-model budget; `0` = 60 % of RAM, negative = unlimited |
 | `index_cache_mb` | `256` | frame-embedding indexes kept in memory for fast repeat searches |
 | `onnx_cpu_arena` | `false` | ONNX Runtime's CPU arena (slightly faster, never shrinks) |
+| `exclusive_models` | automatic | unload idle models before loading another; automatic = on at 16 GB or less |
+| `near_lossless` | automatic | near-lossless savers above; automatic = on at 8 GB or less, `false` = exact results |
 
 `pipeline` holds overrides of `config/pipeline.defaults.json`:
 

@@ -8,14 +8,22 @@
 // psapi after windows.h
 #include <malloc.h>
 #include <psapi.h>
+
+#include <thread>
 #elif defined(__APPLE__)
+#include <sys/resource.h>
+
+#include <thread>
+
 #include <mach/mach.h>
 #include <malloc/malloc.h>
 #include <sys/sysctl.h>
 #else
+#include <sys/resource.h>
 #include <unistd.h>
 
 #include <cstdio>
+#include <thread>
 #if defined(__GLIBC__)
 #include <malloc.h>
 #endif
@@ -55,6 +63,22 @@ int64_t process_resident_bytes() {
 #endif
 }
 
+int64_t process_peak_resident_bytes() {
+#if defined(_WIN32)
+    PROCESS_MEMORY_COUNTERS pmc{};
+    if (GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc))) return static_cast<int64_t>(pmc.PeakWorkingSetSize);
+    return 0;
+#else
+    rusage usage{};
+    if (getrusage(RUSAGE_SELF, &usage) != 0) return 0;
+#if defined(__APPLE__)
+    return static_cast<int64_t>(usage.ru_maxrss);  // bytes on macOS
+#else
+    return static_cast<int64_t>(usage.ru_maxrss) * 1024;  // kilobytes on Linux
+#endif
+#endif
+}
+
 int64_t physical_memory_bytes() {
 #if defined(_WIN32)
     MEMORYSTATUSEX st{};
@@ -68,6 +92,16 @@ int64_t physical_memory_bytes() {
     const long pages = sysconf(_SC_PHYS_PAGES), size = sysconf(_SC_PAGESIZE);
     return pages > 0 && size > 0 ? static_cast<int64_t>(pages) * size : 0;
 #endif
+}
+
+int compute_threads() {
+#if defined(__APPLE__)
+    int perf = 0;
+    size_t len = sizeof(perf);
+    if (sysctlbyname("hw.perflevel0.physicalcpu", &perf, &len, nullptr, 0) == 0 && perf > 0) return perf;
+#endif
+    const unsigned n = std::thread::hardware_concurrency();
+    return n > 0 ? static_cast<int>(n) : 1;
 }
 
 }  // namespace emai

@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "common/error.h"
+#include "common/memory.h"
 
 namespace emai {
 
@@ -21,7 +22,9 @@ EngineConfig EngineConfig::from_json(const Json& j) {
     const Json rt = get_or<Json>(j, "runtime", Json::object());
     warn_unknown_keys(rt, {"onnx_providers", "onnx_threads", "llama_threads", "llama_gpu_layers", "memory"}, "runtime");
     const Json mem = get_or<Json>(rt, "memory", Json::object());
-    warn_unknown_keys(mem, {"keep_warm_sec", "context_idle_sec", "budget_mb", "index_cache_mb", "onnx_cpu_arena"},
+    warn_unknown_keys(mem,
+                      {"keep_warm_sec", "context_idle_sec", "budget_mb", "index_cache_mb", "onnx_cpu_arena",
+                       "exclusive_models", "near_lossless"},
                       "runtime.memory");
     MemoryOptions& mo = c.runtime.memory;
     mo.keep_warm_sec = std::max(0, get_or(mem, "keep_warm_sec", mo.keep_warm_sec));
@@ -29,6 +32,9 @@ EngineConfig EngineConfig::from_json(const Json& j) {
     mo.budget_mb = get_or(mem, "budget_mb", mo.budget_mb);
     mo.index_cache_mb = std::max<int64_t>(0, get_or(mem, "index_cache_mb", mo.index_cache_mb));
     mo.onnx_cpu_arena = get_or(mem, "onnx_cpu_arena", mo.onnx_cpu_arena);
+    for (auto [key, target] : {std::pair{"exclusive_models", &mo.exclusive_models}, std::pair{"near_lossless", &mo.near_lossless}}) {
+        if (mem.contains(key) && mem[key].is_boolean()) *target = mem[key].get<bool>();
+    }
     c.runtime.onnx_providers = get_or(rt, "onnx_providers", c.runtime.onnx_providers);
     c.runtime.onnx_threads = get_or(rt, "onnx_threads", c.runtime.onnx_threads);
     c.runtime.llama_threads = get_or(rt, "llama_threads", c.runtime.llama_threads);
@@ -49,6 +55,19 @@ EngineConfig EngineConfig::from_json(const Json& j) {
     c.pipeline = PipelineConfig::from_json(c.pipeline_json);
     return c;
 }
+
+namespace {
+constexpr int64_t kGiB = int64_t{1} << 30;
+
+// Automatic choice: on when physical memory is known and at most `limit_gb` GB.
+bool below(int64_t limit_gb) {
+    const int64_t physical = physical_memory_bytes();
+    return physical > 0 && physical <= limit_gb * kGiB + kGiB / 2;
+}
+}  // namespace
+
+bool MemoryOptions::exclusive() const { return exclusive_models.value_or(below(16)); }
+bool MemoryOptions::near_lossless_enabled() const { return near_lossless.value_or(below(8)); }
 
 PipelineConfig EngineConfig::pipeline_with(const Json& overrides) const {
     if (overrides.is_null() || (overrides.is_object() && overrides.empty())) return pipeline;

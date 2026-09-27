@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <chrono>
 #include <format>
+#include <future>
 #include <set>
 
 #include "analysis/analysis_windows.h"
@@ -59,7 +60,7 @@ std::vector<std::string> entry_prompts(const VocabularyEntry& e, const Vocabular
 bool run_tags(StageRun& run, const EmbeddingIndex& index, const std::vector<double>& cuts, double duration) {
     const JobContext& ctx = run.ctx;
     const AnalysisOptions& opt = ctx.pipeline.analysis;
-    if (!ctx.encoder) {
+    if (!ctx.has_encoder()) {
         run.warn("tag scan skipped: no frame encoder is configured");
         return false;
     }
@@ -81,7 +82,8 @@ bool run_tags(StageRun& run, const EmbeddingIndex& index, const std::vector<doub
         for (std::string& p : entry_prompts(e, vocab)) all_prompts.push_back(std::move(p));
         first_prompt.push_back(all_prompts.size());
     }
-    const Matrix prompt_emb = ctx.text_cache->encode(*ctx.encoder, ctx.encoder_key, all_prompts);
+    // Cached on disk after the first run: the text encoder is usually not loaded at all.
+    const Matrix prompt_emb = ctx.text_cache->encode(ctx.encoder, ctx.text_key, all_prompts);
     run.cancel.throw_if_cancelled();
     if (prompt_emb.cols != index.embeddings.cols) {
         throw Error(ErrorCode::NotIndexed, "index was built with a different encoder dimension; re-index the video");
@@ -120,7 +122,7 @@ bool run_tags(StageRun& run, const EmbeddingIndex& index, const std::vector<doub
 
     const Calibration calibration = ctx.pipeline.scoring.calibration.is_object()
                                         ? Calibration::from_json(ctx.pipeline.scoring.calibration)
-                                        : ctx.encoder->info().calibration;
+                                        : ctx.encoder_info.calibration;
     SmoothingOptions smoothing = ctx.pipeline.smoothing;
     smoothing.threshold = opt.tag_threshold;
     smoothing.enter = opt.tag_threshold;
@@ -221,31 +223,53 @@ bool run_scenes(StageRun& run, const fs::path& video, const std::vector<double>&
     const std::vector<TimeWindow> windows = plan_windows(duration, cuts, depth);
     auto source = ctx.registry->create_frame_source(ctx.pipeline.indexing);
     source->open(video);
+
+    // Decodes one window's frames. A decode error is returned rather than thrown, so one
+    // undecodable window does not cost the whole script; cancellation still throws.
+    struct Grabbed {
+        std::vector<VerifyFrame> frames;
+        std::string error;
+    };
+    auto grab = [&](size_t i) {
+        Grabbed g;
+        const TimeWindow& w = windows[i];
+        try {
+            for (Frame& f : source->grab(spread_times(w.start, w.end, depth.frames),
+                                         ctx.pipeline.verification.image_max_side, run.cancel)) {
+                g.frames.push_back({f.time_sec, std::move(f.image)});
+            }
+        } catch (const Cancelled&) {
+            throw;
+        } catch (const Error& e) {
+            g.error = e.what();
+            source = ctx.registry->create_frame_source(ctx.pipeline.indexing);  // fresh decoder state
+            source->open(video);
+        }
+        return g;
+    };
+    // The next window is decoded on another thread while the model describes the current one.
+    // (Declared after `source`, so it is waited for before the decoder goes away.)
+    std::future<Grabbed> next;
+    if (!windows.empty()) next = std::async(std::launch::async, grab, size_t{0});
+
     size_t failed = 0;
     for (size_t i = 0; i < windows.size(); ++i) {
         run.cancel.throw_if_cancelled();
         const TimeWindow& w = windows[i];
         run.emit(events::progress("scenes", static_cast<double>(i) / windows.size(),
                                   {{"done", i}, {"total", windows.size()}}));
+        Grabbed grabbed = next.get();
+        if (i + 1 < windows.size()) next = std::async(std::launch::async, grab, i + 1);
+        if (!grabbed.error.empty()) {
+            run.warn(std::format("frames at {:.1f}-{:.1f}s could not be decoded: {}", w.start, w.end, grabbed.error));
+            ++failed;
+            continue;
+        }
         DescribeRequest req;
         req.start_sec = w.start;
         req.end_sec = w.end;
         req.prompt_template = prompt;
-        try {
-            for (Frame& f : source->grab(spread_times(w.start, w.end, depth.frames),
-                                         ctx.pipeline.verification.image_max_side, run.cancel)) {
-                req.frames.push_back({f.time_sec, std::move(f.image)});
-            }
-        } catch (const Cancelled&) {
-            throw;
-        } catch (const Error& e) {
-            // One undecodable window must not cost the whole script.
-            run.warn(std::format("frames at {:.1f}-{:.1f}s could not be decoded: {}", w.start, w.end, e.what()));
-            ++failed;
-            source = ctx.registry->create_frame_source(ctx.pipeline.indexing);  // fresh decoder state
-            source->open(video);
-            continue;
-        }
+        req.frames = std::move(grabbed.frames);
         if (req.frames.empty()) continue;
         SceneDescription d;
         try {
@@ -324,7 +348,7 @@ Json run_analyze_job(const Json& request, const JobContext& ctx, const EventSink
     const fs::path file = store.analysis_file();
     AnalysisDocument doc = fs::exists(file) ? AnalysisDocument::load(file) : AnalysisDocument{};
     doc.depth = depth_name;
-    if (ctx.encoder) doc.encoder = ctx.encoder_key;
+    if (ctx.has_encoder()) doc.encoder = ctx.encoder_key;
     std::set<std::string> done_stages(doc.stages.begin(), doc.stages.end());
     const std::function<void()> save = [&] {
         doc.stages.assign(done_stages.begin(), done_stages.end());
@@ -346,7 +370,7 @@ Json run_analyze_job(const Json& request, const JobContext& ctx, const EventSink
             const size_t before = doc.annotations.size();
             bool completed = false;
             if (stage == "tags") {
-                if (ctx.encoder && store.has_embeddings(ctx.encoder_key)) {
+                if (ctx.has_encoder() && store.has_embeddings(ctx.encoder_key)) {
                     completed = run_tags(run, *ctx.load_embeddings(store), cuts, duration);
                 } else {
                     run.warn("tag scan skipped: the video has no index for the active frame encoder");

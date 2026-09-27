@@ -590,9 +590,18 @@ class LoadedModel {
 }
 
 class MemoryInfo {
-  const MemoryInfo({required this.rssBytes, this.physicalBytes = 0, this.budgetBytes, this.models = const []});
+  const MemoryInfo({
+    required this.rssBytes,
+    this.peakRssBytes = 0,
+    this.physicalBytes = 0,
+    this.gpuBytes = 0,
+    this.budgetBytes,
+    this.models = const [],
+  });
   factory MemoryInfo.fromJson(JsonMap j) => MemoryInfo(
     rssBytes: asInt(j['rss_bytes']),
+    peakRssBytes: asInt(j['peak_rss_bytes']),
+    gpuBytes: asInt(j['gpu_bytes']),
     physicalBytes: asInt(j['physical_bytes']),
     budgetBytes: j['budget_bytes'] is num ? asInt(j['budget_bytes']) : null,
     models: asList(j['models']).map((m) => LoadedModel.fromJson(asMap(m))).toList(growable: false),
@@ -600,7 +609,13 @@ class MemoryInfo {
 
   /// Resident memory of the whole process (engine and UI).
   final int rssBytes;
+
+  /// Highest resident memory since the app started.
+  final int peakRssBytes;
   final int physicalBytes;
+
+  /// Memory the GPU may use for models (0 without a GPU).
+  final int gpuBytes;
   final int? budgetBytes;
   final List<LoadedModel> models;
 }

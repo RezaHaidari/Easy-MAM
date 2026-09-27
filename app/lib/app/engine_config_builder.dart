@@ -50,7 +50,12 @@ class EngineConfigBuilder {
         onnxThreads: settings.threads,
         llamaThreads: settings.threads,
         llamaGpuLayers: settings.gpuLayers,
-        memory: MemoryOptions(keepWarmSec: settings.keepModelsMinutes * 60, budgetMb: settings.memoryLimitGb * 1024),
+        memory: MemoryOptions(
+          keepWarmSec: settings.keepModelsMinutes * 60,
+          budgetMb: settings.memoryLimitGb * 1024,
+          // null lets the engine decide by installed memory
+          nearLossless: settings.exactResults ? false : null,
+        ),
       ),
       models: ModelSelection(
         frameEncoder: _modelRef(settings, ModelRole.frameEncoder),

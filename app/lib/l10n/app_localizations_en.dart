@@ -407,6 +407,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get exactResults => 'Exact results';
+
+  @override
+  String get exactResultsDescription =>
+      'On Macs with 8 GB, the engine saves memory with near-lossless settings (8-bit model cache, reused prompt prefix). Turn on for bit-identical results at the cost of more memory and time.';
+
+  @override
   String get example1 => 'a person riding a bicycle';
 
   @override
@@ -656,6 +663,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String memoryGpu(String size) {
+    return 'GPU can use $size';
+  }
+
+  @override
   String get memoryInUse => 'Memory in use';
 
   @override
@@ -670,6 +682,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String memoryOfTotal(String used, String total) {
     return '$used of $total';
+  }
+
+  @override
+  String memoryPeak(String size) {
+    return 'Peak $size';
   }
 
   @override

@@ -787,6 +787,18 @@ abstract class AppLocalizations {
   /// **'The analysis engine could not be loaded: {reason}'**
   String engineUnavailable(String reason);
 
+  /// No description provided for @exactResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact results'**
+  String get exactResults;
+
+  /// No description provided for @exactResultsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'On Macs with 8 GB, the engine saves memory with near-lossless settings (8-bit model cache, reused prompt prefix). Turn on for bit-identical results at the cost of more memory and time.'**
+  String get exactResultsDescription;
+
   /// No description provided for @example1.
   ///
   /// In en, this message translates to:
@@ -1219,6 +1231,12 @@ abstract class AppLocalizations {
   /// **'Freed {amount}'**
   String memoryFreed(String amount);
 
+  /// GPU working set available to models
+  ///
+  /// In en, this message translates to:
+  /// **'GPU can use {size}'**
+  String memoryGpu(String size);
+
   /// No description provided for @memoryInUse.
   ///
   /// In en, this message translates to:
@@ -1248,6 +1266,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{used} of {total}'**
   String memoryOfTotal(String used, String total);
+
+  /// Highest memory use since start
+  ///
+  /// In en, this message translates to:
+  /// **'Peak {size}'**
+  String memoryPeak(String size);
 
   /// No description provided for @mergeGap.
   ///

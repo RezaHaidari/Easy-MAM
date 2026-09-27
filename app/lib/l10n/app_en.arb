@@ -247,6 +247,8 @@
       }
     }
   },
+  "exactResults": "Exact results",
+  "exactResultsDescription": "On Macs with 8 GB, the engine saves memory with near-lossless settings (8-bit model cache, reused prompt prefix). Turn on for bit-identical results at the cost of more memory and time.",
   "example1": "a person riding a bicycle",
   "example2": "a dog",
   "example3": "crowd cheering",
@@ -396,6 +398,15 @@
       }
     }
   },
+  "memoryGpu": "GPU can use {size}",
+  "@memoryGpu": {
+    "description": "GPU working set available to models",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "memoryInUse": "Memory in use",
   "memoryLimit": "Memory limit for models",
   "memoryLimitAuto": "Automatic (60% of RAM)",
@@ -407,6 +418,15 @@
         "type": "String"
       },
       "total": {
+        "type": "String"
+      }
+    }
+  },
+  "memoryPeak": "Peak {size}",
+  "@memoryPeak": {
+    "description": "Highest memory use since start",
+    "placeholders": {
+      "size": {
         "type": "String"
       }
     }

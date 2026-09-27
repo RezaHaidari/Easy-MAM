@@ -1,12 +1,16 @@
 #include "embed/ort_env.h"
 
 #include <algorithm>
+#include <optional>
+#include <set>
 #include <chrono>
 #include <unordered_map>
 
 #include "common/error.h"
 #include "common/log.h"
+#include "common/memory.h"
 #include "common/strings.h"
+#include "index/data_cache.h"
 
 #if __has_include(<dml_provider_factory.h>)
 #include <dml_provider_factory.h>
@@ -64,9 +68,23 @@ public:
         return data_.contains(key(model, provider));
     }
 
+    // The provider measured fastest for this model file, if any.
+    std::optional<std::string> chosen(const fs::path& model) const {
+        const auto it = data_.find(key(model, "fastest"));
+        if (it == data_.end() || !it->is_string()) return std::nullopt;
+        return it->get<std::string>();
+    }
+
+    void choose(const fs::path& model, const std::string& provider) { store(key(model, "fastest"), provider); }
+
     void remember(const fs::path& model, const std::string& provider, const std::string& error) {
+        store(key(model, provider), error.substr(0, 300));
+    }
+
+private:
+    void store(const std::string& k, const std::string& value) {
         if (file_.empty()) return;
-        data_[key(model, provider)] = error.substr(0, 300);
+        data_[k] = value;
         try {
             fs::create_directories(file_.parent_path());
             write_file_atomic(file_, data_.dump(1));
@@ -75,7 +93,6 @@ public:
         }
     }
 
-private:
     static std::string key(const fs::path& model, const std::string& provider) {
         std::error_code ec;
         const auto size = fs::file_size(model, ec);
@@ -89,6 +106,109 @@ private:
 
     fs::path file_;
     Json data_ = Json::object();
+};
+
+// Which compiled-model folder (CoreML's ModelCacheDirectory/<hash>) belongs to which model
+// file, so stale copies can be deleted: they are large (a copy of the weights each) and are
+// otherwise never cleaned up.
+class CompiledCache {
+public:
+    static constexpr int64_t kMaxUnknownBytes = int64_t{4} << 30;
+    // Untracked folders (compiled before tracking, or by a model now served by another
+    // provider) older than this go; one still in use is simply compiled again, then tracked.
+    static constexpr auto kMaxUnknownAge = std::chrono::hours(24 * 7);
+
+    explicit CompiledCache(fs::path dir) : dir_(std::move(dir)), index_file_(dir_ / "index.json") {
+        std::error_code ec;
+        if (fs::exists(index_file_, ec)) {
+            try {
+                index_ = parse_json(read_text_file(index_file_), "index.json");
+            } catch (const Error&) {
+                index_ = Json::object();
+            }
+        }
+        if (!index_.is_object()) index_ = Json::object();
+    }
+
+    std::set<std::string> folders() const {
+        std::set<std::string> out;
+        std::error_code ec;
+        if (!fs::is_directory(dir_, ec)) return out;
+        for (const auto& e : fs::directory_iterator(dir_, ec)) {
+            if (e.is_directory(ec)) out.insert(path_to_utf8(e.path().filename()));
+        }
+        return out;
+    }
+
+    // Before loading `model`: drop its folders compiled from another version of the file,
+    // folders of deleted models, and unknown folders beyond the size cap.
+    void prune(const fs::path& model) {
+        const std::string path = path_to_utf8(model);
+        const std::string signature = file_signature(model);
+        std::error_code ec;
+        for (auto it = index_.begin(); it != index_.end();) {
+            const std::string owner = get_or<std::string>(it.value(), "model", "");
+            const bool stale = owner == path ? get_or<std::string>(it.value(), "signature", "") != signature
+                                             : !fs::exists(path_from_utf8(owner), ec);
+            if (stale) {
+                log_info("removing compiled model cache of {}", path_to_utf8(path_from_utf8(owner).filename()));
+                fs::remove_all(dir_ / it.key(), ec);
+                it = index_.erase(it);
+            } else {
+                ++it;
+            }
+        }
+        std::vector<std::pair<fs::file_time_type, fs::path>> unknown;
+        int64_t unknown_bytes = 0;
+        for (const std::string& f : folders()) {
+            if (index_.contains(f)) continue;
+            const fs::path folder = dir_ / f;
+            int64_t bytes = 0;
+            for (const auto& e : fs::recursive_directory_iterator(folder, ec)) {
+                if (e.is_regular_file(ec)) bytes += static_cast<int64_t>(e.file_size(ec));
+            }
+            unknown_bytes += bytes;
+            unknown.emplace_back(fs::last_write_time(folder, ec), folder);
+        }
+        std::sort(unknown.begin(), unknown.end());
+        const auto too_old = fs::file_time_type::clock::now() - kMaxUnknownAge;
+        for (const auto& [written, folder] : unknown) {
+            if (unknown_bytes <= kMaxUnknownBytes && written >= too_old) break;
+            int64_t bytes = 0;
+            for (const auto& e : fs::recursive_directory_iterator(folder, ec)) {
+                if (e.is_regular_file(ec)) bytes += static_cast<int64_t>(e.file_size(ec));
+            }
+            log_info("removing an old compiled model cache ({} MB)", bytes >> 20);
+            fs::remove_all(folder, ec);
+            unknown_bytes -= bytes;
+        }
+        save();
+    }
+
+    // After loading `model`: folders that appeared belong to it.
+    void claim(const fs::path& model, const std::set<std::string>& before) {
+        bool changed = false;
+        for (const std::string& f : folders()) {
+            if (before.contains(f) || index_.contains(f)) continue;
+            index_[f] = Json{{"model", path_to_utf8(model)}, {"signature", file_signature(model)}};
+            changed = true;
+        }
+        if (changed) save();
+    }
+
+private:
+    void save() {
+        try {
+            fs::create_directories(dir_);
+            write_file_atomic(index_file_, index_.dump(1));
+        } catch (const std::exception& e) {
+            log_debug("cannot write compiled model index: {}", e.what());
+        }
+    }
+
+    fs::path dir_;
+    fs::path index_file_;
+    Json index_ = Json::object();
 };
 
 bool provider_compiled(const std::string& ort_name) {
@@ -169,33 +289,98 @@ std::vector<std::string> ort_available_providers() {
     return providers;
 }
 
-OrtSessionHandle create_ort_session(const fs::path& model, const RuntimeOptions& runtime) {
+OrtSessionHandle create_ort_session(const fs::path& model, const RuntimeOptions& runtime, const OrtProbe& probe) {
     if (!fs::exists(model)) throw Error(ErrorCode::NotFound, "ONNX model not found: " + path_to_utf8(model));
     std::string last_error;
     ProviderFailures failures(runtime.provider_cache_dir);
-    for (const std::string& provider : expand_providers(runtime.onnx_providers)) {
+    const std::string name = path_to_utf8(model.filename());
+
+    auto try_create = [&](const std::string& provider) -> std::optional<OrtSessionHandle> {
         try {
             Ort::SessionOptions so;
             so.SetGraphOptimizationLevel(GraphOptimizationLevel::ORT_ENABLE_ALL);
-            if (runtime.onnx_threads > 0) so.SetIntraOpNumThreads(runtime.onnx_threads);
+            // ORT's default spreads work over every core; on Apple Silicon the efficiency
+            // cores then hold the performance ones back.
+            so.SetIntraOpNumThreads(runtime.onnx_threads > 0 ? runtime.onnx_threads : compute_threads());
             // The CPU arena only ever grows to the largest batch seen; without it,
             // buffers go back to the heap after each run (and to the OS on trim).
             if (!runtime.memory.onnx_cpu_arena) so.DisableCpuMemArena();
             if (provider.starts_with("coreml") && failures.failed_before(model, provider)) {
-                log_info("skipping provider '{}' for {}: it failed on this model before", provider,
-                         path_to_utf8(model.filename()));
-                continue;
+                log_info("skipping provider '{}' for {}: it failed on this model before", provider, name);
+                return std::nullopt;
             }
-            if (!append_provider(so, provider, runtime)) continue;
+            std::optional<CompiledCache> compiled;
+            std::set<std::string> before;
+            if (provider.starts_with("coreml") && !runtime.provider_cache_dir.empty()) {
+                compiled.emplace(runtime.provider_cache_dir / provider);
+                compiled->prune(model);
+                before = compiled->folders();
+            }
+            if (!append_provider(so, provider, runtime)) return std::nullopt;
             auto session = std::make_unique<Ort::Session>(ort_env(), model.c_str(), so);
-            log_info("loaded {} with ONNX Runtime provider '{}'", path_to_utf8(model.filename()), provider);
-            return {std::move(session), provider};
+            if (compiled) compiled->claim(model, before);
+            return OrtSessionHandle{std::move(session), provider};
         } catch (const Ort::Exception& e) {
             last_error = e.what();
-            log_warn("provider '{}' failed for {}: {}", provider, path_to_utf8(model.filename()), e.what());
+            log_warn("provider '{}' failed for {}: {}", provider, name, e.what());
             // CoreML compile failures are deterministic for a given model file; others
             // (e.g. CUDA out of memory) can be transient and are retried next time.
             if (provider.starts_with("coreml")) failures.remember(model, provider, e.what());
+            return std::nullopt;
+        }
+    };
+
+    // Keep the compiled-model caches tidy whichever provider wins.
+    if (!runtime.provider_cache_dir.empty()) {
+        for (const char* p : {"coreml", "coreml-nn"}) {
+            std::error_code ec;
+            if (fs::is_directory(runtime.provider_cache_dir / p, ec)) CompiledCache(runtime.provider_cache_dir / p).prune(model);
+        }
+    }
+    std::vector<std::string> order = expand_providers(runtime.onnx_providers);
+    const bool automatic =
+        probe && order.size() > 1 &&
+        std::find(runtime.onnx_providers.begin(), runtime.onnx_providers.end(), "auto") != runtime.onnx_providers.end();
+    if (automatic) {
+        if (const auto fastest = failures.chosen(model)) {
+            // Measured before: try that provider first (the others remain as fallbacks).
+            const auto it = std::find(order.begin(), order.end(), *fastest);
+            if (it != order.end()) std::rotate(order.begin(), it, it + 1);
+        } else {
+            // First load of this file: time each provider on a representative input.
+            std::optional<OrtSessionHandle> best;
+            double best_ms = 0;
+            for (const std::string& provider : order) {
+                auto handle = try_create(provider);
+                if (!handle) continue;
+                try {
+                    probe(*handle->session);  // warm-up (first runs build kernels and caches)
+                    const auto t0 = std::chrono::steady_clock::now();
+                    probe(*handle->session);
+                    probe(*handle->session);
+                    const double ms =
+                        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() / 2;
+                    log_info("{}: {:.0f} ms per batch with '{}'", name, ms, provider);
+                    if (!best || ms < best_ms) {
+                        best = std::move(handle);  // the slower session is freed here
+                        best_ms = ms;
+                    }
+                } catch (const Ort::Exception& e) {
+                    log_warn("provider '{}' cannot run {}: {}", provider, name, e.what());
+                    if (provider.starts_with("coreml")) failures.remember(model, provider, e.what());
+                }
+            }
+            if (best) {
+                failures.choose(model, best->provider);
+                log_info("loaded {} with ONNX Runtime provider '{}' (fastest here)", name, best->provider);
+                return std::move(*best);
+            }
+        }
+    }
+    for (const std::string& provider : order) {
+        if (auto handle = try_create(provider)) {
+            log_info("loaded {} with ONNX Runtime provider '{}'", name, provider);
+            return std::move(*handle);
         }
     }
     throw Error(ErrorCode::Model, "cannot load ONNX model " + path_to_utf8(model) + ": " + last_error);

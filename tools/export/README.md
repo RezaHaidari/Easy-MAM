@@ -21,6 +21,10 @@ Each folder gets a `model.json` (spec), the ONNX graphs, the tokenizer and a
 runtime; cosine similarity above 0.99 means preprocessing, tokenization and
 the graphs agree.
 
+`prepare_models.py <model folder>` writes `text_encoder.fp16.onnx`, a
+half-precision copy of the text encoder (half the memory, near-lossless). The
+engine uses it only in near-lossless mode (see `docs/configuration.md`).
+
 `test_clip_tokenizer_parity.py` checks the C++ CLIP BPE tokenizer against
 open_clip's reference implementation on the real 49k vocabulary (it runs in
 CI).

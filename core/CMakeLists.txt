@@ -54,6 +54,7 @@ set(EMAI_CORE_SOURCES
     src/tokenize/clip_bpe_tokenizer.cpp
     src/embed/ort_env.cpp
     src/embed/onnx_clip_model.cpp
+    src/embed/text_cache.cpp
     src/scoring/concept_scorer.cpp
     src/temporal/smoothing.cpp
     src/temporal/segments.cpp

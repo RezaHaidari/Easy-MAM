@@ -189,12 +189,12 @@ Json run_search_job(const Json& request, const JobContext& ctx, const EventSink&
     }
 
     // ---- visual: frame embeddings of each video ------------------------------------------------
-    if (want_visual && ctx.encoder && (kinds.empty() || kinds.contains("visual"))) {
-        const auto prompts = expand_prompts(query, ctx.encoder->info().prompt_templates);
-        const Matrix prompt_emb = ctx.text_cache->encode(*ctx.encoder, ctx.encoder_key, prompts);
+    if (want_visual && ctx.has_encoder() && (kinds.empty() || kinds.contains("visual"))) {
+        const auto prompts = expand_prompts(query, ctx.encoder_info.prompt_templates);
+        const Matrix prompt_emb = ctx.text_cache->encode(ctx.encoder, ctx.text_key, prompts);
         const std::vector<float> concept_vec = concept_vector(prompt_emb);
         const Json& cal = ctx.pipeline.scoring.calibration;
-        const Calibration calibration = cal.is_object() ? Calibration::from_json(cal) : ctx.encoder->info().calibration;
+        const Calibration calibration = cal.is_object() ? Calibration::from_json(cal) : ctx.encoder_info.calibration;
         std::vector<std::string> bg_prompts = ctx.pipeline.scoring.background_prompts;
         if (bg_prompts.empty() && !ctx.pipeline.scoring.background_prompts_file.empty()) {
             const fs::path p = ctx.config->resource(ctx.pipeline.scoring.background_prompts_file);
@@ -205,7 +205,7 @@ Json run_search_job(const Json& request, const JobContext& ctx, const EventSink&
             }
         }
         const Matrix bg_emb =
-            bg_prompts.empty() ? Matrix() : ctx.text_cache->encode(*ctx.encoder, ctx.encoder_key, bg_prompts);
+            bg_prompts.empty() ? Matrix() : ctx.text_cache->encode(ctx.encoder, ctx.text_key, bg_prompts);
         for (size_t v = 0; v < videos.size(); ++v) {
             cancel.throw_if_cancelled();
             emit(events::progress("searching", static_cast<double>(v) / videos.size()));

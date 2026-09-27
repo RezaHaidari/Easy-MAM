@@ -8,6 +8,7 @@
 
 #include "common/error.h"
 #include "common/log.h"
+#include "common/memory.h"
 #include "common/strings.h"
 
 namespace emai {
@@ -17,10 +18,12 @@ WhisperTranscriber::WhisperTranscriber(const ModelSpec& spec, const RuntimeOptio
     default_language_ = get_or<std::string>(p, "language", default_language_);
     beam_size_ = std::max(1, get_or(p, "beam_size", beam_size_));
     translate_ = get_or(p, "translate", translate_);
-    threads_ = runtime.llama_threads > 0 ? runtime.llama_threads
-                                         : static_cast<int>(std::clamp(std::thread::hardware_concurrency(), 1u, 8u));
+    threads_ = runtime.llama_threads > 0 ? runtime.llama_threads : std::min(8, compute_threads());
     whisper_context_params cp = whisper_context_default_params();
     cp.use_gpu = get_or(p, "use_gpu", true) && runtime.llama_gpu_layers.value_or(-1) != 0;
+    // Smaller attention buffers and faster encoding on the GPU (near-lossless mode; the
+    // exact mode keeps whisper.cpp's default).
+    if (runtime.memory.near_lossless_enabled()) cp.flash_attn = get_or(p, "flash_attn", cp.use_gpu);
     const std::string model = path_to_utf8(spec.file("model", "model.bin"));
     // Weights only: the (large) decoding state is created per transcription and freed after it.
     ctx_ = whisper_init_from_file_with_params_no_state(model.c_str(), cp);

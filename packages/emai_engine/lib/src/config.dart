@@ -8,6 +8,8 @@ class MemoryOptions {
     this.budgetMb = 0,
     this.indexCacheMb = 256,
     this.onnxCpuArena = false,
+    this.exclusiveModels,
+    this.nearLossless,
   });
 
   /// Unload a model after this long unused (0 = keep loaded).
@@ -21,12 +23,21 @@ class MemoryOptions {
   final int indexCacheMb;
   final bool onnxCpuArena;
 
+  /// Unload idle models before loading another; null = automatic (on at 16 GB or less).
+  final bool? exclusiveModels;
+
+  /// Near-lossless savers (8-bit KV cache, fp16 text encoder, reusable prompt prefix);
+  /// null = automatic (on at 8 GB or less), false = exact results.
+  final bool? nearLossless;
+
   JsonMap toJson() => {
     'keep_warm_sec': keepWarmSec,
     'context_idle_sec': contextIdleSec,
     'budget_mb': budgetMb,
     'index_cache_mb': indexCacheMb,
     'onnx_cpu_arena': onnxCpuArena,
+    'exclusive_models': ?exclusiveModels,
+    'near_lossless': ?nearLossless,
   };
 }
 

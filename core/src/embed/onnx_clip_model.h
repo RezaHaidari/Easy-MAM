@@ -2,6 +2,8 @@
 
 #include <array>
 #include <memory>
+#include <mutex>
+#include <shared_mutex>
 #include <string>
 
 #include "config/engine_config.h"
@@ -20,6 +22,9 @@ class BackendRegistry;
 //   image {size, resize: squash|shortest_center_crop, mean, std, input, output},
 //   text {input, output, attention_mask_input, context_length, lowercase},
 //   tokenizer {type, ...}, calibration {...}, prompt_templates [...]
+//
+// The two ONNX sessions are created the first time they are needed (indexing only
+// needs the image graph, searching only the text graph) and released when idle.
 class OnnxClipModel final : public IEmbeddingModel {
 public:
     OnnxClipModel(const ModelSpec& spec, const RuntimeOptions& runtime, const BackendRegistry& registry);
@@ -28,10 +33,19 @@ public:
     int batch_size() const override { return batch_size_; }
     Matrix encode_images(const std::vector<const ImageRGB8*>& images) override;
     Matrix encode_texts(const std::vector<std::string>& texts) override;
+    bool release_buffers() override;
 
-    const std::string& image_provider() const { return image_provider_; }
+    const std::string& image_provider();
+
+    // The text graph that will be used: the half-precision copy
+    // ("text_encoder.fp16.onnx", or params.text_model_fp16) when it exists and
+    // near-lossless mode is on, otherwise params.text_model.
+    static fs::path text_model_file(const ModelSpec& spec, const RuntimeOptions& runtime);
 
 private:
+    void ensure_image();  // caller holds sessions_ exclusively
+    void ensure_text();   // caller holds sessions_ exclusively
+
     Matrix run_image_batch(const std::vector<const ImageRGB8*>& images, size_t begin, size_t end);
     Matrix run_text_batch(const std::vector<std::vector<int64_t>>& ids, size_t begin, size_t end);
     static Matrix read_output(Ort::Value& value, const std::string& name);
@@ -52,6 +66,13 @@ private:
     int context_length_ = 77;
     bool lowercase_ = true;
 
+    ModelSpec spec_;
+    RuntimeOptions runtime_;
+    std::string wanted_image_input_, wanted_image_output_;
+    std::string wanted_text_input_, wanted_text_output_, wanted_text_mask_;
+
+    // Runs hold it shared; creating or releasing a session holds it exclusively.
+    std::shared_mutex sessions_;
     std::unique_ptr<Ort::Session> image_session_;
     std::unique_ptr<Ort::Session> text_session_;
     std::string image_provider_;

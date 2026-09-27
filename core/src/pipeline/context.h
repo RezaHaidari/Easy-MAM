@@ -21,8 +21,13 @@ struct JobContext {
     std::shared_ptr<const EngineConfig> config;
     PipelineConfig pipeline;
 
-    std::shared_ptr<IEmbeddingModel> encoder;  // nullptr when no frame encoder is configured
-    std::string encoder_key;  // cache key of the active encoder
+    // Lazily loads (and leases) the frame encoder; empty when none is configured. Hold the
+    // returned pointer only while the model is needed, so the engine can unload it for the next one.
+    std::function<std::shared_ptr<IEmbeddingModel>()> encoder;
+    EmbeddingModelInfo encoder_info;  // from model.json: prompt templates and calibration, no loading
+    std::string encoder_key;          // cache key of the active encoder (indexes)
+    std::string text_key;             // cache key of its text embeddings (model file + precision)
+    bool has_encoder() const { return static_cast<bool>(encoder); }
 
     ModelSpec shot_spec;
     std::string shot_key;  // cache key of the shot detector (id + params hash)

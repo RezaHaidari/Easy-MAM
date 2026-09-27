@@ -38,6 +38,13 @@ public:
     virtual int batch_size() const = 0;
     virtual Matrix encode_images(const std::vector<const ImageRGB8*>& images) = 0;
     virtual Matrix encode_texts(const std::vector<std::string>& texts) = 0;
+    // Drop working state that is rebuilt on demand (e.g. ONNX sessions). Returns true
+    // when something was released.
+    virtual bool release_buffers() { return false; }
 };
+
+// What model.json says about an encoder, without loading it: prompt templates,
+// calibration and (when given) the embedding size.
+EmbeddingModelInfo embedding_info_from_params(const std::string& id, const Json& params);
 
 }  // namespace emai

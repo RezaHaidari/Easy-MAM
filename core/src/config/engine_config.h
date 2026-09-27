@@ -25,6 +25,17 @@ struct MemoryOptions {
     int64_t budget_mb = 0;
     int64_t index_cache_mb = 256;  // frame-embedding indexes kept for fast repeat searches
     bool onnx_cpu_arena = false;   // ORT's CPU arena never shrinks; off returns memory after each run
+    // Keep only one model loaded while another loads (idle ones are unloaded first).
+    // Unset = automatic: on when physical memory is 16 GB or less (unified memory
+    // shared with the GPU fills up quickly).
+    std::optional<bool> exclusive_models;
+    // Near-lossless memory/speed savers: 8-bit KV cache for the vision-language model,
+    // the fp16 text encoder when one is installed, and a reusable prompt prefix. Outputs
+    // can differ very slightly from the exact path. Unset = automatic: on at 8 GB or less.
+    std::optional<bool> near_lossless;
+
+    bool exclusive() const;
+    bool near_lossless_enabled() const;
 };
 
 // Hardware/runtime knobs shared by all backends.

@@ -60,10 +60,17 @@ provider list falls back to the CPU when a GPU provider fails to load.
 
 On macOS, CoreML compiles each model the first time it is loaded (about 10 s
 for a SigLIP 2 encoder). Compiled models are kept in `<cache>/providers/`,
-so later starts skip this. When CoreML's ML Program format rejects a model,
+so later starts skip this; copies compiled from an older version of a model
+file are deleted automatically. When CoreML's ML Program format rejects a model,
 its NeuralNetwork format is tried before the CPU, and the failure is recorded
-so the next start goes straight to the provider that works. Clearing the cache
-in Settings resets both.
+so the next start goes straight to the provider that works.
+
+With `onnx_providers: ["auto"]` (the default), the first load of each model file
+times every available provider on a representative batch and keeps the fastest;
+later loads use that choice directly. An accelerator is not always faster: the
+onnx-community SigLIP 2 exports are split by CoreML into about 80 pieces, and on
+an M2 the CPU runs them 1.8× (images) to 4× (text) faster. Clearing the cache in
+Settings forgets the measurements and recorded failures.
 
 Hardware video decoding (VideoToolbox, CUDA, VAAPI, D3D11VA) falls back to
 software decoding for the rest of a job if the hardware decoder fails

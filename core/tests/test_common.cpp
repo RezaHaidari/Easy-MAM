@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
 #include <cmath>
+#include <memory>
 #include <string>
 #include <thread>
 #include <vector>
@@ -8,6 +9,7 @@
 #include "common/fp16.h"
 #include "common/image.h"
 #include "common/log.h"
+#include "embed/text_cache.h"
 #include "common/strings.h"
 #include "index/fingerprint.h"
 #include "index/video_index.h"
@@ -101,4 +103,63 @@ TEST_CASE("a log tap sees only its own thread's messages, and nests") {
     CHECK(inner == std::vector<std::string>{"warn:two"});
     Log::set_sink(nullptr);
     Log::set_level(saved);
+}
+
+namespace {
+// Encodes each text as a 3-d vector derived from its length; counts calls.
+struct CountingEncoder final : IEmbeddingModel {
+    EmbeddingModelInfo info_;
+    int text_calls = 0;
+    size_t texts_encoded = 0;
+    const EmbeddingModelInfo& info() const override { return info_; }
+    int batch_size() const override { return 4; }
+    Matrix encode_images(const std::vector<const ImageRGB8*>&) override { return {}; }
+    Matrix encode_texts(const std::vector<std::string>& texts) override {
+        ++text_calls;
+        texts_encoded += texts.size();
+        Matrix m(static_cast<int>(texts.size()), 3);
+        for (size_t i = 0; i < texts.size(); ++i) {
+            m.row(static_cast<int>(i))[0] = static_cast<float>(texts[i].size());
+            m.row(static_cast<int>(i))[1] = 1.0f;
+        }
+        return m;
+    }
+};
+}  // namespace
+
+TEST_CASE("text embeddings persist on disk, so a later run needs no encoder") {
+    const fs::path dir = fs::temp_directory_path() / "emai-text-cache";
+    fs::remove_all(dir);
+    auto model = std::make_shared<CountingEncoder>();
+    int loads = 0;
+    const TextEmbeddingCache::Loader load = [&] {
+        ++loads;
+        return std::static_pointer_cast<IEmbeddingModel>(model);
+    };
+
+    TextEmbeddingCache first;
+    first.set_directory(dir);
+    const Matrix a = first.encode(load, "enc|v1", {"a horse", "a car", "a horse"});
+    CHECK(a.rows == 3);
+    CHECK(a.row(0)[0] == 7.0f);
+    CHECK(loads == 1);
+    CHECK(model->texts_encoded == 2);  // duplicates encoded once
+    first.encode(load, "enc|v1", {"a car"});
+    CHECK(loads == 1);  // all cached: the model is not even requested
+
+    // A new process: read back from disk, nothing encoded.
+    TextEmbeddingCache second;
+    second.set_directory(dir);
+    const Matrix b = second.encode(load, "enc|v1", {"a car", "a horse"});
+    CHECK(loads == 1);
+    CHECK(b.row(0)[0] == 5.0f);
+    CHECK(b.row(1)[0] == 7.0f);
+
+    // Clearing memory keeps the file; another encoder key (new model file) starts empty.
+    second.clear();
+    second.encode(load, "enc|v1", {"a horse"});
+    CHECK(loads == 1);
+    second.encode(load, "enc|v2", {"a horse"});
+    CHECK(loads == 2);
+    fs::remove_all(dir);
 }

@@ -33,7 +33,9 @@ Json run_index_job(const Json& request, const JobContext& ctx, const EventSink& 
     const auto started = std::chrono::steady_clock::now();
     const std::string video_str = get_or<std::string>(request, "video", "");
     if (video_str.empty()) throw Error(ErrorCode::InvalidArgument, "index request needs 'video'");
-    if (!ctx.encoder) throw Error(ErrorCode::InvalidArgument, "no frame encoder model is configured (models.frame_encoder)");
+    if (!ctx.has_encoder()) {
+        throw Error(ErrorCode::InvalidArgument, "no frame encoder model is configured (models.frame_encoder)");
+    }
     const bool force = get_or(request, "force", false);
     const fs::path video = path_from_utf8(video_str);
     const PipelineConfig& pc = ctx.pipeline;
@@ -140,7 +142,10 @@ Json run_index_job(const Json& request, const JobContext& ctx, const EventSink& 
     }
 
     // ---- embedding worker (overlaps inference with decoding) ---------------------------
-    BoundedQueue<EmbedItem> queue(static_cast<size_t>(std::max(8, ctx.encoder->batch_size() * 4)));
+    // The encoder is loaded only now that frames really have to be embedded.
+    const std::shared_ptr<IEmbeddingModel> encoder = need_embed ? ctx.encoder() : nullptr;
+    const int batch_size = encoder ? encoder->batch_size() : 8;
+    BoundedQueue<EmbedItem> queue(static_cast<size_t>(std::max(8, batch_size * 4)));
     EmbeddingIndex index;
     index.encoder_key = ctx.encoder_key;
     index.fps = pc.indexing.fps;
@@ -157,14 +162,14 @@ Json run_index_job(const Json& request, const JobContext& ctx, const EventSink& 
                     cancel.throw_if_cancelled();
                     std::vector<const ImageRGB8*> ptrs;
                     for (const auto& item : batch) ptrs.push_back(&item.image);
-                    index.embeddings.append_rows(ctx.encoder->encode_images(ptrs));
+                    index.embeddings.append_rows(encoder->encode_images(ptrs));
                     for (const auto& item : batch) index.times.push_back(item.time_sec);
                     embedded += batch.size();
                     batch.clear();
                 };
                 while (auto item = queue.pop()) {
                     batch.push_back(std::move(*item));
-                    if (static_cast<int>(batch.size()) >= ctx.encoder->batch_size()) flush();
+                    if (static_cast<int>(batch.size()) >= batch_size) flush();
                 }
                 flush();
             } catch (...) {

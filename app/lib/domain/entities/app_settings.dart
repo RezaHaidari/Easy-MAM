@@ -22,6 +22,7 @@ class AppSettings {
     this.keepModelsMinutes = 15,
     this.memoryLimitGb = 0,
     this.proxyPreview = true,
+    this.exactResults = false,
     this.logLevel = 'info',
     this.pipeline = const {},
     this.extra = const {},
@@ -39,6 +40,7 @@ class AppSettings {
       'keep_models_minutes',
       'proxy_preview',
       'memory_limit_gb',
+      'exact_results',
     };
     return AppSettings(
       themeMode: ThemeMode.values.asNameMap()[j['theme']] ?? ThemeMode.system,
@@ -57,6 +59,7 @@ class AppSettings {
       keepModelsMinutes: asIntOr(j['keep_models_minutes'], 15),
       memoryLimitGb: asIntOr(j['memory_limit_gb'], 0),
       proxyPreview: asBoolOr(j['proxy_preview'], true),
+      exactResults: asBoolOr(j['exact_results'], false),
       logLevel: j['log_level'] as String? ?? 'info',
       pipeline: asJsonMap(j['pipeline']),
       extra: Map.fromEntries(j.entries.where((e) => !known.contains(e.key))),
@@ -94,6 +97,10 @@ class AppSettings {
 
   /// Play the proxy (instead of the original) in the workspace.
   final bool proxyPreview;
+
+  /// Turn off the near-lossless memory savers the engine uses on 8 GB machines,
+  /// so results are bit-identical to the full-precision path.
+  final bool exactResults;
   final String logLevel;
 
   /// Overrides merged over config/pipeline.defaults.json.
@@ -114,6 +121,7 @@ class AppSettings {
     int? keepModelsMinutes,
     int? memoryLimitGb,
     bool? proxyPreview,
+    bool? exactResults,
     String? logLevel,
     JsonMap? pipeline,
   }) => AppSettings(
@@ -130,6 +138,7 @@ class AppSettings {
     keepModelsMinutes: keepModelsMinutes ?? this.keepModelsMinutes,
     memoryLimitGb: memoryLimitGb ?? this.memoryLimitGb,
     proxyPreview: proxyPreview ?? this.proxyPreview,
+    exactResults: exactResults ?? this.exactResults,
     logLevel: logLevel ?? this.logLevel,
     pipeline: pipeline ?? this.pipeline,
     extra: extra,
@@ -160,6 +169,7 @@ class AppSettings {
     'keep_models_minutes': keepModelsMinutes,
     'memory_limit_gb': memoryLimitGb,
     'proxy_preview': proxyPreview,
+    'exact_results': exactResults,
     'log_level': logLevel,
     'pipeline': pipeline,
   };

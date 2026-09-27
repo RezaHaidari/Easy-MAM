@@ -85,6 +85,9 @@ struct Harness {
     std::unique_ptr<Engine> engine;
 
     Harness(const std::string& name, Json memory) {
+        // Automatic settings depend on the machine; tests choose them explicitly.
+        if (!memory.contains("exclusive_models")) memory["exclusive_models"] = false;
+        if (!memory.contains("near_lossless")) memory["near_lossless"] = false;
         root = fs::temp_directory_path() / name;
         fs::remove_all(root);
         fs::create_directories(root);
@@ -210,6 +213,43 @@ TEST_SUITE("integration") {
         // ... and keep_warm_sec = 6 unloads the model a sweep later.
         for (int i = 0; i < 80 && h.counters.vlm_destroyed == 0; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(100));
         CHECK(h.counters.vlm_destroyed == 1);
+    }
+
+    TEST_CASE("exclusive mode unloads idle models first; a cached index needs no encoder") {
+        if (!fixtures_available()) return;
+        Harness h("emai-mem-exclusive", Json{{"exclusive_models", true}, {"keep_warm_sec", 0}});
+        REQUIRE(h.run("index", Json{{"video", video()}})["type"] == "done");
+        CHECK(h.model("frame_encoder")["state"] == "ready");
+        const Json done = h.run("analyze", Json{{"video", video()}, {"stages", {"tags", "speech", "scenes"}}});
+        REQUIRE_MESSAGE(done["type"] == "done", done.dump());
+        // Each stage's model made the idle one before it leave: only the vision model is left.
+        CHECK(h.counters.asr_loads == 1);
+        CHECK(h.counters.asr_destroyed == 1);
+        CHECK(h.model("frame_encoder").is_null());
+        CHECK(h.model("transcriber").is_null());
+        CHECK(h.model("verifier")["state"] == "ready");
+
+        // Everything cached: indexing again and re-tagging load no encoder at all.
+        REQUIRE(h.run("index", Json{{"video", video()}})["type"] == "done");
+        REQUIRE(h.run("analyze", Json{{"video", video()}, {"stages", {"tags"}}})["type"] == "done");
+        CHECK(h.model("frame_encoder").is_null());
+    }
+
+    TEST_CASE("the fastest ONNX provider is measured once per model file and remembered") {
+        if (!fixtures_available()) return;
+        Harness h("emai-mem-providers", Json::object());
+        REQUIRE(h.run("index", Json{{"video", video()}})["type"] == "done");
+        const fs::path record = h.root / "cache" / "providers" / "failures.json";
+        REQUIRE(fs::exists(record));
+        const Json j = parse_json(read_text_file(record), "failures.json");
+        int fastest = 0;
+        for (const auto& [key, value] : j.items()) {
+            if (key.starts_with("fastest|")) {
+                ++fastest;
+                CHECK(value.is_string());
+            }
+        }
+        CHECK(fastest >= 1);  // the image encoder was timed
     }
 
     TEST_CASE("the memory budget evicts idle models before loading another") {

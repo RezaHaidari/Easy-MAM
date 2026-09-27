@@ -9,13 +9,19 @@
 #include "common/memory.h"
 #include "decode/proxy.h"
 #include "emai/build_info.h"
+#include "embed/onnx_clip_model.h"
 #include "embed/ort_env.h"
+#include "index/data_cache.h"
 #include "index/fingerprint.h"
 #include "index/video_index.h"
 #include "pipeline/analyze_job.h"
 #include "pipeline/index_job.h"
 #include "pipeline/query_job.h"
 #include "pipeline/search_job.h"
+
+#if EMAI_WITH_LLAMA
+#include <ggml-backend.h>
+#endif
 
 namespace emai {
 
@@ -73,6 +79,7 @@ Engine::Engine(const EngineConfig& config, BackendRegistry registry)
     Log::set_level(config.log_level);
     std::error_code ec;
     fs::create_directories(config.cache_dir, ec);
+    text_cache_.set_directory(config.cache_dir / "text");
     janitor_ = std::thread([this] { janitor_loop(); });
 }
 
@@ -96,6 +103,7 @@ void Engine::reconfigure(const EngineConfig& config) {
     std::error_code ec;
     fs::create_directories(config.cache_dir, ec);
     data_cache_.set_index_budget(config.runtime.memory.index_cache_mb << 20);
+    text_cache_.set_directory(config.cache_dir / "text");
     std::lock_guard lock(config_mutex_);
     config_ = std::make_shared<const EngineConfig>(config);
 }
@@ -142,12 +150,37 @@ void Engine::for_each_slot(F&& f) const {
     f(transcriber_);
 }
 
+namespace {
+
+// Memory the GPU may use for models (Metal: the recommended working set, which on
+// Apple Silicon is part of the unified RAM; CUDA: VRAM). 0 when there is no GPU.
+int64_t gpu_memory_bytes() {
+#if EMAI_WITH_LLAMA
+    static const int64_t total = [] {
+        ggml_backend_dev_t dev = ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_GPU);
+        if (!dev) return int64_t{0};
+        size_t free = 0, all = 0;
+        ggml_backend_dev_memory(dev, &free, &all);
+        return static_cast<int64_t>(all);
+    }();
+    return total;
+#else
+    return 0;
+#endif
+}
+
+}  // namespace
+
 int64_t Engine::budget_bytes(const EngineConfig& config) const {
     const int64_t mb = config.runtime.memory.budget_mb;
     if (mb < 0) return INT64_MAX;
     if (mb > 0) return mb << 20;
     const int64_t physical = physical_memory_bytes();
-    return physical > 0 ? physical / 10 * 6 : INT64_MAX;
+    int64_t budget = physical > 0 ? physical / 10 * 6 : INT64_MAX;
+    // Models run on the GPU when there is one: stay within what it can hold, with room
+    // for the vision-language model's context and compute buffers.
+    if (const int64_t gpu = gpu_memory_bytes(); gpu > 0) budget = std::min(budget, gpu / 100 * 85);
+    return budget;
 }
 
 template <class T>
@@ -208,6 +241,20 @@ std::shared_ptr<T> Engine::acquire(ModelSlot<T>& slot, const std::string& key, c
         if (slot.model && slot.key == key) return lease(slot);
         if (slot.model) doomed.push_back(std::move(slot.model));  // replaced by another model
         slot.key.clear();
+        if (config.runtime.memory.exclusive()) {
+            // Unified memory shared with the GPU: two large models at once push the system into
+            // swap or out of GPU memory, so idle ones make way first (models in use stay).
+            for_each_slot([&](auto& other) {
+                if (static_cast<const void*>(&other) == static_cast<const void*>(&slot) || !other.model ||
+                    other.model.use_count() > 1) {
+                    return;
+                }
+                log_info("unloading idle {} '{}' before loading the {}", other.role, other.id, slot.role);
+                doomed.push_back(std::move(other.model));
+                other.key.clear();
+                other.light = false;
+            });
+        }
         make_room(model_bytes(spec), &slot, config, doomed);
     }
     const bool freed = !doomed.empty();
@@ -304,6 +351,8 @@ Json Engine::memory_info() const {
     const DataCache::Stats cache = data_cache_.stats();
     const int64_t budget = budget_bytes(*config);
     return Json{{"rss_bytes", process_resident_bytes()},
+                {"peak_rss_bytes", process_peak_resident_bytes()},
+                {"gpu_bytes", gpu_memory_bytes()},
                 {"physical_bytes", physical_memory_bytes()},
                 {"budget_bytes", budget == INT64_MAX ? Json() : Json(budget)},
                 {"models", models},
@@ -353,8 +402,13 @@ JobContext Engine::make_context(const std::shared_ptr<const EngineConfig>& confi
     ctx.pipeline = config->pipeline_with(get_or<Json>(request, "pipeline", Json::object()));
     // Index and query jobs require an encoder (they check); analysis and search work without one.
     if (!config->frame_encoder.is_null()) {
-        ctx.encoder = encoder_for(*config);
-        ctx.encoder_key = load_model_spec(config->frame_encoder, roles::kFrameEncoder).id;
+        // Loaded on first use only: a cached index or cached text embeddings need no model at all.
+        const ModelSpec spec = load_model_spec(config->frame_encoder, roles::kFrameEncoder);
+        ctx.encoder_key = spec.id;
+        ctx.encoder_info = embedding_info_from_params(spec.id, spec.params);
+        const fs::path text_model = OnnxClipModel::text_model_file(spec, config->runtime);
+        ctx.text_key = spec.id + "|" + file_signature(text_model) + "|" + path_to_utf8(text_model.filename());
+        ctx.encoder = [this, config] { return encoder_for(*config); };
     }
     ctx.shot_spec = load_model_spec(config->shot_detector, roles::kShotDetector);
     ctx.shot_key = ctx.shot_spec.id + "-" + short_hash(ctx.shot_spec.params.dump());
@@ -536,7 +590,12 @@ Json Engine::validate_model(const fs::path& dir) {
     try {
         if (spec.role == roles::kFrameEncoder) {
             auto model = registry_.create_embedding_model(spec, config->runtime);
-            check("load", true, "encoder loaded, dim " + std::to_string(model->info().dim));
+            // Sessions are created on first use: run both graphs once so loading is really tested.
+            const ImageRGB8 probe(64, 64);
+            const Matrix image_out = model->encode_images({&probe});
+            const Matrix text_out = model->encode_texts({"a photo"});
+            check("load", image_out.cols > 0 && image_out.cols == text_out.cols,
+                  std::format("image and text graphs run, dim {} / {}", image_out.cols, text_out.cols));
             const fs::path golden_path = dir / "golden.json";
             if (fs::exists(golden_path)) {
                 const Json golden = parse_json(read_text_file(golden_path), "golden.json");

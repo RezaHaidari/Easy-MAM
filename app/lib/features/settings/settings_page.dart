@@ -303,6 +303,14 @@ class SettingsPage extends ConsumerWidget {
                                     unawaited(ctrl.update((x) => x.copyWith(gpuLayers: () => v ? null : 0))),
                               ),
                             ),
+                            SettingRow(
+                              title: l10n.exactResults,
+                              description: l10n.exactResultsDescription,
+                              control: Switch(
+                                value: settings.exactResults,
+                                onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(exactResults: v))),
+                              ),
+                            ),
                           ],
                         ),
                         SectionCard(

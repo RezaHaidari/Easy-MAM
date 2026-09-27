@@ -33,7 +33,7 @@ std::vector<std::string> background_prompts(const JobContext& ctx) {
 Calibration resolve_calibration(const JobContext& ctx) {
     const Json& c = ctx.pipeline.scoring.calibration;
     if (c.is_object()) return Calibration::from_json(c);
-    return ctx.encoder->info().calibration;  // "model"
+    return ctx.encoder_info.calibration;  // "model"
 }
 
 std::string load_verify_prompt(const JobContext& ctx) {
@@ -81,7 +81,9 @@ Json run_query_job(const Json& request, const JobContext& ctx, const EventSink& 
     const std::string query = trim(get_or<std::string>(request, "query", ""));
     if (video_str.empty()) throw Error(ErrorCode::InvalidArgument, "query request needs 'video'");
     if (query.empty()) throw Error(ErrorCode::InvalidArgument, "query request needs a non-empty 'query'");
-    if (!ctx.encoder) throw Error(ErrorCode::InvalidArgument, "no frame encoder model is configured (models.frame_encoder)");
+    if (!ctx.has_encoder()) {
+        throw Error(ErrorCode::InvalidArgument, "no frame encoder model is configured (models.frame_encoder)");
+    }
     const bool want_verify = get_or(request, "verify", ctx.pipeline.verification.enabled);
     const fs::path video = path_from_utf8(video_str);
 
@@ -98,11 +100,11 @@ Json run_query_job(const Json& request, const JobContext& ctx, const EventSink& 
     cancel.throw_if_cancelled();
 
     // ---- stage 1: embedding similarity ------------------------------------------------------
-    const auto prompts = expand_prompts(query, ctx.encoder->info().prompt_templates);
-    const Matrix prompt_emb = ctx.text_cache->encode(*ctx.encoder, ctx.encoder_key, prompts);
+    const auto prompts = expand_prompts(query, ctx.encoder_info.prompt_templates);
+    const Matrix prompt_emb = ctx.text_cache->encode(ctx.encoder, ctx.text_key, prompts);
     const std::vector<float> concept_vec = concept_vector(prompt_emb);
     const auto bg_prompts = background_prompts(ctx);
-    const Matrix bg_emb = bg_prompts.empty() ? Matrix() : ctx.text_cache->encode(*ctx.encoder, ctx.encoder_key, bg_prompts);
+    const Matrix bg_emb = bg_prompts.empty() ? Matrix() : ctx.text_cache->encode(ctx.encoder, ctx.text_key, bg_prompts);
     if (concept_vec.size() != static_cast<size_t>(index.embeddings.cols)) {
         throw Error(ErrorCode::NotIndexed, "index was built with a different encoder dimension; re-index the video");
     }
