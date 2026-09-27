@@ -39,6 +39,12 @@ public:
     VerifyResult verify(const VerifyRequest& request, const CancelToken& cancel) override;
     ISceneDescriber* describer() override { return this; }
     SceneDescription describe(const DescribeRequest& request, const CancelToken& cancel) override;
+    // Near-lossless mode: several segments decoded together as separate sequences. Each
+    // step reads the weights once for all of them, so generation (bound by memory
+    // bandwidth) gets much faster; every segment still sees only its own frames.
+    int parallelism() const override { return parallel_; }
+    std::vector<DescribeOutcome> describe_batch(const std::vector<DescribeRequest>& requests,
+                                                const CancelToken& cancel) override;
     // Frees the llama context (KV cache and compute buffers, often 1 GB+); weights and
     // the vision projector stay loaded and the context is re-created on the next request.
     bool release_buffers() override;
@@ -54,11 +60,19 @@ private:
                               const CancelToken& cancel);
     // Evaluates the prompt, reusing the KV entries of a common prefix; returns the position after it.
     int32_t eval_prompt(const ::mtmd_input_chunks* chunks, int32_t& reused);
+    // Decodes `n` text tokens into sequence `seq` from position `n_past` (advanced).
+    void eval_tokens(const int32_t* tokens, size_t n, int32_t& n_past, int32_t seq, bool logits_last);
+    std::string describe_prompt(const DescribeRequest& request) const;
+    SceneDescription describe_locked(const DescribeRequest& request, const CancelToken& cancel);
+    // Batched generation: one sequence per prompt, prompts' common prefix evaluated once.
+    std::vector<std::string> generate_batch(const std::vector<std::string>& prompts,
+                                            const std::vector<const std::vector<VerifyFrame>*>& frames,
+                                            int max_tokens, const CancelToken& cancel);
     // Greedy choice constrained by `grammar`: only the best token is checked against the
     // grammar, the whole vocabulary only when it is rejected (same result, far fewer checks).
-    int32_t sample_greedy(llama_sampler* grammar);
+    int32_t sample_greedy(llama_sampler* grammar, int32_t logits_index = -1);
     llama_sampler* make_chain(const char* grammar) const;
-    void ensure_context(int64_t needed_tokens);  // caller holds mutex_
+    void ensure_context(int64_t needed_tokens, int seqs = 1);  // caller holds mutex_
     void drop_context();                        // caller holds mutex_
 
     std::string id_;
@@ -75,6 +89,14 @@ private:
     llama_model* model_ = nullptr;
     llama_context* ctx_ = nullptr;
     int64_t ctx_size_ = 0;
+    int ctx_seqs_ = 0;   // sequences the context was created for
+    int parallel_ = 1;   // segments described together (see parallelism())
+    bool parallel_forced_ = false;  // set by params.parallel: no measuring
+    // Measured cost per generated token (prefill included) of both paths; batching stays
+    // on only when it is clearly faster on this machine.
+    double single_seconds_ = 0, batch_seconds_ = 0;
+    int64_t single_tokens_ = 0, batch_tokens_ = 0;
+    bool parallel_decided_ = false;
     std::vector<int32_t> kv_prefix_;  // tokens of the first text chunk now in the KV cache
     llama_sampler* verify_grammar_ = nullptr;
     llama_sampler* describe_grammar_ = nullptr;

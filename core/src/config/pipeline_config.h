@@ -87,6 +87,9 @@ struct AnalysisOptions {
     int tag_top_k = 5;                  // a tag must rank among the k best vocabulary entries of a frame
     std::string describe_prompt_file = "prompts/describe.en.txt";
     std::string speech_language = "auto";
+    // Segments described at once by the vision-language model: 0 = automatic (by memory,
+    // and 1 in exact mode), otherwise an upper bound (1 = one at a time).
+    int parallel_scenes = 0;
     DepthOptions quick{false, 10.0, 1.0, 1};
     DepthOptions standard{true, 15.0, 1.0, 3};
     DepthOptions deep{true, 6.0, 1.0, 5};

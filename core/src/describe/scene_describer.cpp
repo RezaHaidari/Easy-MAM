@@ -102,6 +102,24 @@ std::vector<std::string> SceneDescription::keywords() const {
     return out;
 }
 
+std::vector<DescribeOutcome> ISceneDescriber::describe_batch(const std::vector<DescribeRequest>& requests,
+                                                             const CancelToken& cancel) {
+    std::vector<DescribeOutcome> out;
+    out.reserve(requests.size());
+    for (const DescribeRequest& r : requests) {
+        DescribeOutcome o;
+        try {
+            o.description = describe(r, cancel);
+        } catch (const Cancelled&) {
+            throw;
+        } catch (const Error& e) {
+            o.error = e.what();
+        }
+        out.push_back(std::move(o));
+    }
+    return out;
+}
+
 std::string render_describe_prompt(const DescribeRequest& r) {
     return render_template(r.prompt_template, {
                                                   {"start", format_timestamp(r.start_sec)},

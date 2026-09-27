@@ -142,13 +142,16 @@ PipelineConfig PipelineConfig::from_json(const Json& j) {
 
     const Json an = get_or<Json>(j, "analysis", Json::object());
     warn_unknown_keys(an, {"vocabulary_file", "tag_threshold", "tag_min_duration_sec", "tag_top_k", "describe_prompt_file",
-                           "speech_language", "depths"}, "pipeline.analysis");
+                           "speech_language", "parallel_scenes", "depths"}, "pipeline.analysis");
     c.analysis.vocabulary_file = get_or(an, "vocabulary_file", c.analysis.vocabulary_file);
     c.analysis.tag_threshold = get_or(an, "tag_threshold", c.analysis.tag_threshold);
     c.analysis.tag_min_duration_sec = get_or(an, "tag_min_duration_sec", c.analysis.tag_min_duration_sec);
     c.analysis.tag_top_k = get_or(an, "tag_top_k", c.analysis.tag_top_k);
     c.analysis.describe_prompt_file = get_or(an, "describe_prompt_file", c.analysis.describe_prompt_file);
     c.analysis.speech_language = get_or(an, "speech_language", c.analysis.speech_language);
+    if (an.contains("parallel_scenes") && an["parallel_scenes"].is_number_integer()) {
+        c.analysis.parallel_scenes = std::clamp(an["parallel_scenes"].get<int>(), 0, 8);
+    }  // "auto" (or anything else) = 0
     const Json depths = get_or<Json>(an, "depths", Json::object());
     c.analysis.quick = parse_depth(get_or<Json>(depths, "quick", Json::object()), c.analysis.quick);
     c.analysis.standard = parse_depth(get_or<Json>(depths, "standard", Json::object()), c.analysis.standard);
@@ -209,6 +212,7 @@ Json PipelineConfig::to_json() const {
           {"tag_top_k", analysis.tag_top_k},
           {"describe_prompt_file", analysis.describe_prompt_file},
           {"speech_language", analysis.speech_language},
+          {"parallel_scenes", analysis.parallel_scenes == 0 ? Json("auto") : Json(analysis.parallel_scenes)},
           {"depths",
            {{"quick", depth_json(analysis.quick)},
             {"standard", depth_json(analysis.standard)},

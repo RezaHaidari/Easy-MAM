@@ -151,6 +151,16 @@ model, flash attention for the speech model, the half-precision text encoder whe
 the fixed part of each prompt placed before the frames so the model reuses it
 from the previous request instead of evaluating it again.
 
+**Parallel scene descriptions** (`pipeline.analysis.parallel_scenes`, default
+`auto`): in near-lossless mode the vision-language model can describe several
+segments at once as separate sequences (each sees only its own frames; the shared
+instruction is evaluated once). Whether that is faster depends on the GPU, so `auto`
+measures it on the first segments of a script (one at a time, then batched) and
+keeps batching only when it is clearly faster per token; the log says which it chose.
+Descriptions are the same apart from rare wording differences (batched arithmetic is
+not bit-identical), so *Exact results* turns it off. A number caps the batch size
+(`1` = always one at a time); a model's `params.parallel` forces a size without measuring.
+
 Engine keys (`runtime.memory` in the engine config; the app writes
 `keep_warm_sec`, `budget_mb` and `near_lossless` from Settings):
 
@@ -198,6 +208,7 @@ Engine keys (`runtime.memory` in the engine config; the app writes
 | `analysis.tag_top_k` | `5` | a tag must also rank among the k best vocabulary entries of the frame |
 | `analysis.describe_prompt_file` | `prompts/describe.en.txt` | scene description instruction (`{{start}}`, `{{end}}`, `{{frames}}` …) |
 | `analysis.speech_language` | `auto` | default spoken language (the app's setting overrides it per request) |
+| `analysis.parallel_scenes` | `auto` | segments described at once: `auto` measures, a number caps it, `1` = one at a time |
 | `analysis.depths.<quick\|standard\|deep>` | see defaults | `use_shots`, `max_window_sec`, `min_window_sec`, `frames` per described window |
 
 Prompt and vocabulary files are copied to `<data>/resources/` on first start.

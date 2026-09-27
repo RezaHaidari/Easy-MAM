@@ -247,40 +247,25 @@ bool run_scenes(StageRun& run, const fs::path& video, const std::vector<double>&
         }
         return g;
     };
-    // The next window is decoded on another thread while the model describes the current one.
+    // Windows are described in batches: several at once when the model benefits (see
+    // ISceneDescriber::parallelism, which can change as the model measures itself;
+    // analysis.parallel_scenes caps it, 1 = one at a time).
+    const int requested = ctx.pipeline.analysis.parallel_scenes;
+    auto batch_size = [&] {
+        const int p = describer->parallelism();
+        return static_cast<size_t>(std::max(1, requested > 0 ? std::min(requested, p) : p));
+    };
+    auto grab_batch = [&](size_t first, size_t count) {
+        std::vector<Grabbed> out;
+        for (size_t i = first; i < std::min(windows.size(), first + count); ++i) out.push_back(grab(i));
+        return out;
+    };
+    // The next batch is decoded on another thread while the model describes the current one.
     // (Declared after `source`, so it is waited for before the decoder goes away.)
-    std::future<Grabbed> next;
-    if (!windows.empty()) next = std::async(std::launch::async, grab, size_t{0});
+    std::future<std::vector<Grabbed>> next;
+    if (!windows.empty()) next = std::async(std::launch::async, grab_batch, size_t{0}, batch_size());
 
-    size_t failed = 0;
-    for (size_t i = 0; i < windows.size(); ++i) {
-        run.cancel.throw_if_cancelled();
-        const TimeWindow& w = windows[i];
-        run.emit(events::progress("scenes", static_cast<double>(i) / windows.size(),
-                                  {{"done", i}, {"total", windows.size()}}));
-        Grabbed grabbed = next.get();
-        if (i + 1 < windows.size()) next = std::async(std::launch::async, grab, i + 1);
-        if (!grabbed.error.empty()) {
-            run.warn(std::format("frames at {:.1f}-{:.1f}s could not be decoded: {}", w.start, w.end, grabbed.error));
-            ++failed;
-            continue;
-        }
-        DescribeRequest req;
-        req.start_sec = w.start;
-        req.end_sec = w.end;
-        req.prompt_template = prompt;
-        req.frames = std::move(grabbed.frames);
-        if (req.frames.empty()) continue;
-        SceneDescription d;
-        try {
-            d = describer->describe(req, run.cancel);
-        } catch (const Cancelled&) {
-            throw;
-        } catch (const Error& e) {
-            run.warn(std::format("description of {:.1f}-{:.1f}s failed: {}", w.start, w.end, e.what()));
-            ++failed;
-            continue;
-        }
+    auto add_scene = [&](const TimeWindow& w, const SceneDescription& d) {
         Annotation scene;
         scene.kind = "scene";
         scene.source = "scenes";
@@ -306,7 +291,52 @@ bool run_scenes(StageRun& run, const fs::path& video, const std::vector<double>&
             flag.keywords = {normalize_keyword(flag.text)};
             run.add(std::move(flag));
         }
-        if (i % 4 == 3) run.save();
+    };
+
+    size_t failed = 0, since_save = 0;
+    for (size_t first = 0; first < windows.size();) {
+        run.cancel.throw_if_cancelled();
+        run.emit(events::progress("scenes", static_cast<double>(first) / windows.size(),
+                                  {{"done", first}, {"total", windows.size()}}));
+        std::vector<Grabbed> grabbed = next.get();
+        const size_t following = first + grabbed.size();
+        if (following < windows.size()) next = std::async(std::launch::async, grab_batch, following, batch_size());
+
+        std::vector<DescribeRequest> requests;
+        std::vector<size_t> window_of;
+        for (size_t k = 0; k < grabbed.size(); ++k) {
+            const TimeWindow& w = windows[first + k];
+            if (!grabbed[k].error.empty()) {
+                run.warn(std::format("frames at {:.1f}-{:.1f}s could not be decoded: {}", w.start, w.end, grabbed[k].error));
+                ++failed;
+                continue;
+            }
+            if (grabbed[k].frames.empty()) continue;
+            DescribeRequest req;
+            req.start_sec = w.start;
+            req.end_sec = w.end;
+            req.prompt_template = prompt;
+            req.frames = std::move(grabbed[k].frames);
+            requests.push_back(std::move(req));
+            window_of.push_back(first + k);
+        }
+        first = following;
+        if (requests.empty()) continue;
+        const std::vector<DescribeOutcome> outcomes = describer->describe_batch(requests, run.cancel);
+        for (size_t j = 0; j < outcomes.size() && j < window_of.size(); ++j) {
+            const TimeWindow& w = windows[window_of[j]];
+            if (!outcomes[j].description) {
+                run.warn(std::format("description of {:.1f}-{:.1f}s failed: {}", w.start, w.end, outcomes[j].error));
+                ++failed;
+                continue;
+            }
+            add_scene(w, *outcomes[j].description);
+        }
+        since_save += requests.size();
+        if (since_save >= 4) {
+            run.save();
+            since_save = 0;
+        }
     }
     run.emit(events::progress("scenes", 1.0, {{"done", windows.size()}, {"total", windows.size()}}));
     if (!windows.empty() && failed == windows.size()) {

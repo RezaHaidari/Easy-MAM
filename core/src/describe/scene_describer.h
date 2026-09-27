@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -38,11 +39,27 @@ struct DescribeRequest {
     std::string prompt_template;  // {{start}}, {{end}}, {{start_sec}}, {{end_sec}}, {{frames}}
 };
 
+// The result of one request in a batch: the description, or why it failed.
+struct DescribeOutcome {
+    std::optional<SceneDescription> description;
+    std::string error;  // set when description is empty
+};
+
 // Writes a structured description of a segment ("describe everything" mode).
 class ISceneDescriber {
 public:
     virtual ~ISceneDescriber() = default;
     virtual SceneDescription describe(const DescribeRequest& request, const CancelToken& cancel) = 0;
+
+    // How many segments describe_batch() handles at once to good effect right now
+    // (1 = no benefit from batching, e.g. exact mode or too little memory).
+    virtual int parallelism() const { return 1; }
+
+    // Describes several segments, results in request order. One failing request does
+    // not fail the others (its outcome carries the error); cancellation throws.
+    // The default describes them one after another.
+    virtual std::vector<DescribeOutcome> describe_batch(const std::vector<DescribeRequest>& requests,
+                                                        const CancelToken& cancel);
 };
 
 // Backend-independent helpers.

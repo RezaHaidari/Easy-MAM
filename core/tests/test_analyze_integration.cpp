@@ -32,8 +32,16 @@ public:
     VerifyResult verify(const VerifyRequest&, const CancelToken&) override { return {}; }
     ISceneDescriber* describer() override { return this; }
 
+    int parallelism() const override { return parallel; }
+    std::vector<DescribeOutcome> describe_batch(const std::vector<DescribeRequest>& requests,
+                                                const CancelToken& cancel) override {
+        batch_sizes.push_back(requests.size());
+        return ISceneDescriber::describe_batch(requests, cancel);
+    }
+
     SceneDescription describe(const DescribeRequest& r, const CancelToken&) override {
         REQUIRE(!r.frames.empty());
+        if (fail_at >= 0 && std::abs(r.start_sec - fail_at) < 0.5) throw Error(ErrorCode::Model, "out of memory");
         CHECK(r.prompt_template.find("{{frames}}") != std::string::npos);
         ++calls;
         frames_seen = static_cast<int>(r.frames.size());
@@ -65,6 +73,9 @@ public:
     }
     int calls = 0;
     int frames_seen = 0;
+    int parallel = 1;              // segments it claims to describe well at once
+    double fail_at = -1;           // start time of a window whose description fails
+    std::vector<size_t> batch_sizes;
 };
 
 class ScriptedTranscriber final : public ITranscriber {
@@ -88,7 +99,7 @@ struct Fixture {
     fs::path cache;
     std::unique_ptr<Engine> engine;
 
-    explicit Fixture(const std::string& name) {
+    explicit Fixture(const std::string& name, const Json& analysis = Json::object()) {
         cache = fs::temp_directory_path() / name;
         fs::remove_all(cache);
         // A tiny vocabulary the fake CLIP understands (it knows colour words).
@@ -99,7 +110,7 @@ struct Fixture {
         BackendRegistry registry = BackendRegistry::with_builtins();
         registry.add_verifier("scripted", "test", [this](const ModelSpec&, const RuntimeOptions&) { return vlm; });
         registry.add_transcriber("scripted", "test", [this](const ModelSpec&, const RuntimeOptions&) { return asr; });
-        const Json config{
+        Json config{
             {"cache_dir", path_to_utf8(cache)},
             {"resources_dir", path_to_utf8(fs::path(EMAI_REPO_DIR) / "config")},
             {"log_level", "warn"},
@@ -107,7 +118,8 @@ struct Fixture {
              {{"frame_encoder", path_to_utf8(kFixtures / "models" / "fake-clip")},
               {"verifier", {{"id", "scripted-vlm"}, {"role", "verifier"}, {"backend", "scripted"}}},
               {"transcriber", {{"id", "scripted-asr"}, {"role", "transcriber"}, {"backend", "scripted"}}}}},
-            {"pipeline", {{"analysis", {{"vocabulary_file", path_to_utf8(vocab)}, {"tag_top_k", 1}}}}}};
+            {"pipeline", {{"analysis", Json{{"vocabulary_file", path_to_utf8(vocab)}, {"tag_top_k", 1}}}}}};
+        config["pipeline"]["analysis"].merge_patch(analysis);
         engine = std::make_unique<Engine>(EngineConfig::from_json(config), std::move(registry));
     }
 
@@ -144,6 +156,32 @@ std::vector<Json> of_kind(const Json& doc, const std::string& kind) {
 }  // namespace
 
 TEST_SUITE("integration") {
+    TEST_CASE("scenes are described in batches, in order, and one failure costs only its scene") {
+        if (!fixtures_available()) return;
+        Fixture f("emai-it-batches");
+        f.vlm->parallel = 2;
+        f.vlm->fail_at = 10.0;  // the second window (10-20 s)
+        REQUIRE(f.run("index", Json{{"video", video()}})["type"] == "done");
+        std::vector<Json> events;
+        const Json done = f.run("analyze", Json{{"video", video()}, {"stages", {"scenes"}}, {"depth", "standard"}}, &events);
+        REQUIRE_MESSAGE(done["type"] == "done", done.dump());
+        CHECK(f.vlm->batch_sizes == std::vector<size_t>{2, 1});  // 3 windows, 2 at a time
+        const auto scenes = of_kind(done["result"]["analysis"], "scene");
+        REQUIRE(scenes.size() == 2);
+        CHECK(scenes[0]["start"].get<double>() == doctest::Approx(0.0));
+        CHECK(scenes[1]["start"].get<double>() == doctest::Approx(20.0).epsilon(0.05));
+        CHECK(std::any_of(events.begin(), events.end(), [](const Json& e) {
+            return e["type"] == "warning" && e["message"].get<std::string>().find("out of memory") != std::string::npos;
+        }));
+
+        // parallel_scenes caps the batch size (1 = one at a time).
+        Fixture one("emai-it-batches-one", Json{{"parallel_scenes", 1}});
+        one.vlm->parallel = 4;
+        REQUIRE(one.run("index", Json{{"video", video()}})["type"] == "done");
+        REQUIRE(one.run("analyze", Json{{"video", video()}, {"stages", {"scenes"}}})["type"] == "done");
+        CHECK(one.vlm->batch_sizes == std::vector<size_t>{1, 1, 1});
+    }
+
     TEST_CASE("analysis extracts scenes, speech, tags and safety flags") {
         if (!fixtures_available()) return;
         Fixture f("emai-it-analyze");

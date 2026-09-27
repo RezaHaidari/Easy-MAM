@@ -59,6 +59,7 @@
     "tag_top_k": 5,
     "describe_prompt_file": "prompts/describe.en.txt",
     "speech_language": "auto",
+    "parallel_scenes": "auto",
     "depths": {
       "quick": {
         "use_shots": false,

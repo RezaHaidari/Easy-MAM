@@ -6,6 +6,7 @@
 #include <mutex>
 #include <vector>
 
+#include <ggml-backend.h>
 #include <llama.h>
 #include <mtmd-helper.h>
 #include <mtmd.h>
@@ -71,6 +72,45 @@ std::pair<std::string, std::string> split_template(const std::string& tmpl) {
 // Tokens needed beyond the prompt, rounded so small differences reuse the context.
 int64_t round_up(int64_t v, int64_t step) { return (v + step - 1) / step * step; }
 
+// Follows JSON nesting outside strings, so generation stops right after the closing
+// brace (the grammar allows nothing else afterwards).
+struct JsonEnd {
+    int depth = 0;
+    bool in_string = false, escaped = false, complete = false;
+    void feed(std::string_view text) {
+        for (char c : text) {
+            if (in_string) {
+                if (escaped) escaped = false;
+                else if (c == '\\') escaped = true;
+                else if (c == '"') in_string = false;
+            } else if (c == '"') {
+                in_string = true;
+            } else if (c == '{') {
+                ++depth;
+            } else if (c == '}' && depth > 0 && --depth == 0) {
+                complete = true;
+            }
+        }
+    }
+};
+
+constexpr int64_t kMiB = int64_t{1} << 20;
+
+// Segments to decode together: more on machines with more memory, fewer when the GPU has
+// little room left after the weights (each extra sequence needs its own KV cache).
+int choose_parallelism(bool near_lossless) {
+    if (!near_lossless) return 1;  // exact mode: batched matrix products are not bit-identical
+    const int64_t physical = physical_memory_bytes();
+    int p = physical > 0 && physical <= 9 * 1024 * kMiB ? 2 : physical > 0 && physical <= 17 * 1024 * kMiB ? 3 : 4;
+    if (ggml_backend_dev_t dev = ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_GPU)) {
+        size_t free = 0, total = 0;
+        ggml_backend_dev_memory(dev, &free, &total);
+        const int64_t room = static_cast<int64_t>(free);
+        while (p > 1 && room > 0 && room < 768 * kMiB + (p - 1) * 400 * kMiB) --p;
+    }
+    return p;
+}
+
 }  // namespace
 
 LlamaMtmdVerifier::LlamaMtmdVerifier(const ModelSpec& spec, const RuntimeOptions& runtime) : id_(spec.id) {
@@ -112,18 +152,21 @@ LlamaMtmdVerifier::LlamaMtmdVerifier(const ModelSpec& spec, const RuntimeOptions
         verify_chain_ = make_chain(verify_json_grammar());
         describe_chain_ = make_chain(describe_json_grammar());
     }
-    log_info("verifier '{}' loaded (gpu layers {}, threads {}, {} KV cache)", id_, gpu_layers, threads_,
-             near_lossless_ ? "8-bit" : "16-bit");
+    parallel_forced_ = p.contains("parallel");
+    parallel_ = std::max(1, get_or(p, "parallel", choose_parallelism(near_lossless_)));
+    log_info("verifier '{}' loaded (gpu layers {}, threads {}, {} KV cache, {} segment(s) at once)", id_, gpu_layers,
+             threads_, near_lossless_ ? "8-bit" : "16-bit", parallel_);
 }
 
-void LlamaMtmdVerifier::ensure_context(int64_t needed_tokens) {
-    if (ctx_ && ctx_size_ >= needed_tokens) return;
-    if (needed_tokens > n_ctx_max_) {
+void LlamaMtmdVerifier::ensure_context(int64_t needed_tokens, int seqs) {
+    if (ctx_ && ctx_size_ >= needed_tokens && ctx_seqs_ >= seqs) return;
+    const int64_t limit = n_ctx_max_ * seqs;
+    if (needed_tokens > limit) {
         throw Error(ErrorCode::Model, std::format("request needs {} tokens but n_ctx is {} (fewer or smaller frames?)",
-                                                  needed_tokens, n_ctx_max_));
+                                                  needed_tokens, limit));
     }
     drop_context();
-    const int64_t size = std::min<int64_t>(n_ctx_max_, std::max<int64_t>(2048, round_up(needed_tokens, 1024)));
+    const int64_t size = std::min<int64_t>(limit, std::max<int64_t>(2048, round_up(needed_tokens, 1024)));
     auto create = [&](bool quantized) {
         llama_context_params cp = llama_context_default_params();
         cp.n_ctx = static_cast<uint32_t>(size);
@@ -131,6 +174,8 @@ void LlamaMtmdVerifier::ensure_context(int64_t needed_tokens) {
         cp.n_ubatch = static_cast<uint32_t>(n_ubatch_);
         cp.n_threads = threads_;
         cp.n_threads_batch = threads_;
+        cp.n_seq_max = static_cast<uint32_t>(seqs);
+        cp.kv_unified = true;  // sequences share one buffer, so a common prefix is shared, not copied
         if (quantized) {
             // A quantized V cache needs flash attention.
             cp.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_ENABLED;
@@ -143,13 +188,15 @@ void LlamaMtmdVerifier::ensure_context(int64_t needed_tokens) {
     if (!ctx_) ctx_ = create(false);
     if (!ctx_) throw Error(ErrorCode::Model, std::format("cannot create a {}-token llama context (out of memory?)", size));
     ctx_size_ = size;
-    log_debug("verifier '{}': {}-token context", id_, size);
+    ctx_seqs_ = seqs;
+    log_debug("verifier '{}': {}-token context for {} sequence(s)", id_, size, seqs);
 }
 
 void LlamaMtmdVerifier::drop_context() {
     if (ctx_) llama_free(ctx_);
     ctx_ = nullptr;
     ctx_size_ = 0;
+    ctx_seqs_ = 0;
     kv_prefix_.clear();
 }
 
@@ -210,6 +257,26 @@ std::string LlamaMtmdVerifier::build_prompt(const std::vector<VerifyFrame>& fram
     return std::string(buf.data(), static_cast<size_t>(n));
 }
 
+void LlamaMtmdVerifier::eval_tokens(const int32_t* tokens, size_t n, int32_t& n_past, int32_t seq, bool logits_last) {
+    if (n == 0) return;
+    llama_batch batch = llama_batch_init(n_batch_, 0, 1);
+    struct Guard {
+        llama_batch& b;
+        ~Guard() { llama_batch_free(b); }
+    } guard{batch};
+    for (size_t i = 0; i < n;) {
+        batch.n_tokens = 0;
+        for (; i < n && batch.n_tokens < n_batch_; ++i, ++batch.n_tokens) {
+            batch.token[batch.n_tokens] = tokens[i];
+            batch.pos[batch.n_tokens] = n_past++;
+            batch.n_seq_id[batch.n_tokens] = 1;
+            batch.seq_id[batch.n_tokens][0] = seq;
+            batch.logits[batch.n_tokens] = logits_last && i + 1 == n;
+        }
+        if (llama_decode(ctx_, batch) != 0) throw Error(ErrorCode::Model, "failed to evaluate the prompt");
+    }
+}
+
 int32_t LlamaMtmdVerifier::eval_prompt(const mtmd_input_chunks* chunks, int32_t& reused) {
     reused = 0;
     llama_memory_t mem = llama_get_memory(ctx_);
@@ -226,7 +293,11 @@ int32_t LlamaMtmdVerifier::eval_prompt(const mtmd_input_chunks* chunks, int32_t&
         while (keep < n_first && keep < kv_prefix_.size() && kv_prefix_[keep] == first_tokens[keep]) ++keep;
     }
     if (keep > 0 && !llama_memory_seq_rm(mem, 0, static_cast<llama_pos>(keep), -1)) keep = 0;
-    if (keep == 0) llama_memory_clear(mem, true);
+    if (keep == 0) {
+        llama_memory_clear(mem, true);
+    } else {
+        for (int s = 1; s < ctx_seqs_; ++s) llama_memory_seq_rm(mem, s, -1, -1);  // left by a batch
+    }
     kv_prefix_.clear();
 
     llama_pos n_past = 0;
@@ -234,24 +305,7 @@ int32_t LlamaMtmdVerifier::eval_prompt(const mtmd_input_chunks* chunks, int32_t&
     if (keep > 0) {
         // Evaluate the rest of the leading text by hand, then continue with the chunk helper.
         n_past = static_cast<llama_pos>(keep);
-        llama_batch batch = llama_batch_init(n_batch_, 0, 1);
-        struct Guard {
-            llama_batch& b;
-            ~Guard() { llama_batch_free(b); }
-        } guard{batch};
-        for (size_t i = keep; i < n_first;) {
-            batch.n_tokens = 0;
-            for (; i < n_first && batch.n_tokens < n_batch_; ++i, ++batch.n_tokens) {
-                batch.token[batch.n_tokens] = first_tokens[i];
-                batch.pos[batch.n_tokens] = n_past++;
-                batch.n_seq_id[batch.n_tokens] = 1;
-                batch.seq_id[batch.n_tokens][0] = 0;
-                batch.logits[batch.n_tokens] = 0;
-            }
-            if (batch.n_tokens > 0 && llama_decode(ctx_, batch) != 0) {
-                throw Error(ErrorCode::Model, "failed to evaluate the prompt");
-            }
-        }
+        eval_tokens(first_tokens + keep, n_first - keep, n_past, 0, n_chunks == 1);
         reused = static_cast<int32_t>(keep);
         start_chunk = 1;
     }
@@ -267,8 +321,8 @@ int32_t LlamaMtmdVerifier::eval_prompt(const mtmd_input_chunks* chunks, int32_t&
     return n_past;
 }
 
-int32_t LlamaMtmdVerifier::sample_greedy(llama_sampler* grammar) {
-    const float* logits = llama_get_logits_ith(ctx_, -1);
+int32_t LlamaMtmdVerifier::sample_greedy(llama_sampler* grammar, int32_t logits_index) {
+    const float* logits = llama_get_logits_ith(ctx_, logits_index);
     const llama_vocab* vocab = llama_model_get_vocab(model_);
     const int32_t n_vocab = llama_vocab_n_tokens(vocab);
     llama_token best = static_cast<llama_token>(std::max_element(logits, logits + n_vocab) - logits);
@@ -340,26 +394,9 @@ std::string LlamaMtmdVerifier::generate_once(const std::string& prompt, const st
 
     std::string out;
     char piece[256];
-    // Track JSON nesting outside of strings so generation stops right after the
-    // closing brace (the grammar allows nothing else afterwards).
-    int depth = 0, generated = 0;
-    bool in_string = false, escaped = false, complete = false;
-    auto feed = [&](std::string_view text) {
-        for (char c : text) {
-            if (in_string) {
-                if (escaped) escaped = false;
-                else if (c == '\\') escaped = true;
-                else if (c == '"') in_string = false;
-            } else if (c == '"') {
-                in_string = true;
-            } else if (c == '{') {
-                ++depth;
-            } else if (c == '}' && depth > 0 && --depth == 0) {
-                complete = true;
-            }
-        }
-    };
-    for (int i = 0; i < max_tokens && !complete; ++i) {
+    JsonEnd json;
+    int generated = 0;
+    for (int i = 0; i < max_tokens && !json.complete; ++i) {
         cancel.throw_if_cancelled();
         const llama_token token = chain ? llama_sampler_sample(chain, ctx_, -1) : sample_greedy(grammar);
         ++generated;
@@ -367,9 +404,9 @@ std::string LlamaMtmdVerifier::generate_once(const std::string& prompt, const st
         const int32_t n = llama_token_to_piece(vocab, token, piece, sizeof(piece), 0, false);
         if (n > 0) {
             out.append(piece, static_cast<size_t>(n));
-            feed(std::string_view(piece, static_cast<size_t>(n)));
+            json.feed(std::string_view(piece, static_cast<size_t>(n)));
         }
-        if (complete) break;
+        if (json.complete) break;
         batch.n_tokens = 1;
         batch.token[0] = token;
         batch.pos[0] = n_past++;
@@ -381,6 +418,8 @@ std::string LlamaMtmdVerifier::generate_once(const std::string& prompt, const st
     const auto t2 = Clock::now();
     const double prefill = std::chrono::duration<double>(t1 - t0).count();
     const double gen = std::chrono::duration<double>(t2 - t1).count();
+    single_seconds_ += prefill + gen;
+    single_tokens_ += generated;
     log_info("{}: {} prompt tokens ({} reused, {} frames) in {:.1f} s; {} tokens in {:.1f} s ({:.1f} tok/s)", what,
              prompt_tokens, reused, frames.size(), prefill, generated, gen, gen > 0 ? generated / gen : 0.0);
     return out;
@@ -432,23 +471,261 @@ VerifyResult LlamaMtmdVerifier::verify(const VerifyRequest& request, const Cance
     return parse_verify_response(answer, request);
 }
 
-SceneDescription LlamaMtmdVerifier::describe(const DescribeRequest& request, const CancelToken& cancel) {
+std::string LlamaMtmdVerifier::describe_prompt(const DescribeRequest& request) const {
+    if (!near_lossless_) return build_prompt(request.frames, "", render_describe_prompt(request));
+    auto [fixed, varying] = split_template(request.prompt_template);
+    DescribeRequest head = request, tail = request;
+    head.prompt_template = fixed;
+    tail.prompt_template = varying;
+    return build_prompt(request.frames, render_describe_prompt(head), render_describe_prompt(tail));
+}
+
+SceneDescription LlamaMtmdVerifier::describe_locked(const DescribeRequest& request, const CancelToken& cancel) {
     if (request.frames.empty()) throw Error(ErrorCode::InvalidArgument, "description needs at least one frame");
-    std::lock_guard lock(mutex_);
-    std::string prompt;
-    if (near_lossless_) {
-        auto [fixed, varying] = split_template(request.prompt_template);
-        DescribeRequest head = request, tail = request;
-        head.prompt_template = fixed;
-        tail.prompt_template = varying;
-        prompt = build_prompt(request.frames, render_describe_prompt(head), render_describe_prompt(tail));
-    } else {
-        prompt = build_prompt(request.frames, "", render_describe_prompt(request));
-    }
-    const std::string answer =
-        generate(prompt, request.frames, describe_grammar_, describe_chain_, describe_max_tokens_, "describe", cancel);
+    const std::string answer = generate(describe_prompt(request), request.frames, describe_grammar_, describe_chain_,
+                                        describe_max_tokens_, "describe", cancel);
     log_debug("describer answer: {}", answer);
     return parse_scene_description(answer);
+}
+
+SceneDescription LlamaMtmdVerifier::describe(const DescribeRequest& request, const CancelToken& cancel) {
+    std::lock_guard lock(mutex_);
+    return describe_locked(request, cancel);
+}
+
+std::vector<DescribeOutcome> LlamaMtmdVerifier::describe_batch(const std::vector<DescribeRequest>& requests,
+                                                               const CancelToken& cancel) {
+    std::lock_guard lock(mutex_);
+    std::vector<DescribeOutcome> out(requests.size());
+    auto one_by_one = [&](size_t from) {
+        for (size_t i = from; i < requests.size(); ++i) {
+            try {
+                out[i].description = describe_locked(requests[i], cancel);
+            } catch (const Cancelled&) {
+                throw;
+            } catch (const Error& e) {
+                out[i].error = e.what();
+            }
+        }
+        return out;
+    };
+    // Sampling with temperature keeps the simple path (the batch path is greedy only).
+    if (requests.size() < 2 || parallel_ < 2 || describe_chain_) return one_by_one(0);
+
+    // Whether batching pays off depends on the GPU: a base M2 is already busy with one
+    // sequence, larger GPUs are not. Unless forced, measure both paths on real segments
+    // (one-at-a-time first, then batched), then keep the faster one.
+    if (!parallel_forced_ && !parallel_decided_) {
+        if (single_tokens_ == 0) return one_by_one(0);
+        if (batch_tokens_ > 0) {
+            const double single = single_seconds_ / static_cast<double>(single_tokens_);
+            const double batched = batch_seconds_ / static_cast<double>(std::max<int64_t>(1, batch_tokens_));
+            parallel_decided_ = true;
+            if (batched > single * 0.87) {
+                log_info("describing segments together is not faster here ({:.0f} vs {:.0f} ms per token): "
+                         "describing them one at a time",
+                         batched * 1000, single * 1000);
+                parallel_ = 1;
+                return one_by_one(0);
+            }
+            log_info("describing {} segments together ({:.0f} vs {:.0f} ms per token)", parallel_, batched * 1000,
+                     single * 1000);
+        }
+    }
+
+    std::vector<std::string> prompts;
+    std::vector<const std::vector<VerifyFrame>*> frames;
+    std::vector<size_t> index;  // batch slot -> request
+    for (size_t i = 0; i < requests.size(); ++i) {
+        if (requests[i].frames.empty()) {
+            out[i].error = "description needs at least one frame";
+            continue;
+        }
+        prompts.push_back(describe_prompt(requests[i]));
+        frames.push_back(&requests[i].frames);
+        index.push_back(i);
+    }
+    std::vector<std::string> answers;
+    try {
+        answers = generate_batch(prompts, frames, describe_max_tokens_, cancel);
+    } catch (const Cancelled&) {
+        drop_context();
+        throw;
+    } catch (const Error& e) {
+        // Usually the GPU running out of memory for several sequences: continue one at a time.
+        log_warn("describing {} segments together failed ({}); describing them one at a time from now on",
+                 prompts.size(), e.what());
+        drop_context();
+        release_free_heap();
+        parallel_ = 1;
+        return one_by_one(0);
+    }
+    for (size_t k = 0; k < answers.size(); ++k) {
+        DescribeOutcome& o = out[index[k]];
+        try {
+            log_debug("describer answer: {}", answers[k]);
+            o.description = parse_scene_description(answers[k]);
+        } catch (const Error& e) {
+            o.error = e.what();
+        }
+    }
+    return out;
+}
+
+std::vector<std::string> LlamaMtmdVerifier::generate_batch(const std::vector<std::string>& prompts,
+                                                           const std::vector<const std::vector<VerifyFrame>*>& frames,
+                                                           int max_tokens, const CancelToken& cancel) {
+    using Clock = std::chrono::steady_clock;
+    const auto t0 = Clock::now();
+    const size_t n = prompts.size();
+
+    // ---- tokenize every prompt ------------------------------------------------------------
+    struct Seq {
+        mtmd_input_chunks* chunks = nullptr;
+        std::vector<mtmd_bitmap*> bitmaps;
+        const llama_token* first = nullptr;  // tokens of the leading text chunk
+        size_t n_first = 0;
+        int64_t tokens = 0;
+        llama_sampler* grammar = nullptr;
+        llama_pos n_past = 0;
+        llama_token next = 0;
+        std::string out;
+        JsonEnd json;
+        int generated = 0;
+        bool done = false;
+        ~Seq() {
+            for (auto* b : bitmaps) mtmd_bitmap_free(b);
+            if (chunks) mtmd_input_chunks_free(chunks);
+            if (grammar) llama_sampler_free(grammar);
+        }
+    };
+    std::vector<std::unique_ptr<Seq>> seqs;
+    int64_t total = 0;
+    for (size_t i = 0; i < n; ++i) {
+        auto s = std::make_unique<Seq>();
+        for (const VerifyFrame& f : *frames[i]) {
+            const ImageRGB8 img = fit_within(f.image, image_max_side_);
+            s->bitmaps.push_back(mtmd_bitmap_init(static_cast<uint32_t>(img.width), static_cast<uint32_t>(img.height),
+                                                  img.pixels.data()));
+        }
+        s->chunks = mtmd_input_chunks_init();
+        mtmd_input_text text{prompts[i].c_str(), prompts[i].size(), true, true};
+        const int32_t rc = mtmd_tokenize(mtmd_, s->chunks, &text, const_cast<const mtmd_bitmap**>(s->bitmaps.data()),
+                                         s->bitmaps.size());
+        if (rc != 0) throw Error(ErrorCode::Model, "multimodal tokenization failed (code " + std::to_string(rc) + ")");
+        const mtmd_input_chunk* c0 = mtmd_input_chunks_get(s->chunks, 0);
+        if (mtmd_input_chunks_size(s->chunks) < 2 || mtmd_input_chunk_get_type(c0) != MTMD_INPUT_CHUNK_TYPE_TEXT) {
+            throw Error(ErrorCode::Model, "unexpected prompt layout for batched description");
+        }
+        s->first = mtmd_input_chunk_get_tokens_text(c0, &s->n_first);
+        s->tokens = static_cast<int64_t>(mtmd_helper_get_n_tokens(s->chunks));
+        s->grammar = llama_sampler_clone(describe_grammar_);
+        llama_sampler_reset(s->grammar);
+        total += s->tokens + max_tokens + 16;
+        seqs.push_back(std::move(s));
+    }
+    cancel.throw_if_cancelled();
+    ensure_context(total, static_cast<int>(n));
+
+    // ---- shared prefix: evaluated once in sequence 0, then shared with the others --------
+    size_t shared = seqs[0]->n_first;
+    for (const auto& s : seqs) {
+        size_t k = 0;
+        while (k < shared && k < s->n_first && s->first[k] == seqs[0]->first[k]) ++k;
+        shared = k;
+    }
+    size_t keep = 0;  // part of it still in the KV cache from the previous request
+    while (keep < shared && keep < kv_prefix_.size() && kv_prefix_[keep] == seqs[0]->first[keep]) ++keep;
+    llama_memory_t mem = llama_get_memory(ctx_);
+    if (keep > 0 && !llama_memory_seq_rm(mem, 0, static_cast<llama_pos>(keep), -1)) keep = 0;
+    if (keep == 0) {
+        llama_memory_clear(mem, true);
+    } else {
+        for (int s = 1; s < ctx_seqs_; ++s) llama_memory_seq_rm(mem, s, -1, -1);
+    }
+    kv_prefix_.clear();
+    llama_pos pos = static_cast<llama_pos>(keep);
+    eval_tokens(seqs[0]->first + keep, shared - keep, pos, 0, false);
+    for (size_t i = 1; i < n; ++i) llama_memory_seq_cp(mem, 0, static_cast<llama_seq_id>(i), 0, static_cast<llama_pos>(shared));
+
+    // ---- the rest of each prompt; its first answer token is sampled right away ------------
+    const llama_vocab* vocab = llama_model_get_vocab(model_);
+    char piece[256];
+    auto accept = [&](Seq& s, llama_token token) {
+        ++s.generated;
+        if (llama_vocab_is_eog(vocab, token)) {
+            s.done = true;
+            return;
+        }
+        const int32_t len = llama_token_to_piece(vocab, token, piece, sizeof(piece), 0, false);
+        if (len > 0) {
+            s.out.append(piece, static_cast<size_t>(len));
+            s.json.feed(std::string_view(piece, static_cast<size_t>(len)));
+        }
+        s.done = s.json.complete || s.generated >= max_tokens;
+        s.next = token;
+    };
+    for (size_t i = 0; i < n; ++i) {
+        cancel.throw_if_cancelled();
+        Seq& s = *seqs[i];
+        const auto seq = static_cast<llama_seq_id>(i);
+        s.n_past = static_cast<llama_pos>(shared);
+        const size_t n_chunks = mtmd_input_chunks_size(s.chunks);
+        eval_tokens(s.first + shared, s.n_first - shared, s.n_past, seq, false);
+        for (size_t c = 1; c < n_chunks; ++c) {
+            llama_pos next = s.n_past;
+            if (mtmd_helper_eval_chunk_single(mtmd_, ctx_, mtmd_input_chunks_get(s.chunks, c), s.n_past, seq, n_batch_,
+                                              c + 1 == n_chunks, &next) != 0) {
+                throw Error(ErrorCode::Model, "failed to evaluate the prompt");
+            }
+            s.n_past = next;
+        }
+        accept(s, sample_greedy(s.grammar, -1));  // the next prompt overwrites these logits
+    }
+    kv_prefix_.assign(seqs[0]->first, seqs[0]->first + seqs[0]->n_first);
+    const auto t1 = Clock::now();
+
+    // ---- generate: one token per unfinished sequence per step ------------------------------
+    llama_batch batch = llama_batch_init(static_cast<int32_t>(n), 0, 1);
+    struct BatchGuard {
+        llama_batch& b;
+        ~BatchGuard() { llama_batch_free(b); }
+    } guard{batch};
+    std::vector<Seq*> slot(n);
+    while (true) {
+        cancel.throw_if_cancelled();
+        batch.n_tokens = 0;
+        for (size_t i = 0; i < n; ++i) {
+            Seq& s = *seqs[i];
+            if (s.done) continue;
+            const int k = batch.n_tokens++;
+            batch.token[k] = s.next;
+            batch.pos[k] = s.n_past++;
+            batch.n_seq_id[k] = 1;
+            batch.seq_id[k][0] = static_cast<llama_seq_id>(i);
+            batch.logits[k] = 1;
+            slot[static_cast<size_t>(k)] = &s;
+        }
+        if (batch.n_tokens == 0) break;
+        if (llama_decode(ctx_, batch) != 0) throw Error(ErrorCode::Model, "decode failed during generation");
+        for (int k = 0; k < batch.n_tokens; ++k) accept(*slot[static_cast<size_t>(k)], sample_greedy(slot[static_cast<size_t>(k)]->grammar, k));
+    }
+    const auto t2 = Clock::now();
+
+    int64_t prompt_tokens = 0, generated = 0;
+    std::vector<std::string> out;
+    for (const auto& s : seqs) {
+        prompt_tokens += s->tokens;
+        generated += s->generated;
+        out.push_back(std::move(s->out));
+    }
+    const double prefill = std::chrono::duration<double>(t1 - t0).count();
+    const double gen = std::chrono::duration<double>(t2 - t1).count();
+    batch_seconds_ += prefill + gen;
+    batch_tokens_ += generated;
+    log_info("describe batch of {}: {} prompt tokens ({} shared) in {:.1f} s; {} tokens in {:.1f} s ({:.1f} tok/s)", n,
+             prompt_tokens, shared, prefill, generated, gen, gen > 0 ? generated / gen : 0.0);
+    return out;
 }
 
 }  // namespace emai
