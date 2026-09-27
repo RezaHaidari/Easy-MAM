@@ -56,10 +56,54 @@ be edited by hand. Keys the app does not know are kept.
   "speech_language": "auto",
   "keep_models_minutes": 15,
   "memory_limit_gb": 0,
+  "proxy_preview": true,
   "log_level": "info",
   "pipeline": { "smoothing": { "window_sec": 4 } }
 }
 ```
+
+### Proxies
+
+Each video can get a lightweight MP4 copy, called a proxy, which is enabled by default at 480p. It is:
+
+- H.264 with a keyframe every second and no B-frames;
+- at most 30 fps;
+- with AAC audio;
+- timed exactly like the original.
+
+It is made once, while the video is indexed. After that, indexing, scene
+descriptions, speech and search verification decode the proxy instead of the
+original, and the workspace plays it, with a switch back to the original.
+
+On a 20 s 4K60 HEVC clip in software:
+
+| | Original | Proxy |
+|---|---|---|
+| grabbing one frame | ~1 s | ~15 ms |
+| re-indexing | 5.6 s | 0.36 s |
+| building the proxy | — | about one decode of the original (ffmpeg CLI speed) |
+
+A proxy is only made when the original is heavier: larger than the proxy
+resolution, above its frame rate, or not H.264. Changing the settings
+rebuilds proxies on the next index or with *Apply to all videos*. Proxies live
+in the cache folder next to the index (`<cache>/<fingerprint>/proxy.mp4`) and
+never replace or modify the original.
+
+Settings → Proxy, or `pipeline.indexing.proxy`:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `enabled` | `true` | create proxies |
+| `height` | `480` | shorter side in pixels (never upscaled) |
+| `max_fps` | `30` | frame-rate cap; `0` keeps the source rate |
+| `quality` | `standard` | `low`, `standard` or `high` (x264 CRF 28 / 23 / 20, or a bitrate for other encoders) |
+| `audio` | `true` | include AAC audio (speech is read from the original when the proxy is silent) |
+| `encoder` | `auto` | `libx264`, then the platform encoder (`h264_videotoolbox`, `h264_mf`, `h264_nvenc`, `h264_qsv`, `h264_amf`), then `mpeg4`; or name one |
+| `keyframe_sec` | `1.0` | keyframe interval (seek speed) |
+| `use_for_analysis` | `true` | decode the proxy for the AI stages |
+
+Playing the proxy in the workspace is the app setting `proxy_preview`
+(default `true`).
 
 ### Memory
 

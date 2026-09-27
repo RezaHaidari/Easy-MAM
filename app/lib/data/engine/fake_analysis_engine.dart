@@ -33,6 +33,16 @@ class FakeAnalysisEngine implements AnalysisEngine {
   @override
   bool get requiresFrameEncoder => false;
 
+  final _logs = StreamController<LogRecord>.broadcast();
+  @override
+  Stream<LogRecord> get logs => _logs.stream;
+
+  /// Logs like the core does: globally, and to the running job.
+  void _log(void Function(EngineEvent) emit, int level, String message) {
+    _logs.add(LogRecord(level, message));
+    emit(LogEvent(level, message));
+  }
+
   @override
   Future<void> configure(EngineConfig config) async {}
 
@@ -70,13 +80,28 @@ class FakeAnalysisEngine implements AnalysisEngine {
     if (cancelled()) throw const EmaiException('cancelled', 'cancelled');
   }
 
+  /// Index requests received (tests check proxy rebuilds).
+  final indexRequests = <IndexRequest>[];
+
+  @override
+  Future<List<String>> proxyEncoders() async => const ['libx264', 'h264_videotoolbox', 'mpeg4'];
+
   @override
   AnalysisJob<IndexResult> index(IndexRequest request) => _run((emit, cancelled) async {
+    _log(emit, 1, 'loaded image_encoder.onnx with ONNX Runtime provider \'cpu\'');
+    indexRequests.add(request);
+    for (var i = 0; i <= 4; i++) {
+      await _tick(cancelled);
+      emit(ProgressEvent(stage: 'proxy', fraction: i / 4));
+    }
     for (var i = 0; i <= 10; i++) {
       await _tick(cancelled);
       emit(ProgressEvent(stage: 'indexing', fraction: i / 10, frames: (durationSec * i / 10).round()));
     }
     return IndexResult(
+      proxy: ProxyFile(path: '${request.video}.proxy.mp4', width: 854, height: 480, fps: 30, bytes: 12000000),
+      proxyStatus: request.rebuildProxy ? 'built' : 'cached',
+      decodedFromProxy: true,
       fingerprint: 'fake',
       cacheDir: '',
       info: await probe(request.video),
@@ -239,6 +264,12 @@ class FakeAnalysisEngine implements AnalysisEngine {
       AnalysisDepth.deep => 6.0,
     };
     final rnd = Random(request.video.hashCode);
+    emit(const ProgressEvent(stage: 'tags', fraction: 0));
+    _log(emit, 1, 'analysis stage tags: 7 annotations');
+    emit(const ProgressEvent(stage: 'loading_transcriber', fraction: 0));
+    _log(emit, 2, 'analysis: speech transcript skipped: no transcriber model is configured');
+    emit(const WarningEvent('speech transcript skipped: no transcriber model is configured'));
+    emit(const ProgressEvent(stage: 'loading_describer', fraction: 0));
     final annotations = <Annotation>[];
     void add(Annotation a) {
       annotations.add(a);
@@ -389,5 +420,5 @@ class FakeAnalysisEngine implements AnalysisEngine {
   Map<String, Object?> versionInfo() => const {'emai': 'fake', 'onnxruntime': '-', 'llama_cpp': '-'};
 
   @override
-  Future<void> dispose() async {}
+  Future<void> dispose() async => _logs.close();
 }

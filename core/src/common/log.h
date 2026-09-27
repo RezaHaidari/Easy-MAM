@@ -25,6 +25,19 @@ public:
     static bool enabled(LogLevel level) { return level >= Log::level(); }
 };
 
+// While alive, messages written on the current thread are also passed to
+// `tap`. Jobs use it to attach their log lines to their own event stream.
+class ScopedLogTap {
+public:
+    explicit ScopedLogTap(LogSink tap);
+    ~ScopedLogTap();
+    ScopedLogTap(const ScopedLogTap&) = delete;
+    ScopedLogTap& operator=(const ScopedLogTap&) = delete;
+
+private:
+    LogSink previous_;
+};
+
 template <class... Args>
 void log_debug(std::format_string<Args...> fmt, Args&&... args) {
     if (Log::enabled(LogLevel::Debug)) Log::write(LogLevel::Debug, std::format(fmt, std::forward<Args>(args)...));

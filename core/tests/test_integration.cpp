@@ -169,6 +169,32 @@ TEST_SUITE("integration") {
         CHECK(blue["result"]["stats"]["rejected"] == 1);
     }
 
+    TEST_CASE("frame grabs on 60 fps video land at or just after each target") {
+        const fs::path clip = kFixtures / "motion60.mp4";
+        if (!fs::exists(clip)) return;
+        auto source = BackendRegistry::with_builtins().create_frame_source(IndexingOptions{});
+        const VideoInfo info = source->open(clip);
+        CHECK(info.fps == doctest::Approx(60.0));
+        CancelToken never;
+        // Forward, backward and far jumps (re-seeks into a 4 s GOP with B-frames).
+        const std::vector<double> targets{0.5, 0.52, 3.9, 1.25, 5.8, 2.0};
+        for (double t : targets) {
+            const auto frames = source->grab({t}, 128, never);
+            REQUIRE(frames.size() == 1);
+            CHECK(frames[0].time_sec >= t - 1e-3);
+            CHECK(frames[0].time_sec <= t + 0.1);  // non-reference frames may be skipped
+            CHECK(frames[0].image.width == 128);
+        }
+        // Several targets in one call keep decoding forward.
+        const auto batch = source->grab({1.0, 1.5, 2.0, 2.5}, 64, never);
+        REQUIRE(batch.size() == 4);
+        for (size_t i = 1; i < batch.size(); ++i) CHECK(batch[i].time_sec > batch[i - 1].time_sec);
+        // A full decode pass afterwards still sees every sampled frame.
+        size_t count = 0;
+        source->decode({StreamSpec{2.0, 64}}, [&](Frame&&) { ++count; }, nullptr, never);
+        CHECK(count == 12);
+    }
+
     TEST_CASE("TransNetV2 backend detects the cuts") {
         if (!fixtures_available()) return;
         Json cfg = base_config("emai-it-transnet");

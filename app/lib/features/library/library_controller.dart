@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:crypto/crypto.dart';
 import 'package:emai_engine/emai_engine.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
 import '../../app/providers.dart';
+import '../../core/json.dart';
 import '../../domain/entities/model_descriptor.dart';
 import '../../domain/entities/video_item.dart';
 import '../../domain/services/analysis_engine.dart';
@@ -114,7 +116,63 @@ class LibraryController extends Notifier<LibraryState> {
         job.cancel();
       }
     });
+    // Videos indexed before proxies existed (or while they were off) get one now.
+    Future.microtask(() {
+      if (ref.mounted) unawaited(ensureProxies());
+    });
     return LibraryState(videos: ref.read(bootstrapProvider).videos);
+  }
+
+  bool get proxiesEnabled =>
+      asBoolOr(ref.read(settingsProvider.notifier).pipelineValue('indexing.proxy.enabled'), true);
+
+  /// Build proxies for indexed videos that have not been checked with proxies on.
+  Future<void> ensureProxies() async {
+    if (!proxiesEnabled || _activeEncoderId == null) return;
+    for (final v in state.videos) {
+      if (!ref.mounted) return;
+      final unchecked = v.proxyStatus == null || v.proxyStatus == 'disabled';
+      if (v.indexedWith != null && unchecked && fileExists(v)) await index(v.id, analyzeAfter: false);
+    }
+  }
+
+  /// Re-check every indexed video after the proxy settings changed; proxies whose
+  /// settings are unchanged are kept (the engine compares them), others are rebuilt.
+  Future<void> applyProxySettings() async {
+    for (final v in [...state.videos]) {
+      if (!ref.mounted) return;
+      if (v.indexedWith != null && fileExists(v)) await index(v.id, analyzeAfter: false);
+    }
+  }
+
+  /// Build a video's proxy again from scratch.
+  Future<bool> rebuildProxy(String id) => index(id, rebuildProxy: true, analyzeAfter: false);
+
+  /// Delete a proxy file; processing and preview fall back to the original.
+  Future<void> deleteProxy(String id) async {
+    final v = state.byId(id);
+    if (v == null || !v.hasProxy) return;
+    await _deleteProxyFiles(v.proxyPath!);
+    _replace(v.copyWith(proxyPath: () => null, proxyBytes: 0, proxyHeight: 0, proxyStatus: () => 'deleted'));
+    await _save();
+  }
+
+  Future<void> deleteAllProxies() async {
+    for (final v in [...state.videos]) {
+      if (v.hasProxy) await deleteProxy(v.id);
+    }
+  }
+
+  int get proxyBytes => state.videos.fold(0, (sum, v) => sum + (v.hasProxy ? v.proxyBytes : 0));
+
+  static Future<void> _deleteProxyFiles(String path) async {
+    for (final f in [File(path), File(p.join(p.dirname(path), 'proxy.json'))]) {
+      try {
+        if (await f.exists()) await f.delete();
+      } on FileSystemException {
+        // already gone or locked by the player: nothing to do
+      }
+    }
   }
 
   AnalysisEngine get _engine => ref.read(analysisEngineProvider);
@@ -180,7 +238,8 @@ class LibraryController extends Notifier<LibraryState> {
   }
 
   /// Index (or re-index) a video. Completes with true on success.
-  Future<bool> index(String id, {bool force = false}) {
+  /// [analyzeAfter] = false for proxy maintenance: it must not start writing scripts.
+  Future<bool> index(String id, {bool force = false, bool rebuildProxy = false, bool analyzeAfter = true}) {
     final running = _completers[id];
     if (running != null) return running.future;
     final item = state.byId(id);
@@ -195,7 +254,7 @@ class LibraryController extends Notifier<LibraryState> {
       },
       failed: {...state.failed}..remove(id),
     );
-    final job = _engine.index(IndexRequest(video: item.path, force: force));
+    final job = _engine.index(IndexRequest(video: item.path, force: force, rebuildProxy: rebuildProxy));
     _jobs[id] = job;
     final sub = job.events.listen((event) {
       if (event is ProgressEvent && ref.mounted && _progressChanged('i:$id', event.stage, event.fraction)) {
@@ -222,12 +281,17 @@ class LibraryController extends Notifier<LibraryState> {
                 width: result.info.width > 0 ? result.info.width : null,
                 height: result.info.height > 0 ? result.info.height : null,
                 lastError: () => null,
+                proxyPath: () => result.proxy?.path,
+                proxyHeight: result.proxy == null ? 0 : math.min(result.proxy!.width, result.proxy!.height),
+                proxyBytes: result.proxy?.bytes ?? 0,
+                proxyStatus: () => result.proxyStatus,
               ),
             );
             await _save();
             completer.complete(true);
             final updated = state.byId(id);
             if (ref.mounted &&
+                analyzeAfter &&
                 updated != null &&
                 ref.read(settingsProvider).autoAnalyze &&
                 (force || updated.analyzedDepth == null)) {

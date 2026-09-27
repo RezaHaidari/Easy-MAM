@@ -91,6 +91,21 @@ void main() {
       expect(search.hits.first.sources, contains('visual'));
     });
 
+    test('a proxy is built for heavy videos and used for processing', () async {
+      final result = await engine.index(IndexRequest(video: '$fixtures/motion60.mp4')).result;
+      expect(result.proxyStatus, 'built');
+      expect(result.decodedFromProxy, isTrue);
+      final proxy = result.proxy!;
+      expect(File(proxy.path).existsSync(), isTrue);
+      expect(proxy.fps, closeTo(30, 0.01));
+      expect(proxy.bytes, greaterThan(0));
+      final again = await engine.index(IndexRequest(video: '$fixtures/motion60.mp4')).result;
+      expect(again.proxyStatus, 'cached');
+      final light = await engine.index(IndexRequest(video: '$fixtures/colors.mp4')).result;
+      expect(light.proxyStatus, 'not_needed');
+      expect(light.proxy, isNull);
+    });
+
     test('memory info and trim', () async {
       await engine.index(IndexRequest(video: '$fixtures/colors.mp4')).result;
       final info = await engine.memoryInfo();

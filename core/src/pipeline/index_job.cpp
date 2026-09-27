@@ -43,6 +43,46 @@ Json run_index_job(const Json& request, const JobContext& ctx, const EventSink& 
     const VideoInfo info = source->open(video);
     const VideoStore store(ctx.config->cache_dir, video_fingerprint(video));
 
+    // ---- proxy: a light copy for preview and for every later decode ------------------------
+    const ProxyOptions& po = pc.indexing.proxy;
+    std::string proxy_status = "disabled";
+    if (po.enabled) {
+        const bool rebuild = get_or(request, "rebuild_proxy", false);
+        bool current = false;
+        if (store.has_proxy() && !rebuild) {
+            try {
+                current = store.load_proxy().signature == proxy_signature(po);
+            } catch (const Error&) {
+                current = false;
+            }
+        }
+        if (current) {
+            proxy_status = "cached";
+        } else if (rebuild || proxy_worthwhile(info, po)) {
+            emit(events::progress("proxy", 0.0));
+            const ProxyInfo built = build_proxy(
+                video, store.proxy_file(), po, pc.indexing.hwaccel,
+                [&](double f) { emit(events::progress("proxy", f)); }, cancel);
+            store.save_proxy(built);
+            proxy_status = "built";
+        } else {
+            store.remove_proxy();  // settings changed and the original is light enough now
+            proxy_status = "not_needed";
+        }
+    }
+    Json proxy_json;  // null when there is no proxy
+    if (store.has_proxy()) {
+        proxy_json = store.load_proxy().to_json();
+        proxy_json["path"] = path_to_utf8(store.proxy_file());
+        proxy_json["status"] = proxy_status;
+    }
+    const fs::path media = ctx.analysis_media(store, video);
+    VideoInfo decode_info = info;
+    if (media != video) {
+        source = ctx.registry->create_frame_source(pc.indexing);
+        decode_info = source->open(media);
+    }
+
     const bool need_embed = force || !store.has_embeddings(ctx.encoder_key, pc.indexing.fps);
     const bool need_shots = force || !store.has_shots(ctx.shot_key);
     const bool need_record = force || !store.has_record();
@@ -63,6 +103,9 @@ Json run_index_job(const Json& request, const JobContext& ctx, const EventSink& 
                     {"cuts", cuts},
                     {"thumbnails", thumbnails_json(store, thumbs)},
                     {"cached", cached},
+                    {"proxy", proxy_json},
+                    {"proxy_status", proxy_status},
+                    {"decoded_from", media == video ? "original" : "proxy"},
                     {"elapsed_sec", elapsed}};
     };
 
@@ -82,7 +125,7 @@ Json run_index_job(const Json& request, const JobContext& ctx, const EventSink& 
     std::unique_ptr<IShotDetector> detector;
     if (need_shots) {
         detector = ctx.registry->create_shot_detector(ctx.shot_spec, ctx.config->runtime);
-        detector->begin(info);
+        detector->begin(decode_info);
         shot_stream = static_cast<int>(streams.size());
         streams.push_back(detector->input_spec());
     }

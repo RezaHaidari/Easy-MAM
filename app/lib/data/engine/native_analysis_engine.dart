@@ -15,21 +15,28 @@ class _NativeJob<R> implements AnalysisJob<R> {
 
 /// [AnalysisEngine] backed by the C++ core through package:emai_engine.
 class NativeAnalysisEngine implements AnalysisEngine {
-  NativeAnalysisEngine._(this._engine, this.unavailableReason);
+  NativeAnalysisEngine._(this._engine, this.unavailableReason, this.logs);
 
   /// Never throws: if the native library is missing, the engine reports itself
   /// unavailable and the UI explains why.
   factory NativeAnalysisEngine.create(EngineConfig config) {
     try {
-      return NativeAnalysisEngine._(EmaiEngine.create(config), null);
+      final engine = EmaiEngine.create(config);
+      // Installing the log callback also sets the core's level, so pass the configured one.
+      final logs = EmaiEngine.logs(minLevel: _levels[config.logLevel] ?? 1);
+      return NativeAnalysisEngine._(engine, null, logs);
     } catch (e) {
-      return NativeAnalysisEngine._(null, e.toString());
+      return NativeAnalysisEngine._(null, e.toString(), const Stream.empty());
     }
   }
+
+  static const _levels = {'debug': 0, 'info': 1, 'warn': 2, 'warning': 2, 'error': 3, 'off': 4};
 
   final EmaiEngine? _engine;
   @override
   final String? unavailableReason;
+  @override
+  final Stream<LogRecord> logs;
 
   EmaiEngine get _e {
     final e = _engine;
@@ -69,6 +76,15 @@ class NativeAnalysisEngine implements AnalysisEngine {
 
   @override
   Future<VideoAnalysis?> analysis(String videoPath) => _e.analysis(videoPath);
+
+  @override
+  Future<List<String>> proxyEncoders() async {
+    if (_engine == null) return const [];
+    return [
+      for (final b in await _engine.listBackends())
+        if (b.kind == 'proxy_encoder') b.id,
+    ];
+  }
 
   @override
   Future<TrimResult> trim([int level = 1]) async =>

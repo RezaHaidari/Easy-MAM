@@ -9,6 +9,16 @@
       "max_count": 120,
       "min_interval_sec": 2.0,
       "height": 90
+    },
+    "proxy": {
+      "enabled": true,
+      "height": 480,
+      "max_fps": 30.0,
+      "quality": "standard",
+      "audio": true,
+      "encoder": "auto",
+      "keyframe_sec": 1.0,
+      "use_for_analysis": true
     }
   },
   "scoring": {

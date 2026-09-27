@@ -8,6 +8,7 @@ model weights.
 
 Outputs (under --out):
   colors.mp4                30 s video: red 0-10 s, green 10-20 s, blue 20-30 s, 440 Hz tone
+  motion60.mp4              6 s, 60 fps, H.264 with B-frames, 4 s GOP, 660 Hz tone (seek/grab/proxy tests)
   eval.json                 annotations for `emai_cli eval`
   models/fake-clip/         model.json, image_encoder.onnx, text_encoder.onnx,
                             tokenizer.json (CLIP BPE), golden.json + golden_0.rgb
@@ -302,12 +303,28 @@ def make_spm(out: Path) -> None:
     (d / "golden.json").write_text(json.dumps({"eos_id": sp.eos_id(), "cases": cases}, indent=2))
 
 
+def make_motion60(out: Path) -> None:
+    cmd = [
+        "ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=60:d=6",
+        "-f", "lavfi", "-i", "sine=frequency=660:sample_rate=48000:duration=6",
+        "-c:v", "libx264", "-preset", "veryfast", "-bf", "3", "-g", "240", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "64k", "-shortest",
+        str(out / "motion60.mp4"),
+    ]
+    try:
+        subprocess.run(cmd, check=True)
+    except subprocess.CalledProcessError:
+        cmd[cmd.index("libx264")] = "mpeg4"
+        subprocess.run(cmd, check=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     make_video(args.out)
+    make_motion60(args.out)
     make_fake_clip(args.out)
     make_fake_transnet(args.out)
     make_spm(args.out)

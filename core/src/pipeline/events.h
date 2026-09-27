@@ -5,6 +5,7 @@
 #include <string_view>
 
 #include "common/error.h"
+#include "common/log.h"
 #include "config/json_util.h"
 
 namespace emai {
@@ -33,6 +34,7 @@ Json progress(std::string_view stage, double fraction, Json extra = Json::object
 Json error(ErrorCode code, std::string_view message);
 Json cancelled();
 Json done(Json result);
+Json log(LogLevel level, std::string_view message);
 }  // namespace events
 
 }  // namespace emai

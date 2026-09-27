@@ -22,6 +22,10 @@ class VideoItem {
     this.depth,
     this.analyzedDepth,
     this.annotationCount = 0,
+    this.proxyPath,
+    this.proxyHeight = 0,
+    this.proxyBytes = 0,
+    this.proxyStatus,
   });
 
   factory VideoItem.fromJson(JsonMap j) => VideoItem(
@@ -42,6 +46,10 @@ class VideoItem {
     depth: j['depth'] is String ? AnalysisDepth.parse(j['depth'] as String) : null,
     analyzedDepth: j['analyzed_depth'] is String ? AnalysisDepth.parse(j['analyzed_depth'] as String) : null,
     annotationCount: asIntOr(j['annotations'], 0),
+    proxyPath: asStringOrNull(j['proxy_path']),
+    proxyHeight: asIntOr(j['proxy_height'], 0),
+    proxyBytes: asIntOr(j['proxy_bytes'], 0),
+    proxyStatus: asStringOrNull(j['proxy_status']),
   );
 
   final String id;
@@ -70,6 +78,16 @@ class VideoItem {
   final AnalysisDepth? analyzedDepth;
   final int annotationCount;
 
+  /// Lightweight MP4 copy (preview and AI processing); null when there is none.
+  final String? proxyPath;
+  final int proxyHeight;
+  final int proxyBytes;
+
+  /// Last proxy outcome: built, cached, not_needed, disabled (null = not checked yet).
+  final String? proxyStatus;
+
+  bool get hasProxy => proxyPath != null && proxyPath!.isNotEmpty;
+
   double get aspectRatio => (width > 0 && height > 0) ? width / height : 16 / 9;
 
   VideoItem copyWith({
@@ -86,6 +104,10 @@ class VideoItem {
     AnalysisDepth? Function()? depth,
     AnalysisDepth? Function()? analyzedDepth,
     int? annotationCount,
+    String? Function()? proxyPath,
+    int? proxyHeight,
+    int? proxyBytes,
+    String? Function()? proxyStatus,
   }) => VideoItem(
     id: id,
     path: path,
@@ -104,6 +126,10 @@ class VideoItem {
     depth: depth != null ? depth() : this.depth,
     analyzedDepth: analyzedDepth != null ? analyzedDepth() : this.analyzedDepth,
     annotationCount: annotationCount ?? this.annotationCount,
+    proxyPath: proxyPath != null ? proxyPath() : this.proxyPath,
+    proxyHeight: proxyHeight ?? this.proxyHeight,
+    proxyBytes: proxyBytes ?? this.proxyBytes,
+    proxyStatus: proxyStatus != null ? proxyStatus() : this.proxyStatus,
   );
 
   JsonMap toJson() => {
@@ -124,6 +150,10 @@ class VideoItem {
     if (depth != null) 'depth': depth!.name,
     if (analyzedDepth != null) 'analyzed_depth': analyzedDepth!.name,
     'annotations': annotationCount,
+    if (proxyPath != null) 'proxy_path': proxyPath,
+    if (proxyPath != null) 'proxy_height': proxyHeight,
+    if (proxyPath != null) 'proxy_bytes': proxyBytes,
+    if (proxyStatus != null) 'proxy_status': proxyStatus,
   };
 }
 

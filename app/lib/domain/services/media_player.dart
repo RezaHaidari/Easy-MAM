@@ -7,7 +7,17 @@ abstract interface class MediaPlayer {
   Future<void> play();
   Future<void> pause();
   Future<void> playOrPause();
-  Future<void> seek(Duration position);
+
+  /// Seeks to [position]. [fast] lands on the nearest keyframe instead of the exact
+  /// frame: much quicker on long-GOP video, used while scrubbing.
+  Future<void> seek(Duration position, {bool fast = false});
+
+  /// Shows the next (or previous) frame and pauses.
+  Future<void> stepFrame({bool forward = true});
+
+  /// Playback speed (1.0 = normal).
+  Future<void> setRate(double rate);
+  double get rate;
 
   Stream<Duration> get positionStream;
   Stream<bool> get playingStream;

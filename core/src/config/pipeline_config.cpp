@@ -70,7 +70,7 @@ PipelineConfig PipelineConfig::from_json(const Json& j) {
     warn_unknown_keys(j, {"indexing", "scoring", "smoothing", "segments", "verification", "analysis"}, "pipeline");
 
     const Json ix = get_or<Json>(j, "indexing", Json::object());
-    warn_unknown_keys(ix, {"decoder", "fps", "hwaccel", "decode_max_side", "thumbnails"}, "pipeline.indexing");
+    warn_unknown_keys(ix, {"decoder", "fps", "hwaccel", "decode_max_side", "thumbnails", "proxy"}, "pipeline.indexing");
     c.indexing.decoder = get_or(ix, "decoder", c.indexing.decoder);
     c.indexing.fps = get_or(ix, "fps", c.indexing.fps);
     c.indexing.hwaccel = get_or(ix, "hwaccel", c.indexing.hwaccel);
@@ -80,6 +80,23 @@ PipelineConfig PipelineConfig::from_json(const Json& j) {
     c.indexing.thumbnails.max_count = get_or(th, "max_count", c.indexing.thumbnails.max_count);
     c.indexing.thumbnails.min_interval_sec = get_or(th, "min_interval_sec", c.indexing.thumbnails.min_interval_sec);
     c.indexing.thumbnails.height = get_or(th, "height", c.indexing.thumbnails.height);
+    const Json px = get_or<Json>(ix, "proxy", Json::object());
+    warn_unknown_keys(px, {"enabled", "height", "max_fps", "quality", "audio", "encoder", "keyframe_sec", "use_for_analysis"},
+                      "pipeline.indexing.proxy");
+    ProxyOptions& po = c.indexing.proxy;
+    po.enabled = get_or(px, "enabled", po.enabled);
+    po.height = get_or(px, "height", po.height);
+    po.max_fps = get_or(px, "max_fps", po.max_fps);
+    po.quality = get_or(px, "quality", po.quality);
+    po.audio = get_or(px, "audio", po.audio);
+    po.encoder = get_or(px, "encoder", po.encoder);
+    po.keyframe_sec = get_or(px, "keyframe_sec", po.keyframe_sec);
+    po.use_for_analysis = get_or(px, "use_for_analysis", po.use_for_analysis);
+    require(po.height >= 144 && po.height <= 2160, "indexing.proxy.height must be in [144, 2160]");
+    require(po.max_fps >= 0 && po.max_fps <= 120, "indexing.proxy.max_fps must be in [0, 120]");
+    require(po.quality == "low" || po.quality == "standard" || po.quality == "high",
+            "indexing.proxy.quality must be low, standard or high");
+    require(po.keyframe_sec > 0 && po.keyframe_sec <= 10, "indexing.proxy.keyframe_sec must be in (0, 10]");
     require(c.indexing.fps > 0.0 && c.indexing.fps <= 30.0, "indexing.fps must be in (0, 30]");
     require(c.indexing.decode_max_side >= 64, "indexing.decode_max_side must be >= 64");
 
@@ -155,7 +172,16 @@ Json PipelineConfig::to_json() const {
            {{"enabled", indexing.thumbnails.enabled},
             {"max_count", indexing.thumbnails.max_count},
             {"min_interval_sec", indexing.thumbnails.min_interval_sec},
-            {"height", indexing.thumbnails.height}}}}},
+            {"height", indexing.thumbnails.height}}},
+          {"proxy",
+           {{"enabled", indexing.proxy.enabled},
+            {"height", indexing.proxy.height},
+            {"max_fps", indexing.proxy.max_fps},
+            {"quality", indexing.proxy.quality},
+            {"audio", indexing.proxy.audio},
+            {"encoder", indexing.proxy.encoder},
+            {"keyframe_sec", indexing.proxy.keyframe_sec},
+            {"use_for_analysis", indexing.proxy.use_for_analysis}}}}},
         {"scoring", scoring},
         {"smoothing",
          {{"filter", filter_name(smoothing.filter)},

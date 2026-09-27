@@ -20,6 +20,9 @@ abstract interface class AnalysisEngine {
   /// Whether indexing needs an installed frame encoder (the fake engine does not).
   bool get requiresFrameEncoder;
 
+  /// Every line the engine logs (jobs also receive their own lines as [LogEvent]s).
+  Stream<LogRecord> get logs;
+
   Future<void> configure(EngineConfig config);
   Future<VideoInfo> probe(String videoPath);
   Future<ThumbnailResult> extractPoster(String videoPath, String outputPath);
@@ -43,5 +46,8 @@ abstract interface class AnalysisEngine {
   /// Process memory and the state of loaded models.
   Future<MemoryInfo> memoryInfo();
   Map<String, Object?> versionInfo();
+
+  /// H.264 encoders available for proxies (for the encoder setting).
+  Future<List<String>> proxyEncoders();
   Future<void> dispose();
 }

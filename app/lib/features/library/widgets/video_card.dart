@@ -9,7 +9,19 @@ import '../../../domain/entities/video_item.dart';
 import '../../../shared/widgets/pill.dart';
 import '../library_controller.dart';
 
-enum VideoAction { indexNow, reindex, cancel, analyzeQuick, analyzeStandard, analyzeDeep, cancelAnalysis, remove }
+enum VideoAction {
+  indexNow,
+  reindex,
+  cancel,
+  analyzeQuick,
+  analyzeStandard,
+  analyzeDeep,
+  cancelAnalysis,
+  rebuildProxy,
+  deleteProxy,
+  viewActivity,
+  remove,
+}
 
 class VideoCard extends StatelessWidget {
   const VideoCard({
@@ -50,6 +62,25 @@ class VideoCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   _Poster(path: video.posterPath),
+                  if (video.hasProxy)
+                    Positioned(
+                      left: 8,
+                      bottom: 8,
+                      child: Tooltip(
+                        message: context.l10n.proxyBadgeTooltip,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.7),
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                          child: Text(
+                            'PROXY ${video.proxyHeight}p',
+                            style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ),
+                    ),
                   if (video.durationSec > 0)
                     Positioned(
                       right: 8,
@@ -137,7 +168,15 @@ class VideoCard extends StatelessWidget {
                           child: Text(context.l10n.analyzeWith(context.l10n.depthDeep)),
                         ),
                       ],
+                      if (state == IndexState.ready || video.hasProxy) ...[
+                        const PopupMenuDivider(),
+                        if (state == IndexState.ready)
+                          PopupMenuItem(value: VideoAction.rebuildProxy, child: Text(context.l10n.rebuildProxy)),
+                        if (video.hasProxy)
+                          PopupMenuItem(value: VideoAction.deleteProxy, child: Text(context.l10n.deleteProxy)),
+                      ],
                       const PopupMenuDivider(),
+                      PopupMenuItem(value: VideoAction.viewActivity, child: Text(context.l10n.activityViewForVideo)),
                       PopupMenuItem(value: VideoAction.remove, child: Text(context.l10n.removeFromLibrary)),
                     ],
                   ),
@@ -207,7 +246,9 @@ class _StatusPill extends StatelessWidget {
     final pill = switch (state) {
       IndexState.ready => Pill(label: l10n.statusReady, color: green, icon: Icons.check_rounded, filled: true),
       IndexState.indexing => Pill(
-        label: l10n.statusIndexing(formatPercent(progress?.fraction ?? 0)),
+        label: progress?.stage == 'proxy'
+            ? l10n.statusCreatingProxy(formatPercent(progress?.fraction ?? 0))
+            : l10n.statusIndexing(formatPercent(progress?.fraction ?? 0)),
         color: scheme.primary,
         filled: true,
       ),

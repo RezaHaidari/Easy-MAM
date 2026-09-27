@@ -10,6 +10,7 @@ namespace {
 std::atomic<LogLevel> g_level{LogLevel::Info};
 std::mutex g_sink_mutex;
 LogSink g_sink;
+thread_local LogSink t_tap;
 
 void stderr_sink(LogLevel level, std::string_view message) {
     std::fprintf(stderr, "[emai %.*s] %.*s\n", static_cast<int>(to_string(level).size()),
@@ -47,12 +48,18 @@ void Log::set_sink(LogSink sink) {
 }
 
 void Log::write(LogLevel level, std::string_view message) {
-    std::lock_guard lock(g_sink_mutex);
-    if (g_sink) {
-        g_sink(level, message);
-    } else {
-        stderr_sink(level, message);
+    {
+        std::lock_guard lock(g_sink_mutex);
+        if (g_sink) {
+            g_sink(level, message);
+        } else {
+            stderr_sink(level, message);
+        }
     }
+    if (t_tap) t_tap(level, message);
 }
+
+ScopedLogTap::ScopedLogTap(LogSink tap) : previous_(std::move(t_tap)) { t_tap = std::move(tap); }
+ScopedLogTap::~ScopedLogTap() { t_tap = std::move(previous_); }
 
 }  // namespace emai

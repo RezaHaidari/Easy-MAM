@@ -7,6 +7,7 @@
 
 #include "common/log.h"
 #include "common/memory.h"
+#include "decode/proxy.h"
 #include "emai/build_info.h"
 #include "embed/ort_env.h"
 #include "index/fingerprint.h"
@@ -373,6 +374,12 @@ JobId Engine::enqueue(Lane& lane, const Json& request, EventSink sink,
         jobs_[id] = {token};
     }
     lane.post([this, id, token, request, sink = std::move(sink), run = std::move(run)] {
+        // Log lines written on this thread while the job runs also go to its event stream,
+        // up to (not after) the terminal event.
+        bool streaming_logs = true;
+        const ScopedLogTap tap([&](LogLevel level, std::string_view message) {
+            if (streaming_logs) sink(events::log(level, message));
+        });
         auto finish = [&](const Json& event) {
             bool idle = false;
             {
@@ -382,6 +389,7 @@ JobId Engine::enqueue(Lane& lane, const Json& request, EventSink sink,
             }
             // Large jobs leave freed heap behind; hand it back to the OS when nothing else runs.
             if (idle) release_free_heap();
+            streaming_logs = false;
             sink(event);
         };
         try {
@@ -477,6 +485,10 @@ Json Engine::list_backends() const {
     Json out = Json::array();
     for (const BackendInfo& b : registry_.list()) {
         out.push_back({{"kind", b.kind}, {"id", b.id}, {"description", b.description}});
+    }
+    // H.264 encoders this FFmpeg build offers for proxies (Settings -> Proxy -> Encoder).
+    for (const std::string& e : available_proxy_encoders()) {
+        out.push_back({{"kind", "proxy_encoder"}, {"id", e}, {"description", "FFmpeg encoder " + e}});
     }
     return out;
 }

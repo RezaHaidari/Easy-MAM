@@ -28,5 +28,9 @@ Json cancelled() { return Json{{"type", "cancelled"}}; }
 
 Json done(Json result) { return Json{{"type", "done"}, {"result", std::move(result)}}; }
 
+Json log(LogLevel level, std::string_view message) {
+    return Json{{"type", "log"}, {"level", std::string(to_string(level))}, {"message", std::string(message)}};
+}
+
 }  // namespace events
 }  // namespace emai

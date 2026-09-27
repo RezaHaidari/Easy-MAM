@@ -58,6 +58,17 @@ The plugin copies `emai.dll`, `onnxruntime.dll` and the FFmpeg DLLs next to
 Pass them to the app build with `EMAI_CORE_CMAKE_ARGS`. At runtime the
 provider list falls back to the CPU when a GPU provider fails to load.
 
+On macOS, CoreML compiles each model the first time it is loaded (about 10 s
+for a SigLIP 2 encoder). Compiled models are kept in `<cache>/providers/`,
+so later starts skip this. When CoreML's ML Program format rejects a model,
+its NeuralNetwork format is tried before the CPU, and the failure is recorded
+so the next start goes straight to the provider that works. Clearing the cache
+in Settings resets both.
+
+Hardware video decoding (VideoToolbox, CUDA, VAAPI, D3D11VA) falls back to
+software decoding for the rest of a job if the hardware decoder fails
+mid-stream. Decoded frames are copied from the GPU only when they are used.
+
 ## Tests
 
 ```sh

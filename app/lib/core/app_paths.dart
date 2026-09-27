@@ -18,6 +18,8 @@ class AppPaths {
   File get userCatalogFile => File(p.join(root.path, 'models', 'catalog.user.json'));
   File get externalModelsFile => File(p.join(root.path, 'models', 'external.json'));
   Directory get resourcesDir => Directory(p.join(root.path, 'resources'));
+  Directory get logsDir => Directory(p.join(root.path, 'logs'));
+  File get activityFile => File(p.join(root.path, 'logs', 'activity.json'));
 
   Future<void> ensure() async {
     for (final d in [root, labelsDir, postersDir, cacheDir, modelsDir, resourcesDir]) {

@@ -103,6 +103,390 @@ abstract class AppLocalizations {
   /// **'Active'**
   String get active;
 
+  /// No description provided for @activityAllSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'All steps'**
+  String get activityAllSteps;
+
+  /// No description provided for @activityBack.
+  ///
+  /// In en, this message translates to:
+  /// **'All processes'**
+  String get activityBack;
+
+  /// No description provided for @activityClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get activityClear;
+
+  /// No description provided for @activityClearHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get activityClearHistory;
+
+  /// No description provided for @activityClearHistoryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished processes and their logs are removed. Running processes are kept.'**
+  String get activityClearHistoryBody;
+
+  /// No description provided for @activityClearHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the activity history?'**
+  String get activityClearHistoryTitle;
+
+  /// No description provided for @activityCopyLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy log'**
+  String get activityCopyLog;
+
+  /// No description provided for @activityCopyReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy report'**
+  String get activityCopyReport;
+
+  /// No description provided for @activityDetailedLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed logs'**
+  String get activityDetailedLogs;
+
+  /// No description provided for @activityDetailedLogsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Also record the engine\'s debug messages. Turn on while investigating a problem.'**
+  String get activityDetailedLogsTooltip;
+
+  /// No description provided for @activityEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a video, search, or download a model. Each task appears here with its steps and messages.'**
+  String get activityEmptyBody;
+
+  /// No description provided for @activityEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get activityEmptyTitle;
+
+  /// No description provided for @activityEngineLogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The engine has not logged anything yet.'**
+  String get activityEngineLogEmpty;
+
+  /// No description provided for @activityEngineLogSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter messages'**
+  String get activityEngineLogSearch;
+
+  /// Error count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 error} other{{count} errors}}'**
+  String activityErrors(int count);
+
+  /// No description provided for @activityFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get activityFilterAll;
+
+  /// No description provided for @activityFilterIndexing.
+  ///
+  /// In en, this message translates to:
+  /// **'Indexing'**
+  String get activityFilterIndexing;
+
+  /// No description provided for @activityFilterModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Models'**
+  String get activityFilterModels;
+
+  /// No description provided for @activityFilterProblems.
+  ///
+  /// In en, this message translates to:
+  /// **'Problems'**
+  String get activityFilterProblems;
+
+  /// No description provided for @activityFilterRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get activityFilterRunning;
+
+  /// No description provided for @activityFilterScript.
+  ///
+  /// In en, this message translates to:
+  /// **'Script'**
+  String get activityFilterScript;
+
+  /// No description provided for @activityFilterSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get activityFilterSearch;
+
+  /// No description provided for @activityFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow new lines'**
+  String get activityFollow;
+
+  /// No description provided for @activityGroupEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get activityGroupEarlier;
+
+  /// No description provided for @activityGroupRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running now'**
+  String get activityGroupRunning;
+
+  /// No description provided for @activityGroupToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get activityGroupToday;
+
+  /// No description provided for @activityGroupYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get activityGroupYesterday;
+
+  /// No description provided for @activityKindAnalyze.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing script'**
+  String get activityKindAnalyze;
+
+  /// No description provided for @activityKindDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Model download'**
+  String get activityKindDownload;
+
+  /// No description provided for @activityKindIndex.
+  ///
+  /// In en, this message translates to:
+  /// **'Indexing'**
+  String get activityKindIndex;
+
+  /// No description provided for @activityKindQuery.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in video'**
+  String get activityKindQuery;
+
+  /// No description provided for @activityKindSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Library search'**
+  String get activityKindSearch;
+
+  /// No description provided for @activityKindValidate.
+  ///
+  /// In en, this message translates to:
+  /// **'Model check'**
+  String get activityKindValidate;
+
+  /// No description provided for @activityLevelAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get activityLevelAll;
+
+  /// No description provided for @activityLevelInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Info and above'**
+  String get activityLevelInfo;
+
+  /// No description provided for @activityLevelProblems.
+  ///
+  /// In en, this message translates to:
+  /// **'Warnings and errors'**
+  String get activityLevelProblems;
+
+  /// Number of log lines
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 line} other{{count} lines}}'**
+  String activityLines(int count);
+
+  /// No description provided for @activityLogCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Log copied'**
+  String get activityLogCopied;
+
+  /// No description provided for @activityLogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log'**
+  String get activityLogTitle;
+
+  /// No description provided for @activityNoLogLines.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages for this filter.'**
+  String get activityNoLogLines;
+
+  /// No description provided for @activityNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No processes match this filter'**
+  String get activityNoMatches;
+
+  /// No description provided for @activityOpenFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Open log folder'**
+  String get activityOpenFolder;
+
+  /// No description provided for @activityReportCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Report copied. Paste it when asking for help.'**
+  String get activityReportCopied;
+
+  /// Elapsed time of a running process
+  ///
+  /// In en, this message translates to:
+  /// **'running for {duration}'**
+  String activityRunningFor(String duration);
+
+  /// No description provided for @activitySelectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a process to see its steps and log.'**
+  String get activitySelectHint;
+
+  /// No description provided for @activitySettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings used'**
+  String get activitySettingsTitle;
+
+  /// No description provided for @activityShowAllLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all messages'**
+  String get activityShowAllLog;
+
+  /// Filter the log to one step
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show its message} other{Show its {count} messages}}'**
+  String activityShowStepLog(int count);
+
+  /// Explains a stalled step
+  ///
+  /// In en, this message translates to:
+  /// **'\"{step}\" has not reported progress for a while. It may simply be slow on this computer; the log below shows what it is doing.'**
+  String activityStalledBody(String step);
+
+  /// A running step has not moved
+  ///
+  /// In en, this message translates to:
+  /// **'No progress for {duration}'**
+  String activityStalledTitle(String duration);
+
+  /// When a process started
+  ///
+  /// In en, this message translates to:
+  /// **'Started {time}'**
+  String activityStartedAt(String time);
+
+  /// No description provided for @activityStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get activityStatusCancelled;
+
+  /// No description provided for @activityStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get activityStatusFailed;
+
+  /// No description provided for @activityStatusRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get activityStatusRunning;
+
+  /// No description provided for @activityStatusSucceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get activityStatusSucceeded;
+
+  /// No description provided for @activityStepsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get activityStepsTitle;
+
+  /// No description provided for @activitySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Every task the app runs, step by step. Pick one to see what happened and why.'**
+  String get activitySubtitle;
+
+  /// No description provided for @activitySuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What to try'**
+  String get activitySuggestion;
+
+  /// No description provided for @activityTabEngineLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine log'**
+  String get activityTabEngineLog;
+
+  /// No description provided for @activityTabProcesses.
+  ///
+  /// In en, this message translates to:
+  /// **'Processes'**
+  String get activityTabProcesses;
+
+  /// Duration of a finished process
+  ///
+  /// In en, this message translates to:
+  /// **'took {duration}'**
+  String activityTook(String duration);
+
+  /// No description provided for @activityViewForVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'View activity'**
+  String get activityViewForVideo;
+
+  /// Warning count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 warning} other{{count} warnings}}'**
+  String activityWarnings(int count);
+
+  /// No description provided for @activityWhatWentWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'What went wrong'**
+  String get activityWhatWentWrong;
+
   /// No description provided for @addFolderConfirm.
   ///
   /// In en, this message translates to:
@@ -259,6 +643,12 @@ abstract class AppLocalizations {
   /// **'Copy command'**
   String get copyCommand;
 
+  /// No description provided for @creatingProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating proxy… {percent}'**
+  String creatingProxy(String percent);
+
   /// No description provided for @dataFolder.
   ///
   /// In en, this message translates to:
@@ -294,6 +684,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete'**
   String get delete;
+
+  /// No description provided for @deleteProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete proxy'**
+  String get deleteProxy;
 
   /// No description provided for @depthDeep.
   ///
@@ -504,6 +900,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hide rejected'**
   String get hideRejected;
+
+  /// No description provided for @hintDecode.
+  ///
+  /// In en, this message translates to:
+  /// **'The video could not be decoded. The file may be damaged or use a codec this build does not support.'**
+  String get hintDecode;
+
+  /// No description provided for @hintDiskFull.
+  ///
+  /// In en, this message translates to:
+  /// **'The disk is full. Free some space (large model files and the analysis cache are good candidates), then try again.'**
+  String get hintDiskFull;
+
+  /// No description provided for @hintDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your internet connection and free disk space, then try the download again.'**
+  String get hintDownload;
+
+  /// No description provided for @hintInternal.
+  ///
+  /// In en, this message translates to:
+  /// **'Something unexpected happened. Copy the report and include it when asking for help.'**
+  String get hintInternal;
+
+  /// No description provided for @hintInvalidArgument.
+  ///
+  /// In en, this message translates to:
+  /// **'The request was not valid. Check the settings shown above; resetting a changed option usually helps.'**
+  String get hintInvalidArgument;
+
+  /// No description provided for @hintIo.
+  ///
+  /// In en, this message translates to:
+  /// **'A file could not be read or written. Check free disk space and that the folders are accessible.'**
+  String get hintIo;
+
+  /// No description provided for @hintModel.
+  ///
+  /// In en, this message translates to:
+  /// **'A model failed to load or run. Use Validate on the Models page; if it keeps failing, reinstall it or choose another model.'**
+  String get hintModel;
+
+  /// No description provided for @hintNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'A file or model folder is missing. Check that the video is still in place and the model is installed on the Models page.'**
+  String get hintNotFound;
+
+  /// No description provided for @hintNotIndexed.
+  ///
+  /// In en, this message translates to:
+  /// **'The video has to be indexed first. Index it again from the Library; this is needed after changing the frame encoder.'**
+  String get hintNotIndexed;
+
+  /// No description provided for @hintUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The analysis engine could not be loaded. Reinstall the app, or copy the report and send it to support.'**
+  String get hintUnavailable;
+
+  /// No description provided for @hintUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This model or file type is not supported by this version of the app.'**
+  String get hintUnsupported;
+
+  /// No description provided for @hintValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Some checks failed, so results may be wrong. Reinstall the model or export it again.'**
+  String get hintValidation;
 
   /// No description provided for @importDepth.
   ///
@@ -889,6 +1357,12 @@ abstract class AppLocalizations {
   /// **'More actions'**
   String get moreActions;
 
+  /// No description provided for @navActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get navActivity;
+
   /// No description provided for @navLibrary.
   ///
   /// In en, this message translates to:
@@ -912,6 +1386,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get navSettings;
+
+  /// No description provided for @nextFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Next frame'**
+  String get nextFrame;
 
   /// No description provided for @nextMoment.
   ///
@@ -991,17 +1471,209 @@ abstract class AppLocalizations {
   /// **'Play / pause (Space)'**
   String get playPause;
 
+  /// No description provided for @playbackSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback speed'**
+  String get playbackSpeed;
+
+  /// No description provided for @previewOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get previewOriginal;
+
+  /// No description provided for @previewProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy {height}p'**
+  String previewProxy(int height);
+
+  /// No description provided for @previewSourceTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the lightweight proxy or the original file'**
+  String get previewSourceTooltip;
+
+  /// No description provided for @previousFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous frame'**
+  String get previousFrame;
+
   /// No description provided for @previousMoment.
   ///
   /// In en, this message translates to:
   /// **'Previous moment (J)'**
   String get previousMoment;
 
+  /// No description provided for @proxyApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to all videos'**
+  String get proxyApply;
+
+  /// No description provided for @proxyApplyStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating proxies in the background. Unchanged ones are kept.'**
+  String get proxyApplyStarted;
+
+  /// No description provided for @proxyAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Include audio'**
+  String get proxyAudio;
+
+  /// No description provided for @proxyAudioDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed to hear the preview; speech is transcribed from the original when the proxy is silent.'**
+  String get proxyAudioDescription;
+
+  /// No description provided for @proxyBadgeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'A lightweight proxy is used for preview and processing'**
+  String get proxyBadgeTooltip;
+
+  /// No description provided for @proxyDeleteAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all'**
+  String get proxyDeleteAll;
+
+  /// No description provided for @proxyEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Create proxies'**
+  String get proxyEnabled;
+
+  /// No description provided for @proxyEnabledDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Made once while a video is indexed. Videos already as light as the proxy keep using the original.'**
+  String get proxyEnabledDescription;
+
+  /// No description provided for @proxyEncoder.
+  ///
+  /// In en, this message translates to:
+  /// **'Encoder'**
+  String get proxyEncoder;
+
+  /// No description provided for @proxyEncoderAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get proxyEncoderAuto;
+
+  /// No description provided for @proxyEncoderDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic picks the best one this computer has.'**
+  String get proxyEncoderDescription;
+
+  /// No description provided for @proxyForAnalysis.
+  ///
+  /// In en, this message translates to:
+  /// **'Use for AI processing'**
+  String get proxyForAnalysis;
+
+  /// No description provided for @proxyForAnalysisDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Indexing, scene descriptions, speech and verification read the proxy instead of the original.'**
+  String get proxyForAnalysisDescription;
+
+  /// No description provided for @proxyForPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Use for preview'**
+  String get proxyForPreview;
+
+  /// No description provided for @proxyForPreviewDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the proxy in the video workspace. You can switch to the original there at any time.'**
+  String get proxyForPreviewDescription;
+
+  /// No description provided for @proxyFrameRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum frame rate'**
+  String get proxyFrameRate;
+
+  /// No description provided for @proxyFrameRateOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as original'**
+  String get proxyFrameRateOriginal;
+
+  /// No description provided for @proxyQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality'**
+  String get proxyQuality;
+
+  /// No description provided for @proxyQualityDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher quality makes larger files.'**
+  String get proxyQualityDescription;
+
+  /// No description provided for @proxyResolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolution'**
+  String get proxyResolution;
+
+  /// No description provided for @proxyResolutionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Height of the proxy (the shorter side for portrait video). Never larger than the original.'**
+  String get proxyResolutionDescription;
+
+  /// No description provided for @proxyStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 proxy} other{{count} proxies}} · {size}'**
+  String proxyStorage(int count, String size);
+
+  /// No description provided for @proxyStorageNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No proxies yet.'**
+  String get proxyStorageNone;
+
+  /// No description provided for @qualityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get qualityHigh;
+
+  /// No description provided for @qualityLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get qualityLow;
+
+  /// No description provided for @qualityStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get qualityStandard;
+
   /// No description provided for @reanalyze.
   ///
   /// In en, this message translates to:
   /// **'Rewrite'**
   String get reanalyze;
+
+  /// No description provided for @rebuildProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Rebuild proxy'**
+  String get rebuildProxy;
 
   /// No description provided for @recommended.
   ///
@@ -1111,6 +1783,12 @@ abstract class AppLocalizations {
   /// **'Higher catches short moments but takes longer. Requires re-indexing.'**
   String get samplingRateDescription;
 
+  /// No description provided for @scriptBackToPlayhead.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to playhead'**
+  String get scriptBackToPlayhead;
+
   /// No description provided for @scriptBeingWritten.
   ///
   /// In en, this message translates to:
@@ -1218,6 +1896,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose the hardware the models run on.'**
   String get sectionPerformanceDescription;
+
+  /// No description provided for @sectionProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy'**
+  String get sectionProxy;
+
+  /// No description provided for @sectionProxyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A lightweight MP4 copy of each video. Previews play smoothly and AI processing runs many times faster, especially for 4K. Originals are never changed.'**
+  String get sectionProxyDescription;
 
   /// No description provided for @sectionResults.
   ///
@@ -1339,11 +2029,101 @@ abstract class AppLocalizations {
   /// **'Language spoken in your videos, or automatic detection.'**
   String get speechLanguageDescription;
 
+  /// No description provided for @stageAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Extracting audio'**
+  String get stageAudio;
+
+  /// No description provided for @stageAudioHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Decodes the soundtrack for transcription.'**
+  String get stageAudioHint;
+
+  /// No description provided for @stageDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading files'**
+  String get stageDownloading;
+
+  /// No description provided for @stageDownloadingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetches the model files and checks them.'**
+  String get stageDownloadingHint;
+
+  /// No description provided for @stageIndexing.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading and encoding frames'**
+  String get stageIndexing;
+
+  /// No description provided for @stageIndexingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Decodes frames and turns each one into a search vector with the frame encoder.'**
+  String get stageIndexingHint;
+
+  /// No description provided for @stageLoadingTranscriber.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the speech model'**
+  String get stageLoadingTranscriber;
+
+  /// No description provided for @stageLoadingTranscriberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Loads the Whisper speech model into memory.'**
+  String get stageLoadingTranscriberHint;
+
+  /// No description provided for @stageLoadingVlm.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the vision-language model'**
+  String get stageLoadingVlm;
+
+  /// No description provided for @stageLoadingVlmHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Loads the vision-language model into memory.'**
+  String get stageLoadingVlmHint;
+
   /// No description provided for @stagePreparing.
   ///
   /// In en, this message translates to:
   /// **'Preparing'**
   String get stagePreparing;
+
+  /// No description provided for @stagePreparingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the video and reads its format.'**
+  String get stagePreparingHint;
+
+  /// No description provided for @stageProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating a proxy'**
+  String get stageProxy;
+
+  /// No description provided for @stageProxyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Makes a small 480p copy of a heavy video (4K, high frame rate, HEVC/ProRes) once, so every later step decodes it quickly.'**
+  String get stageProxyHint;
+
+  /// No description provided for @stageSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving the index'**
+  String get stageSaving;
+
+  /// No description provided for @stageSavingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Writes the index to the cache so later searches are instant.'**
+  String get stageSavingHint;
 
   /// No description provided for @stageScenes.
   ///
@@ -1351,17 +2131,95 @@ abstract class AppLocalizations {
   /// **'Describing scenes'**
   String get stageScenes;
 
+  /// No description provided for @stageScenesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describes each shot with the vision-language model.'**
+  String get stageScenesHint;
+
+  /// No description provided for @stageScoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Scoring frames'**
+  String get stageScoring;
+
+  /// No description provided for @stageScoringHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Compares your text with every indexed frame.'**
+  String get stageScoringHint;
+
+  /// No description provided for @stageSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching the library'**
+  String get stageSearching;
+
+  /// No description provided for @stageSearchingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks through the scripts and frame vectors of your videos.'**
+  String get stageSearchingHint;
+
   /// No description provided for @stageSpeech.
   ///
   /// In en, this message translates to:
   /// **'Transcribing speech'**
   String get stageSpeech;
 
+  /// No description provided for @stageSpeechHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns speech into time-coded text.'**
+  String get stageSpeechHint;
+
+  /// No description provided for @stageStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting'**
+  String get stageStarting;
+
+  /// No description provided for @stageStartingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Waits for earlier tasks to finish and loads the models it needs. The first run of a large model can take a while.'**
+  String get stageStartingHint;
+
   /// No description provided for @stageTags.
   ///
   /// In en, this message translates to:
   /// **'Tagging objects and actions'**
   String get stageTags;
+
+  /// No description provided for @stageTagsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches every frame against about 300 known objects, actions and scenes using the frame encoder.'**
+  String get stageTagsHint;
+
+  /// No description provided for @stageValidating.
+  ///
+  /// In en, this message translates to:
+  /// **'Running checks'**
+  String get stageValidating;
+
+  /// No description provided for @stageValidatingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs the model on reference inputs and compares the output with known-good values.'**
+  String get stageValidatingHint;
+
+  /// No description provided for @stageVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking candidate moments'**
+  String get stageVerifying;
+
+  /// No description provided for @stageVerifyingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The vision-language model looks at each candidate moment and confirms or rejects it.'**
+  String get stageVerifyingHint;
 
   /// No description provided for @statusAnalysisFailed.
   ///
@@ -1380,6 +2238,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Writing script {percent}'**
   String statusAnalyzing(String percent);
+
+  /// No description provided for @statusCreatingProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating proxy {percent}'**
+  String statusCreatingProxy(String percent);
 
   /// No description provided for @statusFailed.
   ///
@@ -1512,6 +2376,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search results appear here as coloured bars'**
   String get timelineEmpty;
+
+  /// No description provided for @timelineFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the whole video'**
+  String get timelineFit;
+
+  /// No description provided for @timelineZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get timelineZoomIn;
+
+  /// No description provided for @timelineZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get timelineZoomOut;
 
   /// No description provided for @useModel.
   ///

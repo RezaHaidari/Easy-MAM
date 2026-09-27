@@ -16,6 +16,7 @@ add_executable(emai_tests
     test_analysis.cpp
     test_analyze_integration.cpp
     test_memory.cpp
+    test_proxy.cpp
 )
 target_link_libraries(emai_tests PRIVATE emai_core doctest::doctest)
 target_compile_definitions(emai_tests PRIVATE

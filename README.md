@@ -43,6 +43,7 @@ moments are found, and overlapping evidence is merged into one result.
 ## Features
 
 - **Library.** Drag and drop or import videos; posters, background indexing and script writing with progress; analysis depth per video.
+- **Proxies.** A 480p MP4 copy of heavy videos (4K, high frame rate, HEVC/ProRes …) is made once while indexing. Previews play it, and every AI stage decodes it, so 4K footage is processed at 480p speed. Resolution, frame rate, quality, audio and encoder are configurable, and the proxy can be switched off.
 - **Search.** One box for the whole library: scenes, speech, tags, safety flags and visual matches, with filters; a result opens the video at that moment.
 - **Script and Keywords.** Each video's segment-by-segment script (descriptions, transcript, tags, safety badges) and every extracted keyword grouped by type (objects, people, actions, teams, on-screen text …). Export the script as Markdown, SRT or JSON.
 - **Workspace.**

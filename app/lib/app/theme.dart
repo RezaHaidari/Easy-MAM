@@ -27,6 +27,13 @@ abstract final class LabelPalette {
 }
 
 /// Colours of the script's annotation kinds (timeline lanes, badges, legends).
+/// Colours of process and log states (Activity page, badges).
+abstract final class StatusPalette {
+  static const success = Color(0xFF10B981);
+  static const warning = Color(0xFFF59E0B);
+  static const error = Color(0xFFEF4444);
+}
+
 abstract final class AnnotationPalette {
   static const scene = Color(0xFF6366F1);
   static const speech = Color(0xFF0EA5E9);

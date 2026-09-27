@@ -56,7 +56,11 @@ A model can be given as a folder containing `model.json`, or as an inline spec
 
 ## Jobs
 
-**Index request:** `{"video": "/path.mp4", "force": false, "pipeline": {…optional overrides}}`
+**Index request:** `{"video": "/path.mp4", "force": false, "rebuild_proxy": false, "pipeline": {…optional overrides}}`
+
+The index result also has `proxy` (`{"path", "width", "height", "fps", "bytes", "encoder", "has_audio", "status"}` or
+null), `proxy_status` (`built`, `cached`, `not_needed`, `disabled`) and `decoded_from` (`proxy` or `original`).
+Progress stage `proxy` reports the proxy build.
 
 **Query request:** `{"video": "/path.mp4", "query": "a red car | red vehicle", "verify": true, "pipeline": {…}}`
 
@@ -64,11 +68,12 @@ Events (one JSON object per callback):
 
 | `type` | Payload |
 |---|---|
-| `progress` | `stage` (`preparing`, `indexing`, `saving`, `scoring`, `loading_verifier`, `verifying`), `fraction`, optional `frames` / `done` / `total` |
+| `progress` | `stage` (`preparing`, `proxy`, `indexing`, `saving`, `scoring`, `loading_verifier`, `verifying`), `fraction`, optional `frames` / `done` / `total` |
 | `scores` | `times[]`, `probs[]`, `smoothed[]` (≤ 1500 points, max-pooled) |
 | `segments` | `phase: "candidates"`, `segments[]` |
 | `segment` | `segment` (after verification) |
 | `warning` | `message` |
+| `log` | `level` (`debug`, `info`, `warn`, `error`), `message`: a core log line written while this job ran (also sent to the global log callback) |
 | `done` | `result` (index: `fingerprint`, `info`, `frames`, `shots`, `cuts[]`, `thumbnails[]`, `cached`; query: `query`, `segments[]`, `stats`, `verified`) |
 | `error` | `code`, `message` |
 | `cancelled` | — |

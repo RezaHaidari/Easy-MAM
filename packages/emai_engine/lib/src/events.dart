@@ -33,6 +33,8 @@ sealed class EngineEvent {
         return AnnotationEvent(Annotation.fromJson(asMap(j['annotation'])));
       case 'warning':
         return WarningEvent(asString(j['message']));
+      case 'log':
+        return LogEvent(LogEvent.levelOf(asString(j['level'], 'info')), asString(j['message']));
       case 'done':
         return DoneEvent(asMap(j['result']));
       case 'error':
@@ -47,7 +49,7 @@ sealed class EngineEvent {
 
 /// Progress of a stage: `preparing`, `indexing`, `saving`, `scoring`,
 /// `loading_verifier`, `verifying`, `tags`, `loading_transcriber`, `audio`,
-/// `speech`, `loading_describer`, `scenes`, `searching`.
+/// `speech`, `loading_describer`, `scenes`, `searching`, `proxy`.
 class ProgressEvent extends EngineEvent {
   const ProgressEvent({required this.stage, required this.fraction, this.done, this.total, this.frames});
   final String stage;
@@ -87,6 +89,22 @@ class AnnotationEvent extends EngineEvent {
 class WarningEvent extends EngineEvent {
   const WarningEvent(this.message);
   final String message;
+}
+
+/// A core log line written while this job ran (it also reaches [EmaiEngine.logs]).
+class LogEvent extends EngineEvent {
+  const LogEvent(this.level, this.message);
+
+  /// 0 debug, 1 info, 2 warn, 3 error (as in [LogRecord]).
+  final int level;
+  final String message;
+
+  static int levelOf(String name) => switch (name) {
+    'debug' => 0,
+    'warn' || 'warning' => 2,
+    'error' => 3,
+    _ => 1,
+  };
 }
 
 sealed class TerminalEvent extends EngineEvent {

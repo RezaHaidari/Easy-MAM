@@ -40,7 +40,7 @@ Future<void> main(List<String> args) async {
 
   runApp(
     ProviderScope(
-      overrides: [bootstrapProvider.overrideWithValue(boot), analysisEngineProvider.overrideWithValue(engine)],
+      overrides: [bootstrapProvider.overrideWithValue(boot), engineBackendProvider.overrideWithValue(engine)],
       // Video paths on the command line ("Open with Easy MAM AI") are imported at startup.
       child: EasyMamApp(openFiles: args.where((a) => !a.startsWith('-')).toList()),
     ),

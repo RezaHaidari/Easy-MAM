@@ -21,6 +21,7 @@ class AppSettings {
     this.speechLanguage = 'auto',
     this.keepModelsMinutes = 15,
     this.memoryLimitGb = 0,
+    this.proxyPreview = true,
     this.logLevel = 'info',
     this.pipeline = const {},
     this.extra = const {},
@@ -36,6 +37,7 @@ class AppSettings {
       'default_depth',
       'speech_language',
       'keep_models_minutes',
+      'proxy_preview',
       'memory_limit_gb',
     };
     return AppSettings(
@@ -54,6 +56,7 @@ class AppSettings {
       speechLanguage: j['speech_language'] as String? ?? 'auto',
       keepModelsMinutes: asIntOr(j['keep_models_minutes'], 15),
       memoryLimitGb: asIntOr(j['memory_limit_gb'], 0),
+      proxyPreview: asBoolOr(j['proxy_preview'], true),
       logLevel: j['log_level'] as String? ?? 'info',
       pipeline: asJsonMap(j['pipeline']),
       extra: Map.fromEntries(j.entries.where((e) => !known.contains(e.key))),
@@ -88,6 +91,9 @@ class AppSettings {
 
   /// Memory models may use together before idle ones are unloaded; 0 = automatic.
   final int memoryLimitGb;
+
+  /// Play the proxy (instead of the original) in the workspace.
+  final bool proxyPreview;
   final String logLevel;
 
   /// Overrides merged over config/pipeline.defaults.json.
@@ -107,6 +113,7 @@ class AppSettings {
     String? speechLanguage,
     int? keepModelsMinutes,
     int? memoryLimitGb,
+    bool? proxyPreview,
     String? logLevel,
     JsonMap? pipeline,
   }) => AppSettings(
@@ -122,6 +129,7 @@ class AppSettings {
     speechLanguage: speechLanguage ?? this.speechLanguage,
     keepModelsMinutes: keepModelsMinutes ?? this.keepModelsMinutes,
     memoryLimitGb: memoryLimitGb ?? this.memoryLimitGb,
+    proxyPreview: proxyPreview ?? this.proxyPreview,
     logLevel: logLevel ?? this.logLevel,
     pipeline: pipeline ?? this.pipeline,
     extra: extra,
@@ -151,6 +159,7 @@ class AppSettings {
     'speech_language': speechLanguage,
     'keep_models_minutes': keepModelsMinutes,
     'memory_limit_gb': memoryLimitGb,
+    'proxy_preview': proxyPreview,
     'log_level': logLevel,
     'pipeline': pipeline,
   };

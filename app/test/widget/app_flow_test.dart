@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:async';
 
 import 'package:easy_mam/app/app.dart';
@@ -192,5 +193,66 @@ void main() {
     await settle(tester, steps: 5);
     expect(h.engine.trims, [1, 2, 2]);
     expect(find.text('Freed 100 MB'), findsOneWidget);
+  });
+
+  testWidgets('existing videos get a proxy; cards show it and can rebuild it', (tester) async {
+    final h = TestHarness(videos: [sampleVideo(indexedWith: 'fake')]);
+    await pumpApp(tester, h);
+    await settle(tester, steps: 30); // startup proxy check
+    final video = h.library.videos.single;
+    expect(video.proxyPath, endsWith('.proxy.mp4'));
+    expect(video.proxyHeight, 480);
+    expect(video.proxyStatus, 'cached');
+    expect(video.analyzedDepth, isNull); // proxy maintenance does not write scripts
+    expect(find.text('PROXY 480p'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('More actions'));
+    await settle(tester, steps: 25);
+    await tester.tap(find.text('Rebuild proxy'));
+    await settle(tester, steps: 2);
+    expect(find.textContaining('Creating proxy'), findsOneWidget);
+    await settle(tester, steps: 30);
+    expect(h.engine.indexRequests.last.rebuildProxy, isTrue);
+    expect(h.library.videos.single.proxyStatus, 'built');
+  });
+
+  testWidgets('the workspace plays the proxy and switches to the original in place', (tester) async {
+    final proxy = File('${Directory.systemTemp.path}/emai_widget_test_proxy.mp4')..writeAsBytesSync(const [0]);
+    final video = sampleVideo(indexedWith: 'fake')
+        .copyWith(proxyPath: () => proxy.path, proxyHeight: 480, proxyStatus: () => 'cached');
+    final h = TestHarness(videos: [video]);
+    await pumpApp(tester, h, location: '/video/v1');
+    await settle(tester, steps: 5);
+    expect(h.player.opened, proxy.path);
+    expect(find.text('Proxy 480p'), findsOneWidget);
+
+    await tester.tap(find.text('Original'));
+    await settle(tester, steps: 5);
+    expect(h.player.opened, video.path);
+  });
+
+  testWidgets('proxy settings are saved and can be applied to the library', (tester) async {
+    final h = TestHarness(videos: [sampleVideo(indexedWith: 'fake')]);
+    await pumpApp(tester, h, location: '/settings');
+    await settle(tester, steps: 30);
+    final list = find.byType(ListView).first;
+    await tester.dragUntilVisible(find.text('Resolution'), list, const Offset(0, -200));
+    await tester.ensureVisible(find.text('480p'));
+    await settle(tester, steps: 5);
+    await tester.tap(find.text('480p'));
+    await settle(tester, steps: 25);
+    await tester.tap(find.text('720p').last);
+    await settle(tester, steps: 25);
+    final proxy = (h.settingsRepo.settings.pipeline['indexing'] as Map)['proxy'] as Map;
+    expect(proxy['height'], 720);
+
+    await tester.dragUntilVisible(find.text('Apply to all videos'), list, const Offset(0, -200));
+    await tester.ensureVisible(find.text('Apply to all videos'));
+    await tester.pump();
+    final before = h.engine.indexRequests.length;
+    await tester.tap(find.text('Apply to all videos'));
+    await settle(tester, steps: 30);
+    expect(h.engine.indexRequests.length, before + 1);
+    expect(find.textContaining('1 proxy'), findsOneWidget);
   });
 }

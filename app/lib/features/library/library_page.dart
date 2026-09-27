@@ -130,6 +130,11 @@ class LibraryPage extends ConsumerWidget {
                               ),
                               VideoAction.analyzeDeep => unawaited(controller.analyze(v.id, depth: AnalysisDepth.deep)),
                               VideoAction.cancelAnalysis => controller.cancelAnalysis(v.id),
+                              VideoAction.rebuildProxy => unawaited(controller.rebuildProxy(v.id)),
+                              VideoAction.deleteProxy => unawaited(controller.deleteProxy(v.id)),
+                              VideoAction.viewActivity => context.go(
+                                Uri(path: '/activity', queryParameters: {'video': v.path}).toString(),
+                              ),
                               VideoAction.remove => unawaited(controller.remove(v.id)),
                             },
                           );

@@ -6,10 +6,12 @@ import 'package:easy_mam/app/providers.dart';
 import 'package:easy_mam/core/app_paths.dart';
 import 'package:easy_mam/core/json.dart';
 import 'package:easy_mam/data/engine/fake_analysis_engine.dart';
+import 'package:easy_mam/domain/entities/activity.dart';
 import 'package:easy_mam/domain/entities/app_settings.dart';
 import 'package:easy_mam/domain/entities/model_descriptor.dart';
 import 'package:easy_mam/domain/entities/search_label.dart';
 import 'package:easy_mam/domain/entities/video_item.dart';
+import 'package:easy_mam/domain/repositories/activity_repository.dart';
 import 'package:easy_mam/domain/repositories/library_repository.dart';
 import 'package:easy_mam/domain/repositories/model_repository.dart';
 import 'package:easy_mam/domain/repositories/settings_repository.dart';
@@ -32,6 +34,19 @@ class InMemoryLibraryRepository implements LibraryRepository {
   Future<void> deleteVideoData(String id) async => labels.remove(id);
   @override
   String posterPathFor(String id) => '/nonexistent/$id.jpg';
+}
+
+class InMemoryActivityRepository implements ActivityRepository {
+  List<ActivityRecord> saved = [];
+
+  @override
+  Future<List<ActivityRecord>> load() async => saved;
+
+  @override
+  Future<void> save(List<ActivityRecord> records) async => saved = [...records];
+
+  @override
+  String get location => Directory.systemTemp.path;
 }
 
 class InMemorySettingsRepository implements SettingsRepository {
@@ -80,7 +95,14 @@ class FakeMediaPlayer implements MediaPlayer {
   @override
   Future<void> playOrPause() => _isPlaying ? pause() : play();
   @override
-  Future<void> seek(Duration position) async => _position.add(_pos = position);
+  Future<void> seek(Duration position, {bool fast = false}) async => _position.add(_pos = position);
+  double _rate = 1;
+  @override
+  Future<void> stepFrame({bool forward = true}) => seek(_pos + Duration(milliseconds: forward ? 40 : -40));
+  @override
+  Future<void> setRate(double rate) async => _rate = rate;
+  @override
+  double get rate => _rate;
   @override
   Stream<Duration> get positionStream => _position.stream;
   @override
@@ -116,18 +138,22 @@ List<ModelDescriptor> bundledCatalog() =>
 JsonMap pipelineDefaults() => asJsonMap(jsonDecode(File(repoPath('config/pipeline.defaults.json')).readAsStringSync()));
 
 class TestHarness {
-  TestHarness({List<VideoItem> videos = const [], AppSettings settings = const AppSettings()})
-    : library = InMemoryLibraryRepository()..videos = [...videos],
-      settingsRepo = InMemorySettingsRepository()..settings = settings,
-      models = InMemoryModelRepository(bundledCatalog()),
-      player = FakeMediaPlayer(),
-      engine = FakeAnalysisEngine(step: const Duration(milliseconds: 10));
+  TestHarness({
+    List<VideoItem> videos = const [],
+    AppSettings settings = const AppSettings(),
+    FakeAnalysisEngine? engine,
+  }) : library = InMemoryLibraryRepository()..videos = [...videos],
+       settingsRepo = InMemorySettingsRepository()..settings = settings,
+       models = InMemoryModelRepository(bundledCatalog()),
+       player = FakeMediaPlayer(),
+       engine = engine ?? FakeAnalysisEngine(step: const Duration(milliseconds: 10));
 
   final InMemoryLibraryRepository library;
   final InMemorySettingsRepository settingsRepo;
   final InMemoryModelRepository models;
   final FakeMediaPlayer player;
   final FakeAnalysisEngine engine;
+  final activity = InMemoryActivityRepository();
 
   List<Override> overrides() => [
     bootstrapProvider.overrideWithValue(
@@ -140,8 +166,9 @@ class TestHarness {
         videos: library.videos,
       ),
     ),
-    analysisEngineProvider.overrideWithValue(engine),
+    engineBackendProvider.overrideWithValue(engine),
     libraryRepositoryProvider.overrideWithValue(library),
+    activityRepositoryProvider.overrideWithValue(activity),
     settingsRepositoryProvider.overrideWithValue(settingsRepo),
     modelRepositoryProvider.overrideWithValue(models),
     mediaPlayerFactoryProvider.overrideWithValue(() => player),

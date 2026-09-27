@@ -147,9 +147,16 @@ TEST_SUITE("integration") {
     TEST_CASE("analysis extracts scenes, speech, tags and safety flags") {
         if (!fixtures_available()) return;
         Fixture f("emai-it-analyze");
-        const Json not_indexed = f.run("analyze", Json{{"video", video()}});
+        std::vector<Json> failed_events;
+        const Json not_indexed = f.run("analyze", Json{{"video", video()}}, &failed_events);
         CHECK(not_indexed["type"] == "error");
         CHECK(not_indexed["code"] == "not_indexed");
+        // the job's own log lines arrive as events, before the terminal event
+        REQUIRE(failed_events.size() >= 2);
+        const Json& last_log = failed_events[failed_events.size() - 2];
+        CHECK(last_log["type"] == "log");
+        CHECK(last_log["level"] == "error");
+        CHECK(last_log["message"].get<std::string>().find("not indexed") != std::string::npos);
 
         REQUIRE(f.run("index", Json{{"video", video()}})["type"] == "done");
         std::vector<Json> events;

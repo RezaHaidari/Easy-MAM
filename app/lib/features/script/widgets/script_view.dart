@@ -1,4 +1,5 @@
 import 'package:emai_engine/emai_engine.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/l10n.dart';
@@ -45,11 +46,25 @@ bool annotationMatches(Annotation a, String needle) {
 
 /// One entry of the script: time range, what happens, and its details.
 class ScriptEntry extends StatelessWidget {
-  const ScriptEntry({super.key, required this.annotation, required this.onSeek, this.active = false, this.onKeyword});
+  const ScriptEntry({
+    super.key,
+    required this.annotation,
+    required this.onSeek,
+    this.active = false,
+    this.position,
+    this.onHover,
+    this.onKeyword,
+  });
 
   final Annotation annotation;
   final ValueChanged<double> onSeek;
+
+  /// Under the playhead right now.
   final bool active;
+
+  /// Playback time, for the progress line of an active entry.
+  final ValueListenable<double>? position;
+  final ValueChanged<bool>? onHover;
   final ValueChanged<String>? onKeyword;
 
   @override
@@ -94,45 +109,117 @@ class ScriptEntry extends StatelessWidget {
         ],
       ),
     };
-    return Material(
-      color: active ? scheme.primary.withValues(alpha: 0.06) : Colors.transparent,
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: () => onSeek(a.start),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(Gap.sm, Gap.sm, Gap.sm, Gap.sm),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 3,
-                height: 34,
-                margin: const EdgeInsets.only(top: 2, right: Gap.sm),
-                decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2)),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${formatClock(a.start)} – ${formatClock(a.end)}',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
+    final pos = position;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 1),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+        decoration: BoxDecoration(
+          color: active ? color.withValues(alpha: 0.12) : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: active ? color.withValues(alpha: 0.45) : Colors.transparent),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: () => onSeek(a.start),
+            onHover: onHover,
+            child: Stack(
+              children: [
+                Positioned(
+                  left: Gap.sm,
+                  top: Gap.sm + 2,
+                  bottom: Gap.sm + 2,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    width: active ? 4 : 3,
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: active ? 1 : 0.7),
+                      borderRadius: BorderRadius.circular(2),
                     ),
-                    const SizedBox(height: 3),
-                    body,
-                  ],
+                  ),
                 ),
-              ),
-            ],
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(Gap.sm + 12, Gap.sm, Gap.sm, Gap.sm),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            '${formatClock(a.start)} – ${formatClock(a.end)}',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: active ? color : scheme.onSurfaceVariant,
+                              fontWeight: active ? FontWeight.w700 : null,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                          if (active) ...[
+                            const SizedBox(width: 6),
+                            Icon(Icons.graphic_eq_rounded, size: 13, color: color),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 3),
+                      body,
+                      if (active && pos != null && a.end > a.start) ...[
+                        const SizedBox(height: 6),
+                        SizedBox(
+                          height: 2,
+                          width: double.infinity,
+                          child: CustomPaint(
+                            painter: _ProgressPainter(
+                              position: pos,
+                              start: a.start,
+                              end: a.end,
+                              color: color,
+                              track: color.withValues(alpha: 0.18),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// How far playback is through an entry; repaints with the playhead, not the list.
+class _ProgressPainter extends CustomPainter {
+  _ProgressPainter({
+    required this.position,
+    required this.start,
+    required this.end,
+    required this.color,
+    required this.track,
+  }) : super(repaint: position);
+
+  final ValueListenable<double> position;
+  final double start;
+  final double end;
+  final Color color;
+  final Color track;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final f = ((position.value - start) / (end - start)).clamp(0.0, 1.0);
+    final r = Radius.circular(size.height / 2);
+    canvas
+      ..drawRRect(RRect.fromRectAndRadius(Offset.zero & size, r), Paint()..color = track)
+      ..drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(0, 0, size.width * f, size.height), r), Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_ProgressPainter old) =>
+      old.position != position || old.start != start || old.end != end || old.color != color;
 }
 
 class _SceneBody extends StatelessWidget {

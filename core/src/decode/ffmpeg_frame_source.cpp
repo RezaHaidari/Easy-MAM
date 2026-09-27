@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <format>
 #include <limits>
 
 extern "C" {
@@ -18,6 +19,7 @@ extern "C" {
 }
 
 #include "common/error.h"
+#include "decode/ffmpeg_common.h"
 #include "common/log.h"
 
 #include <cstdio>
@@ -26,65 +28,10 @@ extern "C" {
 namespace emai {
 namespace {
 
-// Route FFmpeg's own logging into the emai logger (hardware probing failures
-// are expected on machines without that hardware and are logged at debug).
-void forward_av_log(void*, int level, const char* fmt, va_list args) {
-    if (level > AV_LOG_WARNING) return;
-    char line[1024];
-    std::vsnprintf(line, sizeof(line), fmt, args);
-    std::string_view msg(line);
-    while (!msg.empty() && (msg.back() == '\n' || msg.back() == '\r')) msg.remove_suffix(1);
-    if (msg.empty()) return;
-    const LogLevel lvl = level <= AV_LOG_FATAL ? LogLevel::Error : LogLevel::Debug;
-    if (Log::enabled(lvl)) Log::write(lvl, std::string("ffmpeg: ") + std::string(msg));
-}
-
-void install_av_logging() {
-    static std::once_flag once;
-    std::call_once(once, [] { av_log_set_callback(forward_av_log); });
-}
-
-std::string av_error(int err) {
-    char buf[AV_ERROR_MAX_STRING_SIZE] = {0};
-    av_strerror(err, buf, sizeof(buf));
-    return buf;
-}
-
-std::vector<AVHWDeviceType> candidate_devices(const std::string& hwaccel) {
-    if (hwaccel == "none" || hwaccel.empty()) return {};
-    if (hwaccel != "auto") {
-        const AVHWDeviceType t = av_hwdevice_find_type_by_name(hwaccel.c_str());
-        if (t == AV_HWDEVICE_TYPE_NONE) {
-            log_warn("unknown hwaccel '{}', using software decoding", hwaccel);
-            return {};
-        }
-        return {t};
-    }
-#if defined(__APPLE__)
-    return {AV_HWDEVICE_TYPE_VIDEOTOOLBOX};
-#elif defined(_WIN32)
-    return {AV_HWDEVICE_TYPE_D3D11VA, AV_HWDEVICE_TYPE_CUDA, AV_HWDEVICE_TYPE_DXVA2};
-#else
-    return {AV_HWDEVICE_TYPE_CUDA, AV_HWDEVICE_TYPE_VAAPI};
-#endif
-}
-
-int display_rotation_turns(const AVStream* st) {
-    const uint8_t* matrix = nullptr;
-#if LIBAVCODEC_VERSION_INT >= AV_VERSION_INT(60, 31, 102)
-    const AVPacketSideData* sd = av_packet_side_data_get(st->codecpar->coded_side_data,
-                                                         st->codecpar->nb_coded_side_data, AV_PKT_DATA_DISPLAYMATRIX);
-    if (sd) matrix = sd->data;
-#else
-    matrix = av_stream_get_side_data(st, AV_PKT_DATA_DISPLAYMATRIX, nullptr);
-#endif
-    if (!matrix) return 0;
-    const double angle = av_display_rotation_get(reinterpret_cast<const int32_t*>(matrix));
-    if (std::isnan(angle)) return 0;
-    // av_display_rotation_get returns counter-clockwise degrees; we rotate clockwise.
-    const int turns = static_cast<int>(std::lround(-angle / 90.0));
-    return ((turns % 4) + 4) % 4;
-}
+using ffmpeg::candidate_devices;
+using ffmpeg::display_rotation_turns;
+std::string av_error(int err) { return ffmpeg::error_string(err); }
+void install_av_logging() { ffmpeg::install_logging(); }
 
 }  // namespace
 
@@ -104,6 +51,16 @@ struct FfmpegFrameSource::Impl {
     double time_base = 0;
     bool eof_sent = false;
     VideoInfo info;
+
+    const AVCodec* codec = nullptr;
+    AVDiscard skip = AVDISCARD_DEFAULT;  // survives decoder re-creation
+    bool hw_frame_ready = false;         // sw_frame holds the download of the current hardware frame
+    std::string hw_name;                 // active hardware decoder ("" = software)
+    // Where decoding resumes after the hardware decoder fails mid-stream.
+    double last_seek_t = 0;
+    double last_frame_t = -1;
+    size_t frames_since_seek = 0;
+    double drop_before = -1;  // frames earlier than this were already delivered
 
     ~Impl() { close(); }
 
@@ -138,7 +95,8 @@ struct FfmpegFrameSource::Impl {
                         dec->hw_device_ctx = av_buffer_ref(hw_device);
                         dec->opaque = this;
                         dec->get_format = &Impl::pick_hw_format;
-                        log_info("hardware decoding: {}", av_hwdevice_get_type_name(type));
+                        hw_name = av_hwdevice_get_type_name(type);
+                        log_info("hardware decoding: {}", hw_name);
                         return;
                     }
                 }
@@ -159,23 +117,9 @@ struct FfmpegFrameSource::Impl {
         if (stream_index < 0 || !codec) throw Error(ErrorCode::Decode, "no decodable video stream in '" + p + "'");
         AVStream* st = fmt->streams[stream_index];
 
-        dec = avcodec_alloc_context3(codec);
-        avcodec_parameters_to_context(dec, st->codecpar);
-        dec->thread_count = 0;
-        dec->thread_type = FF_THREAD_FRAME | FF_THREAD_SLICE;
-        try_hw(codec);
-        err = avcodec_open2(dec, codec, nullptr);
-        if (err < 0 && hw_device) {
-            log_warn("hardware decoder failed to open ({}), using software", av_error(err));
-            avcodec_free_context(&dec);
-            av_buffer_unref(&hw_device);
-            hw_pix_fmt = AV_PIX_FMT_NONE;
-            dec = avcodec_alloc_context3(codec);
-            avcodec_parameters_to_context(dec, st->codecpar);
-            dec->thread_count = 0;
-            err = avcodec_open2(dec, codec, nullptr);
-        }
-        if (err < 0) throw Error(ErrorCode::Decode, "cannot open decoder: " + av_error(err));
+        this->codec = codec;
+        skip = AVDISCARD_DEFAULT;
+        open_decoder(/*use_hw=*/true);
 
         pkt = av_packet_alloc();
         frame = av_frame_alloc();
@@ -204,27 +148,84 @@ struct FfmpegFrameSource::Impl {
         return info;
     }
 
+    void open_decoder(bool use_hw) {
+        AVStream* st = fmt->streams[stream_index];
+        avcodec_free_context(&dec);
+        av_buffer_unref(&hw_device);
+        hw_pix_fmt = AV_PIX_FMT_NONE;
+        hw_name.clear();
+        dec = avcodec_alloc_context3(codec);
+        avcodec_parameters_to_context(dec, st->codecpar);
+        dec->thread_count = 0;
+        dec->thread_type = FF_THREAD_FRAME | FF_THREAD_SLICE;
+        if (use_hw) try_hw(codec);
+        int err = avcodec_open2(dec, codec, nullptr);
+        if (err < 0 && hw_device) {
+            log_warn("hardware decoder failed to open ({}), using software", av_error(err));
+            open_decoder(false);
+            return;
+        }
+        if (err < 0) throw Error(ErrorCode::Decode, "cannot open decoder: " + av_error(err));
+        dec->skip_frame = skip;
+    }
+
+    void set_skip(AVDiscard d) {
+        skip = d;
+        if (dec) dec->skip_frame = d;
+    }
+
+    // The hardware decoder failed mid-stream (seen with VideoToolbox on 4K HEVC after
+    // seeks): continue in software from where decoding stood, without repeating frames.
+    void fall_back_to_software(const std::string& reason) {
+        log_warn("hardware decoder ({}) failed: {}; continuing with software decoding", hw_name, reason);
+        const bool resume_after_frame = frames_since_seek > 0;
+        const double resume = resume_after_frame ? last_frame_t : last_seek_t;
+        open_decoder(false);
+        hwaccel = "none";  // stay in software for the rest of this source's life
+        seek(resume);
+        drop_before = resume_after_frame ? resume + 1e-6 : -1;
+    }
+
+    std::string where() const {
+        const double t = frames_since_seek > 0 ? last_frame_t : last_seek_t;
+        return std::format(" ({} decoding near {:.1f} s)", hw_name.empty() ? "software" : hw_name, t);
+    }
+
     void require_open() const {
         if (!fmt || !dec) throw Error(ErrorCode::InvalidArgument, "frame source is not open");
     }
 
-    // Decode the next frame into `frame` (software pixels in `current()`); false at end of stream.
+    // Decode the next frame into `frame`; false at end of stream. Pixels are read with
+    // current(), which downloads hardware frames only when they are actually used.
     bool next_frame() {
+        while (true) {
+            bool got = false;
+            try {
+                got = next_frame_once();
+            } catch (const Error& e) {
+                if (hw_name.empty()) throw;
+                fall_back_to_software(e.what());
+                continue;
+            }
+            if (!got) return false;
+            const double t = frame_time();
+            if (drop_before >= 0 && t >= 0 && t < drop_before) continue;  // re-decoded after a fallback
+            drop_before = -1;
+            last_frame_t = t;
+            ++frames_since_seek;
+            return true;
+        }
+    }
+
+    bool next_frame_once() {
         while (true) {
             int err = avcodec_receive_frame(dec, frame);
             if (err == 0) {
-                if (frame->format == hw_pix_fmt && hw_pix_fmt != AV_PIX_FMT_NONE) {
-                    av_frame_unref(sw_frame);
-                    if (av_hwframe_transfer_data(sw_frame, frame, 0) < 0) {
-                        throw Error(ErrorCode::Decode, "failed to download hardware frame");
-                    }
-                    sw_frame->pts = frame->pts;
-                    sw_frame->best_effort_timestamp = frame->best_effort_timestamp;
-                }
+                hw_frame_ready = false;
                 return true;
             }
             if (err == AVERROR_EOF) return false;
-            if (err != AVERROR(EAGAIN)) throw Error(ErrorCode::Decode, "decode error: " + av_error(err));
+            if (err != AVERROR(EAGAIN)) throw Error(ErrorCode::Decode, "decode error" + where() + ": " + av_error(err));
             if (eof_sent) return false;
 
             err = av_read_frame(fmt, pkt);
@@ -233,20 +234,44 @@ struct FfmpegFrameSource::Impl {
                 eof_sent = true;
                 continue;
             }
-            if (err < 0) throw Error(ErrorCode::Decode, "read error: " + av_error(err));
+            if (err < 0) throw Error(ErrorCode::Decode, "read error" + where() + ": " + av_error(err));
             if (pkt->stream_index == stream_index) {
                 err = avcodec_send_packet(dec, pkt);
                 if (err < 0 && err != AVERROR(EAGAIN) && err != AVERROR_INVALIDDATA) {
                     av_packet_unref(pkt);
-                    throw Error(ErrorCode::Decode, "decode error: " + av_error(err));
+                    throw Error(ErrorCode::Decode, "decode error" + where() + ": " + av_error(err));
                 }
             }
             av_packet_unref(pkt);
         }
     }
 
-    const AVFrame* current() const {
-        return (frame->format == hw_pix_fmt && hw_pix_fmt != AV_PIX_FMT_NONE) ? sw_frame : frame;
+    // Pixels of the current frame; a hardware frame is downloaded here, once, and only
+    // for frames that are used (a 4K download costs milliseconds; most frames are skipped).
+    const AVFrame* current() {
+        if (frame->format != hw_pix_fmt || hw_pix_fmt == AV_PIX_FMT_NONE) return frame;
+        if (!hw_frame_ready) {
+            av_frame_unref(sw_frame);
+            if (const int err = av_hwframe_transfer_data(sw_frame, frame, 0); err < 0) {
+                // Re-decode this frame in software and return its pixels instead.
+                const double want = frame_time();
+                fall_back_to_software("failed to download a frame: " + av_error(err));
+                seek(want);
+                while (next_frame_once()) {
+                    const double t = frame_time();
+                    if (t < 0 || t + 1e-6 >= want) {
+                        last_frame_t = t;
+                        ++frames_since_seek;
+                        return frame;
+                    }
+                }
+                throw Error(ErrorCode::Decode, "frame lost after a hardware decoder failure" + where());
+            }
+            sw_frame->pts = frame->pts;
+            sw_frame->best_effort_timestamp = frame->best_effort_timestamp;
+            hw_frame_ready = true;
+        }
+        return sw_frame;
     }
 
     double frame_time() const {
@@ -286,6 +311,9 @@ struct FfmpegFrameSource::Impl {
         av_seek_frame(fmt, stream_index, ts, AVSEEK_FLAG_BACKWARD);
         avcodec_flush_buffers(dec);
         eof_sent = false;
+        last_seek_t = t;
+        frames_since_seek = 0;
+        drop_before = -1;
     }
 };
 
@@ -308,7 +336,7 @@ void FfmpegFrameSource::decode(const std::vector<StreamSpec>& streams, const Fra
     // non-reference frames (roughly halves decode time; timestamps stay exact).
     double max_fps = 0;
     for (const StreamSpec& s : streams) max_fps = std::max(max_fps, s.fps);
-    m.dec->skip_frame = (m.info.fps > 0 && max_fps * 4 <= m.info.fps) ? AVDISCARD_NONREF : AVDISCARD_DEFAULT;
+    m.set_skip((m.info.fps > 0 && max_fps * 4 <= m.info.fps) ? AVDISCARD_NONREF : AVDISCARD_DEFAULT);
 
     std::vector<double> next_t(streams.size(), 0.0);
     std::vector<int64_t> counters(streams.size(), 0);
@@ -342,7 +370,7 @@ void FfmpegFrameSource::decode(const std::vector<StreamSpec>& streams, const Fra
             }
         }
     }
-    m.dec->skip_frame = AVDISCARD_DEFAULT;
+    m.set_skip(AVDISCARD_DEFAULT);
     if (on_progress) on_progress(1.0);
 }
 
@@ -354,6 +382,16 @@ std::vector<Frame> FfmpegFrameSource::grab(const std::vector<double>& times_sec,
     if (times_sec.empty()) return out;
     StreamSpec spec;
     spec.max_side = max_side;
+    // At 30 fps and above, decoding only reference frames on the way to each target is
+    // several times faster (4K60 especially); the frame returned is at most a few
+    // frames later than requested.
+    const AVDiscard saved_skip = m.skip;
+    if (m.info.fps >= 30) m.set_skip(AVDISCARD_NONREF);
+    struct Restore {
+        Impl& m;
+        AVDiscard skip;
+        ~Restore() { m.set_skip(skip); }
+    } restore{m, saved_skip};
 
     double decoded_t = std::numeric_limits<double>::infinity();  // time of the last decoded frame
     bool have_frame = false;

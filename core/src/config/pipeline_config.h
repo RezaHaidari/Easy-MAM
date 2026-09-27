@@ -14,12 +14,27 @@ struct ThumbnailOptions {
     int height = 90;
 };
 
+// Lightweight MP4 copy of each video. Built once while indexing; the AI pipeline
+// decodes it instead of the original (4K decoding costs ~36x more than 480p), and
+// the app plays it for preview.
+struct ProxyOptions {
+    bool enabled = true;
+    int height = 480;               // short side in pixels (480 = 854x480 for 16:9)
+    double max_fps = 30;            // 0 = keep the source rate
+    std::string quality = "standard";  // low | standard | high
+    bool audio = true;
+    std::string encoder = "auto";   // auto or an FFmpeg H.264 encoder name
+    double keyframe_sec = 1.0;      // short GOP: every seek is fast
+    bool use_for_analysis = true;   // decode the proxy (not the original) for indexing and AI stages
+};
+
 struct IndexingOptions {
     std::string decoder = "ffmpeg";
     double fps = 1.0;
     std::string hwaccel = "auto";
     int decode_max_side = 512;
     ThumbnailOptions thumbnails;
+    ProxyOptions proxy;
 };
 
 struct ScoringOptions {

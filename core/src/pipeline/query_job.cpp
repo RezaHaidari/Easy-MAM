@@ -149,7 +149,7 @@ Json run_query_job(const Json& request, const JobContext& ctx, const EventSink& 
             order.resize(std::min(order.size(), static_cast<size_t>(ctx.pipeline.verification.max_segments)));
 
             auto source = ctx.registry->create_frame_source(ctx.pipeline.indexing);
-            source->open(video);
+            source->open(ctx.analysis_media(store, video));
             const std::string prompt_template = load_verify_prompt(ctx);
             for (size_t k = 0; k < order.size(); ++k) {
                 cancel.throw_if_cancelled();
@@ -161,11 +161,13 @@ Json run_query_job(const Json& request, const JobContext& ctx, const EventSink& 
                 vr.start_sec = r.start;
                 vr.end_sec = r.end;
                 vr.prompt_template = prompt_template;
-                for (Frame& f : source->grab(verify_times(r.start, r.end, ctx.pipeline.verification.frames_per_segment),
-                                             ctx.pipeline.verification.image_max_side, cancel)) {
-                    vr.frames.push_back({f.time_sec, std::move(f.image)});
-                }
                 try {
+                    for (Frame& f :
+                         source->grab(verify_times(r.start, r.end, ctx.pipeline.verification.frames_per_segment),
+                                      ctx.pipeline.verification.image_max_side, cancel)) {
+                        vr.frames.push_back({f.time_sec, std::move(f.image)});
+                    }
+                    if (vr.frames.empty()) throw Error(ErrorCode::Decode, "no frames could be decoded for this segment");
                     const VerifyResult res = verifier->verify(vr, cancel);
                     r.caption = res.caption;
                     r.verifier_confidence = res.confidence;

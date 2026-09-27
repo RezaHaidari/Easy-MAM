@@ -16,6 +16,227 @@ class AppLocalizationsEn extends AppLocalizations {
   String get active => 'Active';
 
   @override
+  String get activityAllSteps => 'All steps';
+
+  @override
+  String get activityBack => 'All processes';
+
+  @override
+  String get activityClear => 'Clear';
+
+  @override
+  String get activityClearHistory => 'Clear history';
+
+  @override
+  String get activityClearHistoryBody => 'Finished processes and their logs are removed. Running processes are kept.';
+
+  @override
+  String get activityClearHistoryTitle => 'Clear the activity history?';
+
+  @override
+  String get activityCopyLog => 'Copy log';
+
+  @override
+  String get activityCopyReport => 'Copy report';
+
+  @override
+  String get activityDetailedLogs => 'Detailed logs';
+
+  @override
+  String get activityDetailedLogsTooltip =>
+      'Also record the engine\'s debug messages. Turn on while investigating a problem.';
+
+  @override
+  String get activityEmptyBody =>
+      'Import a video, search, or download a model. Each task appears here with its steps and messages.';
+
+  @override
+  String get activityEmptyTitle => 'Nothing here yet';
+
+  @override
+  String get activityEngineLogEmpty => 'The engine has not logged anything yet.';
+
+  @override
+  String get activityEngineLogSearch => 'Filter messages';
+
+  @override
+  String activityErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count errors', one: '1 error');
+    return '$_temp0';
+  }
+
+  @override
+  String get activityFilterAll => 'All';
+
+  @override
+  String get activityFilterIndexing => 'Indexing';
+
+  @override
+  String get activityFilterModels => 'Models';
+
+  @override
+  String get activityFilterProblems => 'Problems';
+
+  @override
+  String get activityFilterRunning => 'Running';
+
+  @override
+  String get activityFilterScript => 'Script';
+
+  @override
+  String get activityFilterSearch => 'Search';
+
+  @override
+  String get activityFollow => 'Follow new lines';
+
+  @override
+  String get activityGroupEarlier => 'Earlier';
+
+  @override
+  String get activityGroupRunning => 'Running now';
+
+  @override
+  String get activityGroupToday => 'Today';
+
+  @override
+  String get activityGroupYesterday => 'Yesterday';
+
+  @override
+  String get activityKindAnalyze => 'Writing script';
+
+  @override
+  String get activityKindDownload => 'Model download';
+
+  @override
+  String get activityKindIndex => 'Indexing';
+
+  @override
+  String get activityKindQuery => 'Search in video';
+
+  @override
+  String get activityKindSearch => 'Library search';
+
+  @override
+  String get activityKindValidate => 'Model check';
+
+  @override
+  String get activityLevelAll => 'All';
+
+  @override
+  String get activityLevelInfo => 'Info and above';
+
+  @override
+  String get activityLevelProblems => 'Warnings and errors';
+
+  @override
+  String activityLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count lines', one: '1 line');
+    return '$_temp0';
+  }
+
+  @override
+  String get activityLogCopied => 'Log copied';
+
+  @override
+  String get activityLogTitle => 'Log';
+
+  @override
+  String get activityNoLogLines => 'No messages for this filter.';
+
+  @override
+  String get activityNoMatches => 'No processes match this filter';
+
+  @override
+  String get activityOpenFolder => 'Open log folder';
+
+  @override
+  String get activityReportCopied => 'Report copied. Paste it when asking for help.';
+
+  @override
+  String activityRunningFor(String duration) {
+    return 'running for $duration';
+  }
+
+  @override
+  String get activitySelectHint => 'Select a process to see its steps and log.';
+
+  @override
+  String get activitySettingsTitle => 'Settings used';
+
+  @override
+  String get activityShowAllLog => 'Show all messages';
+
+  @override
+  String activityShowStepLog(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show its $count messages',
+      one: 'Show its message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityStalledBody(String step) {
+    return '\"$step\" has not reported progress for a while. It may simply be slow on this computer; the log below shows what it is doing.';
+  }
+
+  @override
+  String activityStalledTitle(String duration) {
+    return 'No progress for $duration';
+  }
+
+  @override
+  String activityStartedAt(String time) {
+    return 'Started $time';
+  }
+
+  @override
+  String get activityStatusCancelled => 'Cancelled';
+
+  @override
+  String get activityStatusFailed => 'Failed';
+
+  @override
+  String get activityStatusRunning => 'Running';
+
+  @override
+  String get activityStatusSucceeded => 'Completed';
+
+  @override
+  String get activityStepsTitle => 'Steps';
+
+  @override
+  String get activitySubtitle => 'Every task the app runs, step by step. Pick one to see what happened and why.';
+
+  @override
+  String get activitySuggestion => 'What to try';
+
+  @override
+  String get activityTabEngineLog => 'Engine log';
+
+  @override
+  String get activityTabProcesses => 'Processes';
+
+  @override
+  String activityTook(String duration) {
+    return 'took $duration';
+  }
+
+  @override
+  String get activityViewForVideo => 'View activity';
+
+  @override
+  String activityWarnings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count warnings', one: '1 warning');
+    return '$_temp0';
+  }
+
+  @override
+  String get activityWhatWentWrong => 'What went wrong';
+
+  @override
   String get addFolderConfirm => 'Add model';
 
   @override
@@ -104,6 +325,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copyCommand => 'Copy command';
 
   @override
+  String creatingProxy(String percent) {
+    return 'Creating proxy… $percent';
+  }
+
+  @override
   String get dataFolder => 'Data folder';
 
   @override
@@ -121,6 +347,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get delete => 'Delete';
+
+  @override
+  String get deleteProxy => 'Delete proxy';
 
   @override
   String get depthDeep => 'Deep';
@@ -243,6 +472,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hideRejected => 'Hide rejected';
+
+  @override
+  String get hintDecode =>
+      'The video could not be decoded. The file may be damaged or use a codec this build does not support.';
+
+  @override
+  String get hintDiskFull =>
+      'The disk is full. Free some space (large model files and the analysis cache are good candidates), then try again.';
+
+  @override
+  String get hintDownload => 'Check your internet connection and free disk space, then try the download again.';
+
+  @override
+  String get hintInternal => 'Something unexpected happened. Copy the report and include it when asking for help.';
+
+  @override
+  String get hintInvalidArgument =>
+      'The request was not valid. Check the settings shown above; resetting a changed option usually helps.';
+
+  @override
+  String get hintIo =>
+      'A file could not be read or written. Check free disk space and that the folders are accessible.';
+
+  @override
+  String get hintModel =>
+      'A model failed to load or run. Use Validate on the Models page; if it keeps failing, reinstall it or choose another model.';
+
+  @override
+  String get hintNotFound =>
+      'A file or model folder is missing. Check that the video is still in place and the model is installed on the Models page.';
+
+  @override
+  String get hintNotIndexed =>
+      'The video has to be indexed first. Index it again from the Library; this is needed after changing the frame encoder.';
+
+  @override
+  String get hintUnavailable =>
+      'The analysis engine could not be loaded. Reinstall the app, or copy the report and send it to support.';
+
+  @override
+  String get hintUnsupported => 'This model or file type is not supported by this version of the app.';
+
+  @override
+  String get hintValidation => 'Some checks failed, so results may be wrong. Reinstall the model or export it again.';
 
   @override
   String importDepth(String depth) {
@@ -467,6 +740,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreActions => 'More actions';
 
   @override
+  String get navActivity => 'Activity';
+
+  @override
   String get navLibrary => 'Library';
 
   @override
@@ -477,6 +753,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navSettings => 'Settings';
+
+  @override
+  String get nextFrame => 'Next frame';
 
   @override
   String get nextMoment => 'Next moment (K)';
@@ -521,10 +800,116 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playPause => 'Play / pause (Space)';
 
   @override
+  String get playbackSpeed => 'Playback speed';
+
+  @override
+  String get previewOriginal => 'Original';
+
+  @override
+  String previewProxy(int height) {
+    return 'Proxy ${height}p';
+  }
+
+  @override
+  String get previewSourceTooltip => 'Play the lightweight proxy or the original file';
+
+  @override
+  String get previousFrame => 'Previous frame';
+
+  @override
   String get previousMoment => 'Previous moment (J)';
 
   @override
+  String get proxyApply => 'Apply to all videos';
+
+  @override
+  String get proxyApplyStarted => 'Updating proxies in the background. Unchanged ones are kept.';
+
+  @override
+  String get proxyAudio => 'Include audio';
+
+  @override
+  String get proxyAudioDescription =>
+      'Needed to hear the preview; speech is transcribed from the original when the proxy is silent.';
+
+  @override
+  String get proxyBadgeTooltip => 'A lightweight proxy is used for preview and processing';
+
+  @override
+  String get proxyDeleteAll => 'Delete all';
+
+  @override
+  String get proxyEnabled => 'Create proxies';
+
+  @override
+  String get proxyEnabledDescription =>
+      'Made once while a video is indexed. Videos already as light as the proxy keep using the original.';
+
+  @override
+  String get proxyEncoder => 'Encoder';
+
+  @override
+  String get proxyEncoderAuto => 'Automatic';
+
+  @override
+  String get proxyEncoderDescription => 'Automatic picks the best one this computer has.';
+
+  @override
+  String get proxyForAnalysis => 'Use for AI processing';
+
+  @override
+  String get proxyForAnalysisDescription =>
+      'Indexing, scene descriptions, speech and verification read the proxy instead of the original.';
+
+  @override
+  String get proxyForPreview => 'Use for preview';
+
+  @override
+  String get proxyForPreviewDescription =>
+      'Play the proxy in the video workspace. You can switch to the original there at any time.';
+
+  @override
+  String get proxyFrameRate => 'Maximum frame rate';
+
+  @override
+  String get proxyFrameRateOriginal => 'Same as original';
+
+  @override
+  String get proxyQuality => 'Quality';
+
+  @override
+  String get proxyQualityDescription => 'Higher quality makes larger files.';
+
+  @override
+  String get proxyResolution => 'Resolution';
+
+  @override
+  String get proxyResolutionDescription =>
+      'Height of the proxy (the shorter side for portrait video). Never larger than the original.';
+
+  @override
+  String proxyStorage(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count proxies', one: '1 proxy');
+    return '$_temp0 · $size';
+  }
+
+  @override
+  String get proxyStorageNone => 'No proxies yet.';
+
+  @override
+  String get qualityHigh => 'High';
+
+  @override
+  String get qualityLow => 'Low';
+
+  @override
+  String get qualityStandard => 'Standard';
+
+  @override
   String get reanalyze => 'Rewrite';
+
+  @override
+  String get rebuildProxy => 'Rebuild proxy';
 
   @override
   String get recommended => 'Recommended';
@@ -580,6 +965,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get samplingRateDescription => 'Higher catches short moments but takes longer. Requires re-indexing.';
+
+  @override
+  String get scriptBackToPlayhead => 'Back to playhead';
 
   @override
   String get scriptBeingWritten => 'Writing the script…';
@@ -644,6 +1032,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sectionPerformanceDescription => 'Choose the hardware the models run on.';
+
+  @override
+  String get sectionProxy => 'Proxy';
+
+  @override
+  String get sectionProxyDescription =>
+      'A lightweight MP4 copy of each video. Previews play smoothly and AI processing runs many times faster, especially for 4K. Originals are never changed.';
 
   @override
   String get sectionResults => 'Result tuning';
@@ -717,16 +1112,105 @@ class AppLocalizationsEn extends AppLocalizations {
   String get speechLanguageDescription => 'Language spoken in your videos, or automatic detection.';
 
   @override
+  String get stageAudio => 'Extracting audio';
+
+  @override
+  String get stageAudioHint => 'Decodes the soundtrack for transcription.';
+
+  @override
+  String get stageDownloading => 'Downloading files';
+
+  @override
+  String get stageDownloadingHint => 'Fetches the model files and checks them.';
+
+  @override
+  String get stageIndexing => 'Reading and encoding frames';
+
+  @override
+  String get stageIndexingHint => 'Decodes frames and turns each one into a search vector with the frame encoder.';
+
+  @override
+  String get stageLoadingTranscriber => 'Loading the speech model';
+
+  @override
+  String get stageLoadingTranscriberHint => 'Loads the Whisper speech model into memory.';
+
+  @override
+  String get stageLoadingVlm => 'Loading the vision-language model';
+
+  @override
+  String get stageLoadingVlmHint => 'Loads the vision-language model into memory.';
+
+  @override
   String get stagePreparing => 'Preparing';
+
+  @override
+  String get stagePreparingHint => 'Opens the video and reads its format.';
+
+  @override
+  String get stageProxy => 'Creating a proxy';
+
+  @override
+  String get stageProxyHint =>
+      'Makes a small 480p copy of a heavy video (4K, high frame rate, HEVC/ProRes) once, so every later step decodes it quickly.';
+
+  @override
+  String get stageSaving => 'Saving the index';
+
+  @override
+  String get stageSavingHint => 'Writes the index to the cache so later searches are instant.';
 
   @override
   String get stageScenes => 'Describing scenes';
 
   @override
+  String get stageScenesHint => 'Describes each shot with the vision-language model.';
+
+  @override
+  String get stageScoring => 'Scoring frames';
+
+  @override
+  String get stageScoringHint => 'Compares your text with every indexed frame.';
+
+  @override
+  String get stageSearching => 'Searching the library';
+
+  @override
+  String get stageSearchingHint => 'Looks through the scripts and frame vectors of your videos.';
+
+  @override
   String get stageSpeech => 'Transcribing speech';
 
   @override
+  String get stageSpeechHint => 'Turns speech into time-coded text.';
+
+  @override
+  String get stageStarting => 'Starting';
+
+  @override
+  String get stageStartingHint =>
+      'Waits for earlier tasks to finish and loads the models it needs. The first run of a large model can take a while.';
+
+  @override
   String get stageTags => 'Tagging objects and actions';
+
+  @override
+  String get stageTagsHint =>
+      'Matches every frame against about 300 known objects, actions and scenes using the frame encoder.';
+
+  @override
+  String get stageValidating => 'Running checks';
+
+  @override
+  String get stageValidatingHint =>
+      'Runs the model on reference inputs and compares the output with known-good values.';
+
+  @override
+  String get stageVerifying => 'Checking candidate moments';
+
+  @override
+  String get stageVerifyingHint =>
+      'The vision-language model looks at each candidate moment and confirms or rejects it.';
 
   @override
   String get statusAnalysisFailed => 'Script failed';
@@ -737,6 +1221,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String statusAnalyzing(String percent) {
     return 'Writing script $percent';
+  }
+
+  @override
+  String statusCreatingProxy(String percent) {
+    return 'Creating proxy $percent';
   }
 
   @override
@@ -815,6 +1304,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timelineEmpty => 'Search results appear here as coloured bars';
+
+  @override
+  String get timelineFit => 'Show the whole video';
+
+  @override
+  String get timelineZoomIn => 'Zoom in';
+
+  @override
+  String get timelineZoomOut => 'Zoom out';
 
   @override
   String get useModel => 'Use';

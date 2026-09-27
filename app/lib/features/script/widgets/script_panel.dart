@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:emai_engine/emai_engine.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/l10n.dart';
@@ -14,19 +17,33 @@ import 'script_view.dart';
 
 /// The video's script: every described segment, spoken line, tag and safety
 /// flag in time order, with the analysis controls on top.
+///
+/// Follows playback: entries under the playhead are highlighted (with their
+/// progress), and the list keeps the current entry in view. Scrolling by hand
+/// stops following until "Back to playhead", a click on an entry, or play.
 class ScriptPanel extends ConsumerStatefulWidget {
   const ScriptPanel({
     super.key,
     required this.videoId,
     required this.position,
     required this.onSeek,
+    this.playing,
+    this.follow,
+    this.onHoverEntry,
     this.filterText = '',
     this.onFilterTextChanged,
   });
 
   final String videoId;
-  final ValueNotifier<double> position;
+  final ValueListenable<double> position;
   final ValueChanged<double> onSeek;
+  final ValueListenable<bool>? playing;
+
+  /// Whether the list follows the playhead (shared so the timeline can turn it back on).
+  final ValueNotifier<bool>? follow;
+
+  /// The entry under the mouse (null when none), to outline it on the timeline.
+  final ValueChanged<String?>? onHoverEntry;
 
   /// Text filter (set from the Keywords tab).
   final String filterText;
@@ -39,50 +56,143 @@ class ScriptPanel extends ConsumerStatefulWidget {
 class _ScriptPanelState extends ConsumerState<ScriptPanel> {
   var _filter = ScriptFilter.all;
   late final _text = TextEditingController(text: widget.filterText);
+  final _scroll = ScrollController();
+  late final ValueNotifier<bool> _follow = widget.follow ?? ValueNotifier(true);
 
-  // The playing scene. Derived from the player position, but only changes when the
-  // playhead enters another scene, so playback does not rebuild the list every frame.
-  final _activeScene = ValueNotifier<String?>(null);
-  List<Annotation> _scenes = const [];
+  // Entries under the playhead. Derived from the position, but only changes when the
+  // playhead crosses an entry boundary, so playback does not rebuild the list every frame.
+  final _active = ValueNotifier<Set<String>>(const {});
+  List<Annotation> _all = const [];
+  List<Annotation> _visible = const [];
+  final _keys = <String, GlobalKey>{};
   VideoAnalysis? _source;
+
+  /// The entries the list keeps in view: the visible ones under the playhead (first and last),
+  /// or the last one that has started when nothing plays.
+  (String, String)? _current;
+  bool _programmaticScroll = false;
 
   @override
   void initState() {
     super.initState();
-    widget.position.addListener(_updateActive);
-  }
-
-  void _updateActive() {
-    final t = widget.position.value;
-    String? id;
-    var lo = 0, hi = _scenes.length - 1;
-    while (lo <= hi) {
-      final mid = (lo + hi) >> 1;
-      final s = _scenes[mid];
-      if (t < s.start) {
-        hi = mid - 1;
-      } else if (t >= s.end) {
-        lo = mid + 1;
-      } else {
-        id = s.id;
-        break;
-      }
-    }
-    _activeScene.value = id;
+    widget.position.addListener(_onPosition);
+    widget.playing?.addListener(_onPlaying);
+    _follow.addListener(_onFollow);
   }
 
   @override
   void didUpdateWidget(ScriptPanel old) {
     super.didUpdateWidget(old);
     if (widget.filterText != old.filterText && widget.filterText != _text.text) _text.text = widget.filterText;
+    if (old.position != widget.position) {
+      old.position.removeListener(_onPosition);
+      widget.position.addListener(_onPosition);
+    }
   }
 
   @override
   void dispose() {
-    widget.position.removeListener(_updateActive);
-    _activeScene.dispose();
+    widget.position.removeListener(_onPosition);
+    widget.playing?.removeListener(_onPlaying);
+    _follow.removeListener(_onFollow);
+    if (widget.follow == null) _follow.dispose();
+    _active.dispose();
+    _scroll.dispose();
     _text.dispose();
     super.dispose();
+  }
+
+  void _onPlaying() {
+    if (widget.playing?.value ?? false) _follow.value = true;
+  }
+
+  void _onFollow() {
+    final c = _current;
+    if (_follow.value && c != null) _reveal(c.$1, c.$2);
+  }
+
+  void _onPosition() {
+    final t = widget.position.value;
+    // _all is sorted by start: stop at the first entry that has not started.
+    final active = <String>{};
+    for (final a in _all) {
+      if (a.start > t) break;
+      if (t < a.end) active.add(a.id);
+    }
+    if (!setEquals(active, _active.value)) _active.value = active;
+
+    String? first, last, started;
+    for (final a in _visible) {
+      if (a.start > t + 0.05) break;
+      started = a.id;
+      if (active.contains(a.id)) {
+        first ??= a.id;
+        last = a.id;
+      }
+    }
+    final current = first != null ? (first, last!) : (started == null ? null : (started, started));
+    if (current != _current) {
+      _current = current;
+      if (current != null && _follow.value) _reveal(current.$1, current.$2);
+    }
+  }
+
+  /// Scrolls so that the entries [firstId]..[lastId] are in view, the first one near the top,
+  /// unless they are already comfortably visible.
+  void _reveal(String firstId, String lastId, {int attempt = 0}) {
+    if (!_scroll.hasClients) return;
+    final firstCtx = _keys[firstId]?.currentContext;
+    final position = _scroll.position;
+    if (firstCtx == null) {
+      // Not built yet (far off screen): jump near it by index, then refine once it exists.
+      final index = _visible.indexWhere((a) => a.id == firstId);
+      if (index < 0 || attempt > 3) return;
+      _programmaticScroll = true;
+      _scroll.jumpTo(
+        (position.maxScrollExtent * index / math.max(1, _visible.length - 1)).clamp(0, position.maxScrollExtent),
+      );
+      _programmaticScroll = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _reveal(firstId, lastId, attempt: attempt + 1);
+      });
+      return;
+    }
+    double? topOf(BuildContext? ctx) {
+      final box = ctx?.findRenderObject();
+      if (box is! RenderBox || !box.attached) return null;
+      return RenderAbstractViewport.of(box).getOffsetToReveal(box, 0).offset;
+    }
+
+    final top = topOf(firstCtx);
+    if (top == null) return;
+    final lastCtx = _keys[lastId]?.currentContext;
+    final lastBox = lastCtx?.findRenderObject();
+    final bottom = (topOf(lastCtx) ?? top) + (lastBox is RenderBox ? lastBox.size.height : 0);
+    final view = position.viewportDimension;
+    final lead = view * 0.08;
+    final inTop = top - position.pixels;
+    final inBottom = bottom - position.pixels;
+    if (attempt == 0 && inTop >= 0 && inBottom <= view * 0.9) return; // already in view
+    // Start the group near the top; if it is taller than the view, keep its newest entry visible.
+    final target = (bottom - top <= view - 2 * lead ? top - lead : bottom - view * 0.85)
+        .clamp(position.minScrollExtent, position.maxScrollExtent)
+        .toDouble();
+    if ((target - position.pixels).abs() < 2) return;
+    _programmaticScroll = true;
+    final done = attempt == 0 && (target - position.pixels).abs() < view * 2
+        ? _scroll.animateTo(target, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic)
+        : Future<void>.sync(() => _scroll.jumpTo(target));
+    done.whenComplete(() => _programmaticScroll = false);
+  }
+
+  bool _onScrollNotification(UserScrollNotification n) {
+    if (!_programmaticScroll && n.direction != ScrollDirection.idle) _follow.value = false;
+    return false;
+  }
+
+  void _seekTo(Annotation a) {
+    _follow.value = true;
+    widget.onSeek(a.start);
   }
 
   @override
@@ -99,17 +209,20 @@ class _ScriptPanelState extends ConsumerState<ScriptPanel> {
     final all = analysis.annotations;
     if (!identical(analysis.analysis, _source)) {
       _source = analysis.analysis;
-      _scenes = [
-        for (final a in all)
-          if (a.kind == 'scene') a,
-      ]; // sorted by start, non-overlapping
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _updateActive();
-      });
+      _all = [...all]..sort((a, b) => a.start.compareTo(b.start));
     }
     final needle = _text.text.trim();
     final visible = all.where((a) => _filter.accepts(a) && annotationMatches(a, needle)).toList(growable: false);
+    final changed = visible.length != _visible.length || !_sameIds(visible, _visible);
+    _visible = visible;
+    if (changed) {
+      _current = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _onPosition();
+      });
+    }
     int count(ScriptFilter f) => all.where(f.accepts).length;
+    GlobalKey keyOf(String id) => _keys.putIfAbsent(id, GlobalKey.new);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -186,30 +299,72 @@ class _ScriptPanelState extends ConsumerState<ScriptPanel> {
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                 )
-              : ValueListenableBuilder<String?>(
-                  valueListenable: _activeScene,
-                  builder: (context, activeId, _) => ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(Gap.sm, 0, Gap.sm, Gap.xl),
-                    itemCount: visible.length,
-                    itemBuilder: (context, i) {
-                      final a = visible[i];
-                      return ScriptEntry(
-                        key: ValueKey(a.id),
-                        annotation: a,
-                        active: a.id == activeId,
-                        onSeek: widget.onSeek,
-                        onKeyword: (k) {
-                          _text.text = k;
-                          setState(() {});
-                          widget.onFilterTextChanged?.call(k);
-                        },
-                      );
-                    },
-                  ),
+              : Stack(
+                  children: [
+                    NotificationListener<UserScrollNotification>(
+                      onNotification: _onScrollNotification,
+                      child: ValueListenableBuilder<Set<String>>(
+                        valueListenable: _active,
+                        builder: (context, active, _) => ListView.builder(
+                          controller: _scroll,
+                          padding: const EdgeInsets.fromLTRB(Gap.sm, 0, Gap.sm, 72),
+                          itemCount: visible.length,
+                          itemBuilder: (context, i) {
+                            final a = visible[i];
+                            final isActive = active.contains(a.id);
+                            return ScriptEntry(
+                              key: keyOf(a.id),
+                              annotation: a,
+                              active: isActive,
+                              position: isActive ? widget.position : null,
+                              onSeek: (_) => _seekTo(a),
+                              onHover: widget.onHoverEntry == null
+                                  ? null
+                                  : (inside) => widget.onHoverEntry!(inside ? a.id : null),
+                              onKeyword: (k) {
+                                _text.text = k;
+                                setState(() {});
+                                widget.onFilterTextChanged?.call(k);
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: Gap.md,
+                      child: ValueListenableBuilder<bool>(
+                        valueListenable: _follow,
+                        builder: (context, follow, _) => IgnorePointer(
+                          ignoring: follow,
+                          child: AnimatedOpacity(
+                            opacity: follow ? 0 : 1,
+                            duration: const Duration(milliseconds: 180),
+                            child: Center(
+                              child: FilledButton.tonalIcon(
+                                onPressed: () => _follow.value = true,
+                                icon: const Icon(Icons.my_location_rounded, size: 16),
+                                label: Text(l10n.scriptBackToPlayhead),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
         ),
       ],
     );
+  }
+
+  static bool _sameIds(List<Annotation> a, List<Annotation> b) {
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].id != b[i].id) return false;
+    }
+    return true;
   }
 }
 

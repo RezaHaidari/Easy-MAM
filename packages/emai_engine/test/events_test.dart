@@ -30,6 +30,9 @@ void main() {
     expect(s.refined, isTrue);
 
     expect(EngineEvent.parse('{"type":"warning","message":"x"}'), isA<WarningEvent>());
+    final log = EngineEvent.parse('{"type":"log","level":"warn","message":"provider failed"}') as LogEvent;
+    expect((log.level, log.message), (2, 'provider failed'));
+    expect((EngineEvent.parse('{"type":"log","level":"debug","message":""}') as LogEvent).level, 0);
     final annotation = EngineEvent.parse(
       '{"type":"annotation","annotation":{"id":"scenes-1","kind":"scene","source":"scenes","start":0,"end":5,'
       '"text":"A horse runs.","keywords":["horse"],"data":{"summary":"A horse runs.","teams":["A","B"],"score":"1-0"}}}',

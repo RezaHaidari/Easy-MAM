@@ -2,6 +2,142 @@
   "@@locale": "en",
   "aboutDescription": "Offline AI video tagging",
   "active": "Active",
+  "activityAllSteps": "All steps",
+  "activityBack": "All processes",
+  "activityClear": "Clear",
+  "activityClearHistory": "Clear history",
+  "activityClearHistoryBody": "Finished processes and their logs are removed. Running processes are kept.",
+  "activityClearHistoryTitle": "Clear the activity history?",
+  "activityCopyLog": "Copy log",
+  "activityCopyReport": "Copy report",
+  "activityDetailedLogs": "Detailed logs",
+  "activityDetailedLogsTooltip": "Also record the engine's debug messages. Turn on while investigating a problem.",
+  "activityEmptyBody": "Import a video, search, or download a model. Each task appears here with its steps and messages.",
+  "activityEmptyTitle": "Nothing here yet",
+  "activityEngineLogEmpty": "The engine has not logged anything yet.",
+  "activityEngineLogSearch": "Filter messages",
+  "activityErrors": "{count, plural, =1{1 error} other{{count} errors}}",
+  "@activityErrors": {
+    "description": "Error count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityFilterAll": "All",
+  "activityFilterIndexing": "Indexing",
+  "activityFilterModels": "Models",
+  "activityFilterProblems": "Problems",
+  "activityFilterRunning": "Running",
+  "activityFilterScript": "Script",
+  "activityFilterSearch": "Search",
+  "activityFollow": "Follow new lines",
+  "activityGroupEarlier": "Earlier",
+  "activityGroupRunning": "Running now",
+  "activityGroupToday": "Today",
+  "activityGroupYesterday": "Yesterday",
+  "activityKindAnalyze": "Writing script",
+  "activityKindDownload": "Model download",
+  "activityKindIndex": "Indexing",
+  "activityKindQuery": "Search in video",
+  "activityKindSearch": "Library search",
+  "activityKindValidate": "Model check",
+  "activityLevelAll": "All",
+  "activityLevelInfo": "Info and above",
+  "activityLevelProblems": "Warnings and errors",
+  "activityLines": "{count, plural, =1{1 line} other{{count} lines}}",
+  "@activityLines": {
+    "description": "Number of log lines",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityLogCopied": "Log copied",
+  "activityLogTitle": "Log",
+  "activityNoLogLines": "No messages for this filter.",
+  "activityNoMatches": "No processes match this filter",
+  "activityOpenFolder": "Open log folder",
+  "activityReportCopied": "Report copied. Paste it when asking for help.",
+  "activityRunningFor": "running for {duration}",
+  "@activityRunningFor": {
+    "description": "Elapsed time of a running process",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "activitySelectHint": "Select a process to see its steps and log.",
+  "activitySettingsTitle": "Settings used",
+  "activityShowAllLog": "Show all messages",
+  "activityShowStepLog": "{count, plural, =1{Show its message} other{Show its {count} messages}}",
+  "@activityShowStepLog": {
+    "description": "Filter the log to one step",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityStalledBody": "\"{step}\" has not reported progress for a while. It may simply be slow on this computer; the log below shows what it is doing.",
+  "@activityStalledBody": {
+    "description": "Explains a stalled step",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "activityStalledTitle": "No progress for {duration}",
+  "@activityStalledTitle": {
+    "description": "A running step has not moved",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "activityStartedAt": "Started {time}",
+  "@activityStartedAt": {
+    "description": "When a process started",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "activityStatusCancelled": "Cancelled",
+  "activityStatusFailed": "Failed",
+  "activityStatusRunning": "Running",
+  "activityStatusSucceeded": "Completed",
+  "activityStepsTitle": "Steps",
+  "activitySubtitle": "Every task the app runs, step by step. Pick one to see what happened and why.",
+  "activitySuggestion": "What to try",
+  "activityTabEngineLog": "Engine log",
+  "activityTabProcesses": "Processes",
+  "activityTook": "took {duration}",
+  "@activityTook": {
+    "description": "Duration of a finished process",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "activityViewForVideo": "View activity",
+  "activityWarnings": "{count, plural, =1{1 warning} other{{count} warnings}}",
+  "@activityWarnings": {
+    "description": "Warning count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityWhatWentWrong": "What went wrong",
   "addFolderConfirm": "Add model",
   "addFromFolder": "Add from folder",
   "analysisFailed": "Analysis failed: {message}",
@@ -56,12 +192,21 @@
     }
   },
   "copyCommand": "Copy command",
+  "creatingProxy": "Creating proxy… {percent}",
+  "@creatingProxy": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "dataFolder": "Data folder",
   "defaultDepth": "Default depth",
   "defaultDepthDescription": "How finely new videos are described. Each video can be changed in its Script tab.",
   "defaultMode": "Default search mode",
   "defaultModeDescription": "Accurate is slower but checks each result.",
   "delete": "Delete",
+  "deleteProxy": "Delete proxy",
   "depthDeep": "Deep",
   "depthDeepHint": "Short windows and more frames: every detail, slowest",
   "depthQuick": "Quick",
@@ -156,6 +301,18 @@
   "freeMemory": "Free memory now",
   "hideOnTimeline": "Hide on timeline",
   "hideRejected": "Hide rejected",
+  "hintDecode": "The video could not be decoded. The file may be damaged or use a codec this build does not support.",
+  "hintDiskFull": "The disk is full. Free some space (large model files and the analysis cache are good candidates), then try again.",
+  "hintDownload": "Check your internet connection and free disk space, then try the download again.",
+  "hintInternal": "Something unexpected happened. Copy the report and include it when asking for help.",
+  "hintInvalidArgument": "The request was not valid. Check the settings shown above; resetting a changed option usually helps.",
+  "hintIo": "A file could not be read or written. Check free disk space and that the folders are accessible.",
+  "hintModel": "A model failed to load or run. Use Validate on the Models page; if it keeps failing, reinstall it or choose another model.",
+  "hintNotFound": "A file or model folder is missing. Check that the video is still in place and the model is installed on the Models page.",
+  "hintNotIndexed": "The video has to be indexed first. Index it again from the Library; this is needed after changing the frame encoder.",
+  "hintUnavailable": "The analysis engine could not be loaded. Reinstall the app, or copy the report and send it to support.",
+  "hintUnsupported": "This model or file type is not supported by this version of the app.",
+  "hintValidation": "Some checks failed, so results may be wrong. Reinstall the model or export it again.",
   "importDepth": "Depth: {depth}",
   "@importDepth": {
     "placeholders": {
@@ -293,10 +450,12 @@
     }
   },
   "moreActions": "More actions",
+  "navActivity": "Activity",
   "navLibrary": "Library",
   "navModels": "Models",
   "navSearch": "Search",
   "navSettings": "Settings",
+  "nextFrame": "Next frame",
   "nextMoment": "Next moment (K)",
   "noEncoderBanner": "Install a frame encoder model to start analysing videos.",
   "noMoments": "Nothing found. Try other words, or lower the detection threshold in Settings.",
@@ -317,8 +476,57 @@
   "openModels": "Open Models",
   "platform": "Platform",
   "playPause": "Play / pause (Space)",
+  "playbackSpeed": "Playback speed",
+  "previewOriginal": "Original",
+  "previewProxy": "Proxy {height}p",
+  "@previewProxy": {
+    "placeholders": {
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "previewSourceTooltip": "Play the lightweight proxy or the original file",
+  "previousFrame": "Previous frame",
   "previousMoment": "Previous moment (J)",
+  "proxyApply": "Apply to all videos",
+  "proxyApplyStarted": "Updating proxies in the background. Unchanged ones are kept.",
+  "proxyAudio": "Include audio",
+  "proxyAudioDescription": "Needed to hear the preview; speech is transcribed from the original when the proxy is silent.",
+  "proxyBadgeTooltip": "A lightweight proxy is used for preview and processing",
+  "proxyDeleteAll": "Delete all",
+  "proxyEnabled": "Create proxies",
+  "proxyEnabledDescription": "Made once while a video is indexed. Videos already as light as the proxy keep using the original.",
+  "proxyEncoder": "Encoder",
+  "proxyEncoderAuto": "Automatic",
+  "proxyEncoderDescription": "Automatic picks the best one this computer has.",
+  "proxyForAnalysis": "Use for AI processing",
+  "proxyForAnalysisDescription": "Indexing, scene descriptions, speech and verification read the proxy instead of the original.",
+  "proxyForPreview": "Use for preview",
+  "proxyForPreviewDescription": "Play the proxy in the video workspace. You can switch to the original there at any time.",
+  "proxyFrameRate": "Maximum frame rate",
+  "proxyFrameRateOriginal": "Same as original",
+  "proxyQuality": "Quality",
+  "proxyQualityDescription": "Higher quality makes larger files.",
+  "proxyResolution": "Resolution",
+  "proxyResolutionDescription": "Height of the proxy (the shorter side for portrait video). Never larger than the original.",
+  "proxyStorage": "{count, plural, =1{1 proxy} other{{count} proxies}} · {size}",
+  "@proxyStorage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "proxyStorageNone": "No proxies yet.",
+  "qualityHigh": "High",
+  "qualityLow": "Low",
+  "qualityStandard": "Standard",
   "reanalyze": "Rewrite",
+  "rebuildProxy": "Rebuild proxy",
   "recommended": "Recommended",
   "reindex": "Re-index",
   "relevance": "Relevance",
@@ -337,6 +545,7 @@
   "roleVerifierDescription": "Double-checks candidate moments in Accurate mode and writes a caption. Optional.",
   "samplingRate": "Frames analysed per second",
   "samplingRateDescription": "Higher catches short moments but takes longer. Requires re-indexing.",
+  "scriptBackToPlayhead": "Back to playhead",
   "scriptBeingWritten": "Writing the script…",
   "scriptEmptyBody": "The script describes every segment: actions, people, animals, objects, on-screen text, teams and scores, speech and content flags. It is searchable here and in Search.",
   "scriptEmptyTitle": "No script yet",
@@ -379,6 +588,8 @@
   "sectionMemoryDescription": "Models stay loaded while you work so every task starts at once, and give memory back when idle.",
   "sectionPerformance": "Performance",
   "sectionPerformanceDescription": "Choose the hardware the models run on.",
+  "sectionProxy": "Proxy",
+  "sectionProxyDescription": "A lightweight MP4 copy of each video. Previews play smoothly and AI processing runs many times faster, especially for 4K. Originals are never changed.",
   "sectionResults": "Result tuning",
   "sectionResultsDescription": "How frame scores become time ranges.",
   "sectionStorage": "Storage",
@@ -413,14 +624,50 @@
   },
   "speechLanguage": "Speech language",
   "speechLanguageDescription": "Language spoken in your videos, or automatic detection.",
+  "stageAudio": "Extracting audio",
+  "stageAudioHint": "Decodes the soundtrack for transcription.",
+  "stageDownloading": "Downloading files",
+  "stageDownloadingHint": "Fetches the model files and checks them.",
+  "stageIndexing": "Reading and encoding frames",
+  "stageIndexingHint": "Decodes frames and turns each one into a search vector with the frame encoder.",
+  "stageLoadingTranscriber": "Loading the speech model",
+  "stageLoadingTranscriberHint": "Loads the Whisper speech model into memory.",
+  "stageLoadingVlm": "Loading the vision-language model",
+  "stageLoadingVlmHint": "Loads the vision-language model into memory.",
   "stagePreparing": "Preparing",
+  "stagePreparingHint": "Opens the video and reads its format.",
+  "stageProxy": "Creating a proxy",
+  "stageProxyHint": "Makes a small 480p copy of a heavy video (4K, high frame rate, HEVC/ProRes) once, so every later step decodes it quickly.",
+  "stageSaving": "Saving the index",
+  "stageSavingHint": "Writes the index to the cache so later searches are instant.",
   "stageScenes": "Describing scenes",
+  "stageScenesHint": "Describes each shot with the vision-language model.",
+  "stageScoring": "Scoring frames",
+  "stageScoringHint": "Compares your text with every indexed frame.",
+  "stageSearching": "Searching the library",
+  "stageSearchingHint": "Looks through the scripts and frame vectors of your videos.",
   "stageSpeech": "Transcribing speech",
+  "stageSpeechHint": "Turns speech into time-coded text.",
+  "stageStarting": "Starting",
+  "stageStartingHint": "Waits for earlier tasks to finish and loads the models it needs. The first run of a large model can take a while.",
   "stageTags": "Tagging objects and actions",
+  "stageTagsHint": "Matches every frame against about 300 known objects, actions and scenes using the frame encoder.",
+  "stageValidating": "Running checks",
+  "stageValidatingHint": "Runs the model on reference inputs and compares the output with known-good values.",
+  "stageVerifying": "Checking candidate moments",
+  "stageVerifyingHint": "The vision-language model looks at each candidate moment and confirms or rejects it.",
   "statusAnalysisFailed": "Script failed",
   "statusAnalysisQueued": "Script queued",
   "statusAnalyzing": "Writing script {percent}",
   "@statusAnalyzing": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "statusCreatingProxy": "Creating proxy {percent}",
+  "@statusCreatingProxy": {
     "placeholders": {
       "percent": {
         "type": "String"
@@ -463,6 +710,9 @@
   "threshold": "Detection threshold",
   "thresholdDescription": "Lower finds more moments, higher is stricter.",
   "timelineEmpty": "Search results appear here as coloured bars",
+  "timelineFit": "Show the whole video",
+  "timelineZoomIn": "Zoom in",
+  "timelineZoomOut": "Zoom out",
   "useModel": "Use",
   "validate": "Validate",
   "verifierOnGpu": "Run the verifier on the GPU",

@@ -34,6 +34,19 @@ struct JobContext {
     TextEmbeddingCache* text_cache = nullptr;
     DataCache* data = nullptr;  // optional: cached embedding indexes and scripts
 
+    // The file the AI stages decode: the proxy when one exists and proxies are used
+    // for analysis, otherwise the original. `need_audio` skips a silent proxy.
+    fs::path analysis_media(const VideoStore& store, const fs::path& original, bool need_audio = false) const {
+        const ProxyOptions& po = pipeline.indexing.proxy;
+        if (!po.enabled || !po.use_for_analysis || !store.has_proxy()) return original;
+        try {
+            if (need_audio && !store.load_proxy().has_audio) return original;
+        } catch (const Error&) {
+            return original;
+        }
+        return store.proxy_file();
+    }
+
     std::shared_ptr<const EmbeddingIndex> load_embeddings(const VideoStore& store) const {
         return data ? data->embeddings(store, encoder_key)
                     : std::make_shared<const EmbeddingIndex>(store.load_embeddings(encoder_key));

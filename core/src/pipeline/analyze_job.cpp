@@ -221,6 +221,7 @@ bool run_scenes(StageRun& run, const fs::path& video, const std::vector<double>&
     const std::vector<TimeWindow> windows = plan_windows(duration, cuts, depth);
     auto source = ctx.registry->create_frame_source(ctx.pipeline.indexing);
     source->open(video);
+    size_t failed = 0;
     for (size_t i = 0; i < windows.size(); ++i) {
         run.cancel.throw_if_cancelled();
         const TimeWindow& w = windows[i];
@@ -230,9 +231,20 @@ bool run_scenes(StageRun& run, const fs::path& video, const std::vector<double>&
         req.start_sec = w.start;
         req.end_sec = w.end;
         req.prompt_template = prompt;
-        for (Frame& f : source->grab(spread_times(w.start, w.end, depth.frames),
-                                     ctx.pipeline.verification.image_max_side, run.cancel)) {
-            req.frames.push_back({f.time_sec, std::move(f.image)});
+        try {
+            for (Frame& f : source->grab(spread_times(w.start, w.end, depth.frames),
+                                         ctx.pipeline.verification.image_max_side, run.cancel)) {
+                req.frames.push_back({f.time_sec, std::move(f.image)});
+            }
+        } catch (const Cancelled&) {
+            throw;
+        } catch (const Error& e) {
+            // One undecodable window must not cost the whole script.
+            run.warn(std::format("frames at {:.1f}-{:.1f}s could not be decoded: {}", w.start, w.end, e.what()));
+            ++failed;
+            source = ctx.registry->create_frame_source(ctx.pipeline.indexing);  // fresh decoder state
+            source->open(video);
+            continue;
         }
         if (req.frames.empty()) continue;
         SceneDescription d;
@@ -242,6 +254,7 @@ bool run_scenes(StageRun& run, const fs::path& video, const std::vector<double>&
             throw;
         } catch (const Error& e) {
             run.warn(std::format("description of {:.1f}-{:.1f}s failed: {}", w.start, w.end, e.what()));
+            ++failed;
             continue;
         }
         Annotation scene;
@@ -272,6 +285,9 @@ bool run_scenes(StageRun& run, const fs::path& video, const std::vector<double>&
         if (i % 4 == 3) run.save();
     }
     run.emit(events::progress("scenes", 1.0, {{"done", windows.size()}, {"total", windows.size()}}));
+    if (!windows.empty() && failed == windows.size()) {
+        throw Error(ErrorCode::Decode, "no segment of the video could be described (see the warnings)");
+    }
     return true;
 }
 
@@ -336,9 +352,9 @@ Json run_analyze_job(const Json& request, const JobContext& ctx, const EventSink
                     run.warn("tag scan skipped: the video has no index for the active frame encoder");
                 }
             } else if (stage == "speech") {
-                completed = run_speech(run, video, language);
+                completed = run_speech(run, ctx.analysis_media(store, video, /*need_audio=*/true), language);
             } else {
-                completed = run_scenes(run, video, cuts, duration, depth);
+                completed = run_scenes(run, ctx.analysis_media(store, video), cuts, duration, depth);
             }
             if (!completed) {
                 for (Annotation& a : previous) doc.annotations.push_back(std::move(a));

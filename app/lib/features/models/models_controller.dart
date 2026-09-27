@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/engine_config_builder.dart';
 import '../../app/providers.dart';
+import '../../core/formatters.dart';
+import '../../domain/entities/activity.dart';
 import '../../domain/entities/model_descriptor.dart';
 import '../../domain/repositories/model_repository.dart';
+import '../activity/activity_controller.dart';
 import '../settings/settings_controller.dart';
 
 class ModelsState {
@@ -69,20 +72,45 @@ class ModelsController extends Notifier<ModelsState> {
       downloads: {...state.downloads, model.id: const DownloadProgress(0, 0)},
       errors: {...state.errors}..remove(model.id),
     );
+    final activity =
+        ref
+            .read(activityProvider.notifier)
+            .start(
+              ActivityKind.download,
+              model.name,
+              context: {'Model': model.id, 'Files': '${model.files.length}', 'Size': formatBytes(model.sizeBytes)},
+            )
+          ..progress('downloading', 0);
+    for (final f in model.files) {
+      activity.log(LogLevel.info, '${f.path} ← ${f.url}');
+    }
     try {
       await _repo.install(
         model,
         cancel: cancel,
         onProgress: (p) {
-          if (ref.mounted) state = state.copyWith(downloads: {...state.downloads, model.id: p});
+          if (!ref.mounted) return;
+          state = state.copyWith(downloads: {...state.downloads, model.id: p});
+          final total = p.totalBytes > 0 ? ' / ${formatBytes(p.totalBytes)}' : '';
+          activity.progress(
+            'downloading',
+            p.fraction ?? 0,
+            detail: '${formatBytes(p.receivedBytes)}$total${p.file.isEmpty ? '' : ' · ${p.file}'}',
+          );
         },
       );
       await refresh();
+      activity.succeed(summary: 'Installed ${model.name}');
       // First model of its role becomes active automatically.
       final settings = ref.read(settingsProvider);
       if (settings.activeModels[model.role] == null) await activate(model);
     } catch (e) {
-      if (!cancel.isCancelled) state = state.copyWith(errors: {...state.errors, model.id: e.toString()});
+      if (cancel.isCancelled) {
+        activity.cancelled();
+      } else {
+        activity.fail('download', e.toString());
+        state = state.copyWith(errors: {...state.errors, model.id: e.toString()});
+      }
     } finally {
       _cancels.remove(model.id);
       if (ref.mounted) state = state.copyWith(downloads: {...state.downloads}..remove(model.id));

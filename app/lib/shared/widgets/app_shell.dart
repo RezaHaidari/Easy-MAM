@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/l10n.dart';
+import '../../app/theme.dart';
+import '../../domain/entities/activity.dart';
+import '../../features/activity/activity_controller.dart';
 
 /// Navigation rail + content. Workspace routes keep "Library" highlighted.
 class AppShell extends StatelessWidget {
@@ -10,12 +14,13 @@ class AppShell extends StatelessWidget {
   final String location;
   final Widget child;
 
-  static const _routes = ['/', '/search', '/models', '/settings'];
+  static const _routes = ['/', '/search', '/models', '/activity', '/settings'];
 
   int get _index {
     if (location.startsWith('/search')) return 1;
     if (location.startsWith('/models')) return 2;
-    if (location.startsWith('/settings')) return 3;
+    if (location.startsWith('/activity')) return 3;
+    if (location.startsWith('/settings')) return 4;
     return 0;
   }
 
@@ -67,6 +72,11 @@ class AppShell extends StatelessWidget {
                 label: Text(l10n.navModels),
               ),
               NavigationRailDestination(
+                icon: const _ActivityIcon(selected: false),
+                selectedIcon: const _ActivityIcon(selected: true),
+                label: Text(l10n.navActivity),
+              ),
+              NavigationRailDestination(
                 icon: const Icon(Icons.tune_outlined),
                 selectedIcon: const Icon(Icons.tune_rounded),
                 label: Text(l10n.navSettings),
@@ -79,5 +89,28 @@ class AppShell extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Rail icon with the number of running processes, or a red dot after a failure.
+class _ActivityIcon extends ConsumerWidget {
+  const _ActivityIcon({required this.selected});
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final (running, failedRecently) = ref.watch(
+      activityProvider.select((s) {
+        final cutoff = DateTime.now().subtract(const Duration(minutes: 10));
+        return (
+          s.records.where((r) => r.isRunning).length,
+          s.records.any((r) => r.status == ActivityStatus.failed && (r.endedAt?.isAfter(cutoff) ?? false)),
+        );
+      }),
+    );
+    final icon = Icon(selected ? Icons.monitor_heart_rounded : Icons.monitor_heart_outlined);
+    if (running > 0) return Badge(label: Text('$running'), child: icon);
+    if (failedRecently) return Badge(backgroundColor: StatusPalette.error, child: icon);
+    return icon;
   }
 }

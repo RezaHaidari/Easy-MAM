@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import '../features/activity/activity_page.dart';
 import '../features/library/library_page.dart';
 import '../features/models/models_page.dart';
 import '../features/search/search_page.dart';
@@ -34,6 +35,13 @@ GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
         GoRoute(
           path: '/models',
           pageBuilder: (context, state) => const NoTransitionPage(child: ModelsPage()),
+        ),
+        GoRoute(
+          path: '/activity',
+          pageBuilder: (context, state) => NoTransitionPage(
+            key: state.pageKey,
+            child: ActivityPage(videoPath: state.uri.queryParameters['video']),
+          ),
         ),
         GoRoute(
           path: '/settings',

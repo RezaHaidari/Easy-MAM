@@ -113,11 +113,19 @@ class EngineConfig {
 }
 
 class IndexRequest {
-  const IndexRequest({required this.video, this.force = false, this.pipeline = const {}});
+  const IndexRequest({required this.video, this.force = false, this.rebuildProxy = false, this.pipeline = const {}});
   final String video;
   final bool force;
+
+  /// Build the proxy again even if one with the current settings exists.
+  final bool rebuildProxy;
   final JsonMap pipeline;
-  JsonMap toJson() => {'video': video, 'force': force, if (pipeline.isNotEmpty) 'pipeline': pipeline};
+  JsonMap toJson() => {
+    'video': video,
+    'force': force,
+    if (rebuildProxy) 'rebuild_proxy': true,
+    if (pipeline.isNotEmpty) 'pipeline': pipeline,
+  };
 }
 
 class QueryRequest {

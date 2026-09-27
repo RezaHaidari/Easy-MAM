@@ -1,9 +1,13 @@
 #include <doctest/doctest.h>
 
 #include <cmath>
+#include <string>
+#include <thread>
+#include <vector>
 
 #include "common/fp16.h"
 #include "common/image.h"
+#include "common/log.h"
 #include "common/strings.h"
 #include "index/fingerprint.h"
 #include "index/video_index.h"
@@ -72,4 +76,29 @@ TEST_CASE("jpeg encoding produces a JPEG stream") {
     REQUIRE(jpg.size() > 4);
     CHECK(static_cast<unsigned char>(jpg[0]) == 0xFF);
     CHECK(static_cast<unsigned char>(jpg[1]) == 0xD8);
+}
+
+TEST_CASE("a log tap sees only its own thread's messages, and nests") {
+    const LogLevel saved = Log::level();
+    Log::set_level(LogLevel::Info);
+    Log::set_sink([](LogLevel, std::string_view) {});
+    std::vector<std::string> outer, inner;
+    {
+        const ScopedLogTap tap([&](LogLevel, std::string_view m) { outer.emplace_back(m); });
+        log_info("one");
+        std::thread([] { log_info("other thread"); }).join();
+        {
+            const ScopedLogTap nested([&](LogLevel level, std::string_view m) {
+                inner.push_back(std::string(to_string(level)) + ":" + std::string(m));
+            });
+            log_warn("two");
+        }
+        log_debug("hidden below the level");
+        log_error("three");
+    }
+    log_info("after");
+    CHECK(outer == std::vector<std::string>{"one", "three"});
+    CHECK(inner == std::vector<std::string>{"warn:two"});
+    Log::set_sink(nullptr);
+    Log::set_level(saved);
 }

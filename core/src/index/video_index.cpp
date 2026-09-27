@@ -91,6 +91,20 @@ bool VideoStore::has_embeddings(const std::string& encoder_key, double fps) cons
     }
 }
 
+bool VideoStore::has_proxy() const { return fs::exists(proxy_file()) && fs::exists(dir_ / "proxy.json"); }
+
+ProxyInfo VideoStore::load_proxy() const {
+    return ProxyInfo::from_json(parse_json(read_text_file(dir_ / "proxy.json"), "proxy.json"));
+}
+
+void VideoStore::save_proxy(const ProxyInfo& info) const { write_file_atomic(dir_ / "proxy.json", info.to_json().dump(2)); }
+
+void VideoStore::remove_proxy() const {
+    std::error_code ec;
+    fs::remove(dir_ / "proxy.json", ec);
+    fs::remove(proxy_file(), ec);
+}
+
 bool VideoStore::has_embeddings(const std::string& encoder_key) const {
     return fs::exists(encoder_dir(encoder_key) / "index.json") && fs::exists(encoder_dir(encoder_key) / "embeddings.f16");
 }

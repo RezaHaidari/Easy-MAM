@@ -14,6 +14,7 @@ EngineConfig EngineConfig::from_json(const Json& j) {
     const std::string cache = get_or<std::string>(j, "cache_dir", "");
     if (cache.empty()) throw Error(ErrorCode::InvalidArgument, "engine config: 'cache_dir' is required");
     c.cache_dir = path_from_utf8(cache);
+    c.runtime.provider_cache_dir = c.cache_dir / "providers";
     c.resources_dir = path_from_utf8(get_or<std::string>(j, "resources_dir", ""));
     c.log_level = parse_log_level(get_or<std::string>(j, "log_level", "info"));
 

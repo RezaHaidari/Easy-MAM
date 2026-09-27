@@ -70,6 +70,9 @@ class IndexResult {
     required this.cached,
     required this.elapsedSec,
     this.cuts = const [],
+    this.proxy,
+    this.proxyStatus = 'disabled',
+    this.decodedFromProxy = false,
   });
 
   factory IndexResult.fromJson(JsonMap j) => IndexResult(
@@ -83,6 +86,9 @@ class IndexResult {
     cached: asBool(j['cached']),
     elapsedSec: asDouble(j['elapsed_sec']),
     cuts: asDoubles(j['cuts']),
+    proxy: j['proxy'] is Map ? ProxyFile.fromJson(asMap(j['proxy'])) : null,
+    proxyStatus: asString(j['proxy_status'], 'disabled'),
+    decodedFromProxy: j['decoded_from'] == 'proxy',
   );
 
   final String fingerprint;
@@ -97,6 +103,56 @@ class IndexResult {
   final List<Thumbnail> thumbnails;
   final bool cached;
   final double elapsedSec;
+
+  /// The lightweight copy of the video, or null when there is none.
+  final ProxyFile? proxy;
+
+  /// `built`, `cached`, `not_needed` (the original is already light) or `disabled`.
+  final String proxyStatus;
+
+  /// Whether the AI pipeline decoded the proxy instead of the original.
+  final bool decodedFromProxy;
+}
+
+/// A lightweight MP4 copy of a video (for preview and fast AI processing).
+class ProxyFile {
+  const ProxyFile({
+    required this.path,
+    required this.width,
+    required this.height,
+    this.fps = 0,
+    this.bytes = 0,
+    this.encoder = '',
+    this.hasAudio = false,
+  });
+
+  factory ProxyFile.fromJson(JsonMap j) => ProxyFile(
+    path: asString(j['path']),
+    width: asInt(j['width']),
+    height: asInt(j['height']),
+    fps: asDouble(j['fps']),
+    bytes: asInt(j['bytes']),
+    encoder: asString(j['encoder']),
+    hasAudio: asBool(j['has_audio']),
+  );
+
+  final String path;
+  final int width;
+  final int height;
+  final double fps;
+  final int bytes;
+  final String encoder;
+  final bool hasAudio;
+
+  JsonMap toJson() => {
+    'path': path,
+    'width': width,
+    'height': height,
+    'fps': fps,
+    'bytes': bytes,
+    'encoder': encoder,
+    'has_audio': hasAudio,
+  };
 }
 
 enum SegmentStatus {

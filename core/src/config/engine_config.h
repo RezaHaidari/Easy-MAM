@@ -36,6 +36,9 @@ struct RuntimeOptions {
     int llama_threads = 0;                   // 0 = hardware concurrency
     std::optional<int> llama_gpu_layers;     // overrides the model's n_gpu_layers when set
     MemoryOptions memory;
+    // Compiled-model caches of execution providers (CoreML) and the record of
+    // provider/model combinations that failed before; set from cache_dir.
+    fs::path provider_cache_dir;
 };
 
 // Top-level configuration passed to emai_engine_create().

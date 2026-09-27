@@ -46,6 +46,8 @@ set(EMAI_CORE_SOURCES
     src/registry/registry.cpp
     src/registry/builtin_backends.cpp
     src/decode/ffmpeg_frame_source.cpp
+    src/decode/ffmpeg_common.cpp
+    src/decode/proxy.cpp
     src/shots/histogram_shot_detector.cpp
     src/shots/transnetv2_shot_detector.cpp
     src/tokenize/unicode.cpp

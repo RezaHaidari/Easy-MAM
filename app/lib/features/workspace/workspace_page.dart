@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:emai_engine/emai_engine.dart' show Annotation, SegmentResult, SegmentStatus, VideoAnalysis;
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,6 +26,7 @@ import '../script/script_controller.dart';
 import '../script/widgets/keywords_panel.dart';
 import '../script/widgets/script_panel.dart';
 import '../settings/settings_controller.dart';
+import 'playback_clock.dart';
 import 'widgets/search_panel.dart';
 import 'widgets/timeline.dart';
 import 'workspace_controller.dart';
@@ -46,38 +48,70 @@ enum _Tab { search, script, keywords }
 /// Script lanes drawn under the search lanes on the timeline.
 const _scriptLanes = ['scene', 'speech', 'safety'];
 
-class _WorkspacePageState extends ConsumerState<WorkspacePage> with SingleTickerProviderStateMixin {
+class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProviderStateMixin {
   late final MediaPlayer _player;
+  late final PlaybackClock _clock;
   late final TabController _tabs;
   String _scriptFilter = '';
-  final _position = ValueNotifier<double>(0);
+
+  /// Whether the player shows the proxy (lighter, smoother) or the original.
+  bool _usingProxy = false;
+
+  static bool _proxyAvailable(VideoItem v) => v.hasProxy && File(v.proxyPath!).existsSync();
+
+  /// Switch between proxy and original, keeping the position and play state.
+  Future<void> _setPreviewSource(VideoItem video, bool proxy) async {
+    if (proxy == _usingProxy || (proxy && !_proxyAvailable(video))) return;
+    final position = _clock.position.value;
+    final playing = _clock.playing.value;
+    setState(() => _usingProxy = proxy);
+    await _player.open(proxy ? video.proxyPath! : video.path);
+    _clock.seek(position);
+    if (playing) await _player.play();
+  }
+
+  ValueNotifier<double> get _position => _clock.position;
+
+  /// Script entry under the mouse, outlined on the timeline.
+  final _hoveredEntry = ValueNotifier<String?>(null);
+
+  /// Whether the script list follows the playhead.
+  final _scriptFollow = ValueNotifier<bool>(true);
   final _searchFocus = FocusNode();
   final _pageFocus = FocusNode();
-  StreamSubscription<Duration>? _positionSub;
   SearchMode? _mode;
+
+  // Timeline lanes built from the script, rebuilt only when the script changes.
+  List<Annotation>? _lanesSource;
+  List<SearchLabel> _lanes = const [];
 
   @override
   void initState() {
     super.initState();
     _player = ref.read(mediaPlayerFactoryProvider)();
     final video = ref.read(libraryProvider).byId(widget.videoId);
+    _clock = PlaybackClock(_player, vsync: this, duration: video?.durationSec ?? 0);
     final start = widget.initialTime;
     // Open on the script when the video has one (or when arriving from a search hit).
     final initialTab = (start != null || (video?.analyzedDepth != null)) ? _Tab.script : _Tab.search;
     _tabs = TabController(length: _Tab.values.length, vsync: this, initialIndex: initialTab.index);
-    if (video != null && File(video.path).existsSync()) {
-      unawaited(_player.open(video.path).then((_) => start == null ? null : _seek(start)));
+    if (video != null) {
+      _usingProxy = ref.read(settingsProvider).proxyPreview && _proxyAvailable(video);
+      final path = _usingProxy ? video.proxyPath! : video.path;
+      if (File(path).existsSync()) {
+        unawaited(_player.open(path).then((_) => start == null ? null : _seek(start)));
+      }
     }
     if (start != null) _position.value = start;
-    _positionSub = _player.positionStream.listen((d) => _position.value = d.inMilliseconds / 1000);
   }
 
   @override
   void dispose() {
-    _positionSub?.cancel();
     _tabs.dispose();
+    _clock.dispose();
     unawaited(_player.dispose());
-    _position.dispose();
+    _hoveredEntry.dispose();
+    _scriptFollow.dispose();
     _searchFocus.dispose();
     _pageFocus.dispose();
     super.dispose();
@@ -85,9 +119,18 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with SingleTicker
 
   WorkspaceController get _controller => ref.read(workspaceProvider(widget.videoId).notifier);
 
-  void _seek(double seconds) {
-    _position.value = seconds;
-    unawaited(_player.seek(Duration(milliseconds: (seconds * 1000).round())));
+  void _seek(double seconds) => _clock.seek(seconds);
+
+  void _nudge(double seconds) => _seek(_position.value + seconds);
+
+  String _laneTitle(SearchLabel label) {
+    final l10n = context.l10n;
+    return switch (label.id) {
+      '@scene' => l10n.kindScenes,
+      '@speech' => l10n.kindSpeech,
+      '@safety' => l10n.kindSafety,
+      _ => label.query,
+    };
   }
 
   void _jumpSegment(int direction) {
@@ -181,10 +224,12 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with SingleTicker
     });
 
     final analysis = ref.watch(videoAnalysisProvider(widget.videoId));
-    final timelineLabels = [
-      ...ws.labels.where((l) => l.visible || l.id == ws.selectedLabelId),
-      ..._annotationLanes(analysis.annotations),
-    ];
+    if (!identical(_lanesSource, analysis.annotations)) {
+      _lanesSource = analysis.annotations;
+      _lanes = _annotationLanes(analysis.annotations);
+    }
+    if (video.durationSec > 0) _clock.duration = video.durationSec;
+    final timelineLabels = [...ws.labels.where((l) => l.visible || l.id == ws.selectedLabelId), ..._lanes];
 
     final main = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -207,17 +252,29 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with SingleTicker
         ),
         const SizedBox(height: Gap.md),
         _PlayerControls(
-          player: _player,
-          position: _position,
+          clock: _clock,
           duration: video.durationSec,
           onPrev: () => _jumpSegment(-1),
           onNext: () => _jumpSegment(1),
+          source: _proxyAvailable(video)
+              ? _PreviewSource(
+                  usingProxy: _usingProxy,
+                  proxyHeight: video.proxyHeight,
+                  onChanged: (proxy) => unawaited(_setPreviewSource(video, proxy)),
+                )
+              : null,
         ),
         const SizedBox(height: Gap.sm),
         TimelineView(
           duration: video.durationSec > 0 ? video.durationSec : 1,
           labels: timelineLabels,
           position: _position,
+          playing: _clock.playing,
+          onScrubStart: _clock.beginScrub,
+          onScrub: _clock.scrubTo,
+          onScrubEnd: _clock.endScrub,
+          highlightedSegmentId: _hoveredEntry,
+          laneTitle: _laneTitle,
           cuts: video.cuts,
           thumbnails: video.thumbnails,
           selectedLabelId: ws.selectedLabelId,
@@ -228,6 +285,7 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with SingleTicker
           onSegmentTap: (label, segment) {
             if (label.id.startsWith('@')) {
               _tabs.animateTo(_Tab.script.index);
+              _scriptFollow.value = true;
             } else {
               _controller.selectSegment(label.id, segment.id);
             }
@@ -266,6 +324,9 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with SingleTicker
                 videoId: widget.videoId,
                 position: _position,
                 onSeek: _seek,
+                playing: _clock.playing,
+                follow: _scriptFollow,
+                onHoverEntry: (id) => _hoveredEntry.value = id,
                 filterText: _scriptFilter,
                 onFilterTextChanged: (v) => _scriptFilter = v,
               ),
@@ -278,11 +339,15 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with SingleTicker
 
     return CallbackShortcuts(
       bindings: {
-        const SingleActivator(LogicalKeyboardKey.space): () => unawaited(_player.playOrPause()),
-        const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
-            _seek((_position.value - 5).clamp(0, video.durationSec)),
-        const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
-            _seek((_position.value + 5).clamp(0, video.durationSec)),
+        const SingleActivator(LogicalKeyboardKey.space): () => unawaited(_clock.togglePlay()),
+        const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _nudge(-5),
+        const SingleActivator(LogicalKeyboardKey.arrowRight): () => _nudge(5),
+        const SingleActivator(LogicalKeyboardKey.arrowLeft, shift: true): () => _nudge(-1),
+        const SingleActivator(LogicalKeyboardKey.arrowRight, shift: true): () => _nudge(1),
+        const SingleActivator(LogicalKeyboardKey.comma): () => unawaited(_clock.stepFrame(forward: false)),
+        const SingleActivator(LogicalKeyboardKey.period): () => unawaited(_clock.stepFrame()),
+        const SingleActivator(LogicalKeyboardKey.home): () => _seek(0),
+        const SingleActivator(LogicalKeyboardKey.end): () => _seek(video.durationSec),
         const SingleActivator(LogicalKeyboardKey.keyJ): () => _jumpSegment(-1),
         const SingleActivator(LogicalKeyboardKey.keyK): () => _jumpSegment(1),
         const SingleActivator(LogicalKeyboardKey.slash): () => _searchFocus.requestFocus(),
@@ -302,6 +367,7 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with SingleTicker
                 video: video,
                 indexState: indexState,
                 indexFraction: indexProgress?.fraction,
+                indexStage: indexProgress?.stage,
                 exportEnabled: ws.labels.any((l) => l.segments.isNotEmpty),
                 scriptExportEnabled: analysis.annotations.isNotEmpty,
                 onBack: () => context.go('/'),
@@ -350,6 +416,7 @@ class _Header extends StatelessWidget {
     required this.video,
     required this.indexState,
     required this.indexFraction,
+    this.indexStage,
     required this.exportEnabled,
     required this.scriptExportEnabled,
     required this.onBack,
@@ -360,6 +427,7 @@ class _Header extends StatelessWidget {
   final VideoItem video;
   final IndexState indexState;
   final double? indexFraction;
+  final String? indexStage;
   final bool exportEnabled;
   final bool scriptExportEnabled;
   final VoidCallback onBack;
@@ -392,7 +460,11 @@ class _Header extends StatelessWidget {
                   children: [
                     Text(video.name, style: theme.textTheme.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
                     Text(
-                      indexing ? l10n.indexingVideo(formatPercent(indexFraction ?? 0)) : meta,
+                      indexing
+                          ? (indexStage == 'proxy'
+                                ? l10n.creatingProxy(formatPercent(indexFraction ?? 0))
+                                : l10n.indexingVideo(formatPercent(indexFraction ?? 0)))
+                          : meta,
                       style: theme.textTheme.bodySmall?.copyWith(color: muted),
                     ),
                   ],
@@ -440,18 +512,24 @@ class _Header extends StatelessWidget {
 
 class _PlayerControls extends StatelessWidget {
   const _PlayerControls({
-    required this.player,
-    required this.position,
+    required this.clock,
     required this.duration,
     required this.onPrev,
     required this.onNext,
+    this.source,
   });
 
-  final MediaPlayer player;
-  final ValueNotifier<double> position;
+  final PlaybackClock clock;
   final double duration;
   final VoidCallback onPrev;
   final VoidCallback onNext;
+
+  /// Proxy / original switch; null when the video has no proxy.
+  final Widget? source;
+
+  static const _rates = [0.25, 0.5, 1.0, 1.25, 1.5, 2.0];
+
+  static String _rateLabel(double r) => '${r == r.roundToDouble() ? r.toStringAsFixed(0) : r.toString()}×';
 
   @override
   Widget build(BuildContext context) {
@@ -459,29 +537,78 @@ class _PlayerControls extends StatelessWidget {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return Row(
       children: [
-        StreamBuilder<bool>(
-          stream: player.playingStream,
-          initialData: player.isPlaying,
-          builder: (context, snap) => IconButton.filledTonal(
-            tooltip: l10n.playPause,
-            onPressed: () => unawaited(player.playOrPause()),
-            icon: Icon((snap.data ?? false) ? Icons.pause_rounded : Icons.play_arrow_rounded),
+        ValueListenableBuilder<bool>(
+          valueListenable: clock.playing,
+          builder: (context, playing, _) => IconButton.filledTonal(
+            tooltip: '${l10n.playPause} (Space)',
+            onPressed: () => unawaited(clock.togglePlay()),
+            icon: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded),
           ),
         ),
-        const SizedBox(width: Gap.sm),
-        ValueListenableBuilder<double>(
-          valueListenable: position,
-          builder: (context, t, _) => Text(
-            '${formatClock(t)} / ${formatClock(duration)}',
-            style: TextStyle(color: muted, fontFeatures: const [FontFeature.tabularFigures()], fontSize: 13),
-          ),
+        const SizedBox(width: Gap.xs),
+        IconButton(
+          tooltip: '${l10n.previousFrame} (,)',
+          onPressed: () => unawaited(clock.stepFrame(forward: false)),
+          icon: const Icon(Icons.chevron_left_rounded),
         ),
+        IconButton(
+          tooltip: '${l10n.nextFrame} (.)',
+          onPressed: () => unawaited(clock.stepFrame()),
+          icon: const Icon(Icons.chevron_right_rounded),
+        ),
+        const SizedBox(width: Gap.xs),
+        _Clock(position: clock.position, duration: duration, color: muted),
         const Spacer(),
-        IconButton(tooltip: l10n.previousMoment, onPressed: onPrev, icon: const Icon(Icons.skip_previous_rounded)),
-        IconButton(tooltip: l10n.nextMoment, onPressed: onNext, icon: const Icon(Icons.skip_next_rounded)),
+        if (source != null) ...[source!, const SizedBox(width: Gap.sm)],
+        ValueListenableBuilder<double>(
+          valueListenable: clock.rate,
+          builder: (context, rate, _) => PopupMenuButton<double>(
+            tooltip: l10n.playbackSpeed,
+            initialValue: rate,
+            onSelected: (r) => unawaited(clock.setRate(r)),
+            itemBuilder: (context) => [for (final r in _rates) PopupMenuItem(value: r, child: Text(_rateLabel(r)))],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Gap.sm, vertical: Gap.xs),
+              child: Text(
+                _rateLabel(rate),
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: rate == 1 ? muted : Theme.of(context).colorScheme.primary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          ),
+        ),
+        IconButton(
+          tooltip: '${l10n.previousMoment} (J)',
+          onPressed: onPrev,
+          icon: const Icon(Icons.skip_previous_rounded),
+        ),
+        IconButton(tooltip: '${l10n.nextMoment} (K)', onPressed: onNext, icon: const Icon(Icons.skip_next_rounded)),
       ],
     );
   }
+}
+
+/// "1:23.4 / 5:00": tenths of a second while paused or scrubbing, so frame steps are visible.
+class _Clock extends StatelessWidget {
+  const _Clock({required this.position, required this.duration, required this.color});
+  final ValueListenable<double> position;
+  final double duration;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<double>(
+    valueListenable: position,
+    builder: (context, t, _) {
+      final tenths = ((t - t.floorToDouble()) * 10).floor().clamp(0, 9);
+      return Text(
+        '${formatClock(t)}.$tenths / ${formatClock(duration)}',
+        style: TextStyle(color: color, fontFeatures: const [FontFeature.tabularFigures()], fontSize: 13),
+      );
+    },
+  );
 }
 
 class _SidePanel extends ConsumerWidget {
@@ -649,6 +776,32 @@ class _SectionTitle extends StatelessWidget {
             ?trailing,
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Compact switch between the proxy and the original file.
+class _PreviewSource extends StatelessWidget {
+  const _PreviewSource({required this.usingProxy, required this.proxyHeight, required this.onChanged});
+  final bool usingProxy;
+  final int proxyHeight;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Tooltip(
+      message: l10n.previewSourceTooltip,
+      child: SegmentedButton<bool>(
+        showSelectedIcon: false,
+        style: const ButtonStyle(visualDensity: VisualDensity.compact, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+        segments: [
+          ButtonSegment(value: true, label: Text(l10n.previewProxy(proxyHeight))),
+          ButtonSegment(value: false, label: Text(l10n.previewOriginal)),
+        ],
+        selected: {usingProxy},
+        onSelectionChanged: (s) => onChanged(s.first),
       ),
     );
   }

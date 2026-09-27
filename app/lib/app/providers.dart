@@ -6,18 +6,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_paths.dart';
 import '../core/json.dart';
+import '../data/engine/recording_analysis_engine.dart';
 import '../data/player/media_kit_player.dart';
 import '../data/repositories/catalog_model_repository.dart';
+import '../data/repositories/file_activity_repository.dart';
 import '../data/repositories/file_library_repository.dart';
 import '../data/repositories/file_settings_repository.dart';
 import '../domain/entities/app_settings.dart';
 import '../domain/entities/model_descriptor.dart';
 import '../domain/entities/video_item.dart';
+import '../domain/repositories/activity_repository.dart';
 import '../domain/repositories/library_repository.dart';
 import '../domain/repositories/model_repository.dart';
 import '../domain/repositories/settings_repository.dart';
 import '../domain/services/analysis_engine.dart';
 import '../domain/services/media_player.dart';
+import '../features/activity/activity_controller.dart';
 
 /// Values resolved once at startup (see bootstrap.dart) and injected as overrides.
 class BootstrapData {
@@ -42,7 +46,18 @@ final bootstrapProvider = Provider<BootstrapData>((ref) => throw UnimplementedEr
 
 final appPathsProvider = Provider<AppPaths>((ref) => ref.watch(bootstrapProvider).paths);
 
-final analysisEngineProvider = Provider<AnalysisEngine>((ref) => throw UnimplementedError('override in main()'));
+/// The engine implementation (native or fake); main() and tests override this.
+final engineBackendProvider = Provider<AnalysisEngine>((ref) => throw UnimplementedError('override in main()'));
+
+/// The engine the features use: [engineBackendProvider] with every job recorded for the Activity page.
+final analysisEngineProvider = Provider<AnalysisEngine>((ref) {
+  final activity = ref.read(activityProvider.notifier);
+  return RecordingAnalysisEngine(ref.watch(engineBackendProvider), recorder: activity, context: activity.contextFor);
+});
+
+final activityRepositoryProvider = Provider<ActivityRepository>(
+  (ref) => FileActivityRepository(ref.watch(appPathsProvider)),
+);
 
 final libraryRepositoryProvider = Provider<LibraryRepository>(
   (ref) => FileLibraryRepository(ref.watch(appPathsProvider)),
