@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -8,6 +9,7 @@
 
 #include "config/engine_config.h"
 #include "config/model_spec.h"
+#include "describe/image_describer.h"
 #include "describe/scene_describer.h"
 #include "verify/verifier.h"
 
@@ -30,7 +32,7 @@ namespace emai {
 // re-created only when a request needs more. In near-lossless mode the KV cache is
 // 8-bit, and the fixed part of the instruction goes before the frames so its KV
 // entries are reused by the next request (only the frames and the rest are evaluated).
-class LlamaMtmdVerifier final : public IVerifier, public ISceneDescriber {
+class LlamaMtmdVerifier final : public IVerifier, public ISceneDescriber, public IImageDescriber {
 public:
     LlamaMtmdVerifier(const ModelSpec& spec, const RuntimeOptions& runtime);
     ~LlamaMtmdVerifier() override;
@@ -38,6 +40,8 @@ public:
     std::string id() const override { return id_; }
     VerifyResult verify(const VerifyRequest& request, const CancelToken& cancel) override;
     ISceneDescriber* describer() override { return this; }
+    IImageDescriber* image_describer() override { return this; }
+    ImageDescription describe_image(const ImageDescribeRequest& request, const CancelToken& cancel) override;
     SceneDescription describe(const DescribeRequest& request, const CancelToken& cancel) override;
     // Near-lossless mode: several segments decoded together as separate sequences. Each
     // step reads the weights once for all of them, so generation (bound by memory
@@ -51,13 +55,17 @@ public:
 
 private:
     // The prompt: `head` is text before the frames, `tail` text after them.
-    std::string build_prompt(const std::vector<VerifyFrame>& frames, const std::string& head,
-                             const std::string& tail) const;
+    // `labels` = false for a still image (no timestamps).
+    std::string build_prompt(const std::vector<VerifyFrame>& frames, const std::string& head, const std::string& tail,
+                             bool labels = true) const;
+    // `max_side`: frame size sent to the model (0 = params.image_max_side).
     std::string generate(const std::string& prompt, const std::vector<VerifyFrame>& frames, llama_sampler* grammar,
-                         llama_sampler* chain, int max_tokens, const char* what, const CancelToken& cancel);
+                         llama_sampler* chain, int max_tokens, const char* what, const CancelToken& cancel,
+                         int max_side = 0);
     std::string generate_once(const std::string& prompt, const std::vector<VerifyFrame>& frames,
                               llama_sampler* grammar, llama_sampler* chain, int max_tokens, const char* what,
-                              const CancelToken& cancel);
+                              const CancelToken& cancel, int max_side);
+    llama_sampler* image_grammar(bool with_objects, int max_objects);  // cached per shape
     // Evaluates the prompt, reusing the KV entries of a common prefix; returns the position after it.
     int32_t eval_prompt(const ::mtmd_input_chunks* chunks, int32_t& reused);
     // Decodes `n` text tokens into sequence `seq` from position `n_past` (advanced).
@@ -98,11 +106,14 @@ private:
     int64_t single_tokens_ = 0, batch_tokens_ = 0;
     bool parallel_decided_ = false;
     std::vector<int32_t> kv_prefix_;  // tokens of the first text chunk now in the KV cache
+    std::string kv_image_id_;         // id of the image right after that chunk (still images)
+    int32_t kv_image_end_ = 0;        // position after that image
     llama_sampler* verify_grammar_ = nullptr;
     llama_sampler* describe_grammar_ = nullptr;
     llama_sampler* verify_chain_ = nullptr;    // grammar + temperature (temperature > 0 only)
     llama_sampler* describe_chain_ = nullptr;
     mtmd_context* mtmd_ = nullptr;
+    std::map<std::pair<bool, int>, llama_sampler*> image_grammars_;
 };
 
 }  // namespace emai

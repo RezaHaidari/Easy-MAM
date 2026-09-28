@@ -10,6 +10,7 @@
 #include "embed/text_cache.h"
 #include "index/data_cache.h"
 #include "registry/registry.h"
+#include "segment/segmenter.h"
 #include "transcribe/transcriber.h"
 #include "verify/verifier.h"
 
@@ -36,6 +37,8 @@ struct JobContext {
     std::function<std::shared_ptr<IVerifier>()> verifier;
     // Lazily loads the speech transcriber; nullptr when none is configured.
     std::function<std::shared_ptr<ITranscriber>()> transcriber;
+    // Lazily loads the image segmenter (object masks); nullptr when none is configured.
+    std::function<std::shared_ptr<ISegmenter>()> segmenter;
     TextEmbeddingCache* text_cache = nullptr;
     DataCache* data = nullptr;  // optional: cached embedding indexes and scripts
 

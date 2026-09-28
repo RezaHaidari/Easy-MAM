@@ -15,6 +15,7 @@
 #include "index/fingerprint.h"
 #include "index/video_index.h"
 #include "pipeline/analyze_job.h"
+#include "pipeline/image_job.h"
 #include "pipeline/index_job.h"
 #include "pipeline/query_job.h"
 #include "pipeline/search_job.h"
@@ -76,6 +77,7 @@ Engine::Engine(const EngineConfig& config, BackendRegistry registry)
     encoder_.role = "frame_encoder";
     verifier_.role = "verifier";
     transcriber_.role = "transcriber";
+    segmenter_.role = "segmenter";
     Log::set_level(config.log_level);
     std::error_code ec;
     fs::create_directories(config.cache_dir, ec);
@@ -141,6 +143,7 @@ void Engine::for_each_slot(F&& f) {
     f(encoder_);
     f(verifier_);
     f(transcriber_);
+    f(segmenter_);
 }
 
 template <class F>
@@ -148,6 +151,7 @@ void Engine::for_each_slot(F&& f) const {
     f(encoder_);
     f(verifier_);
     f(transcriber_);
+    f(segmenter_);
 }
 
 namespace {
@@ -241,12 +245,15 @@ std::shared_ptr<T> Engine::acquire(ModelSlot<T>& slot, const std::string& key, c
         if (slot.model && slot.key == key) return lease(slot);
         if (slot.model) doomed.push_back(std::move(slot.model));  // replaced by another model
         slot.key.clear();
-        if (config.runtime.memory.exclusive()) {
+        // Small models (a mask model, a light encoder) cost little and are often used between
+        // large ones: they neither evict others nor get evicted by this rule.
+        const int64_t kSmallModel = config.runtime.memory.small_model_mb << 20;
+        if (config.runtime.memory.exclusive() && model_bytes(spec) >= kSmallModel) {
             // Unified memory shared with the GPU: two large models at once push the system into
             // swap or out of GPU memory, so idle ones make way first (models in use stay).
             for_each_slot([&](auto& other) {
                 if (static_cast<const void*>(&other) == static_cast<const void*>(&slot) || !other.model ||
-                    other.model.use_count() > 1) {
+                    other.model.use_count() > 1 || other.bytes < kSmallModel) {
                     return;
                 }
                 log_info("unloading idle {} '{}' before loading the {}", other.role, other.id, slot.role);
@@ -386,6 +393,16 @@ std::shared_ptr<IVerifier> Engine::verifier_for(const EngineConfig& config) {
     return verifier.get() ? verifier : nullptr;  // the "none" backend
 }
 
+std::shared_ptr<ISegmenter> Engine::segmenter_for(const EngineConfig& config) {
+    if (config.segmenter.is_null()) return nullptr;
+    const ModelSpec spec = load_model_spec(config.segmenter, roles::kSegmenter);
+    const std::string key = spec.id + "|" + path_to_utf8(spec.dir) + "|" + spec.params.dump() + "|" +
+                            Json(config.runtime.onnx_providers).dump();
+    auto segmenter = acquire<ISegmenter>(segmenter_, key, spec, config,
+                                         [&] { return registry_.create_segmenter(spec, config.runtime); });
+    return segmenter.get() ? segmenter : nullptr;
+}
+
 std::shared_ptr<ITranscriber> Engine::transcriber_for(const EngineConfig& config) {
     if (config.transcriber.is_null()) return nullptr;
     const ModelSpec spec = load_model_spec(config.transcriber, roles::kTranscriber);
@@ -414,6 +431,7 @@ JobContext Engine::make_context(const std::shared_ptr<const EngineConfig>& confi
     ctx.shot_key = ctx.shot_spec.id + "-" + short_hash(ctx.shot_spec.params.dump());
     ctx.verifier = [this, config] { return verifier_for(*config); };
     ctx.transcriber = [this, config] { return transcriber_for(*config); };
+    ctx.segmenter = [this, config] { return segmenter_for(*config); };
     ctx.text_cache = &text_cache_;
     ctx.data = &data_cache_;
     return ctx;
@@ -482,6 +500,10 @@ JobId Engine::start_query(const Json& request, EventSink sink) {
 
 JobId Engine::start_analyze(const Json& request, EventSink sink) {
     return enqueue(*index_lane_, request, std::move(sink), run_analyze_job);
+}
+
+JobId Engine::start_image(const Json& request, EventSink sink) {
+    return enqueue(*index_lane_, request, std::move(sink), run_image_job);
 }
 
 JobId Engine::start_search(const Json& request, EventSink sink) {
@@ -628,6 +650,21 @@ Json Engine::validate_model(const fs::path& dir) {
         } else if (spec.role == roles::kTranscriber) {
             const fs::path f = spec.file("model");
             check("file model", fs::exists(f) && fs::file_size(f) > 0, path_to_utf8(f.filename()));
+        } else if (spec.role == roles::kSegmenter) {
+            auto segmenter = registry_.create_segmenter(spec, config->runtime);
+            if (!segmenter) {
+                check("load", true, "no segmenter");
+            } else {
+                ImageRGB8 probe(256, 256);
+                for (int y = 64; y < 192; ++y) {
+                    for (int x = 64; x < 192; ++x) std::memset(probe.at(x, y), 255, 3);  // a white square
+                }
+                CancelToken never;
+                const auto masks = segmenter->segment(probe, {Box{0.2f, 0.2f, 0.8f, 0.8f}}, 256, never);
+                const double coverage = masks.empty() ? 0.0 : masks[0].coverage();
+                check("load", !masks.empty() && masks[0].width == 256,
+                      std::format("encoder and decoder run, test mask covers {:.0f}%", coverage * 100));
+            }
         } else if (spec.role == roles::kVerifier) {
             for (const char* key : {"model", "mmproj"}) {
                 const fs::path f = spec.file(key);

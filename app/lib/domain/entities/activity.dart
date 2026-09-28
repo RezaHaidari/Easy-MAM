@@ -7,7 +7,8 @@ enum ActivityKind {
   search('search'),
   query('query'),
   validate('validate'),
-  download('download');
+  download('download'),
+  image('image');
 
   const ActivityKind(this.id);
   final String id;

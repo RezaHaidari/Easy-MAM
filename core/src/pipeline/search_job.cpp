@@ -214,10 +214,22 @@ Json run_search_job(const Json& request, const JobContext& ctx, const EventSink&
             const auto index_ptr = ctx.load_embeddings(store);
             const EmbeddingIndex& index = *index_ptr;
             if (index.embeddings.cols != static_cast<int>(concept_vec.size()) || index.times.empty()) continue;
-            const double duration = store.has_record() ? store.load_record().info.duration_sec : index.times.back();
+            const VideoRecord record = store.has_record() ? store.load_record() : VideoRecord{};
+            const auto probs = score_frames(index.embeddings, concept_vec, bg_emb, calibration);
+            if (record.info.is_image) {
+                // A still image is one frame: it matches as a whole or not at all.
+                if (!probs.empty() && probs[0] >= ctx.pipeline.smoothing.threshold) {
+                    Hit h;
+                    h.video = v;
+                    h.visual = probs[0];
+                    h.matches.push_back({"visual", query, "", 0.0, 0.0, probs[0]});
+                    raw.push_back(std::move(h));
+                }
+                continue;
+            }
+            const double duration = store.has_record() ? record.info.duration_sec : index.times.back();
             const std::vector<double> cuts =
                 store.has_shots(ctx.shot_key) ? store.load_shots(ctx.shot_key) : std::vector<double>{};
-            const auto probs = score_frames(index.embeddings, concept_vec, bg_emb, calibration);
             const SegmentationResult seg = segment_scores(probs, index.times, duration, index.fps > 0 ? index.fps : 1.0,
                                                           cuts, ctx.pipeline.smoothing, ctx.pipeline.segments);
             for (const Segment& s : seg.segments) {
@@ -238,7 +250,9 @@ Json run_search_job(const Json& request, const JobContext& ctx, const EventSink&
     for (Hit& h : raw) {
         Hit* host = nullptr;
         for (Hit& k : hits) {
-            if (k.video == h.video && overlap_ratio(k, h.start, h.end) >= 0.5) {
+            // (Image hits have no duration: all evidence for one image folds together.)
+            const bool still = k.end <= k.start && h.end <= h.start;
+            if (k.video == h.video && (still || overlap_ratio(k, h.start, h.end) >= 0.5)) {
                 host = &k;
                 break;
             }
@@ -268,7 +282,13 @@ Json run_search_job(const Json& request, const JobContext& ctx, const EventSink&
                                {"end", m.end},
                                {"score", m.score}});
         }
+        bool image = false;
+        try {
+            image = videos[h.video].store.load_record().info.is_image;
+        } catch (const Error&) {
+        }
         out.push_back({{"video", videos[h.video].path},
+                       {"media", image ? "image" : "video"},
                        {"start", h.start},
                        {"end", h.end},
                        {"score", std::round(h.score() * 1000.0) / 1000.0},

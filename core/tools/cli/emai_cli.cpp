@@ -6,6 +6,7 @@
 //   emai_cli query  [options] <video> <text> [--no-verify]
 //   emai_cli analyze [options] <video> [--depth quick|standard|deep]   (writes the time-coded script)
 //   emai_cli search [options] <text> [video ...]                     (library-wide hybrid search)
+//   emai_cli image  [options] <image> [--depth quick|standard|deep]  (tags, description, objects + masks)
 //   emai_cli eval   [options] <annotations.json> [--no-verify]
 //   emai_cli validate-model <model-dir>
 //   emai_cli tokenize <model-dir> <text>      (token ids of a frame encoder's tokenizer)
@@ -17,10 +18,12 @@
 //   --encoder <model-dir>    override models.frame_encoder
 //   --verifier <model-dir>   override models.verifier ("none" disables)
 //   --transcriber <dir>      override models.transcriber ("none" disables)
+//   --segmenter <dir>        override models.segmenter ("none" disables)
 //   --set <json>             merge-patch applied to the engine config
 //   --events                 print every job event as a JSON line
 
 #include <condition_variable>
+#include <format>
 #include <cstdio>
 #include <iostream>
 #include <mutex>
@@ -33,6 +36,7 @@
 #include "common/strings.h"
 #include "config/engine_config.h"
 #include "engine/engine.h"
+#include "segment/segmenter.h"
 #include "eval/metrics.h"
 #include "registry/registry.h"
 #include "tokenize/unicode.h"
@@ -44,12 +48,12 @@ namespace {
 struct Args {
     std::string command;
     std::vector<std::string> positional;
-    std::string config, cache, resources, encoder, verifier, transcriber, set, depth = "standard";
+    std::string config, cache, resources, encoder, verifier, transcriber, segmenter, set, depth = "standard";
     bool events = false, force = false, no_verify = false;
 };
 
 [[noreturn]] void usage() {
-    std::cerr << "usage: emai_cli <probe|backends|index|query|analyze|search|eval|validate-model|tokenize> [options] ...\n"
+    std::cerr << "usage: emai_cli <probe|backends|index|query|analyze|image|search|eval|validate-model|tokenize> [options] ...\n"
                  "see the header of tools/cli/emai_cli.cpp or docs/building.md\n";
     std::exit(2);
 }
@@ -71,6 +75,7 @@ Args parse_args(int argc, char** argv) {
         else if (s == "--verifier") a.verifier = value();
         else if (s == "--set") a.set = value();
         else if (s == "--transcriber") a.transcriber = value();
+        else if (s == "--segmenter") a.segmenter = value();
         else if (s == "--depth") a.depth = value();
         else if (s == "--events") a.events = true;
         else if (s == "--force") a.force = true;
@@ -90,12 +95,13 @@ EngineConfig load_config(const Args& a) {
     if (!a.encoder.empty()) j["models"]["frame_encoder"] = a.encoder;
     if (!a.verifier.empty()) j["models"]["verifier"] = a.verifier == "none" ? Json() : Json(a.verifier);
     if (!a.transcriber.empty()) j["models"]["transcriber"] = a.transcriber == "none" ? Json() : Json(a.transcriber);
+    if (!a.segmenter.empty()) j["models"]["segmenter"] = a.segmenter == "none" ? Json() : Json(a.segmenter);
     if (!a.set.empty()) j.merge_patch(parse_json(a.set, "--set"));
     return EngineConfig::from_json(j);
 }
 
 // Run a job synchronously and return its terminal event.
-enum class JobKind { Index, Query, Analyze, Search };
+enum class JobKind { Index, Query, Analyze, Search, Image };
 
 Json run_job(Engine& engine, JobKind kind, const Json& request, bool print_events) {
     std::mutex m;
@@ -122,6 +128,7 @@ Json run_job(Engine& engine, JobKind kind, const Json& request, bool print_event
         case JobKind::Query: engine.start_query(request, sink); break;
         case JobKind::Analyze: engine.start_analyze(request, sink); break;
         case JobKind::Search: engine.start_search(request, sink); break;
+        case JobKind::Image: engine.start_image(request, sink); break;
     }
     std::unique_lock lock(m);
     cv.wait(lock, [&] { return terminal.has_value(); });
@@ -274,6 +281,31 @@ int main(int argc, char** argv) {
             if (a.positional.empty()) usage();
             const Json e = run_job(engine, JobKind::Analyze, Json{{"video", a.positional[0]}, {"depth", a.depth}}, a.events);
             if (!a.events && e.value("type", "") == "done") print_script(e["result"]);
+            return report_terminal(e);
+        }
+        if (a.command == "image") {
+            if (a.positional.empty()) usage();
+            Json req{{"image", a.positional[0]}, {"depth", a.depth}, {"force", a.force}};
+            const Json e = run_job(engine, JobKind::Image, req, a.events);
+            if (!a.events && e.value("type", "") == "done") {
+                const Json& r = e["result"];
+                std::cout << "image " << r["info"]["width"] << "x" << r["info"]["height"] << "  stages " << r["stages"].dump()
+                          << "  " << r["elapsed_sec"].get<double>() << " s\n";
+                for (const Json& an : r["analysis"]["annotations"]) {
+                    const std::string kind = an.value("kind", "");
+                    std::cout << "  " << kind << ": " << an.value("text", "");
+                    if (kind == "object") {
+                        std::cout << "  box " << an["data"]["box"].dump();
+                        if (an["data"].contains("mask")) {
+                            const ObjectMask m = ObjectMask::from_json(an["data"]["mask"]);
+                            std::cout << std::format("  mask {:.1f}% (score {:.2f})", m.coverage() * 100, m.score);
+                        }
+                    } else if (kind == "tag" || kind == "safety") {
+                        std::cout << std::format("  {:.2f}", an.value("confidence", 0.0));
+                    }
+                    std::cout << "\n";
+                }
+            }
             return report_terminal(e);
         }
         if (a.command == "search") {

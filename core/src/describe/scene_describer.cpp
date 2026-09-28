@@ -151,7 +151,7 @@ flag ::= "\"revealing_clothing\"" | "\"nudity\"" | "\"alcohol\"" | "\"smoking\""
 long ::= "\"" char{0,400} "\""
 str ::= "\"" char{0,120} "\""
 char ::= [^"\\\x7F\x00-\x1F] | "\\" ["\\/bfnrt]
-ws ::= [ \t\n]{0,2}
+ws ::= [ \t\n]{0,24}
 )GBNF";
 }
 

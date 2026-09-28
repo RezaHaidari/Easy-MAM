@@ -1,8 +1,8 @@
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 
-/// Wraps [child] so video files can be dropped anywhere on it; shows an
-/// overlay while dragging.
+/// Wraps [child] so video and image files (and folders) can be dropped anywhere
+/// on it; shows an overlay while dragging.
 class VideoDropTarget extends StatefulWidget {
   const VideoDropTarget({super.key, required this.onFiles, required this.child, required this.hint});
 
@@ -62,12 +62,18 @@ class EmptyLibrary extends StatelessWidget {
     required this.subtitle,
     required this.button,
     required this.onBrowse,
+    this.secondary,
+    this.tertiary,
   });
 
   final String title;
   final String subtitle;
   final String button;
   final VoidCallback onBrowse;
+
+  /// Further ways to add (e.g. a folder, images), shown under the main button.
+  final Widget? secondary;
+  final Widget? tertiary;
 
   @override
   Widget build(BuildContext context) {
@@ -102,6 +108,10 @@ class EmptyLibrary extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
                   FilledButton.icon(onPressed: onBrowse, icon: const Icon(Icons.add, size: 18), label: Text(button)),
+                  if (secondary != null || tertiary != null) ...[
+                    const SizedBox(height: 8),
+                    Wrap(spacing: 8, alignment: WrapAlignment.center, children: [?tertiary, ?secondary]),
+                  ],
                 ],
               ),
             ),

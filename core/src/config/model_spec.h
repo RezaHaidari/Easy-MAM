@@ -14,6 +14,7 @@ inline constexpr std::string_view kFrameEncoder = "frame_encoder";
 inline constexpr std::string_view kShotDetector = "shot_detector";
 inline constexpr std::string_view kVerifier = "verifier";
 inline constexpr std::string_view kTranscriber = "transcriber";
+inline constexpr std::string_view kSegmenter = "segmenter";
 }  // namespace roles
 
 // Self-describing model package: the content of a model folder's model.json

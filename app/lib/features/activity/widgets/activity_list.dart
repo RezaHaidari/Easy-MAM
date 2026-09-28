@@ -14,7 +14,7 @@ bool matchesFilter(ActivityRecord r, ActivityFilter f) => switch (f) {
   ActivityFilter.running => r.isRunning,
   ActivityFilter.problems => r.status == ActivityStatus.failed || r.warningCount > 0 || r.errorCount > 0,
   ActivityFilter.indexing => r.kind == ActivityKind.indexing,
-  ActivityFilter.script => r.kind == ActivityKind.analyze,
+  ActivityFilter.script => r.kind == ActivityKind.analyze || r.kind == ActivityKind.image,
   ActivityFilter.search => r.kind == ActivityKind.search || r.kind == ActivityKind.query,
   ActivityFilter.models => r.kind == ActivityKind.validate || r.kind == ActivityKind.download,
 };

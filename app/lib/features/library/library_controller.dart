@@ -20,7 +20,13 @@ const videoExtensions = {
   'mp4', 'mov', 'mkv', 'avi', 'webm', 'm4v', 'mpg', 'mpeg', 'wmv', 'flv', 'ts', 'mts', 'm2ts', '3gp', 'ogv', //
 };
 
-bool isVideoPath(String path) => videoExtensions.contains(p.extension(path).replaceFirst('.', '').toLowerCase());
+const imageExtensions = {'jpg', 'jpeg', 'png', 'webp', 'tif', 'tiff', 'bmp', 'gif'};
+
+String _extension(String path) => p.extension(path).replaceFirst('.', '').toLowerCase();
+
+bool isVideoPath(String path) => videoExtensions.contains(_extension(path));
+bool isImagePath(String path) => imageExtensions.contains(_extension(path));
+bool isMediaPath(String path) => isVideoPath(path) || isImagePath(path);
 
 /// Live progress of an indexing job.
 class IndexProgress {
@@ -112,7 +118,7 @@ class LibraryController extends Notifier<LibraryState> {
   LibraryState build() {
     ref.onDispose(() {
       _annotationFlush?.cancel();
-      for (final job in [..._jobs.values, ..._analysisJobs.values]) {
+      for (final job in [..._jobs.values, ..._analysisJobs.values, ..._imageJobs.values]) {
         job.cancel();
       }
     });
@@ -132,7 +138,7 @@ class LibraryController extends Notifier<LibraryState> {
     for (final v in state.videos) {
       if (!ref.mounted) return;
       final unchecked = v.proxyStatus == null || v.proxyStatus == 'disabled';
-      if (v.indexedWith != null && unchecked && fileExists(v)) await index(v.id, analyzeAfter: false);
+      if (!v.isImage && v.indexedWith != null && unchecked && fileExists(v)) await index(v.id, analyzeAfter: false);
     }
   }
 
@@ -141,7 +147,7 @@ class LibraryController extends Notifier<LibraryState> {
   Future<void> applyProxySettings() async {
     for (final v in [...state.videos]) {
       if (!ref.mounted) return;
-      if (v.indexedWith != null && fileExists(v)) await index(v.id, analyzeAfter: false);
+      if (!v.isImage && v.indexedWith != null && fileExists(v)) await index(v.id, analyzeAfter: false);
     }
   }
 
@@ -205,37 +211,94 @@ class LibraryController extends Notifier<LibraryState> {
     state = state.copyWith(videos: [for (final v in state.videos) v.id == item.id ? item : v]);
   }
 
-  /// Add video files; unsupported and duplicate paths are skipped. Returns the number added.
-  /// [depth] sets how finely the new videos are described (default: settings).
-  Future<int> addFiles(Iterable<String> paths, {AnalysisDepth? depth}) async {
+  /// Add video and image files; unsupported and duplicate paths are skipped. Returns the number added.
+  /// [depth] sets how finely the new items are described (default: settings).
+  /// [onProgress] reports (done, total) while posters are made (large imports).
+  Future<int> addFiles(Iterable<String> paths, {AnalysisDepth? depth, void Function(int, int)? onProgress}) async {
     final existing = state.videos.map((v) => v.path).toSet();
-    final fresh = paths.where(isVideoPath).where((path) => !existing.contains(path)).toSet().toList();
-    for (final path in fresh) {
-      final id = sha1.convert('$path|${DateTime.now().microsecondsSinceEpoch}'.codeUnits).toString().substring(0, 12);
-      var item = VideoItem(id: id, path: path, name: p.basename(path), addedAt: DateTime.now(), depth: depth);
-      state = state.copyWith(videos: [item, ...state.videos]);
-      try {
-        final poster = await _engine.extractPoster(path, ref.read(libraryRepositoryProvider).posterPathFor(id));
-        item = item.copyWith(
-          durationSec: poster.info.durationSec,
-          width: poster.info.width,
-          height: poster.info.height,
-          posterPath: poster.path,
-        );
-      } catch (e) {
-        item = item.copyWith(lastError: () => e.toString());
+    final fresh = paths.where(isMediaPath).where((path) => !existing.contains(path)).toSet().toList();
+    if (fresh.isEmpty) return 0;
+    final now = DateTime.now();
+    final items = [
+      for (final (i, path) in fresh.indexed)
+        VideoItem(
+          id: sha1.convert('$path|${now.microsecondsSinceEpoch}|$i'.codeUnits).toString().substring(0, 12),
+          path: path,
+          name: p.basename(path),
+          addedAt: now,
+          kind: isImagePath(path) ? MediaKind.image : MediaKind.video,
+          depth: depth,
+        ),
+    ];
+    // All at once, so a large import shows up immediately; posters fill in as they are made.
+    state = state.copyWith(videos: [...items.reversed, ...state.videos]);
+
+    // Posters: a few at a time (thousands of photos must not start thousands of decoders).
+    var done = 0;
+    var next = 0;
+    Future<void> worker() async {
+      while (next < items.length && ref.mounted) {
+        final item = items[next++];
+        VideoItem updated;
+        try {
+          final poster = await _engine.extractPoster(
+            item.path,
+            ref.read(libraryRepositoryProvider).posterPathFor(item.id),
+          );
+          updated = item.copyWith(
+            durationSec: poster.info.durationSec,
+            width: poster.info.width,
+            height: poster.info.height,
+            posterPath: poster.path,
+          );
+        } catch (e) {
+          updated = item.copyWith(lastError: () => e.toString());
+        }
+        if (!ref.mounted) return;
+        _replace(updated);
+        onProgress?.call(++done, items.length);
+        if (done % 50 == 0) await _save();
       }
-      _replace(item);
     }
+
+    await Future.wait([for (var i = 0; i < math.min(4, items.length); i++) worker()]);
+    if (!ref.mounted) return fresh.length;
     await _save();
     if (ref.read(settingsProvider).autoIndex) {
-      for (final path in fresh) {
-        final v = state.videos.firstWhere((v) => v.path == path);
-        if (v.lastError == null && indexStateOf(v) == IndexState.notIndexed) unawaited(index(v.id));
+      for (final item in items) {
+        final v = state.byId(item.id);
+        if (v == null || v.lastError != null) continue;
+        if (v.isImage) {
+          unawaited(analyze(v.id));
+        } else if (indexStateOf(v) == IndexState.notIndexed) {
+          unawaited(index(v.id));
+        }
       }
     }
     return fresh.length;
   }
+
+  /// Every video and image in [dir] ([recursive]: also in its subfolders); hidden files
+  /// and folders are skipped. Returns the paths found (for [addFiles]).
+  static Future<List<String>> mediaInFolder(String dir, {bool recursive = true}) async {
+    final out = <String>[];
+    try {
+      await for (final entity in Directory(dir).list(recursive: recursive, followLinks: false)) {
+        if (entity is! File) continue;
+        final rel = p.relative(entity.path, from: dir);
+        if (p.split(rel).any((part) => part.startsWith('.'))) continue;
+        if (isMediaPath(entity.path)) out.add(entity.path);
+      }
+    } on FileSystemException {
+      // unreadable folder: add what was found
+    }
+    out.sort();
+    return out;
+  }
+
+  /// Add every video and image in a folder (and its subfolders).
+  Future<int> addFolder(String dir, {bool recursive = true, void Function(int, int)? onProgress}) async =>
+      addFiles(await mediaInFolder(dir, recursive: recursive), onProgress: onProgress);
 
   /// Index (or re-index) a video. Completes with true on success.
   /// [analyzeAfter] = false for proxy maintenance: it must not start writing scripts.
@@ -243,6 +306,7 @@ class LibraryController extends Notifier<LibraryState> {
     final running = _completers[id];
     if (running != null) return running.future;
     final item = state.byId(id);
+    if (item != null && item.isImage) return analyze(id); // an image has no separate index step
     if (item == null || _activeEncoderId == null) return Future.value(false);
 
     final completer = Completer<bool>();
@@ -347,6 +411,7 @@ class LibraryController extends Notifier<LibraryState> {
       _replace(item);
       await _save();
     }
+    if (item.isImage) return _analyzeImage(id, item);
     state = state.copyWith(
       analysis: {
         ...state.analysis,
@@ -411,7 +476,78 @@ class LibraryController extends Notifier<LibraryState> {
     }
   }
 
-  void cancelAnalysis(String id) => _analysisJobs[id]?.cancel();
+  final _imageJobs = <String, AnalysisJob<ImageResult>>{};
+
+  /// Tags, description, objects and masks of a still image.
+  Future<bool> _analyzeImage(String id, VideoItem item) async {
+    state = state.copyWith(
+      analysis: {
+        ...state.analysis,
+        id: const IndexProgress(stage: 'queued', fraction: 0),
+      },
+      analysisFailed: {...state.analysisFailed}..remove(id),
+    );
+    final chosen = depthOf(item);
+    final job = _engine.analyzeImage(AnalyzeImageRequest(image: item.path, depth: chosen));
+    _imageJobs[id] = job;
+    final live = videoAnalysisProvider(id);
+    if (ref.exists(live)) ref.read(live.notifier).begin(const ['describe', 'objects', 'tags']);
+    final sub = job.events.listen((event) {
+      if (!ref.mounted) return;
+      switch (event) {
+        case ProgressEvent(:final stage, :final fraction):
+          if (_progressChanged('a:$id', stage, fraction)) {
+            state = state.copyWith(
+              analysis: {
+                ...state.analysis,
+                id: IndexProgress(stage: stage, fraction: fraction),
+              },
+            );
+          }
+        case AnnotationEvent(:final annotation):
+          _queueAnnotation(id, annotation);
+        default:
+          break;
+      }
+    });
+    try {
+      final result = await job.result;
+      if (!ref.mounted) return true;
+      final current = state.byId(id) ?? item;
+      final annotations = result.analysis.annotations;
+      _replace(
+        current.copyWith(
+          analyzedDepth: () => chosen,
+          annotationCount: annotations.length,
+          objectCount: annotations.where((a) => a.kind == 'object').length,
+          indexedWith: () => result.stages.contains('embed') ? (_activeEncoderId ?? 'image') : null,
+          width: result.info.width > 0 ? result.info.width : null,
+          height: result.info.height > 0 ? result.info.height : null,
+          lastError: () => null,
+        ),
+      );
+      _pendingAnnotations.remove(id);
+      if (ref.exists(live)) ref.read(live.notifier).replace(result.analysis);
+      await _save();
+      return true;
+    } on EmaiException catch (e) {
+      if (ref.mounted && !e.isCancelled) {
+        state = state.copyWith(analysisFailed: {...state.analysisFailed, id: e.message});
+      }
+      if (ref.mounted && ref.exists(live)) unawaited(ref.read(live.notifier).reload());
+      return false;
+    } finally {
+      unawaited(sub.cancel());
+      _imageJobs.remove(id);
+      _lastProgress.remove('a:$id');
+      if (ref.mounted) state = state.copyWith(analysis: {...state.analysis}..remove(id));
+    }
+  }
+
+  void cancelAnalysis(String id) {
+    _analysisJobs[id]?.cancel();
+    _imageJobs[id]?.cancel();
+  }
 
   /// Change how finely a video is described; takes effect on the next analysis.
   Future<void> setDepth(String id, AnalysisDepth depth) async {

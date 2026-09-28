@@ -36,6 +36,7 @@ class ModelsPage extends ConsumerWidget {
       (ModelRole.frameEncoder, l10n.roleEncoder, l10n.roleEncoderDescription),
       (ModelRole.verifier, l10n.roleVerifier, l10n.roleVerifierDescription),
       (ModelRole.transcriber, l10n.roleTranscriber, l10n.roleTranscriberDescription),
+      (ModelRole.segmenter, l10n.roleSegmenter, l10n.roleSegmenterDescription),
       (ModelRole.shotDetector, l10n.roleShots, l10n.roleShotsDescription),
     ];
     return Column(

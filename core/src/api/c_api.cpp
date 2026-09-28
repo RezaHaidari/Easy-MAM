@@ -159,6 +159,12 @@ emai_job_id emai_analyze_video(emai_engine* engine, const char* request_json, em
                      [](emai::Engine& e, const Json& r, emai::EventSink s) { return e.start_analyze(r, std::move(s)); });
 }
 
+emai_job_id emai_analyze_image(emai_engine* engine, const char* request_json, emai_event_callback callback,
+                               void* user_data) {
+    return start_job(engine, request_json, callback, user_data,
+                     [](emai::Engine& e, const Json& r, emai::EventSink s) { return e.start_image(r, std::move(s)); });
+}
+
 emai_job_id emai_search(emai_engine* engine, const char* request_json, emai_event_callback callback, void* user_data) {
     return start_job(engine, request_json, callback, user_data,
                      [](emai::Engine& e, const Json& r, emai::EventSink s) { return e.start_search(r, std::move(s)); });

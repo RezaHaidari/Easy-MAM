@@ -139,9 +139,10 @@ class ActivityController extends Notifier<ActivityState> implements ActivityReco
       if (depth != null) 'Depth': depth.name,
       'Speech language': ?language,
       if (kind != ActivityKind.validate && kind != ActivityKind.download && encoder != null) 'Frame encoder': encoder,
-      if (kind == ActivityKind.analyze || (kind == ActivityKind.query && verify == true))
+      if (kind == ActivityKind.analyze || kind == ActivityKind.image || (kind == ActivityKind.query && verify == true))
         'Vision-language model': model(ModelRole.verifier) ?? 'none',
       if (kind == ActivityKind.analyze) 'Speech model': model(ModelRole.transcriber) ?? 'none',
+      if (kind == ActivityKind.image) 'Mask model': model(ModelRole.segmenter) ?? 'none',
       if (kind == ActivityKind.query) 'Mode': verify == true ? 'Accurate' : 'Fast',
       if (kind != ActivityKind.download) 'Compute device': device,
       if (kind != ActivityKind.download) 'Log detail': settings.logLevel,

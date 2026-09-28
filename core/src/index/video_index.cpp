@@ -54,6 +54,7 @@ VideoRecord VideoStore::load_record() const {
     r.info.height = get_or(info, "height", 0);
     r.info.frame_count = get_or<int64_t>(info, "frame_count", 0);
     r.info.has_audio = get_or(info, "has_audio", false);
+    r.info.is_image = get_or(info, "is_image", false);
     for (const Json& t : get_or<Json>(j, "thumbnails", Json::array())) {
         r.thumbnails.push_back({get_or(t, "time_sec", 0.0), get_or<std::string>(t, "file", "")});
     }

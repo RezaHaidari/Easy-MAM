@@ -15,6 +15,7 @@ String kindLabel(AppLocalizations l10n, ActivityKind kind) => switch (kind) {
   ActivityKind.query => l10n.activityKindQuery,
   ActivityKind.validate => l10n.activityKindValidate,
   ActivityKind.download => l10n.activityKindDownload,
+  ActivityKind.image => l10n.activityKindImage,
 };
 
 IconData kindIcon(ActivityKind kind) => switch (kind) {
@@ -24,6 +25,7 @@ IconData kindIcon(ActivityKind kind) => switch (kind) {
   ActivityKind.query => Icons.center_focus_strong_rounded,
   ActivityKind.validate => Icons.fact_check_outlined,
   ActivityKind.download => Icons.download_rounded,
+  ActivityKind.image => Icons.image_search_rounded,
 };
 
 String statusLabel(AppLocalizations l10n, ActivityStatus status) => switch (status) {
@@ -65,6 +67,11 @@ String stageLabel(AppLocalizations l10n, String stage) => switch (stage) {
   'searching' => l10n.stageSearching,
   'validating' => l10n.stageValidating,
   'downloading' => l10n.stageDownloading,
+  'decoding' => l10n.stageDecoding,
+  'embedding' => l10n.stageEmbedding,
+  'describing' => l10n.stageDescribing,
+  'loading_segmenter' => l10n.stageLoadingSegmenter,
+  'masking' => l10n.stageMasking,
   _ => stage.isEmpty ? stage : '${stage[0].toUpperCase()}${stage.substring(1).replaceAll('_', ' ')}',
 };
 
@@ -86,6 +93,11 @@ String? stageDescription(AppLocalizations l10n, String stage) => switch (stage) 
   'searching' => l10n.stageSearchingHint,
   'validating' => l10n.stageValidatingHint,
   'downloading' => l10n.stageDownloadingHint,
+  'decoding' => l10n.stageDecodingHint,
+  'embedding' => l10n.stageEmbeddingHint,
+  'describing' => l10n.stageDescribingHint,
+  'loading_segmenter' => l10n.stageLoadingSegmenterHint,
+  'masking' => l10n.stageMaskingHint,
   _ => null,
 };
 

@@ -73,7 +73,7 @@ class RuntimeOptions {
 /// Active model per role. Each value is a model folder path (containing
 /// model.json) or an inline spec map such as `{'backend': 'histogram'}`.
 class ModelSelection {
-  const ModelSelection({this.frameEncoder, this.shotDetector, this.verifier, this.transcriber});
+  const ModelSelection({this.frameEncoder, this.shotDetector, this.verifier, this.transcriber, this.segmenter});
   final Object? frameEncoder;
   final Object? shotDetector;
 
@@ -83,11 +83,15 @@ class ModelSelection {
   /// Speech-to-text model for the transcript.
   final Object? transcriber;
 
+  /// Promptable segmentation (SAM 2) for object masks in images.
+  final Object? segmenter;
+
   JsonMap toJson() => {
     'frame_encoder': frameEncoder,
     if (shotDetector != null) 'shot_detector': shotDetector,
     'verifier': verifier,
     'transcriber': transcriber,
+    'segmenter': segmenter,
   };
 }
 
@@ -170,6 +174,18 @@ enum AnalysisDepth {
 
 /// Stages of the "describe everything" analysis.
 enum AnalysisStage { tags, speech, scenes }
+
+/// Analysis of a still image (see `emai_analyze_image`).
+class AnalyzeImageRequest {
+  const AnalyzeImageRequest({required this.image, this.depth = AnalysisDepth.standard, this.force = false});
+  final String image;
+  final AnalysisDepth depth;
+
+  /// Recompute the embedding even when it is cached.
+  final bool force;
+
+  JsonMap toJson() => {'image': image, 'depth': depth.name, if (force) 'force': true};
+}
 
 class AnalyzeRequest {
   const AnalyzeRequest({

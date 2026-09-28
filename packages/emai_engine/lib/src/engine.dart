@@ -30,7 +30,7 @@ class EmaiJob<R> {
   void cancel() => _cancel();
 }
 
-enum _JobKind { indexVideo, query, analyze, search }
+enum _JobKind { indexVideo, query, analyze, search, image }
 
 class LogRecord {
   const LogRecord(this.level, this.message);
@@ -60,7 +60,7 @@ class EmaiEngine {
     final (lib, path) = EmaiLibrary.open();
     final bindings = EmaiBindings(lib);
     final abi = bindings.emai_abi_version();
-    if (abi != 3) throw StateError('Unsupported emai ABI version $abi (expected 3)');
+    if (abi != 4) throw StateError('Unsupported emai ABI version $abi (expected 4)');
     return _cached = (bindings, path);
   }
 
@@ -187,6 +187,10 @@ class EmaiEngine {
       _startJob(jsonEncode(request.toJson()), _JobKind.analyze, (j) => AnalyzeResult.fromJson(j));
 
   /// Search the whole library (descriptions, transcript, tags and visual matches).
+  /// Tags, a full description, located objects and their masks for a still image.
+  EmaiJob<ImageResult> analyzeImage(AnalyzeImageRequest request) =>
+      _startJob(jsonEncode(request.toJson()), _JobKind.image, (j) => ImageResult.fromJson(j));
+
   EmaiJob<SearchResult> search(SearchRequest request) =>
       _startJob(jsonEncode(request.toJson()), _JobKind.search, (j) => SearchResult.fromJson(j));
 
@@ -226,6 +230,7 @@ class EmaiEngine {
         _JobKind.query => _bindings.emai_query(_handle, req, cb, nullptr),
         _JobKind.analyze => _bindings.emai_analyze_video(_handle, req, cb, nullptr),
         _JobKind.search => _bindings.emai_search(_handle, req, cb, nullptr),
+        _JobKind.image => _bindings.emai_analyze_image(_handle, req, cb, nullptr),
       };
     });
     return EmaiJob._(id, controller.stream, completer.future, () {

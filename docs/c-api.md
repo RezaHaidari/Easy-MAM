@@ -80,6 +80,27 @@ Events (one JSON object per callback):
 
 **Segment:** `{"id","start","end","confidence","peak","status":"candidate|verified|rejected","caption"?,"verifier_confidence"?,"refined"}`
 
+## Still images
+
+**Image request** (`emai_analyze_image`): `{"image": "/path.jpg", "depth": "quick|standard|deep", "force": false}`
+
+JPEG, PNG, WebP, TIFF, BMP and GIF (first frame) are decoded upright (EXIF orientation). The job
+embeds the image (visual search), asks the vision-language model for a full description and, unless
+the depth is `quick`, for every notable object with a box (`bbox_2d`, Qwen-VL's 0-1000 grounding
+format), then cuts each object's exact outline with the segmenter (`models.segmenter`, SAM 2.1).
+Without a description, vocabulary tags stand in for it.
+
+Events: `progress` (`decoding`, `embedding`, `tags`, `loading_describer`, `describing`,
+`loading_segmenter`, `masking`), `annotation`, `warning`, `log`, and the terminal event. The result is
+`{"image", "fingerprint", "info" (with "is_image": true and the upright size), "depth", "stages",
+"counts", "analysis", "elapsed_sec"}`; `emai_get_analysis` with `{"video": <image path>}` reads it back.
+
+Objects are annotations of kind `object` with `data`:
+`{"box": [x0, y0, x1, y1] (0..1), "mask": {"width", "height", "rle": [...], "score"}}`. The mask is a
+run-length encoding of the row-major pixels starting with a run of 0s (`[3, 2, 5]` = 3 off, 2 on,
+5 off), stored at up to `images.mask_max_side` (1024) on the long side with the image's aspect ratio.
+Search hits carry `"media": "image" | "video"`, and a match's `annotation` names the object that matched.
+
 ## Video script (analysis)
 
 **Analyze request:** `{"video": "/path.mp4", "depth": "quick|standard|deep", "stages": ["tags", "speech", "scenes"], "language": "auto"}`

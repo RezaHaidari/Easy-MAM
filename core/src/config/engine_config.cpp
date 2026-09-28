@@ -24,7 +24,7 @@ EngineConfig EngineConfig::from_json(const Json& j) {
     const Json mem = get_or<Json>(rt, "memory", Json::object());
     warn_unknown_keys(mem,
                       {"keep_warm_sec", "context_idle_sec", "budget_mb", "index_cache_mb", "onnx_cpu_arena",
-                       "exclusive_models", "near_lossless"},
+                       "exclusive_models", "near_lossless", "small_model_mb"},
                       "runtime.memory");
     MemoryOptions& mo = c.runtime.memory;
     mo.keep_warm_sec = std::max(0, get_or(mem, "keep_warm_sec", mo.keep_warm_sec));
@@ -32,6 +32,7 @@ EngineConfig EngineConfig::from_json(const Json& j) {
     mo.budget_mb = get_or(mem, "budget_mb", mo.budget_mb);
     mo.index_cache_mb = std::max<int64_t>(0, get_or(mem, "index_cache_mb", mo.index_cache_mb));
     mo.onnx_cpu_arena = get_or(mem, "onnx_cpu_arena", mo.onnx_cpu_arena);
+    mo.small_model_mb = std::max<int64_t>(0, get_or(mem, "small_model_mb", mo.small_model_mb));
     for (auto [key, target] : {std::pair{"exclusive_models", &mo.exclusive_models}, std::pair{"near_lossless", &mo.near_lossless}}) {
         if (mem.contains(key) && mem[key].is_boolean()) *target = mem[key].get<bool>();
     }
@@ -43,13 +44,14 @@ EngineConfig EngineConfig::from_json(const Json& j) {
     }
 
     const Json models = get_or<Json>(j, "models", Json::object());
-    warn_unknown_keys(models, {"frame_encoder", "shot_detector", "verifier", "transcriber"}, "models");
+    warn_unknown_keys(models, {"frame_encoder", "shot_detector", "verifier", "transcriber", "segmenter"}, "models");
     c.frame_encoder = get_or<Json>(models, "frame_encoder", Json());
     if (models.contains("shot_detector") && !models["shot_detector"].is_null()) {
         c.shot_detector = models["shot_detector"];
     }
     c.verifier = get_or<Json>(models, "verifier", Json());
     c.transcriber = get_or<Json>(models, "transcriber", Json());
+    c.segmenter = get_or<Json>(models, "segmenter", Json());
 
     c.pipeline_json = get_or<Json>(j, "pipeline", Json::object());
     c.pipeline = PipelineConfig::from_json(c.pipeline_json);

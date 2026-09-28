@@ -70,6 +70,8 @@ class NativeAnalysisEngine implements AnalysisEngine {
 
   @override
   AnalysisJob<AnalyzeResult> analyze(AnalyzeRequest request) => _NativeJob(_e.analyze(request));
+  @override
+  AnalysisJob<ImageResult> analyzeImage(AnalyzeImageRequest request) => _NativeJob(_e.analyzeImage(request));
 
   @override
   AnalysisJob<SearchResult> search(SearchRequest request) => _NativeJob(_e.search(request));

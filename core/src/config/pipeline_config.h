@@ -97,6 +97,25 @@ struct AnalysisOptions {
     const DepthOptions& depth(const std::string& name) const;
 };
 
+// How deeply a still image is analysed.
+struct ImageDepthOptions {
+    bool objects = true;        // locate objects (boxes) and mask them
+    int image_max_side = 896;   // size sent to the vision-language model
+    int max_objects = 40;
+};
+
+struct ImageOptions {
+    std::string prompt_file = "prompts/describe_image.en.txt";
+    std::string locate_prompt_file = "prompts/locate_objects.en.txt";
+    int decode_max_side = 1600;  // working copy of the image
+    int mask_max_side = 1024;    // masks are stored at this size (long side)
+    ImageDepthOptions quick{false, 672, 0};
+    ImageDepthOptions standard{true, 896, 40};
+    ImageDepthOptions deep{true, 1120, 60};
+
+    const ImageDepthOptions& depth(const std::string& name) const;
+};
+
 // Algorithm parameters of the cascade. Defaults here mirror config/pipeline.defaults.json
 // (a unit test keeps the two in sync).
 struct PipelineConfig {
@@ -106,6 +125,7 @@ struct PipelineConfig {
     SegmentOptions segments;
     VerificationOptions verification;
     AnalysisOptions analysis;
+    ImageOptions images;
 
     static PipelineConfig from_json(const Json& j);
     Json to_json() const;

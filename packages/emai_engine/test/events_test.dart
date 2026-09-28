@@ -102,4 +102,66 @@ void main() {
       'verify': false,
     });
   });
+
+  test('image results carry objects with boxes and run-length masks', () {
+    final r = ImageResult.fromJson({
+      'image': '/p/a.jpg',
+      'info': {'path': '/p/a.jpg', 'width': 4, 'height': 2, 'is_image': true},
+      'stages': ['embed', 'describe', 'masks'],
+      'counts': {'object': 1},
+      'elapsed_sec': 1.5,
+      'analysis': {
+        'depth': 'standard',
+        'stages': ['describe'],
+        'annotations': [
+          {
+            'id': 'objects-1',
+            'kind': 'object',
+            'source': 'objects',
+            'start': 0,
+            'end': 0,
+            'text': 'red car',
+            'label': 'red car',
+            'keywords': ['red car', 'sedan'],
+            'data': {
+              'box': [0.25, 0.0, 0.75, 1.0],
+              'mask': {
+                'width': 4,
+                'height': 2,
+                'rle': [1, 2, 2, 2, 1],
+                'score': 0.9,
+              },
+            },
+          },
+        ],
+        'keywords': [],
+      },
+    });
+    expect(r.info.isImage, isTrue);
+    final object = r.analysis.annotations.single;
+    expect(object.scene, isNull);
+    final region = object.region!;
+    expect((region.left, region.right, region.width), (0.25, 0.75, 0.5));
+    final mask = region.mask!;
+    expect(mask.decode(), [0, 1, 1, 0, 0, 1, 1, 0]);
+    expect(mask.coverage, 0.5);
+    expect(mask.score, 0.9);
+
+    final hit = SearchHit.fromJson({
+      'video': '/p/a.jpg',
+      'media': 'image',
+      'start': 0,
+      'end': 0,
+      'score': 0.8,
+      'matches': [
+        {'kind': 'object', 'text': 'red car', 'annotation': 'objects-1', 'start': 0, 'end': 0, 'score': 0.8},
+      ],
+    });
+    expect(hit.isImage, isTrue);
+    expect(hit.matches.single.annotation, 'objects-1');
+    expect(const AnalyzeImageRequest(image: '/p/a.jpg', depth: AnalysisDepth.quick).toJson(), {
+      'image': '/p/a.jpg',
+      'depth': 'quick',
+    });
+  });
 }

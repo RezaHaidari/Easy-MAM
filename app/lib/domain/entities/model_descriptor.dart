@@ -4,6 +4,7 @@ enum ModelRole {
   frameEncoder('frame_encoder'),
   verifier('verifier'),
   transcriber('transcriber'),
+  segmenter('segmenter'),
   shotDetector('shot_detector');
 
   const ModelRole(this.id);

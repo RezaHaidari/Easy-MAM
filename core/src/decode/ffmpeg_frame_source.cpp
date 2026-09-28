@@ -50,6 +50,9 @@ struct FfmpegFrameSource::Impl {
     int64_t start_pts = 0;
     double time_base = 0;
     bool eof_sent = false;
+    // True from open() until the first packet is read: the reader is at the start, and
+    // some demuxers (image2 for still images) cannot seek back there after probing.
+    bool at_start = false;
     VideoInfo info;
 
     const AVCodec* codec = nullptr;
@@ -145,6 +148,7 @@ struct FfmpegFrameSource::Impl {
         info.height = swap ? st->codecpar->width : st->codecpar->height;
         info.frame_count = st->nb_frames > 0 ? st->nb_frames : static_cast<int64_t>(info.duration_sec * info.fps);
         info.has_audio = av_find_best_stream(fmt, AVMEDIA_TYPE_AUDIO, -1, -1, nullptr, 0) >= 0;
+        at_start = true;
         return info;
     }
 
@@ -229,6 +233,7 @@ struct FfmpegFrameSource::Impl {
             if (eof_sent) return false;
 
             err = av_read_frame(fmt, pkt);
+            at_start = false;
             if (err == AVERROR_EOF) {
                 avcodec_send_packet(dec, nullptr);
                 eof_sent = true;
@@ -307,6 +312,7 @@ struct FfmpegFrameSource::Impl {
     }
 
     void seek(double t) {
+        if (at_start && t <= 1e-6) return;  // already there (and still images cannot seek)
         const int64_t ts = start_pts + static_cast<int64_t>(std::max(0.0, t) / time_base);
         av_seek_frame(fmt, stream_index, ts, AVSEEK_FLAG_BACKWARD);
         avcodec_flush_buffers(dec);
@@ -524,7 +530,8 @@ std::vector<float> FfmpegFrameSource::decode_audio(int sample_rate, const Progre
 Json VideoInfo::to_json() const {
     return Json{{"path", path},       {"container", container}, {"video_codec", video_codec},
                 {"duration_sec", duration_sec}, {"fps", fps},   {"width", width},
-                {"height", height},   {"frame_count", frame_count}, {"has_audio", has_audio}};
+                {"height", height},   {"frame_count", frame_count}, {"has_audio", has_audio},
+                {"is_image", is_image}};
 }
 
 }  // namespace emai

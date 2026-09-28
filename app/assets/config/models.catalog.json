@@ -329,6 +329,76 @@
         ]
       },
       "params": { "model": "model.bin", "language": "auto", "beam_size": 1, "translate": false, "use_gpu": true }
+    },
+    {
+      "id": "sam2.1-hiera-tiny",
+      "name": "SAM 2.1 · Hiera Tiny",
+      "role": "segmenter",
+      "backend": "onnx_sam2",
+      "description": "Meta's Segment Anything 2.1: cuts the exact outline of every object found in an image. Fast; about a second per image on a laptop CPU.",
+      "license": { "name": "Apache-2.0", "status": "ok" },
+      "hardware": "Any desktop · CPU friendly",
+      "size_bytes": 155600000,
+      "recommended": true,
+      "source": {
+        "type": "download",
+        "files": [
+          { "path": "vision_encoder.onnx", "url": "https://huggingface.co/onnx-community/sam2.1-hiera-tiny-ONNX/resolve/main/onnx/vision_encoder.onnx" },
+          { "path": "vision_encoder.onnx_data", "url": "https://huggingface.co/onnx-community/sam2.1-hiera-tiny-ONNX/resolve/main/onnx/vision_encoder.onnx_data" },
+          { "path": "prompt_encoder_mask_decoder.onnx", "url": "https://huggingface.co/onnx-community/sam2.1-hiera-tiny-ONNX/resolve/main/onnx/prompt_encoder_mask_decoder.onnx" },
+          { "path": "prompt_encoder_mask_decoder.onnx_data", "url": "https://huggingface.co/onnx-community/sam2.1-hiera-tiny-ONNX/resolve/main/onnx/prompt_encoder_mask_decoder.onnx_data" }
+        ]
+      },
+      "params": {
+        "encoder_model": "vision_encoder.onnx",
+        "decoder_model": "prompt_encoder_mask_decoder.onnx",
+        "image_size": 1024,
+        "mean": [0.485, 0.456, 0.406],
+        "std": [0.229, 0.224, 0.225],
+        "encoder_input": "pixel_values",
+        "embeddings": ["image_embeddings.0", "image_embeddings.1", "image_embeddings.2"],
+        "points_input": "input_points",
+        "labels_input": "input_labels",
+        "boxes_input": "input_boxes",
+        "iou_output": "iou_scores",
+        "masks_output": "pred_masks",
+        "object_output": "object_score_logits"
+      }
+    },
+    {
+      "id": "sam2.1-hiera-small",
+      "name": "SAM 2.1 · Hiera Small",
+      "role": "segmenter",
+      "backend": "onnx_sam2",
+      "description": "Larger Segment Anything 2.1: slightly finer outlines on small or thin objects.",
+      "license": { "name": "Apache-2.0", "status": "ok" },
+      "hardware": "Any desktop · GPU optional",
+      "size_bytes": 184100000,
+      "recommended": false,
+      "source": {
+        "type": "download",
+        "files": [
+          { "path": "vision_encoder.onnx", "url": "https://huggingface.co/onnx-community/sam2.1-hiera-small-ONNX/resolve/main/onnx/vision_encoder.onnx" },
+          { "path": "vision_encoder.onnx_data", "url": "https://huggingface.co/onnx-community/sam2.1-hiera-small-ONNX/resolve/main/onnx/vision_encoder.onnx_data" },
+          { "path": "prompt_encoder_mask_decoder.onnx", "url": "https://huggingface.co/onnx-community/sam2.1-hiera-small-ONNX/resolve/main/onnx/prompt_encoder_mask_decoder.onnx" },
+          { "path": "prompt_encoder_mask_decoder.onnx_data", "url": "https://huggingface.co/onnx-community/sam2.1-hiera-small-ONNX/resolve/main/onnx/prompt_encoder_mask_decoder.onnx_data" }
+        ]
+      },
+      "params": {
+        "encoder_model": "vision_encoder.onnx",
+        "decoder_model": "prompt_encoder_mask_decoder.onnx",
+        "image_size": 1024,
+        "mean": [0.485, 0.456, 0.406],
+        "std": [0.229, 0.224, 0.225],
+        "encoder_input": "pixel_values",
+        "embeddings": ["image_embeddings.0", "image_embeddings.1", "image_embeddings.2"],
+        "points_input": "input_points",
+        "labels_input": "input_labels",
+        "boxes_input": "input_boxes",
+        "iou_output": "iou_scores",
+        "masks_output": "pred_masks",
+        "object_output": "object_score_logits"
+      }
     }
   ]
 }

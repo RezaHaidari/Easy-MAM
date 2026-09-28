@@ -42,6 +42,10 @@ void BackendRegistry::add_transcriber(const std::string& id, const std::string& 
     transcribers_[id] = {d, std::move(f)};
 }
 
+void BackendRegistry::add_segmenter(const std::string& id, const std::string& d, SegmenterFactory f) {
+    segmenters_[id] = {d, std::move(f)};
+}
+
 std::unique_ptr<IFrameSource> BackendRegistry::create_frame_source(const IndexingOptions& options) const {
     return lookup(frame_sources_, "decoder", options.decoder)(options);
 }
@@ -70,6 +74,10 @@ std::shared_ptr<ITranscriber> BackendRegistry::create_transcriber(const ModelSpe
     return lookup(transcribers_, "transcriber", spec.backend)(spec, rt);
 }
 
+std::shared_ptr<ISegmenter> BackendRegistry::create_segmenter(const ModelSpec& spec, const RuntimeOptions& rt) const {
+    return lookup(segmenters_, "segmenter", spec.backend)(spec, rt);
+}
+
 std::vector<BackendInfo> BackendRegistry::list() const {
     std::vector<BackendInfo> out;
     auto add = [&out](const auto& table, const char* kind) {
@@ -81,6 +89,7 @@ std::vector<BackendInfo> BackendRegistry::list() const {
     add(tokenizers_, "tokenizer");
     add(verifiers_, "verifier");
     add(transcribers_, "transcriber");
+    add(segmenters_, "segmenter");
     return out;
 }
 

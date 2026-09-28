@@ -39,6 +39,7 @@
   "activityGroupYesterday": "Yesterday",
   "activityKindAnalyze": "Writing script",
   "activityKindDownload": "Model download",
+  "activityKindImage": "Image analysis",
   "activityKindIndex": "Indexing",
   "activityKindQuery": "Search in video",
   "activityKindSearch": "Library search",
@@ -138,8 +139,34 @@
     }
   },
   "activityWhatWentWrong": "What went wrong",
+  "addFolder": "Folder…",
+  "addFolderButton": "Add folder",
   "addFolderConfirm": "Add model",
   "addFromFolder": "Add from folder",
+  "addImages": "Images…",
+  "addMedia": "Add",
+  "addVideos": "Videos…",
+  "addedItems": "{count, plural, =1{Added 1 item} other{Added {count} items}}",
+  "@addedItems": {
+    "description": "Import finished",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addingItems": "Adding {done} of {total}…",
+  "@addingItems": {
+    "description": "Import progress",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "analysisFailed": "Analysis failed: {message}",
   "@analysisFailed": {
     "placeholders": {
@@ -149,6 +176,16 @@
     }
   },
   "analyze": "Analyze",
+  "analyzeImage": "Analyze image",
+  "analyzeImageWith": "Analyze · {depth}",
+  "@analyzeImageWith": {
+    "description": "Card menu",
+    "placeholders": {
+      "depth": {
+        "type": "String"
+      }
+    }
+  },
   "analyzeWith": "Write script · {depth}",
   "@analyzeWith": {
     "placeholders": {
@@ -171,6 +208,7 @@
   "autoIndex": "Index new videos automatically",
   "autoIndexDescription": "Prepare videos for search as soon as they are imported.",
   "back": "Back",
+  "boxOnly": "box",
   "cacheCleared": "Analysis cache cleared",
   "cancel": "Cancel",
   "cancelAnalysis": "Stop writing script",
@@ -181,6 +219,15 @@
   "clearCacheBody": "Indexes are rebuilt the next time you search a video. Your searches are kept.",
   "clearCacheDescription": "Deletes frame indexes. Videos will be re-indexed when searched.",
   "clearCacheTitle": "Clear the analysis cache?",
+  "clearSelection": "{count, plural, =1{Clear selection} other{Clear selection ({count})}}",
+  "@clearSelection": {
+    "description": "Clear selected objects",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "computeDevice": "Compute device",
   "computeDeviceDescription": "Used by the frame encoder and shot detector. Falls back to the CPU when unavailable.",
   "confidence": "Confidence {percent}",
@@ -213,6 +260,12 @@
   "depthQuickHint": "One description every ~10 s: fastest",
   "depthStandard": "Standard",
   "depthStandardHint": "One description per shot: balanced",
+  "detailActions": "Actions",
+  "detailAnimals": "Animals",
+  "detailObjects": "Things",
+  "detailPeople": "People",
+  "detailSetting": "Setting",
+  "detailSport": "Sport",
   "deviceAuto": "Automatic",
   "deviceCpu": "CPU only",
   "download": "Download",
@@ -238,6 +291,7 @@
   },
   "dropHint": "Drop videos to add them",
   "emptyLibrarySubtitle": "Drop video files here or browse. Search them with plain words like \"a red car\" or \"people cheering\" — all offline.",
+  "emptyLibrarySubtitleMedia": "Drop videos, images or whole folders here. Everything is described, tagged and made searchable on this computer.",
   "emptyLibraryTitle": "Find any moment in your videos",
   "engineUnavailable": "The analysis engine could not be loaded: {reason}",
   "@engineUnavailable": {
@@ -289,7 +343,36 @@
     }
   },
   "filterAll": "All",
+  "filterAllMedia": "All · {count}",
+  "@filterAllMedia": {
+    "description": "Filter chip",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterImages": "Images · {count}",
+  "@filterImages": {
+    "description": "Filter chip",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "filterScript": "Filter the script…",
+  "filterVideos": "Videos · {count}",
+  "@filterVideos": {
+    "description": "Filter chip",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fitImage": "Fit",
+  "folderHasNoMedia": "No videos or images in that folder.",
   "fpsShort": "{value} fps",
   "@fpsShort": {
     "placeholders": {
@@ -315,6 +398,21 @@
   "hintUnavailable": "The analysis engine could not be loaded. Reinstall the app, or copy the report and send it to support.",
   "hintUnsupported": "This model or file type is not supported by this version of the app.",
   "hintValidation": "Some checks failed, so results may be wrong. Reinstall the model or export it again.",
+  "imageAnalyzingStage": "Analyzing: {stage}",
+  "@imageAnalyzingStage": {
+    "description": "Header while analyzing",
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "imageDepthDeepHint": "More detail (larger image) and up to 60 objects. Slower.",
+  "imageDepthQuickHint": "Description and keywords, no object outlines. About 5 s per image.",
+  "imageDepthStandardHint": "Also finds up to 40 objects and cuts their outlines. About 15–20 s per image.",
+  "imageDepthTooltip": "How thoroughly the image is analysed",
+  "imageHit": "Image",
+  "imagesTypeGroup": "Images",
   "importDepth": "Depth: {depth}",
   "@importDepth": {
     "placeholders": {
@@ -345,7 +443,20 @@
   },
   "keepModelsReady": "Keep models ready",
   "keepModelsReadyDescription": "How long an unused model stays loaded. Its large working buffers are released after one idle minute either way.",
+  "keywordGroupObjects": "Objects",
+  "keywordGroupTags": "Tags",
+  "keywordGroupThings": "Things and place",
+  "keywordShowsObjects": "{count, plural, =1{Highlights 1 object} other{Highlights {count} objects}}",
+  "@keywordShowsObjects": {
+    "description": "Keyword tooltip",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "keywordsEmpty": "Keywords appear here once the video's script has been written.",
+  "keywordsHint": "Select a keyword to highlight it on the image; ⌘/Ctrl-click selects several.",
   "kindSafety": "Safety",
   "kindScene": "Scene",
   "kindScenes": "Scenes",
@@ -386,9 +497,23 @@
     }
   },
   "librarySubtitleEmpty": "Import a video to start finding moments in it.",
+  "librarySubtitleMixed": "{videos, plural, =0{} =1{1 video} other{{videos} videos}}{images, plural, =0{} =1{ · 1 image} other{ · {images} images}}",
+  "@librarySubtitleMixed": {
+    "description": "Library subtitle with counts",
+    "placeholders": {
+      "videos": {
+        "type": "int"
+      },
+      "images": {
+        "type": "int"
+      }
+    }
+  },
   "licenseReview": "Check this license before commercial use",
   "markCorrect": "Correct",
   "markWrong": "Wrong",
+  "maskOutlines": "Outlines",
+  "masksNeedModels": "Install a vision-language model and SAM 2.1 (Object masks) on the Models page to find and outline the objects in images.",
   "maxVerified": "Moments verified per search",
   "memoryFreed": "Freed {amount}",
   "@memoryFreed": {
@@ -476,9 +601,13 @@
   "navSearch": "Search",
   "navSettings": "Settings",
   "nextFrame": "Next frame",
+  "nextImage": "Next image",
   "nextMoment": "Next moment (K)",
+  "noDescriptionYet": "Analyze the image to get its description.",
   "noEncoderBanner": "Install a frame encoder model to start analysing videos.",
+  "noKeywordsYet": "Analyze the image to get its keywords.",
   "noMoments": "Nothing found. Try other words, or lower the detection threshold in Settings.",
+  "noObjectsYet": "No objects yet",
   "noScriptMatches": "Nothing in the script matches this filter.",
   "noSearchResults": "No moments found for “{query}”.",
   "@noSearchResults": {
@@ -490,6 +619,18 @@
   },
   "noSearchesBody": "Describe people, objects, actions or scenes. Separate alternative phrasings with \"|\".",
   "noSearchesTitle": "What are you looking for?",
+  "objectsAndMasks": "{objects, plural, =1{1 object} other{{objects} objects}} · {masks} masks",
+  "@objectsAndMasks": {
+    "description": "Canvas status",
+    "placeholders": {
+      "objects": {
+        "type": "int"
+      },
+      "masks": {
+        "type": "int"
+      }
+    }
+  },
   "onScreenText": "On-screen text",
   "open": "Open",
   "openFolder": "Open folder",
@@ -508,6 +649,7 @@
   },
   "previewSourceTooltip": "Play the lightweight proxy or the original file",
   "previousFrame": "Previous frame",
+  "previousImage": "Previous image",
   "previousMoment": "Previous moment (J)",
   "proxyApply": "Apply to all videos",
   "proxyApplyStarted": "Updating proxies in the background. Unchanged ones are kept.",
@@ -546,6 +688,7 @@
   "qualityLow": "Low",
   "qualityStandard": "Standard",
   "reanalyze": "Rewrite",
+  "reanalyzeImage": "Analyze again",
   "rebuildProxy": "Rebuild proxy",
   "recommended": "Recommended",
   "reindex": "Re-index",
@@ -557,6 +700,8 @@
   "resetDefaults": "Reset to defaults",
   "roleEncoder": "Frame encoder",
   "roleEncoderDescription": "Turns video frames and your search text into comparable vectors. Required.",
+  "roleSegmenter": "Object masks (segmenter)",
+  "roleSegmenterDescription": "Cuts the exact outline of each object found in an image, so selecting a keyword highlights it. Optional; needs the vision-language model.",
   "roleShots": "Shot detector",
   "roleShotsDescription": "Finds scene cuts so results start and end on them.",
   "roleTranscriber": "Speech transcriber",
@@ -627,6 +772,7 @@
       }
     }
   },
+  "showAllMasks": "All masks",
   "showOnTimeline": "Show on timeline",
   "showRejected": "Show rejected",
   "smoothingMethod": "Segmentation method",
@@ -646,14 +792,24 @@
   "speechLanguageDescription": "Language spoken in your videos, or automatic detection.",
   "stageAudio": "Extracting audio",
   "stageAudioHint": "Decodes the soundtrack for transcription.",
+  "stageDecoding": "Reading the image",
+  "stageDecodingHint": "Opens the file and turns it upright (EXIF orientation).",
+  "stageDescribing": "Describing and finding objects",
+  "stageDescribingHint": "The vision-language model writes the full description, then lists every notable object with its position.",
   "stageDownloading": "Downloading files",
   "stageDownloadingHint": "Fetches the model files and checks them.",
+  "stageEmbedding": "Encoding for visual search",
+  "stageEmbeddingHint": "The frame encoder turns the image into a vector, so visual search finds it.",
   "stageIndexing": "Reading and encoding frames",
   "stageIndexingHint": "Decodes frames and turns each one into a search vector with the frame encoder.",
+  "stageLoadingSegmenter": "Loading the mask model",
+  "stageLoadingSegmenterHint": "Loads SAM 2.1 into memory.",
   "stageLoadingTranscriber": "Loading the speech model",
   "stageLoadingTranscriberHint": "Loads the Whisper speech model into memory.",
   "stageLoadingVlm": "Loading the vision-language model",
   "stageLoadingVlmHint": "Loads the vision-language model into memory.",
+  "stageMasking": "Cutting out objects",
+  "stageMaskingHint": "SAM 2.1 cuts the exact outline of each object, so it can be highlighted.",
   "stagePreparing": "Preparing",
   "stagePreparingHint": "Opens the video and reads its format.",
   "stageProxy": "Creating a proxy",
@@ -694,7 +850,17 @@
       }
     }
   },
+  "statusDescribed": "Described",
   "statusFailed": "Failed",
+  "statusImageAnalyzing": "Analyzing {percent}",
+  "@statusImageAnalyzing": {
+    "description": "Image status",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "statusIndexing": "Indexing {percent}",
   "@statusIndexing": {
     "placeholders": {
@@ -703,7 +869,17 @@
       }
     }
   },
+  "statusNotAnalyzed": "Not analyzed",
   "statusNotIndexed": "Not indexed",
+  "statusObjects": "{count, plural, =1{1 object} other{{count} objects}}",
+  "@statusObjects": {
+    "description": "Objects found",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "statusOutdated": "Needs re-index",
   "statusQueued": "Queued",
   "statusReady": "Ready",
@@ -716,7 +892,9 @@
     }
   },
   "statusWaitingForModel": "Waiting for model",
+  "tabDetails": "Details",
   "tabKeywords": "Keywords",
+  "tabObjects": "Objects",
   "tabScript": "Script",
   "tabSearch": "Search",
   "tagThreshold": "Tag sensitivity",

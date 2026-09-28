@@ -2,13 +2,23 @@ import 'package:emai_engine/emai_engine.dart' show AnalysisDepth, Thumbnail;
 
 import '../../core/json.dart';
 
-/// A video in the user's library.
+/// What a library item is.
+enum MediaKind {
+  video,
+  image;
+
+  static MediaKind parse(String? name) => name == 'image' ? image : video;
+}
+
+/// A video or still image in the user's library.
 class VideoItem {
   const VideoItem({
     required this.id,
     required this.path,
     required this.name,
     required this.addedAt,
+    this.kind = MediaKind.video,
+    this.objectCount = 0,
     this.durationSec = 0,
     this.width = 0,
     this.height = 0,
@@ -33,6 +43,8 @@ class VideoItem {
     path: j['path'] as String,
     name: j['name'] as String? ?? j['path'] as String,
     addedAt: DateTime.tryParse(j['added_at'] as String? ?? '') ?? DateTime.fromMillisecondsSinceEpoch(0),
+    kind: MediaKind.parse(j['kind'] as String?),
+    objectCount: asIntOr(j['objects'], 0),
     durationSec: asDoubleOr(j['duration_sec'], 0),
     width: asIntOr(j['width'], 0),
     height: asIntOr(j['height'], 0),
@@ -56,6 +68,10 @@ class VideoItem {
   final String path;
   final String name;
   final DateTime addedAt;
+  final MediaKind kind;
+
+  /// Located objects (images).
+  final int objectCount;
   final double durationSec;
   final int width;
   final int height;
@@ -87,6 +103,7 @@ class VideoItem {
   final String? proxyStatus;
 
   bool get hasProxy => proxyPath != null && proxyPath!.isNotEmpty;
+  bool get isImage => kind == MediaKind.image;
 
   double get aspectRatio => (width > 0 && height > 0) ? width / height : 16 / 9;
 
@@ -104,6 +121,7 @@ class VideoItem {
     AnalysisDepth? Function()? depth,
     AnalysisDepth? Function()? analyzedDepth,
     int? annotationCount,
+    int? objectCount,
     String? Function()? proxyPath,
     int? proxyHeight,
     int? proxyBytes,
@@ -113,6 +131,8 @@ class VideoItem {
     path: path,
     name: name,
     addedAt: addedAt,
+    kind: kind,
+    objectCount: objectCount ?? this.objectCount,
     durationSec: durationSec ?? this.durationSec,
     width: width ?? this.width,
     height: height ?? this.height,
@@ -137,6 +157,8 @@ class VideoItem {
     'path': path,
     'name': name,
     'added_at': addedAt.toIso8601String(),
+    if (kind == MediaKind.image) 'kind': 'image',
+    if (objectCount > 0) 'objects': objectCount,
     'duration_sec': durationSec,
     'width': width,
     'height': height,

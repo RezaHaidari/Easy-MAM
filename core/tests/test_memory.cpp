@@ -88,6 +88,8 @@ struct Harness {
         // Automatic settings depend on the machine; tests choose them explicitly.
         if (!memory.contains("exclusive_models")) memory["exclusive_models"] = false;
         if (!memory.contains("near_lossless")) memory["near_lossless"] = false;
+        // The fixture models are a few MB: count them all as large for the exclusive rule.
+        if (!memory.contains("small_model_mb")) memory["small_model_mb"] = 0;
         root = fs::temp_directory_path() / name;
         fs::remove_all(root);
         fs::create_directories(root);

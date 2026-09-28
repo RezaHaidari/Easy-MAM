@@ -4,6 +4,7 @@
 #include "decode/ffmpeg_frame_source.h"
 #include "embed/onnx_clip_model.h"
 #include "registry/registry.h"
+#include "segment/sam2_segmenter.h"
 #include "shots/histogram_shot_detector.h"
 #include "shots/transnetv2_shot_detector.h"
 #include "tokenize/clip_bpe_tokenizer.h"
@@ -57,6 +58,12 @@ void register_builtin_backends(BackendRegistry& r) {
     r.add_verifier("llama_mtmd", "Vision-language model on llama.cpp (Qwen3-VL, Gemma, ... GGUF)",
                    [](const ModelSpec& s, const RuntimeOptions& rt) { return std::make_shared<LlamaMtmdVerifier>(s, rt); });
 #endif
+
+    // Segmenters
+    r.add_segmenter("none", "No object masks",
+                    [](const ModelSpec&, const RuntimeOptions&) { return std::shared_ptr<ISegmenter>(); });
+    r.add_segmenter("onnx_sam2", "SAM 2 / 2.1 promptable segmentation (ONNX Runtime)",
+                    [](const ModelSpec& s, const RuntimeOptions& rt) { return std::make_shared<Sam2Segmenter>(s, rt); });
 
     // Transcribers
     r.add_transcriber("none", "No speech transcript",

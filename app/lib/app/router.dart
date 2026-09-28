@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import '../features/activity/activity_page.dart';
+import '../features/image_viewer/image_page.dart';
 import '../features/library/library_page.dart';
 import '../features/models/models_page.dart';
 import '../features/search/search_page.dart';
@@ -26,6 +27,13 @@ GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
               videoId: state.pathParameters['id']!,
               initialTime: double.tryParse(state.uri.queryParameters['t'] ?? ''),
             ),
+          ),
+        ),
+        GoRoute(
+          path: '/image/:id',
+          pageBuilder: (context, state) => NoTransitionPage(
+            key: state.pageKey,
+            child: ImagePage(imageId: state.pathParameters['id']!, select: state.uri.queryParameters['select']),
           ),
         ),
         GoRoute(

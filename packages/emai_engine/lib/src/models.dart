@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'json.dart';
 
 /// Metadata of a video file.
@@ -12,6 +14,7 @@ class VideoInfo {
     this.videoCodec = '',
     this.frameCount = 0,
     this.hasAudio = false,
+    this.isImage = false,
   });
 
   factory VideoInfo.fromJson(JsonMap j) => VideoInfo(
@@ -24,6 +27,7 @@ class VideoInfo {
     videoCodec: asString(j['video_codec']),
     frameCount: asInt(j['frame_count']),
     hasAudio: asBool(j['has_audio']),
+    isImage: asBool(j['is_image']),
   );
 
   final String path;
@@ -36,6 +40,9 @@ class VideoInfo {
   final int frameCount;
   final bool hasAudio;
 
+  /// A still image (analysed with `analyzeImage`).
+  final bool isImage;
+
   JsonMap toJson() => {
     'path': path,
     'duration_sec': durationSec,
@@ -46,6 +53,7 @@ class VideoInfo {
     'video_codec': videoCodec,
     'frame_count': frameCount,
     'has_audio': hasAudio,
+    if (isImage) 'is_image': true,
   };
 }
 
@@ -328,6 +336,7 @@ class Annotation {
     this.category = '',
     this.keywords = const [],
     this.scene,
+    this.region,
   });
 
   factory Annotation.fromJson(JsonMap j) => Annotation(
@@ -341,12 +350,16 @@ class Annotation {
     label: asString(j['label']),
     category: asString(j['category']),
     keywords: asStrings(j['keywords']),
-    scene: j['data'] is Map ? SceneDetails.fromJson(asMap(j['data'])) : null,
+    scene: j['data'] is Map && asString(j['kind']) != 'object' ? SceneDetails.fromJson(asMap(j['data'])) : null,
+    region: asString(j['kind']) == 'object' && j['data'] is Map ? ObjectRegion.fromJson(asMap(j['data'])) : null,
   );
 
   final String id;
 
-  /// `scene`, `speech`, `tag` or `safety`.
+  /// Where an `object` annotation is in its image (box and mask), else null.
+  final ObjectRegion? region;
+
+  /// `scene`, `speech`, `tag`, `safety`, or `object` (images).
   final String kind;
 
   /// Stage that produced it: `tags`, `speech` or `scenes`.
@@ -480,6 +493,97 @@ class VideoAnalysis {
   };
 }
 
+/// Where an object is in an image: a box and, when a segmenter ran, its exact mask.
+class ObjectRegion {
+  const ObjectRegion({required this.left, required this.top, required this.right, required this.bottom, this.mask});
+  factory ObjectRegion.fromJson(JsonMap j) {
+    final b = asList(j['box']).map((v) => asDouble(v)).toList();
+    return ObjectRegion(
+      left: b.isNotEmpty ? b[0] : 0,
+      top: b.length > 1 ? b[1] : 0,
+      right: b.length > 2 ? b[2] : 0,
+      bottom: b.length > 3 ? b[3] : 0,
+      mask: j['mask'] is Map ? ObjectMask.fromJson(asMap(j['mask'])) : null,
+    );
+  }
+
+  /// Box edges in 0..1 of the image width and height.
+  final double left, top, right, bottom;
+  final ObjectMask? mask;
+
+  double get width => right - left;
+  double get height => bottom - top;
+}
+
+/// A binary mask as run lengths over the row-major pixels, starting with a run of 0s.
+/// Stored smaller than the image (same aspect ratio): scale it to draw.
+class ObjectMask {
+  const ObjectMask({required this.width, required this.height, required this.rle, this.score = 0});
+  factory ObjectMask.fromJson(JsonMap j) => ObjectMask(
+    width: asInt(j['width']),
+    height: asInt(j['height']),
+    rle: asList(j['rle']).map((v) => asInt(v)).toList(growable: false),
+    score: asDouble(j['score']),
+  );
+  final int width;
+  final int height;
+  final List<int> rle;
+
+  /// Predicted mask quality (0..1).
+  final double score;
+
+  /// One byte per pixel: 1 inside the object, 0 outside.
+  Uint8List decode() {
+    final out = Uint8List(width * height);
+    var pos = 0;
+    var on = false;
+    for (final run in rle) {
+      final end = (pos + run).clamp(0, out.length);
+      if (on) out.fillRange(pos, end, 1);
+      pos = end;
+      on = !on;
+    }
+    return out;
+  }
+
+  /// Fraction of the pixels inside the object.
+  double get coverage {
+    var inside = 0;
+    for (var i = 1; i < rle.length; i += 2) {
+      inside += rle[i];
+    }
+    return width * height == 0 ? 0 : inside / (width * height);
+  }
+}
+
+/// The result of [EmaiEngine.analyzeImage].
+class ImageResult {
+  const ImageResult({
+    required this.image,
+    required this.info,
+    required this.analysis,
+    required this.stages,
+    required this.counts,
+    required this.elapsedSec,
+  });
+  factory ImageResult.fromJson(JsonMap j) => ImageResult(
+    image: asString(j['image']),
+    info: VideoInfo.fromJson(asMap(j['info'])),
+    analysis: VideoAnalysis.fromJson(asMap(j['analysis'])),
+    stages: asStrings(j['stages']),
+    counts: asMap(j['counts']).map((k, v) => MapEntry(k, asInt(v))),
+    elapsedSec: asDouble(j['elapsed_sec']),
+  );
+  final String image;
+
+  /// Upright size of the image.
+  final VideoInfo info;
+  final VideoAnalysis analysis;
+  final List<String> stages;
+  final Map<String, int> counts;
+  final double elapsedSec;
+}
+
 class AnalyzeResult {
   const AnalyzeResult({required this.analysis, required this.stages, required this.counts, required this.elapsedSec});
   factory AnalyzeResult.fromJson(JsonMap j) => AnalyzeResult(
@@ -497,10 +601,18 @@ class AnalyzeResult {
 }
 
 class SearchMatch {
-  const SearchMatch({required this.kind, required this.text, required this.start, required this.end, this.score = 0});
+  const SearchMatch({
+    required this.kind,
+    required this.text,
+    required this.start,
+    required this.end,
+    this.score = 0,
+    this.annotation = '',
+  });
   factory SearchMatch.fromJson(JsonMap j) => SearchMatch(
     kind: asString(j['kind']),
     text: asString(j['text']),
+    annotation: asString(j['annotation']),
     start: asDouble(j['start']),
     end: asDouble(j['end']),
     score: asDouble(j['score']),
@@ -510,9 +622,12 @@ class SearchMatch {
   final double start;
   final double end;
   final double score;
+
+  /// The annotation that matched (an image object's id opens with that object selected).
+  final String annotation;
 }
 
-/// A moment in a video that matches a search.
+/// A moment in a video (or an image) that matches a search.
 class SearchHit {
   const SearchHit({
     required this.video,
@@ -522,10 +637,12 @@ class SearchHit {
     this.title = '',
     this.sources = const [],
     this.matches = const [],
+    this.isImage = false,
   });
 
   factory SearchHit.fromJson(JsonMap j) => SearchHit(
     video: asString(j['video']),
+    isImage: asString(j['media']) == 'image',
     start: asDouble(j['start']),
     end: asDouble(j['end']),
     score: asDouble(j['score']),
@@ -535,6 +652,9 @@ class SearchHit {
   );
 
   final String video;
+
+  /// The hit is a still image (start and end are 0).
+  final bool isImage;
   final double start;
   final double end;
   final double score;

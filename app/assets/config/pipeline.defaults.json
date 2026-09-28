@@ -80,5 +80,28 @@
         "frames": 5
       }
     }
+  },
+  "images": {
+    "prompt_file": "prompts/describe_image.en.txt",
+    "locate_prompt_file": "prompts/locate_objects.en.txt",
+    "decode_max_side": 1600,
+    "mask_max_side": 1024,
+    "depths": {
+      "quick": {
+        "objects": false,
+        "image_max_side": 672,
+        "max_objects": 0
+      },
+      "standard": {
+        "objects": true,
+        "image_max_side": 896,
+        "max_objects": 40
+      },
+      "deep": {
+        "objects": true,
+        "image_max_side": 1120,
+        "max_objects": 60
+      }
+    }
   }
 }

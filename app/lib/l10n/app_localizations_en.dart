@@ -108,6 +108,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activityKindDownload => 'Model download';
 
   @override
+  String get activityKindImage => 'Image analysis';
+
+  @override
   String get activityKindIndex => 'Indexing';
 
   @override
@@ -237,10 +240,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activityWhatWentWrong => 'What went wrong';
 
   @override
+  String get addFolder => 'Folder…';
+
+  @override
+  String get addFolderButton => 'Add folder';
+
+  @override
   String get addFolderConfirm => 'Add model';
 
   @override
   String get addFromFolder => 'Add from folder';
+
+  @override
+  String get addImages => 'Images…';
+
+  @override
+  String get addMedia => 'Add';
+
+  @override
+  String get addVideos => 'Videos…';
+
+  @override
+  String addedItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Added $count items', one: 'Added 1 item');
+    return '$_temp0';
+  }
+
+  @override
+  String addingItems(int done, int total) {
+    return 'Adding $done of $total…';
+  }
 
   @override
   String analysisFailed(String message) {
@@ -249,6 +278,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get analyze => 'Analyze';
+
+  @override
+  String get analyzeImage => 'Analyze image';
+
+  @override
+  String analyzeImageWith(String depth) {
+    return 'Analyze · $depth';
+  }
 
   @override
   String analyzeWith(String depth) {
@@ -280,6 +317,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get back => 'Back';
 
   @override
+  String get boxOnly => 'box';
+
+  @override
   String get cacheCleared => 'Analysis cache cleared';
 
   @override
@@ -308,6 +348,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clearCacheTitle => 'Clear the analysis cache?';
+
+  @override
+  String clearSelection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Clear selection ($count)',
+      one: 'Clear selection',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get computeDevice => 'Compute device';
@@ -370,6 +421,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get depthStandardHint => 'One description per shot: balanced';
 
   @override
+  String get detailActions => 'Actions';
+
+  @override
+  String get detailAnimals => 'Animals';
+
+  @override
+  String get detailObjects => 'Things';
+
+  @override
+  String get detailPeople => 'People';
+
+  @override
+  String get detailSetting => 'Setting';
+
+  @override
+  String get detailSport => 'Sport';
+
+  @override
   String get deviceAuto => 'Automatic';
 
   @override
@@ -397,6 +466,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get emptyLibrarySubtitle =>
       'Drop video files here or browse. Search them with plain words like \"a red car\" or \"people cheering\" — all offline.';
+
+  @override
+  String get emptyLibrarySubtitleMedia =>
+      'Drop videos, images or whole folders here. Everything is described, tagged and made searchable on this computer.';
 
   @override
   String get emptyLibraryTitle => 'Find any moment in your videos';
@@ -458,7 +531,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterAll => 'All';
 
   @override
+  String filterAllMedia(int count) {
+    return 'All · $count';
+  }
+
+  @override
+  String filterImages(int count) {
+    return 'Images · $count';
+  }
+
+  @override
   String get filterScript => 'Filter the script…';
+
+  @override
+  String filterVideos(int count) {
+    return 'Videos · $count';
+  }
+
+  @override
+  String get fitImage => 'Fit';
+
+  @override
+  String get folderHasNoMedia => 'No videos or images in that folder.';
 
   @override
   String fpsShort(String value) {
@@ -525,6 +619,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hintValidation => 'Some checks failed, so results may be wrong. Reinstall the model or export it again.';
 
   @override
+  String imageAnalyzingStage(String stage) {
+    return 'Analyzing: $stage';
+  }
+
+  @override
+  String get imageDepthDeepHint => 'More detail (larger image) and up to 60 objects. Slower.';
+
+  @override
+  String get imageDepthQuickHint => 'Description and keywords, no object outlines. About 5 s per image.';
+
+  @override
+  String get imageDepthStandardHint => 'Also finds up to 40 objects and cuts their outlines. About 15–20 s per image.';
+
+  @override
+  String get imageDepthTooltip => 'How thoroughly the image is analysed';
+
+  @override
+  String get imageHit => 'Image';
+
+  @override
+  String get imagesTypeGroup => 'Images';
+
+  @override
   String importDepth(String depth) {
     return 'Depth: $depth';
   }
@@ -560,7 +677,30 @@ class AppLocalizationsEn extends AppLocalizations {
       'How long an unused model stays loaded. Its large working buffers are released after one idle minute either way.';
 
   @override
+  String get keywordGroupObjects => 'Objects';
+
+  @override
+  String get keywordGroupTags => 'Tags';
+
+  @override
+  String get keywordGroupThings => 'Things and place';
+
+  @override
+  String keywordShowsObjects(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Highlights $count objects',
+      one: 'Highlights 1 object',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get keywordsEmpty => 'Keywords appear here once the video\'s script has been written.';
+
+  @override
+  String get keywordsHint => 'Select a keyword to highlight it on the image; ⌘/Ctrl-click selects several.';
 
   @override
   String get kindSafety => 'Safety';
@@ -646,6 +786,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get librarySubtitleEmpty => 'Import a video to start finding moments in it.';
 
   @override
+  String librarySubtitleMixed(int videos, int images) {
+    String _temp0 = intl.Intl.pluralLogic(
+      videos,
+      locale: localeName,
+      other: '$videos videos',
+      one: '1 video',
+      zero: '',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      images,
+      locale: localeName,
+      other: ' · $images images',
+      one: ' · 1 image',
+      zero: '',
+    );
+    return '$_temp0$_temp1';
+  }
+
+  @override
   String get licenseReview => 'Check this license before commercial use';
 
   @override
@@ -653,6 +812,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get markWrong => 'Wrong';
+
+  @override
+  String get maskOutlines => 'Outlines';
+
+  @override
+  String get masksNeedModels =>
+      'Install a vision-language model and SAM 2.1 (Object masks) on the Models page to find and outline the objects in images.';
 
   @override
   String get maxVerified => 'Moments verified per search';
@@ -775,13 +941,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nextFrame => 'Next frame';
 
   @override
+  String get nextImage => 'Next image';
+
+  @override
   String get nextMoment => 'Next moment (K)';
+
+  @override
+  String get noDescriptionYet => 'Analyze the image to get its description.';
 
   @override
   String get noEncoderBanner => 'Install a frame encoder model to start analysing videos.';
 
   @override
+  String get noKeywordsYet => 'Analyze the image to get its keywords.';
+
+  @override
   String get noMoments => 'Nothing found. Try other words, or lower the detection threshold in Settings.';
+
+  @override
+  String get noObjectsYet => 'No objects yet';
 
   @override
   String get noScriptMatches => 'Nothing in the script matches this filter.';
@@ -797,6 +975,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noSearchesTitle => 'What are you looking for?';
+
+  @override
+  String objectsAndMasks(int objects, int masks) {
+    String _temp0 = intl.Intl.pluralLogic(objects, locale: localeName, other: '$objects objects', one: '1 object');
+    return '$_temp0 · $masks masks';
+  }
 
   @override
   String get onScreenText => 'On-screen text';
@@ -832,6 +1016,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get previousFrame => 'Previous frame';
+
+  @override
+  String get previousImage => 'Previous image';
 
   @override
   String get previousMoment => 'Previous moment (J)';
@@ -926,6 +1113,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reanalyze => 'Rewrite';
 
   @override
+  String get reanalyzeImage => 'Analyze again';
+
+  @override
   String get rebuildProxy => 'Rebuild proxy';
 
   @override
@@ -957,6 +1147,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roleEncoderDescription => 'Turns video frames and your search text into comparable vectors. Required.';
+
+  @override
+  String get roleSegmenter => 'Object masks (segmenter)';
+
+  @override
+  String get roleSegmenterDescription =>
+      'Cuts the exact outline of each object found in an image, so selecting a keyword highlights it. Optional; needs the vision-language model.';
 
   @override
   String get roleShots => 'Shot detector';
@@ -1091,6 +1288,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get showAllMasks => 'All masks';
+
+  @override
   String get showOnTimeline => 'Show on timeline';
 
   @override
@@ -1135,16 +1335,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stageAudioHint => 'Decodes the soundtrack for transcription.';
 
   @override
+  String get stageDecoding => 'Reading the image';
+
+  @override
+  String get stageDecodingHint => 'Opens the file and turns it upright (EXIF orientation).';
+
+  @override
+  String get stageDescribing => 'Describing and finding objects';
+
+  @override
+  String get stageDescribingHint =>
+      'The vision-language model writes the full description, then lists every notable object with its position.';
+
+  @override
   String get stageDownloading => 'Downloading files';
 
   @override
   String get stageDownloadingHint => 'Fetches the model files and checks them.';
 
   @override
+  String get stageEmbedding => 'Encoding for visual search';
+
+  @override
+  String get stageEmbeddingHint => 'The frame encoder turns the image into a vector, so visual search finds it.';
+
+  @override
   String get stageIndexing => 'Reading and encoding frames';
 
   @override
   String get stageIndexingHint => 'Decodes frames and turns each one into a search vector with the frame encoder.';
+
+  @override
+  String get stageLoadingSegmenter => 'Loading the mask model';
+
+  @override
+  String get stageLoadingSegmenterHint => 'Loads SAM 2.1 into memory.';
 
   @override
   String get stageLoadingTranscriber => 'Loading the speech model';
@@ -1157,6 +1382,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stageLoadingVlmHint => 'Loads the vision-language model into memory.';
+
+  @override
+  String get stageMasking => 'Cutting out objects';
+
+  @override
+  String get stageMaskingHint => 'SAM 2.1 cuts the exact outline of each object, so it can be highlighted.';
 
   @override
   String get stagePreparing => 'Preparing';
@@ -1246,7 +1477,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get statusDescribed => 'Described';
+
+  @override
   String get statusFailed => 'Failed';
+
+  @override
+  String statusImageAnalyzing(String percent) {
+    return 'Analyzing $percent';
+  }
 
   @override
   String statusIndexing(String percent) {
@@ -1254,7 +1493,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get statusNotAnalyzed => 'Not analyzed';
+
+  @override
   String get statusNotIndexed => 'Not indexed';
+
+  @override
+  String statusObjects(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count objects', one: '1 object');
+    return '$_temp0';
+  }
 
   @override
   String get statusOutdated => 'Needs re-index';
@@ -1281,7 +1529,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusWaitingForModel => 'Waiting for model';
 
   @override
+  String get tabDetails => 'Details';
+
+  @override
   String get tabKeywords => 'Keywords';
+
+  @override
+  String get tabObjects => 'Objects';
 
   @override
   String get tabScript => 'Script';

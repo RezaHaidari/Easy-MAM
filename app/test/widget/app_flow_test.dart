@@ -39,7 +39,8 @@ void main() {
   testWidgets('empty library invites the user to import', (tester) async {
     await pumpApp(tester, TestHarness());
     expect(find.text('Find any moment in your videos'), findsOneWidget);
-    expect(find.text('Import videos'), findsOneWidget);
+    expect(find.text('Add'), findsOneWidget);
+    expect(find.text('Folder…'), findsOneWidget);
     expect(find.text('Library'), findsWidgets);
   });
 

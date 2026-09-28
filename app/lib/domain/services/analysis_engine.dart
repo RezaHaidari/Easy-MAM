@@ -32,6 +32,9 @@ abstract interface class AnalysisEngine {
   /// Extract the time-coded script of an indexed video (streams [AnnotationEvent]s).
   AnalysisJob<AnalyzeResult> analyze(AnalyzeRequest request);
 
+  /// Tags, a full description, located objects and their masks for a still image.
+  AnalysisJob<ImageResult> analyzeImage(AnalyzeImageRequest request);
+
   /// Search the whole library: descriptions, transcript, tags and visual matches.
   AnalysisJob<SearchResult> search(SearchRequest request);
 

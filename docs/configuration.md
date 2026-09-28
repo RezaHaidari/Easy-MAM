@@ -45,7 +45,8 @@ be edited by hand. Keys the app does not know are kept.
 {
   "theme": "system",
   "active_models": { "frame_encoder": "siglip2-base-p16-224", "verifier": "qwen3-vl-4b-instruct-q4_k_m",
-                     "transcriber": "whisper-large-v3-turbo-q5_0", "shot_detector": "histogram" },
+                     "transcriber": "whisper-large-v3-turbo-q5_0", "segmenter": "sam2.1-hiera-tiny",
+                     "shot_detector": "histogram" },
   "onnx_provider": "auto",
   "threads": 0,
   "gpu_layers": null,
@@ -57,6 +58,7 @@ be edited by hand. Keys the app does not know are kept.
   "keep_models_minutes": 15,
   "memory_limit_gb": 0,
   "proxy_preview": true,
+  "exact_results": false,
   "log_level": "info",
   "pipeline": { "smoothing": { "window_sec": 4 } }
 }
@@ -208,6 +210,10 @@ Engine keys (`runtime.memory` in the engine config; the app writes
 | `analysis.tag_top_k` | `5` | a tag must also rank among the k best vocabulary entries of the frame |
 | `analysis.describe_prompt_file` | `prompts/describe.en.txt` | scene description instruction (`{{start}}`, `{{end}}`, `{{frames}}` …) |
 | `analysis.speech_language` | `auto` | default spoken language (the app's setting overrides it per request) |
+| `images.prompt_file` / `images.locate_prompt_file` | `prompts/describe_image.en.txt` / `prompts/locate_objects.en.txt` | the description and object-finding questions for still images |
+| `images.decode_max_side` | `1600` | working size of an image |
+| `images.mask_max_side` | `1024` | long side of stored object masks |
+| `images.depths.<quick\|standard\|deep>` | quick: no objects, 672 px; standard: 40 objects, 896 px; deep: 60 objects, 1120 px | `objects`, `image_max_side` (sent to the vision-language model), `max_objects` |
 | `analysis.parallel_scenes` | `auto` | segments described at once: `auto` measures, a number caps it, `1` = one at a time |
 | `analysis.depths.<quick\|standard\|deep>` | see defaults | `use_shots`, `max_window_sec`, `min_window_sec`, `frames` per described window |
 

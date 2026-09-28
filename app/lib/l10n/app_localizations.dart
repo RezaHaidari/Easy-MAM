@@ -277,6 +277,12 @@ abstract class AppLocalizations {
   /// **'Model download'**
   String get activityKindDownload;
 
+  /// No description provided for @activityKindImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image analysis'**
+  String get activityKindImage;
+
   /// No description provided for @activityKindIndex.
   ///
   /// In en, this message translates to:
@@ -487,6 +493,18 @@ abstract class AppLocalizations {
   /// **'What went wrong'**
   String get activityWhatWentWrong;
 
+  /// No description provided for @addFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder…'**
+  String get addFolder;
+
+  /// No description provided for @addFolderButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add folder'**
+  String get addFolderButton;
+
   /// No description provided for @addFolderConfirm.
   ///
   /// In en, this message translates to:
@@ -499,6 +517,36 @@ abstract class AppLocalizations {
   /// **'Add from folder'**
   String get addFromFolder;
 
+  /// No description provided for @addImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Images…'**
+  String get addImages;
+
+  /// No description provided for @addMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addMedia;
+
+  /// No description provided for @addVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos…'**
+  String get addVideos;
+
+  /// Import finished
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Added 1 item} other{Added {count} items}}'**
+  String addedItems(int count);
+
+  /// Import progress
+  ///
+  /// In en, this message translates to:
+  /// **'Adding {done} of {total}…'**
+  String addingItems(int done, int total);
+
   /// No description provided for @analysisFailed.
   ///
   /// In en, this message translates to:
@@ -510,6 +558,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Analyze'**
   String get analyze;
+
+  /// No description provided for @analyzeImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze image'**
+  String get analyzeImage;
+
+  /// Card menu
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze · {depth}'**
+  String analyzeImageWith(String depth);
 
   /// No description provided for @analyzeWith.
   ///
@@ -558,6 +618,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get back;
+
+  /// No description provided for @boxOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'box'**
+  String get boxOnly;
 
   /// No description provided for @cacheCleared.
   ///
@@ -618,6 +684,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear the analysis cache?'**
   String get clearCacheTitle;
+
+  /// Clear selected objects
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Clear selection} other{Clear selection ({count})}}'**
+  String clearSelection(int count);
 
   /// No description provided for @computeDevice.
   ///
@@ -727,6 +799,42 @@ abstract class AppLocalizations {
   /// **'One description per shot: balanced'**
   String get depthStandardHint;
 
+  /// No description provided for @detailActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions'**
+  String get detailActions;
+
+  /// No description provided for @detailAnimals.
+  ///
+  /// In en, this message translates to:
+  /// **'Animals'**
+  String get detailAnimals;
+
+  /// No description provided for @detailObjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Things'**
+  String get detailObjects;
+
+  /// No description provided for @detailPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get detailPeople;
+
+  /// No description provided for @detailSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting'**
+  String get detailSetting;
+
+  /// No description provided for @detailSport.
+  ///
+  /// In en, this message translates to:
+  /// **'Sport'**
+  String get detailSport;
+
   /// No description provided for @deviceAuto.
   ///
   /// In en, this message translates to:
@@ -774,6 +882,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drop video files here or browse. Search them with plain words like \"a red car\" or \"people cheering\" — all offline.'**
   String get emptyLibrarySubtitle;
+
+  /// No description provided for @emptyLibrarySubtitleMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop videos, images or whole folders here. Everything is described, tagged and made searchable on this computer.'**
+  String get emptyLibrarySubtitleMedia;
 
   /// No description provided for @emptyLibraryTitle.
   ///
@@ -871,11 +985,41 @@ abstract class AppLocalizations {
   /// **'All'**
   String get filterAll;
 
+  /// Filter chip
+  ///
+  /// In en, this message translates to:
+  /// **'All · {count}'**
+  String filterAllMedia(int count);
+
+  /// Filter chip
+  ///
+  /// In en, this message translates to:
+  /// **'Images · {count}'**
+  String filterImages(int count);
+
   /// No description provided for @filterScript.
   ///
   /// In en, this message translates to:
   /// **'Filter the script…'**
   String get filterScript;
+
+  /// Filter chip
+  ///
+  /// In en, this message translates to:
+  /// **'Videos · {count}'**
+  String filterVideos(int count);
+
+  /// No description provided for @fitImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit'**
+  String get fitImage;
+
+  /// No description provided for @folderHasNoMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'No videos or images in that folder.'**
+  String get folderHasNoMedia;
 
   /// No description provided for @fpsShort.
   ///
@@ -985,6 +1129,48 @@ abstract class AppLocalizations {
   /// **'Some checks failed, so results may be wrong. Reinstall the model or export it again.'**
   String get hintValidation;
 
+  /// Header while analyzing
+  ///
+  /// In en, this message translates to:
+  /// **'Analyzing: {stage}'**
+  String imageAnalyzingStage(String stage);
+
+  /// No description provided for @imageDepthDeepHint.
+  ///
+  /// In en, this message translates to:
+  /// **'More detail (larger image) and up to 60 objects. Slower.'**
+  String get imageDepthDeepHint;
+
+  /// No description provided for @imageDepthQuickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Description and keywords, no object outlines. About 5 s per image.'**
+  String get imageDepthQuickHint;
+
+  /// No description provided for @imageDepthStandardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Also finds up to 40 objects and cuts their outlines. About 15–20 s per image.'**
+  String get imageDepthStandardHint;
+
+  /// No description provided for @imageDepthTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'How thoroughly the image is analysed'**
+  String get imageDepthTooltip;
+
+  /// No description provided for @imageHit.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get imageHit;
+
+  /// No description provided for @imagesTypeGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Images'**
+  String get imagesTypeGroup;
+
   /// No description provided for @importDepth.
   ///
   /// In en, this message translates to:
@@ -1039,11 +1225,41 @@ abstract class AppLocalizations {
   /// **'How long an unused model stays loaded. Its large working buffers are released after one idle minute either way.'**
   String get keepModelsReadyDescription;
 
+  /// No description provided for @keywordGroupObjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Objects'**
+  String get keywordGroupObjects;
+
+  /// No description provided for @keywordGroupTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get keywordGroupTags;
+
+  /// No description provided for @keywordGroupThings.
+  ///
+  /// In en, this message translates to:
+  /// **'Things and place'**
+  String get keywordGroupThings;
+
+  /// Keyword tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Highlights 1 object} other{Highlights {count} objects}}'**
+  String keywordShowsObjects(int count);
+
   /// No description provided for @keywordsEmpty.
   ///
   /// In en, this message translates to:
   /// **'Keywords appear here once the video\'s script has been written.'**
   String get keywordsEmpty;
+
+  /// No description provided for @keywordsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a keyword to highlight it on the image; ⌘/Ctrl-click selects several.'**
+  String get keywordsHint;
 
   /// No description provided for @kindSafety.
   ///
@@ -1201,6 +1417,12 @@ abstract class AppLocalizations {
   /// **'Import a video to start finding moments in it.'**
   String get librarySubtitleEmpty;
 
+  /// Library subtitle with counts
+  ///
+  /// In en, this message translates to:
+  /// **'{videos, plural, =0{} =1{1 video} other{{videos} videos}}{images, plural, =0{} =1{ · 1 image} other{ · {images} images}}'**
+  String librarySubtitleMixed(int videos, int images);
+
   /// No description provided for @licenseReview.
   ///
   /// In en, this message translates to:
@@ -1218,6 +1440,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Wrong'**
   String get markWrong;
+
+  /// No description provided for @maskOutlines.
+  ///
+  /// In en, this message translates to:
+  /// **'Outlines'**
+  String get maskOutlines;
+
+  /// No description provided for @masksNeedModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Install a vision-language model and SAM 2.1 (Object masks) on the Models page to find and outline the objects in images.'**
+  String get masksNeedModels;
 
   /// No description provided for @maxVerified.
   ///
@@ -1417,11 +1651,23 @@ abstract class AppLocalizations {
   /// **'Next frame'**
   String get nextFrame;
 
+  /// No description provided for @nextImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next image'**
+  String get nextImage;
+
   /// No description provided for @nextMoment.
   ///
   /// In en, this message translates to:
   /// **'Next moment (K)'**
   String get nextMoment;
+
+  /// No description provided for @noDescriptionYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze the image to get its description.'**
+  String get noDescriptionYet;
 
   /// No description provided for @noEncoderBanner.
   ///
@@ -1429,11 +1675,23 @@ abstract class AppLocalizations {
   /// **'Install a frame encoder model to start analysing videos.'**
   String get noEncoderBanner;
 
+  /// No description provided for @noKeywordsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze the image to get its keywords.'**
+  String get noKeywordsYet;
+
   /// No description provided for @noMoments.
   ///
   /// In en, this message translates to:
   /// **'Nothing found. Try other words, or lower the detection threshold in Settings.'**
   String get noMoments;
+
+  /// No description provided for @noObjectsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No objects yet'**
+  String get noObjectsYet;
 
   /// No description provided for @noScriptMatches.
   ///
@@ -1458,6 +1716,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What are you looking for?'**
   String get noSearchesTitle;
+
+  /// Canvas status
+  ///
+  /// In en, this message translates to:
+  /// **'{objects, plural, =1{1 object} other{{objects} objects}} · {masks} masks'**
+  String objectsAndMasks(int objects, int masks);
 
   /// No description provided for @onScreenText.
   ///
@@ -1524,6 +1788,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Previous frame'**
   String get previousFrame;
+
+  /// No description provided for @previousImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous image'**
+  String get previousImage;
 
   /// No description provided for @previousMoment.
   ///
@@ -1693,6 +1963,12 @@ abstract class AppLocalizations {
   /// **'Rewrite'**
   String get reanalyze;
 
+  /// No description provided for @reanalyzeImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze again'**
+  String get reanalyzeImage;
+
   /// No description provided for @rebuildProxy.
   ///
   /// In en, this message translates to:
@@ -1758,6 +2034,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turns video frames and your search text into comparable vectors. Required.'**
   String get roleEncoderDescription;
+
+  /// No description provided for @roleSegmenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Object masks (segmenter)'**
+  String get roleSegmenter;
+
+  /// No description provided for @roleSegmenterDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Cuts the exact outline of each object found in an image, so selecting a keyword highlights it. Optional; needs the vision-language model.'**
+  String get roleSegmenterDescription;
 
   /// No description provided for @roleShots.
   ///
@@ -1993,6 +2281,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 shot} other{{count} shots}}'**
   String shotsCount(int count);
 
+  /// No description provided for @showAllMasks.
+  ///
+  /// In en, this message translates to:
+  /// **'All masks'**
+  String get showAllMasks;
+
   /// No description provided for @showOnTimeline.
   ///
   /// In en, this message translates to:
@@ -2065,6 +2359,30 @@ abstract class AppLocalizations {
   /// **'Decodes the soundtrack for transcription.'**
   String get stageAudioHint;
 
+  /// No description provided for @stageDecoding.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the image'**
+  String get stageDecoding;
+
+  /// No description provided for @stageDecodingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the file and turns it upright (EXIF orientation).'**
+  String get stageDecodingHint;
+
+  /// No description provided for @stageDescribing.
+  ///
+  /// In en, this message translates to:
+  /// **'Describing and finding objects'**
+  String get stageDescribing;
+
+  /// No description provided for @stageDescribingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The vision-language model writes the full description, then lists every notable object with its position.'**
+  String get stageDescribingHint;
+
   /// No description provided for @stageDownloading.
   ///
   /// In en, this message translates to:
@@ -2077,6 +2395,18 @@ abstract class AppLocalizations {
   /// **'Fetches the model files and checks them.'**
   String get stageDownloadingHint;
 
+  /// No description provided for @stageEmbedding.
+  ///
+  /// In en, this message translates to:
+  /// **'Encoding for visual search'**
+  String get stageEmbedding;
+
+  /// No description provided for @stageEmbeddingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The frame encoder turns the image into a vector, so visual search finds it.'**
+  String get stageEmbeddingHint;
+
   /// No description provided for @stageIndexing.
   ///
   /// In en, this message translates to:
@@ -2088,6 +2418,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Decodes frames and turns each one into a search vector with the frame encoder.'**
   String get stageIndexingHint;
+
+  /// No description provided for @stageLoadingSegmenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the mask model'**
+  String get stageLoadingSegmenter;
+
+  /// No description provided for @stageLoadingSegmenterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Loads SAM 2.1 into memory.'**
+  String get stageLoadingSegmenterHint;
 
   /// No description provided for @stageLoadingTranscriber.
   ///
@@ -2112,6 +2454,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loads the vision-language model into memory.'**
   String get stageLoadingVlmHint;
+
+  /// No description provided for @stageMasking.
+  ///
+  /// In en, this message translates to:
+  /// **'Cutting out objects'**
+  String get stageMasking;
+
+  /// No description provided for @stageMaskingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'SAM 2.1 cuts the exact outline of each object, so it can be highlighted.'**
+  String get stageMaskingHint;
 
   /// No description provided for @stagePreparing.
   ///
@@ -2269,11 +2623,23 @@ abstract class AppLocalizations {
   /// **'Creating proxy {percent}'**
   String statusCreatingProxy(String percent);
 
+  /// No description provided for @statusDescribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Described'**
+  String get statusDescribed;
+
   /// No description provided for @statusFailed.
   ///
   /// In en, this message translates to:
   /// **'Failed'**
   String get statusFailed;
+
+  /// Image status
+  ///
+  /// In en, this message translates to:
+  /// **'Analyzing {percent}'**
+  String statusImageAnalyzing(String percent);
 
   /// No description provided for @statusIndexing.
   ///
@@ -2281,11 +2647,23 @@ abstract class AppLocalizations {
   /// **'Indexing {percent}'**
   String statusIndexing(String percent);
 
+  /// No description provided for @statusNotAnalyzed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not analyzed'**
+  String get statusNotAnalyzed;
+
   /// No description provided for @statusNotIndexed.
   ///
   /// In en, this message translates to:
   /// **'Not indexed'**
   String get statusNotIndexed;
+
+  /// Objects found
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 object} other{{count} objects}}'**
+  String statusObjects(int count);
 
   /// No description provided for @statusOutdated.
   ///
@@ -2317,11 +2695,23 @@ abstract class AppLocalizations {
   /// **'Waiting for model'**
   String get statusWaitingForModel;
 
+  /// No description provided for @tabDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get tabDetails;
+
   /// No description provided for @tabKeywords.
   ///
   /// In en, this message translates to:
   /// **'Keywords'**
   String get tabKeywords;
+
+  /// No description provided for @tabObjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Objects'**
+  String get tabObjects;
 
   /// No description provided for @tabScript.
   ///

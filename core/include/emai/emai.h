@@ -9,7 +9,7 @@
  *    NativeCallable.listener) to read events after the callback returns.
  *  - Synchronous calls return an envelope: {"ok": true, ...} or
  *    {"ok": false, "error": {"code": "...", "message": "..."}}.
- *  - Jobs (index, query, analyze, search) run on engine threads. Callbacks are invoked from those
+ *  - Jobs (index, query, analyze, image, search) run on engine threads. Callbacks are invoked from those
  *    threads. Each job emits exactly one terminal event: "done", "error" or
  *    "cancelled".
  */
@@ -32,7 +32,7 @@ extern "C" {
 #define EMAI_API __attribute__((visibility("default")))
 #endif
 
-#define EMAI_ABI_VERSION 3
+#define EMAI_ABI_VERSION 4
 
 typedef struct emai_engine emai_engine;
 typedef int64_t emai_job_id;
@@ -78,6 +78,11 @@ EMAI_API emai_job_id emai_query(emai_engine* engine, const char* request_json, e
 /* "Describe everything": request {"video", "depth": "quick|standard|deep", "stages": [...]}.
  * Emits "annotation" events as the time-coded script is extracted. Needs an indexed video. */
 EMAI_API emai_job_id emai_analyze_video(emai_engine* engine, const char* request_json, emai_event_callback callback,
+                                        void* user_data);
+/* Still images: request {"image", "depth": "quick|standard|deep", "force"}. Tags, a full description,
+ * located objects with boxes and (with a segmenter model) pixel masks; read back with emai_get_analysis
+ * ({"video": <image path>}). */
+EMAI_API emai_job_id emai_analyze_image(emai_engine* engine, const char* request_json, emai_event_callback callback,
                                         void* user_data);
 /* Library-wide hybrid search: request {"query", "videos": [...], "kinds": [...], "visual", "limit"}. */
 EMAI_API emai_job_id emai_search(emai_engine* engine, const char* request_json, emai_event_callback callback,

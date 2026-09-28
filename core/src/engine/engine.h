@@ -47,6 +47,8 @@ public:
     JobId start_query(const Json& request, EventSink sink);
     JobId start_analyze(const Json& request, EventSink sink);
     JobId start_search(const Json& request, EventSink sink);
+    // {"image", "depth", "force"}: tags, description, located objects and their masks.
+    JobId start_image(const Json& request, EventSink sink);
     // {"video"} -> the stored analysis document, or null when the video was never analyzed.
     Json get_analysis(const Json& request);
     bool cancel(JobId id);
@@ -103,6 +105,7 @@ private:
     std::shared_ptr<IEmbeddingModel> encoder_for(const EngineConfig& config);
     std::shared_ptr<IVerifier> verifier_for(const EngineConfig& config);
     std::shared_ptr<ITranscriber> transcriber_for(const EngineConfig& config);
+    std::shared_ptr<ISegmenter> segmenter_for(const EngineConfig& config);
     std::shared_ptr<const EngineConfig> snapshot() const;
 
     BackendRegistry registry_;
@@ -113,6 +116,7 @@ private:
     ModelSlot<IEmbeddingModel> encoder_;
     ModelSlot<IVerifier> verifier_;
     ModelSlot<ITranscriber> transcriber_;
+    ModelSlot<ISegmenter> segmenter_;
     TextEmbeddingCache text_cache_;
     DataCache data_cache_;
 

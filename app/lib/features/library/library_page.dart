@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:emai_engine/emai_engine.dart' show AnalysisDepth;
 import 'package:file_selector/file_selector.dart';
@@ -15,39 +16,113 @@ import '../../shared/widgets/page_header.dart';
 import '../models/models_controller.dart';
 import '../script/widgets/script_panel.dart' show depthLabel;
 import '../settings/settings_controller.dart';
+import '../../domain/entities/video_item.dart';
 import 'library_controller.dart';
 import 'widgets/drop_zone.dart';
+import 'widgets/image_card.dart';
 import 'widgets/video_card.dart';
 
-class LibraryPage extends ConsumerWidget {
+/// Which items the library grid shows.
+enum MediaFilter { all, videos, images }
+
+class LibraryPage extends ConsumerStatefulWidget {
   const LibraryPage({super.key});
 
-  Future<void> _browse(BuildContext context, WidgetRef ref) async {
+  @override
+  ConsumerState<LibraryPage> createState() => _LibraryPageState();
+}
+
+class _LibraryPageState extends ConsumerState<LibraryPage> {
+  var _filter = MediaFilter.all;
+
+  Future<void> _browse({required bool images}) async {
+    final l10n = context.l10n;
     final files = await openFiles(
-      acceptedTypeGroups: [XTypeGroup(label: context.l10n.videosTypeGroup, extensions: videoExtensions.toList())],
+      acceptedTypeGroups: [
+        images
+            ? XTypeGroup(label: l10n.imagesTypeGroup, extensions: imageExtensions.toList())
+            : XTypeGroup(label: l10n.videosTypeGroup, extensions: videoExtensions.toList()),
+      ],
     );
-    if (files.isEmpty || !context.mounted) return;
-    await _add(context, ref, files.map((f) => f.path).toList());
+    if (files.isEmpty || !mounted) return;
+    await _add(files.map((f) => f.path).toList());
   }
 
-  Future<void> _add(BuildContext context, WidgetRef ref, List<String> paths) async {
+  Future<void> _browseFolder() async {
+    final dir = await getDirectoryPath(confirmButtonText: context.l10n.addFolderButton);
+    if (dir == null || !mounted) return;
+    await _add([dir]);
+  }
+
+  /// Files and folders (dropped or chosen): folders are searched for videos and images.
+  Future<void> _add(List<String> dropped) async {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
-    final added = await ref.read(libraryProvider.notifier).addFiles(paths);
+    final paths = <String>[];
+    var folders = 0;
+    for (final path in dropped) {
+      if (await FileSystemEntity.isDirectory(path)) {
+        folders++;
+        paths.addAll(await LibraryController.mediaInFolder(path));
+      } else {
+        paths.add(path);
+      }
+    }
+    if (!mounted) return;
+    if (paths.isEmpty) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(folders > 0 ? l10n.folderHasNoMedia : l10n.someFilesSkipped(dropped.length))),
+      );
+      return;
+    }
+    // Large imports: a notice that counts up while posters are made.
+    final progress = ValueNotifier<(int, int)>((0, paths.length));
+    ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? notice;
+    if (paths.length > 20) {
+      notice = messenger.showSnackBar(
+        SnackBar(
+          duration: const Duration(days: 1),
+          content: ValueListenableBuilder<(int, int)>(
+            valueListenable: progress,
+            builder: (context, v, _) => Row(
+              children: [
+                Expanded(child: Text(l10n.addingItems(v.$1, v.$2))),
+                SizedBox(width: 120, child: LinearProgressIndicator(value: v.$2 == 0 ? null : v.$1 / v.$2)),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    final added = await ref
+        .read(libraryProvider.notifier)
+        .addFiles(paths, onProgress: (d, t) => progress.value = (d, t));
+    notice?.close();
+    progress.dispose();
+    if (!mounted) return;
     if (added < paths.length) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.someFilesSkipped(paths.length - added))));
+    } else if (paths.length > 20) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.addedItems(added))));
     }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final state = ref.watch(libraryProvider);
     final controller = ref.read(libraryProvider.notifier);
     final engine = ref.watch(analysisEngineProvider);
     final encoder = ref.watch(activeModelProvider(ModelRole.frameEncoder));
-    final videos = state.videos;
+    final all = state.videos;
     final settings = ref.watch(settingsProvider);
+    final imageCount = all.where((v) => v.isImage).length;
+    final videoCount = all.length - imageCount;
+    final items = switch (_filter) {
+      MediaFilter.all => all,
+      MediaFilter.videos => all.where((v) => !v.isImage).toList(),
+      MediaFilter.images => all.where((v) => v.isImage).toList(),
+    };
 
     final banners = <Widget>[
       if (!engine.isAvailable)
@@ -63,35 +138,65 @@ class LibraryPage extends ConsumerWidget {
 
     return VideoDropTarget(
       hint: l10n.dropHint,
-      onFiles: (paths) => unawaited(_add(context, ref, paths)),
+      onFiles: (paths) => unawaited(_add(paths)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PageHeader(
             title: l10n.navLibrary,
-            subtitle: videos.isEmpty ? l10n.librarySubtitleEmpty : l10n.librarySubtitle(videos.length),
+            subtitle: all.isEmpty ? l10n.librarySubtitleEmpty : l10n.librarySubtitleMixed(videoCount, imageCount),
             actions: [
               _DepthMenu(
                 depth: settings.defaultDepth,
                 onChanged: (d) =>
                     unawaited(ref.read(settingsProvider.notifier).update((s) => s.copyWith(defaultDepth: d))),
               ),
-              if (videos.isNotEmpty)
-                FilledButton.icon(
-                  onPressed: () => _browse(context, ref),
-                  icon: const Icon(Icons.add, size: 18),
-                  label: Text(l10n.importVideos),
+              if (all.isNotEmpty)
+                _AddMenu(
+                  onVideos: () => unawaited(_browse(images: false)),
+                  onImages: () => unawaited(_browse(images: true)),
+                  onFolder: () => unawaited(_browseFolder()),
                 ),
             ],
           ),
           for (final b in banners) Padding(padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.xl, Gap.md), child: b),
+          if (videoCount > 0 && imageCount > 0)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.xl, Gap.md),
+              child: Wrap(
+                spacing: Gap.sm,
+                children: [
+                  for (final (f, label) in [
+                    (MediaFilter.all, l10n.filterAllMedia(all.length)),
+                    (MediaFilter.videos, l10n.filterVideos(videoCount)),
+                    (MediaFilter.images, l10n.filterImages(imageCount)),
+                  ])
+                    ChoiceChip(
+                      label: Text(label),
+                      selected: _filter == f,
+                      showCheckmark: false,
+                      onSelected: (_) => setState(() => _filter = f),
+                    ),
+                ],
+              ),
+            ),
           Expanded(
-            child: videos.isEmpty
+            child: all.isEmpty
                 ? EmptyLibrary(
                     title: l10n.emptyLibraryTitle,
-                    subtitle: l10n.emptyLibrarySubtitle,
-                    button: l10n.importVideos,
-                    onBrowse: () => _browse(context, ref),
+                    subtitle: l10n.emptyLibrarySubtitleMedia,
+                    button: l10n.addMedia,
+                    onBrowse: () => unawaited(_browse(images: false)),
+                    secondary: TextButton.icon(
+                      onPressed: () => unawaited(_browseFolder()),
+                      icon: const Icon(Icons.create_new_folder_outlined, size: 18),
+                      label: Text(l10n.addFolder),
+                    ),
+                    tertiary: TextButton.icon(
+                      onPressed: () => unawaited(_browse(images: true)),
+                      icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
+                      label: Text(l10n.addImages),
+                    ),
                   )
                 : LayoutBuilder(
                     builder: (context, c) {
@@ -106,9 +211,10 @@ class LibraryPage extends ConsumerWidget {
                           crossAxisSpacing: spacing,
                           mainAxisExtent: tileWidth * 9 / 16 + infoHeight,
                         ),
-                        itemCount: videos.length,
+                        itemCount: items.length,
                         itemBuilder: (context, i) {
-                          final v = videos[i];
+                          final v = items[i];
+                          if (v.isImage) return _imageCard(v, state, controller);
                           return VideoCard(
                             key: ValueKey(v.id),
                             video: v,
@@ -144,6 +250,60 @@ class LibraryPage extends ConsumerWidget {
                   ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _imageCard(VideoItem v, LibraryState state, LibraryController controller) => ImageCard(
+    key: ValueKey(v.id),
+    image: v,
+    analysisState: controller.analysisStateOf(v),
+    analysisProgress: state.analysis[v.id],
+    error: state.analysisFailed[v.id],
+    onOpen: () => context.go('/image/${v.id}'),
+    onAction: (action) => switch (action) {
+      ImageAction.analyzeQuick => unawaited(controller.analyze(v.id, depth: AnalysisDepth.quick)),
+      ImageAction.analyzeStandard => unawaited(controller.analyze(v.id, depth: AnalysisDepth.standard)),
+      ImageAction.analyzeDeep => unawaited(controller.analyze(v.id, depth: AnalysisDepth.deep)),
+      ImageAction.cancelAnalysis => controller.cancelAnalysis(v.id),
+      ImageAction.viewActivity => context.go(Uri(path: '/activity', queryParameters: {'video': v.path}).toString()),
+      ImageAction.remove => unawaited(controller.remove(v.id)),
+    },
+  );
+}
+
+/// Add videos, images, or a whole folder.
+class _AddMenu extends StatelessWidget {
+  const _AddMenu({required this.onVideos, required this.onImages, required this.onFolder});
+  final VoidCallback onVideos;
+  final VoidCallback onImages;
+  final VoidCallback onFolder;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return MenuAnchor(
+      menuChildren: [
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.movie_outlined, size: 18),
+          onPressed: onVideos,
+          child: Text(l10n.addVideos),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
+          onPressed: onImages,
+          child: Text(l10n.addImages),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.create_new_folder_outlined, size: 18),
+          onPressed: onFolder,
+          child: Text(l10n.addFolder),
+        ),
+      ],
+      builder: (context, menu, _) => FilledButton.icon(
+        onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+        icon: const Icon(Icons.add, size: 18),
+        label: Text(l10n.addMedia),
       ),
     );
   }

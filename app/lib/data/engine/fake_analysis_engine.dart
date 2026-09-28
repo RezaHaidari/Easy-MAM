@@ -361,6 +361,114 @@ class FakeAnalysisEngine implements AnalysisEngine {
   @override
   Future<VideoAnalysis?> analysis(String videoPath) async => _analyses[videoPath];
 
+  /// Image analysis requests received (tests check the queue wiring).
+  final imageRequests = <AnalyzeImageRequest>[];
+
+  /// A mask covering [left, top, right, bottom] (0..1) of a width x height grid, as run lengths.
+  static ObjectMask boxMask(int width, int height, double left, double top, double right, double bottom) {
+    final bits = List<int>.filled(width * height, 0);
+    for (var y = (top * height).floor(); y < (bottom * height).ceil() && y < height; y++) {
+      for (var x = (left * width).floor(); x < (right * width).ceil() && x < width; x++) {
+        bits[y * width + x] = 1;
+      }
+    }
+    final rle = <int>[];
+    var current = 0, run = 0;
+    for (final b in bits) {
+      if (b != current) {
+        rle.add(run);
+        run = 0;
+        current = b;
+      }
+      run++;
+    }
+    rle.add(run);
+    return ObjectMask(width: width, height: height, rle: rle, score: 0.95);
+  }
+
+  @override
+  AnalysisJob<ImageResult> analyzeImage(AnalyzeImageRequest request) => _run((emit, cancelled) async {
+    imageRequests.add(request);
+    for (final stage in ['decoding', 'embedding', 'describing', 'masking']) {
+      emit(ProgressEvent(stage: stage, fraction: 0));
+      await _tick(cancelled);
+    }
+    _log(emit, 1, 'describe image: 718 prompt tokens (0 reused, 1 frames) in 2.6 s; 103 tokens in 4.9 s');
+    const scene = SceneDetails(
+      summary: 'A man in a beige jacket holds a bag of chips in a sunlit living room.',
+      setting: 'living room',
+      actions: ['man holding a chip bag'],
+      people: ['man in a beige jacket'],
+      objects: ["Lay's chip bag", 'orange armchair'],
+      text: ["Lay's"],
+      tags: ['snack', 'living room', 'advertisement'],
+    );
+    final objects = request.depth == AnalysisDepth.quick
+        ? const <(String, List<String>, double, double, double, double)>[]
+        : const [
+            ('man in beige jacket', ['man', 'person'], 0.55, 0.0, 1.0, 1.0),
+            ("Lay's chip bag", ['chips', 'snack', "lay's"], 0.17, 0.06, 0.49, 0.68),
+            ('orange armchair', ['armchair', 'furniture'], 0.0, 0.11, 0.41, 0.94),
+          ];
+    final annotations = <Annotation>[
+      Annotation(
+        id: 'describe-1',
+        kind: 'scene',
+        source: 'describe',
+        start: 0,
+        end: 0,
+        text: scene.summary,
+        keywords: ['man', 'chip bag', 'living room', 'snack'],
+        scene: scene,
+      ),
+      for (final (i, o) in objects.indexed)
+        Annotation(
+          id: 'objects-${i + 2}',
+          kind: 'object',
+          source: 'objects',
+          start: 0,
+          end: 0,
+          confidence: 0.95,
+          text: o.$1,
+          label: o.$1,
+          category: 'object',
+          keywords: [o.$1.toLowerCase(), ...o.$2],
+          region: ObjectRegion(
+            left: o.$3,
+            top: o.$4,
+            right: o.$5,
+            bottom: o.$6,
+            mask: boxMask(64, 36, o.$3, o.$4, o.$5, o.$6),
+          ),
+        ),
+    ];
+    for (final a in annotations) {
+      emit(AnnotationEvent(a));
+    }
+    final analysis = VideoAnalysis(
+      depth: request.depth.name,
+      stages: const ['embed', 'describe', 'masks'],
+      annotations: annotations,
+    );
+    _analyses[request.image] = analysis;
+    final info = await probe(request.image);
+    return ImageResult(
+      image: request.image,
+      info: VideoInfo(
+        path: request.image,
+        durationSec: 0,
+        fps: 0,
+        width: info.width,
+        height: info.height,
+        isImage: true,
+      ),
+      analysis: analysis,
+      stages: analysis.stages,
+      counts: {'scene': 1, 'object': objects.length},
+      elapsedSec: 0.3,
+    );
+  });
+
   @override
   AnalysisJob<SearchResult> search(SearchRequest request) => _run((emit, cancelled) async {
     await _tick(cancelled);

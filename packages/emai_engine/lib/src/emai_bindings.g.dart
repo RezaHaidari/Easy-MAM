@@ -52,6 +52,32 @@ class EmaiBindings {
         int Function(ffi.Pointer<emai_engine>, ffi.Pointer<ffi.Char>, emai_event_callback, ffi.Pointer<ffi.Void>)
       >();
 
+  /// Still images: request {"image", "depth", "force"}.
+  int emai_analyze_image(
+    ffi.Pointer<emai_engine> engine,
+    ffi.Pointer<ffi.Char> request_json,
+    emai_event_callback callback,
+    ffi.Pointer<ffi.Void> user_data,
+  ) {
+    return _emai_analyze_image(engine, request_json, callback, user_data);
+  }
+
+  late final _emai_analyze_imagePtr =
+      _lookup<
+        ffi.NativeFunction<
+          emai_job_id Function(
+            ffi.Pointer<emai_engine>,
+            ffi.Pointer<ffi.Char>,
+            emai_event_callback,
+            ffi.Pointer<ffi.Void>,
+          )
+        >
+      >('emai_analyze_image');
+  late final _emai_analyze_image = _emai_analyze_imagePtr
+      .asFunction<
+        int Function(ffi.Pointer<emai_engine>, ffi.Pointer<ffi.Char>, emai_event_callback, ffi.Pointer<ffi.Void>)
+      >();
+
   /// Create an engine from a JSON config. Returns NULL on failure and, when
   /// `error_json` is not NULL, stores an error envelope there.
   ffi.Pointer<emai_engine> emai_engine_create(
@@ -290,7 +316,7 @@ class EmaiBindings {
   late final _emai_version_info = _emai_version_infoPtr.asFunction<ffi.Pointer<ffi.Char> Function()>();
 }
 
-const int EMAI_ABI_VERSION = 3;
+const int EMAI_ABI_VERSION = 4;
 
 final class emai_engine extends ffi.Opaque {}
 

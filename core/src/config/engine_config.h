@@ -29,6 +29,9 @@ struct MemoryOptions {
     // Unset = automatic: on when physical memory is 16 GB or less (unified memory
     // shared with the GPU fills up quickly).
     std::optional<bool> exclusive_models;
+    // Models smaller than this neither evict others nor get evicted by exclusive_models
+    // (a mask model or a light encoder costs little and is used between the large ones).
+    int64_t small_model_mb = 512;
     // Near-lossless memory/speed savers: 8-bit KV cache for the vision-language model,
     // the fp16 text encoder when one is installed, and a reusable prompt prefix. Outputs
     // can differ very slightly from the exact path. Unset = automatic: on at 8 GB or less.
@@ -64,6 +67,7 @@ struct EngineConfig {
     Json shot_detector = Json{{"backend", "histogram"}};
     Json verifier;     // null = no verification ("Fast" mode only); also describes scenes
     Json transcriber;  // null = no speech transcript
+    Json segmenter;    // null = no object masks for images
 
     Json pipeline_json = Json::object();  // raw pipeline section (base for per-request overrides)
     PipelineConfig pipeline;

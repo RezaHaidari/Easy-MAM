@@ -125,6 +125,26 @@ class RecordingAnalysisEngine implements AnalysisEngine {
   );
 
   @override
+  AnalysisJob<ImageResult> analyzeImage(AnalyzeImageRequest request) => _record(
+    () => _inner.analyzeImage(request),
+    _recorder.start(
+      ActivityKind.image,
+      p.basename(request.image),
+      subjectPath: request.image,
+      context: _context(ActivityKind.image, depth: request.depth),
+    ),
+    (r) {
+      final objects = r.analysis.annotations.where((a) => a.kind == 'object').toList();
+      final masked = objects.where((a) => a.region?.mask != null).length;
+      return [
+        '${r.info.width}×${r.info.height}',
+        if (objects.isNotEmpty) '${objects.length} objects${masked > 0 ? ', $masked masks' : ''}',
+        _seconds(r.elapsedSec),
+      ].join(' · ');
+    },
+  );
+
+  @override
   AnalysisJob<SearchResult> search(SearchRequest request) => _record(
     () => _inner.search(request),
     _recorder.start(ActivityKind.search, '"${request.query}"', context: _context(ActivityKind.search)),

@@ -1,0 +1,13 @@
+Describe this photo precisely for a searchable media library. Only state what is clearly visible. Use short noun phrases in the lists.
+- "summary": two or three sentences: who or what, doing what, where; the overall scene and mood.
+- "setting": the place (e.g. "beach at sunset", "office", "studio with a white background").
+- "actions": every activity, as "subject verb object" ("woman holding a cup", "dog running on grass").
+- "people": each visible person with notable traits: gender presentation, age range, clothing, pose, expression.
+- "animals": each animal and what it does.
+- "objects": notable objects, vehicles, food, products, brands and logos.
+- "text": readable text: signs, labels, captions, packaging, jersey names and numbers.
+- "sport": the sport shown, or "".
+- "teams": team names if identifiable; otherwise [].
+- "score": a visible score (e.g. "2-1"), otherwise "".
+- "safety": any of revealing_clothing, nudity, alcohol, smoking, violence, weapon, blood, drugs that clearly appear; otherwise [].
+- "tags": up to 12 short keywords for search.

@@ -57,48 +57,64 @@ std::vector<std::string> entry_prompts(const VocabularyEntry& e, const Vocabular
     return out;
 }
 
-bool run_tags(StageRun& run, const EmbeddingIndex& index, const std::vector<double>& cuts, double duration) {
-    const JobContext& ctx = run.ctx;
-    const AnalysisOptions& opt = ctx.pipeline.analysis;
-    if (!ctx.has_encoder()) {
-        run.warn("tag scan skipped: no frame encoder is configured");
-        return false;
-    }
-    const fs::path vocab_path = ctx.config->resource(opt.vocabulary_file);
-    if (!fs::exists(vocab_path)) {
-        run.warn("tag scan skipped: vocabulary not found: " + path_to_utf8(vocab_path));
-        return false;
-    }
-    const Vocabulary vocab = Vocabulary::load(vocab_path);
-    const size_t n_frames = index.times.size();
-    const size_t n_entries = vocab.entries.size();
-    if (n_frames == 0 || n_entries == 0) return true;
+}  // namespace
 
+std::optional<TagConcepts> load_tag_concepts(const JobContext& ctx, std::string& why_not) {
+    if (!ctx.has_encoder()) {
+        why_not = "no frame encoder is configured";
+        return std::nullopt;
+    }
+    const fs::path vocab_path = ctx.config->resource(ctx.pipeline.analysis.vocabulary_file);
+    if (!fs::exists(vocab_path)) {
+        why_not = "vocabulary not found: " + path_to_utf8(vocab_path);
+        return std::nullopt;
+    }
+    TagConcepts out{Vocabulary::load(vocab_path), Matrix()};
     // Concept vector per entry (prompt ensemble), all prompts encoded in one batch.
-    run.emit(events::progress("tags", 0.0));
     std::vector<std::string> all_prompts;
     std::vector<size_t> first_prompt{0};
-    for (const VocabularyEntry& e : vocab.entries) {
-        for (std::string& p : entry_prompts(e, vocab)) all_prompts.push_back(std::move(p));
+    for (const VocabularyEntry& e : out.vocab.entries) {
+        for (std::string& p : entry_prompts(e, out.vocab)) all_prompts.push_back(std::move(p));
         first_prompt.push_back(all_prompts.size());
     }
+    if (all_prompts.empty()) return out;
     // Cached on disk after the first run: the text encoder is usually not loaded at all.
     const Matrix prompt_emb = ctx.text_cache->encode(ctx.encoder, ctx.text_key, all_prompts);
-    run.cancel.throw_if_cancelled();
-    if (prompt_emb.cols != index.embeddings.cols) {
-        throw Error(ErrorCode::NotIndexed, "index was built with a different encoder dimension; re-index the video");
-    }
-    Matrix concepts;
-    for (size_t e = 0; e < n_entries; ++e) {
+    for (size_t e = 0; e < out.vocab.entries.size(); ++e) {
         Matrix part(static_cast<int>(first_prompt[e + 1] - first_prompt[e]), prompt_emb.cols);
         for (int r = 0; r < part.rows; ++r) {
             const auto src = prompt_emb.row(static_cast<int>(first_prompt[e]) + r);
             std::copy(src.begin(), src.end(), part.row(r).begin());
         }
         const std::vector<float> v = concept_vector(part);
-        if (concepts.rows == 0) concepts.cols = static_cast<int>(v.size());
-        concepts.data.insert(concepts.data.end(), v.begin(), v.end());
-        ++concepts.rows;
+        if (out.concepts.rows == 0) out.concepts.cols = static_cast<int>(v.size());
+        out.concepts.data.insert(out.concepts.data.end(), v.begin(), v.end());
+        ++out.concepts.rows;
+    }
+    return out;
+}
+
+namespace {
+
+bool run_tags(StageRun& run, const EmbeddingIndex& index, const std::vector<double>& cuts, double duration) {
+    const JobContext& ctx = run.ctx;
+    const AnalysisOptions& opt = ctx.pipeline.analysis;
+    const size_t n_frames = index.times.size();
+    if (n_frames == 0) return true;
+    run.emit(events::progress("tags", 0.0));
+    std::string why_not;
+    std::optional<TagConcepts> loaded = load_tag_concepts(ctx, why_not);
+    if (!loaded) {
+        run.warn("tag scan skipped: " + why_not);
+        return false;
+    }
+    const Vocabulary& vocab = loaded->vocab;
+    const Matrix& concepts = loaded->concepts;
+    const size_t n_entries = vocab.entries.size();
+    if (n_entries == 0) return true;
+    run.cancel.throw_if_cancelled();
+    if (concepts.cols != index.embeddings.cols) {
+        throw Error(ErrorCode::NotIndexed, "index was built with a different encoder dimension; re-index the video");
     }
     run.emit(events::progress("tags", 0.3));
 

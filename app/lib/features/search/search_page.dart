@@ -120,6 +120,19 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                       video: video,
                       onOpen: video == null
                           ? null
+                          : video.isImage
+                          ? () {
+                              // Open with the matched object selected (its mask lit up).
+                              final object = hit.matches.where((m) => m.kind == 'object').firstOrNull;
+                              context.go(
+                                Uri(
+                                  path: '/image/${video.id}',
+                                  queryParameters: {
+                                    if (object != null && object.annotation.isNotEmpty) 'select': object.annotation,
+                                  },
+                                ).toString(),
+                              );
+                            }
                           : () => context.go('/video/${video.id}?t=${hit.start.toStringAsFixed(2)}'),
                     );
                   },
@@ -231,7 +244,7 @@ class SearchHitTile extends StatelessWidget {
                         ),
                         const SizedBox(width: Gap.sm),
                         Text(
-                          '${formatClock(hit.start)} – ${formatClock(hit.end)}',
+                          hit.isImage ? context.l10n.imageHit : '${formatClock(hit.start)} – ${formatClock(hit.end)}',
                           style: theme.textTheme.bodySmall?.copyWith(
                             fontWeight: FontWeight.w600,
                             fontFeatures: const [FontFeature.tabularFigures()],

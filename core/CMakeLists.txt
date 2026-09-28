@@ -55,6 +55,11 @@ set(EMAI_CORE_SOURCES
     src/embed/ort_env.cpp
     src/embed/onnx_clip_model.cpp
     src/embed/text_cache.cpp
+    src/segment/mask.cpp
+    src/decode/image_decode.cpp
+    src/pipeline/image_job.cpp
+    src/describe/image_describer.cpp
+    src/segment/sam2_segmenter.cpp
     src/scoring/concept_scorer.cpp
     src/temporal/smoothing.cpp
     src/temporal/segments.cpp

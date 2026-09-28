@@ -62,6 +62,7 @@ class EngineConfigBuilder {
         shotDetector: _modelRef(settings, ModelRole.shotDetector),
         verifier: _modelRef(settings, ModelRole.verifier),
         transcriber: _modelRef(settings, ModelRole.transcriber),
+        segmenter: _modelRef(settings, ModelRole.segmenter),
       ),
       pipeline: deepMerge(pipelineDefaults, settings.pipeline),
     );

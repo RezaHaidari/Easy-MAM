@@ -16,6 +16,8 @@ const _resourceAssets = [
   'assets/config/prompts/background.en.json',
   'assets/config/prompts/verify.en.txt',
   'assets/config/prompts/describe.en.txt',
+  'assets/config/prompts/describe_image.en.txt',
+  'assets/config/prompts/locate_objects.en.txt',
   'assets/config/vocabulary/tags.en.json',
 ];
 

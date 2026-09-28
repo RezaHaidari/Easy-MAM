@@ -44,6 +44,9 @@ public:
     // same loaded model then serves both roles. nullptr when unsupported.
     virtual ISceneDescriber* describer() { return nullptr; }
 
+    // Still images: a full description plus located objects (boxes). nullptr when unsupported.
+    virtual class IImageDescriber* image_describer() { return nullptr; }
+
     // Free large working buffers (context, KV cache) while keeping the weights
     // loaded; they are re-created on the next call. Returns true when something
     // was released. Safe to call at any time (waits for a running request).

@@ -61,6 +61,7 @@ TEST_CASE("bundled model catalog entries are valid specs") {
     for (const Json& m : catalog["models"]) {
         const ModelSpec s = load_model_spec(m, "");
         CHECK(!s.id.empty());
-        CHECK((s.role == "frame_encoder" || s.role == "verifier" || s.role == "shot_detector" || s.role == "transcriber"));
+        CHECK((s.role == "frame_encoder" || s.role == "verifier" || s.role == "shot_detector" || s.role == "transcriber" ||
+               s.role == "segmenter"));
     }
 }

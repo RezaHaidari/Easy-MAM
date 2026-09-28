@@ -56,7 +56,25 @@ Json depth_json(const DepthOptions& d) {
                 {"frames", d.frames}};
 }
 
+ImageDepthOptions parse_image_depth(const Json& j, ImageDepthOptions d) {
+    d.objects = get_or(j, "objects", d.objects);
+    d.image_max_side = std::clamp(get_or(j, "image_max_side", d.image_max_side), 224, 2048);
+    d.max_objects = std::clamp(get_or(j, "max_objects", d.max_objects), 0, 100);
+    return d;
+}
+
+Json image_depth_json(const ImageDepthOptions& d) {
+    return Json{{"objects", d.objects}, {"image_max_side", d.image_max_side}, {"max_objects", d.max_objects}};
+}
+
 }  // namespace
+
+const ImageDepthOptions& ImageOptions::depth(const std::string& name) const {
+    if (name == "quick") return quick;
+    if (name == "deep") return deep;
+    if (name.empty() || name == "standard") return standard;
+    throw Error(ErrorCode::InvalidArgument, "unknown image depth '" + name + "' (quick, standard, deep)");
+}
 
 const DepthOptions& AnalysisOptions::depth(const std::string& name) const {
     if (name == "quick") return quick;
@@ -67,7 +85,7 @@ const DepthOptions& AnalysisOptions::depth(const std::string& name) const {
 
 PipelineConfig PipelineConfig::from_json(const Json& j) {
     PipelineConfig c;
-    warn_unknown_keys(j, {"indexing", "scoring", "smoothing", "segments", "verification", "analysis"}, "pipeline");
+    warn_unknown_keys(j, {"indexing", "scoring", "smoothing", "segments", "verification", "analysis", "images"}, "pipeline");
 
     const Json ix = get_or<Json>(j, "indexing", Json::object());
     warn_unknown_keys(ix, {"decoder", "fps", "hwaccel", "decode_max_side", "thumbnails", "proxy"}, "pipeline.indexing");
@@ -156,6 +174,17 @@ PipelineConfig PipelineConfig::from_json(const Json& j) {
     c.analysis.quick = parse_depth(get_or<Json>(depths, "quick", Json::object()), c.analysis.quick);
     c.analysis.standard = parse_depth(get_or<Json>(depths, "standard", Json::object()), c.analysis.standard);
     c.analysis.deep = parse_depth(get_or<Json>(depths, "deep", Json::object()), c.analysis.deep);
+    const Json im = get_or<Json>(j, "images", Json::object());
+    warn_unknown_keys(im, {"prompt_file", "locate_prompt_file", "decode_max_side", "mask_max_side", "depths"},
+                      "pipeline.images");
+    c.images.prompt_file = get_or(im, "prompt_file", c.images.prompt_file);
+    c.images.locate_prompt_file = get_or(im, "locate_prompt_file", c.images.locate_prompt_file);
+    c.images.decode_max_side = std::clamp(get_or(im, "decode_max_side", c.images.decode_max_side), 256, 8192);
+    c.images.mask_max_side = std::clamp(get_or(im, "mask_max_side", c.images.mask_max_side), 64, 4096);
+    const Json idepths = get_or<Json>(im, "depths", Json::object());
+    c.images.quick = parse_image_depth(get_or<Json>(idepths, "quick", Json::object()), c.images.quick);
+    c.images.standard = parse_image_depth(get_or<Json>(idepths, "standard", Json::object()), c.images.standard);
+    c.images.deep = parse_image_depth(get_or<Json>(idepths, "deep", Json::object()), c.images.deep);
     require(c.analysis.tag_top_k >= 1, "analysis.tag_top_k must be >= 1");
     require(c.analysis.tag_threshold > 0.0 && c.analysis.tag_threshold < 1.0, "analysis.tag_threshold must be in (0, 1)");
     return c;
@@ -217,6 +246,15 @@ Json PipelineConfig::to_json() const {
            {{"quick", depth_json(analysis.quick)},
             {"standard", depth_json(analysis.standard)},
             {"deep", depth_json(analysis.deep)}}}}},
+        {"images",
+         {{"prompt_file", images.prompt_file},
+          {"locate_prompt_file", images.locate_prompt_file},
+          {"decode_max_side", images.decode_max_side},
+          {"mask_max_side", images.mask_max_side},
+          {"depths",
+           {{"quick", image_depth_json(images.quick)},
+            {"standard", image_depth_json(images.standard)},
+            {"deep", image_depth_json(images.deep)}}}}},
     };
 }
 

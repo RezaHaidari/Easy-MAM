@@ -1,0 +1,644 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:emai_engine/emai_engine.dart';
+import 'package:file_selector/file_selector.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:path/path.dart' as p;
+
+import '../../app/l10n.dart';
+import '../../app/theme.dart';
+import '../../domain/entities/model_descriptor.dart';
+import '../../domain/entities/video_item.dart';
+import '../../shared/widgets/notice_banner.dart';
+import '../library/library_controller.dart';
+import '../models/models_controller.dart';
+import '../script/script_controller.dart';
+import '../script/widgets/script_panel.dart' show depthLabel;
+import 'keywords.dart';
+import 'mask_art.dart';
+import 'widgets/image_side_panel.dart';
+
+/// A still image with everything the analysis found: the description, keywords and
+/// every located object with its mask. Selecting a keyword or an object lights up
+/// its mask and dims the rest of the image.
+class ImagePage extends ConsumerStatefulWidget {
+  const ImagePage({super.key, required this.imageId, this.select});
+  final String imageId;
+
+  /// Annotation id to select on open (from a search result).
+  final String? select;
+
+  @override
+  ConsumerState<ImagePage> createState() => _ImagePageState();
+}
+
+class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProviderStateMixin {
+  final _zoom = TransformationController();
+  late final AnimationController _zoomAnim = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 320),
+  );
+  Animation<Matrix4>? _zoomTween;
+  final _focus = FocusNode();
+
+  final _arts = <String, MaskArt>{};
+  List<Annotation>? _artsFor;
+  Set<String> _selected = {};
+  Set<String> _keywords = {};
+  String? _hovered;
+  bool _showAll = false;
+  double _opacity = 0.75;
+  bool _outlines = true;
+  bool _appliedSelect = false;
+  Size _view = Size.zero;
+  Size _content = Size.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _zoomAnim.addListener(() {
+      final t = _zoomTween;
+      if (t != null) _zoom.value = t.value;
+    });
+  }
+
+  @override
+  void dispose() {
+    for (final a in _arts.values) {
+      a.dispose();
+    }
+    _zoomAnim.dispose();
+    _zoom.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  /// Builds the drawable masks of new objects (once per object).
+  void _ensureArts(List<Annotation> objects) {
+    if (identical(objects, _artsFor)) return;
+    _artsFor = objects;
+    final ids = objects.map((o) => o.id).toSet();
+    for (final id in _arts.keys.where((id) => !ids.contains(id)).toList()) {
+      _arts.remove(id)?.dispose();
+    }
+    for (final (i, o) in objects.indexed) {
+      final mask = o.region?.mask;
+      if (mask == null || _arts.containsKey(o.id)) continue;
+      unawaited(
+        MaskArt.build(mask, objectColor(i)).then((art) {
+          if (!mounted || !identical(_artsFor, objects)) {
+            art.dispose();
+            return;
+          }
+          setState(() => _arts[o.id] = art);
+        }),
+      );
+    }
+  }
+
+  void _selectObjects(Set<String> ids, {bool zoom = false, List<Annotation> objects = const []}) {
+    setState(() {
+      _selected = ids;
+      _keywords = {};
+    });
+    if (zoom && ids.length == 1) {
+      final o = objects.where((o) => o.id == ids.first).firstOrNull;
+      if (o?.region != null) _zoomTo(o!.region!);
+    }
+  }
+
+  void _toggleKeyword(String keyword, List<Annotation> objects, {required bool additive}) {
+    final next = additive
+        ? ({..._keywords}..toggle(keyword))
+        : (_keywords.length == 1 && _keywords.contains(keyword) ? <String>{} : {keyword});
+    setState(() {
+      _keywords = next;
+      _selected = {
+        for (final k in next)
+          for (final o in objects)
+            if (keywordMatchesObject(k, o)) o.id,
+      };
+    });
+  }
+
+  void _clear() => setState(() {
+    _selected = {};
+    _keywords = {};
+  });
+
+  void _animateZoom(Matrix4 to) {
+    _zoomTween = Matrix4Tween(
+      begin: _zoom.value,
+      end: to,
+    ).animate(CurvedAnimation(parent: _zoomAnim, curve: Curves.easeOutCubic));
+    _zoomAnim.forward(from: 0);
+  }
+
+  void _zoomTo(ObjectRegion r) {
+    if (_content.isEmpty || _view.isEmpty) return;
+    final offset = Offset((_view.width - _content.width) / 2, (_view.height - _content.height) / 2);
+    final box = Rect.fromLTRB(
+      offset.dx + r.left * _content.width,
+      offset.dy + r.top * _content.height,
+      offset.dx + r.right * _content.width,
+      offset.dy + r.bottom * _content.height,
+    );
+    final scale = (math.min(_view.width / box.width, _view.height / box.height) * 0.7).clamp(1.0, 6.0);
+    final center = box.center;
+    _animateZoom(
+      Matrix4.identity()
+        ..translateByDouble(_view.width / 2 - center.dx * scale, _view.height / 2 - center.dy * scale, 0, 1)
+        ..scaleByDouble(scale, scale, 1, 1),
+    );
+  }
+
+  void _fit() => _animateZoom(Matrix4.identity());
+
+  /// The object under a point (0..1 of the image): the smallest one containing it.
+  String? _hit(Offset normalized, List<Annotation> objects) {
+    Annotation? best;
+    var bestArea = double.infinity;
+    for (final o in objects) {
+      final r = o.region;
+      if (r == null) continue;
+      final art = _arts[o.id];
+      final inside = art != null
+          ? art.contains(normalized.dx, normalized.dy)
+          : normalized.dx >= r.left && normalized.dx <= r.right && normalized.dy >= r.top && normalized.dy <= r.bottom;
+      if (!inside) continue;
+      final area = art?.coverage ?? r.width * r.height;
+      if (area < bestArea) {
+        best = o;
+        bestArea = area;
+      }
+    }
+    return best?.id;
+  }
+
+  Future<void> _export(VideoItem image, VideoAnalysis analysis) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final location = await getSaveLocation(suggestedName: '${p.basenameWithoutExtension(image.name)}.analysis.json');
+    if (location == null) return;
+    final scene = analysis.annotations.where((a) => a.kind == 'scene').firstOrNull;
+    final doc = {
+      'image': image.path,
+      'width': image.width,
+      'height': image.height,
+      if (scene != null) 'description': scene.text,
+      if (scene?.scene != null) 'details': scene!.scene!.toJson(),
+      'keywords': [for (final k in analysis.keywords) k.keyword],
+      'objects': [
+        for (final o in analysis.annotations.where((a) => a.kind == 'object'))
+          {
+            'label': o.label,
+            'keywords': o.keywords,
+            if (o.region != null) 'box': [o.region!.left, o.region!.top, o.region!.right, o.region!.bottom],
+            if (o.region?.mask != null)
+              'mask': {'width': o.region!.mask!.width, 'height': o.region!.mask!.height, 'rle': o.region!.mask!.rle},
+          },
+      ],
+    };
+    await File(location.path).writeAsString(const JsonEncoder.withIndent('  ').convert(doc));
+    messenger.showSnackBar(SnackBar(content: Text(l10n.exportedTo(location.path))));
+  }
+
+  void _go(List<VideoItem> images, VideoItem current, int step) {
+    final i = images.indexWhere((v) => v.id == current.id);
+    if (i < 0 || images.length < 2) return;
+    context.go('/image/${images[(i + step) % images.length].id}');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final library = ref.watch(libraryProvider);
+    final controller = ref.read(libraryProvider.notifier);
+    final image = library.byId(widget.imageId);
+    if (image == null) return Center(child: Text(l10n.videoNotFound));
+    final analysis = ref.watch(videoAnalysisProvider(widget.imageId));
+    final objects = analysis.of('object');
+    _ensureArts(objects);
+    if (!_appliedSelect && widget.select != null && objects.isNotEmpty) {
+      _appliedSelect = true;
+      final id = widget.select!;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && objects.any((o) => o.id == id)) _selectObjects({id}, zoom: true, objects: objects);
+      });
+    }
+    final status = controller.analysisStateOf(image);
+    final progress = library.analysis[image.id];
+    final running = status == AnalysisState.analyzing || status == AnalysisState.queued;
+    final images = library.videos.where((v) => v.isImage).toList();
+    final hasVlm = ref.watch(activeModelProvider(ModelRole.verifier)) != null;
+    final hasSegmenter = ref.watch(activeModelProvider(ModelRole.segmenter)) != null;
+    final missingModels = !hasVlm || !hasSegmenter;
+    final file = File(image.path);
+
+    final canvas = LayoutBuilder(
+      builder: (context, c) {
+        _view = c.biggest;
+        final aspect = image.width > 0 && image.height > 0 ? image.width / image.height : 16 / 9;
+        var w = c.maxWidth, h = c.maxWidth / aspect;
+        if (h > c.maxHeight) {
+          h = c.maxHeight;
+          w = h * aspect;
+        }
+        _content = Size(w, h);
+        return ClipRect(
+          child: InteractiveViewer(
+            transformationController: _zoom,
+            minScale: 0.5,
+            maxScale: 12,
+            child: SizedBox(
+              width: c.maxWidth,
+              height: c.maxHeight,
+              child: Center(
+                child: SizedBox(
+                  width: w,
+                  height: h,
+                  child: MouseRegion(
+                    cursor: _hovered != null ? SystemMouseCursors.click : MouseCursor.defer,
+                    onHover: (e) {
+                      final id = _hit(Offset(e.localPosition.dx / w, e.localPosition.dy / h), objects);
+                      if (id != _hovered) setState(() => _hovered = id);
+                    },
+                    onExit: (_) {
+                      if (_hovered != null) setState(() => _hovered = null);
+                    },
+                    child: GestureDetector(
+                      onTapUp: (d) {
+                        final id = _hit(Offset(d.localPosition.dx / w, d.localPosition.dy / h), objects);
+                        if (id == null) {
+                          _clear();
+                        } else {
+                          final additive =
+                              HardwareKeyboard.instance.isMetaPressed || HardwareKeyboard.instance.isControlPressed;
+                          _selectObjects(additive ? ({..._selected}..toggle(id)) : {id});
+                        }
+                      },
+                      onDoubleTap: _fit,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          if (file.existsSync())
+                            Image.file(
+                              file,
+                              fit: BoxFit.fill,
+                              filterQuality: FilterQuality.medium,
+                              cacheWidth: image.width > 0 ? math.min(image.width, 3000) : null,
+                              gaplessPlayback: true,
+                            )
+                          else
+                            ColoredBox(color: theme.colorScheme.surfaceContainerHigh),
+                          RepaintBoundary(
+                            child: CustomPaint(
+                              painter: MaskPainter(
+                                objects: objects,
+                                arts: Map.of(_arts),
+                                selected: _selected,
+                                hovered: _hovered,
+                                showAll: _showAll,
+                                opacity: _opacity,
+                                outlines: _outlines,
+                                labelStyle: (theme.textTheme.labelMedium ?? const TextStyle()).copyWith(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    final main = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!file.existsSync())
+          Padding(
+            padding: const EdgeInsets.only(bottom: Gap.md),
+            child: NoticeBanner(tone: NoticeTone.error, message: l10n.fileMissing(image.path)),
+          )
+        else if (status == AnalysisState.analyzed && objects.isEmpty && missingModels)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Gap.md),
+            child: NoticeBanner(
+              tone: NoticeTone.info,
+              icon: Icons.select_all_rounded,
+              message: l10n.masksNeedModels,
+              action: FilledButton.tonal(onPressed: () => context.go('/models'), child: Text(l10n.openModels)),
+            ),
+          ),
+        Expanded(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: ColoredBox(color: Colors.black, child: canvas),
+          ),
+        ),
+        const SizedBox(height: Gap.sm),
+        _CanvasControls(
+          objects: objects.length,
+          masks: _arts.length,
+          showAll: _showAll,
+          opacity: _opacity,
+          outlines: _outlines,
+          selected: _selected.length,
+          onShowAll: (v) => setState(() => _showAll = v),
+          onOpacity: (v) => setState(() => _opacity = v),
+          onOutlines: (v) => setState(() => _outlines = v),
+          onClear: _selected.isEmpty ? null : _clear,
+          onFit: _fit,
+        ),
+      ],
+    );
+
+    final side = ImageSidePanel(
+      image: image,
+      analysis: analysis,
+      objects: objects,
+      status: status,
+      progress: progress,
+      error: library.analysisFailed[image.id],
+      selectedObjects: _selected,
+      selectedKeywords: _keywords,
+      hovered: _hovered,
+      onKeyword: (k, additive) => _toggleKeyword(k, objects, additive: additive),
+      onObject: (id, additive) =>
+          _selectObjects(additive ? ({..._selected}..toggle(id)) : {id}, zoom: !additive, objects: objects),
+      onHoverObject: (id) => setState(() => _hovered = id),
+      onAnalyze: (depth) => unawaited(controller.analyze(image.id, depth: depth)),
+      onCancel: () => controller.cancelAnalysis(image.id),
+    );
+
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): _clear,
+        const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _go(images, image, -1),
+        const SingleActivator(LogicalKeyboardKey.arrowRight): () => _go(images, image, 1),
+        const SingleActivator(LogicalKeyboardKey.keyM): () => setState(() => _showAll = !_showAll),
+        const SingleActivator(LogicalKeyboardKey.digit0): _fit,
+      },
+      child: Focus(
+        focusNode: _focus,
+        autofocus: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Header(
+              image: image,
+              running: running,
+              progress: progress,
+              canExport: analysis.analysis != null && analysis.annotations.isNotEmpty,
+              position: images.indexWhere((v) => v.id == image.id),
+              count: images.length,
+              onBack: () => context.go('/'),
+              onPrevious: images.length > 1 ? () => _go(images, image, -1) : null,
+              onNext: images.length > 1 ? () => _go(images, image, 1) : null,
+              onExport: () => unawaited(_export(image, analysis.analysis!)),
+            ),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, c) {
+                  if (c.maxWidth >= 980) {
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: Padding(padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.lg, Gap.xl), child: main),
+                        ),
+                        const VerticalDivider(width: 1),
+                        SizedBox(width: 380, child: side),
+                      ],
+                    );
+                  }
+                  return Column(
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: Padding(padding: const EdgeInsets.fromLTRB(Gap.lg, 0, Gap.lg, Gap.md), child: main),
+                      ),
+                      const Divider(),
+                      Expanded(flex: 2, child: side),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+extension<T> on Set<T> {
+  void toggle(T value) {
+    if (!remove(value)) add(value);
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.image,
+    required this.running,
+    required this.progress,
+    required this.canExport,
+    required this.position,
+    required this.count,
+    required this.onBack,
+    required this.onPrevious,
+    required this.onNext,
+    required this.onExport,
+  });
+
+  final VideoItem image;
+  final bool running;
+  final IndexProgress? progress;
+  final bool canExport;
+  final int position;
+  final int count;
+  final VoidCallback onBack;
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
+  final VoidCallback onExport;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final meta = [
+      if (image.width > 0) '${image.width}×${image.height}',
+      if (image.objectCount > 0) l10n.statusObjects(image.objectCount),
+      if (image.analyzedDepth != null) depthLabel(context, image.analyzedDepth!),
+    ].join('  ·  ');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Gap.md, Gap.md, Gap.xl, Gap.md),
+          child: Row(
+            children: [
+              IconButton(tooltip: l10n.back, onPressed: onBack, icon: const Icon(Icons.arrow_back_rounded)),
+              const SizedBox(width: Gap.xs),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(image.name, style: theme.textTheme.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text(
+                      running ? l10n.imageAnalyzingStage(imageStageLabel(context, progress?.stage ?? 'queued')) : meta,
+                      style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                    ),
+                  ],
+                ),
+              ),
+              if (count > 1) ...[
+                IconButton(
+                  tooltip: '${l10n.previousImage} (←)',
+                  onPressed: onPrevious,
+                  icon: const Icon(Icons.chevron_left_rounded),
+                ),
+                Text(
+                  '${position + 1} / $count',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: muted,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                IconButton(
+                  tooltip: '${l10n.nextImage} (→)',
+                  onPressed: onNext,
+                  icon: const Icon(Icons.chevron_right_rounded),
+                ),
+                const SizedBox(width: Gap.sm),
+              ],
+              OutlinedButton.icon(
+                onPressed: canExport ? onExport : null,
+                icon: const Icon(Icons.ios_share_rounded, size: 18),
+                label: Text(l10n.export),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(
+          height: 2,
+          child: running
+              ? LinearProgressIndicator(value: progress?.stage == 'queued' ? null : progress?.fraction)
+              : null,
+        ),
+      ],
+    );
+  }
+}
+
+class _CanvasControls extends StatelessWidget {
+  const _CanvasControls({
+    required this.objects,
+    required this.masks,
+    required this.showAll,
+    required this.opacity,
+    required this.outlines,
+    required this.selected,
+    required this.onShowAll,
+    required this.onOpacity,
+    required this.onOutlines,
+    required this.onClear,
+    required this.onFit,
+  });
+
+  final int objects;
+  final int masks;
+  final bool showAll;
+  final double opacity;
+  final bool outlines;
+  final int selected;
+  final ValueChanged<bool> onShowAll;
+  final ValueChanged<double> onOpacity;
+  final ValueChanged<bool> onOutlines;
+  final VoidCallback? onClear;
+  final VoidCallback onFit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Wrap(
+      spacing: Gap.md,
+      runSpacing: Gap.xs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        FilterChip(
+          avatar: const Icon(Icons.layers_outlined, size: 16),
+          label: Text('${l10n.showAllMasks} (M)'),
+          selected: showAll,
+          onSelected: objects == 0 ? null : onShowAll,
+        ),
+        FilterChip(
+          avatar: const Icon(Icons.border_style_rounded, size: 16),
+          label: Text(l10n.maskOutlines),
+          selected: outlines,
+          onSelected: masks == 0 ? null : onOutlines,
+        ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.opacity_rounded, size: 16, color: muted),
+            SizedBox(
+              width: 120,
+              child: Slider(value: opacity, min: 0.2, max: 1, onChanged: masks == 0 ? null : onOpacity),
+            ),
+          ],
+        ),
+        if (onClear != null)
+          TextButton.icon(
+            onPressed: onClear,
+            icon: const Icon(Icons.close_rounded, size: 16),
+            label: Text(l10n.clearSelection(selected)),
+          ),
+        IconButton(
+          tooltip: '${l10n.fitImage} (0)',
+          onPressed: onFit,
+          icon: const Icon(Icons.fit_screen_outlined, size: 20),
+        ),
+        Text(
+          objects == 0 ? l10n.noObjectsYet : l10n.objectsAndMasks(objects, masks),
+          style: TextStyle(color: muted, fontSize: 12.5),
+        ),
+      ],
+    );
+  }
+}
+
+/// Plain name of an image analysis step.
+String imageStageLabel(BuildContext context, String stage) {
+  final l10n = context.l10n;
+  return switch (stage) {
+    'queued' => l10n.statusQueued,
+    'decoding' => l10n.stageDecoding,
+    'embedding' => l10n.stageEmbedding,
+    'tags' => l10n.stageTags,
+    'loading_describer' => l10n.stageLoadingVlm,
+    'describing' => l10n.stageDescribing,
+    'loading_segmenter' => l10n.stageLoadingSegmenter,
+    'masking' => l10n.stageMasking,
+    _ => l10n.stagePreparing,
+  };
+}

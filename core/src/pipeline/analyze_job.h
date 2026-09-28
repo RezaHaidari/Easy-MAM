@@ -1,6 +1,11 @@
 #pragma once
 
+#include <optional>
+#include <string>
+
+#include "analysis/vocabulary.h"
 #include "common/cancel.h"
+#include "common/matrix.h"
 #include "pipeline/context.h"
 #include "pipeline/events.h"
 
@@ -20,6 +25,14 @@ namespace emai {
 // Results are stored in <cache>/<fingerprint>/analysis.json; stages that are not
 // run keep their previous annotations. A cancelled job keeps what it finished.
 Json run_analyze_job(const Json& request, const JobContext& ctx, const EventSink& emit, const CancelToken& cancel);
+
+// The tag vocabulary and one concept vector per entry (from the text-embedding cache,
+// so usually without loading the encoder). nullopt with the reason when unavailable.
+struct TagConcepts {
+    Vocabulary vocab;
+    Matrix concepts;  // one L2-normalized row per vocabulary entry
+};
+std::optional<TagConcepts> load_tag_concepts(const JobContext& ctx, std::string& why_not);
 
 // The stored analysis of a video, or null when it was never analyzed.
 Json load_analysis(const fs::path& cache_dir, const fs::path& video);

@@ -318,6 +318,132 @@ def make_motion60(out: Path) -> None:
         subprocess.run(cmd, check=True)
 
 
+
+# ------------------------------------------------------------------ still images
+def write_image(pixels: np.ndarray, path: Path) -> None:
+    """RGB array -> PNG/JPEG through the ffmpeg CLI (via a PPM)."""
+    h, w, _ = pixels.shape
+    ppm = path.with_suffix(".ppm")
+    ppm.write_bytes(f"P6 {w} {h} 255\n".encode() + pixels.astype(np.uint8).tobytes())
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(ppm), "-q:v", "2", str(path)], check=True)
+    ppm.unlink()
+
+
+def make_images(out: Path) -> None:
+    # shapes.png: white 320x240 with a red square and a green rectangle (boxes known to the tests).
+    img = np.full((240, 320, 3), 255, dtype=np.uint8)
+    img[40:140, 40:140] = (255, 0, 0)
+    img[100:210, 180:290] = (0, 200, 0)
+    write_image(img, out / "shapes.png")
+
+    # rotated.jpg: stored as red|blue (64x32) with EXIF orientation 6 (turn 90 degrees clockwise):
+    # upright it is 32x64 with red on top.
+    img = np.zeros((32, 64, 3), dtype=np.uint8)
+    img[:, :32] = (255, 0, 0)
+    img[:, 32:] = (0, 0, 255)
+    plain = out / "rotated_plain.jpg"
+    write_image(img, plain)
+    data = plain.read_bytes()
+    plain.unlink()
+    tiff = b"MM\x00\x2a\x00\x00\x00\x08" + b"\x00\x01" + b"\x01\x12\x00\x03\x00\x00\x00\x01\x00\x06\x00\x00" + b"\x00\x00\x00\x00"
+    payload = b"Exif\x00\x00" + tiff
+    app1 = b"\xff\xe1" + (len(payload) + 2).to_bytes(2, "big") + payload
+    (out / "rotated.jpg").write_bytes(data[:2] + app1 + data[2:])
+
+
+def make_fake_sam(out: Path) -> None:
+    """A SAM 2-shaped segmenter whose mask is exactly the box it is given."""
+    d = out / "models" / "fake-sam"
+    d.mkdir(parents=True, exist_ok=True)
+    f = TensorProto.FLOAT
+    enc = helper.make_graph(
+        [
+            helper.make_node("ReduceMean", ["pixel_values"], ["m"], axes=[1, 2, 3], keepdims=1),
+            helper.make_node("Expand", ["m", "s0"], ["image_embeddings.0"]),
+            helper.make_node("Expand", ["m", "s1"], ["image_embeddings.1"]),
+            helper.make_node("Expand", ["m", "s2"], ["image_embeddings.2"]),
+        ],
+        "fake_sam_encoder",
+        [helper.make_tensor_value_info("pixel_values", f, ["batch", 3, 1024, 1024])],
+        [
+            helper.make_tensor_value_info("image_embeddings.0", f, ["batch", 32, 256, 256]),
+            helper.make_tensor_value_info("image_embeddings.1", f, ["batch", 64, 128, 128]),
+            helper.make_tensor_value_info("image_embeddings.2", f, ["batch", 256, 64, 64]),
+        ],
+        [
+            numpy_helper.from_array(np.array([1, 32, 256, 256], dtype=np.int64), "s0"),
+            numpy_helper.from_array(np.array([1, 64, 128, 128], dtype=np.int64), "s1"),
+            numpy_helper.from_array(np.array([1, 256, 64, 64], dtype=np.int64), "s2"),
+        ],
+    )
+    save_model(enc, d / "vision_encoder.onnx")
+
+    centers = ((np.arange(256, dtype=np.float32) + 0.5) * 4.0)
+    nodes = []
+    for i, name in enumerate(["x0", "y0", "x1", "y1"]):
+        nodes.append(helper.make_node("Slice", ["input_boxes", f"st{i}", f"en{i}", "ax2"], [name + "_s"]))
+        nodes.append(helper.make_node("Reshape", [name + "_s", "shape5"], [name]))
+    nodes += [
+        helper.make_node("GreaterOrEqual", ["gx", "x0"], ["a"]),
+        helper.make_node("LessOrEqual", ["gx", "x1"], ["b"]),
+        helper.make_node("GreaterOrEqual", ["gy", "y0"], ["c"]),
+        helper.make_node("LessOrEqual", ["gy", "y1"], ["e"]),
+        helper.make_node("And", ["a", "b"], ["ab"]),
+        helper.make_node("And", ["c", "e"], ["ce"]),
+        helper.make_node("And", ["ab", "ce"], ["inside"]),
+        helper.make_node("Cast", ["inside"], ["inside_f"], to=f),
+        helper.make_node("Mul", ["inside_f", "two"], ["twice"]),
+        helper.make_node("Sub", ["twice", "one"], ["logit"]),
+        helper.make_node("Concat", ["logit", "logit", "logit"], ["pred_masks"], axis=2),
+        helper.make_node("ReduceSum", ["input_boxes", "ax2"], ["sum"], keepdims=1),
+        helper.make_node("Mul", ["sum", "zero"], ["zeros"]),
+        helper.make_node("Add", ["zeros", "ious"], ["iou_scores"]),
+        helper.make_node("Add", ["zeros", "five"], ["object_score_logits"]),
+    ]
+    inits = [
+        numpy_helper.from_array(centers.reshape(1, 1, 1, 1, 256), "gx"),
+        numpy_helper.from_array(centers.reshape(1, 1, 1, 256, 1), "gy"),
+        numpy_helper.from_array(np.array([1, -1, 1, 1, 1], dtype=np.int64), "shape5"),
+        numpy_helper.from_array(np.array([2], dtype=np.int64), "ax2"),
+        numpy_helper.from_array(np.array(2.0, dtype=np.float32), "two"),
+        numpy_helper.from_array(np.array(1.0, dtype=np.float32), "one"),
+        numpy_helper.from_array(np.array(0.0, dtype=np.float32), "zero"),
+        numpy_helper.from_array(np.array(5.0, dtype=np.float32), "five"),
+        numpy_helper.from_array(np.array([0.7, 0.9, 0.8], dtype=np.float32), "ious"),
+    ]
+    for i in range(4):
+        inits.append(numpy_helper.from_array(np.array([i], dtype=np.int64), f"st{i}"))
+        inits.append(numpy_helper.from_array(np.array([i + 1], dtype=np.int64), f"en{i}"))
+    dec = helper.make_graph(
+        nodes,
+        "fake_sam_decoder",
+        [
+            helper.make_tensor_value_info("input_points", f, ["batch", 1, "points", 2]),
+            helper.make_tensor_value_info("input_labels", TensorProto.INT64, ["batch", 1, "points"]),
+            helper.make_tensor_value_info("input_boxes", f, ["batch", "boxes", 4]),
+            helper.make_tensor_value_info("image_embeddings.0", f, ["batch", 32, 256, 256]),
+            helper.make_tensor_value_info("image_embeddings.1", f, ["batch", 64, 128, 128]),
+            helper.make_tensor_value_info("image_embeddings.2", f, ["batch", 256, 64, 64]),
+        ],
+        [
+            helper.make_tensor_value_info("iou_scores", f, ["batch", "boxes", 3]),
+            helper.make_tensor_value_info("pred_masks", f, ["batch", "boxes", 3, 256, 256]),
+            helper.make_tensor_value_info("object_score_logits", f, ["batch", "boxes", 1]),
+        ],
+        inits,
+    )
+    save_model(dec, d / "prompt_encoder_mask_decoder.onnx")
+    (d / "model.json").write_text(json.dumps({
+        "id": "fake-sam",
+        "name": "Fake SAM (test fixture)",
+        "role": "segmenter",
+        "backend": "onnx_sam2",
+        "license": {"name": "test", "status": "ok"},
+        "params": {"encoder_model": "vision_encoder.onnx", "decoder_model": "prompt_encoder_mask_decoder.onnx",
+                   "image_size": 1024},
+    }, indent=2))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", required=True, type=Path)
@@ -327,6 +453,8 @@ def main() -> None:
     make_motion60(args.out)
     make_fake_clip(args.out)
     make_fake_transnet(args.out)
+    make_images(args.out)
+    make_fake_sam(args.out)
     make_spm(args.out)
     print(f"fixtures written to {args.out}")
 

@@ -10,6 +10,7 @@
 #include "config/model_spec.h"
 #include "decode/frame_source.h"
 #include "embed/embedding_model.h"
+#include "segment/segmenter.h"
 #include "shots/shot_detector.h"
 #include "tokenize/tokenizer.h"
 #include "transcribe/transcriber.h"
@@ -32,6 +33,7 @@ using EmbeddingModelFactory =
 using TokenizerFactory = std::function<std::unique_ptr<ITokenizer>(const Json& params, const ModelSpec&)>;
 using VerifierFactory = std::function<std::shared_ptr<IVerifier>(const ModelSpec&, const RuntimeOptions&)>;
 using TranscriberFactory = std::function<std::shared_ptr<ITranscriber>(const ModelSpec&, const RuntimeOptions&)>;
+using SegmenterFactory = std::function<std::shared_ptr<ISegmenter>(const ModelSpec&, const RuntimeOptions&)>;
 
 // Maps backend ids used in configuration ("ffmpeg", "onnx_clip", "llama_mtmd", ...)
 // to factories. Swapping a model or library is a config change; adding a new
@@ -46,6 +48,7 @@ public:
     void add_tokenizer(const std::string& id, const std::string& description, TokenizerFactory f);
     void add_verifier(const std::string& id, const std::string& description, VerifierFactory f);
     void add_transcriber(const std::string& id, const std::string& description, TranscriberFactory f);
+    void add_segmenter(const std::string& id, const std::string& description, SegmenterFactory f);
 
     std::unique_ptr<IFrameSource> create_frame_source(const IndexingOptions& options) const;
     std::unique_ptr<IShotDetector> create_shot_detector(const ModelSpec& spec, const RuntimeOptions& rt) const;
@@ -55,6 +58,8 @@ public:
     std::shared_ptr<IVerifier> create_verifier(const ModelSpec& spec, const RuntimeOptions& rt) const;
     // Returns nullptr for the "none" transcriber.
     std::shared_ptr<ITranscriber> create_transcriber(const ModelSpec& spec, const RuntimeOptions& rt) const;
+    // Returns nullptr for the "none" segmenter.
+    std::shared_ptr<ISegmenter> create_segmenter(const ModelSpec& spec, const RuntimeOptions& rt) const;
 
     std::vector<BackendInfo> list() const;
 
@@ -76,6 +81,7 @@ private:
     Table<TokenizerFactory> tokenizers_;
     Table<VerifierFactory> verifiers_;
     Table<TranscriberFactory> transcribers_;
+    Table<SegmenterFactory> segmenters_;
 };
 
 // Registers every backend compiled into this build.

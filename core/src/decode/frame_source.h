@@ -22,6 +22,7 @@ struct VideoInfo {
     int height = 0;
     int64_t frame_count = 0;  // estimate
     bool has_audio = false;
+    bool is_image = false;  // a still image (analysed by the image job)
 
     Json to_json() const;
 };

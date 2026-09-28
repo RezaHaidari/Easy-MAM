@@ -72,8 +72,8 @@ std::pair<std::string, std::string> split_template(const std::string& tmpl) {
 // Tokens needed beyond the prompt, rounded so small differences reuse the context.
 int64_t round_up(int64_t v, int64_t step) { return (v + step - 1) / step * step; }
 
-// Follows JSON nesting outside strings, so generation stops right after the closing
-// brace (the grammar allows nothing else afterwards).
+// Follows JSON nesting (objects and lists) outside strings, so generation stops right
+// after the outermost value closes (the grammar allows nothing else afterwards).
 struct JsonEnd {
     int depth = 0;
     bool in_string = false, escaped = false, complete = false;
@@ -85,9 +85,9 @@ struct JsonEnd {
                 else if (c == '"') in_string = false;
             } else if (c == '"') {
                 in_string = true;
-            } else if (c == '{') {
+            } else if (c == '{' || c == '[') {
                 ++depth;
-            } else if (c == '}' && depth > 0 && --depth == 0) {
+            } else if ((c == '}' || c == ']') && depth > 0 && --depth == 0) {
                 complete = true;
             }
         }
@@ -198,6 +198,7 @@ void LlamaMtmdVerifier::drop_context() {
     ctx_size_ = 0;
     ctx_seqs_ = 0;
     kv_prefix_.clear();
+    kv_image_id_.clear();
 }
 
 bool LlamaMtmdVerifier::release_buffers() {
@@ -227,18 +228,21 @@ LlamaMtmdVerifier::~LlamaMtmdVerifier() {
     for (llama_sampler* s : {verify_grammar_, describe_grammar_, verify_chain_, describe_chain_}) {
         if (s) llama_sampler_free(s);
     }
+    for (auto& [_, s] : image_grammars_) llama_sampler_free(s);
     if (mtmd_) mtmd_free(mtmd_);
     drop_context();
     if (model_) llama_model_free(model_);
 }
 
 std::string LlamaMtmdVerifier::build_prompt(const std::vector<VerifyFrame>& frames, const std::string& head,
-                                            const std::string& tail) const {
+                                            const std::string& tail, bool labels) const {
     std::string user = head;
     if (!user.empty()) user += "\n\n";
     for (const VerifyFrame& f : frames) {
-        user += frame_label(f.time_sec);
-        user += "\n";
+        if (labels) {
+            user += frame_label(f.time_sec);
+            user += "\n";
+        }
         user += mtmd_default_marker();
         user += "\n";
     }
@@ -292,17 +296,32 @@ int32_t LlamaMtmdVerifier::eval_prompt(const mtmd_input_chunks* chunks, int32_t&
     if (near_lossless_ && first_tokens && n_chunks > 1) {
         while (keep < n_first && keep < kv_prefix_.size() && kv_prefix_[keep] == first_tokens[keep]) ++keep;
     }
-    if (keep > 0 && !llama_memory_seq_rm(mem, 0, static_cast<llama_pos>(keep), -1)) keep = 0;
+    // Same leading text and the same image after it (a second question about one photo):
+    // keep the image's entries too, so only the new instruction is evaluated.
+    const mtmd_input_chunk* second = n_chunks > 2 ? mtmd_input_chunks_get(chunks, 1) : nullptr;
+    const char* second_id = second && mtmd_input_chunk_get_type(second) == MTMD_INPUT_CHUNK_TYPE_IMAGE
+                                ? mtmd_input_chunk_get_id(second)
+                                : nullptr;
+    const bool same_image = keep == n_first && keep == kv_prefix_.size() && second_id && *second_id &&
+                            !kv_image_id_.empty() && kv_image_id_ == second_id;
+    const llama_pos keep_to = same_image ? kv_image_end_ : static_cast<llama_pos>(keep);
+    if (keep_to > 0 && !llama_memory_seq_rm(mem, 0, keep_to, -1)) keep = 0;
     if (keep == 0) {
         llama_memory_clear(mem, true);
     } else {
         for (int s = 1; s < ctx_seqs_; ++s) llama_memory_seq_rm(mem, s, -1, -1);  // left by a batch
     }
     kv_prefix_.clear();
+    const std::string kept_image = keep > 0 && same_image ? kv_image_id_ : std::string();
+    kv_image_id_.clear();
 
     llama_pos n_past = 0;
     size_t start_chunk = 0;
-    if (keep > 0) {
+    if (!kept_image.empty()) {
+        n_past = keep_to;
+        reused = keep_to;
+        start_chunk = 2;
+    } else if (keep > 0) {
         // Evaluate the rest of the leading text by hand, then continue with the chunk helper.
         n_past = static_cast<llama_pos>(keep);
         eval_tokens(first_tokens + keep, n_first - keep, n_past, 0, n_chunks == 1);
@@ -316,8 +335,13 @@ int32_t LlamaMtmdVerifier::eval_prompt(const mtmd_input_chunks* chunks, int32_t&
             throw Error(ErrorCode::Model, "failed to evaluate the prompt");
         }
         n_past = next;
+        if (c == 1 && second_id && *second_id) kv_image_end_ = n_past;
     }
     if (first_tokens) kv_prefix_.assign(first_tokens, first_tokens + n_first);
+    if (second_id && *second_id) {
+        kv_image_id_ = second_id;
+        if (!kept_image.empty()) kv_image_end_ = keep_to;
+    }
     return n_past;
 }
 
@@ -352,7 +376,7 @@ int32_t LlamaMtmdVerifier::sample_greedy(llama_sampler* grammar, int32_t logits_
 
 std::string LlamaMtmdVerifier::generate_once(const std::string& prompt, const std::vector<VerifyFrame>& frames,
                                              llama_sampler* grammar, llama_sampler* chain, int max_tokens,
-                                             const char* what, const CancelToken& cancel) {
+                                             const char* what, const CancelToken& cancel, int max_side) {
     using Clock = std::chrono::steady_clock;
     const auto t0 = Clock::now();
     std::vector<mtmd_bitmap*> bitmaps;
@@ -366,9 +390,13 @@ std::string LlamaMtmdVerifier::generate_once(const std::string& prompt, const st
     } cleanup{bitmaps};
 
     for (const VerifyFrame& f : frames) {
-        const ImageRGB8 img = fit_within(f.image, image_max_side_);
+        const ImageRGB8 img = fit_within(f.image, max_side > 0 ? max_side : image_max_side_);
         bitmaps.push_back(mtmd_bitmap_init(static_cast<uint32_t>(img.width), static_cast<uint32_t>(img.height),
                                            img.pixels.data()));
+        // Content id, so a second request about the same image can reuse its evaluation.
+        uint64_t h = 1469598103934665603ull ^ (static_cast<uint64_t>(img.width) << 32 | static_cast<uint32_t>(img.height));
+        for (uint8_t byte : img.pixels) h = (h ^ byte) * 1099511628211ull;
+        mtmd_bitmap_set_id(bitmaps.back(), std::to_string(h).c_str());
     }
     cleanup.chunks = mtmd_input_chunks_init();
     mtmd_input_text text{prompt.c_str(), prompt.size(), true, true};
@@ -427,9 +455,9 @@ std::string LlamaMtmdVerifier::generate_once(const std::string& prompt, const st
 
 std::string LlamaMtmdVerifier::generate(const std::string& prompt, const std::vector<VerifyFrame>& frames,
                                         llama_sampler* grammar, llama_sampler* chain, int max_tokens,
-                                        const char* what, const CancelToken& cancel) {
+                                        const char* what, const CancelToken& cancel, int max_side) {
     try {
-        return generate_once(prompt, frames, grammar, chain, max_tokens, what, cancel);
+        return generate_once(prompt, frames, grammar, chain, max_tokens, what, cancel, max_side);
     } catch (const Cancelled&) {
         throw;
     } catch (const Error& e) {
@@ -441,7 +469,7 @@ std::string LlamaMtmdVerifier::generate(const std::string& prompt, const std::ve
         const int saved = n_ubatch_;
         n_ubatch_ = std::max(64, n_ubatch_ / 2);
         try {
-            std::string out = generate_once(prompt, frames, grammar, chain, max_tokens, what, cancel);
+            std::string out = generate_once(prompt, frames, grammar, chain, max_tokens, what, cancel, max_side);
             n_ubatch_ = saved;
             return out;
         } catch (...) {
@@ -491,6 +519,41 @@ SceneDescription LlamaMtmdVerifier::describe_locked(const DescribeRequest& reque
 SceneDescription LlamaMtmdVerifier::describe(const DescribeRequest& request, const CancelToken& cancel) {
     std::lock_guard lock(mutex_);
     return describe_locked(request, cancel);
+}
+
+llama_sampler* LlamaMtmdVerifier::image_grammar(bool /*with_objects*/, int max_objects) {
+    const auto key = std::make_pair(true, max_objects);
+    if (const auto it = image_grammars_.find(key); it != image_grammars_.end()) return it->second;
+    const std::string text = locate_objects_json_grammar(max_objects);
+    llama_sampler* g = llama_sampler_init_grammar(llama_model_get_vocab(model_), text.c_str(), "root");
+    if (!g) throw Error(ErrorCode::Internal, "invalid object grammar");
+    image_grammars_[key] = g;
+    return g;
+}
+
+ImageDescription LlamaMtmdVerifier::describe_image(const ImageDescribeRequest& request, const CancelToken& cancel) {
+    if (request.image.image.empty()) throw Error(ErrorCode::InvalidArgument, "image description needs an image");
+    std::lock_guard lock(mutex_);
+    const std::vector<VerifyFrame> frames{request.image};
+    // The image comes first in both prompts: the second question (where are the objects?)
+    // reuses the image's evaluation from the first (describe it).
+    ImageDescription out;
+    const std::string describe = build_prompt(frames, "", render_image_prompt(request, request.prompt_template), false);
+    const std::string answer = generate(describe, frames, describe_grammar_, nullptr, describe_max_tokens_,
+                                        "describe image", cancel, request.image_max_side);
+    log_debug("image answer: {}", answer);
+    out.scene = parse_scene_description(answer);
+    if (request.with_objects && request.max_objects > 0 && !request.locate_template.empty()) {
+        const std::string locate =
+            build_prompt(frames, "", render_image_prompt(request, request.locate_template), false);
+        // ~16 tokens per object ({"bbox_2d": [...], "label": "..."}).
+        const std::string boxes = generate(locate, frames, image_grammar(true, request.max_objects), nullptr,
+                                           24 + 18 * request.max_objects, "locate objects", cancel,
+                                           request.image_max_side);
+        log_debug("objects answer: {}", boxes);
+        out.objects = parse_located_objects(boxes, request.max_objects);
+    }
+    return out;
 }
 
 std::vector<DescribeOutcome> LlamaMtmdVerifier::describe_batch(const std::vector<DescribeRequest>& requests,
@@ -644,6 +707,7 @@ std::vector<std::string> LlamaMtmdVerifier::generate_batch(const std::vector<std
         for (int s = 1; s < ctx_seqs_; ++s) llama_memory_seq_rm(mem, s, -1, -1);
     }
     kv_prefix_.clear();
+    kv_image_id_.clear();
     llama_pos pos = static_cast<llama_pos>(keep);
     eval_tokens(seqs[0]->first + keep, shared - keep, pos, 0, false);
     for (size_t i = 1; i < n; ++i) llama_memory_seq_cp(mem, 0, static_cast<llama_seq_id>(i), 0, static_cast<llama_pos>(shared));
