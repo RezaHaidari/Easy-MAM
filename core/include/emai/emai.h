@@ -32,7 +32,7 @@ extern "C" {
 #define EMAI_API __attribute__((visibility("default")))
 #endif
 
-#define EMAI_ABI_VERSION 4
+#define EMAI_ABI_VERSION 5
 
 typedef struct emai_engine emai_engine;
 typedef int64_t emai_job_id;
@@ -97,9 +97,16 @@ EMAI_API char* emai_get_analysis(emai_engine* engine, const char* request_json);
  * are not touched. Envelope with {"rss_before", "rss_after", "released": [...]}. */
 EMAI_API char* emai_engine_trim(emai_engine* engine, int32_t level);
 
-/* Envelope with {"rss_bytes", "physical_bytes", "budget_bytes",
- * "models": [{"role", "id", "bytes", "state": "active|ready|light", "idle_sec"}], "cache": {...}}. */
+/* Envelope with {"rss_bytes", "physical_bytes", "device_bytes", "available_bytes", "budget_bytes",
+ * "paused", "models": [{"role", "id", "bytes", "state": "active|ready|light", "idle_sec"}], "cache": {...}}.
+ * physical_bytes is the memory this process may use (on iOS the per-app limit);
+ * available_bytes is null where the system has no per-app limit. */
 EMAI_API char* emai_memory_info(emai_engine* engine);
+
+/* Pause (1) or resume (0) all work: running and queued jobs wait at their next safe
+ * point (between model runs, so no GPU work is in flight) until resumed. Used when a
+ * mobile app leaves the foreground. Jobs can still be cancelled while paused. */
+EMAI_API void emai_engine_set_paused(emai_engine* engine, int32_t paused);
 
 /* Request cancellation. Returns 1 if the job was found, 0 otherwise. */
 EMAI_API int32_t emai_job_cancel(emai_engine* engine, emai_job_id job);

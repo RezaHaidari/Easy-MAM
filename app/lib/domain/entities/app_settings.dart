@@ -14,14 +14,13 @@ class AppSettings {
     this.onnxProvider = 'auto',
     this.threads = 0,
     this.gpuLayers,
-    this.autoIndex = true,
     this.defaultMode = SearchMode.fast,
-    this.autoAnalyze = true,
     this.defaultDepth = AnalysisDepth.standard,
     this.speechLanguage = 'auto',
     this.keepModelsMinutes = 15,
     this.memoryLimitGb = 0,
     this.proxyPreview = true,
+    this.cellularDownloads = false,
     this.exactResults = false,
     this.logLevel = 'info',
     this.pipeline = const {},
@@ -34,7 +33,8 @@ class AppSettings {
       'theme', 'active_models', 'onnx_provider', 'threads', 'gpu_layers', 'auto_index', 'default_mode', //
       'log_level',
       'pipeline',
-      'auto_analyze',
+      'cellular_downloads',
+      'auto_analyze', // retired: imports are always analysed (auto_index too)
       'default_depth',
       'speech_language',
       'keep_models_minutes',
@@ -51,14 +51,13 @@ class AppSettings {
       onnxProvider: j['onnx_provider'] as String? ?? 'auto',
       threads: asIntOr(j['threads'], 0),
       gpuLayers: j['gpu_layers'] is num ? (j['gpu_layers'] as num).toInt() : null,
-      autoIndex: asBoolOr(j['auto_index'], true),
       defaultMode: SearchMode.values.asNameMap()[j['default_mode']] ?? SearchMode.fast,
-      autoAnalyze: asBoolOr(j['auto_analyze'], true),
       defaultDepth: AnalysisDepth.parse(j['default_depth'] as String?),
       speechLanguage: j['speech_language'] as String? ?? 'auto',
       keepModelsMinutes: asIntOr(j['keep_models_minutes'], 15),
       memoryLimitGb: asIntOr(j['memory_limit_gb'], 0),
       proxyPreview: asBoolOr(j['proxy_preview'], true),
+      cellularDownloads: asBoolOr(j['cellular_downloads'], false),
       exactResults: asBoolOr(j['exact_results'], false),
       logLevel: j['log_level'] as String? ?? 'info',
       pipeline: asJsonMap(j['pipeline']),
@@ -77,11 +76,7 @@ class AppSettings {
 
   /// Verifier GPU layers: null = model default, 0 = CPU only.
   final int? gpuLayers;
-  final bool autoIndex;
   final SearchMode defaultMode;
-
-  /// Extract the video script (scenes, speech, tags) right after indexing.
-  final bool autoAnalyze;
 
   /// Analysis depth for newly added videos (each video can override it).
   final AnalysisDepth defaultDepth;
@@ -98,6 +93,9 @@ class AppSettings {
   /// Play the proxy (instead of the original) in the workspace.
   final bool proxyPreview;
 
+  /// Phones and tablets: model downloads may use mobile data (Wi-Fi only by default).
+  final bool cellularDownloads;
+
   /// Turn off the near-lossless memory savers the engine uses on 8 GB machines,
   /// so results are bit-identical to the full-precision path.
   final bool exactResults;
@@ -113,14 +111,13 @@ class AppSettings {
     String? onnxProvider,
     int? threads,
     int? Function()? gpuLayers,
-    bool? autoIndex,
     SearchMode? defaultMode,
-    bool? autoAnalyze,
     AnalysisDepth? defaultDepth,
     String? speechLanguage,
     int? keepModelsMinutes,
     int? memoryLimitGb,
     bool? proxyPreview,
+    bool? cellularDownloads,
     bool? exactResults,
     String? logLevel,
     JsonMap? pipeline,
@@ -130,14 +127,13 @@ class AppSettings {
     onnxProvider: onnxProvider ?? this.onnxProvider,
     threads: threads ?? this.threads,
     gpuLayers: gpuLayers != null ? gpuLayers() : this.gpuLayers,
-    autoIndex: autoIndex ?? this.autoIndex,
     defaultMode: defaultMode ?? this.defaultMode,
-    autoAnalyze: autoAnalyze ?? this.autoAnalyze,
     defaultDepth: defaultDepth ?? this.defaultDepth,
     speechLanguage: speechLanguage ?? this.speechLanguage,
     keepModelsMinutes: keepModelsMinutes ?? this.keepModelsMinutes,
     memoryLimitGb: memoryLimitGb ?? this.memoryLimitGb,
     proxyPreview: proxyPreview ?? this.proxyPreview,
+    cellularDownloads: cellularDownloads ?? this.cellularDownloads,
     exactResults: exactResults ?? this.exactResults,
     logLevel: logLevel ?? this.logLevel,
     pipeline: pipeline ?? this.pipeline,
@@ -161,14 +157,13 @@ class AppSettings {
     'onnx_provider': onnxProvider,
     'threads': threads,
     if (gpuLayers != null) 'gpu_layers': gpuLayers,
-    'auto_index': autoIndex,
     'default_mode': defaultMode.name,
-    'auto_analyze': autoAnalyze,
     'default_depth': defaultDepth.name,
     'speech_language': speechLanguage,
     'keep_models_minutes': keepModelsMinutes,
     'memory_limit_gb': memoryLimitGb,
     'proxy_preview': proxyPreview,
+    'cellular_downloads': cellularDownloads,
     'exact_results': exactResults,
     'log_level': logLevel,
     'pipeline': pipeline,

@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/l10n.dart';
+import '../../../shared/layout/breakpoints.dart';
 import '../../../app/theme.dart';
 import '../../../core/formatters.dart';
 import '../../../domain/entities/video_item.dart';
@@ -267,24 +268,20 @@ class _ScriptPanelState extends ConsumerState<ScriptPanel> {
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Gap.lg, Gap.sm, Gap.lg, Gap.sm),
-            child: Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final f in ScriptFilter.values)
-                  ChoiceChip(
-                    visualDensity: VisualDensity.compact,
-                    label: Text('${_filterLabel(context, f)} ${count(f)}'),
-                    avatar: f == ScriptFilter.all
-                        ? null
-                        : CircleAvatar(radius: 4, backgroundColor: AnnotationPalette.of(f.name)),
-                    selected: _filter == f,
-                    onSelected: (_) => setState(() => _filter = f),
-                  ),
-              ],
-            ),
+          _ChipRow(
+            scroll: WindowSize.of(context).isCompact,
+            children: [
+              for (final f in ScriptFilter.values)
+                ChoiceChip(
+                  visualDensity: VisualDensity.compact,
+                  label: Text('${_filterLabel(context, f)} ${count(f)}'),
+                  avatar: f == ScriptFilter.all
+                      ? null
+                      : CircleAvatar(radius: 4, backgroundColor: AnnotationPalette.of(f.name)),
+                  selected: _filter == f,
+                  onSelected: (_) => setState(() => _filter = f),
+                ),
+            ],
           ),
         ],
         Expanded(
@@ -427,6 +424,75 @@ class _AnalysisBar extends StatelessWidget {
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final running = status == AnalysisState.analyzing || status == AnalysisState.queued;
+    final action = running
+        ? OutlinedButton.icon(
+            onPressed: onCancel,
+            icon: const Icon(Icons.stop_circle_outlined, size: 18),
+            label: Text(l10n.cancel),
+          )
+        : FilledButton.tonalIcon(
+            onPressed: onAnalyze,
+            icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+            label: Text(status == AnalysisState.analyzed ? l10n.reanalyze : l10n.analyze),
+          );
+    final note = running
+        ? '${analysisStageLabel(context, progress?.stage ?? 'queued')}'
+              '${status == AnalysisState.queued ? '' : ' · ${formatPercent(progress?.fraction ?? 0)}'}'
+        : null;
+    // Phones: depth as a menu next to the button, one row instead of three.
+    if (WindowSize.of(context).isCompact) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              PopupMenuButton<AnalysisDepth>(
+                tooltip: l10n.importDepthTooltip,
+                enabled: !running,
+                initialValue: depth,
+                onSelected: onDepth,
+                itemBuilder: (context) => [
+                  for (final d in AnalysisDepth.values)
+                    PopupMenuItem(
+                      value: d,
+                      child: ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(depthLabel(context, d)),
+                        subtitle: Text(_depthHint(context, d)),
+                      ),
+                    ),
+                ],
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Gap.sm, vertical: Gap.sm),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(depthLabel(context, depth), style: theme.textTheme.labelLarge),
+                      const Icon(Icons.arrow_drop_down_rounded),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: Gap.sm),
+              Expanded(child: action),
+            ],
+          ),
+          if (running) ...[
+            const SizedBox(height: 6),
+            LinearProgressIndicator(value: status == AnalysisState.queued ? null : progress?.fraction),
+            const SizedBox(height: 2),
+            Text(note!, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
+          ] else if (error != null)
+            Text(
+              l10n.analysisFailed(error!),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
+            ),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -441,27 +507,12 @@ class _AnalysisBar extends StatelessWidget {
           onSelectionChanged: running ? null : (s) => onDepth(s.first),
         ),
         const SizedBox(height: Gap.sm),
-        if (running)
-          OutlinedButton.icon(
-            onPressed: onCancel,
-            icon: const Icon(Icons.stop_circle_outlined, size: 18),
-            label: Text(l10n.cancel),
-          )
-        else
-          FilledButton.tonalIcon(
-            onPressed: onAnalyze,
-            icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-            label: Text(status == AnalysisState.analyzed ? l10n.reanalyze : l10n.analyze),
-          ),
+        action,
         const SizedBox(height: 6),
         if (running) ...[
           LinearProgressIndicator(value: status == AnalysisState.queued ? null : progress?.fraction),
           const SizedBox(height: 4),
-          Text(
-            '${analysisStageLabel(context, progress?.stage ?? 'queued')}'
-            '${status == AnalysisState.queued ? '' : ' · ${formatPercent(progress?.fraction ?? 0)}'}',
-            style: theme.textTheme.bodySmall?.copyWith(color: muted),
-          ),
+          Text(note!, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
         ] else if (error != null)
           Text(l10n.analysisFailed(error!), style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error))
         else if (video.analyzedDepth != null && video.analyzedDepth != depth)
@@ -509,6 +560,33 @@ class _EmptyScript extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Filter chips: wrapped where there is room, one scrolling row on phones.
+class _ChipRow extends StatelessWidget {
+  const _ChipRow({required this.scroll, required this.children});
+  final bool scroll;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!scroll) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(Gap.lg, Gap.sm, Gap.lg, Gap.sm),
+        child: Wrap(spacing: 6, runSpacing: 6, children: children),
+      );
+    }
+    return SizedBox(
+      height: 48,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: Gap.lg, vertical: Gap.sm),
+        itemCount: children.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 6),
+        itemBuilder: (_, i) => children[i],
       ),
     );
   }

@@ -1,6 +1,6 @@
 # C API (`core/include/emai/emai.h`)
 
-A small, stable ABI (`EMAI_ABI_VERSION 3`). All strings are UTF-8 JSON. Every
+A small, stable ABI (`EMAI_ABI_VERSION 5`). All strings are UTF-8 JSON. Every
 `char*` returned by the library, including event strings passed to callbacks,
 must be released with `emai_string_free()`.
 
@@ -24,7 +24,8 @@ must be released with `emai_string_free()`.
 | `emai_get_analysis(engine, request)` | envelope `{"analysis": Analysis \| null}` |
 | `emai_job_cancel(engine, job)` | `1` if found |
 | `emai_engine_trim(engine, level)` | envelope `{"rss_before","rss_after","released":[...]}`; 0 = heap, 1 = + idle models' buffers and caches, 2 = + unload idle models |
-| `emai_memory_info(engine)` | envelope `{"rss_bytes","physical_bytes","budget_bytes","models":[{"role","id","bytes","state","idle_sec"}],"cache":{...}}` |
+| `emai_memory_info(engine)` | envelope `{"rss_bytes","physical_bytes","device_bytes","available_bytes","budget_bytes","paused","models":[{"role","id","bytes","state","idle_sec"}],"cache":{...}}`. `physical_bytes` is the memory the process may use: installed memory on desktops, the per-app limit on iOS (footprint + `os_proc_available_memory`). `available_bytes` is null where there is no per-app limit. |
+| `emai_engine_set_paused(engine, paused)` | 1 pauses, 0 resumes. Running and queued jobs wait at their next safe point (between model runs, so no GPU work is in flight). Cancelling still works while paused. Mobile apps pause when they leave the foreground. |
 | `emai_set_log_callback(cb, min_level, user)` | — |
 
 **Envelope:** `{"ok": true, ...}` or `{"ok": false, "error": {"code", "message"}}`.

@@ -83,7 +83,7 @@
       }
     }
   },
-  "activityStalledBody": "\"{step}\" has not reported progress for a while. It may simply be slow on this computer; the log below shows what it is doing.",
+  "activityStalledBody": "\"{step}\" has not reported progress for a while. It may simply be slow on this device; the log below shows what it is doing.",
   "@activityStalledBody": {
     "description": "Explains a stalled step",
     "placeholders": {
@@ -139,13 +139,9 @@
     }
   },
   "activityWhatWentWrong": "What went wrong",
-  "addFolder": "Folder…",
-  "addFolderButton": "Add folder",
   "addFolderConfirm": "Add model",
   "addFromFolder": "Add from folder",
-  "addImages": "Images…",
   "addMedia": "Add",
-  "addVideos": "Videos…",
   "addedItems": "{count, plural, =1{Added 1 item} other{Added {count} items}}",
   "@addedItems": {
     "description": "Import finished",
@@ -203,10 +199,6 @@
     }
   },
   "appTitle": "Easy MAM AI",
-  "autoAnalyze": "Write the script automatically",
-  "autoAnalyzeDescription": "Describe scenes, transcribe speech and tag objects right after a video is indexed.",
-  "autoIndex": "Index new videos automatically",
-  "autoIndexDescription": "Prepare videos for search as soon as they are imported.",
   "back": "Back",
   "boxOnly": "box",
   "cacheCleared": "Analysis cache cleared",
@@ -289,9 +281,9 @@
       }
     }
   },
-  "dropHint": "Drop videos to add them",
+  "dropHint": "Drop videos, images or folders to add them",
   "emptyLibrarySubtitle": "Drop video files here or browse. Search them with plain words like \"a red car\" or \"people cheering\" — all offline.",
-  "emptyLibrarySubtitleMedia": "Drop videos, images or whole folders here. Everything is described, tagged and made searchable on this computer.",
+  "emptyLibrarySubtitleMedia": "Add videos, images or whole folders. Everything is analysed automatically: described, tagged and made searchable, privately on this device.",
   "emptyLibraryTitle": "Find any moment in your videos",
   "engineUnavailable": "The analysis engine could not be loaded: {reason}",
   "@engineUnavailable": {
@@ -412,7 +404,6 @@
   "imageDepthStandardHint": "Also finds up to 40 objects and cuts their outlines. About 15–20 s per image.",
   "imageDepthTooltip": "How thoroughly the image is analysed",
   "imageHit": "Image",
-  "imagesTypeGroup": "Images",
   "importDepth": "Depth: {depth}",
   "@importDepth": {
     "placeholders": {
@@ -456,7 +447,7 @@
     }
   },
   "keywordsEmpty": "Keywords appear here once the video's script has been written.",
-  "keywordsHint": "Select a keyword to highlight it on the image; ⌘/Ctrl-click selects several.",
+  "keywordsHint": "Select a keyword to highlight it on the image. To select several, ⌘/Ctrl-click or touch and hold.",
   "kindSafety": "Safety",
   "kindScene": "Scene",
   "kindScenes": "Scenes",
@@ -488,7 +479,7 @@
   "languageAuto": "Detect automatically",
   "librarySearchHint": "Search every video… e.g. horse running, final score, someone drinking",
   "librarySearchIntro": "Search what happens, what is said and what is shown, across all videos. Try:",
-  "librarySubtitle": "{count, plural, =1{1 video} other{{count} videos}} · everything stays on this computer",
+  "librarySubtitle": "{count, plural, =1{1 video} other{{count} videos}} · everything stays on this device",
   "@librarySubtitle": {
     "placeholders": {
       "count": {
@@ -497,18 +488,6 @@
     }
   },
   "librarySubtitleEmpty": "Import a video to start finding moments in it.",
-  "librarySubtitleMixed": "{videos, plural, =0{} =1{1 video} other{{videos} videos}}{images, plural, =0{} =1{ · 1 image} other{ · {images} images}}",
-  "@librarySubtitleMixed": {
-    "description": "Library subtitle with counts",
-    "placeholders": {
-      "videos": {
-        "type": "int"
-      },
-      "images": {
-        "type": "int"
-      }
-    }
-  },
   "licenseReview": "Check this license before commercial use",
   "markCorrect": "Correct",
   "markWrong": "Wrong",
@@ -661,7 +640,7 @@
   "proxyEnabledDescription": "Made once while a video is indexed. Videos already as light as the proxy keep using the original.",
   "proxyEncoder": "Encoder",
   "proxyEncoderAuto": "Automatic",
-  "proxyEncoderDescription": "Automatic picks the best one this computer has.",
+  "proxyEncoderDescription": "Automatic picks the best one this device has.",
   "proxyForAnalysis": "Use for AI processing",
   "proxyForAnalysisDescription": "Indexing, scene descriptions, speech and verification read the proxy instead of the original.",
   "proxyForPreview": "Use for preview",
@@ -724,8 +703,9 @@
       }
     }
   },
-  "searchSubtitle": "{videos, plural, =1{1 video} other{{videos} videos}} · {analyzed} with a script",
+  "searchSubtitle": "{videos, plural, =1{1 item} other{{videos} items}} · {analyzed} analysed",
   "@searchSubtitle": {
+    "description": "Search page subtitle (videos and images)",
     "placeholders": {
       "videos": {
         "type": "int"
@@ -780,7 +760,7 @@
   "smoothingWindow": "Smoothing window",
   "snapToShots": "Snap to scene cuts",
   "snapToShotsDescription": "Align start and end with the nearest cut.",
-  "someFilesSkipped": "{count, plural, =1{1 file was skipped (already added or not a video).} other{{count} files were skipped (already added or not videos).}}",
+  "someFilesSkipped": "{count, plural, =1{1 file was skipped (not a supported video or image).} other{{count} files were skipped (not supported videos or images).}}",
   "@someFilesSkipped": {
     "placeholders": {
       "count": {
@@ -916,6 +896,186 @@
   "verifierOnGpu": "Run the verifier on the GPU",
   "verifierOnGpuDescription": "Turn off if the GPU runs out of memory.",
   "videoNotFound": "This video is no longer in the library.",
-  "videosTypeGroup": "Videos",
-  "visualMatch": "Visual match"
+  "visualMatch": "Visual match",
+  "importPanelMessage": "Choose videos, images or folders — folders are searched, including subfolders.",
+  "@importPanelMessage": {
+    "description": "Open panel message"
+  },
+  "importPanelButton": "Add",
+  "@importPanelButton": {
+    "description": "Open panel confirm button"
+  },
+  "mediaTypeGroup": "Videos and images",
+  "@mediaTypeGroup": {
+    "description": "File type filter in the open dialog"
+  },
+  "importTooltip": "Add videos, images or folders (⌘O). You can also drop them anywhere.",
+  "@importTooltip": {
+    "description": "Library add button tooltip"
+  },
+  "importMediaMenu": "Add videos, images or folders…",
+  "@importMediaMenu": {
+    "description": "Library right-click menu"
+  },
+  "analyzePending": "{count, plural, =1{Analyse 1 item not yet analysed} other{Analyse {count} items not yet analysed}}",
+  "@analyzePending": {
+    "description": "Library right-click menu",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alreadyInLibrary": "{count, plural, =1{That item is already in the library.} other{All {count} items are already in the library.}}",
+  "@alreadyInLibrary": {
+    "description": "Import found nothing new",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importedSomeSkipped": "Added {added}; skipped {skipped} (already in the library or not supported).",
+  "@importedSomeSkipped": {
+    "description": "Import summary",
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "openItem": "Open",
+  "@openItem": {
+    "description": "Card menu"
+  },
+  "showInFinder": "Show in Finder",
+  "@showInFinder": {
+    "description": "Card menu (macOS)"
+  },
+  "showInExplorer": "Show in File Explorer",
+  "@showInExplorer": {
+    "description": "Card menu (Windows)"
+  },
+  "showInFolder": "Show in folder",
+  "@showInFolder": {
+    "description": "Card menu (Linux)"
+  },
+  "importFromPhotos": "Photos",
+  "@importFromPhotos": {
+    "description": "Mobile import source"
+  },
+  "importFromPhotosHint": "Videos and pictures from your photo library",
+  "@importFromPhotosHint": {
+    "description": "Mobile import source"
+  },
+  "importFromFiles": "Files",
+  "@importFromFiles": {
+    "description": "Mobile import source"
+  },
+  "importFromFilesHint": "Files and whole folders from iCloud Drive, this device or other apps",
+  "@importFromFilesHint": {
+    "description": "Mobile import source"
+  },
+  "copyingItems": "Copying {done} of {total}…",
+  "@copyingItems": {
+    "description": "Mobile import: copying picked files into the app",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shareItem": "Share…",
+  "@shareItem": {
+    "description": "Card menu on phones and tablets"
+  },
+  "backgroundTitle": "Analysing your media",
+  "@backgroundTitle": {
+    "description": "System progress title while analysis continues in the background"
+  },
+  "backgroundProgress": "{done} of {total} done",
+  "@backgroundProgress": {
+    "description": "System progress subtitle",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "backgroundPaused": "Paused — open Easy MAM AI to continue",
+  "@backgroundPaused": {
+    "description": "System progress subtitle while paused in the background"
+  },
+  "pausedForHeat": "Analysis is paused while your device cools down. It continues by itself.",
+  "@pausedForHeat": {
+    "description": "Library banner"
+  },
+  "modelTooLarge": "Needs a device that lets apps use {memory}.",
+  "@modelTooLarge": {
+    "description": "Model card on a phone or tablet where the model does not fit",
+    "placeholders": {
+      "memory": {
+        "type": "String"
+      }
+    }
+  },
+  "modelFitsDevice": "Runs on this device",
+  "@modelFitsDevice": {
+    "description": "Model card pill on phones and tablets"
+  },
+  "modelNeedsMoreMemory": "Needs more memory",
+  "@modelNeedsMoreMemory": {
+    "description": "Model card pill on phones and tablets"
+  },
+  "videoCount": "{count, plural, =1{1 video} other{{count} videos}}",
+  "@videoCount": {
+    "description": "Library subtitle part",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "imageCount": "{count, plural, =1{1 image} other{{count} images}}",
+  "@imageCount": {
+    "description": "Library subtitle part",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusImageQueued": "Queued",
+  "@statusImageQueued": {
+    "description": "Image card: waiting to be analysed"
+  },
+  "notEnoughSpace": "Not enough free space: this model needs about {needed} and {free} is free.",
+  "@notEnoughSpace": {
+    "description": "Model card error",
+    "placeholders": {
+      "needed": {
+        "type": "String"
+      },
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "cellularDownloads": "Download models over mobile data",
+  "@cellularDownloads": {
+    "description": "Setting (phones and tablets)"
+  },
+  "cellularDownloadsDescription": "Models are large (up to a few GB). Off: downloads wait for Wi-Fi; they continue in the background either way.",
+  "@cellularDownloadsDescription": {
+    "description": "Setting description"
+  }
 }

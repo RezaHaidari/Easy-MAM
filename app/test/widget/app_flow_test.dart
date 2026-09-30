@@ -40,7 +40,6 @@ void main() {
     await pumpApp(tester, TestHarness());
     expect(find.text('Find any moment in your videos'), findsOneWidget);
     expect(find.text('Add'), findsOneWidget);
-    expect(find.text('Folder…'), findsOneWidget);
     expect(find.text('Library'), findsWidgets);
   });
 
@@ -107,7 +106,7 @@ void main() {
     await settle(tester, steps: 60);
     await tester.tap(find.text('Search').first);
     await settle(tester, steps: 25);
-    expect(find.textContaining('with a script'), findsOneWidget);
+    expect(find.textContaining('analysed'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'someone drinking');
     await tester.testTextInput.receiveAction(TextInputAction.search);

@@ -43,6 +43,7 @@ class ModelDescriptor {
     this.licenseStatus = 'ok',
     this.hardware = '',
     this.sizeBytes = 0,
+    this.minMemoryMb = 0,
     this.recommended = false,
     this.source = ModelSource.download,
     this.files = const [],
@@ -62,6 +63,7 @@ class ModelDescriptor {
       licenseStatus: license is Map ? (license['status'] as String? ?? 'ok') : 'ok',
       hardware: j['hardware'] as String? ?? '',
       sizeBytes: asIntOr(j['size_bytes'], 0),
+      minMemoryMb: asIntOr(j['min_memory_mb'], 0),
       recommended: asBoolOr(j['recommended'], false),
       source:
           ModelSource.values.asNameMap()[source['type']] ??
@@ -71,6 +73,10 @@ class ModelDescriptor {
       spec: j,
     );
   }
+
+  /// Memory the app must be allowed to use for this model to run well (0: any). Phones
+  /// and tablets limit each app well below their installed memory.
+  final int minMemoryMb;
 
   final String id;
   final String name;
@@ -96,4 +102,20 @@ class ModelDescriptor {
 
   /// model.json content for an installed copy (install details stripped).
   JsonMap get manifest => {...spec}..remove('source');
+}
+
+extension DeviceFit on ModelDescriptor {
+  /// Whether the model runs within [limitBytes], the memory the system lets the app use
+  /// (null on desktops, where everything is offered).
+  bool fits(int? limitBytes) => limitBytes == null || minMemoryMb == 0 || (minMemoryMb << 20) <= limitBytes;
+}
+
+/// The model to recommend for [role]: the catalog's choice where it fits the device, else
+/// the largest model that does (usually the most capable one it can run).
+String? recommendedModelId(Iterable<ModelDescriptor> catalog, ModelRole role, int? limitBytes) {
+  final forRole = catalog.where((m) => m.role == role).toList();
+  final preferred = forRole.where((m) => m.recommended).firstOrNull;
+  if (preferred != null && preferred.fits(limitBytes)) return preferred.id;
+  final fitting = forRole.where((m) => m.fits(limitBytes)).toList()..sort((a, b) => b.sizeBytes.compareTo(a.sizeBytes));
+  return fitting.firstOrNull?.id;
 }

@@ -53,6 +53,9 @@ struct FfmpegFrameSource::Impl {
     // True from open() until the first packet is read: the reader is at the start, and
     // some demuxers (image2 for still images) cannot seek back there after probing.
     bool at_start = false;
+    // A single still image (FFmpeg's image readers): every time maps to its one frame, and
+    // it is rewound by reopening because those readers cannot seek.
+    bool still = false;
     VideoInfo info;
 
     const AVCodec* codec = nullptr;
@@ -148,6 +151,15 @@ struct FfmpegFrameSource::Impl {
         info.height = swap ? st->codecpar->width : st->codecpar->height;
         info.frame_count = st->nb_frames > 0 ? st->nb_frames : static_cast<int64_t>(info.duration_sec * info.fps);
         info.has_audio = av_find_best_stream(fmt, AVMEDIA_TYPE_AUDIO, -1, -1, nullptr, 0) >= 0;
+        // image2 (file patterns) and the *_pipe readers (jpeg_pipe, png_pipe, webp_pipe, ...)
+        // hold one picture; their reported duration (e.g. one frame at 25 fps) is not real.
+        const std::string_view demuxer = info.container;
+        still = demuxer == "image2" || (demuxer.size() > 5 && demuxer.ends_with("_pipe"));
+        if (still) {
+            info.is_image = true;
+            info.duration_sec = 0;
+            info.frame_count = 1;
+        }
         at_start = true;
         return info;
     }
@@ -312,7 +324,12 @@ struct FfmpegFrameSource::Impl {
     }
 
     void seek(double t) {
-        if (at_start && t <= 1e-6) return;  // already there (and still images cannot seek)
+        if (at_start && (still || t <= 1e-6)) return;  // already there (and still images cannot seek)
+        if (still) {
+            const std::string path = info.path;
+            open(path_from_utf8(path));  // rewind
+            return;
+        }
         const int64_t ts = start_pts + static_cast<int64_t>(std::max(0.0, t) / time_base);
         av_seek_frame(fmt, stream_index, ts, AVSEEK_FLAG_BACKWARD);
         avcodec_flush_buffers(dec);
@@ -405,7 +422,7 @@ std::vector<Frame> FfmpegFrameSource::grab(const std::vector<double>& times_sec,
     double prev_t = 0;
     for (size_t i = 0; i < times_sec.size(); ++i) {
         cancel.throw_if_cancelled();
-        const double target = times_sec[i];
+        const double target = m.still ? 0.0 : times_sec[i];
         // Re-seek when going backwards or jumping far ahead; otherwise keep decoding forward.
         if (!have_frame || target < decoded_t - 1e-3 || target > decoded_t + 8.0) {
             m.seek(target);

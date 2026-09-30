@@ -9,6 +9,8 @@ core/dist/
 *.so
 *.dylib
 *.dll
+# iOS core framework (scripts/build_ios.sh)
+packages/emai_engine/ios/Frameworks/
 !packages/emai_engine/**/.gitkeep
 
 # Test fixtures and downloaded models (generated)

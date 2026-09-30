@@ -6,10 +6,15 @@ import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../core/formatters.dart';
 import '../../../domain/entities/video_item.dart';
+import '../../../shared/layout/breakpoints.dart';
+import '../../../shared/widgets/context_menu.dart';
 import '../../../shared/widgets/pill.dart';
 import '../library_controller.dart';
+import '../media_import.dart';
 
 enum VideoAction {
+  open,
+  reveal,
   indexNow,
   reindex,
   cancel,
@@ -49,7 +54,7 @@ class VideoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return Card(
+    final card = Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onOpen,
@@ -128,6 +133,11 @@ class VideoCard extends StatelessWidget {
                         // Once indexed, the script status is the more useful one.
                         switch ((state, _scriptPill(context))) {
                           (IndexState.ready, final Widget script) => script,
+                          // Narrow cards (phones) have room for one: the step that runs now.
+                          (_, final Widget script) when WindowSize.of(context).isCompact =>
+                            state == IndexState.indexing || state == IndexState.queued || state == IndexState.failed
+                                ? _StatusPill(state: state, progress: progress, error: error ?? video.lastError)
+                                : script,
                           (_, final Widget script) => Row(
                             children: [
                               _StatusPill(state: state, progress: progress, error: error ?? video.lastError),
@@ -144,41 +154,7 @@ class VideoCard extends StatelessWidget {
                     tooltip: context.l10n.moreActions,
                     icon: Icon(Icons.more_horiz, color: scheme.onSurfaceVariant),
                     onSelected: onAction,
-                    itemBuilder: (context) => [
-                      if (state == IndexState.indexing || state == IndexState.queued)
-                        PopupMenuItem(value: VideoAction.cancel, child: Text(context.l10n.cancelIndexing))
-                      else if (state == IndexState.ready)
-                        PopupMenuItem(value: VideoAction.reindex, child: Text(context.l10n.reindex))
-                      else if (state != IndexState.waitingForModel)
-                        PopupMenuItem(value: VideoAction.indexNow, child: Text(context.l10n.indexNow)),
-                      const PopupMenuDivider(),
-                      if (analysisState == AnalysisState.analyzing || analysisState == AnalysisState.queued)
-                        PopupMenuItem(value: VideoAction.cancelAnalysis, child: Text(context.l10n.cancelAnalysis))
-                      else if (state != IndexState.waitingForModel) ...[
-                        PopupMenuItem(
-                          value: VideoAction.analyzeQuick,
-                          child: Text(context.l10n.analyzeWith(context.l10n.depthQuick)),
-                        ),
-                        PopupMenuItem(
-                          value: VideoAction.analyzeStandard,
-                          child: Text(context.l10n.analyzeWith(context.l10n.depthStandard)),
-                        ),
-                        PopupMenuItem(
-                          value: VideoAction.analyzeDeep,
-                          child: Text(context.l10n.analyzeWith(context.l10n.depthDeep)),
-                        ),
-                      ],
-                      if (state == IndexState.ready || video.hasProxy) ...[
-                        const PopupMenuDivider(),
-                        if (state == IndexState.ready)
-                          PopupMenuItem(value: VideoAction.rebuildProxy, child: Text(context.l10n.rebuildProxy)),
-                        if (video.hasProxy)
-                          PopupMenuItem(value: VideoAction.deleteProxy, child: Text(context.l10n.deleteProxy)),
-                      ],
-                      const PopupMenuDivider(),
-                      PopupMenuItem(value: VideoAction.viewActivity, child: Text(context.l10n.activityViewForVideo)),
-                      PopupMenuItem(value: VideoAction.remove, child: Text(context.l10n.removeFromLibrary)),
-                    ],
+                    itemBuilder: _menu,
                   ),
                 ],
               ),
@@ -187,7 +163,41 @@ class VideoCard extends StatelessWidget {
         ),
       ),
     );
+    return ContextMenuRegion<VideoAction>(items: _menu, onSelected: onAction, child: card);
   }
+
+  /// The "…" button and the right-click menu.
+  List<PopupMenuEntry<VideoAction>> _menu(BuildContext context) => [
+    PopupMenuItem(value: VideoAction.open, child: Text(context.l10n.openItem)),
+    PopupMenuItem(value: VideoAction.reveal, child: Text(revealLabel(context))),
+    const PopupMenuDivider(),
+    if (state == IndexState.indexing || state == IndexState.queued)
+      PopupMenuItem(value: VideoAction.cancel, child: Text(context.l10n.cancelIndexing))
+    else if (state == IndexState.ready)
+      PopupMenuItem(value: VideoAction.reindex, child: Text(context.l10n.reindex))
+    else if (state != IndexState.waitingForModel)
+      PopupMenuItem(value: VideoAction.indexNow, child: Text(context.l10n.indexNow)),
+    const PopupMenuDivider(),
+    if (analysisState == AnalysisState.analyzing || analysisState == AnalysisState.queued)
+      PopupMenuItem(value: VideoAction.cancelAnalysis, child: Text(context.l10n.cancelAnalysis))
+    else if (state != IndexState.waitingForModel) ...[
+      PopupMenuItem(value: VideoAction.analyzeQuick, child: Text(context.l10n.analyzeWith(context.l10n.depthQuick))),
+      PopupMenuItem(
+        value: VideoAction.analyzeStandard,
+        child: Text(context.l10n.analyzeWith(context.l10n.depthStandard)),
+      ),
+      PopupMenuItem(value: VideoAction.analyzeDeep, child: Text(context.l10n.analyzeWith(context.l10n.depthDeep))),
+    ],
+    if (state == IndexState.ready || video.hasProxy) ...[
+      const PopupMenuDivider(),
+      if (state == IndexState.ready)
+        PopupMenuItem(value: VideoAction.rebuildProxy, child: Text(context.l10n.rebuildProxy)),
+      if (video.hasProxy) PopupMenuItem(value: VideoAction.deleteProxy, child: Text(context.l10n.deleteProxy)),
+    ],
+    const PopupMenuDivider(),
+    PopupMenuItem(value: VideoAction.viewActivity, child: Text(context.l10n.activityViewForVideo)),
+    PopupMenuItem(value: VideoAction.remove, child: Text(context.l10n.removeFromLibrary)),
+  ];
 }
 
 extension on VideoCard {

@@ -51,6 +51,9 @@ class RecordingAnalysisEngine implements AnalysisEngine {
   Future<TrimResult> trim([int level = 1]) => _inner.trim(level);
   @override
   Future<MemoryInfo> memoryInfo() => _inner.memoryInfo();
+
+  @override
+  void setPaused(bool paused) => _inner.setPaused(paused);
   @override
   Map<String, Object?> versionInfo() => _inner.versionInfo();
   @override

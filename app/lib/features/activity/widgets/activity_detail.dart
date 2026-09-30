@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../shared/layout/breakpoints.dart';
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../core/formatters.dart';
@@ -71,7 +72,7 @@ class _ActivityDetailState extends State<ActivityDetail> {
     return CustomScrollView(
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.xl, 0),
+          padding: EdgeInsets.fromLTRB(context.gutter, 0, context.gutter, 0),
           sliver: SliverList.list(
             children: [
               _Header(
@@ -149,7 +150,7 @@ class _ActivityDetailState extends State<ActivityDetail> {
           ),
         ),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.xl, Gap.xxl),
+          padding: EdgeInsets.fromLTRB(context.gutter, 0, context.gutter, Gap.xxl),
           sliver: entries.isEmpty
               ? SliverToBoxAdapter(
                   child: Card(
@@ -201,6 +202,8 @@ class _Header extends StatelessWidget {
     final scheme = theme.colorScheme;
     final r = record;
     final color = statusColor(context, r.status);
+    // Phones: an icon for the report, and no internal file paths.
+    final compact = WindowSize.of(context).isCompact;
     final timing = r.isRunning
         ? l10n.activityRunningFor(formatDuration(r.elapsed(now)))
         : l10n.activityTook(formatDuration(r.elapsed(now)));
@@ -254,7 +257,7 @@ class _Header extends StatelessWidget {
                     ].join(' · '),
                     style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                   ),
-                  if (r.subjectPath != null && r.subjectPath != r.subject)
+                  if (r.subjectPath != null && r.subjectPath != r.subject && !compact)
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
                       child: SelectableText(
@@ -266,11 +269,14 @@ class _Header extends StatelessWidget {
               ),
             ),
             const SizedBox(width: Gap.md),
-            OutlinedButton.icon(
-              onPressed: onCopy,
-              icon: const Icon(Icons.copy_rounded, size: 16),
-              label: Text(l10n.activityCopyReport),
-            ),
+            if (compact)
+              IconButton(tooltip: l10n.activityCopyReport, onPressed: onCopy, icon: const Icon(Icons.copy_rounded))
+            else
+              OutlinedButton.icon(
+                onPressed: onCopy,
+                icon: const Icon(Icons.copy_rounded, size: 16),
+                label: Text(l10n.activityCopyReport),
+              ),
           ],
         ),
       ],

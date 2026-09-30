@@ -60,7 +60,7 @@ class EmaiEngine {
     final (lib, path) = EmaiLibrary.open();
     final bindings = EmaiBindings(lib);
     final abi = bindings.emai_abi_version();
-    if (abi != 4) throw StateError('Unsupported emai ABI version $abi (expected 4)');
+    if (abi != EMAI_ABI_VERSION) throw StateError('Unsupported emai ABI version $abi (expected $EMAI_ABI_VERSION)');
     return _cached = (bindings, path);
   }
 
@@ -171,6 +171,14 @@ class EmaiEngine {
 
   /// Resident memory, loaded models and their state (active / ready / light).
   Future<MemoryInfo> memoryInfo() async => MemoryInfo.fromJson(await _call('memory', ''));
+
+  /// Pauses (or resumes) all work: running and queued jobs wait at their next safe point,
+  /// between model runs, so no GPU work is in flight. Mobile apps pause when they leave
+  /// the foreground. Jobs can still be cancelled while paused.
+  void setPaused(bool paused) {
+    _checkAlive();
+    _bindings.emai_engine_set_paused(_handle, paused ? 1 : 0);
+  }
 
   /// Replace the configuration; running jobs keep their snapshot.
   Future<void> reconfigure(EngineConfig config) => _call('reconfigure', jsonEncode(config.toJson()));

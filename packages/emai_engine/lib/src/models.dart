@@ -716,6 +716,9 @@ class MemoryInfo {
     this.physicalBytes = 0,
     this.gpuBytes = 0,
     this.budgetBytes,
+    this.deviceBytes = 0,
+    this.availableBytes,
+    this.paused = false,
     this.models = const [],
   });
   factory MemoryInfo.fromJson(JsonMap j) => MemoryInfo(
@@ -724,6 +727,9 @@ class MemoryInfo {
     gpuBytes: asInt(j['gpu_bytes']),
     physicalBytes: asInt(j['physical_bytes']),
     budgetBytes: j['budget_bytes'] is num ? asInt(j['budget_bytes']) : null,
+    deviceBytes: asInt(j['device_bytes']),
+    availableBytes: j['available_bytes'] is num ? asInt(j['available_bytes']) : null,
+    paused: j['paused'] == true,
     models: asList(j['models']).map((m) => LoadedModel.fromJson(asMap(m))).toList(growable: false),
   );
 
@@ -732,7 +738,19 @@ class MemoryInfo {
 
   /// Highest resident memory since the app started.
   final int peakRssBytes;
+
+  /// Memory this process may use: the installed memory on desktops, the per-app
+  /// limit on iOS (which depends on the device and the app's entitlements).
   final int physicalBytes;
+
+  /// Installed memory of the device.
+  final int deviceBytes;
+
+  /// More memory the system allows right now (iOS); null where there is no per-app limit.
+  final int? availableBytes;
+
+  /// The engine is paused (see [EmaiEngine.setPaused]).
+  final bool paused;
 
   /// Memory the GPU may use for models (0 without a GPU).
   final int gpuBytes;

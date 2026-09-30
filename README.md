@@ -6,7 +6,7 @@ they say, which animals, objects and on-screen text appear, which teams play
 and the score, and content-safety flags. Search that script across your whole
 library, or type any other description ("a person riding a bicycle", "a red
 car at night") to find the time ranges where it happens. Everything runs on
-your computer: no upload, no cloud.
+your computer, iPhone or iPad: no upload, no cloud.
 
 ![Workspace](docs/images/workspace.png)
 
@@ -70,6 +70,7 @@ moments are found, and overlapping evidence is merged into one result.
 scripts/bootstrap.sh          # Linux/macOS prerequisites (Windows: see docs/building.md)
 scripts/build_core.sh         # C++ core + tests
 scripts/build_app.sh          # desktop app
+scripts/build_ios.sh          # iOS engine (then: cd app && flutter run -d <iPhone>)
 ```
 
 Then open **Models** and download *SigLIP 2* (frame encoder), *Qwen3-VL*
@@ -89,7 +90,7 @@ cd app && EMAI_FAKE_ENGINE=true flutter run -d linux
 |---|---|
 | [`core/`](core) | C++20 engine: FFmpeg, ONNX Runtime, llama.cpp (mtmd), whisper.cpp, C ABI, `emai_cli` |
 | [`packages/emai_engine/`](packages/emai_engine) | Flutter FFI plugin: builds and bundles the core, typed Dart API |
-| [`app/`](app) | Flutter desktop app (Windows, macOS, Linux) |
+| [`app/`](app) | Flutter app: Windows, macOS, Linux, iPhone and iPad ([iOS notes](docs/ios.md)) |
 | [`config/`](config) | model catalog, pipeline defaults, prompts, tag vocabulary |
 | [`tools/export/`](tools/export) | export SigLIP 2 / PE / MobileCLIP 2 / TransNetV2 to model folders |
 | [`docs/`](docs) | [architecture](docs/architecture.md) · [configuration](docs/configuration.md) · [models](docs/models.md) · [extending](docs/extending.md) · [building](docs/building.md) · [C API](docs/c-api.md) |

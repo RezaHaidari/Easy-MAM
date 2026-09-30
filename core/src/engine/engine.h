@@ -64,6 +64,11 @@ public:
     // {rss_bytes, physical_bytes, budget_bytes, models: [{role, id, bytes, state, idle_sec}], cache: {...}}
     Json memory_info() const;
 
+    // Paused: every job waits at its next safe point (no model work runs) until resumed.
+    // Used by mobile apps leaving the foreground and on thermal limits. Cancel still works.
+    void set_paused(bool paused) { pause_->set(paused); }
+    bool paused() const { return pause_->paused(); }
+
 private:
     class Lane;
     struct JobState {
@@ -109,6 +114,7 @@ private:
     std::shared_ptr<const EngineConfig> snapshot() const;
 
     BackendRegistry registry_;
+    std::shared_ptr<PauseGate> pause_ = std::make_shared<PauseGate>();
     mutable std::mutex config_mutex_;
     std::shared_ptr<const EngineConfig> config_;
 

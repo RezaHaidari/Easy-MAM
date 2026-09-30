@@ -1,4 +1,8 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -6,8 +10,15 @@ import '../../app/l10n.dart';
 import '../../app/theme.dart';
 import '../../domain/entities/activity.dart';
 import '../../features/activity/activity_controller.dart';
+import '../../features/library/library_controller.dart';
+import '../../features/library/media_import.dart';
+import '../../features/library/widgets/drop_zone.dart';
+import '../../app/providers.dart';
+import '../layout/breakpoints.dart';
 
-/// Navigation rail + content. Workspace routes keep "Library" highlighted.
+/// Navigation + content. Phones get a bottom navigation bar (hidden on the full-screen
+/// video and image pages); tablets and desktops a rail, with labels when there is room.
+/// Workspace routes keep "Library" highlighted.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.location, required this.child});
 
@@ -24,70 +35,156 @@ class AppShell extends StatelessWidget {
     return 0;
   }
 
+  bool get _isDetail => location.startsWith('/video/') || location.startsWith('/image/');
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
-    return Scaffold(
-      body: Row(
-        children: [
-          NavigationRail(
-            selectedIndex: _index,
-            labelType: NavigationRailLabelType.all,
-            minWidth: 76,
-            groupAlignment: -0.9,
-            leading: Padding(
-              padding: const EdgeInsets.only(top: 18, bottom: 22),
-              child: Tooltip(
-                message: l10n.appTitle,
-                child: Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    gradient: LinearGradient(
-                      colors: [scheme.primary, Color.lerp(scheme.primary, const Color(0xFF10B981), 0.55)!],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+    final size = WindowSize.of(context);
+    final destinations = [
+      (Icons.video_library_outlined, Icons.video_library_rounded, l10n.navLibrary),
+      (Icons.manage_search_outlined, Icons.manage_search_rounded, l10n.navSearch),
+      (Icons.memory_outlined, Icons.memory_rounded, l10n.navModels),
+      (null, null, l10n.navActivity),
+      (Icons.tune_outlined, Icons.tune_rounded, l10n.navSettings),
+    ];
+    Widget icon(int i, {required bool selected}) {
+      final d = destinations[i];
+      if (d.$1 == null) return _ActivityIcon(selected: selected);
+      return Icon(selected ? d.$2 : d.$1);
+    }
+
+    // Clear of the status bar, notch and home indicator (the rail keeps the left edge).
+    final body = SafeArea(
+      left: size.isCompact,
+      child: _ImportDropTarget(child: child),
+    );
+    final Widget scaffold;
+    if (size.isCompact) {
+      scaffold = Scaffold(
+        body: body,
+        bottomNavigationBar: _isDetail
+            ? null
+            : NavigationBar(
+                selectedIndex: _index,
+                labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+                onDestinationSelected: (i) => context.go(_routes[i]),
+                destinations: [
+                  for (var i = 0; i < destinations.length; i++)
+                    NavigationDestination(
+                      icon: icon(i, selected: false),
+                      selectedIcon: icon(i, selected: true),
+                      label: destinations[i].$3,
                     ),
-                  ),
-                  child: const Icon(Icons.auto_awesome_motion_rounded, color: Colors.white, size: 19),
-                ),
+                ],
+              ),
+      );
+    } else {
+      scaffold = Scaffold(
+        body: Row(
+          children: [
+            SafeArea(
+              right: false,
+              child: NavigationRail(
+                selectedIndex: _index,
+                labelType: size == WindowSize.expanded ? NavigationRailLabelType.all : NavigationRailLabelType.selected,
+                minWidth: 76,
+                groupAlignment: -0.9,
+                leading: const Padding(padding: EdgeInsets.only(top: 18, bottom: 22), child: _AppMark()),
+                destinations: [
+                  for (var i = 0; i < destinations.length; i++)
+                    NavigationRailDestination(
+                      icon: icon(i, selected: false),
+                      selectedIcon: icon(i, selected: true),
+                      label: Text(destinations[i].$3),
+                    ),
+                ],
+                onDestinationSelected: (i) => context.go(_routes[i]),
               ),
             ),
-            destinations: [
-              NavigationRailDestination(
-                icon: const Icon(Icons.video_library_outlined),
-                selectedIcon: const Icon(Icons.video_library_rounded),
-                label: Text(l10n.navLibrary),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.manage_search_outlined),
-                selectedIcon: const Icon(Icons.manage_search_rounded),
-                label: Text(l10n.navSearch),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.memory_outlined),
-                selectedIcon: const Icon(Icons.memory_rounded),
-                label: Text(l10n.navModels),
-              ),
-              NavigationRailDestination(
-                icon: const _ActivityIcon(selected: false),
-                selectedIcon: const _ActivityIcon(selected: true),
-                label: Text(l10n.navActivity),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.tune_outlined),
-                selectedIcon: const Icon(Icons.tune_rounded),
-                label: Text(l10n.navSettings),
-              ),
-            ],
-            onDestinationSelected: (i) => context.go(_routes[i]),
-          ),
-          const VerticalDivider(width: 1),
-          Expanded(child: child),
-        ],
-      ),
+            const VerticalDivider(width: 1),
+            Expanded(child: body),
+          ],
+        ),
+      );
+    }
+    return CallbackShortcuts(
+      bindings: {
+        // ⌘O on Apple platforms (iPad keyboards too), Ctrl+O elsewhere.
+        SingleActivator(
+          LogicalKeyboardKey.keyO,
+          meta: Platform.isMacOS || Platform.isIOS,
+          control: !(Platform.isMacOS || Platform.isIOS),
+        ): () =>
+            unawaited(_ImportDropTarget.pickAndImport(context)),
+      },
+      child: scaffold,
+    );
+  }
+}
+
+class _AppMark extends StatelessWidget {
+  const _AppMark();
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: context.l10n.appTitle,
+    child: Image.asset('assets/brand/logo.png', width: 36, height: 36, filterQuality: FilterQuality.medium),
+  );
+}
+
+/// Videos, images and folders can be dropped on any page, and (phones and tablets) files
+/// opened with or shared to the app arrive here too: they are added to the library
+/// (which is shown) and analysed.
+class _ImportDropTarget extends ConsumerStatefulWidget {
+  const _ImportDropTarget({required this.child});
+  final Widget child;
+
+  static Future<void> pickAndImport(BuildContext context) async {
+    final paths = await pickMedia(context);
+    if (paths.isEmpty || !context.mounted) return;
+    await _import(context, paths);
+  }
+
+  static Future<void> _import(BuildContext context, List<String> paths) async {
+    context.go('/');
+    await importMedia(context, ProviderScope.containerOf(context).read(libraryProvider.notifier), paths);
+  }
+
+  @override
+  ConsumerState<_ImportDropTarget> createState() => _ImportDropTargetState();
+}
+
+class _ImportDropTargetState extends ConsumerState<_ImportDropTarget> {
+  StreamSubscription<List<String>>? _opened;
+
+  @override
+  void initState() {
+    super.initState();
+    final platform = ref.read(platformServicesProvider);
+    if (platform.isMobile) {
+      _opened = platform.openedFiles.listen((paths) {
+        if (mounted) unawaited(_ImportDropTarget._import(context, paths));
+      });
+      // Ready to receive: files opened while the app was starting come now.
+      unawaited(platform.init(mediaExtensions: [...videoExtensions, ...imageExtensions]));
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_opened?.cancel());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final platform = ref.watch(platformServicesProvider);
+    return VideoDropTarget(
+      hint: context.l10n.dropHint,
+      nativeDragging: platform.isMobile ? platform.dragging : null,
+      onFiles: (paths) => unawaited(_ImportDropTarget._import(context, paths)),
+      child: widget.child,
     );
   }
 }

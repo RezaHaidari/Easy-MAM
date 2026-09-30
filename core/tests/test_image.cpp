@@ -159,6 +159,22 @@ TEST_SUITE("integration") {
         CHECK(exif_orientation(kFixtures / "shapes.png") == 1);
     }
 
+    TEST_CASE("still images give their one frame at any requested time (posters)") {
+        if (!image_fixtures()) return;
+        const BackendRegistry registry = BackendRegistry::with_builtins();
+        for (const char* name : {"rotated.jpg", "shapes.png"}) {
+            CAPTURE(name);
+            auto source = registry.create_frame_source(IndexingOptions{});
+            const VideoInfo info = source->open(kFixtures / name);
+            CHECK(info.is_image);
+            CHECK(info.duration_sec == 0.0);
+            CancelToken never;
+            // A poster asks for 10% into the "video"; a later request goes back to the start.
+            CHECK(source->grab({0.004}, 320, never).size() == 1);
+            CHECK(source->grab({0.0, 2.0}, 320, never).size() == 2);
+        }
+    }
+
     TEST_CASE("the image job tags, describes, locates and masks objects; search finds them") {
         if (!image_fixtures()) return;
         ImageFixture f("emai-it-image");

@@ -12,9 +12,13 @@ class EngineConfigBuilder {
     required this.pipelineDefaults,
     required this.catalog,
     required this.installed,
+    this.memoryLimitBytes,
   });
 
   final AppPaths paths;
+
+  /// Memory the system lets the app use (phones and tablets); null on desktops.
+  final int? memoryLimitBytes;
   final JsonMap pipelineDefaults;
   final List<ModelDescriptor> catalog;
   final Map<String, String> installed;
@@ -25,8 +29,10 @@ class EngineConfigBuilder {
     bool usable(String id) => installed.containsKey(id) || catalog.any((m) => m.id == id && m.isBuiltin);
     final chosen = settings.activeModels[role];
     if (chosen != null && usable(chosen)) return chosen;
-    final candidates = catalog.where((m) => m.role == role && usable(m.id)).toList()
-      ..sort((a, b) => (b.recommended ? 1 : 0) - (a.recommended ? 1 : 0));
+    // Installed models that fit the device, the recommended one first.
+    final recommended = recommendedModelId(catalog, role, memoryLimitBytes);
+    int rank(ModelDescriptor m) => (m.id == recommended ? 2 : 0) + (m.fits(memoryLimitBytes) ? 1 : 0);
+    final candidates = catalog.where((m) => m.role == role && usable(m.id)).toList()..sort((a, b) => rank(b) - rank(a));
     return candidates.firstOrNull?.id;
   }
 

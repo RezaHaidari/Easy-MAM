@@ -8,7 +8,7 @@ Requirements on every platform:
 - Flutter 3.47+ for the app
 
 ONNX Runtime, llama.cpp and whisper.cpp are downloaded by CMake. FFmpeg comes from the
-system (Linux/macOS) or from a prebuilt package (Windows).
+system (Linux/macOS), from a prebuilt package (Windows) or is built from source (iOS).
 
 ## Linux
 
@@ -32,6 +32,36 @@ cd app && flutter build macos
 Requires macOS 14 or later on Apple Silicon (ONNX Runtime no longer ships Intel macOS packages). llama.cpp uses Metal automatically. For distribution, relocate Homebrew's
 FFmpeg dylibs into the app bundle (for example with `dylibbundler`) and sign
 them.
+
+## iOS (iPhone and iPad)
+
+Requires Xcode 26 and an iOS 26 simulator runtime or device. See [ios.md](ios.md) for how the app
+behaves on phones and tablets.
+
+```sh
+scripts/build_ios.sh            # FFmpeg (static, LGPL) + core for device and Apple Silicon simulator
+                                # -> packages/emai_engine/ios/Frameworks/emai.xcframework
+scripts/build_ios.sh test       # also runs the core tests in a booted iOS simulator
+cd app && flutter run -d <device>              # or: flutter build ios --release
+```
+
+- **FFmpeg** is built from source by `scripts/ios/build_ffmpeg.sh` (pinned version; LGPL; VideoToolbox
+  and AudioToolbox; all demuxers and decoders; only the H.264 VideoToolbox and AAC encoders).
+- **ONNX Runtime** is Microsoft's static iOS package (`pod-archive-onnxruntime-c`, with the Core ML
+  execution provider). Its usage telemetry is switched off by the engine.
+- llama.cpp and whisper.cpp use **Metal**, with the shaders built into the library.
+- Everything is linked into one dynamic framework, `emai.framework`. The plugin's podspec vendors it.
+- Dependency sources already fetched by a desktop build (`core/build/_deps`) are reused.
+- The simulator runs the models on the CPU (its Metal and Core ML are limited), so it is slow but
+  exercises the whole pipeline.
+
+**Signing.** Set your team in Xcode (Runner › Signing) or in `app/ios/Flutter/Team.xcconfig`.
+`EMAI_TEAM_TIER` in the same file chooses the entitlements:
+
+| Tier | Entitlements | Effect |
+|---|---|---|
+| `free` (personal Apple ID) | none | Standard per-app memory limit; analysis pauses in the background unless the system grants the GPU. Apps signed this way expire after 7 days. |
+| `paid` (Apple Developer Program) | increased memory limit, extended virtual addressing, continued-processing GPU | The 4B vision model fits 8 GB devices; analysis keeps using the GPU in the background. Enable the same capabilities for the App ID. |
 
 ## Windows
 

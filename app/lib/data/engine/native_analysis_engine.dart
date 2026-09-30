@@ -96,6 +96,9 @@ class NativeAnalysisEngine implements AnalysisEngine {
   Future<MemoryInfo> memoryInfo() async => _engine == null ? const MemoryInfo(rssBytes: 0) : _engine.memoryInfo();
 
   @override
+  void setPaused(bool paused) => _engine?.setPaused(paused);
+
+  @override
   Future<ModelValidationReport> validateModel(String modelDir) => _e.validateModel(modelDir);
 
   @override

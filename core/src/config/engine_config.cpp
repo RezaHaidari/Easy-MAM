@@ -1,5 +1,9 @@
 #include "config/engine_config.h"
 
+#if defined(__APPLE__)
+#include <TargetConditionals.h>
+#endif
+
 #include <algorithm>
 
 #include "common/error.h"
@@ -42,6 +46,11 @@ EngineConfig EngineConfig::from_json(const Json& j) {
     if (rt.contains("llama_gpu_layers") && !rt["llama_gpu_layers"].is_null()) {
         c.runtime.llama_gpu_layers = rt["llama_gpu_layers"].get<int>();
     }
+#if defined(EMAI_IOS) && TARGET_OS_SIMULATOR
+    // The iOS simulator's Metal lacks what ggml needs (and reports no GPU memory):
+    // run llama.cpp and whisper.cpp on the CPU there. Devices use Metal as usual.
+    if (!c.runtime.llama_gpu_layers) c.runtime.llama_gpu_layers = 0;
+#endif
 
     const Json models = get_or<Json>(j, "models", Json::object());
     warn_unknown_keys(models, {"frame_encoder", "shot_detector", "verifier", "transcriber", "segmenter"}, "models");

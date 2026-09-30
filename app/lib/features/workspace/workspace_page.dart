@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:emai_engine/emai_engine.dart' show Annotation, SegmentResult, SegmentStatus, VideoAnalysis;
-import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +10,8 @@ import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 
 import '../../app/l10n.dart';
+import '../../shared/layout/breakpoints.dart';
+import '../../platform/export_file.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../core/formatters.dart';
@@ -148,26 +149,17 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
     _seek(target.start);
   }
 
-  Future<void> _export(ExportFormat format, VideoItem video, List<SearchLabel> labels) async {
-    final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
-    final name = '${p.basenameWithoutExtension(video.name)}.labels.${format.extension}';
-    final location = await getSaveLocation(suggestedName: name);
-    if (location == null) return;
-    final content = const ResultExporter().export(format, video, labels.where((l) => l.segments.isNotEmpty).toList());
-    await File(location.path).writeAsString(content);
-    messenger.showSnackBar(SnackBar(content: Text(l10n.exportedTo(location.path))));
-  }
+  Future<void> _export(ExportFormat format, VideoItem video, List<SearchLabel> labels) => exportTextFile(
+    context,
+    '${p.basenameWithoutExtension(video.name)}.labels.${format.extension}',
+    const ResultExporter().export(format, video, labels.where((l) => l.segments.isNotEmpty).toList()),
+  );
 
-  Future<void> _exportScript(ScriptFormat format, VideoItem video, VideoAnalysis analysis) async {
-    final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
-    final name = '${p.basenameWithoutExtension(video.name)}.script.${format.extension}';
-    final location = await getSaveLocation(suggestedName: name);
-    if (location == null) return;
-    await File(location.path).writeAsString(const ScriptExporter().export(format, video, analysis));
-    messenger.showSnackBar(SnackBar(content: Text(l10n.exportedTo(location.path))));
-  }
+  Future<void> _exportScript(ScriptFormat format, VideoItem video, VideoAnalysis analysis) => exportTextFile(
+    context,
+    '${p.basenameWithoutExtension(video.name)}.script.${format.extension}',
+    const ScriptExporter().export(format, video, analysis),
+  );
 
   void _showInScript(String keyword) {
     setState(() => _scriptFilter = keyword);
@@ -370,7 +362,7 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
                 indexStage: indexProgress?.stage,
                 exportEnabled: ws.labels.any((l) => l.segments.isNotEmpty),
                 scriptExportEnabled: analysis.annotations.isNotEmpty,
-                onBack: () => context.go('/'),
+                onBack: () => context.canPop() ? context.pop() : context.go('/'),
                 onExport: (format) => _export(format, video, ws.labels),
                 onExportScript: (format) => _exportScript(format, video, analysis.analysis!),
               ),
@@ -390,14 +382,22 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
                         ],
                       );
                     }
+                    // Phone on its side: the player and timeline get the whole screen.
+                    if (c.maxHeight < 480 && c.maxWidth > c.maxHeight) {
+                      return Padding(padding: const EdgeInsets.fromLTRB(Gap.lg, 0, Gap.lg, Gap.sm), child: main);
+                    }
+                    final compact = WindowSize.of(context).isCompact;
                     return Column(
                       children: [
                         Expanded(
-                          flex: 3,
-                          child: Padding(padding: const EdgeInsets.fromLTRB(Gap.lg, 0, Gap.lg, Gap.md), child: main),
+                          flex: compact ? 11 : 3,
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(Gap.lg, 0, Gap.lg, compact ? Gap.xs : Gap.md),
+                            child: main,
+                          ),
                         ),
-                        const Divider(),
-                        Expanded(flex: 2, child: side),
+                        const Divider(height: 1),
+                        Expanded(flex: compact ? 9 : 2, child: side),
                       ],
                     );
                   },
@@ -445,11 +445,12 @@ class _Header extends StatelessWidget {
       if (video.shots > 0) l10n.shotsCount(video.shots),
     ].join('  ·  ');
     final indexing = indexState == IndexState.indexing || indexState == IndexState.queued;
+    final compact = WindowSize.of(context).isCompact;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(Gap.md, Gap.md, Gap.xl, Gap.md),
+          padding: EdgeInsets.fromLTRB(Gap.xs, Gap.sm, compact ? Gap.xs : Gap.xl, Gap.sm),
           child: Row(
             children: [
               IconButton(tooltip: l10n.back, onPressed: onBack, icon: const Icon(Icons.arrow_back_rounded)),
@@ -466,6 +467,8 @@ class _Header extends StatelessWidget {
                                 : l10n.indexingVideo(formatPercent(indexFraction ?? 0)))
                           : meta,
                       style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
@@ -489,11 +492,16 @@ class _Header extends StatelessWidget {
                       PopupMenuItem<Object>(value: f, child: Text(l10n.exportAs(f.label))),
                 ],
                 child: IgnorePointer(
-                  child: OutlinedButton.icon(
-                    onPressed: exportEnabled || scriptExportEnabled ? () {} : null,
-                    icon: const Icon(Icons.ios_share_rounded, size: 18),
-                    label: Text(l10n.export),
-                  ),
+                  child: compact
+                      ? IconButton(
+                          onPressed: exportEnabled || scriptExportEnabled ? () {} : null,
+                          icon: const Icon(Icons.ios_share_rounded),
+                        )
+                      : OutlinedButton.icon(
+                          onPressed: exportEnabled || scriptExportEnabled ? () {} : null,
+                          icon: const Icon(Icons.ios_share_rounded, size: 18),
+                          label: Text(l10n.export),
+                        ),
                 ),
               ),
             ],
@@ -535,58 +543,80 @@ class _PlayerControls extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    return Row(
-      children: [
-        ValueListenableBuilder<bool>(
-          valueListenable: clock.playing,
-          builder: (context, playing, _) => IconButton.filledTonal(
-            tooltip: '${l10n.playPause} (Space)',
-            onPressed: () => unawaited(clock.togglePlay()),
-            icon: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded),
-          ),
-        ),
-        const SizedBox(width: Gap.xs),
-        IconButton(
-          tooltip: '${l10n.previousFrame} (,)',
-          onPressed: () => unawaited(clock.stepFrame(forward: false)),
-          icon: const Icon(Icons.chevron_left_rounded),
-        ),
-        IconButton(
-          tooltip: '${l10n.nextFrame} (.)',
-          onPressed: () => unawaited(clock.stepFrame()),
-          icon: const Icon(Icons.chevron_right_rounded),
-        ),
-        const SizedBox(width: Gap.xs),
-        _Clock(position: clock.position, duration: duration, color: muted),
-        const Spacer(),
-        if (source != null) ...[source!, const SizedBox(width: Gap.sm)],
-        ValueListenableBuilder<double>(
-          valueListenable: clock.rate,
-          builder: (context, rate, _) => PopupMenuButton<double>(
-            tooltip: l10n.playbackSpeed,
-            initialValue: rate,
-            onSelected: (r) => unawaited(clock.setRate(r)),
-            itemBuilder: (context) => [for (final r in _rates) PopupMenuItem(value: r, child: Text(_rateLabel(r)))],
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Gap.sm, vertical: Gap.xs),
-              child: Text(
-                _rateLabel(rate),
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: rate == 1 ? muted : Theme.of(context).colorScheme.primary,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+    // Touch screens: no keyboard hints. Narrow screens: no frame stepping (the timeline
+    // scrubs precisely), so the essentials fit an iPhone SE.
+    final touch = isTouchPlatform(context);
+    String hint(String label, String key) => touch ? label : '$label ($key)';
+    return LayoutBuilder(
+      builder: (context, c) {
+        final narrow = c.maxWidth < 440;
+        return Row(
+          children: [
+            ValueListenableBuilder<bool>(
+              valueListenable: clock.playing,
+              builder: (context, playing, _) => IconButton.filledTonal(
+                tooltip: hint(l10n.playPause, 'Space'),
+                onPressed: () => unawaited(clock.togglePlay()),
+                icon: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded),
+              ),
+            ),
+            const SizedBox(width: Gap.xs),
+            if (!narrow) ...[
+              IconButton(
+                tooltip: hint(l10n.previousFrame, ','),
+                onPressed: () => unawaited(clock.stepFrame(forward: false)),
+                icon: const Icon(Icons.chevron_left_rounded),
+              ),
+              IconButton(
+                tooltip: hint(l10n.nextFrame, '.'),
+                onPressed: () => unawaited(clock.stepFrame()),
+                icon: const Icon(Icons.chevron_right_rounded),
+              ),
+              const SizedBox(width: Gap.xs),
+            ],
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: _Clock(position: clock.position, duration: duration, color: muted),
                 ),
               ),
             ),
-          ),
-        ),
-        IconButton(
-          tooltip: '${l10n.previousMoment} (J)',
-          onPressed: onPrev,
-          icon: const Icon(Icons.skip_previous_rounded),
-        ),
-        IconButton(tooltip: '${l10n.nextMoment} (K)', onPressed: onNext, icon: const Icon(Icons.skip_next_rounded)),
-      ],
+            if (source != null) ...[source!, const SizedBox(width: Gap.sm)],
+            ValueListenableBuilder<double>(
+              valueListenable: clock.rate,
+              builder: (context, rate, _) => PopupMenuButton<double>(
+                tooltip: l10n.playbackSpeed,
+                initialValue: rate,
+                onSelected: (r) => unawaited(clock.setRate(r)),
+                itemBuilder: (context) => [for (final r in _rates) PopupMenuItem(value: r, child: Text(_rateLabel(r)))],
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Gap.sm, vertical: Gap.xs),
+                  child: Text(
+                    _rateLabel(rate),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: rate == 1 ? muted : Theme.of(context).colorScheme.primary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: hint(l10n.previousMoment, 'J'),
+              onPressed: onPrev,
+              icon: const Icon(Icons.skip_previous_rounded),
+            ),
+            IconButton(
+              tooltip: hint(l10n.nextMoment, 'K'),
+              onPressed: onNext,
+              icon: const Icon(Icons.skip_next_rounded),
+            ),
+          ],
+        );
+      },
     );
   }
 }

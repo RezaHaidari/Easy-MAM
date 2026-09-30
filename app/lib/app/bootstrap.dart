@@ -23,8 +23,11 @@ const _resourceAssets = [
 
 /// Loads everything the first frame needs, so the UI never shows empty states
 /// while files are being read.
-Future<BootstrapData> bootstrap(Directory root) async {
-  final paths = AppPaths(root);
+///
+/// [documents] (phones and tablets) receives imported media; [mobile] adjusts defaults
+/// (no proxies: phones play their own recordings directly and storage is precious).
+Future<BootstrapData> bootstrap(Directory root, {Directory? documents, bool mobile = false}) async {
+  final paths = AppPaths(root, documents: documents);
   await paths.ensure();
 
   // Copy prompt files next to the engine cache; the user may edit them there.
@@ -36,7 +39,8 @@ Future<BootstrapData> bootstrap(Directory root) async {
     }
   }
 
-  final pipelineDefaults = asJsonMap(jsonDecode(await rootBundle.loadString('assets/config/pipeline.defaults.json')));
+  var pipelineDefaults = asJsonMap(jsonDecode(await rootBundle.loadString('assets/config/pipeline.defaults.json')));
+  if (mobile) pipelineDefaults = withJsonPath(pipelineDefaults, 'indexing.proxy.enabled', false);
   final models = CatalogModelRepository(
     paths: paths,
     loadBundledCatalog: () => rootBundle.loadString('assets/config/models.catalog.json'),

@@ -25,6 +25,8 @@ target_compile_definitions(emai_tests PRIVATE
     EMAI_FIXTURES_DIR="${CMAKE_BINARY_DIR}/fixtures")
 if(UNIX AND NOT APPLE)
     set_target_properties(emai_tests PROPERTIES BUILD_RPATH "${ONNXRUNTIME_ROOT}/lib")
+elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    set_target_properties(emai_tests PROPERTIES BUILD_RPATH "${CMAKE_BINARY_DIR}")  # emai.framework
 elseif(APPLE)
     set_target_properties(emai_tests PROPERTIES BUILD_RPATH "${ONNXRUNTIME_ROOT}/lib")
 endif()

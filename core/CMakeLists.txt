@@ -1,11 +1,19 @@
 cmake_minimum_required(VERSION 3.24)
 
 # macOS 14+: matches the prebuilt ONNX Runtime (std::format itself needs 13.3+).
-if(APPLE AND NOT CMAKE_OSX_DEPLOYMENT_TARGET)
+# iOS 26+: background continued processing and the app's minimum (scripts/build_ios.sh).
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS" AND NOT CMAKE_OSX_DEPLOYMENT_TARGET)
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "26.0" CACHE STRING "Minimum iOS version")
+elseif(APPLE AND NOT CMAKE_OSX_DEPLOYMENT_TARGET)
     set(CMAKE_OSX_DEPLOYMENT_TARGET "14.0" CACHE STRING "Minimum macOS version")
 endif()
 
 project(emai VERSION 0.1.0 DESCRIPTION "Easy MAM AI - offline video temporal tagging engine" LANGUAGES C CXX)
+
+# iOS: the CLI and tests are plain executables, run in the simulator with `simctl spawn`.
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    set(CMAKE_MACOSX_BUNDLE OFF)
+endif()
 
 # ---- options ----------------------------------------------------------------
 set(_emai_top OFF)
@@ -114,6 +122,9 @@ target_link_libraries(emai_core PUBLIC Threads::Threads)
 if(WIN32)
     target_link_libraries(emai_core PUBLIC psapi)  # process memory statistics
 endif()
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    target_compile_definitions(emai_core PUBLIC EMAI_IOS=1)
+endif()
 if(MSVC)
     target_compile_options(emai_core PRIVATE /W4 /permissive- /utf-8 /wd4251)
 else()
@@ -129,7 +140,19 @@ target_include_directories(emai PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_
 set_target_properties(emai PROPERTIES
     CXX_VISIBILITY_PRESET hidden
     VISIBILITY_INLINES_HIDDEN ON)
-if(APPLE)
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    # iOS apps embed dynamic libraries as frameworks (emai.framework/emai); everything
+    # else (ONNX Runtime, FFmpeg, llama.cpp, whisper.cpp) is linked in statically.
+    set_target_properties(emai PROPERTIES
+        FRAMEWORK TRUE
+        OUTPUT_NAME emai
+        MACOSX_FRAMEWORK_IDENTIFIER dev.easymam.emai
+        MACOSX_FRAMEWORK_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ios/Framework.Info.plist.in"
+        MACOSX_FRAMEWORK_BUNDLE_VERSION ${PROJECT_VERSION}
+        MACOSX_FRAMEWORK_SHORT_VERSION_STRING ${PROJECT_VERSION}
+        INSTALL_NAME_DIR "@rpath"
+        BUILD_WITH_INSTALL_NAME_DIR ON)
+elseif(APPLE)
     set_target_properties(emai PROPERTIES INSTALL_RPATH "@loader_path" BUILD_WITH_INSTALL_RPATH ON)
 elseif(UNIX)
     set_target_properties(emai PROPERTIES INSTALL_RPATH "$ORIGIN" BUILD_WITH_INSTALL_RPATH ON)
@@ -149,9 +172,11 @@ foreach(_f ${EMAI_ORT_RUNTIME_FILES} ${EMAI_FFMPEG_RUNTIME_FILES})
 endforeach()
 
 # Copy runtime deps next to build outputs so tests and the CLI run in-tree.
-add_custom_command(TARGET emai POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${EMAI_STAGED_RUNTIME_FILES} $<TARGET_FILE_DIR:emai>
-    COMMAND_EXPAND_LISTS)
+if(EMAI_STAGED_RUNTIME_FILES)
+    add_custom_command(TARGET emai POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${EMAI_STAGED_RUNTIME_FILES} $<TARGET_FILE_DIR:emai>
+        COMMAND_EXPAND_LISTS)
+endif()
 
 # ---- CLI ---------------------------------------------------------------------
 if(EMAI_BUILD_CLI)
@@ -176,6 +201,7 @@ endif()
 # (llama.cpp, sentencepiece) belong to neither component.
 include(GNUInstallDirs)
 install(TARGETS emai
+    FRAMEWORK DESTINATION ${CMAKE_INSTALL_LIBDIR} COMPONENT emai_runtime
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR} COMPONENT emai_runtime
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT emai_runtime)
 if(WIN32)

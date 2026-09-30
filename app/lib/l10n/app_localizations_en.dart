@@ -182,7 +182,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String activityStalledBody(String step) {
-    return '\"$step\" has not reported progress for a while. It may simply be slow on this computer; the log below shows what it is doing.';
+    return '\"$step\" has not reported progress for a while. It may simply be slow on this device; the log below shows what it is doing.';
   }
 
   @override
@@ -240,25 +240,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activityWhatWentWrong => 'What went wrong';
 
   @override
-  String get addFolder => 'Folder…';
-
-  @override
-  String get addFolderButton => 'Add folder';
-
-  @override
   String get addFolderConfirm => 'Add model';
 
   @override
   String get addFromFolder => 'Add from folder';
 
   @override
-  String get addImages => 'Images…';
-
-  @override
   String get addMedia => 'Add';
-
-  @override
-  String get addVideos => 'Videos…';
 
   @override
   String addedItems(int count) {
@@ -299,19 +287,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appTitle => 'Easy MAM AI';
-
-  @override
-  String get autoAnalyze => 'Write the script automatically';
-
-  @override
-  String get autoAnalyzeDescription =>
-      'Describe scenes, transcribe speech and tag objects right after a video is indexed.';
-
-  @override
-  String get autoIndex => 'Index new videos automatically';
-
-  @override
-  String get autoIndexDescription => 'Prepare videos for search as soon as they are imported.';
 
   @override
   String get back => 'Back';
@@ -461,7 +436,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get dropHint => 'Drop videos to add them';
+  String get dropHint => 'Drop videos, images or folders to add them';
 
   @override
   String get emptyLibrarySubtitle =>
@@ -469,7 +444,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emptyLibrarySubtitleMedia =>
-      'Drop videos, images or whole folders here. Everything is described, tagged and made searchable on this computer.';
+      'Add videos, images or whole folders. Everything is analysed automatically: described, tagged and made searchable, privately on this device.';
 
   @override
   String get emptyLibraryTitle => 'Find any moment in your videos';
@@ -639,9 +614,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get imageHit => 'Image';
 
   @override
-  String get imagesTypeGroup => 'Images';
-
-  @override
   String importDepth(String depth) {
     return 'Depth: $depth';
   }
@@ -700,7 +672,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keywordsEmpty => 'Keywords appear here once the video\'s script has been written.';
 
   @override
-  String get keywordsHint => 'Select a keyword to highlight it on the image; ⌘/Ctrl-click selects several.';
+  String get keywordsHint =>
+      'Select a keyword to highlight it on the image. To select several, ⌘/Ctrl-click or touch and hold.';
 
   @override
   String get kindSafety => 'Safety';
@@ -779,30 +752,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String librarySubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count videos', one: '1 video');
-    return '$_temp0 · everything stays on this computer';
+    return '$_temp0 · everything stays on this device';
   }
 
   @override
   String get librarySubtitleEmpty => 'Import a video to start finding moments in it.';
-
-  @override
-  String librarySubtitleMixed(int videos, int images) {
-    String _temp0 = intl.Intl.pluralLogic(
-      videos,
-      locale: localeName,
-      other: '$videos videos',
-      one: '1 video',
-      zero: '',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      images,
-      locale: localeName,
-      other: ' · $images images',
-      one: ' · 1 image',
-      zero: '',
-    );
-    return '$_temp0$_temp1';
-  }
 
   @override
   String get licenseReview => 'Check this license before commercial use';
@@ -1056,7 +1010,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proxyEncoderAuto => 'Automatic';
 
   @override
-  String get proxyEncoderDescription => 'Automatic picks the best one this computer has.';
+  String get proxyEncoderDescription => 'Automatic picks the best one this device has.';
 
   @override
   String get proxyForAnalysis => 'Use for AI processing';
@@ -1207,8 +1161,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String searchSubtitle(int videos, int analyzed) {
-    String _temp0 = intl.Intl.pluralLogic(videos, locale: localeName, other: '$videos videos', one: '1 video');
-    return '$_temp0 · $analyzed with a script';
+    String _temp0 = intl.Intl.pluralLogic(videos, locale: localeName, other: '$videos items', one: '1 item');
+    return '$_temp0 · $analyzed analysed';
   }
 
   @override
@@ -1316,8 +1270,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count files were skipped (already added or not videos).',
-      one: '1 file was skipped (already added or not a video).',
+      other: '$count files were skipped (not supported videos or images).',
+      one: '1 file was skipped (not a supported video or image).',
     );
     return '$_temp0';
   }
@@ -1601,8 +1555,131 @@ class AppLocalizationsEn extends AppLocalizations {
   String get videoNotFound => 'This video is no longer in the library.';
 
   @override
-  String get videosTypeGroup => 'Videos';
+  String get visualMatch => 'Visual match';
 
   @override
-  String get visualMatch => 'Visual match';
+  String get importPanelMessage => 'Choose videos, images or folders — folders are searched, including subfolders.';
+
+  @override
+  String get importPanelButton => 'Add';
+
+  @override
+  String get mediaTypeGroup => 'Videos and images';
+
+  @override
+  String get importTooltip => 'Add videos, images or folders (⌘O). You can also drop them anywhere.';
+
+  @override
+  String get importMediaMenu => 'Add videos, images or folders…';
+
+  @override
+  String analyzePending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Analyse $count items not yet analysed',
+      one: 'Analyse 1 item not yet analysed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String alreadyInLibrary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'All $count items are already in the library.',
+      one: 'That item is already in the library.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importedSomeSkipped(int added, int skipped) {
+    return 'Added $added; skipped $skipped (already in the library or not supported).';
+  }
+
+  @override
+  String get openItem => 'Open';
+
+  @override
+  String get showInFinder => 'Show in Finder';
+
+  @override
+  String get showInExplorer => 'Show in File Explorer';
+
+  @override
+  String get showInFolder => 'Show in folder';
+
+  @override
+  String get importFromPhotos => 'Photos';
+
+  @override
+  String get importFromPhotosHint => 'Videos and pictures from your photo library';
+
+  @override
+  String get importFromFiles => 'Files';
+
+  @override
+  String get importFromFilesHint => 'Files and whole folders from iCloud Drive, this device or other apps';
+
+  @override
+  String copyingItems(int done, int total) {
+    return 'Copying $done of $total…';
+  }
+
+  @override
+  String get shareItem => 'Share…';
+
+  @override
+  String get backgroundTitle => 'Analysing your media';
+
+  @override
+  String backgroundProgress(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String get backgroundPaused => 'Paused — open Easy MAM AI to continue';
+
+  @override
+  String get pausedForHeat => 'Analysis is paused while your device cools down. It continues by itself.';
+
+  @override
+  String modelTooLarge(String memory) {
+    return 'Needs a device that lets apps use $memory.';
+  }
+
+  @override
+  String get modelFitsDevice => 'Runs on this device';
+
+  @override
+  String get modelNeedsMoreMemory => 'Needs more memory';
+
+  @override
+  String videoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count videos', one: '1 video');
+    return '$_temp0';
+  }
+
+  @override
+  String imageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count images', one: '1 image');
+    return '$_temp0';
+  }
+
+  @override
+  String get statusImageQueued => 'Queued';
+
+  @override
+  String notEnoughSpace(String needed, String free) {
+    return 'Not enough free space: this model needs about $needed and $free is free.';
+  }
+
+  @override
+  String get cellularDownloads => 'Download models over mobile data';
+
+  @override
+  String get cellularDownloadsDescription =>
+      'Models are large (up to a few GB). Off: downloads wait for Wi-Fi; they continue in the background either way.';
 }

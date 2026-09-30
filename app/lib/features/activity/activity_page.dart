@@ -4,9 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../shared/layout/breakpoints.dart';
 import '../../app/l10n.dart';
-import '../../app/providers.dart';
 import '../../app/theme.dart';
+import '../../app/providers.dart';
 import '../../shared/widgets/page_header.dart';
 import '../settings/settings_controller.dart';
 import 'activity_controller.dart';
@@ -89,60 +90,98 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
     final records = state.records;
     final selected = _selectedId == null ? null : state.byId(_selectedId!);
 
+    final compact = WindowSize.of(context).isCompact;
+    final mobile = ref.watch(platformServicesProvider).isMobile;
+    final detailedLogs = settings.logLevel == 'debug';
+    void setDetailedLogs(bool v) =>
+        unawaited(ref.read(settingsProvider.notifier).update((s) => s.copyWith(logLevel: v ? 'debug' : 'info')));
+    final canClear = records.any((r) => !r.isRunning);
+
+    // Phones: a process opened from the list gets the whole screen.
+    if (compact && _tab == _Tab.processes && selected != null) {
+      return Padding(
+        padding: const EdgeInsets.only(top: Gap.lg),
+        child: ActivityDetail(
+          key: ValueKey(selected.id),
+          record: selected,
+          now: _now,
+          leading: IconButton(
+            tooltip: l10n.activityBack,
+            icon: const Icon(Icons.arrow_back_rounded),
+            onPressed: () => setState(() => _selectedId = null),
+          ),
+        ),
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PageHeader(
           title: l10n.navActivity,
           subtitle: l10n.activitySubtitle,
-          actions: [
-            Tooltip(
-              message: l10n.activityDetailedLogsTooltip,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(l10n.activityDetailedLogs, style: Theme.of(context).textTheme.bodyMedium),
-                  const SizedBox(width: Gap.sm),
-                  Switch(
-                    value: settings.logLevel == 'debug',
-                    onChanged: (v) => unawaited(
-                      ref.read(settingsProvider.notifier).update((s) => s.copyWith(logLevel: v ? 'debug' : 'info')),
+          actions: compact
+              ? const []
+              : [
+                  Tooltip(
+                    message: l10n.activityDetailedLogsTooltip,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(l10n.activityDetailedLogs, style: Theme.of(context).textTheme.bodyMedium),
+                        const SizedBox(width: Gap.sm),
+                        Switch(value: detailedLogs, onChanged: setDetailedLogs),
+                      ],
                     ),
                   ),
+                  if (!mobile)
+                    TextButton(
+                      onPressed: () =>
+                          unawaited(launchUrl(Uri.directory(ref.read(activityRepositoryProvider).location))),
+                      child: Text(l10n.activityOpenFolder),
+                    ),
+                  TextButton(onPressed: canClear ? _clearHistory : null, child: Text(l10n.activityClearHistory)),
                 ],
-              ),
-            ),
-            TextButton(
-              onPressed: () => unawaited(launchUrl(Uri.directory(ref.read(activityRepositoryProvider).location))),
-              child: Text(l10n.activityOpenFolder),
-            ),
-            TextButton(
-              onPressed: records.any((r) => !r.isRunning) ? _clearHistory : null,
-              child: Text(l10n.activityClearHistory),
-            ),
-          ],
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.xl, Gap.lg),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: SegmentedButton<_Tab>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(
-                  value: _Tab.processes,
-                  icon: const Icon(Icons.checklist_rounded, size: 18),
-                  label: Text(l10n.activityTabProcesses),
+          padding: EdgeInsets.fromLTRB(context.gutter, 0, context.gutter, Gap.lg),
+          child: Row(
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: SegmentedButton<_Tab>(
+                    showSelectedIcon: false,
+                    segments: [
+                      ButtonSegment(
+                        value: _Tab.processes,
+                        icon: const Icon(Icons.checklist_rounded, size: 18),
+                        label: Text(l10n.activityTabProcesses),
+                      ),
+                      ButtonSegment(
+                        value: _Tab.engine,
+                        icon: const Icon(Icons.terminal_rounded, size: 18),
+                        label: Text(l10n.activityTabEngineLog),
+                      ),
+                    ],
+                    selected: {_tab},
+                    onSelectionChanged: (s) => setState(() => _tab = s.first),
+                  ),
                 ),
-                ButtonSegment(
-                  value: _Tab.engine,
-                  icon: const Icon(Icons.terminal_rounded, size: 18),
-                  label: Text(l10n.activityTabEngineLog),
+              ),
+              if (compact)
+                PopupMenuButton<String>(
+                  tooltip: l10n.moreActions,
+                  onSelected: (v) => switch (v) {
+                    'logs' => setDetailedLogs(!detailedLogs),
+                    _ => unawaited(_clearHistory()),
+                  },
+                  itemBuilder: (context) => [
+                    CheckedPopupMenuItem(value: 'logs', checked: detailedLogs, child: Text(l10n.activityDetailedLogs)),
+                    PopupMenuItem(value: 'clear', enabled: canClear, child: Text(l10n.activityClearHistory)),
+                  ],
                 ),
-              ],
-              selected: {_tab},
-              onSelectionChanged: (s) => setState(() => _tab = s.first),
-            ),
+            ],
           ),
         ),
         const Divider(),

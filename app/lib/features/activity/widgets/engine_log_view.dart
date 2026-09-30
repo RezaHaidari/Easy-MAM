@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../shared/layout/breakpoints.dart';
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../domain/entities/activity.dart';
@@ -51,7 +52,7 @@ class _EngineLogViewState extends State<EngineLogView> {
     }).toList();
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.xl, Gap.xl),
+      padding: EdgeInsets.fromLTRB(context.gutter, 0, context.gutter, Gap.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

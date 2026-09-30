@@ -1,16 +1,17 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:emai_engine/emai_engine.dart' show AnalysisDepth;
-import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../shared/layout/breakpoints.dart';
 import '../../app/l10n.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../domain/entities/model_descriptor.dart';
+import '../../platform/background_work.dart';
+import '../../shared/widgets/context_menu.dart';
 import '../../shared/widgets/notice_banner.dart';
 import '../../shared/widgets/page_header.dart';
 import '../models/models_controller.dart';
@@ -18,6 +19,7 @@ import '../script/widgets/script_panel.dart' show depthLabel;
 import '../settings/settings_controller.dart';
 import '../../domain/entities/video_item.dart';
 import 'library_controller.dart';
+import 'media_import.dart';
 import 'widgets/drop_zone.dart';
 import 'widgets/image_card.dart';
 import 'widgets/video_card.dart';
@@ -35,75 +37,36 @@ class LibraryPage extends ConsumerStatefulWidget {
 class _LibraryPageState extends ConsumerState<LibraryPage> {
   var _filter = MediaFilter.all;
 
-  Future<void> _browse({required bool images}) async {
-    final l10n = context.l10n;
-    final files = await openFiles(
-      acceptedTypeGroups: [
-        images
-            ? XTypeGroup(label: l10n.imagesTypeGroup, extensions: imageExtensions.toList())
-            : XTypeGroup(label: l10n.videosTypeGroup, extensions: videoExtensions.toList()),
-      ],
-    );
-    if (files.isEmpty || !mounted) return;
-    await _add(files.map((f) => f.path).toList());
+  Future<void> _import() async {
+    final paths = await pickMedia(context);
+    if (paths.isEmpty || !mounted) return;
+    await importMedia(context, ref.read(libraryProvider.notifier), paths);
   }
 
-  Future<void> _browseFolder() async {
-    final dir = await getDirectoryPath(confirmButtonText: context.l10n.addFolderButton);
-    if (dir == null || !mounted) return;
-    await _add([dir]);
+  /// Right-click on empty space in the library.
+  List<PopupMenuEntry<_LibraryAction>> _backgroundMenu(BuildContext context) {
+    final l10n = context.l10n;
+    final controller = ref.read(libraryProvider.notifier);
+    final pending = ref.read(libraryProvider).videos.where((v) => _needsAnalysis(controller.analysisStateOf(v))).length;
+    return [
+      PopupMenuItem(value: _LibraryAction.import, child: Text(l10n.importMediaMenu)),
+      if (pending > 0) PopupMenuItem(value: _LibraryAction.analyzePending, child: Text(l10n.analyzePending(pending))),
+    ];
   }
 
-  /// Files and folders (dropped or chosen): folders are searched for videos and images.
-  Future<void> _add(List<String> dropped) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final l10n = context.l10n;
-    final paths = <String>[];
-    var folders = 0;
-    for (final path in dropped) {
-      if (await FileSystemEntity.isDirectory(path)) {
-        folders++;
-        paths.addAll(await LibraryController.mediaInFolder(path));
-      } else {
-        paths.add(path);
-      }
-    }
-    if (!mounted) return;
-    if (paths.isEmpty) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(folders > 0 ? l10n.folderHasNoMedia : l10n.someFilesSkipped(dropped.length))),
-      );
-      return;
-    }
-    // Large imports: a notice that counts up while posters are made.
-    final progress = ValueNotifier<(int, int)>((0, paths.length));
-    ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? notice;
-    if (paths.length > 20) {
-      notice = messenger.showSnackBar(
-        SnackBar(
-          duration: const Duration(days: 1),
-          content: ValueListenableBuilder<(int, int)>(
-            valueListenable: progress,
-            builder: (context, v, _) => Row(
-              children: [
-                Expanded(child: Text(l10n.addingItems(v.$1, v.$2))),
-                SizedBox(width: 120, child: LinearProgressIndicator(value: v.$2 == 0 ? null : v.$1 / v.$2)),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-    final added = await ref
-        .read(libraryProvider.notifier)
-        .addFiles(paths, onProgress: (d, t) => progress.value = (d, t));
-    notice?.close();
-    progress.dispose();
-    if (!mounted) return;
-    if (added < paths.length) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.someFilesSkipped(paths.length - added))));
-    } else if (paths.length > 20) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.addedItems(added))));
+  static bool _needsAnalysis(AnalysisState s) => s == AnalysisState.notAnalyzed || s == AnalysisState.failed;
+
+  void _onBackgroundAction(_LibraryAction action) {
+    switch (action) {
+      case _LibraryAction.import:
+        unawaited(_import());
+      case _LibraryAction.analyzePending:
+        final controller = ref.read(libraryProvider.notifier);
+        for (final v in ref.read(libraryProvider).videos) {
+          if (_needsAnalysis(controller.analysisStateOf(v))) {
+            unawaited(controller.analyze(v.id));
+          }
+        }
     }
   }
 
@@ -124,7 +87,10 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
       MediaFilter.images => all.where((v) => v.isImage).toList(),
     };
 
+    final background = ref.watch(backgroundWorkProvider);
     final banners = <Widget>[
+      if (background.pausedForHeat)
+        NoticeBanner(tone: NoticeTone.warning, icon: Icons.thermostat_rounded, message: l10n.pausedForHeat),
       if (!engine.isAvailable)
         NoticeBanner(tone: NoticeTone.error, message: l10n.engineUnavailable(engine.unavailableReason ?? '')),
       if (engine.isAvailable && engine.requiresFrameEncoder && encoder == null)
@@ -136,15 +102,20 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
         ),
     ];
 
-    return VideoDropTarget(
-      hint: l10n.dropHint,
-      onFiles: (paths) => unawaited(_add(paths)),
+    return ContextMenuRegion<_LibraryAction>(
+      items: _backgroundMenu,
+      onSelected: _onBackgroundAction,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PageHeader(
             title: l10n.navLibrary,
-            subtitle: all.isEmpty ? l10n.librarySubtitleEmpty : l10n.librarySubtitleMixed(videoCount, imageCount),
+            subtitle: all.isEmpty
+                ? l10n.librarySubtitleEmpty
+                : [
+                    if (videoCount > 0) l10n.videoCount(videoCount),
+                    if (imageCount > 0) l10n.imageCount(imageCount),
+                  ].join(' · '),
             actions: [
               _DepthMenu(
                 depth: settings.defaultDepth,
@@ -152,17 +123,21 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                     unawaited(ref.read(settingsProvider.notifier).update((s) => s.copyWith(defaultDepth: d))),
               ),
               if (all.isNotEmpty)
-                _AddMenu(
-                  onVideos: () => unawaited(_browse(images: false)),
-                  onImages: () => unawaited(_browse(images: true)),
-                  onFolder: () => unawaited(_browseFolder()),
+                Tooltip(
+                  message: l10n.importTooltip,
+                  child: FilledButton.icon(
+                    onPressed: () => unawaited(_import()),
+                    icon: const Icon(Icons.add, size: 18),
+                    label: Text(l10n.addMedia),
+                  ),
                 ),
             ],
           ),
-          for (final b in banners) Padding(padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.xl, Gap.md), child: b),
+          for (final b in banners)
+            Padding(padding: EdgeInsets.fromLTRB(context.gutter, 0, context.gutter, Gap.md), child: b),
           if (videoCount > 0 && imageCount > 0)
             Padding(
-              padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.xl, Gap.md),
+              padding: EdgeInsets.fromLTRB(context.gutter, 0, context.gutter, Gap.md),
               child: Wrap(
                 spacing: Gap.sm,
                 children: [
@@ -186,25 +161,18 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                     title: l10n.emptyLibraryTitle,
                     subtitle: l10n.emptyLibrarySubtitleMedia,
                     button: l10n.addMedia,
-                    onBrowse: () => unawaited(_browse(images: false)),
-                    secondary: TextButton.icon(
-                      onPressed: () => unawaited(_browseFolder()),
-                      icon: const Icon(Icons.create_new_folder_outlined, size: 18),
-                      label: Text(l10n.addFolder),
-                    ),
-                    tertiary: TextButton.icon(
-                      onPressed: () => unawaited(_browse(images: true)),
-                      icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
-                      label: Text(l10n.addImages),
-                    ),
+                    onBrowse: () => unawaited(_import()),
                   )
                 : LayoutBuilder(
                     builder: (context, c) {
-                      const pad = Gap.xl, spacing = Gap.lg, infoHeight = 78.0;
-                      final columns = ((c.maxWidth - 2 * pad + spacing) / (300 + spacing)).floor().clamp(1, 8);
+                      // Phones: two smaller cards per row; wider screens: cards of about 300 pt.
+                      final compact = WindowSize.of(context).isCompact;
+                      final pad = context.gutter, spacing = compact ? Gap.md : Gap.lg, infoHeight = 78.0;
+                      final minTile = compact ? 150.0 : 300.0;
+                      final columns = ((c.maxWidth - 2 * pad + spacing) / (minTile + spacing)).floor().clamp(1, 8);
                       final tileWidth = (c.maxWidth - 2 * pad - (columns - 1) * spacing) / columns;
                       return GridView.builder(
-                        padding: const EdgeInsets.fromLTRB(pad, Gap.xs, pad, pad),
+                        padding: EdgeInsets.fromLTRB(pad, Gap.xs, pad, pad),
                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: columns,
                           mainAxisSpacing: spacing,
@@ -223,8 +191,10 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                             error: state.failed[v.id],
                             analysisState: controller.analysisStateOf(v),
                             analysisProgress: state.analysis[v.id],
-                            onOpen: () => context.go('/video/${v.id}'),
+                            onOpen: () => unawaited(context.push('/video/${v.id}')),
                             onAction: (action) => switch (action) {
+                              VideoAction.open => unawaited(context.push('/video/${v.id}')),
+                              VideoAction.reveal => unawaited(revealOrShare(context, v.path)),
                               VideoAction.indexNow => unawaited(controller.index(v.id)),
                               VideoAction.reindex => unawaited(controller.index(v.id, force: true)),
                               VideoAction.cancel => controller.cancelIndex(v.id),
@@ -260,8 +230,10 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     analysisState: controller.analysisStateOf(v),
     analysisProgress: state.analysis[v.id],
     error: state.analysisFailed[v.id],
-    onOpen: () => context.go('/image/${v.id}'),
+    onOpen: () => unawaited(context.push('/image/${v.id}')),
     onAction: (action) => switch (action) {
+      ImageAction.open => unawaited(context.push('/image/${v.id}')),
+      ImageAction.reveal => unawaited(revealOrShare(context, v.path)),
       ImageAction.analyzeQuick => unawaited(controller.analyze(v.id, depth: AnalysisDepth.quick)),
       ImageAction.analyzeStandard => unawaited(controller.analyze(v.id, depth: AnalysisDepth.standard)),
       ImageAction.analyzeDeep => unawaited(controller.analyze(v.id, depth: AnalysisDepth.deep)),
@@ -272,42 +244,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   );
 }
 
-/// Add videos, images, or a whole folder.
-class _AddMenu extends StatelessWidget {
-  const _AddMenu({required this.onVideos, required this.onImages, required this.onFolder});
-  final VoidCallback onVideos;
-  final VoidCallback onImages;
-  final VoidCallback onFolder;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return MenuAnchor(
-      menuChildren: [
-        MenuItemButton(
-          leadingIcon: const Icon(Icons.movie_outlined, size: 18),
-          onPressed: onVideos,
-          child: Text(l10n.addVideos),
-        ),
-        MenuItemButton(
-          leadingIcon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
-          onPressed: onImages,
-          child: Text(l10n.addImages),
-        ),
-        MenuItemButton(
-          leadingIcon: const Icon(Icons.create_new_folder_outlined, size: 18),
-          onPressed: onFolder,
-          child: Text(l10n.addFolder),
-        ),
-      ],
-      builder: (context, menu, _) => FilledButton.icon(
-        onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-        icon: const Icon(Icons.add, size: 18),
-        label: Text(l10n.addMedia),
-      ),
-    );
-  }
-}
+enum _LibraryAction { import, analyzePending }
 
 /// How finely newly imported videos are described.
 class _DepthMenu extends StatelessWidget {

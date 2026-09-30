@@ -106,9 +106,8 @@ void main() {
 
   test('analysis settings and per-video depth persist', () {
     final settings = AppSettings.fromJson(
-      const AppSettings(autoAnalyze: false, defaultDepth: AnalysisDepth.deep, speechLanguage: 'fa').toJson(),
+      const AppSettings(defaultDepth: AnalysisDepth.deep, speechLanguage: 'fa').toJson(),
     );
-    expect(settings.autoAnalyze, isFalse);
     expect(settings.defaultDepth, AnalysisDepth.deep);
     expect(settings.speechLanguage, 'fa');
 

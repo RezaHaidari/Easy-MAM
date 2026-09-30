@@ -163,3 +163,27 @@ TEST_CASE("text embeddings persist on disk, so a later run needs no encoder") {
     CHECK(loads == 2);
     fs::remove_all(dir);
 }
+
+TEST_CASE("a paused engine holds jobs at their next safe point; cancel still works") {
+    auto gate = std::make_shared<emai::PauseGate>();
+    emai::CancelToken token(gate);
+    std::atomic<int> reached{0};
+    gate->set(true);
+    std::thread job([&] {
+        token.throw_if_cancelled();  // waits here while paused
+        reached = 1;
+    });
+    std::this_thread::sleep_for(std::chrono::milliseconds(80));
+    CHECK(reached == 0);
+    gate->set(false);
+    job.join();
+    CHECK(reached == 1);
+
+    gate->set(true);
+    emai::CancelToken other(gate);
+    std::thread cancelled([&] { CHECK_THROWS_AS(other.throw_if_cancelled(), emai::Cancelled); });
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    other.cancel();
+    cancelled.join();
+    gate->set(false);
+}

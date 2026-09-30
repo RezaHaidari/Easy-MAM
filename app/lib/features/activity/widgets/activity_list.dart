@@ -139,7 +139,7 @@ class _Empty extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(Gap.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,

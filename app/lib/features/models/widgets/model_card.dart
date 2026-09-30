@@ -7,10 +7,11 @@ import '../../../app/theme.dart';
 import '../../../core/formatters.dart';
 import '../../../domain/entities/model_descriptor.dart';
 import '../../../domain/repositories/model_repository.dart';
+import '../../../shared/layout/breakpoints.dart';
 import '../../../shared/widgets/pill.dart';
 
 class ModelCard extends StatelessWidget {
-  const ModelCard({
+  ModelCard({
     super.key,
     required this.model,
     required this.installed,
@@ -23,7 +24,10 @@ class ModelCard extends StatelessWidget {
     this.download,
     this.error,
     this.validation,
-  });
+    bool? recommended,
+    this.fits = true,
+    this.onDevice = false,
+  }) : recommended = recommended ?? model.recommended;
 
   final ModelDescriptor model;
   final bool installed;
@@ -36,6 +40,15 @@ class ModelCard extends StatelessWidget {
   final VoidCallback onUse;
   final VoidCallback onRemove;
   final VoidCallback onValidate;
+
+  /// Recommended for this device (the catalog's choice on desktops).
+  final bool recommended;
+
+  /// The model runs within the memory the device lets the app use.
+  final bool fits;
+
+  /// A phone or tablet: show whether the model fits instead of desktop hardware hints.
+  final bool onDevice;
 
   @override
   Widget build(BuildContext context) {
@@ -88,6 +101,11 @@ class ModelCard extends StatelessWidget {
           ],
         ],
       );
+    } else if (model.isDownloadable && !fits) {
+      actions = Text(
+        l10n.modelTooLarge(formatBytes(model.minMemoryMb << 20)),
+        style: theme.textTheme.bodySmall?.copyWith(color: muted),
+      );
     } else if (model.isDownloadable) {
       actions = Align(
         alignment: Alignment.centerLeft,
@@ -119,7 +137,8 @@ class ModelCard extends StatelessWidget {
         side: BorderSide(color: active ? scheme.primary : scheme.outline, width: active ? 1.5 : 1),
       ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 214),
+        // Side-by-side cards line up; a single column (phones) needs no filler.
+        constraints: BoxConstraints(minHeight: WindowSize.of(context).isCompact ? 0 : 214),
         child: Padding(
           padding: const EdgeInsets.all(Gap.lg),
           child: Column(
@@ -135,7 +154,7 @@ class ModelCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  if (model.recommended) Pill(label: l10n.recommended, color: scheme.primary, filled: true),
+                  if (recommended) Pill(label: l10n.recommended, color: scheme.primary, filled: true),
                 ],
               ),
               if (model.description.isNotEmpty) ...[
@@ -153,7 +172,14 @@ class ModelCard extends StatelessWidget {
                 runSpacing: 6,
                 children: [
                   if (model.sizeBytes > 0) Pill(label: formatBytes(model.sizeBytes), icon: Icons.sd_storage_outlined),
-                  if (model.hardware.isNotEmpty) Pill(label: model.hardware, icon: Icons.developer_board_outlined),
+                  if (onDevice)
+                    Pill(
+                      label: fits ? l10n.modelFitsDevice : l10n.modelNeedsMoreMemory,
+                      icon: fits ? Icons.check_circle_outline_rounded : Icons.memory_rounded,
+                      color: fits ? null : amber,
+                    )
+                  else if (model.hardware.isNotEmpty)
+                    Pill(label: model.hardware, icon: Icons.developer_board_outlined),
                   if (model.licenseName.isNotEmpty)
                     Tooltip(
                       message: model.licenseStatus == 'review' ? l10n.licenseReview : '',
@@ -169,7 +195,10 @@ class ModelCard extends StatelessWidget {
               actions,
               if (error != null) ...[
                 const SizedBox(height: Gap.sm),
-                Text(error!, style: theme.textTheme.bodySmall?.copyWith(color: scheme.error)),
+                Text(switch (error!.split(':')) {
+                  ['not_enough_space', final needed, final free] => l10n.notEnoughSpace(needed, free),
+                  _ => error!,
+                }, style: theme.textTheme.bodySmall?.copyWith(color: scheme.error)),
               ],
               if (validation != null) ...[
                 const SizedBox(height: Gap.sm),

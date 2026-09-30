@@ -74,6 +74,12 @@ if(EMAI_WITH_SENTENCEPIECE)
         set(SPM_ENABLE_TCMALLOC OFF CACHE BOOL "" FORCE)
         set(SPM_BUILD_TEST OFF CACHE BOOL "" FORCE)
         set(SPM_ENABLE_NFKC_COMPILE OFF CACHE BOOL "" FORCE)
+        # sentencepiece's CMake calls set_xcode_property() (from the ios-cmake toolchain)
+        # for its command-line tools on iOS; we build neither with Xcode nor those tools.
+        if(CMAKE_SYSTEM_NAME STREQUAL "iOS" AND NOT COMMAND set_xcode_property)
+            function(set_xcode_property)
+            endfunction()
+        endif()
         FetchContent_GetProperties(sentencepiece)
         if(NOT sentencepiece_POPULATED)
             FetchContent_Populate(sentencepiece)
@@ -117,6 +123,16 @@ if(EMAI_WITH_LLAMA)
     endif()
     # GPU backends are selected with the usual ggml switches, which pass straight through:
     #   -DGGML_CUDA=ON | -DGGML_METAL=ON (default on Apple) | -DGGML_VULKAN=ON
+    if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+        # As llama.cpp's own build-xcframework.sh: Metal shaders compiled into the
+        # library (no .metallib next to it), Accelerate BLAS, no OpenMP. iOS 26 runs on
+        # A13 and later, which all have the dot-product and fp16 instructions.
+        set(GGML_METAL ON CACHE BOOL "" FORCE)
+        set(GGML_METAL_EMBED_LIBRARY ON CACHE BOOL "" FORCE)
+        set(GGML_BLAS ON CACHE BOOL "" FORCE)
+        set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
+        set(GGML_CPU_ARM_ARCH "armv8.2-a+dotprod+fp16" CACHE STRING "" FORCE)
+    endif()
     FetchContent_MakeAvailable(llama_cpp)
     foreach(_t llama mtmd ggml ggml-base ggml-cpu)
         if(TARGET ${_t})

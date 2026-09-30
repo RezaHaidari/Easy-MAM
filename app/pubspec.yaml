@@ -36,6 +36,7 @@ dependencies:
   http: ^1.6.0
   intl: ^0.20.2
   path: ^1.9.1
+  background_downloader: ^9.6.3
 
 dev_dependencies:
   flutter_lints: ^6.0.0
@@ -46,6 +47,7 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
+    - assets/brand/
     - assets/config/
     - assets/config/prompts/
     - assets/config/vocabulary/

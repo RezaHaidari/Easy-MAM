@@ -28,6 +28,23 @@ bool isVideoPath(String path) => videoExtensions.contains(_extension(path));
 bool isImagePath(String path) => imageExtensions.contains(_extension(path));
 bool isMediaPath(String path) => isVideoPath(path) || isImagePath(path);
 
+/// What an import found and added.
+class ImportOutcome {
+  const ImportOutcome({required this.found, required this.candidates, required this.added, required this.folders});
+
+  /// Videos and images among the chosen files and inside the folders.
+  final int found;
+
+  /// Files considered (media or not).
+  final int candidates;
+
+  /// New items (already imported ones are skipped).
+  final int added;
+
+  /// Folders searched.
+  final int folders;
+}
+
 /// Live progress of an indexing job.
 class IndexProgress {
   const IndexProgress({required this.stage, required this.fraction});
@@ -124,7 +141,10 @@ class LibraryController extends Notifier<LibraryState> {
     });
     // Videos indexed before proxies existed (or while they were off) get one now.
     Future.microtask(() {
-      if (ref.mounted) unawaited(ensureProxies());
+      if (!ref.mounted) return;
+      unawaited(ensurePosters());
+      unawaited(ensureProxies());
+      resumePending();
     });
     return LibraryState(videos: ref.read(bootstrapProvider).videos);
   }
@@ -228,54 +248,101 @@ class LibraryController extends Notifier<LibraryState> {
           addedAt: now,
           kind: isImagePath(path) ? MediaKind.image : MediaKind.video,
           depth: depth,
+          pendingAnalysis: true,
         ),
     ];
     // All at once, so a large import shows up immediately; posters fill in as they are made.
     state = state.copyWith(videos: [...items.reversed, ...state.videos]);
 
-    // Posters: a few at a time (thousands of photos must not start thousands of decoders).
+    await _makePosters(items, onProgress: onProgress);
+    if (!ref.mounted) return fresh.length;
+    // Every import is analysed right away (videos are indexed first).
+    for (final item in items) {
+      final v = state.byId(item.id);
+      if (v == null) continue;
+      if (!v.isImage && indexStateOf(v) == IndexState.waitingForModel) continue; // starts once a model is set
+      unawaited(analyze(v.id));
+    }
+    return fresh.length;
+  }
+
+  /// Posters for [items]: a few at a time (thousands of photos must not start thousands of decoders).
+  Future<void> _makePosters(List<VideoItem> items, {void Function(int, int)? onProgress}) async {
     var done = 0;
     var next = 0;
     Future<void> worker() async {
       while (next < items.length && ref.mounted) {
         final item = items[next++];
-        VideoItem updated;
         try {
           final poster = await _engine.extractPoster(
             item.path,
             ref.read(libraryRepositoryProvider).posterPathFor(item.id),
           );
-          updated = item.copyWith(
-            durationSec: poster.info.durationSec,
-            width: poster.info.width,
-            height: poster.info.height,
-            posterPath: poster.path,
-          );
+          final current = state.byId(item.id);
+          if (current != null && ref.mounted) {
+            _replace(
+              current.copyWith(
+                durationSec: poster.info.durationSec,
+                width: poster.info.width,
+                height: poster.info.height,
+                posterPath: poster.path,
+                lastError: () => null,
+              ),
+            );
+          }
         } catch (e) {
-          updated = item.copyWith(lastError: () => e.toString());
+          final current = state.byId(item.id);
+          if (current != null && ref.mounted) _replace(current.copyWith(lastError: () => e.toString()));
         }
         if (!ref.mounted) return;
-        _replace(updated);
         onProgress?.call(++done, items.length);
         if (done % 50 == 0) await _save();
       }
     }
 
     await Future.wait([for (var i = 0; i < math.min(4, items.length); i++) worker()]);
-    if (!ref.mounted) return fresh.length;
-    await _save();
-    if (ref.read(settingsProvider).autoIndex) {
-      for (final item in items) {
-        final v = state.byId(item.id);
-        if (v == null || v.lastError != null) continue;
-        if (v.isImage) {
-          unawaited(analyze(v.id));
-        } else if (indexStateOf(v) == IndexState.notIndexed) {
-          unawaited(index(v.id));
-        }
+    if (ref.mounted) await _save();
+  }
+
+  /// Imports whose analysis never finished (the app was closed or stopped by the system
+  /// while they waited or ran) continue where they left off.
+  void resumePending() {
+    for (final v in state.videos) {
+      if (!v.pendingAnalysis || v.analyzedDepth != null || !fileExists(v)) continue;
+      if (!v.isImage && indexStateOf(v) == IndexState.waitingForModel) continue;
+      unawaited(analyze(v.id));
+    }
+  }
+
+  /// Items whose poster is missing (never made, or the file was deleted) get one.
+  Future<void> ensurePosters() async {
+    final missing = [
+      for (final v in state.videos)
+        if ((v.posterPath == null || !File(v.posterPath!).existsSync()) && fileExists(v)) v,
+    ];
+    if (missing.isNotEmpty) await _makePosters(missing);
+  }
+
+  /// Files and folders (chosen or dropped): folders are searched, including subfolders,
+  /// for videos and images; everything found is added and analysed.
+  Future<ImportOutcome> importPaths(List<String> paths, {void Function(int, int)? onProgress}) async {
+    final media = <String>[];
+    var folders = 0;
+    for (final path in paths) {
+      if (await FileSystemEntity.isDirectory(path)) {
+        folders++;
+        media.addAll(await mediaInFolder(path));
+      } else {
+        media.add(path);
       }
     }
-    return fresh.length;
+    final added = media.isEmpty ? 0 : await addFiles(media, onProgress: onProgress);
+    return ImportOutcome(
+      found: media.where(isMediaPath).length,
+      candidates: media.length,
+      added: added,
+      folders: folders,
+    );
   }
 
   /// Every video and image in [dir] ([recursive]: also in its subfolders); hidden files
@@ -354,11 +421,7 @@ class LibraryController extends Notifier<LibraryState> {
             await _save();
             completer.complete(true);
             final updated = state.byId(id);
-            if (ref.mounted &&
-                analyzeAfter &&
-                updated != null &&
-                ref.read(settingsProvider).autoAnalyze &&
-                (force || updated.analyzedDepth == null)) {
+            if (ref.mounted && analyzeAfter && updated != null && (force || updated.analyzedDepth == null)) {
               unawaited(analyze(id));
             }
           },
@@ -457,7 +520,13 @@ class LibraryController extends Notifier<LibraryState> {
       final result = await job.result;
       if (!ref.mounted) return true;
       final current = state.byId(id) ?? item;
-      _replace(current.copyWith(analyzedDepth: () => chosen, annotationCount: result.analysis.annotations.length));
+      _replace(
+        current.copyWith(
+          analyzedDepth: () => chosen,
+          annotationCount: result.analysis.annotations.length,
+          pendingAnalysis: false,
+        ),
+      );
       _pendingAnnotations.remove(id);
       if (ref.exists(live)) ref.read(live.notifier).replace(result.analysis);
       await _save();
@@ -518,6 +587,7 @@ class LibraryController extends Notifier<LibraryState> {
       _replace(
         current.copyWith(
           analyzedDepth: () => chosen,
+          pendingAnalysis: false,
           annotationCount: annotations.length,
           objectCount: annotations.where((a) => a.kind == 'object').length,
           indexedWith: () => result.stages.contains('embed') ? (_activeEncoderId ?? 'image') : null,
@@ -547,6 +617,12 @@ class LibraryController extends Notifier<LibraryState> {
   void cancelAnalysis(String id) {
     _analysisJobs[id]?.cancel();
     _imageJobs[id]?.cancel();
+    // Cancelled by the user: not resumed at the next start.
+    final v = state.byId(id);
+    if (v != null && v.pendingAnalysis) {
+      _replace(v.copyWith(pendingAnalysis: false));
+      unawaited(_save());
+    }
   }
 
   /// Change how finely a video is described; takes effect on the next analysis.

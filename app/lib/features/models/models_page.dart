@@ -4,7 +4,9 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../shared/layout/breakpoints.dart';
 import '../../app/l10n.dart';
+import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../domain/entities/model_descriptor.dart';
 import '../../shared/widgets/page_header.dart';
@@ -46,23 +48,38 @@ class ModelsPage extends ConsumerWidget {
           title: l10n.navModels,
           subtitle: l10n.modelsSubtitle,
           actions: [
-            OutlinedButton.icon(
-              onPressed: () => _addFolder(context, ref),
-              icon: const Icon(Icons.create_new_folder_outlined, size: 18),
-              label: Text(l10n.addFromFolder),
-            ),
+            // Desktop: models exported with tools/export into any folder.
+            if (!ref.watch(platformServicesProvider).isMobile)
+              OutlinedButton.icon(
+                onPressed: () => _addFolder(context, ref),
+                icon: const Icon(Icons.create_new_folder_outlined, size: 18),
+                label: Text(l10n.addFromFolder),
+              ),
           ],
         ),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.xl, Gap.xl),
+            padding: EdgeInsets.fromLTRB(context.gutter, 0, context.gutter, Gap.xl),
             children: [
               for (final (role, title, description) in sections) ...[
                 _RoleHeader(title: title, description: description),
                 LayoutBuilder(
                   builder: (context, c) {
                     final active = ref.watch(activeModelProvider(role));
-                    final models = state.forRole(role);
+                    final limit = ref.watch(deviceMemoryLimitProvider);
+                    final recommended = recommendedModelId(state.catalog, role, limit);
+                    // Phones and tablets: models that fit first, the recommended one on top.
+                    final mobile = ref.watch(platformServicesProvider).isMobile;
+                    final models =
+                        [
+                          // Phones and tablets cannot export models: only downloadable ones (and
+                          // what is already installed) are offered there.
+                          for (final m in state.forRole(role))
+                            if (!mobile || m.isDownloadable || m.isBuiltin || state.isInstalled(m)) m,
+                        ]..sort((a, b) {
+                          int rank(ModelDescriptor m) => (m.id == recommended ? 2 : 0) + (m.fits(limit) ? 1 : 0);
+                          return limit == null ? 0 : rank(b) - rank(a);
+                        });
                     final columns = (c.maxWidth / 360).floor().clamp(1, 3);
                     final width = (c.maxWidth - (columns - 1) * Gap.lg) / columns;
                     return Wrap(
@@ -76,6 +93,9 @@ class ModelsPage extends ConsumerWidget {
                               model: m,
                               installed: state.isInstalled(m),
                               active: active?.id == m.id,
+                              recommended: m.id == recommended,
+                              fits: m.fits(limit),
+                              onDevice: limit != null,
                               download: state.downloads[m.id],
                               error: state.errors[m.id],
                               validation: state.validations[m.id],

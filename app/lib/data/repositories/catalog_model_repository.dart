@@ -109,6 +109,7 @@ class CatalogModelRepository implements ModelRepository {
         Uri.parse(f.url),
         File(p.join(staging.path, f.path)),
         expectedSha256: f.sha256,
+        expectedBytes: f.sizeBytes,
         cancel: cancel,
         onProgress: (received, total) {
           final expected = model.sizeBytes > 0 ? model.sizeBytes : sizes.fold<int>(0, (a, b) => a + b);

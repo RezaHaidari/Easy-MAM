@@ -4,7 +4,6 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:emai_engine/emai_engine.dart';
-import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,6 +11,8 @@ import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 
 import '../../app/l10n.dart';
+import '../../platform/export_file.dart';
+import '../../shared/layout/breakpoints.dart';
 import '../../app/theme.dart';
 import '../../domain/entities/model_descriptor.dart';
 import '../../domain/entities/video_item.dart';
@@ -182,10 +183,6 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
   }
 
   Future<void> _export(VideoItem image, VideoAnalysis analysis) async {
-    final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
-    final location = await getSaveLocation(suggestedName: '${p.basenameWithoutExtension(image.name)}.analysis.json');
-    if (location == null) return;
     final scene = analysis.annotations.where((a) => a.kind == 'scene').firstOrNull;
     final doc = {
       'image': image.path,
@@ -205,14 +202,17 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
           },
       ],
     };
-    await File(location.path).writeAsString(const JsonEncoder.withIndent('  ').convert(doc));
-    messenger.showSnackBar(SnackBar(content: Text(l10n.exportedTo(location.path))));
+    await exportTextFile(
+      context,
+      '${p.basenameWithoutExtension(image.name)}.analysis.json',
+      const JsonEncoder.withIndent('  ').convert(doc),
+    );
   }
 
   void _go(List<VideoItem> images, VideoItem current, int step) {
     final i = images.indexWhere((v) => v.id == current.id);
     if (i < 0 || images.length < 2) return;
-    context.go('/image/${images[(i + step) % images.length].id}');
+    context.pushReplacement('/image/${images[(i + step) % images.length].id}');
   }
 
   @override
@@ -283,6 +283,13 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
                               HardwareKeyboard.instance.isMetaPressed || HardwareKeyboard.instance.isControlPressed;
                           _selectObjects(additive ? ({..._selected}..toggle(id)) : {id});
                         }
+                      },
+                      // Touch: hold to add an object to the selection (or take it out).
+                      onLongPressStart: (d) {
+                        final id = _hit(Offset(d.localPosition.dx / w, d.localPosition.dy / h), objects);
+                        if (id == null) return;
+                        unawaited(HapticFeedback.selectionClick());
+                        _selectObjects({..._selected}..toggle(id));
                       },
                       onDoubleTap: _fit,
                       child: Stack(
@@ -408,7 +415,7 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
               canExport: analysis.analysis != null && analysis.annotations.isNotEmpty,
               position: images.indexWhere((v) => v.id == image.id),
               count: images.length,
-              onBack: () => context.go('/'),
+              onBack: () => context.canPop() ? context.pop() : context.go('/'),
               onPrevious: images.length > 1 ? () => _go(images, image, -1) : null,
               onNext: images.length > 1 ? () => _go(images, image, 1) : null,
               onExport: () => unawaited(_export(image, analysis.analysis!)),
@@ -428,14 +435,18 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
                       ],
                     );
                   }
+                  // Stacked (phones, narrow windows): the image takes the height it needs (with its
+                  // controls) up to about half the screen; the details panel gets the rest.
+                  final aspect = image.width > 0 && image.height > 0 ? image.width / image.height : 16 / 9;
+                  final imageHeight = math.min(c.maxHeight * 0.55, (c.maxWidth - 2 * Gap.lg) / aspect + 118);
                   return Column(
                     children: [
-                      Expanded(
-                        flex: 3,
-                        child: Padding(padding: const EdgeInsets.fromLTRB(Gap.lg, 0, Gap.lg, Gap.md), child: main),
+                      SizedBox(
+                        height: imageHeight,
+                        child: Padding(padding: const EdgeInsets.fromLTRB(Gap.lg, 0, Gap.lg, Gap.sm), child: main),
                       ),
-                      const Divider(),
-                      Expanded(flex: 2, child: side),
+                      const Divider(height: 1),
+                      Expanded(child: side),
                     ],
                   );
                 },
@@ -489,11 +500,13 @@ class _Header extends StatelessWidget {
       if (image.objectCount > 0) l10n.statusObjects(image.objectCount),
       if (image.analyzedDepth != null) depthLabel(context, image.analyzedDepth!),
     ].join('  ·  ');
+    final compact = WindowSize.of(context).isCompact;
+    final touch = isTouchPlatform(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(Gap.md, Gap.md, Gap.xl, Gap.md),
+          padding: EdgeInsets.fromLTRB(Gap.xs, Gap.sm, compact ? Gap.xs : Gap.xl, Gap.sm),
           child: Row(
             children: [
               IconButton(tooltip: l10n.back, onPressed: onBack, icon: const Icon(Icons.arrow_back_rounded)),
@@ -506,35 +519,45 @@ class _Header extends StatelessWidget {
                     Text(
                       running ? l10n.imageAnalyzingStage(imageStageLabel(context, progress?.stage ?? 'queued')) : meta,
                       style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
               ),
               if (count > 1) ...[
                 IconButton(
-                  tooltip: '${l10n.previousImage} (←)',
+                  tooltip: touch ? l10n.previousImage : '${l10n.previousImage} (←)',
                   onPressed: onPrevious,
                   icon: const Icon(Icons.chevron_left_rounded),
                 ),
-                Text(
-                  '${position + 1} / $count',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: muted,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                if (!compact)
+                  Text(
+                    '${position + 1} / $count',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: muted,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
-                ),
                 IconButton(
-                  tooltip: '${l10n.nextImage} (→)',
+                  tooltip: touch ? l10n.nextImage : '${l10n.nextImage} (→)',
                   onPressed: onNext,
                   icon: const Icon(Icons.chevron_right_rounded),
                 ),
-                const SizedBox(width: Gap.sm),
+                if (!compact) const SizedBox(width: Gap.sm),
               ],
-              OutlinedButton.icon(
-                onPressed: canExport ? onExport : null,
-                icon: const Icon(Icons.ios_share_rounded, size: 18),
-                label: Text(l10n.export),
-              ),
+              if (compact)
+                IconButton(
+                  tooltip: l10n.export,
+                  onPressed: canExport ? onExport : null,
+                  icon: const Icon(Icons.ios_share_rounded),
+                )
+              else
+                OutlinedButton.icon(
+                  onPressed: canExport ? onExport : null,
+                  icon: const Icon(Icons.ios_share_rounded, size: 18),
+                  label: Text(l10n.export),
+                ),
             ],
           ),
         ),
@@ -580,6 +603,7 @@ class _CanvasControls extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final touch = isTouchPlatform(context); // no keyboard shortcuts to mention
     return Wrap(
       spacing: Gap.md,
       runSpacing: Gap.xs,
@@ -587,7 +611,7 @@ class _CanvasControls extends StatelessWidget {
       children: [
         FilterChip(
           avatar: const Icon(Icons.layers_outlined, size: 16),
-          label: Text('${l10n.showAllMasks} (M)'),
+          label: Text(touch ? l10n.showAllMasks : '${l10n.showAllMasks} (M)'),
           selected: showAll,
           onSelected: objects == 0 ? null : onShowAll,
         ),
@@ -614,7 +638,7 @@ class _CanvasControls extends StatelessWidget {
             label: Text(l10n.clearSelection(selected)),
           ),
         IconButton(
-          tooltip: '${l10n.fitImage} (0)',
+          tooltip: touch ? l10n.fitImage : '${l10n.fitImage} (0)',
           onPressed: onFit,
           icon: const Icon(Icons.fit_screen_outlined, size: 20),
         ),

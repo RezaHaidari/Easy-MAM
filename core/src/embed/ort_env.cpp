@@ -1,6 +1,11 @@
 #include "embed/ort_env.h"
 
+#if defined(__APPLE__)
+#include <TargetConditionals.h>
+#endif
+
 #include <algorithm>
+#include <cstdlib>
 #include <optional>
 #include <set>
 #include <chrono>
@@ -27,7 +32,11 @@ std::vector<std::string> expand_providers(const std::vector<std::string>& reques
     for (const std::string& raw : requested) {
         const std::string p = to_lower_ascii(raw);
         if (p == "auto") {
-#if defined(__APPLE__)
+#if defined(__APPLE__) && TARGET_OS_SIMULATOR
+            // The iOS simulator's CoreML cannot use the GPU or Neural Engine and fails or
+            // crawls on large graphs; devices get CoreML as on macOS.
+            out.emplace_back("cpu");
+#elif defined(__APPLE__)
             for (const char* d : {"coreml", "coreml-nn", "cpu"}) out.emplace_back(d);
 #elif defined(_WIN32)
             for (const char* d : {"cuda", "dml", "cpu"}) out.emplace_back(d);
@@ -280,7 +289,18 @@ bool append_provider(Ort::SessionOptions& so, const std::string& name, const Run
 }  // namespace
 
 Ort::Env& ort_env() {
-    static Ort::Env env(ORT_LOGGING_LEVEL_WARNING, "emai");
+    static Ort::Env env = [] {
+        // Everything stays on this machine: the mobile ONNX Runtime packages would otherwise
+        // send usage telemetry to Microsoft (the variable is read when the environment is made).
+#if defined(_WIN32)
+        _putenv_s("ORT_DISABLE_TELEMETRY", "1");
+#else
+        setenv("ORT_DISABLE_TELEMETRY", "1", 1);
+#endif
+        Ort::Env e(ORT_LOGGING_LEVEL_WARNING, "emai");
+        e.DisableTelemetryEvents();
+        return e;
+    }();
     return env;
 }
 

@@ -23,6 +23,7 @@ class ModelDownloader {
     Uri url,
     File target, {
     String? expectedSha256,
+    int? expectedBytes,
     void Function(int received, int total)? onProgress,
     CancelSignal? cancel,
   }) async {
@@ -52,6 +53,12 @@ class ModelDownloader {
       await sink.close();
     }
 
+    await verifyAndPlace(partial, target, expectedSha256);
+  }
+
+  /// Checks the downloaded [partial] file against [expectedSha256] (when given) and moves
+  /// it to [target]; a mismatch deletes it.
+  Future<void> verifyAndPlace(File partial, File target, String? expectedSha256) async {
     if (expectedSha256 != null && expectedSha256.isNotEmpty) {
       final digest = await sha256.bind(partial.openRead()).first;
       if (digest.toString() != expectedSha256.toLowerCase()) {

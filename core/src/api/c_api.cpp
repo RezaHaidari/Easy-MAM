@@ -184,6 +184,10 @@ char* emai_engine_trim(emai_engine* engine, int32_t level) {
     });
 }
 
+void emai_engine_set_paused(emai_engine* engine, int32_t paused) {
+    if (engine) engine->engine->set_paused(paused != 0);
+}
+
 char* emai_memory_info(emai_engine* engine) {
     return guarded([&] {
         if (!engine) throw emai::Error(emai::ErrorCode::InvalidArgument, "engine is NULL");

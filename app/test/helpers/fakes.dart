@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:easy_mam/platform/platform_services.dart';
 import 'package:easy_mam/app/providers.dart';
 import 'package:easy_mam/core/app_paths.dart';
 import 'package:easy_mam/core/json.dart';
@@ -142,7 +143,9 @@ class TestHarness {
     List<VideoItem> videos = const [],
     AppSettings settings = const AppSettings(),
     FakeAnalysisEngine? engine,
-  }) : library = InMemoryLibraryRepository()..videos = [...videos],
+    bool mobile = false,
+  }) : platform = FakePlatformServices(mobile: mobile),
+       library = InMemoryLibraryRepository()..videos = [...videos],
        settingsRepo = InMemorySettingsRepository()..settings = settings,
        models = InMemoryModelRepository(bundledCatalog()),
        player = FakeMediaPlayer(),
@@ -153,6 +156,7 @@ class TestHarness {
   final InMemoryModelRepository models;
   final FakeMediaPlayer player;
   final FakeAnalysisEngine engine;
+  final FakePlatformServices platform;
   final activity = InMemoryActivityRepository();
 
   List<Override> overrides() => [
@@ -172,7 +176,79 @@ class TestHarness {
     settingsRepositoryProvider.overrideWithValue(settingsRepo),
     modelRepositoryProvider.overrideWithValue(models),
     mediaPlayerFactoryProvider.overrideWithValue(() => player),
+    platformServicesProvider.overrideWithValue(platform),
   ];
+}
+
+/// Platform services with scripted picks and recorded calls.
+class FakePlatformServices implements PlatformServices {
+  FakePlatformServices({this.mobile = false});
+
+  final bool mobile;
+
+  /// What the next pickPhotos / pickFiles / pickMedia returns.
+  List<String> nextPick = const [];
+  final shared = <List<String>>[];
+  final keepAwake = <bool>[];
+  final continued = <String>[]; // start, update, finish
+  var backgroundWork = 0;
+  DeviceInfo? device;
+  final opened = StreamController<List<String>>.broadcast();
+  final drags = StreamController<bool>.broadcast();
+  final progress = StreamController<(int, int)>.broadcast();
+  final thermalEvents = StreamController<ThermalLevel>.broadcast();
+  final background = StreamController<BackgroundEvent>.broadcast();
+  ContinuedTask continuedResult = const ContinuedTask(submitted: true, gpu: false);
+
+  @override
+  bool get isMobile => mobile;
+  @override
+  Future<void> init({required Iterable<String> mediaExtensions}) async {}
+  @override
+  Future<List<String>> pickMedia({required Iterable<String> extensions, String? title, String? button}) async =>
+      nextPick;
+  @override
+  Future<List<String>> pickPhotos() async => nextPick;
+  @override
+  Future<List<String>> pickFiles() async => nextPick;
+  @override
+  Stream<List<String>> get openedFiles => opened.stream;
+  @override
+  Stream<bool> get dragging => drags.stream;
+  @override
+  Stream<(int, int)> get importProgress => progress.stream;
+  @override
+  Future<void> share(List<String> paths, {Rect? origin}) async => shared.add(paths);
+  @override
+  Future<void> reveal(String path) async => shared.add([path]);
+  @override
+  Future<void> excludeFromBackup(String path) async {}
+  @override
+  Future<int?> freeDiskSpace() async => 64 << 30;
+  @override
+  Future<DeviceInfo?> deviceInfo() async => device;
+  @override
+  Stream<ThermalLevel> get thermal => thermalEvents.stream;
+  @override
+  Future<ThermalLevel> thermalState() async => ThermalLevel.nominal;
+  @override
+  Future<void> setKeepAwake(bool on) async => keepAwake.add(on);
+  @override
+  Future<void> beginBackgroundWork() async => backgroundWork++;
+  @override
+  Future<void> endBackgroundWork() async => backgroundWork--;
+  @override
+  Future<ContinuedTask> startContinuedTask({required String title, required String subtitle}) async {
+    continued.add('start');
+    return continuedResult;
+  }
+
+  @override
+  Future<void> updateContinuedTask({double? fraction, String? subtitle}) async => continued.add('update');
+  @override
+  Future<void> finishContinuedTask({bool success = true}) async => continued.add('finish');
+  @override
+  Stream<BackgroundEvent> get backgroundEvents => background.stream;
 }
 
 /// A library item backed by a real (empty) file, so "file missing" checks pass.

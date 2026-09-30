@@ -1,0 +1,18 @@
+// Signing for device builds. Set your team here (or in Xcode › Signing & Capabilities).
+DEVELOPMENT_TEAM = W8628V4446
+
+// EMAI_TEAM_TIER:
+//   free - a personal (free) Apple ID: no special entitlements. The app still works; iOS
+//          gives it the standard memory limit, so large vision models may not fit, and
+//          analysis pauses while the app is in the background.
+//   paid - Apple Developer Program: adds the increased memory limit and extended virtual
+//          addressing (the 4B vision model on 8 GB devices) and background GPU work for
+//          continued processing. Enable the same capabilities for the App ID.
+EMAI_TEAM_TIER = free
+
+EMAI_ENTITLEMENTS_free =
+EMAI_ENTITLEMENTS_paid = Runner/Runner-Paid.entitlements
+CODE_SIGN_ENTITLEMENTS = $(EMAI_ENTITLEMENTS_$(EMAI_TEAM_TIER))
+
+// The engine (emai.xcframework) is built for devices and Apple Silicon simulators.
+EXCLUDED_ARCHS[sdk=iphonesimulator*] = x86_64

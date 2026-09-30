@@ -12,6 +12,7 @@ import 'app/providers.dart';
 import 'data/engine/fake_analysis_engine.dart';
 import 'data/engine/native_analysis_engine.dart';
 import 'domain/services/analysis_engine.dart';
+import 'platform/platform_services.dart';
 
 /// EMAI_FAKE_ENGINE=true (environment or --dart-define) runs the UI with a
 /// simulated engine, so the interface can be developed without models.
@@ -27,8 +28,17 @@ Future<void> main(List<String> args) async {
   // Posters and thumbnails are decoded at display size; 64 MB holds hundreds of them.
   PaintingBinding.instance.imageCache.maximumSizeBytes = 64 << 20;
 
+  final platform = NativePlatformServices();
   final root = _dataDir.isNotEmpty ? Directory(_dataDir) : await getApplicationSupportDirectory();
-  final boot = await bootstrap(root);
+  // Phones and tablets: imports are copied into Documents (shown in the Files app).
+  final documents = platform.isMobile ? await getApplicationDocumentsDirectory() : null;
+  final boot = await bootstrap(root, documents: documents, mobile: platform.isMobile);
+  if (platform.isMobile) {
+    // Models, caches and posters can be downloaded or rebuilt: keep them out of iCloud backups.
+    for (final d in [boot.paths.modelsDir, boot.paths.cacheDir, boot.paths.postersDir]) {
+      await platform.excludeFromBackup(d.path);
+    }
+  }
 
   final config = EngineConfigBuilder(
     paths: boot.paths,
@@ -37,10 +47,23 @@ Future<void> main(List<String> args) async {
     installed: boot.installedModels,
   ).build(boot.settings);
   final AnalysisEngine engine = _useFakeEngine ? FakeAnalysisEngine() : NativeAnalysisEngine.create(config);
+  // What the system lets this app use (iOS limits each app well below the installed memory).
+  // EMAI_MEMORY_LIMIT_MB (--dart-define) pretends another limit: the simulator has none.
+  const limitOverride = int.fromEnvironment('EMAI_MEMORY_LIMIT_MB');
+  final memoryLimit = limitOverride > 0
+      ? limitOverride << 20
+      : platform.isMobile && engine.isAvailable
+      ? (await engine.memoryInfo()).physicalBytes
+      : null;
 
   runApp(
     ProviderScope(
-      overrides: [bootstrapProvider.overrideWithValue(boot), engineBackendProvider.overrideWithValue(engine)],
+      overrides: [
+        bootstrapProvider.overrideWithValue(boot),
+        engineBackendProvider.overrideWithValue(engine),
+        platformServicesProvider.overrideWithValue(platform),
+        deviceMemoryLimitProvider.overrideWithValue(memoryLimit != null && memoryLimit > 0 ? memoryLimit : null),
+      ],
       // Video paths on the command line ("Open with Easy MAM AI") are imported at startup.
       child: EasyMamApp(openFiles: args.where((a) => !a.startsWith('-')).toList()),
     ),

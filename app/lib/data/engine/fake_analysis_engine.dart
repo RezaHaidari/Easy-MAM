@@ -504,6 +504,12 @@ class FakeAnalysisEngine implements AnalysisEngine {
   });
 
   /// Trim calls received (tests check the lifecycle wiring).
+  /// Pause states requested, in order.
+  final pauses = <bool>[];
+
+  @override
+  void setPaused(bool paused) => pauses.add(paused);
+
   final trims = <int>[];
 
   @override

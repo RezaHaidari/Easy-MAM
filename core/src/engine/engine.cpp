@@ -159,7 +159,11 @@ namespace {
 // Memory the GPU may use for models (Metal: the recommended working set, which on
 // Apple Silicon is part of the unified RAM; CUDA: VRAM). 0 when there is no GPU.
 int64_t gpu_memory_bytes() {
-#if EMAI_WITH_LLAMA
+#if defined(EMAI_IOS)
+    // Unified memory inside the app's own limit (already the budget). Asking ggml would also
+    // compile its whole Metal library at startup, delaying the app's first screen.
+    return 0;
+#elif EMAI_WITH_LLAMA
     static const int64_t total = [] {
         ggml_backend_dev_t dev = ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_GPU);
         if (!dev) return int64_t{0};
@@ -180,7 +184,8 @@ int64_t Engine::budget_bytes(const EngineConfig& config) const {
     if (mb < 0) return INT64_MAX;
     if (mb > 0) return mb << 20;
     const int64_t physical = physical_memory_bytes();
-    int64_t budget = physical > 0 ? physical / 10 * 6 : INT64_MAX;
+    // iOS: `physical` is already this app's own limit, of which the models may take most.
+    int64_t budget = physical <= 0 ? INT64_MAX : app_memory_limited() ? physical / 100 * 80 : physical / 10 * 6;
     // Models run on the GPU when there is one: stay within what it can hold, with room
     // for the vision-language model's context and compute buffers.
     if (const int64_t gpu = gpu_memory_bytes(); gpu > 0) budget = std::min(budget, gpu / 100 * 85);
@@ -361,6 +366,9 @@ Json Engine::memory_info() const {
                 {"peak_rss_bytes", process_peak_resident_bytes()},
                 {"gpu_bytes", gpu_memory_bytes()},
                 {"physical_bytes", physical_memory_bytes()},
+                {"device_bytes", device_memory_bytes()},
+                {"available_bytes", available_memory_bytes() < 0 ? Json() : Json(available_memory_bytes())},
+                {"paused", paused()},
                 {"budget_bytes", budget == INT64_MAX ? Json() : Json(budget)},
                 {"models", models},
                 {"cache", {{"index_bytes", cache.index_bytes}, {"indexes", cache.indexes}, {"analyses", cache.analyses}}}};
@@ -440,7 +448,7 @@ JobContext Engine::make_context(const std::shared_ptr<const EngineConfig>& confi
 JobId Engine::enqueue(Lane& lane, const Json& request, EventSink sink,
                       std::function<Json(const Json&, const JobContext&, const EventSink&, const CancelToken&)> run) {
     const JobId id = next_id_++;
-    auto token = std::make_shared<CancelToken>();
+    auto token = std::make_shared<CancelToken>(pause_);
     {
         std::lock_guard lock(jobs_mutex_);
         jobs_[id] = {token};

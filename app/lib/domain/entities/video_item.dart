@@ -19,6 +19,7 @@ class VideoItem {
     required this.addedAt,
     this.kind = MediaKind.video,
     this.objectCount = 0,
+    this.pendingAnalysis = false,
     this.durationSec = 0,
     this.width = 0,
     this.height = 0,
@@ -45,6 +46,7 @@ class VideoItem {
     addedAt: DateTime.tryParse(j['added_at'] as String? ?? '') ?? DateTime.fromMillisecondsSinceEpoch(0),
     kind: MediaKind.parse(j['kind'] as String?),
     objectCount: asIntOr(j['objects'], 0),
+    pendingAnalysis: asBoolOr(j['pending'], false),
     durationSec: asDoubleOr(j['duration_sec'], 0),
     width: asIntOr(j['width'], 0),
     height: asIntOr(j['height'], 0),
@@ -72,6 +74,9 @@ class VideoItem {
 
   /// Located objects (images).
   final int objectCount;
+
+  /// Imported and waiting for its automatic analysis (continued after a restart).
+  final bool pendingAnalysis;
   final double durationSec;
   final int width;
   final int height;
@@ -122,6 +127,7 @@ class VideoItem {
     AnalysisDepth? Function()? analyzedDepth,
     int? annotationCount,
     int? objectCount,
+    bool? pendingAnalysis,
     String? Function()? proxyPath,
     int? proxyHeight,
     int? proxyBytes,
@@ -133,6 +139,7 @@ class VideoItem {
     addedAt: addedAt,
     kind: kind,
     objectCount: objectCount ?? this.objectCount,
+    pendingAnalysis: pendingAnalysis ?? this.pendingAnalysis,
     durationSec: durationSec ?? this.durationSec,
     width: width ?? this.width,
     height: height ?? this.height,
@@ -159,6 +166,7 @@ class VideoItem {
     'added_at': addedAt.toIso8601String(),
     if (kind == MediaKind.image) 'kind': 'image',
     if (objectCount > 0) 'objects': objectCount,
+    if (pendingAnalysis) 'pending': true,
     'duration_sec': durationSec,
     'width': width,
     'height': height,

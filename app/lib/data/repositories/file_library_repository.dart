@@ -20,12 +20,28 @@ class FileLibraryRepository implements LibraryRepository {
   @override
   Future<List<VideoItem>> loadVideos() async {
     final data = asJsonMap(await JsonStore(paths.libraryFile).read());
-    return asJsonList(data['videos']).map((v) => VideoItem.fromJson(asJsonMap(v))).toList();
+    return asJsonList(data['videos']).map((v) => VideoItem.fromJson(_mapPaths(asJsonMap(v), paths.resolve))).toList();
   }
 
   @override
   Future<void> saveVideos(List<VideoItem> videos) =>
-      JsonStore(paths.libraryFile).write({'schema': 1, 'videos': videos.map((v) => v.toJson()).toList()});
+      JsonStore(paths.libraryFile)
+          .write({'schema': 1, 'videos': videos.map((v) => _mapPaths(v.toJson(), paths.toStored)).toList()});
+
+  /// Applies [f] to every file path in a saved item (media, poster, proxy, thumbnails).
+  static JsonMap _mapPaths(JsonMap item, String Function(String) f) {
+    final out = Map<String, dynamic>.of(item);
+    for (final key in const ['path', 'poster', 'proxy_path']) {
+      if (out[key] case final String v) out[key] = f(v);
+    }
+    if (out['thumbnails'] case final List<dynamic> thumbs) {
+      out['thumbnails'] = [
+        for (final t in thumbs)
+          if (t case final Map<String, dynamic> m) {...m, if (m['path'] case final String v) 'path': f(v)} else t,
+      ];
+    }
+    return out;
+  }
 
   @override
   Future<List<SearchLabel>> loadLabels(String videoId) async {

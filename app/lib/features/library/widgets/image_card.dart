@@ -6,10 +6,12 @@ import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../core/formatters.dart';
 import '../../../domain/entities/video_item.dart';
+import '../../../shared/widgets/context_menu.dart';
 import '../../../shared/widgets/pill.dart';
 import '../library_controller.dart';
+import '../media_import.dart';
 
-enum ImageAction { analyzeQuick, analyzeStandard, analyzeDeep, cancelAnalysis, viewActivity, remove }
+enum ImageAction { open, reveal, analyzeQuick, analyzeStandard, analyzeDeep, cancelAnalysis, viewActivity, remove }
 
 /// A still image in the library grid: poster, size and what the analysis found.
 class ImageCard extends StatelessWidget {
@@ -35,8 +37,8 @@ class ImageCard extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final running = analysisState == AnalysisState.analyzing || analysisState == AnalysisState.queued;
-    return Card(
+    final running = _running;
+    final card = Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onOpen,
@@ -48,7 +50,7 @@ class ImageCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  _ImagePoster(path: image.posterPath),
+                  _ImagePoster(path: image.posterPath, original: image.path),
                   Positioned(
                     right: 8,
                     bottom: 8,
@@ -109,27 +111,7 @@ class ImageCard extends StatelessWidget {
                     tooltip: l10n.moreActions,
                     icon: Icon(Icons.more_horiz, color: scheme.onSurfaceVariant),
                     onSelected: onAction,
-                    itemBuilder: (context) => [
-                      if (running)
-                        PopupMenuItem(value: ImageAction.cancelAnalysis, child: Text(l10n.cancelAnalysis))
-                      else ...[
-                        PopupMenuItem(
-                          value: ImageAction.analyzeQuick,
-                          child: Text(l10n.analyzeImageWith(l10n.depthQuick)),
-                        ),
-                        PopupMenuItem(
-                          value: ImageAction.analyzeStandard,
-                          child: Text(l10n.analyzeImageWith(l10n.depthStandard)),
-                        ),
-                        PopupMenuItem(
-                          value: ImageAction.analyzeDeep,
-                          child: Text(l10n.analyzeImageWith(l10n.depthDeep)),
-                        ),
-                      ],
-                      const PopupMenuDivider(),
-                      PopupMenuItem(value: ImageAction.viewActivity, child: Text(l10n.activityViewForVideo)),
-                      PopupMenuItem(value: ImageAction.remove, child: Text(l10n.removeFromLibrary)),
-                    ],
+                    itemBuilder: _menu,
                   ),
                 ],
               ),
@@ -138,6 +120,30 @@ class ImageCard extends StatelessWidget {
         ),
       ),
     );
+    return ContextMenuRegion<ImageAction>(items: _menu, onSelected: onAction, child: card);
+  }
+
+  bool get _running => analysisState == AnalysisState.analyzing || analysisState == AnalysisState.queued;
+
+  /// The "…" button and the right-click menu.
+  List<PopupMenuEntry<ImageAction>> _menu(BuildContext context) {
+    final l10n = context.l10n;
+    final running = _running;
+    return [
+      PopupMenuItem(value: ImageAction.open, child: Text(l10n.openItem)),
+      PopupMenuItem(value: ImageAction.reveal, child: Text(revealLabel(context))),
+      const PopupMenuDivider(),
+      if (running)
+        PopupMenuItem(value: ImageAction.cancelAnalysis, child: Text(l10n.cancelAnalysis))
+      else ...[
+        PopupMenuItem(value: ImageAction.analyzeQuick, child: Text(l10n.analyzeImageWith(l10n.depthQuick))),
+        PopupMenuItem(value: ImageAction.analyzeStandard, child: Text(l10n.analyzeImageWith(l10n.depthStandard))),
+        PopupMenuItem(value: ImageAction.analyzeDeep, child: Text(l10n.analyzeImageWith(l10n.depthDeep))),
+      ],
+      const PopupMenuDivider(),
+      PopupMenuItem(value: ImageAction.viewActivity, child: Text(l10n.activityViewForVideo)),
+      PopupMenuItem(value: ImageAction.remove, child: Text(l10n.removeFromLibrary)),
+    ];
   }
 
   Widget _status(BuildContext context) {
@@ -151,7 +157,7 @@ class ImageCard extends StatelessWidget {
         icon: Icons.auto_awesome_rounded,
         filled: true,
       ),
-      AnalysisState.queued => Pill(label: l10n.statusAnalysisQueued, color: violet, icon: Icons.auto_awesome_rounded),
+      AnalysisState.queued => Pill(label: l10n.statusImageQueued, color: violet, icon: Icons.auto_awesome_rounded),
       AnalysisState.analyzed => Pill(
         label: image.objectCount > 0 ? l10n.statusObjects(image.objectCount) : l10n.statusDescribed,
         color: violet,
@@ -166,8 +172,11 @@ class ImageCard extends StatelessWidget {
 }
 
 class _ImagePoster extends StatelessWidget {
-  const _ImagePoster({required this.path});
+  const _ImagePoster({required this.path, required this.original});
   final String? path;
+
+  /// Shown (decoded small) until the poster exists.
+  final String original;
 
   @override
   Widget build(BuildContext context) {
@@ -177,8 +186,9 @@ class _ImagePoster extends StatelessWidget {
       alignment: Alignment.center,
       child: Icon(Icons.image_outlined, color: scheme.onSurfaceVariant.withValues(alpha: 0.5), size: 32),
     );
-    final p = path;
-    if (p == null || !File(p).existsSync()) return placeholder;
+    var p = path;
+    if (p == null || !File(p).existsSync()) p = original;
+    if (!File(p).existsSync()) return placeholder;
     return ColoredBox(
       color: scheme.surfaceContainerHigh,
       child: Image.file(File(p), fit: BoxFit.cover, cacheWidth: 640, errorBuilder: (_, _, _) => placeholder),

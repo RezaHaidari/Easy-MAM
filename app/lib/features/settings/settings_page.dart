@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../shared/layout/breakpoints.dart';
 import '../../app/l10n.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
@@ -95,9 +96,9 @@ class SettingsPage extends ConsumerWidget {
         Expanded(
           child: LayoutBuilder(
             builder: (context, c) {
-              final columns = MasonryColumns.columnsFor(c.maxWidth - 2 * Gap.xl);
+              final columns = MasonryColumns.columnsFor(c.maxWidth - 2 * context.gutter);
               return SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.xl, Gap.xxl),
+                padding: EdgeInsets.fromLTRB(context.gutter, 0, context.gutter, Gap.xxl),
                 child: Align(
                   alignment: Alignment.topLeft,
                   child: ConstrainedBox(
@@ -111,6 +112,15 @@ class SettingsPage extends ConsumerWidget {
                         SectionCard(
                           title: l10n.sectionGeneral,
                           children: [
+                            if (ref.watch(platformServicesProvider).isMobile)
+                              SettingRow(
+                                title: l10n.cellularDownloads,
+                                description: l10n.cellularDownloadsDescription,
+                                control: Switch(
+                                  value: settings.cellularDownloads,
+                                  onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(cellularDownloads: v))),
+                                ),
+                              ),
                             SettingRow(
                               title: l10n.theme,
                               control: SegmentedButton<ThemeMode>(
@@ -139,28 +149,12 @@ class SettingsPage extends ConsumerWidget {
                                     unawaited(ctrl.update((x) => x.copyWith(defaultMode: s.first))),
                               ),
                             ),
-                            SettingRow(
-                              title: l10n.autoIndex,
-                              description: l10n.autoIndexDescription,
-                              control: Switch(
-                                value: settings.autoIndex,
-                                onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(autoIndex: v))),
-                              ),
-                            ),
                           ],
                         ),
                         SectionCard(
                           title: l10n.sectionAnalysis,
                           description: l10n.sectionAnalysisDescription,
                           children: [
-                            SettingRow(
-                              title: l10n.autoAnalyze,
-                              description: l10n.autoAnalyzeDescription,
-                              control: Switch(
-                                value: settings.autoAnalyze,
-                                onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(autoAnalyze: v))),
-                              ),
-                            ),
                             SettingRow(
                               title: l10n.defaultDepth,
                               description: l10n.defaultDepthDescription,
@@ -236,22 +230,24 @@ class SettingsPage extends ConsumerWidget {
                                 onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(keepModelsMinutes: v))),
                               ),
                             ),
-                            SettingRow(
-                              title: l10n.memoryLimit,
-                              description: l10n.memoryLimitDescription,
-                              control: DropdownButton<int>(
-                                value: _limitChoices.contains(settings.memoryLimitGb) ? settings.memoryLimitGb : 0,
-                                underline: const SizedBox.shrink(),
-                                isDense: true,
-                                style: Theme.of(context).textTheme.bodyMedium,
-                                borderRadius: BorderRadius.circular(10),
-                                items: [
-                                  for (final g in _limitChoices)
-                                    DropdownMenuItem(value: g, child: Text(g == 0 ? l10n.memoryLimitAuto : '$g GB')),
-                                ],
-                                onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(memoryLimitGb: v))),
+                            // Phones and tablets: the system sets each app's limit.
+                            if (!ref.watch(platformServicesProvider).isMobile)
+                              SettingRow(
+                                title: l10n.memoryLimit,
+                                description: l10n.memoryLimitDescription,
+                                control: DropdownButton<int>(
+                                  value: _limitChoices.contains(settings.memoryLimitGb) ? settings.memoryLimitGb : 0,
+                                  underline: const SizedBox.shrink(),
+                                  isDense: true,
+                                  style: Theme.of(context).textTheme.bodyMedium,
+                                  borderRadius: BorderRadius.circular(10),
+                                  items: [
+                                    for (final g in _limitChoices)
+                                      DropdownMenuItem(value: g, child: Text(g == 0 ? l10n.memoryLimitAuto : '$g GB')),
+                                  ],
+                                  onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(memoryLimitGb: v))),
+                                ),
                               ),
-                            ),
                             const MemoryUsage(),
                           ],
                         ),

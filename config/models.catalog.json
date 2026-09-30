@@ -11,6 +11,7 @@
       "license": { "name": "Apache-2.0", "status": "ok" },
       "hardware": "Any desktop · GPU optional",
       "size_bytes": 1500000000,
+      "min_memory_mb": 1600,
       "recommended": true,
       "source": {
         "type": "download",
@@ -61,6 +62,7 @@
       "license": { "name": "Apache-2.0", "status": "ok" },
       "hardware": "GPU or Apple Silicon",
       "size_bytes": 3530000000,
+      "min_memory_mb": 4500,
       "recommended": false,
       "source": {
         "type": "download",
@@ -112,6 +114,7 @@
       "license": { "name": "Apache-2.0", "status": "ok" },
       "hardware": "Desktop · GPU recommended",
       "size_bytes": 330000000,
+      "min_memory_mb": 1000,
       "recommended": false,
       "source": {
         "type": "export",
@@ -157,6 +160,7 @@
       "license": { "name": "Apple AMLR", "status": "review" },
       "hardware": "Any desktop · CPU friendly",
       "size_bytes": 400000000,
+      "min_memory_mb": 1000,
       "recommended": false,
       "source": {
         "type": "export",
@@ -202,6 +206,7 @@
       "license": { "name": "Apache-2.0", "status": "ok" },
       "hardware": "GPU with 6-8 GB recommended",
       "size_bytes": 3400000000,
+      "min_memory_mb": 4600,
       "recommended": true,
       "source": {
         "type": "download",
@@ -229,6 +234,7 @@
       "license": { "name": "Apache-2.0", "status": "ok" },
       "hardware": "4 GB GPU or modern CPU",
       "size_bytes": 1900000000,
+      "min_memory_mb": 2800,
       "recommended": false,
       "source": {
         "type": "download",
@@ -256,6 +262,7 @@
       "license": { "name": "Built-in", "status": "ok" },
       "hardware": "CPU",
       "size_bytes": 0,
+      "min_memory_mb": 0,
       "recommended": true,
       "source": { "type": "builtin" },
       "params": { "fps": 4.0, "threshold": 0.35, "min_shot_sec": 1.0 }
@@ -269,6 +276,7 @@
       "license": { "name": "MIT", "status": "ok" },
       "hardware": "Any desktop",
       "size_bytes": 30000000,
+      "min_memory_mb": 400,
       "recommended": false,
       "source": {
         "type": "export",
@@ -285,6 +293,7 @@
       "license": { "name": "MIT", "status": "ok" },
       "hardware": "GPU or Apple Silicon · 2 GB RAM",
       "size_bytes": 574000000,
+      "min_memory_mb": 1400,
       "recommended": true,
       "source": {
         "type": "download",
@@ -303,6 +312,7 @@
       "license": { "name": "MIT", "status": "ok" },
       "hardware": "Modern CPU",
       "size_bytes": 488000000,
+      "min_memory_mb": 1200,
       "recommended": false,
       "source": {
         "type": "download",
@@ -321,6 +331,7 @@
       "license": { "name": "MIT", "status": "ok" },
       "hardware": "Any CPU",
       "size_bytes": 148000000,
+      "min_memory_mb": 600,
       "recommended": false,
       "source": {
         "type": "download",
@@ -339,6 +350,7 @@
       "license": { "name": "Apache-2.0", "status": "ok" },
       "hardware": "Any desktop · CPU friendly",
       "size_bytes": 155600000,
+      "min_memory_mb": 700,
       "recommended": true,
       "source": {
         "type": "download",
@@ -374,6 +386,7 @@
       "license": { "name": "Apache-2.0", "status": "ok" },
       "hardware": "Any desktop · GPU optional",
       "size_bytes": 184100000,
+      "min_memory_mb": 800,
       "recommended": false,
       "source": {
         "type": "download",

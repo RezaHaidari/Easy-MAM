@@ -15,6 +15,9 @@
 
 #include <thread>
 
+#if defined(EMAI_IOS)
+#include <os/proc.h>
+#endif
 #include <mach/mach.h>
 #include <malloc/malloc.h>
 #include <sys/sysctl.h>
@@ -45,6 +48,13 @@ int64_t process_resident_bytes() {
 #if defined(_WIN32)
     PROCESS_MEMORY_COUNTERS pmc{};
     if (GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc))) return static_cast<int64_t>(pmc.WorkingSetSize);
+    return 0;
+#elif defined(__APPLE__) && defined(EMAI_IOS)
+    task_vm_info_data_t vm{};
+    mach_msg_type_number_t count = TASK_VM_INFO_COUNT;
+    if (task_info(mach_task_self(), TASK_VM_INFO, reinterpret_cast<task_info_t>(&vm), &count) == KERN_SUCCESS) {
+        return static_cast<int64_t>(vm.phys_footprint);
+    }
     return 0;
 #elif defined(__APPLE__)
     mach_task_basic_info info{};
@@ -79,7 +89,24 @@ int64_t process_peak_resident_bytes() {
 #endif
 }
 
+int64_t available_memory_bytes() {
+#if defined(EMAI_IOS)
+    return static_cast<int64_t>(os_proc_available_memory());
+#else
+    return -1;
+#endif
+}
+
 int64_t physical_memory_bytes() {
+#if defined(EMAI_IOS)
+    const int64_t available = available_memory_bytes();
+    return available > 0 ? process_resident_bytes() + available : device_memory_bytes();
+#else
+    return device_memory_bytes();
+#endif
+}
+
+int64_t device_memory_bytes() {
 #if defined(_WIN32)
     MEMORYSTATUSEX st{};
     st.dwLength = sizeof(st);

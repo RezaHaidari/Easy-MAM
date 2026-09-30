@@ -7,6 +7,7 @@ import 'package:easy_mam/features/image_viewer/keywords.dart';
 import 'package:easy_mam/features/image_viewer/mask_art.dart';
 import 'package:easy_mam/features/library/library_controller.dart';
 import 'package:emai_engine/emai_engine.dart';
+import 'package:flutter/gestures.dart' show kSecondaryButton;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,6 +69,54 @@ void main() {
     await tester.pump();
     expect(find.text('Holiday trip v1.mp4'), findsNothing);
     expect(find.text('emai_widget_test_new.jpg'), findsOneWidget);
+  });
+
+  testWidgets('one import takes files and folders together and analyses everything', (tester) async {
+    final h = TestHarness();
+    await pumpApp(tester, h);
+    final dir = Directory.systemTemp.createTempSync('emai_import');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    for (final name in ['shots/a.jpg', 'shots/sub/b.png', 'shots/notes.txt', 'loose.webp']) {
+      File('${dir.path}/$name')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(const [0]);
+    }
+    late ImportOutcome outcome;
+    await tester.runAsync(() async {
+      outcome = await containerOf(tester)
+          .read(libraryProvider.notifier)
+          .importPaths(['${dir.path}/shots', '${dir.path}/loose.webp', '/videos/beach.mp4']);
+    });
+    expect(outcome.folders, 1);
+    expect(outcome.added, 4);
+    // The jobs started on the real clock (folders are read from disk).
+    for (var i = 0; i < 40 && h.library.videos.any((v) => v.analyzedDepth == null); i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump();
+    }
+    // Nothing waits for a click: images are analysed, the video indexed and analysed.
+    expect(h.engine.imageRequests.map((r) => r.image.split('/').last).toSet(), {'a.jpg', 'b.png', 'loose.webp'});
+    final video = h.library.videos.firstWhere((v) => !v.isImage);
+    expect(video.indexedWith, 'fake');
+    expect(video.analyzedDepth, isNotNull);
+  });
+
+  testWidgets('right-clicking a card opens its menu', (tester) async {
+    await pumpApp(tester, TestHarness(videos: [sampleImage()]));
+    await tester.tap(find.text('Snack ad i1.jpg'), buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Open'), findsOneWidget);
+    expect(
+      find.text(
+        Platform.isMacOS
+            ? 'Show in Finder'
+            : Platform.isWindows
+            ? 'Show in File Explorer'
+            : 'Show in folder',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Remove from library'), findsOneWidget);
   });
 
   testWidgets('selecting a keyword highlights the matching object; search hits open it selected', (tester) async {

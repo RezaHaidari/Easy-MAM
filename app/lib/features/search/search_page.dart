@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../shared/layout/breakpoints.dart';
 import '../../app/l10n.dart';
 import '../../app/theme.dart';
 import '../../core/formatters.dart';
@@ -51,7 +52,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
       children: [
         PageHeader(title: l10n.navSearch, subtitle: l10n.searchSubtitle(library.videos.length, analyzed)),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Gap.xl),
+          padding: EdgeInsets.symmetric(horizontal: context.gutter),
           child: TextField(
             controller: _text,
             autofocus: true,
@@ -73,7 +74,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           height: 48,
           child: ListView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: Gap.xl, vertical: Gap.sm),
+            padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: Gap.sm),
             children: [
               for (final s in SearchScope.values)
                 Padding(
@@ -103,7 +104,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                   ),
                 )
               : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.sm, Gap.xl, Gap.xl),
+                  padding: EdgeInsets.fromLTRB(context.gutter, Gap.sm, context.gutter, Gap.xl),
                   itemCount: state.hits.length + 1,
                   separatorBuilder: (_, _) => const SizedBox(height: Gap.sm),
                   itemBuilder: (context, i) {
@@ -124,7 +125,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                           ? () {
                               // Open with the matched object selected (its mask lit up).
                               final object = hit.matches.where((m) => m.kind == 'object').firstOrNull;
-                              context.go(
+                              context.push(
                                 Uri(
                                   path: '/image/${video.id}',
                                   queryParameters: {
@@ -133,7 +134,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                                 ).toString(),
                               );
                             }
-                          : () => context.go('/video/${video.id}?t=${hit.start.toStringAsFixed(2)}'),
+                          : () => unawaited(context.push('/video/${video.id}?t=${hit.start.toStringAsFixed(2)}')),
                     );
                   },
                 ),
@@ -173,10 +174,9 @@ class _Suggestions extends StatelessWidget {
       'woman speaking to the camera',
       'revealing clothing',
     ];
-    return Align(
-      alignment: Alignment.topLeft,
+    return SingleChildScrollView(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.md, Gap.xl, Gap.xl),
+        padding: EdgeInsets.fromLTRB(context.gutter, Gap.md, context.gutter, Gap.xl),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

@@ -146,15 +146,15 @@ class _ProxySettingsState extends ConsumerState<ProxySettings> {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: Gap.lg, vertical: Gap.md),
-          child: Row(
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: Gap.xs,
             children: [
-              Expanded(
-                child: Text(
-                  withProxy == 0
-                      ? l10n.proxyStorageNone
-                      : l10n.proxyStorage(withProxy, formatBytes(libraryCtrl.proxyBytes)),
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                ),
+              Text(
+                withProxy == 0
+                    ? l10n.proxyStorageNone
+                    : l10n.proxyStorage(withProxy, formatBytes(libraryCtrl.proxyBytes)),
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
               TextButton(
                 onPressed: enabled
@@ -165,7 +165,6 @@ class _ProxySettingsState extends ConsumerState<ProxySettings> {
                     : null,
                 child: Text(l10n.proxyApply),
               ),
-              const SizedBox(width: Gap.xs),
               TextButton(
                 onPressed: withProxy == 0 ? null : () => unawaited(libraryCtrl.deleteAllProxies()),
                 child: Text(l10n.proxyDeleteAll),

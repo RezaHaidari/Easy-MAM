@@ -66,6 +66,16 @@ class ModelsController extends Notifier<ModelsState> {
 
   Future<void> download(ModelDescriptor model) async {
     if (state.downloads.containsKey(model.id)) return;
+    // Phones and tablets: check the room first (models are large and storage is tight).
+    final free = await ref.read(platformServicesProvider).freeDiskSpace();
+    if (!ref.mounted) return;
+    final needed = (model.sizeBytes * 1.1).round(); // staging and headroom
+    if (free != null && model.sizeBytes > 0 && free < needed) {
+      state = state.copyWith(
+        errors: {...state.errors, model.id: 'not_enough_space:${formatBytes(needed)}:${formatBytes(free)}'},
+      );
+      return;
+    }
     final cancel = CancelSignal();
     _cancels[model.id] = cancel;
     state = state.copyWith(
@@ -154,6 +164,7 @@ final engineConfigBuilderProvider = Provider<EngineConfigBuilder>((ref) {
     pipelineDefaults: boot.pipelineDefaults,
     catalog: models.catalog,
     installed: models.installed,
+    memoryLimitBytes: ref.watch(deviceMemoryLimitProvider),
   );
 });
 

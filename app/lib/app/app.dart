@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/library/library_controller.dart';
+import '../platform/background_work.dart';
 import '../features/models/models_controller.dart';
 import '../features/settings/settings_controller.dart';
 import '../l10n/app_localizations.dart';
@@ -46,9 +47,11 @@ class _EasyMamAppState extends ConsumerState<EasyMamApp> with WidgetsBindingObse
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Pauses work when a phone or tablet leaves the app, keeps it going where the system allows.
+    ref.read(backgroundWorkProvider);
     if (widget.openFiles.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback(
-        (_) => ref.read(libraryProvider.notifier).addFiles(widget.openFiles).ignore(),
+        (_) => ref.read(libraryProvider.notifier).importPaths(widget.openFiles).ignore(),
       );
     }
   }

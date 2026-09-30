@@ -66,7 +66,12 @@ std::vector<TranscriptSegment> WhisperTranscriber::transcribe(const std::vector<
         if (*s->progress) (*s->progress)(progress / 100.0);
     };
     wp.progress_callback_user_data = &state;
-    wp.abort_callback = [](void* user) { return static_cast<CallbackState*>(user)->cancel->is_cancelled(); };
+    // Called between compute graphs: a safe point to wait while the engine is paused.
+    wp.abort_callback = [](void* user) {
+        const CancelToken* cancel = static_cast<CallbackState*>(user)->cancel;
+        cancel->wait_if_paused();
+        return cancel->is_cancelled();
+    };
     wp.abort_callback_user_data = &state;
 
     std::unique_ptr<whisper_state, void (*)(whisper_state*)> ws(whisper_init_state(ctx_), whisper_free_state);

@@ -400,7 +400,7 @@ abstract class AppLocalizations {
   /// Explains a stalled step
   ///
   /// In en, this message translates to:
-  /// **'\"{step}\" has not reported progress for a while. It may simply be slow on this computer; the log below shows what it is doing.'**
+  /// **'\"{step}\" has not reported progress for a while. It may simply be slow on this device; the log below shows what it is doing.'**
   String activityStalledBody(String step);
 
   /// A running step has not moved
@@ -493,18 +493,6 @@ abstract class AppLocalizations {
   /// **'What went wrong'**
   String get activityWhatWentWrong;
 
-  /// No description provided for @addFolder.
-  ///
-  /// In en, this message translates to:
-  /// **'Folder…'**
-  String get addFolder;
-
-  /// No description provided for @addFolderButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Add folder'**
-  String get addFolderButton;
-
   /// No description provided for @addFolderConfirm.
   ///
   /// In en, this message translates to:
@@ -517,23 +505,11 @@ abstract class AppLocalizations {
   /// **'Add from folder'**
   String get addFromFolder;
 
-  /// No description provided for @addImages.
-  ///
-  /// In en, this message translates to:
-  /// **'Images…'**
-  String get addImages;
-
   /// No description provided for @addMedia.
   ///
   /// In en, this message translates to:
   /// **'Add'**
   String get addMedia;
-
-  /// No description provided for @addVideos.
-  ///
-  /// In en, this message translates to:
-  /// **'Videos…'**
-  String get addVideos;
 
   /// Import finished
   ///
@@ -588,30 +564,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Easy MAM AI'**
   String get appTitle;
-
-  /// No description provided for @autoAnalyze.
-  ///
-  /// In en, this message translates to:
-  /// **'Write the script automatically'**
-  String get autoAnalyze;
-
-  /// No description provided for @autoAnalyzeDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Describe scenes, transcribe speech and tag objects right after a video is indexed.'**
-  String get autoAnalyzeDescription;
-
-  /// No description provided for @autoIndex.
-  ///
-  /// In en, this message translates to:
-  /// **'Index new videos automatically'**
-  String get autoIndex;
-
-  /// No description provided for @autoIndexDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Prepare videos for search as soon as they are imported.'**
-  String get autoIndexDescription;
 
   /// No description provided for @back.
   ///
@@ -874,7 +826,7 @@ abstract class AppLocalizations {
   /// No description provided for @dropHint.
   ///
   /// In en, this message translates to:
-  /// **'Drop videos to add them'**
+  /// **'Drop videos, images or folders to add them'**
   String get dropHint;
 
   /// No description provided for @emptyLibrarySubtitle.
@@ -886,7 +838,7 @@ abstract class AppLocalizations {
   /// No description provided for @emptyLibrarySubtitleMedia.
   ///
   /// In en, this message translates to:
-  /// **'Drop videos, images or whole folders here. Everything is described, tagged and made searchable on this computer.'**
+  /// **'Add videos, images or whole folders. Everything is analysed automatically: described, tagged and made searchable, privately on this device.'**
   String get emptyLibrarySubtitleMedia;
 
   /// No description provided for @emptyLibraryTitle.
@@ -1165,12 +1117,6 @@ abstract class AppLocalizations {
   /// **'Image'**
   String get imageHit;
 
-  /// No description provided for @imagesTypeGroup.
-  ///
-  /// In en, this message translates to:
-  /// **'Images'**
-  String get imagesTypeGroup;
-
   /// No description provided for @importDepth.
   ///
   /// In en, this message translates to:
@@ -1258,7 +1204,7 @@ abstract class AppLocalizations {
   /// No description provided for @keywordsHint.
   ///
   /// In en, this message translates to:
-  /// **'Select a keyword to highlight it on the image; ⌘/Ctrl-click selects several.'**
+  /// **'Select a keyword to highlight it on the image. To select several, ⌘/Ctrl-click or touch and hold.'**
   String get keywordsHint;
 
   /// No description provided for @kindSafety.
@@ -1408,7 +1354,7 @@ abstract class AppLocalizations {
   /// No description provided for @librarySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 video} other{{count} videos}} · everything stays on this computer'**
+  /// **'{count, plural, =1{1 video} other{{count} videos}} · everything stays on this device'**
   String librarySubtitle(int count);
 
   /// No description provided for @librarySubtitleEmpty.
@@ -1416,12 +1362,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Import a video to start finding moments in it.'**
   String get librarySubtitleEmpty;
-
-  /// Library subtitle with counts
-  ///
-  /// In en, this message translates to:
-  /// **'{videos, plural, =0{} =1{1 video} other{{videos} videos}}{images, plural, =0{} =1{ · 1 image} other{ · {images} images}}'**
-  String librarySubtitleMixed(int videos, int images);
 
   /// No description provided for @licenseReview.
   ///
@@ -1864,7 +1804,7 @@ abstract class AppLocalizations {
   /// No description provided for @proxyEncoderDescription.
   ///
   /// In en, this message translates to:
-  /// **'Automatic picks the best one this computer has.'**
+  /// **'Automatic picks the best one this device has.'**
   String get proxyEncoderDescription;
 
   /// No description provided for @proxyForAnalysis.
@@ -2137,10 +2077,10 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 moment} other{{count} moments}}'**
   String searchResultCount(int count);
 
-  /// No description provided for @searchSubtitle.
+  /// Search page subtitle (videos and images)
   ///
   /// In en, this message translates to:
-  /// **'{videos, plural, =1{1 video} other{{videos} videos}} · {analyzed} with a script'**
+  /// **'{videos, plural, =1{1 item} other{{videos} items}} · {analyzed} analysed'**
   String searchSubtitle(int videos, int analyzed);
 
   /// No description provided for @searches.
@@ -2332,7 +2272,7 @@ abstract class AppLocalizations {
   /// No description provided for @someFilesSkipped.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 file was skipped (already added or not a video).} other{{count} files were skipped (already added or not videos).}}'**
+  /// **'{count, plural, =1{1 file was skipped (not a supported video or image).} other{{count} files were skipped (not supported videos or images).}}'**
   String someFilesSkipped(int count);
 
   /// No description provided for @speechLanguage.
@@ -2839,17 +2779,197 @@ abstract class AppLocalizations {
   /// **'This video is no longer in the library.'**
   String get videoNotFound;
 
-  /// No description provided for @videosTypeGroup.
-  ///
-  /// In en, this message translates to:
-  /// **'Videos'**
-  String get videosTypeGroup;
-
   /// No description provided for @visualMatch.
   ///
   /// In en, this message translates to:
   /// **'Visual match'**
   String get visualMatch;
+
+  /// Open panel message
+  ///
+  /// In en, this message translates to:
+  /// **'Choose videos, images or folders — folders are searched, including subfolders.'**
+  String get importPanelMessage;
+
+  /// Open panel confirm button
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get importPanelButton;
+
+  /// File type filter in the open dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Videos and images'**
+  String get mediaTypeGroup;
+
+  /// Library add button tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Add videos, images or folders (⌘O). You can also drop them anywhere.'**
+  String get importTooltip;
+
+  /// Library right-click menu
+  ///
+  /// In en, this message translates to:
+  /// **'Add videos, images or folders…'**
+  String get importMediaMenu;
+
+  /// Library right-click menu
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Analyse 1 item not yet analysed} other{Analyse {count} items not yet analysed}}'**
+  String analyzePending(int count);
+
+  /// Import found nothing new
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{That item is already in the library.} other{All {count} items are already in the library.}}'**
+  String alreadyInLibrary(int count);
+
+  /// Import summary
+  ///
+  /// In en, this message translates to:
+  /// **'Added {added}; skipped {skipped} (already in the library or not supported).'**
+  String importedSomeSkipped(int added, int skipped);
+
+  /// Card menu
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get openItem;
+
+  /// Card menu (macOS)
+  ///
+  /// In en, this message translates to:
+  /// **'Show in Finder'**
+  String get showInFinder;
+
+  /// Card menu (Windows)
+  ///
+  /// In en, this message translates to:
+  /// **'Show in File Explorer'**
+  String get showInExplorer;
+
+  /// Card menu (Linux)
+  ///
+  /// In en, this message translates to:
+  /// **'Show in folder'**
+  String get showInFolder;
+
+  /// Mobile import source
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get importFromPhotos;
+
+  /// Mobile import source
+  ///
+  /// In en, this message translates to:
+  /// **'Videos and pictures from your photo library'**
+  String get importFromPhotosHint;
+
+  /// Mobile import source
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get importFromFiles;
+
+  /// Mobile import source
+  ///
+  /// In en, this message translates to:
+  /// **'Files and whole folders from iCloud Drive, this device or other apps'**
+  String get importFromFilesHint;
+
+  /// Mobile import: copying picked files into the app
+  ///
+  /// In en, this message translates to:
+  /// **'Copying {done} of {total}…'**
+  String copyingItems(int done, int total);
+
+  /// Card menu on phones and tablets
+  ///
+  /// In en, this message translates to:
+  /// **'Share…'**
+  String get shareItem;
+
+  /// System progress title while analysis continues in the background
+  ///
+  /// In en, this message translates to:
+  /// **'Analysing your media'**
+  String get backgroundTitle;
+
+  /// System progress subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String backgroundProgress(int done, int total);
+
+  /// System progress subtitle while paused in the background
+  ///
+  /// In en, this message translates to:
+  /// **'Paused — open Easy MAM AI to continue'**
+  String get backgroundPaused;
+
+  /// Library banner
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis is paused while your device cools down. It continues by itself.'**
+  String get pausedForHeat;
+
+  /// Model card on a phone or tablet where the model does not fit
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a device that lets apps use {memory}.'**
+  String modelTooLarge(String memory);
+
+  /// Model card pill on phones and tablets
+  ///
+  /// In en, this message translates to:
+  /// **'Runs on this device'**
+  String get modelFitsDevice;
+
+  /// Model card pill on phones and tablets
+  ///
+  /// In en, this message translates to:
+  /// **'Needs more memory'**
+  String get modelNeedsMoreMemory;
+
+  /// Library subtitle part
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 video} other{{count} videos}}'**
+  String videoCount(int count);
+
+  /// Library subtitle part
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 image} other{{count} images}}'**
+  String imageCount(int count);
+
+  /// Image card: waiting to be analysed
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get statusImageQueued;
+
+  /// Model card error
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough free space: this model needs about {needed} and {free} is free.'**
+  String notEnoughSpace(String needed, String free);
+
+  /// Setting (phones and tablets)
+  ///
+  /// In en, this message translates to:
+  /// **'Download models over mobile data'**
+  String get cellularDownloads;
+
+  /// Setting description
+  ///
+  /// In en, this message translates to:
+  /// **'Models are large (up to a few GB). Off: downloads wait for Wi-Fi; they continue in the background either way.'**
+  String get cellularDownloadsDescription;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

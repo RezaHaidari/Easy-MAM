@@ -48,6 +48,10 @@ abstract interface class AnalysisEngine {
 
   /// Process memory and the state of loaded models.
   Future<MemoryInfo> memoryInfo();
+
+  /// Pauses (or resumes) all jobs at their next safe point: mobile apps pause when they
+  /// leave the foreground, where the GPU may not be used. Cancelling still works.
+  void setPaused(bool paused);
   Map<String, Object?> versionInfo();
 
   /// H.264 encoders available for proxies (for the encoder setting).

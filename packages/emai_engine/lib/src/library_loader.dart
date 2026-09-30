@@ -14,6 +14,7 @@ class EmaiLibrary {
   static String get defaultFileName {
     if (Platform.isWindows) return 'emai.dll';
     if (Platform.isMacOS) return 'libemai.dylib';
+    if (Platform.isIOS) return 'emai.framework/emai';
     return 'libemai.so';
   }
 
@@ -24,6 +25,9 @@ class EmaiLibrary {
     final exeDir = File(Platform.resolvedExecutable).parent.path;
     if (Platform.isMacOS) {
       list.addAll(['@rpath/libemai.dylib', '$exeDir/../Frameworks/libemai.dylib', 'libemai.dylib']);
+    } else if (Platform.isIOS) {
+      // Embedded by CocoaPods from ios/Frameworks/emai.xcframework.
+      list.addAll(['emai.framework/emai', '$exeDir/Frameworks/emai.framework/emai']);
     } else if (Platform.isLinux) {
       list.addAll(['libemai.so', '$exeDir/lib/libemai.so']);
     } else {

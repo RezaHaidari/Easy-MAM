@@ -13,6 +13,39 @@
 
 set(ONNXRUNTIME_ROOT "" CACHE PATH "Use an existing ONNX Runtime (include/ + lib/) instead of downloading")
 
+# iOS: the static xcframework Microsoft publishes for CocoaPods (CoreML EP included),
+# linked into libemai, so nothing ships next to it.
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    set(_v ${EMAI_ORT_VERSION})
+    set(_dest "${CMAKE_BINARY_DIR}/_deps/onnxruntime-ios-${_v}")
+    if(NOT EXISTS "${_dest}/.complete")
+        set(_url "https://download.onnxruntime.ai/pod-archive-onnxruntime-c-${_v}.zip")
+        message(STATUS "Downloading ONNX Runtime ${_v} for iOS: ${_url}")
+        file(DOWNLOAD "${_url}" "${_dest}.zip" SHOW_PROGRESS STATUS _st TLS_VERIFY ON)
+        list(GET _st 0 _code)
+        if(NOT _code EQUAL 0)
+            message(FATAL_ERROR "ONNX Runtime download failed: ${_st}")
+        endif()
+        file(REMOVE_RECURSE "${_dest}")
+        file(ARCHIVE_EXTRACT INPUT "${_dest}.zip" DESTINATION "${_dest}")
+        file(REMOVE "${_dest}.zip")
+        file(TOUCH "${_dest}/.complete")
+    endif()
+    if(CMAKE_OSX_SYSROOT MATCHES "[Ss]imulator")
+        set(_slice "ios-arm64_x86_64-simulator")
+    else()
+        set(_slice "ios-arm64")
+    endif()
+    add_library(emai::onnxruntime STATIC IMPORTED GLOBAL)
+    set_target_properties(emai::onnxruntime PROPERTIES
+        IMPORTED_LOCATION "${_dest}/onnxruntime.xcframework/${_slice}/onnxruntime.framework/onnxruntime"
+        INTERFACE_INCLUDE_DIRECTORIES "${_dest}/Headers"
+        INTERFACE_LINK_LIBRARIES "-framework CoreML;-framework Foundation;-framework UIKit;-framework Network")
+    set(EMAI_ORT_RUNTIME_FILES "")
+    message(STATUS "ONNX Runtime: ${_dest} (${_slice})")
+    return()
+endif()
+
 if(NOT ONNXRUNTIME_ROOT)
     set(_v ${EMAI_ORT_VERSION})
     set(_gh "https://github.com/microsoft/onnxruntime/releases/download/v${_v}")

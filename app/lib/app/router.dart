@@ -1,3 +1,5 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/activity/activity_page.dart';
@@ -21,9 +23,9 @@ GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
         ),
         GoRoute(
           path: '/video/:id',
-          pageBuilder: (context, state) => NoTransitionPage(
-            key: state.pageKey,
-            child: WorkspacePage(
+          pageBuilder: (context, state) => _detailPage(
+            state,
+            WorkspacePage(
               videoId: state.pathParameters['id']!,
               initialTime: double.tryParse(state.uri.queryParameters['t'] ?? ''),
             ),
@@ -31,9 +33,9 @@ GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
         ),
         GoRoute(
           path: '/image/:id',
-          pageBuilder: (context, state) => NoTransitionPage(
-            key: state.pageKey,
-            child: ImagePage(imageId: state.pathParameters['id']!, select: state.uri.queryParameters['select']),
+          pageBuilder: (context, state) => _detailPage(
+            state,
+            ImagePage(imageId: state.pathParameters['id']!, select: state.uri.queryParameters['select']),
           ),
         ),
         GoRoute(
@@ -59,3 +61,9 @@ GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
     ),
   ],
 );
+
+/// Video and image pages open over the library: on iOS they slide in and can be swiped
+/// back; elsewhere they appear at once, like the other pages.
+Page<void> _detailPage(GoRouterState state, Widget child) => defaultTargetPlatform == TargetPlatform.iOS
+    ? CupertinoPage<void>(key: state.pageKey, child: child)
+    : NoTransitionPage<void>(key: state.pageKey, child: child);

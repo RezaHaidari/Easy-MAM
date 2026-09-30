@@ -211,6 +211,18 @@ class EmaiBindings {
   late final _emai_memory_info = _emai_memory_infoPtr
       .asFunction<ffi.Pointer<ffi.Char> Function(ffi.Pointer<emai_engine>)>();
 
+  /// Pause (1) or resume (0) all work: running and queued jobs wait at their next safe
+  /// point (between model runs, so no GPU work is in flight) until resumed. Used when a
+  /// mobile app leaves the foreground. Jobs can still be cancelled while paused.
+  void emai_engine_set_paused(ffi.Pointer<emai_engine> engine, int paused) {
+    return _emai_engine_set_paused(engine, paused);
+  }
+
+  late final _emai_engine_set_pausedPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<emai_engine>, ffi.Int32)>>('emai_engine_set_paused');
+  late final _emai_engine_set_paused = _emai_engine_set_pausedPtr
+      .asFunction<void Function(ffi.Pointer<emai_engine>, int)>();
+
   /// Envelope with {"info": {...}} describing the video.
   ffi.Pointer<ffi.Char> emai_probe_video(ffi.Pointer<emai_engine> engine, ffi.Pointer<ffi.Char> video_path) {
     return _emai_probe_video(engine, video_path);
@@ -316,7 +328,7 @@ class EmaiBindings {
   late final _emai_version_info = _emai_version_infoPtr.asFunction<ffi.Pointer<ffi.Char> Function()>();
 }
 
-const int EMAI_ABI_VERSION = 4;
+const int EMAI_ABI_VERSION = 5;
 
 final class emai_engine extends ffi.Opaque {}
 
