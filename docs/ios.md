@@ -36,7 +36,8 @@ and recommends models per device:
 
 | Device memory | Frame encoder | Speech | Vision-language model | Masks |
 |---|---|---|---|---|
-| 4 GB (iPhone 11, 12, SE 3) | SigLIP 2 Base | Whisper | none: tags, speech and search work; descriptions and objects need a larger device | SAM 2.1 Tiny |
+| 3 GB (iPhone SE 2nd gen; below the supported minimum) | SigLIP 2 Base | Whisper | Qwen3.5 0.8B (lite: short descriptions; safety flags from the frame encoder) | SAM 2.1 Tiny |
+| 4 GB (iPhone 11, 12, SE 3) | SigLIP 2 Base | Whisper | Qwen3-VL 2B (Qwen3.5 0.8B for speed) | SAM 2.1 Tiny |
 | 6 GB (iPhone 12 Pro – 14 Pro, 15) | SigLIP 2 Base | Whisper large-v3 turbo | Qwen3-VL 2B | SAM 2.1 |
 | 8 GB+ (iPhone 15 Pro, 16, 17, M-series iPads) | SigLIP 2 Base | Whisper large-v3 turbo | Qwen3-VL 4B with the increased-memory entitlement, else 2B | SAM 2.1 |
 

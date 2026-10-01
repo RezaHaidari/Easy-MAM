@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:easy_mam/core/app_paths.dart';
@@ -11,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fakes.dart';
+import '../widget/image_flow_test.dart' show sampleImage;
 
 void main() {
   group('paths inside the app survive the container moving (iOS updates)', () {
@@ -65,12 +67,45 @@ void main() {
       sizeBytes: size,
       recommended: recommended,
     );
-    final catalog = [m('vlm-4b', 4600, 3400, recommended: true), m('vlm-2b', 2800, 1900)];
+    final catalog = [m('vlm-4b', 4600, 3400, recommended: true), m('vlm-2b', 1700, 1550), m('vlm-lite', 1200, 740)];
     expect(recommendedModelId(catalog, ModelRole.verifier, null), 'vlm-4b'); // desktop
     expect(recommendedModelId(catalog, ModelRole.verifier, 6 << 30), 'vlm-4b'); // 8 GB phone, paid team
     expect(recommendedModelId(catalog, ModelRole.verifier, 3 << 30), 'vlm-2b'); // 6 GB phone
-    expect(recommendedModelId(catalog, ModelRole.verifier, 2 << 30), isNull); // 4 GB phone: no VLM
+    expect(recommendedModelId(catalog, ModelRole.verifier, 2098 << 20), 'vlm-2b'); // 4 GB phone
+    expect(recommendedModelId(catalog, ModelRole.verifier, 1400 << 20), 'vlm-lite'); // 3 GB phone
+    expect(recommendedModelId(catalog, ModelRole.verifier, 1 << 30), isNull); // too little for any VLM
     expect(catalog.first.fits(3 << 30), isFalse);
+  });
+
+  test('the shipped catalog offers a vision-language model to every supported phone', () {
+    final json = jsonDecode(File('assets/config/models.catalog.json').readAsStringSync()) as Map<String, dynamic>;
+    final catalog = [
+      for (final m in json['models'] as List) ModelDescriptor.fromJson((m as Map).cast<String, dynamic>()),
+    ];
+    final lite = catalog.firstWhere((m) => m.id == 'qwen3.5-0.8b-q4_k_m');
+    expect(lite.role, ModelRole.verifier);
+    expect((lite.spec['params'] as Map)['safety'], isFalse); // its safety flags come from the frame encoder
+    expect(recommendedModelId(catalog, ModelRole.verifier, 2098 << 20), 'qwen3-vl-2b-instruct-q4_k_m');
+    expect(recommendedModelId(catalog, ModelRole.verifier, 1400 << 20), lite.id);
+  });
+
+  testWidgets('an import the system stopped twice is not restarted at launch', (tester) async {
+    final stuck = sampleImage(id: 'i9').copyWith(pendingAnalysis: true, analysisAttempts: 2);
+    final fresh = sampleImage(id: 'i8').copyWith(pendingAnalysis: true, analysisAttempts: 1);
+    final h = TestHarness(videos: [stuck, fresh], mobile: true);
+    final container = ProviderContainer(overrides: h.overrides());
+    container.read(libraryProvider);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    final state = container.read(libraryProvider);
+    expect(state.analysisFailed['i9'], stoppedBySystem);
+    expect(h.engine.imageRequests.map((r) => r.image), isNot(contains(stuck.path)));
+    expect(h.engine.imageRequests.map((r) => r.image), contains(fresh.path)); // one more chance
+    for (var i = 0; i < 60 && container.read(libraryProvider).analysis.isNotEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.pump(const Duration(seconds: 2));
+    container.dispose();
   });
 
   testWidgets('leaving the app pauses running work; returning resumes it', (tester) async {

@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/l10n.dart';
+import '../../library/analysis_error.dart';
 import '../../../shared/layout/breakpoints.dart';
 import '../../../app/theme.dart';
 import '../../../core/formatters.dart';
@@ -485,7 +486,7 @@ class _AnalysisBar extends StatelessWidget {
             Text(note!, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
           ] else if (error != null)
             Text(
-              l10n.analysisFailed(error!),
+              l10n.analysisFailed(analysisErrorText(context, error!)),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
@@ -514,7 +515,10 @@ class _AnalysisBar extends StatelessWidget {
           const SizedBox(height: 4),
           Text(note!, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
         ] else if (error != null)
-          Text(l10n.analysisFailed(error!), style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error))
+          Text(
+            l10n.analysisFailed(analysisErrorText(context, error!)),
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
+          )
         else if (video.analyzedDepth != null && video.analyzedDepth != depth)
           Text(
             l10n.analyzedAtDepth(depthLabel(context, video.analyzedDepth!)),

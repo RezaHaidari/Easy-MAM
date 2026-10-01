@@ -36,6 +36,8 @@ class IImageDescriber {
 public:
     virtual ~IImageDescriber() = default;
     virtual ImageDescription describe_image(const ImageDescribeRequest& request, const CancelToken& cancel) = 0;
+    // See ISceneDescriber::reports_safety().
+    virtual bool reports_safety() const { return true; }
 };
 
 // Fills {{max_objects}}, {{width}} and {{height}} of `tmpl`.

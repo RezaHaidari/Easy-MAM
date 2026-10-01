@@ -55,7 +55,8 @@ schema, or register any folder with **Models → Add from folder**.
 | Perception Encoder Core S/16 384 | encoder | 0.3 GB | Apache-2.0 | strong on actions; export |
 | MobileCLIP 2 S2 | encoder | 0.4 GB | Apple AMLR (review) | fastest on CPU; export |
 | Qwen3-VL 4B Instruct Q4_K_M | verifier | 3.4 GB | Apache-2.0 | default on 8 GB GPUs |
-| Qwen3-VL 2B Instruct Q4_K_M | verifier | 1.9 GB | Apache-2.0 | laptops / CPU |
+| Qwen3-VL 2B Instruct Q4_K_M | verifier | 1.55 GB | Apache-2.0 | laptops / CPU, phones with 4 GB+ |
+| Qwen3.5 0.8B Q4_K_M | verifier | 0.74 GB | Apache-2.0 | lightest and about twice as fast; shorter descriptions, safety from the encoder |
 | Whisper large-v3 turbo Q5_0 | transcriber | 0.57 GB | MIT | default with a GPU / Apple Silicon |
 | Whisper small | transcriber | 0.49 GB | MIT | CPUs |
 | Whisper base | transcriber | 0.15 GB | MIT | fastest |
@@ -90,8 +91,11 @@ schema, or register any folder with **Models → Add from folder**.
 
 `model`, `mmproj` (GGUF files), `n_ctx` (8192), `n_batch` (1024),
 `n_gpu_layers` (-1 = all, 0 = CPU), `max_tokens` (256), `temperature` (0),
-`image_max_side` (448), `describe_max_tokens` (900, scene descriptions). Any
-vision model supported by llama.cpp's libmtmd works: Qwen3-VL, Qwen2.5-VL,
+`image_max_side` (448), `describe_max_tokens` (900, scene descriptions),
+`safety` (true; false drops the model's content-safety flags, and the frame
+encoder's vocabulary scan reports safety instead — for small models that flag
+far too much). Any vision model supported by llama.cpp's libmtmd works:
+Qwen3-VL, Qwen3.5, Qwen2.5-VL,
 Gemma 3/4, MiniCPM-V, SmolVLM … The same loaded model verifies search results
 and writes scene descriptions; both outputs are constrained to JSON by a GBNF
 grammar, so small models cannot produce unparsable answers.

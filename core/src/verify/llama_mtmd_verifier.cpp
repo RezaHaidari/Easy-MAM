@@ -101,6 +101,9 @@ constexpr int64_t kMiB = int64_t{1} << 20;
 int choose_parallelism(bool near_lossless) {
     if (!near_lossless) return 1;  // exact mode: batched matrix products are not bit-identical
     const int64_t physical = physical_memory_bytes();
+    // Phones: every extra sequence costs its own KV cache, which a 2-3 GB app limit has
+    // no room for.
+    if (app_memory_limited() && physical < 4 * 1024 * kMiB) return 1;
     int p = physical > 0 && physical <= 9 * 1024 * kMiB ? 2 : physical > 0 && physical <= 17 * 1024 * kMiB ? 3 : 4;
     if (ggml_backend_dev_t dev = ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_GPU)) {
         size_t free = 0, total = 0;
@@ -123,6 +126,7 @@ LlamaMtmdVerifier::LlamaMtmdVerifier(const ModelSpec& spec, const RuntimeOptions
     n_ubatch_ = std::min(n_batch_, std::max(64, get_or(p, "n_ubatch", 512)));
     image_max_side_ = get_or(p, "image_max_side", image_max_side_);
     temperature_ = get_or(p, "temperature", temperature_);
+    safety_ = get_or(p, "safety", safety_);
     near_lossless_ = runtime.memory.near_lossless_enabled();
     const int gpu_layers = runtime.llama_gpu_layers.value_or(get_or(p, "n_gpu_layers", -1));
     threads_ = runtime.llama_threads > 0 ? runtime.llama_threads : compute_threads();
@@ -508,12 +512,18 @@ std::string LlamaMtmdVerifier::describe_prompt(const DescribeRequest& request) c
     return build_prompt(request.frames, render_describe_prompt(head), render_describe_prompt(tail));
 }
 
+SceneDescription LlamaMtmdVerifier::parse_description(std::string_view answer) const {
+    SceneDescription d = parse_scene_description(answer);
+    if (!safety_) d.safety.clear();
+    return d;
+}
+
 SceneDescription LlamaMtmdVerifier::describe_locked(const DescribeRequest& request, const CancelToken& cancel) {
     if (request.frames.empty()) throw Error(ErrorCode::InvalidArgument, "description needs at least one frame");
     const std::string answer = generate(describe_prompt(request), request.frames, describe_grammar_, describe_chain_,
                                         describe_max_tokens_, "describe", cancel);
     log_debug("describer answer: {}", answer);
-    return parse_scene_description(answer);
+    return parse_description(answer);
 }
 
 SceneDescription LlamaMtmdVerifier::describe(const DescribeRequest& request, const CancelToken& cancel) {
@@ -542,16 +552,22 @@ ImageDescription LlamaMtmdVerifier::describe_image(const ImageDescribeRequest& r
     const std::string answer = generate(describe, frames, describe_grammar_, nullptr, describe_max_tokens_,
                                         "describe image", cancel, request.image_max_side);
     log_debug("image answer: {}", answer);
-    out.scene = parse_scene_description(answer);
+    out.scene = parse_description(answer);
     if (request.with_objects && request.max_objects > 0 && !request.locate_template.empty()) {
         const std::string locate =
             build_prompt(frames, "", render_image_prompt(request, request.locate_template), false);
-        // ~16 tokens per object ({"bbox_2d": [...], "label": "..."}).
+        // An object with its box, label and keywords takes 20-30 tokens; a busy scene lists
+        // many. A list cut short by the limit still yields its complete entries.
         const std::string boxes = generate(locate, frames, image_grammar(true, request.max_objects), nullptr,
-                                           24 + 18 * request.max_objects, "locate objects", cancel,
+                                           32 + 32 * request.max_objects, "locate objects", cancel,
                                            request.image_max_side);
         log_debug("objects answer: {}", boxes);
-        out.objects = parse_located_objects(boxes, request.max_objects);
+        try {
+            out.objects = parse_located_objects(boxes, request.max_objects);
+        } catch (const Error& e) {
+            // The description is complete and stays; only the objects are missing.
+            log_warn("image: objects skipped: {}", e.what());
+        }
     }
     return out;
 }
@@ -627,7 +643,7 @@ std::vector<DescribeOutcome> LlamaMtmdVerifier::describe_batch(const std::vector
         DescribeOutcome& o = out[index[k]];
         try {
             log_debug("describer answer: {}", answers[k]);
-            o.description = parse_scene_description(answers[k]);
+            o.description = parse_description(answers[k]);
         } catch (const Error& e) {
             o.error = e.what();
         }

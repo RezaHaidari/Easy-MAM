@@ -28,15 +28,42 @@ std::string locate_objects_json_grammar(int max_objects) {
         std::max(0, max_objects - 1));
 }
 
+namespace {
+
+// The list up to its last complete element, closed: what a model cut off by its token
+// limit had already written in full ("[{...},{...},{"bbo" -> "[{...},{...}]").
+std::string complete_prefix(std::string_view text, size_t open) {
+    int depth = 0;
+    bool in_string = false, escaped = false;
+    size_t last_complete = std::string_view::npos;
+    for (size_t i = open; i < text.size(); ++i) {
+        const char c = text[i];
+        if (in_string) {
+            if (escaped) escaped = false;
+            else if (c == '\\') escaped = true;
+            else if (c == '"') in_string = false;
+            continue;
+        }
+        if (c == '"') in_string = true;
+        else if (c == '[' || c == '{') ++depth;
+        else if (c == ']' || c == '}') {
+            --depth;
+            if (depth == 1 && c == '}') last_complete = i;
+            if (depth == 0) return std::string(text.substr(open, i - open + 1));
+        }
+    }
+    if (last_complete == std::string_view::npos) return "[]";
+    return std::string(text.substr(open, last_complete - open + 1)) + "]";
+}
+
+}  // namespace
+
 std::vector<DetectedObject> parse_located_objects(std::string_view text, int max_objects) {
     const size_t open = text.find('[');
-    const size_t close = text.rfind(']');
-    if (open == std::string_view::npos || close == std::string_view::npos || close < open) {
-        throw Error(ErrorCode::Model, "object locator returned no JSON list");
-    }
+    if (open == std::string_view::npos) throw Error(ErrorCode::Model, "object locator returned no JSON list");
     Json j;
     try {
-        j = Json::parse(text.substr(open, close - open + 1));
+        j = Json::parse(complete_prefix(text, open));
     } catch (const Json::exception& e) {
         throw Error(ErrorCode::Model, std::string("object locator returned invalid JSON: ") + e.what());
     }

@@ -55,6 +55,11 @@ public:
     // (1 = no benefit from batching, e.g. exact mode or too little memory).
     virtual int parallelism() const { return 1; }
 
+    // False when the model's content-safety flags are not trusted (small models flag far
+    // too much): descriptions then come without them and the frame encoder's vocabulary
+    // scan reports safety instead.
+    virtual bool reports_safety() const { return true; }
+
     // Describes several segments, results in request order. One failing request does
     // not fail the others (its outcome carries the error); cancellation throws.
     // The default describes them one after another.

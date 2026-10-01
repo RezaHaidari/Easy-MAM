@@ -93,6 +93,12 @@ class LibraryState {
 
 final libraryProvider = NotifierProvider<LibraryController, LibraryState>(LibraryController.new);
 
+/// Analyses the system stopped this many times are not resumed automatically.
+const maxUnfinishedAttempts = 2;
+
+/// [LibraryState.analysisFailed] value for an analysis the system kept stopping.
+const stoppedBySystem = 'stopped_by_system';
+
 class LibraryController extends Notifier<LibraryState> {
   final _jobs = <String, AnalysisJob<IndexResult>>{};
   final _completers = <String, Completer<bool>>{};
@@ -309,6 +315,12 @@ class LibraryController extends Notifier<LibraryState> {
   void resumePending() {
     for (final v in state.videos) {
       if (!v.pendingAnalysis || v.analyzedDepth != null || !fileExists(v)) continue;
+      // Twice started and never finished: the system stopped the app while it ran (on
+      // phones, for memory). Starting it again would stop it again; the user can retry.
+      if (v.analysisAttempts >= maxUnfinishedAttempts) {
+        state = state.copyWith(analysisFailed: {...state.analysisFailed, v.id: stoppedBySystem});
+        continue;
+      }
       if (!v.isImage && indexStateOf(v) == IndexState.waitingForModel) continue;
       unawaited(analyze(v.id));
     }
@@ -468,12 +480,14 @@ class LibraryController extends Notifier<LibraryState> {
   }
 
   Future<bool> _analyze(String id, VideoItem original, AnalysisDepth? depth) async {
-    var item = original;
-    if (depth != null && depth != item.depth) {
-      item = item.copyWith(depth: () => depth);
-      _replace(item);
-      await _save();
-    }
+    // Counted (and saved) before the work starts, so a run the system cuts short is
+    // remembered at the next start (see resumePending).
+    final item = original.copyWith(
+      depth: depth != null && depth != original.depth ? () => depth : null,
+      analysisAttempts: original.analysisAttempts + 1,
+    );
+    _replace(item);
+    await _save();
     if (item.isImage) return _analyzeImage(id, item);
     state = state.copyWith(
       analysis: {
@@ -525,6 +539,7 @@ class LibraryController extends Notifier<LibraryState> {
           analyzedDepth: () => chosen,
           annotationCount: result.analysis.annotations.length,
           pendingAnalysis: false,
+          analysisAttempts: 0,
         ),
       );
       _pendingAnnotations.remove(id);
@@ -588,6 +603,7 @@ class LibraryController extends Notifier<LibraryState> {
         current.copyWith(
           analyzedDepth: () => chosen,
           pendingAnalysis: false,
+          analysisAttempts: 0,
           annotationCount: annotations.length,
           objectCount: annotations.where((a) => a.kind == 'object').length,
           indexedWith: () => result.stages.contains('embed') ? (_activeEncoderId ?? 'image') : null,
@@ -619,8 +635,8 @@ class LibraryController extends Notifier<LibraryState> {
     _imageJobs[id]?.cancel();
     // Cancelled by the user: not resumed at the next start.
     final v = state.byId(id);
-    if (v != null && v.pendingAnalysis) {
-      _replace(v.copyWith(pendingAnalysis: false));
+    if (v != null && (v.pendingAnalysis || v.analysisAttempts > 0)) {
+      _replace(v.copyWith(pendingAnalysis: false, analysisAttempts: 0));
       unawaited(_save());
     }
   }

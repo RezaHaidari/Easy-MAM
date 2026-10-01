@@ -47,6 +47,8 @@ public:
     // step reads the weights once for all of them, so generation (bound by memory
     // bandwidth) gets much faster; every segment still sees only its own frames.
     int parallelism() const override { return parallel_; }
+    // params.safety = false: the model's safety flags are dropped (see ISceneDescriber).
+    bool reports_safety() const override { return safety_; }
     std::vector<DescribeOutcome> describe_batch(const std::vector<DescribeRequest>& requests,
                                                 const CancelToken& cancel) override;
     // Frees the llama context (KV cache and compute buffers, often 1 GB+); weights and
@@ -72,6 +74,7 @@ private:
     void eval_tokens(const int32_t* tokens, size_t n, int32_t& n_past, int32_t seq, bool logits_last);
     std::string describe_prompt(const DescribeRequest& request) const;
     SceneDescription describe_locked(const DescribeRequest& request, const CancelToken& cancel);
+    SceneDescription parse_description(std::string_view answer) const;  // honours safety_
     // Batched generation: one sequence per prompt, prompts' common prefix evaluated once.
     std::vector<std::string> generate_batch(const std::vector<std::string>& prompts,
                                             const std::vector<const std::vector<VerifyFrame>*>& frames,
@@ -93,6 +96,7 @@ private:
     int n_ctx_max_ = 8192;
     int threads_ = 1;
     bool near_lossless_ = false;
+    bool safety_ = true;
     std::mutex mutex_;  // llama contexts are not thread-safe
     llama_model* model_ = nullptr;
     llama_context* ctx_ = nullptr;

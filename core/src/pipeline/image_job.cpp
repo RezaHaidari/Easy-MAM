@@ -93,6 +93,7 @@ Json run_image_job(const Json& request, const JobContext& ctx, const EventSink& 
     // ---- describe (+ locate objects) --------------------------------------------------------------
     std::vector<DetectedObject> objects;
     bool described = false;
+    bool described_safety = false;  // the description carries trusted safety flags
     {
         emit(events::progress("loading_describer", 0.0));
         std::shared_ptr<IVerifier> vlm;
@@ -119,6 +120,8 @@ Json run_image_job(const Json& request, const JobContext& ctx, const EventSink& 
             req.image_max_side = depth.image_max_side;
             try {
                 ImageDescription d = describer->describe_image(req, cancel);
+                described_safety = describer->reports_safety();
+                if (!described_safety) d.scene.safety.clear();  // the frame encoder reports it below
                 Annotation scene;
                 scene.kind = "scene";
                 scene.source = "describe";
@@ -155,7 +158,8 @@ Json run_image_job(const Json& request, const JobContext& ctx, const EventSink& 
     // ---- tags: the vocabulary scored on the image, when there is no description ---------------
     // (One frame against the whole vocabulary is noisy; the description's tags, objects,
     // people and actions are far better keywords, so these only stand in for them.)
-    if (!described && index && !index->embeddings.data.empty()) {
+    // With a description whose model does not report safety, only the safety entries are kept.
+    if (!described_safety && index && !index->embeddings.data.empty()) {
         emit(events::progress("tags", 0.0));
         std::string why_not;
         if (auto loaded = load_tag_concepts(ctx, why_not)) {
@@ -183,6 +187,7 @@ Json run_image_job(const Json& request, const JobContext& ctx, const EventSink& 
                     const float p = static_cast<float>(logits[e] / sum);
                     if (p < kImageTagMinShare) break;
                     const VocabularyEntry& entry = loaded->vocab.entries[e];
+                    if (described && entry.safety.empty()) continue;
                     Annotation a;
                     a.kind = entry.safety.empty() ? "tag" : "safety";
                     a.source = "tags";

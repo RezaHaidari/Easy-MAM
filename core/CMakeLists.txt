@@ -63,6 +63,7 @@ set(EMAI_CORE_SOURCES
     src/embed/ort_env.cpp
     src/embed/onnx_clip_model.cpp
     src/embed/text_cache.cpp
+    src/embed/onnx_external.cpp
     src/segment/mask.cpp
     src/decode/image_decode.cpp
     src/pipeline/image_job.cpp

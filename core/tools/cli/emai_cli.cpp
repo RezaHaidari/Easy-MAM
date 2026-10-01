@@ -10,6 +10,7 @@
 //   emai_cli eval   [options] <annotations.json> [--no-verify]
 //   emai_cli validate-model <model-dir>
 //   emai_cli tokenize <model-dir> <text>      (token ids of a frame encoder's tokenizer)
+//   emai_cli externalize <model.onnx>         (move weights to a memory-mapped side file)
 //
 // options:
 //   --config <engine.json>   engine configuration (see docs/configuration.md)
@@ -31,6 +32,7 @@
 #include <string>
 #include <vector>
 
+#include "embed/onnx_external.h"
 #include "common/error.h"
 #include "common/fs.h"
 #include "common/strings.h"
@@ -239,6 +241,14 @@ int main(int argc, char** argv) {
             const bool lowercase = get_or(text_params, "lowercase", true);
             const std::string text = lowercase ? unicode::lower_utf8(a.positional[1]) : a.positional[1];
             std::cout << Json(tokenizer->encode(text, get_or(text_params, "context_length", 77))).dump() << "\n";
+            return 0;
+        }
+        if (a.command == "externalize") {
+            // Moves a model's weights to a memory-mapped side file (what iOS does on load).
+            if (a.positional.empty()) usage();
+            std::string why;
+            const bool done = externalize_onnx_weights(path_from_utf8(a.positional[0]), 1024, &why);
+            std::cout << (done ? "externalized" : "unchanged: " + why) << "\n";
             return 0;
         }
         if (a.command == "validate-model") {

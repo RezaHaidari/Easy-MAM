@@ -8,6 +8,7 @@ import '../../../core/formatters.dart';
 import '../../../domain/entities/video_item.dart';
 import '../../../shared/widgets/context_menu.dart';
 import '../../../shared/widgets/pill.dart';
+import '../analysis_error.dart';
 import '../library_controller.dart';
 import '../media_import.dart';
 
@@ -166,7 +167,8 @@ class ImageCard extends StatelessWidget {
       AnalysisState.failed => Pill(label: l10n.statusAnalysisFailed, color: scheme.error, icon: Icons.error_outline),
       AnalysisState.notAnalyzed => Pill(label: l10n.statusNotAnalyzed),
     };
-    final message = error ?? image.lastError;
+    final raw = error ?? image.lastError;
+    final message = raw == null ? null : analysisErrorText(context, raw);
     return message != null && analysisState == AnalysisState.failed ? Tooltip(message: message, child: pill) : pill;
   }
 }

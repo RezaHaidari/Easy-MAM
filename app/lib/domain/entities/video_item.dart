@@ -20,6 +20,7 @@ class VideoItem {
     this.kind = MediaKind.video,
     this.objectCount = 0,
     this.pendingAnalysis = false,
+    this.analysisAttempts = 0,
     this.durationSec = 0,
     this.width = 0,
     this.height = 0,
@@ -47,6 +48,7 @@ class VideoItem {
     kind: MediaKind.parse(j['kind'] as String?),
     objectCount: asIntOr(j['objects'], 0),
     pendingAnalysis: asBoolOr(j['pending'], false),
+    analysisAttempts: asIntOr(j['attempts'], 0),
     durationSec: asDoubleOr(j['duration_sec'], 0),
     width: asIntOr(j['width'], 0),
     height: asIntOr(j['height'], 0),
@@ -77,6 +79,10 @@ class VideoItem {
 
   /// Imported and waiting for its automatic analysis (continued after a restart).
   final bool pendingAnalysis;
+
+  /// Analyses started and not finished: the app was closed or stopped by the system
+  /// (on phones, usually for memory) while it ran. Reset when one completes.
+  final int analysisAttempts;
   final double durationSec;
   final int width;
   final int height;
@@ -128,6 +134,7 @@ class VideoItem {
     int? annotationCount,
     int? objectCount,
     bool? pendingAnalysis,
+    int? analysisAttempts,
     String? Function()? proxyPath,
     int? proxyHeight,
     int? proxyBytes,
@@ -140,6 +147,7 @@ class VideoItem {
     kind: kind,
     objectCount: objectCount ?? this.objectCount,
     pendingAnalysis: pendingAnalysis ?? this.pendingAnalysis,
+    analysisAttempts: analysisAttempts ?? this.analysisAttempts,
     durationSec: durationSec ?? this.durationSec,
     width: width ?? this.width,
     height: height ?? this.height,
@@ -167,6 +175,7 @@ class VideoItem {
     if (kind == MediaKind.image) 'kind': 'image',
     if (objectCount > 0) 'objects': objectCount,
     if (pendingAnalysis) 'pending': true,
+    if (analysisAttempts > 0) 'attempts': analysisAttempts,
     'duration_sec': durationSec,
     'width': width,
     'height': height,

@@ -14,6 +14,7 @@
 #include "common/fs.h"
 #include "config/model_spec.h"
 #include "emai/emai.h"
+#include "embed/onnx_external.h"
 #include "engine/engine.h"
 #include "temporal/segments.h"
 #if EMAI_WITH_SENTENCEPIECE
@@ -213,6 +214,26 @@ TEST_SUITE("integration") {
         CHECK(report["checks"].size() >= 4);
         const Json bad = engine.validate_model(kFixtures / "does-not-exist");
         CHECK(bad["ok"] == false);
+    }
+
+    TEST_CASE("weights moved to a memory-mapped file give identical results") {
+        if (!fixtures_available()) return;
+        const fs::path dir = fs::temp_directory_path() / "emai-it-external";
+        std::error_code ec;
+        fs::remove_all(dir, ec);
+        fs::copy(kFixtures / "models" / "fake-clip", dir, fs::copy_options::recursive);
+        std::string why;
+        // The fixture's tensors are tiny: move everything of 16 bytes or more.
+        REQUIRE_MESSAGE(externalize_onnx_weights(dir / "image_encoder.onnx", 16, &why), why);
+        REQUIRE_MESSAGE(externalize_onnx_weights(dir / "text_encoder.onnx", 16, &why), why);
+        CHECK(fs::exists(dir / "text_encoder.onnx.weights"));
+        CHECK(onnx_uses_external_data(dir / "text_encoder.onnx"));
+        CHECK_FALSE(externalize_onnx_weights(dir / "text_encoder.onnx", 16, &why));  // done once
+        CHECK(fs::file_size(dir / "text_encoder.onnx") < fs::file_size(kFixtures / "models" / "fake-clip" / "text_encoder.onnx"));
+        Engine engine(EngineConfig::from_json(base_config("emai-it-external-cache")));
+        const Json report = engine.validate_model(dir);  // golden embeddings still match
+        CHECK_MESSAGE(report["ok"] == true, report.dump(2));
+        fs::remove_all(dir, ec);
     }
 
     TEST_CASE("cancellation ends a job with a cancelled event") {

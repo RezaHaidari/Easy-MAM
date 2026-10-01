@@ -30,6 +30,7 @@ public:
     std::string id() const override { return "scripted-image-vlm"; }
     VerifyResult verify(const VerifyRequest&, const CancelToken&) override { return {}; }
     IImageDescriber* image_describer() override { return this; }
+    bool reports_safety() const override { return safety; }
     ImageDescription describe_image(const ImageDescribeRequest& r, const CancelToken&) override {
         ++calls;
         with_objects = r.with_objects;
@@ -38,12 +39,15 @@ public:
         d.scene.summary = "A red square and a green rectangle on a white background.";
         d.scene.objects = {"red square", "green rectangle"};
         d.scene.tags = {"shapes", "geometry"};
+        d.scene.safety = flags;
         if (r.with_objects) {
             d.objects.push_back({"red square", {"square", "red"}, Box{40 / 320.f, 40 / 240.f, 140 / 320.f, 140 / 240.f}});
             d.objects.push_back({"green rectangle", {"rectangle"}, Box{180 / 320.f, 100 / 240.f, 290 / 320.f, 210 / 240.f}});
         }
         return d;
     }
+    bool safety = true;               // reports_safety()
+    std::vector<std::string> flags;   // safety flags in the description
     int calls = 0;
     bool with_objects = false;
     int side = 0;
@@ -115,6 +119,18 @@ TEST_CASE("run-length masks round-trip and measure coverage") {
     CHECK(ObjectMask::from_json(m.to_json()).rle == rle);
     CHECK(iou(Box{0, 0, 0.5f, 0.5f}, Box{0, 0, 0.5f, 0.5f}) == doctest::Approx(1.0));
     CHECK(iou(Box{0, 0, 0.5f, 0.5f}, Box{0.5f, 0.5f, 1, 1}) == doctest::Approx(0.0));
+}
+
+TEST_CASE("object answers cut off by the token limit keep their complete entries") {
+    const std::string cut =
+        R"([{"bbox_2d": [10, 10, 200, 200], "label": "apple", "keywords": ["fruit"]},)"
+        R"( {"bbox_2d": [300, 300, 500, 500], "label": "tree \"big\"", "keywords": []},)"
+        R"( {"bbox_2d": [600, 6)";
+    const auto objects = parse_located_objects(cut, 40);
+    REQUIRE(objects.size() == 2);
+    CHECK(objects[0].label == "apple");
+    CHECK(objects[1].label == "tree \"big\"");
+    CHECK(parse_located_objects(R"([{"bbox_2d": [1, 2)", 40).empty());
 }
 
 TEST_CASE("object answers: boxes are normalized, clamped, de-duplicated") {
@@ -229,6 +245,34 @@ TEST_SUITE("integration") {
         REQUIRE_MESSAGE(done["type"] == "done", done.dump());
         CHECK(done["result"]["stages"] == Json{"embed", "tags"});
         CHECK(of_kind(done["result"]["analysis"], "scene").empty());
+    }
+
+    TEST_CASE("a model whose safety flags are not trusted: the vocabulary scan reports safety instead") {
+        if (!image_fixtures()) return;
+        const std::string image = path_to_utf8(kFixtures / "shapes.png");
+        ImageFixture trusted("emai-it-image-safety", /*with_segmenter=*/false);
+        trusted.vlm->flags = {"blood"};
+        const Json t = trusted.run("image", Json{{"image", image}});
+        REQUIRE(t["type"] == "done");
+        const auto flags = of_kind(t["result"]["analysis"], "safety");
+        REQUIRE(flags.size() == 1);
+        CHECK(flags[0]["label"] == "blood");
+        CHECK(flags[0]["source"] == "describe");
+
+        ImageFixture small("emai-it-image-no-safety", /*with_segmenter=*/false);
+        small.vlm->flags = {"blood"};
+        small.vlm->safety = false;
+        const Json s = small.run("image", Json{{"image", image}});
+        REQUIRE(s["type"] == "done");
+        CHECK(s["result"]["stages"] == Json{"embed", "describe", "tags"});
+        const Json& doc = s["result"]["analysis"];
+        CHECK(of_kind(doc, "scene").size() == 1);
+        for (const Json& a : doc["annotations"]) {
+            const bool model_flag = a["source"] == "describe" && a["kind"] == "safety";
+            const bool scan_tag = a["source"] == "tags" && a["kind"] != "safety";
+            CHECK_FALSE(model_flag);  // the model's flags are dropped
+            CHECK_FALSE(scan_tag);    // the scan adds safety only
+        }
     }
 
     TEST_CASE("quick depth skips objects; no segmenter keeps boxes without masks") {

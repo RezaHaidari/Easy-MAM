@@ -2970,6 +2970,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Models are large (up to a few GB). Off: downloads wait for Wi-Fi; they continue in the background either way.'**
   String get cellularDownloadsDescription;
+
+  /// Analysis failed because iOS kept stopping the app
+  ///
+  /// In en, this message translates to:
+  /// **'The system closed the app twice while analysing this (the device ran out of memory), so it is not restarted automatically. Try again from the menu, or use smaller models.'**
+  String get stoppedBySystem;
+
+  /// No description provided for @objectsNeedVlm.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding the objects in an image and writing its full description need a vision-language model (Qwen3-VL). Install one on the Models page.'**
+  String get objectsNeedVlm;
+
+  /// No description provided for @masksNeedSegmenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Install SAM 2.1 (Object masks) on the Models page to outline the objects found.'**
+  String get masksNeedSegmenter;
+
+  /// No description provided for @deviceTooSmallForVlm.
+  ///
+  /// In en, this message translates to:
+  /// **'This device does not have enough memory for a vision-language model, so images get tags and search but no description or objects.'**
+  String get deviceTooSmallForVlm;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

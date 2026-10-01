@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 
 import '../../app/l10n.dart';
+import '../../app/providers.dart';
 import '../../platform/export_file.dart';
 import '../../shared/layout/breakpoints.dart';
 import '../../app/theme.dart';
@@ -240,6 +241,25 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
     final hasVlm = ref.watch(activeModelProvider(ModelRole.verifier)) != null;
     final hasSegmenter = ref.watch(activeModelProvider(ModelRole.segmenter)) != null;
     final missingModels = !hasVlm || !hasSegmenter;
+    // Which notice explains the missing objects: only what is actually missing, and no
+    // "install" advice when no vision-language model fits this device at all.
+    final vlmFits =
+        recommendedModelId(
+          ref.watch(modelsProvider).catalog,
+          ModelRole.verifier,
+          ref.watch(deviceMemoryLimitProvider),
+        ) !=
+        null;
+    final String noticeText;
+    if (!hasVlm && !vlmFits) {
+      noticeText = l10n.deviceTooSmallForVlm;
+    } else if (!hasVlm && hasSegmenter) {
+      noticeText = l10n.objectsNeedVlm;
+    } else if (hasVlm && !hasSegmenter) {
+      noticeText = l10n.masksNeedSegmenter;
+    } else {
+      noticeText = l10n.masksNeedModels;
+    }
     final file = File(image.path);
 
     final canvas = LayoutBuilder(
@@ -335,23 +355,26 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
       },
     );
 
-    final main = Column(
+    final Widget? notice = !file.existsSync()
+        ? NoticeBanner(tone: NoticeTone.error, message: l10n.fileMissing(image.path))
+        : status == AnalysisState.analyzed && objects.isEmpty && missingModels
+        ? NoticeBanner(
+            tone: NoticeTone.info,
+            icon: Icons.select_all_rounded,
+            message: noticeText,
+            action: !hasVlm && !vlmFits
+                ? null
+                : FilledButton.tonal(onPressed: () => context.go('/models'), child: Text(l10n.openModels)),
+          )
+        : null;
+
+    Widget mainWith({required bool withNotice}) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!file.existsSync())
+        if (withNotice && notice != null)
           Padding(
             padding: const EdgeInsets.only(bottom: Gap.md),
-            child: NoticeBanner(tone: NoticeTone.error, message: l10n.fileMissing(image.path)),
-          )
-        else if (status == AnalysisState.analyzed && objects.isEmpty && missingModels)
-          Padding(
-            padding: const EdgeInsets.only(bottom: Gap.md),
-            child: NoticeBanner(
-              tone: NoticeTone.info,
-              icon: Icons.select_all_rounded,
-              message: l10n.masksNeedModels,
-              action: FilledButton.tonal(onPressed: () => context.go('/models'), child: Text(l10n.openModels)),
-            ),
+            child: notice,
           ),
         Expanded(
           child: ClipRRect(
@@ -428,7 +451,10 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Expanded(
-                          child: Padding(padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.lg, Gap.xl), child: main),
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.lg, Gap.xl),
+                            child: mainWith(withNotice: true),
+                          ),
                         ),
                         const VerticalDivider(width: 1),
                         SizedBox(width: 380, child: side),
@@ -439,11 +465,17 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
                   // controls) up to about half the screen; the details panel gets the rest.
                   final aspect = image.width > 0 && image.height > 0 ? image.width / image.height : 16 / 9;
                   final imageHeight = math.min(c.maxHeight * 0.55, (c.maxWidth - 2 * Gap.lg) / aspect + 118);
+                  // A notice sits above the image here, so it never squeezes the picture.
                   return Column(
                     children: [
+                      if (notice != null)
+                        Padding(padding: const EdgeInsets.fromLTRB(Gap.lg, 0, Gap.lg, Gap.sm), child: notice),
                       SizedBox(
                         height: imageHeight,
-                        child: Padding(padding: const EdgeInsets.fromLTRB(Gap.lg, 0, Gap.lg, Gap.sm), child: main),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(Gap.lg, 0, Gap.lg, Gap.sm),
+                          child: mainWith(withNotice: false),
+                        ),
                       ),
                       const Divider(height: 1),
                       Expanded(child: side),

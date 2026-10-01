@@ -1682,4 +1682,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get cellularDownloadsDescription =>
       'Models are large (up to a few GB). Off: downloads wait for Wi-Fi; they continue in the background either way.';
+
+  @override
+  String get stoppedBySystem =>
+      'The system closed the app twice while analysing this (the device ran out of memory), so it is not restarted automatically. Try again from the menu, or use smaller models.';
+
+  @override
+  String get objectsNeedVlm =>
+      'Finding the objects in an image and writing its full description need a vision-language model (Qwen3-VL). Install one on the Models page.';
+
+  @override
+  String get masksNeedSegmenter => 'Install SAM 2.1 (Object masks) on the Models page to outline the objects found.';
+
+  @override
+  String get deviceTooSmallForVlm =>
+      'This device does not have enough memory for a vision-language model, so images get tags and search but no description or objects.';
 }

@@ -15,6 +15,7 @@
 #include "common/log.h"
 #include "common/memory.h"
 #include "common/strings.h"
+#include "embed/onnx_external.h"
 #include "index/data_cache.h"
 
 #if __has_include(<dml_provider_factory.h>)
@@ -32,9 +33,11 @@ std::vector<std::string> expand_providers(const std::vector<std::string>& reques
     for (const std::string& raw : requested) {
         const std::string p = to_lower_ascii(raw);
         if (p == "auto") {
-#if defined(__APPLE__) && TARGET_OS_SIMULATOR
-            // The iOS simulator's CoreML cannot use the GPU or Neural Engine and fails or
-            // crawls on large graphs; devices get CoreML as on macOS.
+#if defined(__APPLE__) && (TARGET_OS_SIMULATOR || defined(EMAI_IOS))
+            // iOS: compiling a model for CoreML (and timing it against the CPU) needs several
+            // times the model's size in memory, which is more than a phone lets an app use;
+            // the simulator's CoreML also lacks the GPU and Neural Engine. The CPU runs the
+            // same models with memory-mapped weights (and the same results).
             out.emplace_back("cpu");
 #elif defined(__APPLE__)
             for (const char* d : {"coreml", "coreml-nn", "cpu"}) out.emplace_back(d);
@@ -311,6 +314,19 @@ std::vector<std::string> ort_available_providers() {
 
 OrtSessionHandle create_ort_session(const fs::path& model, const RuntimeOptions& runtime, const OrtProbe& probe) {
     if (!fs::exists(model)) throw Error(ErrorCode::NotFound, "ONNX model not found: " + path_to_utf8(model));
+    // Devices with a per-app memory limit (iOS): weights inside a large model file would be
+    // copied into the process when the session loads (a 1 GB text encoder briefly needs
+    // 2.5 GB and gets the app killed). Moved to a sibling file once, they are memory-mapped
+    // instead: same results, a fraction of the footprint.
+    if (app_memory_limited()) {
+        std::error_code ec;
+        if (fs::file_size(model, ec) >= (64u << 20) && !ec) {
+            std::string why;
+            if (!externalize_onnx_weights(model, 1024, &why)) {
+                log_debug("{} keeps its weights inline: {}", path_to_utf8(model.filename()), why);
+            }
+        }
+    }
     std::string last_error;
     ProviderFailures failures(runtime.provider_cache_dir);
     const std::string name = path_to_utf8(model.filename());
