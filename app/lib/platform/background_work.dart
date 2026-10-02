@@ -6,12 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app/providers.dart';
 import '../features/library/library_controller.dart';
+import '../features/library/sources_controller.dart';
 import '../l10n/app_localizations.dart';
 import 'platform_services.dart';
 
 /// What background work is doing, for the UI (a notice while paused).
 class BackgroundWorkState {
-  const BackgroundWorkState({this.running = 0, this.paused = false, this.pausedForHeat = false});
+  const BackgroundWorkState({this.running = 0, this.paused = false, this.pausedForHeat = false, this.task});
 
   /// Items being indexed or analysed (running or queued).
   final int running;
@@ -19,9 +20,25 @@ class BackgroundWorkState {
   /// The engine waits: the app is in the background without the GPU, or the device is too hot.
   final bool paused;
   final bool pausedForHeat;
+
+  /// A background task the system woke the app for ("refresh" or "process"): new files
+  /// are found and prepared, their full analysis waits for the app to be opened.
+  final String? task;
 }
 
 final backgroundWorkProvider = NotifierProvider<BackgroundWork, BackgroundWorkState>(BackgroundWork.new);
+
+/// The background task running now ("refresh" or "process"), or null. Kept apart from
+/// [backgroundWorkProvider], which watches the library, so the library can read it.
+final backgroundTaskProvider = NotifierProvider<BackgroundTaskNotifier, String?>(BackgroundTaskNotifier.new);
+
+class BackgroundTaskNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  // ignore: use_setters_to_change_properties
+  void set(String? task) => state = task;
+}
 
 /// Keeps analysis safe and going on phones and tablets:
 /// - While work runs, the screen stays on and (iOS 26) a continued-processing task shows
@@ -30,6 +47,9 @@ final backgroundWorkProvider = NotifierProvider<BackgroundWork, BackgroundWorkSt
 /// - Leaving the app otherwise pauses the engine at its next safe point (iOS stops apps'
 ///   GPU work in the background); returning resumes it.
 /// - At critical device temperature the engine pauses until it cools down.
+/// - Watching something (Settings → Library sources), the system wakes the app now and
+///   then to find new and deleted files (and while charging, to prepare new videos for
+///   search); describing them waits until the app is opened, where the GPU may be used.
 /// Desktops only get the (harmless) bookkeeping.
 class BackgroundWork extends Notifier<BackgroundWorkState> {
   AppLifecycleListener? _lifecycle;
@@ -50,7 +70,9 @@ class BackgroundWork extends Notifier<BackgroundWorkState> {
       _lifecycle = AppLifecycleListener(onStateChange: _onLifecycle);
       _subs
         ..add(platform.backgroundEvents.listen(_onBackgroundEvent))
-        ..add(platform.thermal.listen(_onThermal));
+        ..add(platform.thermal.listen(_onThermal))
+        ..add(platform.backgroundTasks.listen((kind) => unawaited(_runTask(kind))))
+        ..add(platform.backgroundTaskExpired.listen((_) => _taskExpired = true));
       unawaited(platform.thermalState().then(_onThermal));
       ref.listen(libraryProvider, (_, next) => _onLibrary(next));
       Future.microtask(() {
@@ -133,6 +155,45 @@ class BackgroundWork extends Notifier<BackgroundWorkState> {
     }
     if (foreground) unawaited(_platform.endBackgroundWork());
     _applyPause();
+    // Files found while the app was away get their full analysis now.
+    if (foreground) ref.read(libraryProvider.notifier).resumePending();
+  }
+
+  var _taskExpired = false;
+
+  /// A background task: find what changed in the watched places, make posters, and
+  /// (processing task, while charging) index new videos for search on the CPU.
+  Future<void> _runTask(String kind) async {
+    _taskExpired = false;
+    ref.read(backgroundTaskProvider.notifier).set(kind);
+    state = BackgroundWorkState(
+      running: state.running,
+      paused: state.paused,
+      pausedForHeat: _hot,
+      task: kind,
+    );
+    var ok = true;
+    try {
+      await ref.read(sourcesProvider.notifier).scanAll();
+      if (kind == 'process' && !_taskExpired && !_hot) {
+        final engine = ref.read(analysisEngineProvider)..setPaused(false);
+        final library = ref.read(libraryProvider.notifier);
+        for (final v in [...ref.read(libraryProvider).videos]) {
+          if (_taskExpired || !ref.mounted) break;
+          if (v.isImage || !v.pendingAnalysis || v.indexedWith != null) continue;
+          await library.index(v.id, analyzeAfter: false);
+        }
+        if (ref.mounted) engine.setPaused(state.paused);
+      }
+    } catch (_) {
+      ok = false;
+    } finally {
+      if (ref.mounted) {
+        ref.read(backgroundTaskProvider.notifier).set(null);
+        state = BackgroundWorkState(running: state.running, paused: state.paused, pausedForHeat: _hot);
+      }
+      await _platform.finishBackgroundTask(kind, success: ok && !_taskExpired);
+    }
   }
 
   void _onBackgroundEvent(BackgroundEvent e) {
@@ -173,6 +234,11 @@ class BackgroundWork extends Notifier<BackgroundWorkState> {
   }
 
   void _setState({int? running, bool? paused}) {
-    state = BackgroundWorkState(running: running ?? state.running, paused: paused ?? state.paused, pausedForHeat: _hot);
+    state = BackgroundWorkState(
+      running: running ?? state.running,
+      paused: paused ?? state.paused,
+      pausedForHeat: _hot,
+      task: state.task,
+    );
   }
 }

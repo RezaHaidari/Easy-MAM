@@ -1,6 +1,34 @@
 {
   "schema_version": 1,
-  "notes": "Model registry. Each entry is a model.json spec plus install information. Download URLs point at Hugging Face and should be re-checked when a model repo changes; 'export' entries are produced locally with tools/export. Add your own entries in <app-support>/models/catalog.user.json.",
+  "notes": "Model registry. Each entry is a model.json spec plus install information. Download URLs point at Hugging Face and should be re-checked when a model repo changes; 'export' entries are produced locally with tools/export. Add your own entries in <app-support>/models/catalog.user.json. 'auto' sets the models installed automatically: the best per role for a device's memory class (min_device_gb, nominal size), later rows overriding earlier ones; a model that does not fit the app's memory limit falls back to a lower row.",
+  "auto": [
+    {
+      "min_device_gb": 0,
+      "models": {
+        "frame_encoder": "siglip2-base-p16-224",
+        "verifier": "qwen3.5-0.8b-q4_k_m",
+        "transcriber": "whisper-base",
+        "segmenter": "sam2.1-hiera-tiny"
+      }
+    },
+    {
+      "min_device_gb": 5.5,
+      "models": {
+        "verifier": "qwen3-vl-2b-instruct-q4_k_m",
+        "transcriber": "whisper-large-v3-turbo-q5_0",
+        "segmenter": "sam2.1-hiera-small"
+      }
+    },
+    {
+      "min_device_gb": 11,
+      "models": { "verifier": "qwen3-vl-4b-instruct-q4_k_m" }
+    },
+    {
+      "min_device_gb": 15,
+      "desktop_only": true,
+      "models": { "frame_encoder": "siglip2-large-p16-256" }
+    }
+  ],
   "models": [
     {
       "id": "siglip2-base-p16-224",

@@ -12,6 +12,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:easy_mam/domain/entities/app_settings.dart';
+
+import 'package:easy_mam/features/activity/file_history.dart';
+
 import '../helpers/fakes.dart';
 
 /// A job that logs, warns, then fails like the core does for an unindexed video.
@@ -95,7 +99,7 @@ void main() {
   });
 
   testWidgets('the Activity page shows steps, the failure and what to try', (tester) async {
-    final h = TestHarness(engine: _FailingEngine());
+    final h = TestHarness(engine: _FailingEngine(), settings: const AppSettings(developerMode: true));
     tester.view.physicalSize = const Size(1440, 920);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -121,7 +125,7 @@ void main() {
     expect(find.text('Writing script'), findsWidgets);
     expect(find.text('Failed'), findsWidgets);
     expect(find.text('What went wrong'), findsOneWidget);
-    expect(find.textContaining('Index it again from the Library'), findsOneWidget);
+    expect(find.textContaining('Analyse it again from the Library'), findsOneWidget);
     expect(find.text('Tagging objects and actions'), findsWidgets);
     final coreml = find.byWidgetPredicate((w) => w is LogLine && w.entry.message.contains("provider 'coreml' failed"));
     await tester.scrollUntilVisible(coreml, 200, scrollable: find.byType(Scrollable).last);
@@ -131,5 +135,88 @@ void main() {
     await tester.tap(find.text('Engine log'));
     await tester.pump();
     expect(find.text('The engine has not logged anything yet.'), findsOneWidget);
+  });
+
+  testWidgets('without developer mode, Activity shows each file as a plain time-lapse', (tester) async {
+    final h = TestHarness(engine: _FailingEngine());
+    tester.view.physicalSize = const Size(393, 852) * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: h.overrides(),
+        child: const EasyMamApp(initialLocation: '/activity'),
+      ),
+    );
+    await tester.pump();
+    final container = ProviderScope.containerOf(tester.element(find.byType(EasyMamApp)));
+    final job = container.read(analysisEngineProvider).analyze(const AnalyzeRequest(video: '/videos/holiday.mp4'));
+    unawaited(job.events.drain<void>());
+    job.result.ignore();
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    expect(find.text('holiday.mp4'), findsOneWidget);
+    expect(find.textContaining("Couldn't finish"), findsWidgets);
+    await tester.tap(find.text('holiday.mp4'));
+    await tester.pumpAndSettle();
+    expect(find.text('Spotting topics and objects'), findsOneWidget); // the engine's "tags" step
+    // No logs, engine stages or model names.
+    expect(find.text('Engine log'), findsNothing);
+    expect(find.textContaining('coreml'), findsNothing);
+    expect(find.text('Tagging objects and actions'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('file histories fold engine stages into plain steps without model names', () {
+    final t0 = DateTime(2026, 10, 2, 9);
+    ActivityStep step(String stage, int from, int to) =>
+        ActivityStep(
+            stage: stage,
+            startedAt: t0.add(Duration(seconds: from)),
+          )
+          ..endedAt = t0.add(Duration(seconds: to))
+          ..status = StepStatus.done;
+    final index =
+        ActivityRecord(
+            id: 'a',
+            kind: ActivityKind.indexing,
+            subject: 'trip.mp4',
+            subjectPath: '/v/trip.mp4',
+            startedAt: t0,
+          )
+          ..steps.addAll([step('preparing', 0, 1), step('indexing', 1, 9), step('saving', 9, 10)])
+          ..endedAt = t0.add(const Duration(seconds: 10))
+          ..status = ActivityStatus.succeeded;
+    final analyze =
+        ActivityRecord(
+            id: 'b',
+            kind: ActivityKind.analyze,
+            subject: 'trip.mp4',
+            subjectPath: '/v/trip.mp4',
+            startedAt: t0.add(const Duration(seconds: 11)),
+          )
+          ..steps.addAll([
+            step('tags', 11, 12),
+            step('loading_transcriber', 12, 13),
+            step('audio', 13, 14),
+            step('speech', 14, 20),
+            step('loading_describer', 20, 25),
+            step('scenes', 25, 60),
+          ])
+          ..endedAt = t0.add(const Duration(seconds: 60))
+          ..status = ActivityStatus.succeeded;
+    final search = ActivityRecord(id: 'c', kind: ActivityKind.search, subject: 'dogs', startedAt: t0);
+    final histories = fileHistories([analyze, search, index]);
+    expect(histories, hasLength(1));
+    final steps = histories.single.steps();
+    expect(
+      [for (final s in steps) s.stage],
+      [HistoryStage.open, HistoryStage.frames, HistoryStage.topics, HistoryStage.speech, HistoryStage.scenes],
+    );
+    expect(steps[3].elapsed(t0), const Duration(seconds: 8)); // loading + audio + speech
+    expect(steps[4].elapsed(t0), const Duration(seconds: 40)); // the model load counts toward scenes
+    expect(histories.single.elapsed(t0), const Duration(seconds: 60));
   });
 }

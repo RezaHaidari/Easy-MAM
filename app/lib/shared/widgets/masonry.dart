@@ -81,6 +81,12 @@ class RenderMasonry extends RenderBox
       }
       child.layout(BoxConstraints.tightFor(width: colWidth), parentUsesSize: true);
       final data = child.parentData! as MasonryParentData;
+      if (child.size.height <= 0) {
+        // Hidden (e.g. filtered out): takes no place and no spacing.
+        data.offset = Offset(col * (colWidth + _spacing), heights[col]);
+        child = data.nextSibling;
+        continue;
+      }
       final top = heights[col] + (used[col] ? _runSpacing : 0);
       data.offset = Offset(col * (colWidth + _spacing), top);
       heights[col] = top + child.size.height;

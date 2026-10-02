@@ -121,6 +121,8 @@ class EmaiEngine {
           'validate' => b.emai_validate_model(handle, a),
           'reconfigure' => b.emai_engine_reconfigure(handle, a),
           'analysis' => b.emai_get_analysis(handle, a),
+          'media_key' => b.emai_media_key(handle, a),
+          'forget' => b.emai_forget(handle, a),
           'trim' => b.emai_engine_trim(handle, int.parse(arg)),
           'memory' => b.emai_memory_info(handle),
           _ => b.emai_list_backends(handle),
@@ -160,10 +162,17 @@ class EmaiEngine {
   ).map((b) => BackendInfo.fromJson(asMap(b))).toList(growable: false);
 
   /// The stored analysis of a video, or null when it was never analyzed.
-  Future<VideoAnalysis?> analysis(String videoPath) async {
-    final a = (await _call('analysis', jsonEncode({'video': videoPath})))['analysis'];
+  Future<VideoAnalysis?> analysis(String videoPath, {String? key}) async {
+    final a = (await _call('analysis', jsonEncode({'video': videoPath, 'key': ?key})))['analysis'];
     return a is Map ? VideoAnalysis.fromJson(asMap(a)) : null;
   }
+
+  /// The cache key of a file (its content fingerprint). Requests that pass it as `key` do
+  /// not read the file to identify it.
+  Future<String> mediaKey(String path) async => (await _call('media_key', jsonEncode({'video': path})))['key'] as String;
+
+  /// Deletes everything cached for [key] (index, analysis, proxy); false when nothing was.
+  Future<bool> forget(String key) async => (await _call('forget', jsonEncode({'key': key})))['removed'] == true;
 
   /// Give memory back now: 0 = free heap, 1 = also idle models' working buffers
   /// and caches, 2 = also unload idle models. Models in use are not touched.

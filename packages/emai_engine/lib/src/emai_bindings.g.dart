@@ -25,6 +25,34 @@ class EmaiBindings {
   late final _emai_abi_versionPtr = _lookup<ffi.NativeFunction<ffi.Int32 Function()>>('emai_abi_version');
   late final _emai_abi_version = _emai_abi_versionPtr.asFunction<int Function()>();
 
+  /// Still images: request {"image", "depth": "quick|standard|deep", "force"}. Tags, a full description,
+  /// located objects with boxes and (with a segmenter model) pixel masks; read back with emai_get_analysis
+  /// ({"video": <image path>}).
+  int emai_analyze_image(
+    ffi.Pointer<emai_engine> engine,
+    ffi.Pointer<ffi.Char> request_json,
+    emai_event_callback callback,
+    ffi.Pointer<ffi.Void> user_data,
+  ) {
+    return _emai_analyze_image(engine, request_json, callback, user_data);
+  }
+
+  late final _emai_analyze_imagePtr =
+      _lookup<
+        ffi.NativeFunction<
+          emai_job_id Function(
+            ffi.Pointer<emai_engine>,
+            ffi.Pointer<ffi.Char>,
+            emai_event_callback,
+            ffi.Pointer<ffi.Void>,
+          )
+        >
+      >('emai_analyze_image');
+  late final _emai_analyze_image = _emai_analyze_imagePtr
+      .asFunction<
+        int Function(ffi.Pointer<emai_engine>, ffi.Pointer<ffi.Char>, emai_event_callback, ffi.Pointer<ffi.Void>)
+      >();
+
   /// "Describe everything": request {"video", "depth": "quick|standard|deep", "stages": [...]}.
   /// Emits "annotation" events as the time-coded script is extracted. Needs an indexed video.
   int emai_analyze_video(
@@ -48,32 +76,6 @@ class EmaiBindings {
         >
       >('emai_analyze_video');
   late final _emai_analyze_video = _emai_analyze_videoPtr
-      .asFunction<
-        int Function(ffi.Pointer<emai_engine>, ffi.Pointer<ffi.Char>, emai_event_callback, ffi.Pointer<ffi.Void>)
-      >();
-
-  /// Still images: request {"image", "depth", "force"}.
-  int emai_analyze_image(
-    ffi.Pointer<emai_engine> engine,
-    ffi.Pointer<ffi.Char> request_json,
-    emai_event_callback callback,
-    ffi.Pointer<ffi.Void> user_data,
-  ) {
-    return _emai_analyze_image(engine, request_json, callback, user_data);
-  }
-
-  late final _emai_analyze_imagePtr =
-      _lookup<
-        ffi.NativeFunction<
-          emai_job_id Function(
-            ffi.Pointer<emai_engine>,
-            ffi.Pointer<ffi.Char>,
-            emai_event_callback,
-            ffi.Pointer<ffi.Void>,
-          )
-        >
-      >('emai_analyze_image');
-  late final _emai_analyze_image = _emai_analyze_imagePtr
       .asFunction<
         int Function(ffi.Pointer<emai_engine>, ffi.Pointer<ffi.Char>, emai_event_callback, ffi.Pointer<ffi.Void>)
       >();
@@ -115,6 +117,18 @@ class EmaiBindings {
   late final _emai_engine_reconfigure = _emai_engine_reconfigurePtr
       .asFunction<ffi.Pointer<ffi.Char> Function(ffi.Pointer<emai_engine>, ffi.Pointer<ffi.Char>)>();
 
+  /// Pause (1) or resume (0) all work: running and queued jobs wait at their next safe
+  /// point (between model runs, so no GPU work is in flight) until resumed. Used when a
+  /// mobile app leaves the foreground. Jobs can still be cancelled while paused.
+  void emai_engine_set_paused(ffi.Pointer<emai_engine> engine, int paused) {
+    return _emai_engine_set_paused(engine, paused);
+  }
+
+  late final _emai_engine_set_pausedPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<emai_engine>, ffi.Int32)>>('emai_engine_set_paused');
+  late final _emai_engine_set_paused = _emai_engine_set_pausedPtr
+      .asFunction<void Function(ffi.Pointer<emai_engine>, int)>();
+
   /// Give memory back now instead of waiting for the idle timers (runtime.memory):
   /// level 0 returns freed heap to the OS, 1 also releases idle models' working
   /// buffers and caches, 2 also unloads idle models. Models used by running jobs
@@ -140,6 +154,19 @@ class EmaiBindings {
         'emai_extract_thumbnail',
       );
   late final _emai_extract_thumbnail = _emai_extract_thumbnailPtr
+      .asFunction<ffi.Pointer<ffi.Char> Function(ffi.Pointer<emai_engine>, ffi.Pointer<ffi.Char>)>();
+
+  /// Request {"key"}; deletes everything cached for it (index, analysis, proxy). Envelope
+  /// with {"removed": bool}.
+  ffi.Pointer<ffi.Char> emai_forget(ffi.Pointer<emai_engine> engine, ffi.Pointer<ffi.Char> request_json) {
+    return _emai_forget(engine, request_json);
+  }
+
+  late final _emai_forgetPtr =
+      _lookup<ffi.NativeFunction<ffi.Pointer<ffi.Char> Function(ffi.Pointer<emai_engine>, ffi.Pointer<ffi.Char>)>>(
+        'emai_forget',
+      );
+  late final _emai_forget = _emai_forgetPtr
       .asFunction<ffi.Pointer<ffi.Char> Function(ffi.Pointer<emai_engine>, ffi.Pointer<ffi.Char>)>();
 
   /// Request {"video"}; envelope with {"analysis": {...} | null}.
@@ -200,8 +227,29 @@ class EmaiBindings {
   late final _emai_list_backends = _emai_list_backendsPtr
       .asFunction<ffi.Pointer<ffi.Char> Function(ffi.Pointer<emai_engine>)>();
 
-  /// Envelope with {"rss_bytes", "physical_bytes", "budget_bytes",
-  /// "models": [{"role", "id", "bytes", "state": "active|ready|light", "idle_sec"}], "cache": {...}}.
+  /// Cache keys. Results are cached per media under a key, by default the content
+  /// fingerprint of the file (size + first and last MiB), computed from the file on each
+  /// request. Every request that names media ("video" / "image", search "videos" entries as
+  /// {"path", "key"}) also accepts "key": the cache is then used without reading the file
+  /// for it (keys are 1-64 characters of [A-Za-z0-9._-]; media without a file of its own,
+  /// like a Photos asset, may use any stable key). Index, analyze and image results carry
+  /// the key as "fingerprint". */
+  /// /* Request {"video"}; envelope with {"key"}: the fingerprint of the file.
+  ffi.Pointer<ffi.Char> emai_media_key(ffi.Pointer<emai_engine> engine, ffi.Pointer<ffi.Char> request_json) {
+    return _emai_media_key(engine, request_json);
+  }
+
+  late final _emai_media_keyPtr =
+      _lookup<ffi.NativeFunction<ffi.Pointer<ffi.Char> Function(ffi.Pointer<emai_engine>, ffi.Pointer<ffi.Char>)>>(
+        'emai_media_key',
+      );
+  late final _emai_media_key = _emai_media_keyPtr
+      .asFunction<ffi.Pointer<ffi.Char> Function(ffi.Pointer<emai_engine>, ffi.Pointer<ffi.Char>)>();
+
+  /// Envelope with {"rss_bytes", "physical_bytes", "device_bytes", "available_bytes", "budget_bytes",
+  /// "paused", "models": [{"role", "id", "bytes", "state": "active|ready|light", "idle_sec"}], "cache": {...}}.
+  /// physical_bytes is the memory this process may use (on iOS the per-app limit);
+  /// available_bytes is null where the system has no per-app limit.
   ffi.Pointer<ffi.Char> emai_memory_info(ffi.Pointer<emai_engine> engine) {
     return _emai_memory_info(engine);
   }
@@ -210,18 +258,6 @@ class EmaiBindings {
       _lookup<ffi.NativeFunction<ffi.Pointer<ffi.Char> Function(ffi.Pointer<emai_engine>)>>('emai_memory_info');
   late final _emai_memory_info = _emai_memory_infoPtr
       .asFunction<ffi.Pointer<ffi.Char> Function(ffi.Pointer<emai_engine>)>();
-
-  /// Pause (1) or resume (0) all work: running and queued jobs wait at their next safe
-  /// point (between model runs, so no GPU work is in flight) until resumed. Used when a
-  /// mobile app leaves the foreground. Jobs can still be cancelled while paused.
-  void emai_engine_set_paused(ffi.Pointer<emai_engine> engine, int paused) {
-    return _emai_engine_set_paused(engine, paused);
-  }
-
-  late final _emai_engine_set_pausedPtr =
-      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<emai_engine>, ffi.Int32)>>('emai_engine_set_paused');
-  late final _emai_engine_set_paused = _emai_engine_set_pausedPtr
-      .asFunction<void Function(ffi.Pointer<emai_engine>, int)>();
 
   /// Envelope with {"info": {...}} describing the video.
   ffi.Pointer<ffi.Char> emai_probe_video(ffi.Pointer<emai_engine> engine, ffi.Pointer<ffi.Char> video_path) {
@@ -328,7 +364,7 @@ class EmaiBindings {
   late final _emai_version_info = _emai_version_infoPtr.asFunction<ffi.Pointer<ffi.Char> Function()>();
 }
 
-const int EMAI_ABI_VERSION = 5;
+const int EMAI_ABI_VERSION = 6;
 
 final class emai_engine extends ffi.Opaque {}
 

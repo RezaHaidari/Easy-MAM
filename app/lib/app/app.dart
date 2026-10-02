@@ -6,9 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/library/library_controller.dart';
+import '../features/library/sources_controller.dart';
 import '../platform/background_work.dart';
 import '../features/models/models_controller.dart';
 import '../features/settings/settings_controller.dart';
+import '../features/setup/setup_controller.dart';
 import '../l10n/app_localizations.dart';
 import 'providers.dart';
 import 'router.dart';
@@ -26,7 +28,10 @@ class EasyMamApp extends ConsumerStatefulWidget {
 }
 
 class _EasyMamAppState extends ConsumerState<EasyMamApp> with WidgetsBindingObserver {
-  late final GoRouter _router = buildRouter(initialLocation: widget.initialLocation);
+  // The setup screen comes first while the app downloads its models.
+  late final GoRouter _router = buildRouter(
+    initialLocation: ref.read(setupProvider).showSplash ? '/setup' : widget.initialLocation,
+  );
 
   // Minimized / hidden: models stay loaded (ready when the user comes back) but their
   // working buffers and caches are released. Memory pressure: unload idle models too.
@@ -49,6 +54,8 @@ class _EasyMamAppState extends ConsumerState<EasyMamApp> with WidgetsBindingObse
     WidgetsBinding.instance.addObserver(this);
     // Pauses work when a phone or tablet leaves the app, keeps it going where the system allows.
     ref.read(backgroundWorkProvider);
+    // Watched folders and libraries (and files added one by one) are kept in step.
+    ref.read(sourcesProvider);
     if (widget.openFiles.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => ref.read(libraryProvider.notifier).importPaths(widget.openFiles).ignore(),
@@ -66,6 +73,12 @@ class _EasyMamAppState extends ConsumerState<EasyMamApp> with WidgetsBindingObse
   @override
   Widget build(BuildContext context) {
     ref.watch(engineSyncProvider); // push configuration changes to the engine
+    // Setup screen while models download (until the user continues), then the library.
+    ref.listen(setupProvider.select((s) => (s.showSplash, s.active)), (previous, next) {
+      final atSetup = _router.state.uri.path == '/setup';
+      if (next.$1 && !atSetup) _router.go('/setup');
+      if (atSetup && (!next.$2 || (previous?.$1 == true && !next.$1))) _router.go('/');
+    });
     final themeMode = ref.watch(settingsProvider.select((s) => s.themeMode));
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,

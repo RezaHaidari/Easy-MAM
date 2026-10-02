@@ -9,6 +9,8 @@ import 'package:easy_mam/core/json.dart';
 import 'package:easy_mam/data/engine/fake_analysis_engine.dart';
 import 'package:easy_mam/domain/entities/activity.dart';
 import 'package:easy_mam/domain/entities/app_settings.dart';
+import 'package:easy_mam/domain/entities/auto_models.dart';
+import 'package:easy_mam/domain/entities/library_source.dart';
 import 'package:easy_mam/domain/entities/model_descriptor.dart';
 import 'package:easy_mam/domain/entities/search_label.dart';
 import 'package:easy_mam/domain/entities/video_item.dart';
@@ -35,6 +37,12 @@ class InMemoryLibraryRepository implements LibraryRepository {
   Future<void> deleteVideoData(String id) async => labels.remove(id);
   @override
   String posterPathFor(String id) => '/nonexistent/$id.jpg';
+
+  var sources = <LibrarySource>[];
+  @override
+  Future<List<LibrarySource>> loadSources() async => sources;
+  @override
+  Future<void> saveSources(List<LibrarySource> list) async => sources = [...list];
 }
 
 class InMemoryActivityRepository implements ActivityRepository {
@@ -70,9 +78,16 @@ class InMemoryModelRepository implements ModelRepository {
   Future<Map<String, String>> installed() async => installedDirs;
   @override
   Future<void> install(ModelDescriptor m, {void Function(DownloadProgress)? onProgress, CancelSignal? cancel}) async {
-    onProgress?.call(const DownloadProgress(50, 100));
+    if (installing case final run?) {
+      await run(m, onProgress);
+    } else {
+      onProgress?.call(const DownloadProgress(50, 100));
+    }
     installedDirs[m.id] = '/models/${m.id}';
   }
+
+  /// Scripts a download (progress, waiting, failing by throwing).
+  Future<void> Function(ModelDescriptor model, void Function(DownloadProgress)? onProgress)? installing;
 
   @override
   Future<void> remove(String id) async => installedDirs.remove(id);
@@ -144,6 +159,7 @@ class TestHarness {
     AppSettings settings = const AppSettings(),
     FakeAnalysisEngine? engine,
     bool mobile = false,
+    this.device,
   }) : platform = FakePlatformServices(mobile: mobile),
        library = InMemoryLibraryRepository()..videos = [...videos],
        settingsRepo = InMemorySettingsRepository()..settings = settings,
@@ -159,17 +175,26 @@ class TestHarness {
   final FakePlatformServices platform;
   final activity = InMemoryActivityRepository();
 
+  /// A data folder of its own (written-out Photos items, converted photos).
+  final paths = AppPaths(Directory.systemTemp.createTempSync('emai_harness'));
+
+  /// The device models are chosen for; null keeps automatic setup off.
+  final DeviceProfile? device;
+
   List<Override> overrides() => [
     bootstrapProvider.overrideWithValue(
       BootstrapData(
-        paths: AppPaths(Directory.systemTemp),
+        paths: paths,
         settings: settingsRepo.settings,
         pipelineDefaults: pipelineDefaults(),
         catalog: models.models,
         installedModels: models.installedDirs,
         videos: library.videos,
+        sources: library.sources,
+        autoTiers: parseAutoTiers(jsonDecode(File(repoPath('config/models.catalog.json')).readAsStringSync())),
       ),
     ),
+    deviceProfileProvider.overrideWithValue(device),
     engineBackendProvider.overrideWithValue(engine),
     libraryRepositoryProvider.overrideWithValue(library),
     activityRepositoryProvider.overrideWithValue(activity),
@@ -208,9 +233,81 @@ class FakePlatformServices implements PlatformServices {
   Future<List<String>> pickMedia({required Iterable<String> extensions, String? title, String? button}) async =>
       nextPick;
   @override
-  Future<List<String>> pickPhotos() async => nextPick;
+  Future<PhotoPick> pickPhotos() async => PhotoPick(assets: nextAssets, files: nextPick);
   @override
   Future<List<String>> pickFiles() async => nextPick;
+
+  /// What the next pickPhotos returns from the library; the next pickFolder.
+  List<PhotoAsset> nextAssets = const [];
+  String? nextFolder;
+
+  /// A scripted Photos library: its items, albums and access.
+  final photos = <String, PhotoAsset>{};
+  Map<String, List<String>> albums = const {};
+  PhotosAccess photoAccess = PhotosAccess.full;
+  bool watchingPhotos = false;
+  final photosChangedEvents = StreamController<void>.broadcast();
+  final forgotten = <String>[];
+  final materialized = <String>[];
+
+  /// Files that "moved" while the app was closed (restoreAccess).
+  Map<String, String> moved = const {};
+
+  @override
+  Future<String?> pickFolder() async => nextFolder;
+  @override
+  Future<Map<String, String>> restoreAccess() async => moved;
+  @override
+  Future<void> forgetAccess(String path) async => forgotten.add(path);
+  @override
+  Future<bool> ensureLocal(String path) async => File(path).existsSync();
+  @override
+  Future<bool> convertImage(String source, String target) async {
+    File(target).writeAsBytesSync(File(source).readAsBytesSync());
+    return true;
+  }
+
+  @override
+  Future<PhotosAccess> photosAccess({bool request = false}) async => photoAccess;
+  @override
+  Future<void> watchPhotos(bool on) async => watchingPhotos = on;
+  @override
+  Stream<void> get photosChanged => photosChangedEvents.stream;
+
+  /// Ids of the library when the last token was given out (to compute changes).
+  final _snapshots = <String, Set<String>>{};
+
+  @override
+  Future<PhotoChanges> photoChanges(String? token) async {
+    final now = Set.of(photos.keys);
+    final next = 't${_snapshots.length + 1}';
+    _snapshots[next] = now;
+    final before = token == null ? null : _snapshots[token];
+    if (before == null) return PhotoChanges(added: photos.values.toList(), token: next, reset: true);
+    return PhotoChanges(
+      added: [for (final id in now.difference(before)) photos[id]!],
+      removed: before.difference(now).toList(),
+      token: next,
+    );
+  }
+
+  @override
+  Future<List<PhotoAsset>> photoAssets(List<String> ids) async => [for (final id in ids) ?photos[id]];
+  @override
+  Future<Map<String, List<String>>> photoAlbums() async => albums;
+  @override
+  Future<bool> photoThumbnail(String id, String output, {int maxSide = 480}) async => photos.containsKey(id);
+
+  @override
+  Future<String?> materializePhoto(String id, {required String directory, required String name}) async {
+    final asset = photos[id];
+    if (asset == null) return null;
+    materialized.add(id);
+    final file = File('$directory/$name.${asset.isVideo ? 'mov' : 'jpg'}')
+      ..parent.createSync(recursive: true)
+      ..writeAsBytesSync(const [0]);
+    return file.path;
+  }
   @override
   Stream<List<String>> get openedFiles => opened.stream;
   @override
@@ -221,6 +318,32 @@ class FakePlatformServices implements PlatformServices {
   Future<void> share(List<String> paths, {Rect? origin}) async => shared.add(paths);
   @override
   Future<void> reveal(String path) async => shared.add([path]);
+
+  NetworkKind network = NetworkKind.wifi;
+
+  final bgTasks = StreamController<String>.broadcast();
+  final bgExpired = StreamController<String>.broadcast();
+  final finishedTasks = <String>[];
+  (bool, bool)? scheduled;
+
+  bool keepRunning = false;
+
+  @override
+  Future<void> setKeepRunning(bool on) async => keepRunning = on;
+  @override
+  Future<void> backgroundReady() async {}
+  @override
+  Future<void> scheduleBackgroundTasks({required bool refresh, required bool process}) async =>
+      scheduled = (refresh, process);
+  @override
+  Stream<String> get backgroundTasks => bgTasks.stream;
+  @override
+  Stream<String> get backgroundTaskExpired => bgExpired.stream;
+  @override
+  Future<void> finishBackgroundTask(String kind, {bool success = true}) async => finishedTasks.add(kind);
+
+  @override
+  Future<NetworkKind> networkKind() async => network;
   @override
   Future<void> excludeFromBackup(String path) async {}
   @override

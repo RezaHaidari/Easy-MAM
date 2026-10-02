@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:emai_engine/emai_engine.dart' show Annotation, SegmentResult, SegmentStatus, VideoAnalysis;
 import 'package:flutter/foundation.dart';
@@ -22,6 +23,7 @@ import '../../domain/entities/video_item.dart';
 import '../../domain/services/media_player.dart';
 import '../../shared/widgets/notice_banner.dart';
 import '../library/library_controller.dart';
+import '../library/media_files.dart';
 import '../models/models_controller.dart';
 import '../script/script_controller.dart';
 import '../script/widgets/keywords_panel.dart';
@@ -29,6 +31,7 @@ import '../script/widgets/script_panel.dart';
 import '../settings/settings_controller.dart';
 import 'playback_clock.dart';
 import 'widgets/search_panel.dart';
+import 'widgets/phone_player.dart';
 import 'widgets/timeline.dart';
 import 'workspace_controller.dart';
 
@@ -66,7 +69,9 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
     final position = _clock.position.value;
     final playing = _clock.playing.value;
     setState(() => _usingProxy = proxy);
-    await _player.open(proxy ? video.proxyPath! : video.path);
+    final path = proxy ? video.proxyPath! : await ref.read(mediaFilesProvider).local(video);
+    if (path == null || !mounted) return;
+    await _player.open(path);
     _clock.seek(position);
     if (playing) await _player.play();
   }
@@ -98,16 +103,25 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
     _tabs = TabController(length: _Tab.values.length, vsync: this, initialIndex: initialTab.index);
     if (video != null) {
       _usingProxy = ref.read(settingsProvider).proxyPreview && _proxyAvailable(video);
-      final path = _usingProxy ? video.proxyPath! : video.path;
-      if (File(path).existsSync()) {
-        unawaited(_player.open(path).then((_) => start == null ? null : _seek(start)));
-      }
+      // Photos videos are written out first; files play where they are.
+      final source = _usingProxy ? Future.value(video.proxyPath) : ref.read(mediaFilesProvider).local(video);
+      unawaited(
+        source.then((path) async {
+          if (path == null || !mounted || !File(path).existsSync()) return;
+          await _player.open(path);
+          if (start != null) _seek(start);
+        }),
+      );
     }
     if (start != null) _position.value = start;
   }
 
   @override
   void dispose() {
+    if (_fullscreen) {
+      unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+    }
+    unawaited(SystemChrome.setPreferredOrientations(const []));
     _tabs.dispose();
     _clock.dispose();
     unawaited(_player.dispose());
@@ -207,7 +221,7 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
     final mode = _mode ?? settings.defaultMode;
     final indexState = ref.read(libraryProvider.notifier).indexStateOf(video);
     final indexProgress = library.progress[video.id];
-    final fileMissing = !File(video.path).existsSync();
+    final fileMissing = !ref.read(libraryProvider.notifier).fileExists(video);
 
     ref.listen(workspaceProvider(widget.videoId).select((s) => s.notice), (_, notice) {
       if (notice == null) return;
@@ -222,6 +236,35 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
     }
     if (video.durationSec > 0) _clock.duration = video.durationSec;
     final timelineLabels = [...ws.labels.where((l) => l.visible || l.id == ws.selectedLabelId), ..._lanes];
+
+    Widget timeline({required bool compact}) => TimelineView(
+      duration: video.durationSec > 0 ? video.durationSec : 1,
+      labels: timelineLabels,
+      position: _position,
+      playing: _clock.playing,
+      onScrubStart: _clock.beginScrub,
+      onScrub: _clock.scrubTo,
+      onScrubEnd: _clock.endScrub,
+      highlightedSegmentId: _hoveredEntry,
+      laneTitle: _laneTitle,
+      cuts: video.cuts,
+      thumbnails: video.thumbnails,
+      selectedLabelId: ws.selectedLabelId,
+      selectedSegmentId: ws.selectedSegmentId,
+      showRejected: ws.showRejected,
+      emptyHint: l10n.timelineEmpty,
+      onSeek: _seek,
+      compact: compact,
+      onSegmentTap: (label, segment) {
+        if (label.id.startsWith('@')) {
+          _tabs.animateTo(_Tab.script.index);
+          _scriptFollow.value = true;
+        } else {
+          _controller.selectSegment(label.id, segment.id);
+        }
+        _seek(segment.start);
+      },
+    );
 
     final main = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -257,33 +300,7 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
               : null,
         ),
         const SizedBox(height: Gap.sm),
-        TimelineView(
-          duration: video.durationSec > 0 ? video.durationSec : 1,
-          labels: timelineLabels,
-          position: _position,
-          playing: _clock.playing,
-          onScrubStart: _clock.beginScrub,
-          onScrub: _clock.scrubTo,
-          onScrubEnd: _clock.endScrub,
-          highlightedSegmentId: _hoveredEntry,
-          laneTitle: _laneTitle,
-          cuts: video.cuts,
-          thumbnails: video.thumbnails,
-          selectedLabelId: ws.selectedLabelId,
-          selectedSegmentId: ws.selectedSegmentId,
-          showRejected: ws.showRejected,
-          emptyHint: l10n.timelineEmpty,
-          onSeek: _seek,
-          onSegmentTap: (label, segment) {
-            if (label.id.startsWith('@')) {
-              _tabs.animateTo(_Tab.script.index);
-              _scriptFollow.value = true;
-            } else {
-              _controller.selectSegment(label.id, segment.id);
-            }
-            _seek(segment.start);
-          },
-        ),
+        timeline(compact: false),
       ],
     );
 
@@ -329,30 +346,32 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
       ],
     );
 
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.space): () => unawaited(_clock.togglePlay()),
-        const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _nudge(-5),
-        const SingleActivator(LogicalKeyboardKey.arrowRight): () => _nudge(5),
-        const SingleActivator(LogicalKeyboardKey.arrowLeft, shift: true): () => _nudge(-1),
-        const SingleActivator(LogicalKeyboardKey.arrowRight, shift: true): () => _nudge(1),
-        const SingleActivator(LogicalKeyboardKey.comma): () => unawaited(_clock.stepFrame(forward: false)),
-        const SingleActivator(LogicalKeyboardKey.period): () => unawaited(_clock.stepFrame()),
-        const SingleActivator(LogicalKeyboardKey.home): () => _seek(0),
-        const SingleActivator(LogicalKeyboardKey.end): () => _seek(video.durationSec),
-        const SingleActivator(LogicalKeyboardKey.keyJ): () => _jumpSegment(-1),
-        const SingleActivator(LogicalKeyboardKey.keyK): () => _jumpSegment(1),
-        const SingleActivator(LogicalKeyboardKey.slash): () => _searchFocus.requestFocus(),
-        const SingleActivator(LogicalKeyboardKey.keyF, control: true): () => _searchFocus.requestFocus(),
-        const SingleActivator(LogicalKeyboardKey.keyF, meta: true): () => _searchFocus.requestFocus(),
-      },
-      child: Focus(
-        focusNode: _pageFocus,
-        autofocus: true,
-        child: GestureDetector(
-          onTap: () => _pageFocus.requestFocus(),
-          behavior: HitTestBehavior.translucent,
-          child: Column(
+    // Phones: the player edge to edge with its controls over it; turned sideways (or
+    // full screen), only the player, with the script and search in a side sheet.
+    final screen = MediaQuery.sizeOf(context);
+    final phone = screen.shortestSide < 600;
+    final sideways = phone && screen.width > screen.height;
+    void back() => context.canPop() ? context.pop() : context.go('/');
+    Widget phonePlayer({required bool fullscreen}) => PhonePlayer(
+      view: _player.buildView(context),
+      clock: _clock,
+      duration: video.durationSec,
+      aspectRatio: video.aspectRatio,
+      fullscreen: fullscreen,
+      onFullscreen: _setFullscreen,
+      title: video.name,
+      onBack: () => _fullscreen ? _setFullscreen(false) : back(),
+      onPanel: () => _openPanel(side),
+    );
+    final Widget body;
+    if (phone && (sideways || _fullscreen)) {
+      body = phonePlayer(fullscreen: true);
+    } else if (phone) {
+      // Rebuilt when the keyboard comes up (the body shrinks), so the player can step aside.
+      body = LayoutBuilder(
+        builder: (context, _) {
+          final typing = View.of(context).viewInsets.bottom > 0;
+          return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _Header(
@@ -362,53 +381,163 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
                 indexStage: indexProgress?.stage,
                 exportEnabled: ws.labels.any((l) => l.segments.isNotEmpty),
                 scriptExportEnabled: analysis.annotations.isNotEmpty,
-                onBack: () => context.canPop() ? context.pop() : context.go('/'),
+                onBack: back,
                 onExport: (format) => _export(format, video, ws.labels),
                 onExportScript: (format) => _exportScript(format, video, analysis.analysis!),
               ),
-              Expanded(
-                child: LayoutBuilder(
+              if (fileMissing)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(context.gutter, 0, context.gutter, Gap.sm),
+                  child: NoticeBanner(tone: NoticeTone.error, message: l10n.fileMissing(video.name)),
+                ),
+              // While typing (keyboard up) the panel needs the room: the player steps aside.
+              if (!typing)
+                LayoutBuilder(
                   builder: (context, c) {
-                    final wide = c.maxWidth >= 980;
-                    if (wide) {
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(
-                            child: Padding(padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.lg, Gap.xl), child: main),
-                          ),
-                          const VerticalDivider(width: 1),
-                          SizedBox(width: 360, child: side),
-                        ],
-                      );
-                    }
-                    // Phone on its side: the player and timeline get the whole screen.
-                    if (c.maxHeight < 480 && c.maxWidth > c.maxHeight) {
-                      return Padding(padding: const EdgeInsets.fromLTRB(Gap.lg, 0, Gap.lg, Gap.sm), child: main);
-                    }
-                    final compact = WindowSize.of(context).isCompact;
-                    return Column(
-                      children: [
-                        Expanded(
-                          flex: compact ? 11 : 3,
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(Gap.lg, 0, Gap.lg, compact ? Gap.xs : Gap.md),
-                            child: main,
-                          ),
-                        ),
-                        const Divider(height: 1),
-                        Expanded(flex: compact ? 9 : 2, child: side),
-                      ],
-                    );
+                    // A tall video would push everything off the screen: it gets at most 40% of it.
+                    final height = math.min(c.maxWidth / math.max(video.aspectRatio, 1 / 3), screen.height * 0.4);
+                    return SizedBox(height: height, child: phonePlayer(fullscreen: false));
                   },
                 ),
-              ),
+              if (!typing)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(context.gutter - Gap.xs, Gap.sm, context.gutter, Gap.xs),
+                  child: timeline(compact: true),
+                ),
+              const Divider(height: 1),
+              Expanded(child: side),
             ],
+          );
+        },
+      );
+    } else {
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Header(
+            video: video,
+            indexState: indexState,
+            indexFraction: indexProgress?.fraction,
+            indexStage: indexProgress?.stage,
+            exportEnabled: ws.labels.any((l) => l.segments.isNotEmpty),
+            scriptExportEnabled: analysis.annotations.isNotEmpty,
+            onBack: back,
+            onExport: (format) => _export(format, video, ws.labels),
+            onExportScript: (format) => _exportScript(format, video, analysis.analysis!),
+          ),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, c) {
+                if (c.maxWidth >= 980) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: Padding(padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.lg, Gap.xl), child: main),
+                      ),
+                      const VerticalDivider(width: 1),
+                      SizedBox(width: 360, child: side),
+                    ],
+                  );
+                }
+                // Tablets upright: the player above, the panels below.
+                return Column(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: Padding(padding: const EdgeInsets.fromLTRB(Gap.lg, 0, Gap.lg, Gap.md), child: main),
+                    ),
+                    const Divider(height: 1),
+                    Expanded(flex: 2, child: side),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
+      );
+    }
+
+    // A page of its own (the route behind it must not show through).
+    return ColoredBox(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.space): () => unawaited(_clock.togglePlay()),
+          const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _nudge(-5),
+          const SingleActivator(LogicalKeyboardKey.arrowRight): () => _nudge(5),
+          const SingleActivator(LogicalKeyboardKey.arrowLeft, shift: true): () => _nudge(-1),
+          const SingleActivator(LogicalKeyboardKey.arrowRight, shift: true): () => _nudge(1),
+          const SingleActivator(LogicalKeyboardKey.comma): () => unawaited(_clock.stepFrame(forward: false)),
+          const SingleActivator(LogicalKeyboardKey.period): () => unawaited(_clock.stepFrame()),
+          const SingleActivator(LogicalKeyboardKey.home): () => _seek(0),
+          const SingleActivator(LogicalKeyboardKey.end): () => _seek(video.durationSec),
+          const SingleActivator(LogicalKeyboardKey.keyJ): () => _jumpSegment(-1),
+          const SingleActivator(LogicalKeyboardKey.keyK): () => _jumpSegment(1),
+          const SingleActivator(LogicalKeyboardKey.slash): () => _searchFocus.requestFocus(),
+          const SingleActivator(LogicalKeyboardKey.keyF, control: true): () => _searchFocus.requestFocus(),
+          const SingleActivator(LogicalKeyboardKey.keyF, meta: true): () => _searchFocus.requestFocus(),
+        },
+        child: Focus(
+          focusNode: _pageFocus,
+          autofocus: true,
+          child: GestureDetector(
+            onTap: () => _pageFocus.requestFocus(),
+            behavior: HitTestBehavior.translucent,
+            child: body,
           ),
         ),
       ),
     );
   }
+
+  bool _fullscreen = false;
+
+  /// Full screen on phones: sideways and without the system bars; back to upright after.
+  void _setFullscreen(bool on) {
+    setState(() => _fullscreen = on);
+    if (on) {
+      unawaited(
+        SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]),
+      );
+      unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky));
+    } else {
+      unawaited(SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]));
+      unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+      // Turning the phone sideways again shows the player full screen by itself.
+      Future<void>.delayed(const Duration(seconds: 1), () {
+        if (mounted && !_fullscreen) unawaited(SystemChrome.setPreferredOrientations(const []));
+      });
+    }
+  }
+
+  /// Full screen: the script, keywords and search slide in from the side.
+  void _openPanel(Widget side) => unawaited(
+    showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: MaterialLocalizations.of(context).closeButtonLabel,
+      barrierColor: Colors.black38,
+      transitionDuration: const Duration(milliseconds: 220),
+      pageBuilder: (context, _, _) => Align(
+        alignment: Alignment.centerRight,
+        child: Material(
+          elevation: 8,
+          child: SafeArea(
+            left: false,
+            child: SizedBox(width: math.min(400, MediaQuery.sizeOf(context).width * 0.6), child: side),
+          ),
+        ),
+      ),
+      transitionBuilder: (context, animation, _, child) => SlideTransition(
+        position: Tween(
+          begin: const Offset(1, 0),
+          end: Offset.zero,
+        ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
+        child: child,
+      ),
+    ),
+  );
 }
 
 class _Header extends StatelessWidget {

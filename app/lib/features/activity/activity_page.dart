@@ -14,10 +14,12 @@ import 'activity_controller.dart';
 import 'widgets/activity_detail.dart';
 import 'widgets/activity_list.dart';
 import 'widgets/engine_log_view.dart';
+import 'widgets/file_history_view.dart';
 
 enum _Tab { processes, engine }
 
-/// Every process the app ran, step by step, plus the raw engine log.
+/// What was done to each file (everyone), or in developer mode every process the app
+/// ran, step by step, plus the raw engine log.
 class ActivityPage extends ConsumerStatefulWidget {
   const ActivityPage({super.key, this.videoPath});
 
@@ -89,13 +91,39 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
     }
     final records = state.records;
     final selected = _selectedId == null ? null : state.byId(_selectedId!);
+    final canClear = records.any((r) => !r.isRunning);
+
+    // Everyone but developers: what was done to each file, without logs or model names.
+    if (!settings.developerMode) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PageHeader(
+            title: l10n.navActivity,
+            subtitle: l10n.historySubtitle,
+            actions: [
+              if (canClear)
+                WindowSize.of(context).isCompact
+                    ? IconButton(
+                        tooltip: l10n.activityClearHistory,
+                        icon: const Icon(Icons.delete_sweep_outlined),
+                        onPressed: _clearHistory,
+                      )
+                    : TextButton(onPressed: _clearHistory, child: Text(l10n.activityClearHistory)),
+            ],
+          ),
+          Expanded(
+            child: FileHistoryList(records: records, now: _now, openPath: widget.videoPath),
+          ),
+        ],
+      );
+    }
 
     final compact = WindowSize.of(context).isCompact;
     final mobile = ref.watch(platformServicesProvider).isMobile;
     final detailedLogs = settings.logLevel == 'debug';
     void setDetailedLogs(bool v) =>
         unawaited(ref.read(settingsProvider.notifier).update((s) => s.copyWith(logLevel: v ? 'debug' : 'info')));
-    final canClear = records.any((r) => !r.isRunning);
 
     // Phones: a process opened from the list gets the whole screen.
     if (compact && _tab == _Tab.processes && selected != null) {

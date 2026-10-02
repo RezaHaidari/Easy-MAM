@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:easy_mam/features/workspace/widgets/phone_player.dart';
+
 import '../helpers/fakes.dart';
 import 'app_flow_test.dart' show settle;
 import 'image_flow_test.dart' show sampleImage;
@@ -54,10 +56,75 @@ void main() {
         final phone = size.width < 600;
         final detail = route.startsWith('/video') || route.startsWith('/image');
         expect(find.byType(NavigationBar), phone && !detail ? findsOneWidget : findsNothing, reason: route);
-        expect(find.byType(NavigationRail), phone ? findsNothing : findsOneWidget, reason: route);
+        // A phone on its side gives videos and images the whole screen.
+        final sideways = size.shortestSide < 600 && size.width > size.height;
+        expect(
+          find.byType(NavigationRail),
+          phone || (sideways && detail) ? findsNothing : findsOneWidget,
+          reason: route,
+        );
       }
       await tester.pumpWidget(const SizedBox());
       debugDefaultTargetPlatformOverride = null;
     });
   }
+
+  testWidgets('phone detail pages: every tab, the keyboard and the image sheet fit', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    tester.view.physicalSize = const Size(375, 667) * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final h = TestHarness(
+      videos: [
+        sampleVideo(indexedWith: 'fake'),
+        sampleImage(),
+      ],
+      mobile: true,
+    );
+    Future<void> open(String route) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          key: ValueKey(route),
+          overrides: h.overrides(),
+          child: EasyMamApp(initialLocation: route),
+        ),
+      );
+      await settle(tester, steps: 10);
+    }
+
+    await open('/video/v1');
+    expect(find.byType(PhonePlayer), findsOneWidget);
+    for (final tab in ['Search', 'Script', 'Keywords']) {
+      await tester.tap(find.widgetWithText(Tab, tab));
+      await settle(tester, steps: 5);
+      expect(tester.takeException(), isNull, reason: tab);
+    }
+    // Typing a search with the keyboard up.
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300 * 3);
+    await tester.tap(find.widgetWithText(Tab, 'Search'));
+    await settle(tester, steps: 5);
+    expect(tester.takeException(), isNull, reason: 'keyboard');
+    tester.view.resetViewInsets();
+    await settle(tester, steps: 5);
+
+    // Full screen: only the player; the panels open from the side.
+    await tester.tap(find.byTooltip('Full screen'));
+    await settle(tester, steps: 5);
+    expect(find.byType(TabBar), findsNothing);
+    await tester.tap(find.byTooltip('Script'));
+    await settle(tester, steps: 10);
+    expect(find.byType(TabBar), findsOneWidget);
+    expect(tester.takeException(), isNull, reason: 'full screen');
+
+    await open('/image/i1');
+    final sheet = find.byType(DraggableScrollableSheet);
+    expect(sheet, findsOneWidget);
+    await tester.drag(find.byType(SingleChildScrollView).first, const Offset(0, -400));
+    await settle(tester, steps: 10);
+    await tester.drag(find.byType(SingleChildScrollView).first, const Offset(0, 600));
+    await settle(tester, steps: 10);
+    expect(tester.takeException(), isNull, reason: 'image sheet');
+    await tester.pumpWidget(const SizedBox());
+    debugDefaultTargetPlatformOverride = null;
+  });
 }

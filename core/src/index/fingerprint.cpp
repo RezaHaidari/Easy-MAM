@@ -1,5 +1,6 @@
 #include "index/fingerprint.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <format>
 #include <fstream>
@@ -45,6 +46,21 @@ std::string video_fingerprint(const fs::path& path) {
         h = fnv1a(h, buf.data(), static_cast<size_t>(in.gcount()));
     }
     return std::format("{:016x}", h);
+}
+
+bool valid_media_key(std::string_view key) {
+    if (key.empty() || key.size() > 64 || key == "." || key == "..") return false;
+    return std::all_of(key.begin(), key.end(), [](char c) {
+        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '.' || c == '_' ||
+               c == '-';
+    });
+}
+
+std::string media_key(const Json& request, const fs::path& path) {
+    const std::string key = get_or<std::string>(request, "key", "");
+    if (key.empty()) return video_fingerprint(path);
+    if (!valid_media_key(key)) throw Error(ErrorCode::InvalidArgument, "invalid media key '" + key + "'");
+    return key;
 }
 
 std::string short_hash(std::string_view text) {

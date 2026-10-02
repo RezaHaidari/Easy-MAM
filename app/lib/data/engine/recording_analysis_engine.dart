@@ -18,11 +18,18 @@ typedef ActivityContext = Map<String, String> Function(
 /// Wraps an [AnalysisEngine] and records every job (steps, log lines,
 /// warnings, outcome) for the Activity page. Events and results pass through unchanged.
 class RecordingAnalysisEngine implements AnalysisEngine {
-  RecordingAnalysisEngine(this._inner, {required this._recorder, required this._context});
+  RecordingAnalysisEngine(this._inner, {required this._recorder, required this._context, this.subjectOf});
 
   final AnalysisEngine _inner;
   final ActivityRecorder _recorder;
   final ActivityContext _context;
+
+  /// The library item a file stands for (name, path), when it is a temporary copy (a
+  /// Photos item written out, a converted photo): processes are recorded under the item.
+  final (String, String)? Function(String path)? subjectOf;
+
+  String _name(String path) => subjectOf?.call(path)?.$1 ?? p.basename(path);
+  String _path(String path) => subjectOf?.call(path)?.$2 ?? path;
 
   /// First step of every job: it waits for its lane and loads models before reporting progress.
   static const startingStage = 'starting';
@@ -44,7 +51,11 @@ class RecordingAnalysisEngine implements AnalysisEngine {
   Future<ThumbnailResult> extractPoster(String videoPath, String outputPath) =>
       _inner.extractPoster(videoPath, outputPath);
   @override
-  Future<VideoAnalysis?> analysis(String videoPath) => _inner.analysis(videoPath);
+  Future<VideoAnalysis?> analysis(String videoPath, {String? key}) => _inner.analysis(videoPath, key: key);
+  @override
+  Future<String> mediaKey(String path) => _inner.mediaKey(path);
+  @override
+  Future<bool> forget(String key) => _inner.forget(key);
   @override
   Future<List<String>> proxyEncoders() => _inner.proxyEncoders();
   @override
@@ -78,8 +89,8 @@ class RecordingAnalysisEngine implements AnalysisEngine {
     () => _inner.index(request),
     _recorder.start(
       ActivityKind.indexing,
-      p.basename(request.video),
-      subjectPath: request.video,
+      _name(request.video),
+      subjectPath: _path(request.video),
       context: {
         ..._context(ActivityKind.indexing),
         if (request.force) 'Re-index': 'yes',
@@ -101,8 +112,8 @@ class RecordingAnalysisEngine implements AnalysisEngine {
     () => _inner.query(request),
     _recorder.start(
       ActivityKind.query,
-      '"${request.query}" in ${p.basename(request.video)}',
-      subjectPath: request.video,
+      '"${request.query}" in ${_name(request.video)}',
+      subjectPath: _path(request.video),
       context: _context(ActivityKind.query, verify: request.verify),
     ),
     (r) => [
@@ -117,8 +128,8 @@ class RecordingAnalysisEngine implements AnalysisEngine {
     () => _inner.analyze(request),
     _recorder.start(
       ActivityKind.analyze,
-      p.basename(request.video),
-      subjectPath: request.video,
+      _name(request.video),
+      subjectPath: _path(request.video),
       context: _context(ActivityKind.analyze, depth: request.depth, language: request.language ?? 'auto'),
     ),
     (r) {
@@ -132,8 +143,8 @@ class RecordingAnalysisEngine implements AnalysisEngine {
     () => _inner.analyzeImage(request),
     _recorder.start(
       ActivityKind.image,
-      p.basename(request.image),
-      subjectPath: request.image,
+      _name(request.image),
+      subjectPath: _path(request.image),
       context: _context(ActivityKind.image, depth: request.depth),
     ),
     (r) {

@@ -128,8 +128,18 @@ class EngineConfig {
 }
 
 class IndexRequest {
-  const IndexRequest({required this.video, this.force = false, this.rebuildProxy = false, this.pipeline = const {}});
+  const IndexRequest({
+    required this.video,
+    this.key,
+    this.force = false,
+    this.rebuildProxy = false,
+    this.pipeline = const {},
+  });
   final String video;
+
+  /// The media's cache key ([EmaiEngine.mediaKey]) when known: the file is then not read
+  /// to identify it. Media without a file of its own (a Photos asset) can use any stable key.
+  final String? key;
   final bool force;
 
   /// Build the proxy again even if one with the current settings exists.
@@ -137,6 +147,7 @@ class IndexRequest {
   final JsonMap pipeline;
   JsonMap toJson() => {
     'video': video,
+    if (key != null) 'key': key,
     'force': force,
     if (rebuildProxy) 'rebuild_proxy': true,
     if (pipeline.isNotEmpty) 'pipeline': pipeline,
@@ -144,8 +155,12 @@ class IndexRequest {
 }
 
 class QueryRequest {
-  const QueryRequest({required this.video, required this.query, this.verify, this.pipeline = const {}});
+  const QueryRequest({required this.video, required this.query, this.key, this.verify, this.pipeline = const {}});
   final String video;
+
+  /// The media's cache key ([EmaiEngine.mediaKey]) when known: the file is then not read
+  /// to identify it. Media without a file of its own (a Photos asset) can use any stable key.
+  final String? key;
 
   /// Free text; alternative phrasings can be separated with `|`.
   final String query;
@@ -155,6 +170,7 @@ class QueryRequest {
   final JsonMap pipeline;
   JsonMap toJson() => {
     'video': video,
+    if (key != null) 'key': key,
     'query': query,
     if (verify != null) 'verify': verify,
     if (pipeline.isNotEmpty) 'pipeline': pipeline,
@@ -177,25 +193,34 @@ enum AnalysisStage { tags, speech, scenes }
 
 /// Analysis of a still image (see `emai_analyze_image`).
 class AnalyzeImageRequest {
-  const AnalyzeImageRequest({required this.image, this.depth = AnalysisDepth.standard, this.force = false});
+  const AnalyzeImageRequest({required this.image, this.key, this.depth = AnalysisDepth.standard, this.force = false});
   final String image;
+
+  /// The media's cache key ([EmaiEngine.mediaKey]) when known: the file is then not read
+  /// to identify it. Media without a file of its own (a Photos asset) can use any stable key.
+  final String? key;
   final AnalysisDepth depth;
 
   /// Recompute the embedding even when it is cached.
   final bool force;
 
-  JsonMap toJson() => {'image': image, 'depth': depth.name, if (force) 'force': true};
+  JsonMap toJson() => {'image': image, if (key != null) 'key': key, 'depth': depth.name, if (force) 'force': true};
 }
 
 class AnalyzeRequest {
   const AnalyzeRequest({
     required this.video,
+    this.key,
     this.depth = AnalysisDepth.standard,
     this.stages,
     this.language,
     this.pipeline = const {},
   });
   final String video;
+
+  /// The media's cache key ([EmaiEngine.mediaKey]) when known: the file is then not read
+  /// to identify it. Media without a file of its own (a Photos asset) can use any stable key.
+  final String? key;
   final AnalysisDepth depth;
 
   /// Null runs every stage.
@@ -207,6 +232,7 @@ class AnalyzeRequest {
 
   JsonMap toJson() => {
     'video': video,
+    if (key != null) 'key': key,
     'depth': depth.name,
     if (stages != null) 'stages': [for (final s in stages!) s.name],
     if (language != null) 'language': language,
@@ -218,6 +244,7 @@ class SearchRequest {
   const SearchRequest({
     required this.query,
     this.videos,
+    this.keys = const {},
     this.kinds,
     this.visual = true,
     this.limit = 100,
@@ -230,6 +257,9 @@ class SearchRequest {
   /// Videos to search; null searches every video in the engine cache.
   final List<String>? videos;
 
+  /// Cache keys of [videos] by path, where known: those files are not read at all.
+  final Map<String, String> keys;
+
   /// Restrict to annotation kinds (`scene`, `speech`, `tag`, `safety`, `visual`).
   final List<String>? kinds;
 
@@ -240,7 +270,11 @@ class SearchRequest {
 
   JsonMap toJson() => {
     'query': query,
-    if (videos != null) 'videos': videos,
+    if (videos != null)
+      'videos': [
+        for (final v in videos!)
+          if (keys[v] case final k?) {'path': v, 'key': k} else v,
+      ],
     if (kinds != null) 'kinds': kinds,
     'visual': visual,
     'limit': limit,

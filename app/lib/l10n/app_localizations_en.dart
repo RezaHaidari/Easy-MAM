@@ -48,7 +48,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get activityEmptyBody =>
-      'Import a video, search, or download a model. Each task appears here with its steps and messages.';
+      'Add a photo or video, or search. Each task appears here with its steps and messages.';
 
   @override
   String get activityEmptyTitle => 'Nothing here yet';
@@ -228,7 +228,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get activityViewForVideo => 'View activity';
+  String get activityViewForVideo => 'History';
 
   @override
   String activityWarnings(int count) {
@@ -554,8 +554,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The video could not be decoded. The file may be damaged or use a codec this build does not support.';
 
   @override
-  String get hintDiskFull =>
-      'The disk is full. Free some space (large model files and the analysis cache are good candidates), then try again.';
+  String get hintDiskFull => 'The device is full. Free some space, then try again.';
 
   @override
   String get hintDownload => 'Check your internet connection and free disk space, then try the download again.';
@@ -572,23 +571,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'A file could not be read or written. Check free disk space and that the folders are accessible.';
 
   @override
-  String get hintModel =>
-      'A model failed to load or run. Use Validate on the Models page; if it keeps failing, reinstall it or choose another model.';
+  String get hintModel => 'Part of the app\'s AI could not start. Try again; if it keeps failing, restart the app.';
 
   @override
-  String get hintNotFound =>
-      'A file or model folder is missing. Check that the video is still in place and the model is installed on the Models page.';
+  String get hintNotFound => 'The file was moved or deleted.';
 
   @override
-  String get hintNotIndexed =>
-      'The video has to be indexed first. Index it again from the Library; this is needed after changing the frame encoder.';
+  String get hintNotIndexed => 'This file has to be read again. Analyse it again from the Library.';
 
   @override
   String get hintUnavailable =>
       'The analysis engine could not be loaded. Reinstall the app, or copy the report and send it to support.';
 
   @override
-  String get hintUnsupported => 'This model or file type is not supported by this version of the app.';
+  String get hintUnsupported => 'This file type is not supported yet.';
 
   @override
   String get hintValidation => 'Some checks failed, so results may be wrong. Reinstall the model or export it again.';
@@ -772,7 +768,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get masksNeedModels =>
-      'Install a vision-language model and SAM 2.1 (Object masks) on the Models page to find and outline the objects in images.';
+      'Descriptions, objects and outlines appear as soon as the app has finished getting ready.';
 
   @override
   String get maxVerified => 'Moments verified per search';
@@ -828,16 +824,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get modeAccurate => 'Accurate';
 
   @override
-  String get modeAccurateTooltip => 'Also checks every result with the vision-language model and writes a caption';
+  String get modeAccurateTooltip => 'Also double-checks every result and writes a caption';
 
   @override
-  String get modeAccurateUnavailable => 'Install a verifier model to use Accurate mode';
+  String get modeAccurateUnavailable => 'Accurate mode is available once the app has finished getting ready';
 
   @override
   String get modeFast => 'Fast';
 
   @override
-  String get modeFastTooltip => 'Instant results from the frame encoder';
+  String get modeFastTooltip => 'Instant results';
 
   @override
   String get modelActive => 'Working';
@@ -904,7 +900,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noDescriptionYet => 'Analyze the image to get its description.';
 
   @override
-  String get noEncoderBanner => 'Install a frame encoder model to start analysing videos.';
+  String get noEncoderBanner => 'The app is still getting ready. Your files are analysed as soon as it is.';
 
   @override
   String get noKeywordsYet => 'Analyze the image to get its keywords.';
@@ -1480,7 +1476,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get statusWaitingForModel => 'Waiting for model';
+  String get statusWaitingForModel => 'Getting ready';
 
   @override
   String get tabDetails => 'Details';
@@ -1677,24 +1673,306 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get cellularDownloads => 'Download models over mobile data';
+  String get cellularDownloads => 'Download over mobile data';
 
   @override
   String get cellularDownloadsDescription =>
-      'Models are large (up to a few GB). Off: downloads wait for Wi-Fi; they continue in the background either way.';
+      'The app downloads its AI once (up to a few GB). Off: it waits for Wi-Fi, and continues in the background either way.';
 
   @override
   String get stoppedBySystem =>
       'The system closed the app twice while analysing this (the device ran out of memory), so it is not restarted automatically. Try again from the menu, or use smaller models.';
 
   @override
-  String get objectsNeedVlm =>
-      'Finding the objects in an image and writing its full description need a vision-language model (Qwen3-VL). Install one on the Models page.';
+  String get objectsNeedVlm => 'Descriptions and objects appear as soon as the app has finished getting ready.';
 
   @override
-  String get masksNeedSegmenter => 'Install SAM 2.1 (Object masks) on the Models page to outline the objects found.';
+  String get masksNeedSegmenter => 'Object outlines appear as soon as the app has finished getting ready.';
 
   @override
   String get deviceTooSmallForVlm =>
-      'This device does not have enough memory for a vision-language model, so images get tags and search but no description or objects.';
+      'This device does not have enough memory to describe images, so they get tags and search only.';
+
+  @override
+  String get searchSettings => 'Search settings';
+
+  @override
+  String get developerModeOn => 'Developer options are on: models, logs and advanced settings are shown.';
+
+  @override
+  String get storageUsed => 'Space used by the app';
+
+  @override
+  String get storageUsedDescription =>
+      'AI models, thumbnails and analysis results. Your photos and videos stay where they are.';
+
+  @override
+  String get sectionDeveloper => 'Developer';
+
+  @override
+  String get sectionDeveloperDescription => 'Models, engine logs and advanced settings.';
+
+  @override
+  String get developerMode => 'Developer options';
+
+  @override
+  String get developerModeDescription => 'Turn off to hide the technical parts again.';
+
+  @override
+  String get historySubtitle => 'What was done to each file, step by step.';
+
+  @override
+  String get historyEmptyBody =>
+      'Add photos or videos. Each file shows here with what was done to it and how long it took.';
+
+  @override
+  String get historyOpen => 'Opening the file';
+
+  @override
+  String get historyPreview => 'Making a smooth preview';
+
+  @override
+  String get historyFrames => 'Learning what it looks like';
+
+  @override
+  String get historyTopics => 'Spotting topics and objects';
+
+  @override
+  String get historySpeech => 'Listening to speech';
+
+  @override
+  String get historyScenes => 'Describing each scene';
+
+  @override
+  String get historyImage => 'Describing the image';
+
+  @override
+  String get historyOutlines => 'Outlining objects';
+
+  @override
+  String get historyReady => 'Ready';
+
+  @override
+  String get historyWorking => 'Working…';
+
+  @override
+  String get historyStopped => 'Stopped';
+
+  @override
+  String get historyFailed => 'Couldn\'t finish';
+
+  @override
+  String get historyJustNow => 'Just now';
+
+  @override
+  String historyMinutesAgo(int minutes) {
+    return '$minutes min ago';
+  }
+
+  @override
+  String historyReadyIn(String duration) {
+    return 'Ready · took $duration';
+  }
+
+  @override
+  String get historyMenu => 'History';
+
+  @override
+  String get setupTitle => 'Getting things ready';
+
+  @override
+  String get setupSubtitle => 'The app downloads its AI once. After that, everything runs privately on this device.';
+
+  @override
+  String setupProgress(String received, String total) {
+    return '$received of $total';
+  }
+
+  @override
+  String setupMinutesLeft(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'about $minutes minutes left',
+      one: 'about 1 minute left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get setupUnderAMinute => 'less than a minute left';
+
+  @override
+  String get setupPreparing => 'Preparing…';
+
+  @override
+  String get setupPartVisual => 'Visual search';
+
+  @override
+  String get setupPartVisualHint => 'Finds moments and photos by what they show';
+
+  @override
+  String get setupPartScenes => 'Scene understanding';
+
+  @override
+  String get setupPartScenesHint => 'Describes scenes and finds objects';
+
+  @override
+  String get setupPartSpeech => 'Speech';
+
+  @override
+  String get setupPartSpeechHint => 'Turns what is said into searchable text';
+
+  @override
+  String get setupPartOutlines => 'Object outlines';
+
+  @override
+  String get setupPartOutlinesHint => 'Cuts out each object it finds';
+
+  @override
+  String get setupOffline => 'No internet connection. Setup continues as soon as you are online.';
+
+  @override
+  String get setupWaitingForWifi => 'Waiting for Wi-Fi.';
+
+  @override
+  String setupUseMobileData(String size) {
+    return 'Use mobile data ($size)';
+  }
+
+  @override
+  String setupNotEnoughSpace(String needed, String free) {
+    return 'Not enough free space: about $needed is needed and $free is free. Free some space; setup continues by itself.';
+  }
+
+  @override
+  String get setupFailed => 'A download did not finish. Check the connection and try again.';
+
+  @override
+  String get setupRetry => 'Try again';
+
+  @override
+  String get setupContinue => 'Continue';
+
+  @override
+  String get setupContinueHint =>
+      'Downloads continue in the background. New files are analysed as soon as they finish.';
+
+  @override
+  String get setupDone => 'All set';
+
+  @override
+  String setupChip(String percent) {
+    return 'Getting ready · $percent';
+  }
+
+  @override
+  String get setupShowProgress => 'Show progress';
+
+  @override
+  String get sectionSources => 'Library sources';
+
+  @override
+  String get sectionSourcesDescription =>
+      'The library keeps up with these by itself: new photos and videos are added and analysed, deleted ones leave it. Files always stay where they are.';
+
+  @override
+  String get sourcePhotos => 'All photos and videos';
+
+  @override
+  String get sourcePhotosDescription => 'Everything in Photos, and new photos and videos as you take them.';
+
+  @override
+  String get sourceEverything => 'All photos and videos on this Mac';
+
+  @override
+  String get sourceEverythingDescription =>
+      'Every photo and video in your home folder; new ones are added as they appear.';
+
+  @override
+  String get sourceFolders => 'Watched folders';
+
+  @override
+  String get sourceFoldersDescription => 'New files in these folders (and their subfolders) are added and analysed.';
+
+  @override
+  String get sourceAddFolder => 'Add folder';
+
+  @override
+  String get sourceRemove => 'Stop watching';
+
+  @override
+  String get sourceScanning => 'Checking for new files…';
+
+  @override
+  String get sourcePhotosDenied =>
+      'Allow access to all photos in the Settings app (Privacy & Security › Photos) to watch the library.';
+
+  @override
+  String sourceStopTitle(String name) {
+    return 'Stop watching $name?';
+  }
+
+  @override
+  String sourceStopBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Its $count items leave the library.',
+      one: 'Its 1 item leaves the library.',
+      zero: 'Nothing from it is in the library.',
+    );
+    return '$_temp0 The files stay where they are.';
+  }
+
+  @override
+  String get sourcePhotosName => 'Photos';
+
+  @override
+  String get sourceEverythingName => 'This Mac';
+
+  @override
+  String get viewAll => 'All';
+
+  @override
+  String get viewFolders => 'Folders';
+
+  @override
+  String get viewAllTooltip => 'Every photo and video';
+
+  @override
+  String get viewFoldersTooltip => 'By the folders they are in';
+
+  @override
+  String get folderRoot => 'Folders';
+
+  @override
+  String folderItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count items', one: '1 item');
+    return '$_temp0';
+  }
+
+  @override
+  String get folderAnalyzeAll => 'Analyze all';
+
+  @override
+  String get folderWatched => 'Watched';
+
+  @override
+  String get folderUp => 'Up';
+
+  @override
+  String get skipBack => 'Back 10 seconds';
+
+  @override
+  String get skipForward => 'Forward 10 seconds';
+
+  @override
+  String get fullScreen => 'Full screen';
+
+  @override
+  String get exitFullScreen => 'Exit full screen';
+
+  @override
+  String get maskOptions => 'Masks and outlines';
 }

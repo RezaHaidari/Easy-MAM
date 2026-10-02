@@ -38,7 +38,15 @@ class VideoItem {
     this.proxyHeight = 0,
     this.proxyBytes = 0,
     this.proxyStatus,
+    this.sourceId,
+    this.contentKey,
+    this.size = 0,
+    this.modified,
+    this.albums = const [],
   });
+
+  /// Prefix of [path] for an item of the Photos library (`photos://<local identifier>`).
+  static const photosScheme = 'photos://';
 
   factory VideoItem.fromJson(JsonMap j) => VideoItem(
     id: j['id'] as String,
@@ -66,6 +74,14 @@ class VideoItem {
     proxyHeight: asIntOr(j['proxy_height'], 0),
     proxyBytes: asIntOr(j['proxy_bytes'], 0),
     proxyStatus: asStringOrNull(j['proxy_status']),
+    sourceId: asStringOrNull(j['source']),
+    contentKey: asStringOrNull(j['key']),
+    size: asIntOr(j['size'], 0),
+    modified: j['modified'] is num ? DateTime.fromMillisecondsSinceEpoch(asIntOr(j['modified'], 0)) : null,
+    albums: [
+      for (final a in asJsonList(j['albums']))
+        if (a is String) a,
+    ],
   );
 
   final String id;
@@ -113,6 +129,26 @@ class VideoItem {
   /// Last proxy outcome: built, cached, not_needed, disabled (null = not checked yet).
   final String? proxyStatus;
 
+  /// The library source it came from (a watched folder, the Photos library ...); null for
+  /// files added one by one.
+  final String? sourceId;
+
+  /// The engine's cache key for it (content fingerprint, or a key of its own for Photos
+  /// items), once known: requests carry it, so the file is not read to find results.
+  final String? contentKey;
+
+  /// File size and modification time when it was last seen (to notice changes).
+  final int size;
+  final DateTime? modified;
+
+  /// Photos albums it is in (the folders view shows them as folders).
+  final List<String> albums;
+
+  bool get isPhotosAsset => path.startsWith(photosScheme);
+
+  /// The Photos library's identifier of the item, or null for a file.
+  String? get assetId => isPhotosAsset ? path.substring(photosScheme.length) : null;
+
   bool get hasProxy => proxyPath != null && proxyPath!.isNotEmpty;
   bool get isImage => kind == MediaKind.image;
 
@@ -139,6 +175,11 @@ class VideoItem {
     int? proxyHeight,
     int? proxyBytes,
     String? Function()? proxyStatus,
+    String? contentKey,
+    int? size,
+    DateTime? modified,
+    List<String>? albums,
+    String? Function()? sourceId,
   }) => VideoItem(
     id: id,
     path: path,
@@ -165,6 +206,11 @@ class VideoItem {
     proxyHeight: proxyHeight ?? this.proxyHeight,
     proxyBytes: proxyBytes ?? this.proxyBytes,
     proxyStatus: proxyStatus != null ? proxyStatus() : this.proxyStatus,
+    sourceId: sourceId != null ? sourceId() : this.sourceId,
+    contentKey: contentKey ?? this.contentKey,
+    size: size ?? this.size,
+    modified: modified ?? this.modified,
+    albums: albums ?? this.albums,
   );
 
   JsonMap toJson() => {
@@ -193,6 +239,11 @@ class VideoItem {
     if (proxyPath != null) 'proxy_height': proxyHeight,
     if (proxyPath != null) 'proxy_bytes': proxyBytes,
     if (proxyStatus != null) 'proxy_status': proxyStatus,
+    if (sourceId != null) 'source': sourceId,
+    if (contentKey != null) 'key': contentKey,
+    if (size > 0) 'size': size,
+    if (modified != null) 'modified': modified!.millisecondsSinceEpoch,
+    if (albums.isNotEmpty) 'albums': albums,
   };
 }
 

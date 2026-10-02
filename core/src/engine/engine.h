@@ -50,7 +50,11 @@ public:
     // {"image", "depth", "force"}: tags, description, located objects and their masks.
     JobId start_image(const Json& request, EventSink sink);
     // {"video"} -> the stored analysis document, or null when the video was never analyzed.
-    Json get_analysis(const Json& request);
+    Json get_analysis(const Json& request);  // {"video", "key"?}
+    // The cache key (content fingerprint) of {"video"}; requests may pass it back as "key".
+    std::string media_key_of(const Json& request);
+    // Deletes everything cached for {"key"} (index, analysis, proxy). False when nothing was cached.
+    bool forget(const Json& request);
     bool cancel(JobId id);
     // A job that immediately fails with `error` (used for malformed requests).
     JobId start_failed(const Error& error, EventSink sink);

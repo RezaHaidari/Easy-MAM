@@ -1,6 +1,6 @@
 # C API (`core/include/emai/emai.h`)
 
-A small, stable ABI (`EMAI_ABI_VERSION 5`). All strings are UTF-8 JSON. Every
+A small, stable ABI (`EMAI_ABI_VERSION 6`). All strings are UTF-8 JSON. Every
 `char*` returned by the library, including event strings passed to callbacks,
 must be released with `emai_string_free()`.
 
@@ -22,6 +22,8 @@ must be released with `emai_string_free()`.
 | `emai_analyze_video(engine, request, cb, user)` | job id; writes the video script |
 | `emai_search(engine, request, cb, user)` | job id; library-wide search |
 | `emai_get_analysis(engine, request)` | envelope `{"analysis": Analysis \| null}` |
+| `emai_media_key(engine, request)` | `{"video"}`; envelope `{"key"}`, the file's cache key (content fingerprint) |
+| `emai_forget(engine, request)` | `{"key"}`; deletes everything cached for it (index, analysis, proxy); envelope `{"removed": bool}` |
 | `emai_job_cancel(engine, job)` | `1` if found |
 | `emai_engine_trim(engine, level)` | envelope `{"rss_before","rss_after","released":[...]}`; 0 = heap, 1 = + idle models' buffers and caches, 2 = + unload idle models |
 | `emai_memory_info(engine)` | envelope `{"rss_bytes","physical_bytes","device_bytes","available_bytes","budget_bytes","paused","models":[{"role","id","bytes","state","idle_sec"}],"cache":{...}}`. `physical_bytes` is the memory the process may use: installed memory on desktops, the per-app limit on iOS (footprint + `os_proc_available_memory`). `available_bytes` is null where there is no per-app limit. |
@@ -146,3 +148,20 @@ without a frame encoder (then only the script is searched).
  "sources": ["scene", "visual"], "title": "A horse gallops across a field.",
  "matches": [{"kind", "text", "annotation", "start", "end", "score"}]}
 ```
+
+## Cache keys
+
+Results are cached per media under a key: by default the content fingerprint of the
+file (FNV-1a over its size and first and last MiB), computed from the file on every
+request. Every request that names media also accepts `"key"`:
+
+- `index`, `query`, `analyze` and `get_analysis`: `{"video", "key"}`
+- `analyze_image`: `{"image", "key"}`
+- `search`: `"videos"` entries may be `{"path", "key"}`; hits name the given path
+
+With a key, the cache is used without reading the file to identify it. A library can
+store each file's key once (`emai_media_key`, or the `fingerprint` of index, analyze and
+image results) instead of hashing every file on each search. Media without a file of its
+own, such as a Photos asset that is exported only while it is being analysed, can use any
+stable key. Keys are 1-64 characters of `[A-Za-z0-9._-]`. `emai_forget` deletes a key's
+cached data once its file is gone.

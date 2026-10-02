@@ -11,7 +11,10 @@ import 'app/engine_config_builder.dart';
 import 'app/providers.dart';
 import 'data/engine/fake_analysis_engine.dart';
 import 'data/engine/native_analysis_engine.dart';
+import 'domain/entities/auto_models.dart';
 import 'domain/services/analysis_engine.dart';
+import 'features/library/sources_controller.dart';
+import 'platform/background_work.dart';
 import 'platform/platform_services.dart';
 
 /// EMAI_FAKE_ENGINE=true (environment or --dart-define) runs the UI with a
@@ -35,7 +38,7 @@ Future<void> main(List<String> args) async {
   final boot = await bootstrap(root, documents: documents, mobile: platform.isMobile);
   if (platform.isMobile) {
     // Models, caches and posters can be downloaded or rebuilt: keep them out of iCloud backups.
-    for (final d in [boot.paths.modelsDir, boot.paths.cacheDir, boot.paths.postersDir]) {
+    for (final d in [boot.paths.modelsDir, boot.paths.cacheDir, boot.paths.postersDir, boot.paths.originalsDir]) {
       await platform.excludeFromBackup(d.path);
     }
   }
@@ -56,14 +59,39 @@ Future<void> main(List<String> args) async {
       ? (await engine.memoryInfo()).physicalBytes
       : null;
 
+  // Which models this device gets (memory class). EMAI_DEVICE_MEMORY_GB (--dart-define)
+  // pretends another device, e.g. a 4 GB phone in the simulator.
+  const deviceOverride = int.fromEnvironment('EMAI_DEVICE_MEMORY_GB');
+  DeviceProfile? profile;
+  if (engine.isAvailable && !_useFakeEngine) {
+    final info = await engine.memoryInfo();
+    final device = deviceOverride > 0
+        ? deviceOverride << 30
+        : info.deviceBytes > 0
+        ? info.deviceBytes
+        : info.physicalBytes;
+    if (device > 0) profile = DeviceProfile(deviceBytes: device, limitBytes: memoryLimit, mobile: platform.isMobile);
+  }
+
+  // The container is made here, not by a widget: when the system wakes the app for a
+  // background task there is no screen (and no frames), yet the library must keep up.
+  final container = ProviderContainer(
+    overrides: [
+      deviceProfileProvider.overrideWithValue(profile),
+      bootstrapProvider.overrideWithValue(boot),
+      engineBackendProvider.overrideWithValue(engine),
+      platformServicesProvider.overrideWithValue(platform),
+      deviceMemoryLimitProvider.overrideWithValue(memoryLimit != null && memoryLimit > 0 ? memoryLimit : null),
+    ],
+  );
+  container
+    ..read(backgroundWorkProvider)
+    ..read(sourcesProvider);
+  await platform.backgroundReady();
+
   runApp(
-    ProviderScope(
-      overrides: [
-        bootstrapProvider.overrideWithValue(boot),
-        engineBackendProvider.overrideWithValue(engine),
-        platformServicesProvider.overrideWithValue(platform),
-        deviceMemoryLimitProvider.overrideWithValue(memoryLimit != null && memoryLimit > 0 ? memoryLimit : null),
-      ],
+    UncontrolledProviderScope(
+      container: container,
       // Video paths on the command line ("Open with Easy MAM AI") are imported at startup.
       child: EasyMamApp(openFiles: args.where((a) => !a.startsWith('-')).toList()),
     ),

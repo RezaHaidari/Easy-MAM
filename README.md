@@ -42,7 +42,10 @@ moments are found, and overlapping evidence is merged into one result.
 
 ## Features
 
-- **Library.** Drag and drop or import videos; posters, background indexing and script writing with progress; analysis depth per video.
+- **First start.** The app downloads the best models for the device by itself (by memory class), with progress and the time left; no setup, no model names.
+- **Library.** Drag and drop or import photos, videos and folders. Files are used where they are; only thumbnails and analysis are stored by the app. Posters, background indexing and script writing with progress; analysis depth per item. Browse everything at once or by real folders (Photos albums, watched folders, the folders files are in).
+- **Watching.** Off by default: watch folders, the iPhone's Photos library or every photo and video on a Mac. New files are added and analysed, deleted ones leave the library, also while the app is in the background (menu bar on macOS, background tasks on iOS).
+- **Activity.** A time-lapse per file: what was done to it and how long each step took.
 - **Images.** Add single photos, many at once, or whole folders (drag and drop works too). Each image gets a full description, keywords and every notable object located and cut out with its exact outline (Qwen3-VL + SAM 2.1): selecting a keyword or an object lights it up on the image with the rest dimmed. Images appear in library search next to videos.
 - **Proxies.** A 480p MP4 copy of heavy videos (4K, high frame rate, HEVC/ProRes …) is made once while indexing. Previews play it, and every AI stage decodes it, so 4K footage is processed at 480p speed. Resolution, frame rate, quality, audio and encoder are configurable, and the proxy can be switched off.
 - **Search.** One box for the whole library: scenes, speech, tags, safety flags and visual matches, with filters; a result opens the video at that moment.
@@ -53,6 +56,7 @@ moments are found, and overlapping evidence is merged into one result.
   - Fast / Accurate modes, 👍/👎 feedback, and alternative phrasings with `|` ("cycling | riding a bike").
   - Export to JSON, CSV or WebVTT chapters.
   - Keyboard shortcuts: Space, ←/→, J/K, `/`.
+- **Developer options** (type "ems developer" into the settings search): the Models page, engine logs and advanced settings, hidden by default.
 - **Models.**
   - One model per role, swappable at any time.
   - In-app download (resume and SHA-256), add from folder, and a golden-vector validation that proves the C++ runtime matches the Python reference.

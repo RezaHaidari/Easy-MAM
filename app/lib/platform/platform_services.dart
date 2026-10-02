@@ -50,6 +50,87 @@ class ContinuedTask {
   final bool gpu;
 }
 
+/// An item of the Photos library (referenced by its identifier, never copied).
+class PhotoAsset {
+  const PhotoAsset({
+    required this.id,
+    required this.isVideo,
+    this.name,
+    this.width = 0,
+    this.height = 0,
+    this.durationSec = 0,
+    this.created,
+    this.modified,
+  });
+
+  factory PhotoAsset.fromMap(Map<Object?, Object?> m) {
+    DateTime? time(Object? v) => v is num ? DateTime.fromMillisecondsSinceEpoch(v.toInt()) : null;
+    return PhotoAsset(
+      id: m['id'] as String? ?? '',
+      isVideo: m['video'] == true,
+      name: m['name'] as String?,
+      width: (m['width'] as num?)?.toInt() ?? 0,
+      height: (m['height'] as num?)?.toInt() ?? 0,
+      durationSec: (m['duration'] as num?)?.toDouble() ?? 0,
+      created: time(m['created']),
+      modified: time(m['modified']),
+    );
+  }
+
+  final String id;
+  final bool isVideo;
+
+  /// The original file name (IMG_0042.HEIC), when known.
+  final String? name;
+  final int width, height;
+  final double durationSec;
+  final DateTime? created, modified;
+}
+
+/// What changed in the Photos library since a token (or everything, when [reset]).
+class PhotoChanges {
+  const PhotoChanges({
+    this.added = const [],
+    this.changed = const [],
+    this.removed = const [],
+    this.token,
+    this.reset = false,
+  });
+
+  factory PhotoChanges.fromMap(Map<Object?, Object?> m) {
+    List<PhotoAsset> assets(Object? v) => [
+      for (final a in v as List<Object?>? ?? const []) PhotoAsset.fromMap(a! as Map<Object?, Object?>),
+    ];
+    return PhotoChanges(
+      added: assets(m['added']),
+      changed: assets(m['changed']),
+      removed: [for (final id in m['removed'] as List<Object?>? ?? const []) id! as String],
+      token: m['token'] as String?,
+      reset: m['reset'] == true,
+    );
+  }
+
+  final List<PhotoAsset> added, changed;
+  final List<String> removed;
+
+  /// Pass back to get the next changes.
+  final String? token;
+
+  /// [added] is the whole library (first scan, or the token was too old).
+  final bool reset;
+}
+
+/// Picked in the Photos picker: items used from the library, and copies of those the app
+/// may not read there.
+class PhotoPick {
+  const PhotoPick({this.assets = const [], this.files = const []});
+  final List<PhotoAsset> assets;
+  final List<String> files;
+}
+
+/// Whether the app may read the Photos library.
+enum PhotosAccess { notDetermined, denied, limited, full }
+
 /// Events the platform sends about background work.
 enum BackgroundEvent { expired, continuedStarted, continuedExpired }
 
@@ -66,11 +147,50 @@ abstract class PlatformServices {
   /// Desktop: one panel for videos, images and folders.
   Future<List<String>> pickMedia({required Iterable<String> extensions, String? title, String? button});
 
-  /// Mobile: the Photos picker (originals, copied into the app).
-  Future<List<String>> pickPhotos();
+  /// Mobile: the Photos picker; items stay in the library.
+  Future<PhotoPick> pickPhotos();
 
-  /// Mobile: the Files picker (files and folders, copied into the app).
+  /// Mobile: the Files picker (files and folders), used where they are.
   Future<List<String>> pickFiles();
+
+  /// One folder to watch (Files app; the folder panel on desktops); null when cancelled.
+  Future<String?> pickFolder();
+
+  /// Mobile: resumes access to every file and folder picked earlier (call at startup);
+  /// returns the ones that moved, old path to new path.
+  Future<Map<String, String>> restoreAccess();
+
+  /// Mobile: gives up access to a picked file or folder.
+  Future<void> forgetAccess(String path);
+
+  /// Makes a picked file readable now (an iCloud Drive file may be in the cloud only).
+  Future<bool> ensureLocal(String path);
+
+  /// Writes [source] (HEIC, RAW …) as a JPEG [target] the engine can read.
+  Future<bool> convertImage(String source, String target);
+
+  /// The Photos library (iOS). [request] asks the user when they were never asked.
+  Future<PhotosAccess> photosAccess({bool request = false});
+
+  /// Report changes of the Photos library while the app runs ([photosChanged]).
+  Future<void> watchPhotos(bool on);
+  Stream<void> get photosChanged;
+
+  /// Every image and video of the library ([token] null), or the changes since [token].
+  Future<PhotoChanges> photoChanges(String? token);
+
+  /// Current details of [ids] (those still in the library).
+  Future<List<PhotoAsset>> photoAssets(List<String> ids);
+
+  /// User albums and the items in each.
+  Future<Map<String, List<String>>> photoAlbums();
+
+  /// A JPEG of the item, at most [maxSide] wide or high (posters).
+  Future<bool> photoThumbnail(String id, String output, {int maxSide = 480});
+
+  /// Writes the item's current version to `directory/name.ext` (photos as JPEG) and
+  /// returns the path; null when it is no longer in the library.
+  Future<String?> materializePhoto(String id, {required String directory, required String name});
 
   /// Files handed to the app: opened with it, shared to it or dropped on it (mobile).
   Stream<List<String>> get openedFiles;
@@ -95,6 +215,9 @@ abstract class PlatformServices {
 
   Future<DeviceInfo?> deviceInfo();
 
+  /// How the device is online (phones: Wi-Fi or mobile data); [NetworkKind.unknown] on desktops.
+  Future<NetworkKind> networkKind();
+
   Stream<ThermalLevel> get thermal;
   Future<ThermalLevel> thermalState();
 
@@ -110,6 +233,23 @@ abstract class PlatformServices {
   Future<void> updateContinuedTask({double? fraction, String? subtitle});
   Future<void> finishContinuedTask({bool success = true});
   Stream<BackgroundEvent> get backgroundEvents;
+
+  /// Dart listens: background task events held so far are delivered (call at startup).
+  Future<void> backgroundReady();
+
+  /// Ask the system to wake the app now and then ([refresh]) and while charging
+  /// ([process]) to keep the library in step; both false cancels.
+  Future<void> scheduleBackgroundTasks({required bool refresh, required bool process});
+
+  /// The system woke the app for a task ("refresh" or "process"); and when its time is up.
+  Stream<String> get backgroundTasks;
+  Stream<String> get backgroundTaskExpired;
+
+  /// The task is done (the system may suspend the app again).
+  Future<void> finishBackgroundTask(String kind, {bool success = true});
+
+  /// Desktops: closing the window keeps the app running (in the menu bar) while [on].
+  Future<void> setKeepRunning(bool on);
 }
 
 /// [PlatformServices] over the `easymam/platform` channel (iOS: PlatformServices.swift;
@@ -126,6 +266,9 @@ class NativePlatformServices implements PlatformServices {
   final _progress = StreamController<(int, int)>.broadcast();
   final _thermal = StreamController<ThermalLevel>.broadcast();
   final _background = StreamController<BackgroundEvent>.broadcast();
+  final _photosChanged = StreamController<void>.broadcast();
+  final _bgTasks = StreamController<String>.broadcast();
+  final _bgExpired = StreamController<String>.broadcast();
 
   Future<void> _onCall(MethodCall call) async {
     switch (call.method) {
@@ -146,6 +289,12 @@ class NativePlatformServices implements PlatformServices {
         _background.add(BackgroundEvent.continuedStarted);
       case 'continuedTaskExpired':
         _background.add(BackgroundEvent.continuedExpired);
+      case 'photosChanged':
+        _photosChanged.add(null);
+      case 'backgroundTask':
+        _bgTasks.add(call.arguments as String? ?? 'refresh');
+      case 'backgroundTaskExpired':
+        _bgExpired.add(call.arguments as String? ?? 'refresh');
     }
   }
 
@@ -181,13 +330,110 @@ class NativePlatformServices implements PlatformServices {
     return [for (final f in files) f.path];
   }
 
-  Future<List<String>> _pick(String method) async => await _channel.invokeListMethod<String>(method) ?? const [];
+  @override
+  Future<PhotoPick> pickPhotos() async {
+    final m = await _channel.invokeMapMethod<Object?, Object?>('pickPhotos') ?? const {};
+    return PhotoPick(
+      assets: [
+        for (final a in m['assets'] as List<Object?>? ?? const []) PhotoAsset.fromMap(a! as Map<Object?, Object?>),
+      ],
+      files: [for (final f in m['files'] as List<Object?>? ?? const []) f! as String],
+    );
+  }
 
   @override
-  Future<List<String>> pickPhotos() => _pick('pickPhotos');
+  Future<List<String>> pickFiles() async => await _channel.invokeListMethod<String>('pickFiles') ?? const [];
 
   @override
-  Future<List<String>> pickFiles() => _pick('pickFiles');
+  Future<String?> pickFolder() async {
+    if (Platform.isIOS || Platform.isMacOS) {
+      try {
+        return await _channel.invokeMethod<String>('pickFolder');
+      } on MissingPluginException {
+        // fall back to the plugin
+      }
+    }
+    return getDirectoryPath();
+  }
+
+  @override
+  Future<Map<String, String>> restoreAccess() async {
+    if (!Platform.isIOS) return const {};
+    final moved = await _channel.invokeListMethod<Map<Object?, Object?>>('restoreAccess') ?? const [];
+    return {for (final m in moved) m['stored']! as String: m['path']! as String};
+  }
+
+  @override
+  Future<void> forgetAccess(String path) async {
+    if (Platform.isIOS) await _channel.invokeMethod<void>('forgetAccess', {'path': path});
+  }
+
+  @override
+  Future<bool> ensureLocal(String path) async {
+    if (!Platform.isIOS) return File(path).existsSync();
+    return await _channel.invokeMethod<bool>('ensureLocal', {'path': path}) ?? false;
+  }
+
+  @override
+  Future<bool> convertImage(String source, String target) async {
+    if (!Platform.isIOS && !Platform.isMacOS) return false;
+    try {
+      return await _channel.invokeMethod<bool>('convertImage', {'source': source, 'target': target}) ?? false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  @override
+  Future<PhotosAccess> photosAccess({bool request = false}) async {
+    if (!Platform.isIOS) return PhotosAccess.denied;
+    final v = await _channel.invokeMethod<String>('photosAccess', {'request': request});
+    return PhotosAccess.values.asNameMap()[v] ?? PhotosAccess.denied;
+  }
+
+  @override
+  Future<void> watchPhotos(bool on) async {
+    if (Platform.isIOS) await _channel.invokeMethod<void>('watchPhotos', {'on': on});
+  }
+
+  @override
+  Stream<void> get photosChanged => _photosChanged.stream;
+
+  @override
+  Future<PhotoChanges> photoChanges(String? token) async {
+    if (!Platform.isIOS) return const PhotoChanges(reset: true);
+    final m = await _channel.invokeMapMethod<Object?, Object?>('photoChanges', {'token': ?token});
+    return m == null ? const PhotoChanges(reset: true) : PhotoChanges.fromMap(m);
+  }
+
+  @override
+  Future<List<PhotoAsset>> photoAssets(List<String> ids) async {
+    if (!Platform.isIOS || ids.isEmpty) return const [];
+    final list = await _channel.invokeListMethod<Map<Object?, Object?>>('photoAssets', {'ids': ids}) ?? const [];
+    return [for (final m in list) PhotoAsset.fromMap(m)];
+  }
+
+  @override
+  Future<Map<String, List<String>>> photoAlbums() async {
+    if (!Platform.isIOS) return const {};
+    final list = await _channel.invokeListMethod<Map<Object?, Object?>>('photoAlbums') ?? const [];
+    return {
+      for (final m in list) m['name']! as String: [for (final id in m['ids']! as List<Object?>) id! as String],
+    };
+  }
+
+  @override
+  Future<bool> photoThumbnail(String id, String output, {int maxSide = 480}) async {
+    if (!Platform.isIOS) return false;
+    return await _channel.invokeMethod<bool>('photoThumbnail', {'id': id, 'output': output, 'maxSide': maxSide}) ??
+        false;
+  }
+
+  @override
+  Future<String?> materializePhoto(String id, {required String directory, required String name}) async {
+    if (!Platform.isIOS) return null;
+    return _channel.invokeMethod<String>('materializePhoto', {'id': id, 'directory': directory, 'name': name});
+  }
 
   @override
   Stream<List<String>> get openedFiles => _opened.stream;
@@ -238,6 +484,45 @@ class NativePlatformServices implements PlatformServices {
   }
 
   @override
+  Future<void> backgroundReady() async {
+    if (Platform.isIOS) await _channel.invokeMethod<void>('backgroundReady');
+  }
+
+  @override
+  Future<void> scheduleBackgroundTasks({required bool refresh, required bool process}) async {
+    if (Platform.isIOS) {
+      await _channel.invokeMethod<void>('scheduleBackgroundTasks', {'refresh': refresh, 'process': process});
+    }
+  }
+
+  @override
+  Stream<String> get backgroundTasks => _bgTasks.stream;
+
+  @override
+  Stream<String> get backgroundTaskExpired => _bgExpired.stream;
+
+  @override
+  Future<void> finishBackgroundTask(String kind, {bool success = true}) async {
+    if (Platform.isIOS) await _channel.invokeMethod<void>('finishBackgroundTask', {'kind': kind, 'success': success});
+  }
+
+  @override
+  Future<void> setKeepRunning(bool on) async {
+    if (!Platform.isMacOS) return;
+    try {
+      await _channel.invokeMethod<void>('keepRunning', {'on': on});
+    } on MissingPluginException {
+      // an older runner
+    }
+  }
+
+  @override
+  Future<NetworkKind> networkKind() async {
+    if (!Platform.isIOS) return NetworkKind.unknown;
+    return NetworkKind.values.asNameMap()[await _channel.invokeMethod<String>('networkKind')] ?? NetworkKind.unknown;
+  }
+
+  @override
   Stream<ThermalLevel> get thermal => _thermal.stream;
 
   @override
@@ -283,3 +568,5 @@ class NativePlatformServices implements PlatformServices {
   @override
   Stream<BackgroundEvent> get backgroundEvents => _background.stream;
 }
+
+enum NetworkKind { unknown, wifi, cellular, none }

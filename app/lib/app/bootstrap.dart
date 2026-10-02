@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 
 import '../core/app_paths.dart';
 import '../core/json.dart';
+import '../domain/entities/auto_models.dart';
 import '../data/repositories/catalog_model_repository.dart';
 import '../data/repositories/file_library_repository.dart';
 import '../data/repositories/file_settings_repository.dart';
@@ -41,10 +42,8 @@ Future<BootstrapData> bootstrap(Directory root, {Directory? documents, bool mobi
 
   var pipelineDefaults = asJsonMap(jsonDecode(await rootBundle.loadString('assets/config/pipeline.defaults.json')));
   if (mobile) pipelineDefaults = withJsonPath(pipelineDefaults, 'indexing.proxy.enabled', false);
-  final models = CatalogModelRepository(
-    paths: paths,
-    loadBundledCatalog: () => rootBundle.loadString('assets/config/models.catalog.json'),
-  );
+  final bundledCatalog = await rootBundle.loadString('assets/config/models.catalog.json');
+  final models = CatalogModelRepository(paths: paths, loadBundledCatalog: () async => bundledCatalog);
   return BootstrapData(
     paths: paths,
     settings: await FileSettingsRepository(paths).load(),
@@ -52,5 +51,7 @@ Future<BootstrapData> bootstrap(Directory root, {Directory? documents, bool mobi
     catalog: await models.catalog(),
     installedModels: await models.installed(),
     videos: await FileLibraryRepository(paths).loadVideos(),
+    sources: await FileLibraryRepository(paths).loadSources(),
+    autoTiers: parseAutoTiers(jsonDecode(bundledCatalog)),
   );
 }

@@ -12,7 +12,12 @@ import '../../core/json.dart';
 import '../../domain/entities/model_descriptor.dart';
 import '../../domain/entities/video_item.dart';
 import '../../domain/services/analysis_engine.dart';
+import '../../platform/background_work.dart';
+import '../../platform/platform_services.dart';
 import '../models/models_controller.dart';
+import 'media_files.dart';
+import 'sources_controller.dart';
+import '../setup/setup_controller.dart';
 import '../script/script_controller.dart';
 import '../settings/settings_controller.dart';
 
@@ -20,7 +25,8 @@ const videoExtensions = {
   'mp4', 'mov', 'mkv', 'avi', 'webm', 'm4v', 'mpg', 'mpeg', 'wmv', 'flv', 'ts', 'mts', 'm2ts', '3gp', 'ogv', //
 };
 
-const imageExtensions = {'jpg', 'jpeg', 'png', 'webp', 'tif', 'tiff', 'bmp', 'gif'};
+/// Images the engine reads, and photo formats converted for it (HEIC, RAW …).
+const imageExtensions = {'jpg', 'jpeg', 'png', 'webp', 'tif', 'tiff', 'bmp', 'gif', ...convertedImageExtensions};
 
 String _extension(String path) => p.extension(path).replaceFirst('.', '').toLowerCase();
 
@@ -209,6 +215,18 @@ class LibraryController extends Notifier<LibraryState> {
 
   AnalysisEngine get _engine => ref.read(analysisEngineProvider);
 
+  MediaFiles get _media => ref.read(mediaFilesProvider);
+
+  /// Records the engine's cache key of [id] once known.
+  void _rememberKey(String id, String key) {
+    final v = state.byId(id);
+    if (v != null && key.isNotEmpty && v.contentKey != key) _replace(v.copyWith(contentKey: key));
+  }
+
+  /// New files wait to be analysed while the app is still downloading its models, and
+  /// during a background task (the system woke the app; analysis needs it open).
+  bool get _waitingForSetup => ref.read(setupProvider).active || ref.read(backgroundTaskProvider) != null;
+
   String? get _activeEncoderId =>
       _engine.requiresFrameEncoder ? ref.read(activeModelProvider(ModelRole.frameEncoder))?.id : 'fake';
 
@@ -240,7 +258,13 @@ class LibraryController extends Notifier<LibraryState> {
   /// Add video and image files; unsupported and duplicate paths are skipped. Returns the number added.
   /// [depth] sets how finely the new items are described (default: settings).
   /// [onProgress] reports (done, total) while posters are made (large imports).
-  Future<int> addFiles(Iterable<String> paths, {AnalysisDepth? depth, void Function(int, int)? onProgress}) async {
+  /// [sourceId]: they belong to a watched source.
+  Future<int> addFiles(
+    Iterable<String> paths, {
+    AnalysisDepth? depth,
+    void Function(int, int)? onProgress,
+    String? sourceId,
+  }) async {
     final existing = state.videos.map((v) => v.path).toSet();
     final fresh = paths.where(isMediaPath).where((path) => !existing.contains(path)).toSet().toList();
     if (fresh.isEmpty) return 0;
@@ -248,28 +272,82 @@ class LibraryController extends Notifier<LibraryState> {
     final items = [
       for (final (i, path) in fresh.indexed)
         VideoItem(
-          id: sha1.convert('$path|${now.microsecondsSinceEpoch}|$i'.codeUnits).toString().substring(0, 12),
+          id: _newId(path, now, i),
           path: path,
           name: p.basename(path),
           addedAt: now,
           kind: isImagePath(path) ? MediaKind.image : MediaKind.video,
           depth: depth,
           pendingAnalysis: true,
+          sourceId: sourceId,
+          size: _sizeOf(path),
+          modified: _modifiedOf(path),
         ),
     ];
+    return _addItems(items, onProgress: onProgress);
+  }
+
+  static String _newId(String path, DateTime now, int i) =>
+      sha1.convert('$path|${now.microsecondsSinceEpoch}|$i'.codeUnits).toString().substring(0, 12);
+
+  static int _sizeOf(String path) {
+    try {
+      return File(path).lengthSync();
+    } on FileSystemException {
+      return 0;
+    }
+  }
+
+  static DateTime? _modifiedOf(String path) {
+    try {
+      return File(path).lastModifiedSync();
+    } on FileSystemException {
+      return null;
+    }
+  }
+
+  /// Items of the Photos library (they stay there); already added ones are skipped.
+  Future<int> addAssets(Iterable<PhotoAsset> assets, {String? sourceId, AnalysisDepth? depth}) {
+    final existing = state.videos.map((v) => v.path).toSet();
+    final now = DateTime.now();
+    final items = [
+      for (final (i, a) in assets.indexed)
+        if (!existing.contains('${VideoItem.photosScheme}${a.id}'))
+          VideoItem(
+            id: _newId(a.id, now, i),
+            path: '${VideoItem.photosScheme}${a.id}',
+            name: a.name ?? (a.isVideo ? 'Video' : 'Photo'),
+            addedAt: now,
+            kind: a.isVideo ? MediaKind.video : MediaKind.image,
+            depth: depth,
+            pendingAnalysis: true,
+            sourceId: sourceId,
+            contentKey: photoKey(a.id),
+            width: a.width,
+            height: a.height,
+            durationSec: a.durationSec,
+            modified: a.modified,
+          ),
+    ];
+    if (items.isEmpty) return Future.value(0);
+    return _addItems(items);
+  }
+
+  Future<int> _addItems(List<VideoItem> items, {void Function(int, int)? onProgress}) async {
     // All at once, so a large import shows up immediately; posters fill in as they are made.
     state = state.copyWith(videos: [...items.reversed, ...state.videos]);
 
     await _makePosters(items, onProgress: onProgress);
-    if (!ref.mounted) return fresh.length;
-    // Every import is analysed right away (videos are indexed first).
+    if (!ref.mounted) return items.length;
+    // Every import is analysed right away (videos are indexed first), or as soon as the
+    // app has its models (first-run setup; see resumePending).
     for (final item in items) {
       final v = state.byId(item.id);
-      if (v == null) continue;
+      if (v == null || _waitingForSetup) continue;
       if (!v.isImage && indexStateOf(v) == IndexState.waitingForModel) continue; // starts once a model is set
       unawaited(analyze(v.id));
     }
-    return fresh.length;
+    return items.length;
   }
 
   /// Posters for [items]: a few at a time (thousands of photos must not start thousands of decoders).
@@ -280,10 +358,21 @@ class LibraryController extends Notifier<LibraryState> {
       while (next < items.length && ref.mounted) {
         final item = items[next++];
         try {
-          final poster = await _engine.extractPoster(
-            item.path,
-            ref.read(libraryRepositoryProvider).posterPathFor(item.id),
-          );
+          final output = ref.read(libraryRepositoryProvider).posterPathFor(item.id);
+          if (item.assetId case final asset?) {
+            // Drawn by Photos (no need to write the original out).
+            if (!await ref.read(platformServicesProvider).photoThumbnail(asset, output)) {
+              throw StateError('not in the Photos library');
+            }
+            final current = state.byId(item.id);
+            if (current != null && ref.mounted) _replace(current.copyWith(posterPath: output, lastError: () => null));
+            if (!ref.mounted) return;
+            onProgress?.call(++done, items.length);
+            continue;
+          }
+          final source = MediaFiles.isCached(item) ? await _media.local(item) : item.path;
+          if (source == null) throw StateError('cannot read ${item.name}');
+          final poster = await _engine.extractPoster(source, output);
           final current = state.byId(item.id);
           if (current != null && ref.mounted) {
             _replace(
@@ -313,6 +402,7 @@ class LibraryController extends Notifier<LibraryState> {
   /// Imports whose analysis never finished (the app was closed or stopped by the system
   /// while they waited or ran) continue where they left off.
   void resumePending() {
+    if (_waitingForSetup) return; // setup calls this again when its downloads are done
     for (final v in state.videos) {
       if (!v.pendingAnalysis || v.analyzedDepth != null || !fileExists(v)) continue;
       // Twice started and never finished: the system stopped the app while it ran (on
@@ -359,13 +449,19 @@ class LibraryController extends Notifier<LibraryState> {
 
   /// Every video and image in [dir] ([recursive]: also in its subfolders); hidden files
   /// and folders are skipped. Returns the paths found (for [addFiles]).
-  static Future<List<String>> mediaInFolder(String dir, {bool recursive = true}) async {
+  /// [skip] leaves out paths (relative to [dir]) under folders not to look in.
+  static Future<List<String>> mediaInFolder(
+    String dir, {
+    bool recursive = true,
+    bool Function(String relative)? skip,
+  }) async {
     final out = <String>[];
     try {
       await for (final entity in Directory(dir).list(recursive: recursive, followLinks: false)) {
         if (entity is! File) continue;
         final rel = p.relative(entity.path, from: dir);
         if (p.split(rel).any((part) => part.startsWith('.'))) continue;
+        if (skip != null && skip(rel)) continue;
         if (isMediaPath(entity.path)) out.add(entity.path);
       }
     } on FileSystemException {
@@ -397,7 +493,32 @@ class LibraryController extends Notifier<LibraryState> {
       },
       failed: {...state.failed}..remove(id),
     );
-    final job = _engine.index(IndexRequest(video: item.path, force: force, rebuildProxy: rebuildProxy));
+    unawaited(
+      _media.local(item).then((local) {
+        if (!ref.mounted) return completer.complete(false);
+        if (local == null) {
+          state = state.copyWith(failed: {...state.failed, id: 'not_found'}, progress: {...state.progress}..remove(id));
+          _completers.remove(id);
+          return completer.complete(false);
+        }
+        _startIndex(id, item, local, completer, force: force, rebuildProxy: rebuildProxy, analyzeAfter: analyzeAfter);
+      }),
+    );
+    return completer.future;
+  }
+
+  void _startIndex(
+    String id,
+    VideoItem item,
+    String local,
+    Completer<bool> completer, {
+    required bool force,
+    required bool rebuildProxy,
+    required bool analyzeAfter,
+  }) {
+    final job = _engine.index(
+      IndexRequest(video: local, key: item.contentKey, force: force, rebuildProxy: rebuildProxy),
+    );
     _jobs[id] = job;
     final sub = job.events.listen((event) {
       if (event is ProgressEvent && ref.mounted && _progressChanged('i:$id', event.stage, event.fraction)) {
@@ -415,6 +536,7 @@ class LibraryController extends Notifier<LibraryState> {
             final current = state.byId(id) ?? item;
             _replace(
               current.copyWith(
+                contentKey: result.fingerprint.isEmpty || result.fingerprint == 'fake' ? null : result.fingerprint,
                 indexedWith: () => result.encoder,
                 frames: result.frames,
                 shots: result.shots,
@@ -451,7 +573,6 @@ class LibraryController extends Notifier<LibraryState> {
           _lastProgress.remove('i:$id');
           if (ref.mounted) state = state.copyWith(progress: {...state.progress}..remove(id));
         });
-    return completer.future;
   }
 
   /// Index if needed; completes with true when the video is ready to search.
@@ -508,7 +629,23 @@ class LibraryController extends Notifier<LibraryState> {
     if (!ref.mounted) return false;
     final settings = ref.read(settingsProvider);
     final chosen = depthOf(item);
-    final job = _engine.analyze(AnalyzeRequest(video: item.path, depth: chosen, language: settings.speechLanguage));
+    final local = await _media.local(state.byId(id) ?? item);
+    if (!ref.mounted) return false;
+    if (local == null) {
+      state = state.copyWith(
+        analysis: {...state.analysis}..remove(id),
+        analysisFailed: {...state.analysisFailed, id: 'not_found'},
+      );
+      return false;
+    }
+    final job = _engine.analyze(
+      AnalyzeRequest(
+        video: local,
+        key: state.byId(id)?.contentKey ?? item.contentKey,
+        depth: chosen,
+        language: settings.speechLanguage,
+      ),
+    );
     _analysisJobs[id] = job;
     final live = videoAnalysisProvider(id);
     if (ref.exists(live)) ref.read(live.notifier).begin(const ['tags', 'speech', 'scenes']);
@@ -533,6 +670,7 @@ class LibraryController extends Notifier<LibraryState> {
     try {
       final result = await job.result;
       if (!ref.mounted) return true;
+      _rememberKey(id, result.fingerprint);
       final current = state.byId(id) ?? item;
       _replace(
         current.copyWith(
@@ -572,7 +710,16 @@ class LibraryController extends Notifier<LibraryState> {
       analysisFailed: {...state.analysisFailed}..remove(id),
     );
     final chosen = depthOf(item);
-    final job = _engine.analyzeImage(AnalyzeImageRequest(image: item.path, depth: chosen));
+    final local = await _media.local(item);
+    if (!ref.mounted) return false;
+    if (local == null) {
+      state = state.copyWith(
+        analysis: {...state.analysis}..remove(id),
+        analysisFailed: {...state.analysisFailed, id: 'not_found'},
+      );
+      return false;
+    }
+    final job = _engine.analyzeImage(AnalyzeImageRequest(image: local, key: item.contentKey, depth: chosen));
     _imageJobs[id] = job;
     final live = videoAnalysisProvider(id);
     if (ref.exists(live)) ref.read(live.notifier).begin(const ['describe', 'objects', 'tags']);
@@ -597,6 +744,7 @@ class LibraryController extends Notifier<LibraryState> {
     try {
       final result = await job.result;
       if (!ref.mounted) return true;
+      _rememberKey(id, result.fingerprint);
       final current = state.byId(id) ?? item;
       final annotations = result.analysis.annotations;
       _replace(
@@ -649,13 +797,134 @@ class LibraryController extends Notifier<LibraryState> {
     await _save();
   }
 
-  Future<void> remove(String id) async {
-    cancelIndex(id);
-    cancelAnalysis(id);
-    state = state.copyWith(videos: state.videos.where((v) => v.id != id).toList());
-    await ref.read(libraryRepositoryProvider).deleteVideoData(id);
+  /// Takes items out of the library with everything the app made for them (poster,
+  /// analysis, cached copies). The files themselves are never touched.
+  Future<void> remove(String id) => removeAll([id]);
+
+  Future<void> removeAll(Iterable<String> ids) async {
+    final gone = {for (final id in ids) ?state.byId(id)};
+    if (gone.isEmpty) return;
+    for (final v in gone) {
+      cancelIndex(v.id);
+      cancelAnalysis(v.id);
+    }
+    final dropped = gone.map((v) => v.id).toSet();
+    state = state.copyWith(videos: state.videos.where((v) => !dropped.contains(v.id)).toList());
+    await _save();
+    // Another item with the same content (the same file added twice) keeps the analysis.
+    final keysInUse = {for (final v in state.videos) ?v.contentKey};
+    for (final v in gone) {
+      await ref.read(libraryRepositoryProvider).deleteVideoData(v.id);
+      _media.evict(v);
+      if (v.contentKey case final key? when !keysInUse.contains(key)) {
+        await _engine.forget(key).catchError((Object _) => false);
+      }
+    }
+  }
+
+  /// Items whose files moved (paths followed by the system's bookmarks).
+  Future<void> relocate(Map<String, String> moved) async {
+    if (moved.isEmpty) return;
+    var changed = false;
+    final videos = <VideoItem>[];
+    for (final v in state.videos) {
+      final to = _movedPath(v.path, moved);
+      if (to == null || to == v.path) {
+        videos.add(v);
+        continue;
+      }
+      changed = true;
+      videos.add(VideoItem.fromJson({...v.toJson(), 'path': to, 'name': p.basename(to)}));
+    }
+    if (!changed) return;
+    state = state.copyWith(videos: videos);
     await _save();
   }
 
-  bool fileExists(VideoItem v) => File(v.path).existsSync();
+  /// [path] under a moved file or folder, at its new place.
+  static String? _movedPath(String path, Map<String, String> moved) {
+    for (final MapEntry(key: from, value: to) in moved.entries) {
+      if (path == from) return to;
+      if (p.isWithin(from, path)) return p.join(to, p.relative(path, from: from));
+    }
+    return null;
+  }
+
+  /// Taken out of the library by the user: a watched source does not add it again.
+  Future<void> removeByUser(String id) async {
+    final v = state.byId(id);
+    if (v == null) return;
+    await ref.read(sourcesProvider.notifier).exclude(v);
+    await remove(id);
+  }
+
+  /// Items added one by one that a watched source now covers.
+  Future<void> adopt(List<String> ids, String sourceId) async {
+    if (ids.isEmpty) return;
+    for (final id in ids) {
+      if (state.byId(id) case final v?) _replace(v.copyWith(sourceId: () => sourceId));
+    }
+    await _save();
+  }
+
+  /// Photos albums of every Photos item (the folders view lists them).
+  Future<void> setAlbums(Map<String, List<String>> albums) async {
+    final byAsset = <String, List<String>>{};
+    for (final MapEntry(key: name, value: ids) in albums.entries) {
+      for (final id in ids) {
+        (byAsset[id] ??= []).add(name);
+      }
+    }
+    var changed = false;
+    final videos = <VideoItem>[];
+    for (final v in state.videos) {
+      final names = v.assetId == null ? null : byAsset[v.assetId] ?? const <String>[];
+      if (names == null || _sameList(names, v.albums)) {
+        videos.add(v);
+      } else {
+        changed = true;
+        videos.add(v.copyWith(albums: names));
+      }
+    }
+    if (!changed) return;
+    state = state.copyWith(videos: videos);
+    await _save();
+  }
+
+  static bool _sameList(List<String> a, List<String> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  /// Items whose content changed (edited photo, replaced file): analysed again.
+  Future<void> refreshChanged(Iterable<String> ids) async {
+    for (final id in ids) {
+      final v = state.byId(id);
+      if (v == null) continue;
+      _media.evict(v);
+      _replace(
+        v.copyWith(
+          analyzedDepth: () => null,
+          pendingAnalysis: true,
+          size: v.isPhotosAsset ? null : _sizeOf(v.path),
+          modified: v.isPhotosAsset ? null : _modifiedOf(v.path),
+          indexedWith: () => null,
+        ),
+      );
+    }
+    await _save();
+    final changed = [for (final id in ids) ?state.byId(id)];
+    await _makePosters(changed);
+    if (_waitingForSetup) return;
+    for (final v in changed) {
+      unawaited(analyze(v.id));
+    }
+  }
+
+  /// Whether the item can be read (Photos items count as present: the library reports
+  /// when they are deleted).
+  bool fileExists(VideoItem v) => v.isPhotosAsset || File(v.path).existsSync();
 }

@@ -43,7 +43,7 @@ Json run_index_job(const Json& request, const JobContext& ctx, const EventSink& 
     emit(events::progress("preparing", 0.0));
     auto source = ctx.registry->create_frame_source(pc.indexing);
     const VideoInfo info = source->open(video);
-    const VideoStore store(ctx.config->cache_dir, video_fingerprint(video));
+    const VideoStore store(ctx.config->cache_dir, media_key(request, video));
 
     // ---- proxy: a light copy for preview and for every later decode ------------------------
     const ProxyOptions& po = pc.indexing.proxy;

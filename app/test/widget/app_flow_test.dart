@@ -10,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:easy_mam/domain/entities/app_settings.dart';
+
 import '../helpers/fakes.dart';
 
 Future<void> pumpApp(WidgetTester tester, TestHarness h, {String location = '/'}) async {
@@ -144,7 +146,7 @@ void main() {
   });
 
   testWidgets('models page downloads and activates a model', (tester) async {
-    final h = TestHarness();
+    final h = TestHarness(settings: _developer);
     await pumpApp(tester, h, location: '/models');
     expect(find.text('Frame encoder'), findsOneWidget);
     expect(find.text('SigLIP 2 · Base/16 · 224px'), findsOneWidget);
@@ -168,7 +170,7 @@ void main() {
   });
 
   testWidgets('memory is given back when the app is hidden, under pressure and on request', (tester) async {
-    final h = TestHarness();
+    final h = TestHarness(settings: _developer);
     await pumpApp(tester, h, location: '/settings');
     await settle(tester, steps: 5);
     final binding = tester.binding;
@@ -232,7 +234,10 @@ void main() {
   });
 
   testWidgets('proxy settings are saved and can be applied to the library', (tester) async {
-    final h = TestHarness(videos: [sampleVideo(indexedWith: 'fake')]);
+    final h = TestHarness(
+      settings: _developer,
+      videos: [sampleVideo(indexedWith: 'fake')],
+    );
     await pumpApp(tester, h, location: '/settings');
     await settle(tester, steps: 30);
     final list = find.byType(ListView).first;
@@ -256,3 +261,6 @@ void main() {
     expect(find.textContaining('1 proxy'), findsOneWidget);
   });
 }
+
+/// Models, engine logs and advanced settings are only shown in developer mode.
+const _developer = AppSettings(developerMode: true);

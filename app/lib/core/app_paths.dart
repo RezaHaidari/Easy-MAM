@@ -12,14 +12,21 @@ class AppPaths {
 
   final Directory root;
 
-  /// The user-visible documents folder (iOS: shown in the Files app); imported media
-  /// is copied to [importedDir] inside it. Null on desktops, where media stays in place.
+  /// The user-visible documents folder (iOS: shown in the Files app): files that only
+  /// arrive as a copy (AirDrop, other apps) are kept in [receivedDir] inside it; earlier
+  /// versions copied imports to [importedDir]. Null on desktops.
   final Directory? documents;
 
   Directory get importedDir => Directory(p.join((documents ?? root).path, 'Imported'));
+  Directory get receivedDir => Directory(p.join((documents ?? root).path, 'Received'));
 
   File get settingsFile => File(p.join(root.path, 'settings.json'));
   File get libraryFile => File(p.join(root.path, 'library.json'));
+  File get sourcesFile => File(p.join(root.path, 'sources.json'));
+
+  /// Photos items written out while they are analysed or viewed, and photos converted
+  /// for the engine (HEIC, RAW): a cache, trimmed by size.
+  Directory get originalsDir => Directory(p.join(root.path, 'originals'));
   Directory get labelsDir => Directory(p.join(root.path, 'labels'));
   Directory get postersDir => Directory(p.join(root.path, 'posters'));
   Directory get cacheDir => Directory(p.join(root.path, 'cache'));

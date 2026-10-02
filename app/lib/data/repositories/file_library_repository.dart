@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import '../../core/app_paths.dart';
 import '../../core/json.dart';
 import '../../core/json_store.dart';
+import '../../domain/entities/library_source.dart';
 import '../../domain/entities/search_label.dart';
 import '../../domain/entities/video_item.dart';
 import '../../domain/repositories/library_repository.dart';
@@ -22,6 +23,16 @@ class FileLibraryRepository implements LibraryRepository {
     final data = asJsonMap(await JsonStore(paths.libraryFile).read());
     return asJsonList(data['videos']).map((v) => VideoItem.fromJson(_mapPaths(asJsonMap(v), paths.resolve))).toList();
   }
+
+  @override
+  Future<List<LibrarySource>> loadSources() async => [
+    for (final s in asJsonList(asJsonMap(await JsonStore(paths.sourcesFile).read())['sources']))
+      LibrarySource.fromJson(asJsonMap(s)),
+  ];
+
+  @override
+  Future<void> saveSources(List<LibrarySource> sources) =>
+      JsonStore(paths.sourcesFile).write({'schema': 1, 'sources': sources.map((s) => s.toJson()).toList()});
 
   @override
   Future<void> saveVideos(List<VideoItem> videos) =>

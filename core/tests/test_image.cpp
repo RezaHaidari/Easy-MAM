@@ -236,6 +236,15 @@ TEST_SUITE("integration") {
         bool points_at_object = false;
         for (const Json& m : hits[0]["matches"]) points_at_object |= m["annotation"] == objects[0]["id"];
         CHECK(points_at_object);
+
+        // With its key, the same image is found without the file (e.g. a Photos asset), and
+        // the hit names the path the caller gave.
+        const std::string key = result["fingerprint"];
+        const Json keyed = f.run("search", Json{{"query", "red square"},
+                                                {"videos", Json::array({{{"path", "photos://A1"}, {"key", key}}})}});
+        REQUIRE(keyed["type"] == "done");
+        REQUIRE(!keyed["result"]["hits"].empty());
+        CHECK(keyed["result"]["hits"][0]["video"] == "photos://A1");
     }
 
     TEST_CASE("without a vision-language model, vocabulary tags stand in for the description") {

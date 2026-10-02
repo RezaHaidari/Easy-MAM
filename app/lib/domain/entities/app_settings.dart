@@ -23,6 +23,10 @@ class AppSettings {
     this.cellularDownloads = false,
     this.exactResults = false,
     this.logLevel = 'info',
+    this.developerMode = false,
+    this.libraryView = LibraryView.all,
+    this.manualModels = false,
+    this.autoInstalled = const [],
     this.pipeline = const {},
     this.extra = const {},
   });
@@ -41,6 +45,10 @@ class AppSettings {
       'proxy_preview',
       'memory_limit_gb',
       'exact_results',
+      'developer_mode',
+      'library_view',
+      'manual_models',
+      'auto_installed',
     };
     return AppSettings(
       themeMode: ThemeMode.values.asNameMap()[j['theme']] ?? ThemeMode.system,
@@ -60,6 +68,13 @@ class AppSettings {
       cellularDownloads: asBoolOr(j['cellular_downloads'], false),
       exactResults: asBoolOr(j['exact_results'], false),
       logLevel: j['log_level'] as String? ?? 'info',
+      developerMode: asBoolOr(j['developer_mode'], false),
+      libraryView: LibraryView.values.asNameMap()[j['library_view']] ?? LibraryView.all,
+      manualModels: asBoolOr(j['manual_models'], false),
+      autoInstalled: [
+        for (final id in asJsonList(j['auto_installed']))
+          if (id is String) id,
+      ],
       pipeline: asJsonMap(j['pipeline']),
       extra: Map.fromEntries(j.entries.where((e) => !known.contains(e.key))),
     );
@@ -101,6 +116,19 @@ class AppSettings {
   final bool exactResults;
   final String logLevel;
 
+  /// Shows the technical parts: models, engine logs and advanced settings (turned on by
+  /// searching the settings for "ems developer").
+  final bool developerMode;
+
+  /// The library as one grid of every file, or by the folders the files live in.
+  final LibraryView libraryView;
+
+  /// Models were chosen by hand (developer mode): automatic setup leaves them alone.
+  final bool manualModels;
+
+  /// Models the automatic setup installed (it may remove them when no longer needed).
+  final List<String> autoInstalled;
+
   /// Overrides merged over config/pipeline.defaults.json.
   final JsonMap pipeline;
   final JsonMap extra;
@@ -120,6 +148,10 @@ class AppSettings {
     bool? cellularDownloads,
     bool? exactResults,
     String? logLevel,
+    bool? developerMode,
+    LibraryView? libraryView,
+    bool? manualModels,
+    List<String>? autoInstalled,
     JsonMap? pipeline,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
@@ -136,6 +168,10 @@ class AppSettings {
     cellularDownloads: cellularDownloads ?? this.cellularDownloads,
     exactResults: exactResults ?? this.exactResults,
     logLevel: logLevel ?? this.logLevel,
+    developerMode: developerMode ?? this.developerMode,
+    libraryView: libraryView ?? this.libraryView,
+    manualModels: manualModels ?? this.manualModels,
+    autoInstalled: autoInstalled ?? this.autoInstalled,
     pipeline: pipeline ?? this.pipeline,
     extra: extra,
   );
@@ -166,6 +202,12 @@ class AppSettings {
     'cellular_downloads': cellularDownloads,
     'exact_results': exactResults,
     'log_level': logLevel,
+    'developer_mode': developerMode,
+    'library_view': libraryView.name,
+    'manual_models': manualModels,
+    'auto_installed': autoInstalled,
     'pipeline': pipeline,
   };
 }
+
+enum LibraryView { all, folders }

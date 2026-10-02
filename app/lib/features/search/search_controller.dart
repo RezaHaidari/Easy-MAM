@@ -81,13 +81,17 @@ class LibrarySearchController extends Notifier<LibrarySearchState> {
     }
     _job?.cancel();
     state = state.copyWith(query: text, scope: chosen, running: true, error: () => null);
-    final videos = ref.read(libraryProvider).videos.map((v) => v.path).toList();
+    final library = ref.read(libraryProvider).videos;
+    final videos = library.map((v) => v.path).toList();
+    // With their keys the engine finds results without reading every file.
+    final keys = {for (final v in library) v.path: ?v.contentKey};
     final job = ref
         .read(analysisEngineProvider)
         .search(
           SearchRequest(
             query: text,
             videos: videos,
+            keys: keys,
             kinds: chosen.kinds,
             visual: chosen == SearchScope.everything || chosen == SearchScope.visual,
           ),

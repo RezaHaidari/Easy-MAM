@@ -1,3 +1,4 @@
+import '../entities/library_source.dart';
 import '../entities/search_label.dart';
 import '../entities/video_item.dart';
 
@@ -10,4 +11,8 @@ abstract interface class LibraryRepository {
 
   /// Where the poster image of a video should be written.
   String posterPathFor(String videoId);
+
+  /// Watched folders and libraries.
+  Future<List<LibrarySource>> loadSources();
+  Future<void> saveSources(List<LibrarySource> sources);
 }

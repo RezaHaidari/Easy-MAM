@@ -40,6 +40,7 @@ class TimelineView extends StatefulWidget {
     this.thumbnails = const [],
     this.showRejected = false,
     this.emptyHint = '',
+    this.compact = false,
   });
 
   final double duration;
@@ -68,18 +69,30 @@ class TimelineView extends StatefulWidget {
   final bool showRejected;
   final String emptyHint;
 
-  static const rulerHeight = 24.0;
-  static const laneHeight = 22.0;
-  static const laneGap = 6.0;
-  static const gutterWidth = 96.0;
+  /// Phones: slimmer lanes, colour dots instead of lane names and zoom buttons, and
+  /// touch gestures (pinch to zoom, drag to scrub; two fingers pan a zoomed view).
+  final bool compact;
 
-  static double laneTop(int i) => rulerHeight + laneGap + i * (laneHeight + laneGap);
+  TimelineDims get dims => compact ? TimelineDims.compact : TimelineDims.regular;
 
   @override
   State<TimelineView> createState() => _TimelineViewState();
 }
 
+/// Sizes of the timeline's parts.
+class TimelineDims {
+  const TimelineDims({required this.ruler, required this.lane, required this.gap, required this.gutter});
+
+  static const regular = TimelineDims(ruler: 24, lane: 22, gap: 6, gutter: 96);
+  static const compact = TimelineDims(ruler: 18, lane: 18, gap: 5, gutter: 14);
+
+  final double ruler, lane, gap, gutter;
+
+  double laneTop(int i) => ruler + gap + i * (lane + gap);
+}
+
 class _TimelineViewState extends State<TimelineView> {
+  TimelineDims get _d => widget.dims;
   double _viewStart = 0;
   double? _viewEnd;
   double _width = 1;
@@ -192,13 +205,11 @@ class _TimelineViewState extends State<TimelineView> {
   void _fit() => _setView((0, widget.duration));
 
   (SearchLabel, SegmentResult)? _hit(Offset p, TimelineGeometry g) {
-    final lane =
-        ((p.dy - TimelineView.rulerHeight - TimelineView.laneGap) / (TimelineView.laneHeight + TimelineView.laneGap))
-            .floor();
+    final lane = ((p.dy - _d.ruler - _d.gap) / (_d.lane + _d.gap)).floor();
     if (lane < 0 || lane >= widget.labels.length) return null;
     final label = widget.labels[lane];
     final t = g.xToTime(p.dx);
-    final tolerance = 3 / g.pixelsPerSecond;
+    final tolerance = (widget.compact ? 8 : 3) / g.pixelsPerSecond; // fingers are less precise
     for (final s in label.visibleSegments(includeRejected: widget.showRejected)) {
       if (t >= s.start - tolerance && t <= s.end + tolerance) return (label, s);
     }
@@ -249,6 +260,51 @@ class _TimelineViewState extends State<TimelineView> {
     if (!_dragging) return;
     _dragging = false;
     widget.onScrubEnd?.call();
+    if (widget.compact) _hoverX.value = null; // no pointer stays over it on touch screens
+  }
+
+  // Touch (compact): one finger scrubs, two pinch to zoom and pan.
+  double _scaleBase = 1;
+  double? _lastFocalX;
+  bool _pinching = false;
+
+  void _onScaleStart(ScaleStartDetails d) {
+    _scaleBase = 1;
+    _lastFocalX = d.localFocalPoint.dx;
+    _pinching = d.pointerCount > 1;
+    if (!_pinching) _scrubStart(d.localFocalPoint.dx);
+  }
+
+  void _onScaleUpdate(ScaleUpdateDetails d) {
+    if (d.pointerCount > 1) {
+      if (!_pinching) {
+        _pinching = true;
+        _scrubEnd();
+      }
+      final g = _geometry(_width);
+      var view = g.zoom(d.scale / _scaleBase, d.localFocalPoint.dx);
+      _scaleBase = d.scale;
+      final last = _lastFocalX;
+      if (last != null) {
+        final moved = TimelineGeometry(
+          duration: widget.duration,
+          width: _width,
+          viewStart: view.$1,
+          viewEnd: view.$2,
+        ).pan(last - d.localFocalPoint.dx);
+        view = moved;
+      }
+      _lastFocalX = d.localFocalPoint.dx;
+      _setView(view);
+    } else if (!_pinching) {
+      _scrub(d.localFocalPoint.dx);
+    }
+  }
+
+  void _onScaleEnd(ScaleEndDetails d) {
+    if (!_pinching) _scrubEnd();
+    _pinching = false;
+    _lastFocalX = null;
   }
 
   Thumbnail? _nearestThumb(double t) {
@@ -270,7 +326,7 @@ class _TimelineViewState extends State<TimelineView> {
   @override
   Widget build(BuildContext context) {
     final lanes = math.max(1, widget.labels.length);
-    final height = TimelineView.laneTop(lanes);
+    final height = _d.laneTop(lanes);
     final theme = Theme.of(context);
     return SizedBox(
       height: height,
@@ -278,8 +334,10 @@ class _TimelineViewState extends State<TimelineView> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            width: TimelineView.gutterWidth,
+            width: _d.gutter,
             child: _Gutter(
+              dims: _d,
+              compact: widget.compact,
               labels: widget.labels,
               title: widget.laneTitle,
               zoomed: _zoomed,
@@ -313,10 +371,13 @@ class _TimelineViewState extends State<TimelineView> {
                           widget.onSeek(g.xToTime(d.localPosition.dx));
                         }
                       },
-                      onHorizontalDragStart: (d) => _scrubStart(d.localPosition.dx),
-                      onHorizontalDragUpdate: (d) => _scrub(d.localPosition.dx),
-                      onHorizontalDragEnd: (_) => _scrubEnd(),
-                      onHorizontalDragCancel: _scrubEnd,
+                      onHorizontalDragStart: widget.compact ? null : (d) => _scrubStart(d.localPosition.dx),
+                      onHorizontalDragUpdate: widget.compact ? null : (d) => _scrub(d.localPosition.dx),
+                      onHorizontalDragEnd: widget.compact ? null : (_) => _scrubEnd(),
+                      onHorizontalDragCancel: widget.compact ? null : _scrubEnd,
+                      onScaleStart: widget.compact ? _onScaleStart : null,
+                      onScaleUpdate: widget.compact ? _onScaleUpdate : null,
+                      onScaleEnd: widget.compact ? _onScaleEnd : null,
                       child: Stack(
                         clipBehavior: Clip.none,
                         children: [
@@ -324,6 +385,7 @@ class _TimelineViewState extends State<TimelineView> {
                             child: RepaintBoundary(
                               child: CustomPaint(
                                 painter: _TimelinePainter(
+                                  dims: _d,
                                   geometry: g,
                                   labels: widget.labels,
                                   cuts: widget.cuts,
@@ -354,8 +416,8 @@ class _TimelineViewState extends State<TimelineView> {
                             Positioned(
                               left: 0,
                               right: 0,
-                              top: TimelineView.laneTop(0),
-                              height: TimelineView.laneHeight,
+                              top: _d.laneTop(0),
+                              height: _d.lane,
                               child: Center(
                                 child: Text(
                                   widget.emptyHint,
@@ -394,6 +456,8 @@ class _TimelineViewState extends State<TimelineView> {
 /// Lane names and the zoom buttons, left of the lanes.
 class _Gutter extends StatelessWidget {
   const _Gutter({
+    required this.dims,
+    required this.compact,
     required this.labels,
     required this.title,
     required this.zoomed,
@@ -402,6 +466,10 @@ class _Gutter extends StatelessWidget {
     required this.onFit,
   });
 
+  final TimelineDims dims;
+
+  /// Colour dots only (the lane names are in the script and search tabs).
+  final bool compact;
   final List<SearchLabel> labels;
   final String Function(SearchLabel)? title;
   final bool zoomed;
@@ -423,12 +491,31 @@ class _Gutter extends StatelessWidget {
       constraints: const BoxConstraints.tightFor(width: 26, height: 22),
       color: muted,
     );
+    if (compact) {
+      return Stack(
+        children: [
+          for (final (i, label) in labels.indexed)
+            Positioned(
+              left: 0,
+              top: dims.laneTop(i) + (dims.lane - 8) / 2,
+              child: Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: LabelPalette.of(label.colorIndex).withValues(alpha: label.visible ? 1 : 0.4),
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+        ],
+      );
+    }
     return Stack(
       children: [
         Positioned(
           left: 0,
           top: 0,
-          height: TimelineView.rulerHeight,
+          height: dims.ruler,
           child: Row(
             children: [
               button(Icons.remove_rounded, l10n.timelineZoomOut, zoomed ? onZoomOut : null),
@@ -441,8 +528,8 @@ class _Gutter extends StatelessWidget {
           Positioned(
             left: 0,
             right: Gap.sm,
-            top: TimelineView.laneTop(i),
-            height: TimelineView.laneHeight,
+            top: dims.laneTop(i),
+            height: dims.lane,
             child: Tooltip(
               message: title?.call(label) ?? label.query,
               waitDuration: const Duration(milliseconds: 500),
@@ -521,6 +608,7 @@ class _HoverCard extends StatelessWidget {
 
 class _TimelinePainter extends CustomPainter {
   _TimelinePainter({
+    required this.dims,
     required this.geometry,
     required this.labels,
     required this.cuts,
@@ -532,6 +620,7 @@ class _TimelinePainter extends CustomPainter {
     required this.theme,
   });
 
+  final TimelineDims dims;
   final TimelineGeometry geometry;
   final List<SearchLabel> labels;
   final List<double> cuts;
@@ -552,7 +641,7 @@ class _TimelinePainter extends CustomPainter {
     final tickPaint = Paint()..color = scheme.outline;
     for (final t in g.ticks()) {
       final x = g.timeToX(t);
-      canvas.drawLine(Offset(x, TimelineView.rulerHeight - 6), Offset(x, TimelineView.rulerHeight), tickPaint);
+      canvas.drawLine(Offset(x, dims.ruler - 6), Offset(x, dims.ruler), tickPaint);
       final tp = TextPainter(
         text: TextSpan(
           text: formatClock(t),
@@ -563,17 +652,14 @@ class _TimelinePainter extends CustomPainter {
       final lx = x + 3 + tp.width > size.width ? x - 3 - tp.width : x + 3;
       tp.paint(canvas, Offset(lx, 2));
     }
-    canvas.drawLine(const Offset(0, TimelineView.rulerHeight), Offset(size.width, TimelineView.rulerHeight), tickPaint);
+    canvas.drawLine(Offset(0, dims.ruler), Offset(size.width, dims.ruler), tickPaint);
 
     // Lane backgrounds
     final lanes = math.max(1, labels.length);
     final laneBg = Paint()..color = scheme.surfaceContainerHigh;
     for (var i = 0; i < lanes; i++) {
       canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(0, TimelineView.laneTop(i), size.width, TimelineView.laneHeight),
-          const Radius.circular(5),
-        ),
+        RRect.fromRectAndRadius(Rect.fromLTWH(0, dims.laneTop(i), size.width, dims.lane), const Radius.circular(5)),
         laneBg,
       );
     }
@@ -585,7 +671,7 @@ class _TimelinePainter extends CustomPainter {
     for (final c in cuts) {
       if (c < g.viewStart || c > g.viewEnd) continue;
       final x = g.timeToX(c);
-      canvas.drawLine(Offset(x, TimelineView.rulerHeight + 2), Offset(x, size.height), cutPaint);
+      canvas.drawLine(Offset(x, dims.ruler + 2), Offset(x, size.height), cutPaint);
     }
 
     final outline = Paint()
@@ -597,8 +683,8 @@ class _TimelinePainter extends CustomPainter {
     for (var i = 0; i < labels.length; i++) {
       final label = labels[i];
       final color = LabelPalette.of(label.colorIndex);
-      final top = TimelineView.laneTop(i);
-      final laneRect = Rect.fromLTWH(0, top, size.width, TimelineView.laneHeight);
+      final top = dims.laneTop(i);
+      final laneRect = Rect.fromLTWH(0, top, size.width, dims.lane);
 
       final scores = label.scores;
       if (label.id == selectedLabelId && scores != null && scores.times.length > 1) {
@@ -622,7 +708,7 @@ class _TimelinePainter extends CustomPainter {
         if (s.end < g.viewStart || s.start > g.viewEnd) continue;
         final x0 = g.timeToX(s.start).clamp(0, size.width).toDouble();
         final x1 = math.max(x0 + 3, g.timeToX(s.end).clamp(0, size.width).toDouble());
-        final rect = Rect.fromLTRB(x0, top + 2, x1, top + TimelineView.laneHeight - 2);
+        final rect = Rect.fromLTRB(x0, top + 2, x1, top + dims.lane - 2);
         final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(4));
         final rejected = s.status == SegmentStatus.rejected;
         final wrong = label.feedback[s.id] == false;
@@ -669,6 +755,7 @@ class _TimelinePainter extends CustomPainter {
       old.highlightedSegmentId != highlightedSegmentId ||
       old.active != active ||
       old.showRejected != showRejected ||
+      old.dims != dims ||
       old.theme != theme;
 }
 

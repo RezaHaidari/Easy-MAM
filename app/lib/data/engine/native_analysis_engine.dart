@@ -77,7 +77,13 @@ class NativeAnalysisEngine implements AnalysisEngine {
   AnalysisJob<SearchResult> search(SearchRequest request) => _NativeJob(_e.search(request));
 
   @override
-  Future<VideoAnalysis?> analysis(String videoPath) => _e.analysis(videoPath);
+  Future<VideoAnalysis?> analysis(String videoPath, {String? key}) => _e.analysis(videoPath, key: key);
+
+  @override
+  Future<String> mediaKey(String path) => _e.mediaKey(path);
+
+  @override
+  Future<bool> forget(String key) async => _engine != null && await _engine.forget(key);
 
   @override
   Future<List<String>> proxyEncoders() async {

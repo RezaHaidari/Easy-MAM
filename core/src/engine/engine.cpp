@@ -521,7 +521,25 @@ JobId Engine::start_search(const Json& request, EventSink sink) {
 Json Engine::get_analysis(const Json& request) {
     const std::string video = get_or<std::string>(request, "video", "");
     if (video.empty()) throw Error(ErrorCode::InvalidArgument, "analysis request needs 'video'");
-    return load_analysis(snapshot()->cache_dir, path_from_utf8(video));
+    return load_analysis(snapshot()->cache_dir, media_key(request, path_from_utf8(video)));
+}
+
+std::string Engine::media_key_of(const Json& request) {
+    const std::string video = get_or<std::string>(request, "video", "");
+    if (video.empty()) throw Error(ErrorCode::InvalidArgument, "media key request needs 'video'");
+    return video_fingerprint(path_from_utf8(video));
+}
+
+bool Engine::forget(const Json& request) {
+    const std::string key = get_or<std::string>(request, "key", "");
+    if (!valid_media_key(key)) throw Error(ErrorCode::InvalidArgument, "forget request needs a valid 'key'");
+    const fs::path dir = snapshot()->cache_dir / path_from_utf8(key);
+    std::error_code ec;
+    if (!fs::is_directory(dir, ec)) return false;
+    fs::remove_all(dir, ec);
+    if (ec) throw Error(ErrorCode::Io, "cannot remove cached data of " + key + ": " + ec.message());
+    log_info("forgot cached data of {}", key);
+    return true;
 }
 
 JobId Engine::start_failed(const Error& error, EventSink sink) {

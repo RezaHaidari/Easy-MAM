@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
+import '../../../shared/layout/breakpoints.dart';
 import '../../../core/formatters.dart';
 
 /// Kinds a script can be filtered by.
@@ -329,9 +330,12 @@ class _KeywordChip extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(6),
         onTap: onTap == null ? null : () => onTap!(label),
+        // Touch screens: big enough for a finger.
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          child: Text(label, style: const TextStyle(fontSize: 12, height: 1.3)),
+          padding: isTouchPlatform(context)
+              ? const EdgeInsets.symmetric(horizontal: 10, vertical: 6)
+              : const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          child: Text(label, style: TextStyle(fontSize: isTouchPlatform(context) ? 13 : 12, height: 1.3)),
         ),
       ),
     );

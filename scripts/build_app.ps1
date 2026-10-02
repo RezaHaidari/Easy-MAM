@@ -8,6 +8,8 @@ Remove-Item -Recurse -Force (Join-Path $root "app\assets\config") -ErrorAction S
 Copy-Item -Recurse (Join-Path $root "config") (Join-Path $root "app\assets\config")
 if ($FFmpegRoot) { $env:EMAI_CORE_CMAKE_ARGS = "-DFFMPEG_ROOT=$FFmpegRoot $env:EMAI_CORE_CMAKE_ARGS" }
 Push-Location (Join-Path $root "app")
+# pub.dev can refuse some networks (HTTP 403): fall back to the local package cache.
 flutter pub get
-flutter build windows "--$Mode"
+if ($LASTEXITCODE -ne 0) { Write-Host "pub.dev unreachable: using the local package cache"; flutter pub get --offline }
+flutter build windows --no-pub "--$Mode"
 Pop-Location

@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../domain/entities/search_label.dart';
 import '../../domain/services/analysis_engine.dart';
 import '../library/library_controller.dart';
+import '../library/media_files.dart';
 
 class WorkspaceState {
   const WorkspaceState({
@@ -145,9 +146,13 @@ class WorkspaceController extends Notifier<WorkspaceState> {
       return;
     }
     final video = ref.read(libraryProvider).byId(videoId)!;
+    // Checking moments (accurate mode) reads frames, so Photos items are written out.
+    final verify = label.mode == SearchMode.accurate;
+    final local = verify ? await ref.read(mediaFilesProvider).local(video) : null;
+    if (!ref.mounted) return;
     final job = ref
         .read(analysisEngineProvider)
-        .query(QueryRequest(video: video.path, query: label.query, verify: label.mode == SearchMode.accurate));
+        .query(QueryRequest(video: local ?? video.path, key: video.contentKey, query: label.query, verify: verify));
     _jobs[labelId] = job;
     final sub = job.events.listen((event) => _onEvent(labelId, event));
     try {

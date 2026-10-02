@@ -101,3 +101,36 @@ TEST_CASE("C API: engine lifecycle, sync calls and job errors") {
     emai_engine_destroy(engine);
     CHECK(emai_index_video(nullptr, "{}", nullptr, nullptr) == -1);
 }
+
+TEST_CASE("C API: media keys and forgetting cached data") {
+    const auto cache = emai::fs::temp_directory_path() / "emai-capi-keys";
+    emai::fs::remove_all(cache);
+    emai_engine* engine = emai_engine_create(Json{{"cache_dir", emai::path_to_utf8(cache)}}.dump().c_str(), nullptr);
+    REQUIRE(engine != nullptr);
+
+    const auto file = emai::fs::temp_directory_path() / "emai-capi-keys.bin";
+    emai::write_file_atomic(file, std::string(3 << 20, 'x'));
+    const Json key = take(emai_media_key(engine, Json{{"video", emai::path_to_utf8(file)}}.dump().c_str()));
+    REQUIRE(key["ok"] == true);
+    const std::string k = key["key"];
+    CHECK(k.size() == 16);
+    CHECK(take(emai_media_key(engine, R"({"video": "/definitely/missing.mp4"})"))["ok"] == false);
+
+    // With a key, the file is not needed: nothing cached yet for a path that does not exist.
+    const Json none = take(emai_get_analysis(engine, R"({"video": "/missing.mp4", "key": "ph-123"})"));
+    CHECK(none["ok"] == true);
+    CHECK(none["analysis"].is_null());
+    CHECK(take(emai_get_analysis(engine, R"({"video": "/missing.mp4", "key": "../x"})"))["ok"] == false);
+
+    emai::fs::create_directories(cache / k / "enc-x");
+    emai::write_file_atomic(cache / k / "video.json", "{}");
+    const std::string forget = Json{{"key", k}}.dump();
+    CHECK(take(emai_forget(engine, forget.c_str()))["removed"] == true);
+    CHECK_FALSE(emai::fs::exists(cache / k));
+    CHECK(take(emai_forget(engine, forget.c_str()))["removed"] == false);
+    CHECK(take(emai_forget(engine, R"({"key": ".."})"))["ok"] == false);
+    CHECK(emai::fs::exists(cache));
+
+    emai_engine_destroy(engine);
+    emai::fs::remove(file);
+}

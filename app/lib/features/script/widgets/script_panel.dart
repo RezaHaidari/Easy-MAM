@@ -226,6 +226,131 @@ class _ScriptPanelState extends ConsumerState<ScriptPanel> {
     int count(ScriptFilter f) => all.where(f.accepts).length;
     GlobalKey keyOf(String id) => _keys.putIfAbsent(id, GlobalKey.new);
 
+    // Phones: one row (what to show, find, analyse again) instead of three; the filter
+    // field opens from it.
+    final compact = WindowSize.of(context).isCompact;
+    final idle = !running && library.analysisFailed[video.id] == null && status == AnalysisState.analyzed;
+    if (compact && all.isNotEmpty) {
+      final filterField = Padding(
+        padding: const EdgeInsets.fromLTRB(Gap.md, 0, Gap.md, Gap.sm),
+        child: TextField(
+          controller: _text,
+          autofocus: needle.isEmpty,
+          onChanged: (v) {
+            setState(() {});
+            widget.onFilterTextChanged?.call(v);
+          },
+          decoration: InputDecoration(
+            isDense: true,
+            hintText: l10n.filterScript,
+            prefixIcon: const Icon(Icons.search_rounded, size: 18),
+            suffixIcon: IconButton(
+              tooltip: l10n.clear,
+              icon: const Icon(Icons.close_rounded, size: 18),
+              onPressed: () {
+                _text.clear();
+                setState(() => _searching = false);
+                widget.onFilterTextChanged?.call('');
+              },
+            ),
+          ),
+        ),
+      );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!idle)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Gap.md, Gap.sm, Gap.md, 0),
+              child: _AnalysisBar(
+                video: video,
+                depth: controller.depthOf(video),
+                status: status,
+                progress: library.analysis[video.id],
+                error: library.analysisFailed[video.id],
+                onDepth: (d) => unawaited(controller.setDepth(video.id, d)),
+                onAnalyze: () => unawaited(controller.analyze(video.id)),
+                onCancel: () => controller.cancelAnalysis(video.id),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Gap.sm, Gap.xs, Gap.xs, Gap.xs),
+            child: Row(
+              children: [
+                PopupMenuButton<ScriptFilter>(
+                  tooltip: l10n.filterScript,
+                  initialValue: _filter,
+                  onSelected: (f) => setState(() => _filter = f),
+                  itemBuilder: (context) => [
+                    for (final f in ScriptFilter.values)
+                      PopupMenuItem(
+                        value: f,
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 5,
+                              backgroundColor: f == ScriptFilter.all
+                                  ? theme.colorScheme.outline
+                                  : AnnotationPalette.of(f.name),
+                            ),
+                            const SizedBox(width: Gap.md),
+                            Expanded(child: Text(_filterLabel(context, f))),
+                            Text('${count(f)}', style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
+                          ],
+                        ),
+                      ),
+                  ],
+                  child: SizedBox(
+                    height: 44,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: Gap.sm),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${_filterLabel(context, _filter)} · ${count(_filter)}',
+                            style: theme.textTheme.labelLarge,
+                          ),
+                          const Icon(Icons.arrow_drop_down_rounded),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                IconButton(
+                  tooltip: l10n.filterScript,
+                  isSelected: _searching || needle.isNotEmpty,
+                  onPressed: () => setState(() => _searching = !_searching || needle.isNotEmpty),
+                  icon: const Icon(Icons.search_rounded),
+                ),
+                if (idle)
+                  PopupMenuButton<AnalysisDepth>(
+                    tooltip: l10n.reanalyze,
+                    icon: const Icon(Icons.auto_awesome_outlined),
+                    onSelected: (d) => unawaited(controller.analyze(video.id, depth: d)),
+                    itemBuilder: (context) => [
+                      for (final d in AnalysisDepth.values)
+                        PopupMenuItem(
+                          value: d,
+                          child: ListTile(
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            title: Text('${l10n.reanalyze} · ${depthLabel(context, d)}'),
+                            subtitle: Text(_AnalysisBar._depthHint(context, d)),
+                          ),
+                        ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+          if (_searching || needle.isNotEmpty) filterField,
+          Expanded(child: _list(context, analysis, all, visible, running, needle, keyOf)),
+        ],
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -285,77 +410,92 @@ class _ScriptPanelState extends ConsumerState<ScriptPanel> {
             ],
           ),
         ],
-        Expanded(
-          child: !analysis.loaded
-              ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
-              : all.isEmpty
-              ? _EmptyScript(running: running)
-              : visible.isEmpty
-              ? Center(
-                  child: Text(
-                    l10n.noScriptMatches,
-                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                  ),
-                )
-              : Stack(
-                  children: [
-                    NotificationListener<UserScrollNotification>(
-                      onNotification: _onScrollNotification,
-                      child: ValueListenableBuilder<Set<String>>(
-                        valueListenable: _active,
-                        builder: (context, active, _) => ListView.builder(
-                          controller: _scroll,
-                          padding: const EdgeInsets.fromLTRB(Gap.sm, 0, Gap.sm, 72),
-                          itemCount: visible.length,
-                          itemBuilder: (context, i) {
-                            final a = visible[i];
-                            final isActive = active.contains(a.id);
-                            return ScriptEntry(
-                              key: keyOf(a.id),
-                              annotation: a,
-                              active: isActive,
-                              position: isActive ? widget.position : null,
-                              onSeek: (_) => _seekTo(a),
-                              onHover: widget.onHoverEntry == null
-                                  ? null
-                                  : (inside) => widget.onHoverEntry!(inside ? a.id : null),
-                              onKeyword: (k) {
-                                _text.text = k;
-                                setState(() {});
-                                widget.onFilterTextChanged?.call(k);
-                              },
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: Gap.md,
-                      child: ValueListenableBuilder<bool>(
-                        valueListenable: _follow,
-                        builder: (context, follow, _) => IgnorePointer(
-                          ignoring: follow,
-                          child: AnimatedOpacity(
-                            opacity: follow ? 0 : 1,
-                            duration: const Duration(milliseconds: 180),
-                            child: Center(
-                              child: FilledButton.tonalIcon(
-                                onPressed: () => _follow.value = true,
-                                icon: const Icon(Icons.my_location_rounded, size: 16),
-                                label: Text(l10n.scriptBackToPlayhead),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-        ),
+        Expanded(child: _list(context, analysis, all, visible, running, needle, keyOf)),
       ],
     );
+  }
+
+  /// Opened from the phone toolbar: the filter field.
+  bool _searching = false;
+
+  Widget _list(
+    BuildContext context,
+    VideoAnalysisState analysis,
+    List<Annotation> all,
+    List<Annotation> visible,
+    bool running,
+    String needle,
+    GlobalKey Function(String id) keyOf,
+  ) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return !analysis.loaded
+        ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
+        : all.isEmpty
+        ? _EmptyScript(running: running)
+        : visible.isEmpty
+        ? Center(
+            child: Text(
+              l10n.noScriptMatches,
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          )
+        : Stack(
+            children: [
+              NotificationListener<UserScrollNotification>(
+                onNotification: _onScrollNotification,
+                child: ValueListenableBuilder<Set<String>>(
+                  valueListenable: _active,
+                  builder: (context, active, _) => ListView.builder(
+                    controller: _scroll,
+                    padding: const EdgeInsets.fromLTRB(Gap.sm, 0, Gap.sm, 72),
+                    itemCount: visible.length,
+                    itemBuilder: (context, i) {
+                      final a = visible[i];
+                      final isActive = active.contains(a.id);
+                      return ScriptEntry(
+                        key: keyOf(a.id),
+                        annotation: a,
+                        active: isActive,
+                        position: isActive ? widget.position : null,
+                        onSeek: (_) => _seekTo(a),
+                        onHover: widget.onHoverEntry == null
+                            ? null
+                            : (inside) => widget.onHoverEntry!(inside ? a.id : null),
+                        onKeyword: (k) {
+                          _text.text = k;
+                          setState(() {});
+                          widget.onFilterTextChanged?.call(k);
+                        },
+                      );
+                    },
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: Gap.md,
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: _follow,
+                  builder: (context, follow, _) => IgnorePointer(
+                    ignoring: follow,
+                    child: AnimatedOpacity(
+                      opacity: follow ? 0 : 1,
+                      duration: const Duration(milliseconds: 180),
+                      child: Center(
+                        child: FilledButton.tonalIcon(
+                          onPressed: () => _follow.value = true,
+                          icon: const Icon(Icons.my_location_rounded, size: 16),
+                          label: Text(l10n.scriptBackToPlayhead),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
   }
 
   static bool _sameIds(List<Annotation> a, List<Annotation> b) {
@@ -548,7 +688,7 @@ class _EmptyScript extends StatelessWidget {
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(Gap.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,

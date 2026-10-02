@@ -363,8 +363,8 @@ bool run_scenes(StageRun& run, const fs::path& video, const std::vector<double>&
 
 }  // namespace
 
-Json load_analysis(const fs::path& cache_dir, const fs::path& video) {
-    const VideoStore store(cache_dir, video_fingerprint(video));
+Json load_analysis(const fs::path& cache_dir, const std::string& key) {
+    const VideoStore store(cache_dir, key);
     const fs::path file = store.analysis_file();
     if (!fs::exists(file)) return Json();
     return AnalysisDocument::load(file).to_json();
@@ -385,7 +385,7 @@ Json run_analyze_job(const Json& request, const JobContext& ctx, const EventSink
     }
     const std::string language = get_or(request, "language", ctx.pipeline.analysis.speech_language);
 
-    const VideoStore store(ctx.config->cache_dir, video_fingerprint(video));
+    const VideoStore store(ctx.config->cache_dir, media_key(request, video));
     if (!store.has_record()) throw Error(ErrorCode::NotIndexed, "video is not indexed yet");
     const VideoRecord record = store.load_record();
     const std::vector<double> cuts = store.has_shots(ctx.shot_key) ? store.load_shots(ctx.shot_key) : std::vector<double>{};
@@ -444,8 +444,9 @@ Json run_analyze_job(const Json& request, const JobContext& ctx, const EventSink
     Json counts = Json::object();
     for (const Annotation& a : doc.annotations) counts[a.kind] = get_or(counts, a.kind, 0) + 1;
     const double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
-    return Json{{"video", video_str}, {"depth", depth_name}, {"stages", ran},       {"counts", counts},
-                {"analysis", doc.to_json()}, {"elapsed_sec", elapsed}};
+    return Json{{"video", video_str},  {"fingerprint", store.fingerprint()}, {"depth", depth_name},
+                {"stages", ran},       {"counts", counts},                   {"analysis", doc.to_json()},
+                {"elapsed_sec", elapsed}};
 }
 
 }  // namespace emai

@@ -177,6 +177,20 @@ char* emai_get_analysis(emai_engine* engine, const char* request_json) {
     });
 }
 
+char* emai_media_key(emai_engine* engine, const char* request_json) {
+    return guarded([&] {
+        if (!engine) throw emai::Error(emai::ErrorCode::InvalidArgument, "engine is NULL");
+        return ok_envelope(Json{{"key", engine->engine->media_key_of(parse_request(request_json))}});
+    });
+}
+
+char* emai_forget(emai_engine* engine, const char* request_json) {
+    return guarded([&] {
+        if (!engine) throw emai::Error(emai::ErrorCode::InvalidArgument, "engine is NULL");
+        return ok_envelope(Json{{"removed", engine->engine->forget(parse_request(request_json))}});
+    });
+}
+
 char* emai_engine_trim(emai_engine* engine, int32_t level) {
     return guarded([&] {
         if (!engine) throw emai::Error(emai::ErrorCode::InvalidArgument, "engine is NULL");

@@ -32,7 +32,7 @@ extern "C" {
 #define EMAI_API __attribute__((visibility("default")))
 #endif
 
-#define EMAI_ABI_VERSION 5
+#define EMAI_ABI_VERSION 6
 
 typedef struct emai_engine emai_engine;
 typedef int64_t emai_job_id;
@@ -90,6 +90,19 @@ EMAI_API emai_job_id emai_search(emai_engine* engine, const char* request_json, 
 
 /* Request {"video"}; envelope with {"analysis": {...} | null}. */
 EMAI_API char* emai_get_analysis(emai_engine* engine, const char* request_json);
+
+/* Cache keys. Results are cached per media under a key, by default the content
+ * fingerprint of the file (size + first and last MiB), computed from the file on each
+ * request. Every request that names media ("video" / "image", search "videos" entries as
+ * {"path", "key"}) also accepts "key": the cache is then used without reading the file
+ * for it (keys are 1-64 characters of [A-Za-z0-9._-]; media without a file of its own,
+ * like a Photos asset, may use any stable key). Index, analyze and image results carry
+ * the key as "fingerprint". */
+/* Request {"video"}; envelope with {"key"}: the fingerprint of the file. */
+EMAI_API char* emai_media_key(emai_engine* engine, const char* request_json);
+/* Request {"key"}; deletes everything cached for it (index, analysis, proxy). Envelope
+ * with {"removed": bool}. */
+EMAI_API char* emai_forget(emai_engine* engine, const char* request_json);
 
 /* Give memory back now instead of waiting for the idle timers (runtime.memory):
  * level 0 returns freed heap to the OS, 1 also releases idle models' working

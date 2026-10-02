@@ -13,38 +13,48 @@ import '../../features/activity/activity_controller.dart';
 import '../../features/library/library_controller.dart';
 import '../../features/library/media_import.dart';
 import '../../features/library/widgets/drop_zone.dart';
+import '../../features/settings/settings_controller.dart';
 import '../../app/providers.dart';
 import '../layout/breakpoints.dart';
 
 /// Navigation + content. Phones get a bottom navigation bar (hidden on the full-screen
 /// video and image pages); tablets and desktops a rail, with labels when there is room.
 /// Workspace routes keep "Library" highlighted.
-class AppShell extends StatelessWidget {
+/// Models only appear in developer mode.
+class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.location, required this.child});
 
   final String location;
   final Widget child;
 
-  static const _routes = ['/', '/search', '/models', '/activity', '/settings'];
+  static List<String> routesFor({required bool developer}) => [
+    '/',
+    '/search',
+    if (developer) '/models',
+    '/activity',
+    '/settings',
+  ];
 
-  int get _index {
-    if (location.startsWith('/search')) return 1;
-    if (location.startsWith('/models')) return 2;
-    if (location.startsWith('/activity')) return 3;
-    if (location.startsWith('/settings')) return 4;
+  static int indexOf(String location, List<String> routes) {
+    for (var i = routes.length - 1; i > 0; i--) {
+      if (location.startsWith(routes[i])) return i;
+    }
     return 0;
   }
 
   bool get _isDetail => location.startsWith('/video/') || location.startsWith('/image/');
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final size = WindowSize.of(context);
+    final developer = ref.watch(settingsProvider.select((s) => s.developerMode));
+    final routes = routesFor(developer: developer);
+    final selected = indexOf(location, routes);
     final destinations = [
       (Icons.video_library_outlined, Icons.video_library_rounded, l10n.navLibrary),
       (Icons.manage_search_outlined, Icons.manage_search_rounded, l10n.navSearch),
-      (Icons.memory_outlined, Icons.memory_rounded, l10n.navModels),
+      if (developer) (Icons.memory_outlined, Icons.memory_rounded, l10n.navModels),
       (null, null, l10n.navActivity),
       (Icons.tune_outlined, Icons.tune_rounded, l10n.navSettings),
     ];
@@ -54,6 +64,12 @@ class AppShell extends StatelessWidget {
       return Icon(selected ? d.$2 : d.$1);
     }
 
+    // A phone on its side showing a video or image: all of the screen for it (the page
+    // keeps its own controls clear of the notch).
+    final screen = MediaQuery.sizeOf(context);
+    if (_isDetail && screen.shortestSide < 600 && screen.width > screen.height) {
+      return Scaffold(body: _ImportDropTarget(child: child));
+    }
     // Clear of the status bar, notch and home indicator (the rail keeps the left edge).
     final body = SafeArea(
       left: size.isCompact,
@@ -66,9 +82,9 @@ class AppShell extends StatelessWidget {
         bottomNavigationBar: _isDetail
             ? null
             : NavigationBar(
-                selectedIndex: _index,
+                selectedIndex: selected,
                 labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-                onDestinationSelected: (i) => context.go(_routes[i]),
+                onDestinationSelected: (i) => context.go(routes[i]),
                 destinations: [
                   for (var i = 0; i < destinations.length; i++)
                     NavigationDestination(
@@ -86,7 +102,7 @@ class AppShell extends StatelessWidget {
             SafeArea(
               right: false,
               child: NavigationRail(
-                selectedIndex: _index,
+                selectedIndex: selected,
                 labelType: size == WindowSize.expanded ? NavigationRailLabelType.all : NavigationRailLabelType.selected,
                 minWidth: 76,
                 groupAlignment: -0.9,
@@ -99,7 +115,7 @@ class AppShell extends StatelessWidget {
                       label: Text(destinations[i].$3),
                     ),
                 ],
-                onDestinationSelected: (i) => context.go(_routes[i]),
+                onDestinationSelected: (i) => context.go(routes[i]),
               ),
             ),
             const VerticalDivider(width: 1),
@@ -141,14 +157,14 @@ class _ImportDropTarget extends ConsumerStatefulWidget {
   final Widget child;
 
   static Future<void> pickAndImport(BuildContext context) async {
-    final paths = await pickMedia(context);
-    if (paths.isEmpty || !context.mounted) return;
-    await _import(context, paths);
+    final pick = await pickMedia(context);
+    if (pick.isEmpty || !context.mounted) return;
+    await _import(context, pick);
   }
 
-  static Future<void> _import(BuildContext context, List<String> paths) async {
+  static Future<void> _import(BuildContext context, MediaPick pick) async {
     context.go('/');
-    await importMedia(context, ProviderScope.containerOf(context).read(libraryProvider.notifier), paths);
+    await importMedia(context, ProviderScope.containerOf(context).read(libraryProvider.notifier), pick);
   }
 
   @override
@@ -164,7 +180,7 @@ class _ImportDropTargetState extends ConsumerState<_ImportDropTarget> {
     final platform = ref.read(platformServicesProvider);
     if (platform.isMobile) {
       _opened = platform.openedFiles.listen((paths) {
-        if (mounted) unawaited(_ImportDropTarget._import(context, paths));
+        if (mounted) unawaited(_ImportDropTarget._import(context, MediaPick(paths: paths)));
       });
       // Ready to receive: files opened while the app was starting come now.
       unawaited(platform.init(mediaExtensions: [...videoExtensions, ...imageExtensions]));
@@ -183,7 +199,7 @@ class _ImportDropTargetState extends ConsumerState<_ImportDropTarget> {
     return VideoDropTarget(
       hint: context.l10n.dropHint,
       nativeDragging: platform.isMobile ? platform.dragging : null,
-      onFiles: (paths) => unawaited(_ImportDropTarget._import(context, paths)),
+      onFiles: (paths) => unawaited(_ImportDropTarget._import(context, MediaPick(paths: paths))),
       child: widget.child,
     );
   }

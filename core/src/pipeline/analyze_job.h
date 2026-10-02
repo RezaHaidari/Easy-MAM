@@ -34,7 +34,7 @@ struct TagConcepts {
 };
 std::optional<TagConcepts> load_tag_concepts(const JobContext& ctx, std::string& why_not);
 
-// The stored analysis of a video, or null when it was never analyzed.
-Json load_analysis(const fs::path& cache_dir, const fs::path& video);
+// The stored analysis of the media with cache key `key`, or null when it was never analyzed.
+Json load_analysis(const fs::path& cache_dir, const std::string& key);
 
 }  // namespace emai

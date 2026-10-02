@@ -565,9 +565,11 @@ class ImageResult {
     required this.stages,
     required this.counts,
     required this.elapsedSec,
+    this.fingerprint = '',
   });
   factory ImageResult.fromJson(JsonMap j) => ImageResult(
     image: asString(j['image']),
+    fingerprint: asString(j['fingerprint']),
     info: VideoInfo.fromJson(asMap(j['info'])),
     analysis: VideoAnalysis.fromJson(asMap(j['analysis'])),
     stages: asStrings(j['stages']),
@@ -575,6 +577,9 @@ class ImageResult {
     elapsedSec: asDouble(j['elapsed_sec']),
   );
   final String image;
+
+  /// The image's cache key (see [EmaiEngine.mediaKey]).
+  final String fingerprint;
 
   /// Upright size of the image.
   final VideoInfo info;
@@ -585,14 +590,24 @@ class ImageResult {
 }
 
 class AnalyzeResult {
-  const AnalyzeResult({required this.analysis, required this.stages, required this.counts, required this.elapsedSec});
+  const AnalyzeResult({
+    required this.analysis,
+    required this.stages,
+    required this.counts,
+    required this.elapsedSec,
+    this.fingerprint = '',
+  });
   factory AnalyzeResult.fromJson(JsonMap j) => AnalyzeResult(
+    fingerprint: asString(j['fingerprint']),
     analysis: VideoAnalysis.fromJson(asMap(j['analysis'])),
     stages: asStrings(j['stages']),
     counts: asMap(j['counts']).map((k, v) => MapEntry(k, asInt(v))),
     elapsedSec: asDouble(j['elapsed_sec']),
   );
   final VideoAnalysis analysis;
+
+  /// The video's cache key (see [EmaiEngine.mediaKey]).
+  final String fingerprint;
 
   /// Stages that ran (a stage without a configured model is skipped with a warning).
   final List<String> stages;

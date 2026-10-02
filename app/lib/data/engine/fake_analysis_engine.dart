@@ -354,12 +354,33 @@ class FakeAnalysisEngine implements AnalysisEngine {
       annotations: annotations..sort((a, b) => a.start.compareTo(b.start)),
       keywords: keywords.values.toList()..sort((a, b) => b.count.compareTo(a.count)),
     );
-    _analyses[request.video] = analysis;
-    return AnalyzeResult(analysis: analysis, stages: analysis.stages, counts: counts, elapsedSec: 0.3);
+    _analyses[request.key ?? await mediaKey(request.video)] = analysis;
+    return AnalyzeResult(
+      analysis: analysis,
+      stages: analysis.stages,
+      counts: counts,
+      elapsedSec: 0.3,
+      fingerprint: request.key ?? await mediaKey(request.video),
+    );
   });
 
   @override
-  Future<VideoAnalysis?> analysis(String videoPath) async => _analyses[videoPath];
+  Future<VideoAnalysis?> analysis(String videoPath, {String? key}) async =>
+      _analyses[key ?? await mediaKey(videoPath)];
+
+  @override
+  Future<String> mediaKey(String path) async => _keyOf(path);
+
+  static String _keyOf(String path) => 'fk-${path.hashCode.toUnsigned(32).toRadixString(16)}';
+
+  /// Keys passed to [forget].
+  final forgotten = <String>[];
+
+  @override
+  Future<bool> forget(String key) async {
+    forgotten.add(key);
+    return _analyses.remove(key) != null;
+  }
 
   /// Image analysis requests received (tests check the queue wiring).
   final imageRequests = <AnalyzeImageRequest>[];
@@ -450,9 +471,10 @@ class FakeAnalysisEngine implements AnalysisEngine {
       stages: const ['embed', 'describe', 'masks'],
       annotations: annotations,
     );
-    _analyses[request.image] = analysis;
+    _analyses[request.key ?? await mediaKey(request.image)] = analysis;
     final info = await probe(request.image);
     return ImageResult(
+      fingerprint: request.key ?? await mediaKey(request.image),
       image: request.image,
       info: VideoInfo(
         path: request.image,
@@ -474,8 +496,13 @@ class FakeAnalysisEngine implements AnalysisEngine {
     await _tick(cancelled);
     final words = request.query.toLowerCase().split(RegExp(r'[^a-z0-9]+')).where((w) => w.length > 1).toList();
     final hits = <SearchHit>[];
-    for (final MapEntry(key: video, value: analysis) in _analyses.entries) {
-      if (request.videos != null && !request.videos!.contains(video)) continue;
+    final entries = request.videos == null
+        ? [for (final e in _analyses.entries) (e.key, e.value)]
+        : [
+            for (final v in request.videos!)
+              if (_analyses[request.keys[v] ?? _keyOf(v)] case final a?) (v, a),
+          ];
+    for (final (video, analysis) in entries) {
       for (final a in analysis.annotations) {
         if (request.kinds != null && !request.kinds!.contains(a.kind)) continue;
         final text = '${a.text} ${a.keywords.join(' ')}'.toLowerCase();

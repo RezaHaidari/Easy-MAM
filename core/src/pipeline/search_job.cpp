@@ -48,10 +48,13 @@ std::vector<SearchVideo> resolve_videos(const Json& request, const JobContext& c
     std::vector<SearchVideo> out;
     const Json videos = get_or<Json>(request, "videos", Json());
     if (videos.is_array()) {
+        // Entries are paths, or {"path", "key"} when the caller knows the cache key (no
+        // file is read then, so large libraries search without touching every file).
         for (const Json& v : videos) {
-            const std::string path = v.get<std::string>();
+            const std::string path = v.is_object() ? get_or<std::string>(v, "path", "") : v.get<std::string>();
             try {
-                out.push_back({path, VideoStore(ctx.config->cache_dir, video_fingerprint(path_from_utf8(path)))});
+                const Json& keyed = v.is_object() ? v : Json::object();
+                out.push_back({path, VideoStore(ctx.config->cache_dir, media_key(keyed, path_from_utf8(path)))});
             } catch (const Error& e) {
                 log_warn("search: skipping {}: {}", path, e.what());
             }

@@ -19,7 +19,10 @@ import '../../domain/entities/model_descriptor.dart';
 import '../../domain/entities/video_item.dart';
 import '../../shared/widgets/notice_banner.dart';
 import '../library/library_controller.dart';
+import '../library/media_files.dart';
 import '../models/models_controller.dart';
+import '../settings/settings_controller.dart';
+import '../setup/setup_page.dart';
 import '../script/script_controller.dart';
 import '../script/widgets/script_panel.dart' show depthLabel;
 import 'keywords.dart';
@@ -78,6 +81,7 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
     _zoomAnim.dispose();
     _zoom.dispose();
     _focus.dispose();
+    _sheet.dispose();
     super.dispose();
   }
 
@@ -161,6 +165,63 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
   }
 
   void _fit() => _animateZoom(Matrix4.identity());
+
+  (DateTime, Offset)? _lastTap;
+
+  /// The image's one-line description (the sheet's smallest state).
+  String _summary(VideoAnalysisState analysis) =>
+      analysis.annotations.where((a) => a.kind == 'scene').firstOrNull?.text ?? context.l10n.tabDetails;
+
+  /// Double tap: zoom in around [point] (in the view), or back to the whole image.
+  void _toggleZoomAt(Offset point) {
+    if (_zoom.value.getMaxScaleOnAxis() > 1.01) return _fit();
+    const scale = 2.5;
+    _animateZoom(
+      Matrix4.identity()
+        ..translateByDouble(-point.dx * (scale - 1), -point.dy * (scale - 1), 0, 1)
+        ..scaleByDouble(scale, scale, 1, 1),
+    );
+  }
+
+  /// Phones: mask options in a sheet instead of a row of controls under the image.
+  void _maskOptions(List<Annotation> objects) => unawaited(
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setSheet) {
+          void both(VoidCallback f) {
+            setState(f);
+            setSheet(() {});
+          }
+
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(Gap.lg, 0, Gap.lg, Gap.lg),
+              child: _CanvasControls(
+                objects: objects.length,
+                masks: _arts.length,
+                showAll: _showAll,
+                opacity: _opacity,
+                outlines: _outlines,
+                selected: _selected.length,
+                onShowAll: (v) => both(() => _showAll = v),
+                onOpacity: (v) => both(() => _opacity = v),
+                onOutlines: (v) => both(() => _outlines = v),
+                onClear: _selected.isEmpty ? null : () => both(_clear),
+                onFit: () {
+                  _fit();
+                  Navigator.pop(context);
+                },
+              ),
+            ),
+          );
+        },
+      ),
+    ),
+  );
+
+  final _sheet = DraggableScrollableController();
 
   /// The object under a point (0..1 of the image): the smallest one containing it.
   String? _hit(Offset normalized, List<Annotation> objects) {
@@ -260,7 +321,12 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
     } else {
       noticeText = l10n.masksNeedModels;
     }
-    final file = File(image.path);
+    // Photos items and HEIC/RAW photos are shown from a written-out copy (the poster
+    // stands in while it is made).
+    final local = MediaFiles.isCached(image) ? ref.watch(localMediaProvider(image)) : AsyncData<String?>(image.path);
+    final shown = local.value ?? (local.isLoading ? image.posterPath : null);
+    final file = shown == null ? null : File(shown);
+    final readable = file != null && file.existsSync();
 
     final canvas = LayoutBuilder(
       builder: (context, c) {
@@ -277,6 +343,13 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
             transformationController: _zoom,
             minScale: 0.5,
             maxScale: 12,
+            // Not zoomed in: a swipe goes to the next or previous image.
+            onInteractionEnd: (d) {
+              final vx = d.velocity.pixelsPerSecond.dx;
+              if (_zoom.value.getMaxScaleOnAxis() <= 1.01 && d.pointerCount <= 1 && vx.abs() > 700) {
+                _go(images, image, vx < 0 ? 1 : -1);
+              }
+            },
             child: SizedBox(
               width: c.maxWidth,
               height: c.maxHeight,
@@ -295,6 +368,18 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
                     },
                     child: GestureDetector(
                       onTapUp: (d) {
+                        // A second tap soon after: zoom in there (or back out). Taps act at
+                        // once (no waiting to see whether a double tap follows).
+                        final now = DateTime.now();
+                        final last = _lastTap;
+                        _lastTap = (now, d.localPosition);
+                        if (last != null &&
+                            now.difference(last.$1) < const Duration(milliseconds: 300) &&
+                            (last.$2 - d.localPosition).distance < 40) {
+                          _lastTap = null;
+                          _toggleZoomAt(d.localPosition + Offset((c.maxWidth - w) / 2, (c.maxHeight - h) / 2));
+                          return;
+                        }
                         final id = _hit(Offset(d.localPosition.dx / w, d.localPosition.dy / h), objects);
                         if (id == null) {
                           _clear();
@@ -311,11 +396,10 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
                         unawaited(HapticFeedback.selectionClick());
                         _selectObjects({..._selected}..toggle(id));
                       },
-                      onDoubleTap: _fit,
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          if (file.existsSync())
+                          if (readable)
                             Image.file(
                               file,
                               fit: BoxFit.fill,
@@ -355,7 +439,7 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
       },
     );
 
-    final Widget? notice = !file.existsSync()
+    final Widget? notice = !readable && !local.isLoading
         ? NoticeBanner(tone: NoticeTone.error, message: l10n.fileMissing(image.path))
         : status == AnalysisState.analyzed && objects.isEmpty && missingModels
         ? NoticeBanner(
@@ -364,7 +448,10 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
             message: noticeText,
             action: !hasVlm && !vlmFits
                 ? null
-                : FilledButton.tonal(onPressed: () => context.go('/models'), child: Text(l10n.openModels)),
+                : FilledButton.tonal(
+                    onPressed: () => openModelSetup(context, ref),
+                    child: Text(ref.read(settingsProvider).developerMode ? l10n.openModels : l10n.setupShowProgress),
+                  ),
           )
         : null;
 
@@ -417,74 +504,158 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
       onCancel: () => controller.cancelAnalysis(image.id),
     );
 
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.escape): _clear,
-        const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _go(images, image, -1),
-        const SingleActivator(LogicalKeyboardKey.arrowRight): () => _go(images, image, 1),
-        const SingleActivator(LogicalKeyboardKey.keyM): () => setState(() => _showAll = !_showAll),
-        const SingleActivator(LogicalKeyboardKey.digit0): _fit,
-      },
-      child: Focus(
-        focusNode: _focus,
-        autofocus: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Header(
-              image: image,
-              running: running,
-              progress: progress,
-              canExport: analysis.analysis != null && analysis.annotations.isNotEmpty,
-              position: images.indexWhere((v) => v.id == image.id),
-              count: images.length,
-              onBack: () => context.canPop() ? context.pop() : context.go('/'),
-              onPrevious: images.length > 1 ? () => _go(images, image, -1) : null,
-              onNext: images.length > 1 ? () => _go(images, image, 1) : null,
-              onExport: () => unawaited(_export(image, analysis.analysis!)),
-            ),
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, c) {
-                  if (c.maxWidth >= 980) {
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+    // A page of its own (the route behind it must not show through).
+    return ColoredBox(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.escape): _clear,
+          const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _go(images, image, -1),
+          const SingleActivator(LogicalKeyboardKey.arrowRight): () => _go(images, image, 1),
+          const SingleActivator(LogicalKeyboardKey.keyM): () => setState(() => _showAll = !_showAll),
+          const SingleActivator(LogicalKeyboardKey.digit0): _fit,
+        },
+        child: Focus(
+          focusNode: _focus,
+          autofocus: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Header(
+                image: image,
+                running: running,
+                progress: progress,
+                canExport: analysis.analysis != null && analysis.annotations.isNotEmpty,
+                position: images.indexWhere((v) => v.id == image.id),
+                count: images.length,
+                onBack: () => context.canPop() ? context.pop() : context.go('/'),
+                onPrevious: images.length > 1 ? () => _go(images, image, -1) : null,
+                onNext: images.length > 1 ? () => _go(images, image, 1) : null,
+                onExport: () => unawaited(_export(image, analysis.analysis!)),
+              ),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, c) {
+                    // Phones: the image fills the page; details, keywords and objects are in a
+                    // sheet over it that can be pulled up.
+                    if (MediaQuery.sizeOf(context).shortestSide < 600) {
+                      const peek = 0.34;
+                      return Stack(
+                        children: [
+                          Positioned.fill(
+                            bottom: c.maxHeight * 0.14,
+                            child: ColoredBox(color: Colors.black, child: canvas),
+                          ),
+                          if (notice != null) Positioned(top: Gap.sm, left: Gap.md, right: Gap.md, child: notice),
+                          if (objects.isNotEmpty)
+                            Positioned(
+                              top: notice == null ? Gap.sm : null,
+                              bottom: notice == null ? null : c.maxHeight * peek + Gap.sm,
+                              right: Gap.sm,
+                              child: IconButton.filledTonal(
+                                tooltip: l10n.maskOptions,
+                                onPressed: () => _maskOptions(objects),
+                                icon: const Icon(Icons.layers_outlined),
+                              ),
+                            ),
+                          DraggableScrollableSheet(
+                            controller: _sheet,
+                            initialChildSize: peek,
+                            minChildSize: 0.14,
+                            maxChildSize: 0.92,
+                            snap: true,
+                            snapSizes: const [peek, 0.6],
+                            builder: (context, scroll) => Material(
+                              elevation: 6,
+                              color: theme.colorScheme.surface,
+                              shape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: Column(
+                                children: [
+                                  // The handle drags the sheet (its own lists scroll inside).
+                                  SingleChildScrollView(
+                                    controller: scroll,
+                                    physics: const ClampingScrollPhysics(),
+                                    child: SizedBox(
+                                      height: 22,
+                                      width: double.infinity,
+                                      child: Center(
+                                        child: Container(
+                                          width: 36,
+                                          height: 4,
+                                          decoration: BoxDecoration(
+                                            color: theme.colorScheme.outlineVariant,
+                                            borderRadius: BorderRadius.circular(2),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  // Pulled down to its smallest: a line to pull it up again.
+                                  Expanded(
+                                    child: LayoutBuilder(
+                                      builder: (context, sheet) => sheet.maxHeight < 150
+                                          ? Padding(
+                                              padding: const EdgeInsets.symmetric(horizontal: Gap.lg),
+                                              child: Text(
+                                                image.analyzedDepth == null ? l10n.tabDetails : _summary(analysis),
+                                                maxLines: 2,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: theme.textTheme.bodyMedium,
+                                              ),
+                                            )
+                                          : side,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    }
+                    if (c.maxWidth >= 980) {
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.lg, Gap.xl),
+                              child: mainWith(withNotice: true),
+                            ),
+                          ),
+                          const VerticalDivider(width: 1),
+                          SizedBox(width: 380, child: side),
+                        ],
+                      );
+                    }
+                    // Stacked (phones, narrow windows): the image takes the height it needs (with its
+                    // controls) up to about half the screen; the details panel gets the rest.
+                    final aspect = image.width > 0 && image.height > 0 ? image.width / image.height : 16 / 9;
+                    final imageHeight = math.min(c.maxHeight * 0.55, (c.maxWidth - 2 * Gap.lg) / aspect + 118);
+                    // A notice sits above the image here, so it never squeezes the picture.
+                    return Column(
                       children: [
-                        Expanded(
+                        if (notice != null)
+                          Padding(padding: const EdgeInsets.fromLTRB(Gap.lg, 0, Gap.lg, Gap.sm), child: notice),
+                        SizedBox(
+                          height: imageHeight,
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.lg, Gap.xl),
-                            child: mainWith(withNotice: true),
+                            padding: const EdgeInsets.fromLTRB(Gap.lg, 0, Gap.lg, Gap.sm),
+                            child: mainWith(withNotice: false),
                           ),
                         ),
-                        const VerticalDivider(width: 1),
-                        SizedBox(width: 380, child: side),
+                        const Divider(height: 1),
+                        Expanded(child: side),
                       ],
                     );
-                  }
-                  // Stacked (phones, narrow windows): the image takes the height it needs (with its
-                  // controls) up to about half the screen; the details panel gets the rest.
-                  final aspect = image.width > 0 && image.height > 0 ? image.width / image.height : 16 / 9;
-                  final imageHeight = math.min(c.maxHeight * 0.55, (c.maxWidth - 2 * Gap.lg) / aspect + 118);
-                  // A notice sits above the image here, so it never squeezes the picture.
-                  return Column(
-                    children: [
-                      if (notice != null)
-                        Padding(padding: const EdgeInsets.fromLTRB(Gap.lg, 0, Gap.lg, Gap.sm), child: notice),
-                      SizedBox(
-                        height: imageHeight,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(Gap.lg, 0, Gap.lg, Gap.sm),
-                          child: mainWith(withNotice: false),
-                        ),
-                      ),
-                      const Divider(height: 1),
-                      Expanded(child: side),
-                    ],
-                  );
-                },
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

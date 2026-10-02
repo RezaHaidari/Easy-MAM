@@ -1,6 +1,7 @@
 import BackgroundTasks
 import Flutter
 import ImageIO
+import Network
 import PhotosUI
 import UIKit
 import UniformTypeIdentifiers
@@ -18,7 +19,8 @@ final class PlatformServices: NSObject, FlutterPlugin {
   private weak var registrar: FlutterPluginRegistrar?
   private var pendingPick: FlutterResult?
   private var mediaExtensions: Set<String> = []
-  private var openedBeforeReady: [URL] = []
+  private var openedBeforeReady: [(URL, Bool)] = []
+  private var pendingFolderPick = false
   private var dartReady = false
   private var dropInstalled = false
   private let copyQueue = DispatchQueue(label: "dev.easymam.import", qos: .userInitiated)
@@ -28,13 +30,35 @@ final class PlatformServices: NSObject, FlutterPlugin {
   private var continuedTask: BGContinuedProcessingTask?
   private var continuedTaskId: String?
 
+  // Background tasks: events wait until Dart says it listens.
+  private var dartListening = false
+  private var pendingEvents: [(String, Any?)] = []
+
+  // Wi-Fi or mobile data (model downloads wait for Wi-Fi unless allowed).
+  private let pathMonitor = NWPathMonitor()
+  private var currentPath: NWPath?
+
   static func register(with registrar: FlutterPluginRegistrar) {
     let channel = FlutterMethodChannel(name: "easymam/platform", binaryMessenger: registrar.messenger())
     shared.channel = channel
+    shared.dartListening = false  // a new engine: its Dart says when it listens
     shared.registrar = registrar
     registrar.addMethodCallDelegate(shared, channel: channel)
     NotificationCenter.default.addObserver(
       shared, selector: #selector(thermalChanged), name: ProcessInfo.thermalStateDidChangeNotification, object: nil)
+    shared.pathMonitor.pathUpdateHandler = { path in
+      DispatchQueue.main.async { shared.currentPath = path }
+    }
+    shared.pathMonitor.start(queue: DispatchQueue(label: "dev.easymam.network"))
+  }
+
+  /// "wifi" (also wired), "cellular", "none" or "unknown".
+  private var networkKind: String {
+    guard let path = currentPath ?? Optional(pathMonitor.currentPath) else { return "unknown" }
+    if path.status != .satisfied { return "none" }
+    if path.usesInterfaceType(.wifi) || path.usesInterfaceType(.wiredEthernet) { return "wifi" }
+    if path.usesInterfaceType(.cellular) || path.isExpensive { return "cellular" }
+    return "unknown"
   }
 
   // MARK: - Channel
@@ -57,6 +81,67 @@ final class PlatformServices: NSObject, FlutterPlugin {
       pickPhotos(result: result)
     case "pickFiles":
       pickFiles(result: result)
+    case "pickFolder":
+      pickFolder(result: result)
+    case "restoreAccess":
+      copyQueue.async {
+        let moved = FileAccess.shared.restore()
+        DispatchQueue.main.async { result(moved) }
+      }
+    case "forgetAccess":
+      FileAccess.shared.forget(args["path"] as? String ?? "")
+      result(nil)
+    case "ensureLocal":
+      // iCloud Drive files may be in the cloud only: a coordinated read downloads them.
+      let path = args["path"] as? String ?? ""
+      copyQueue.async {
+        var ok = false
+        coordinatedRead(URL(fileURLWithPath: path)) { ok = FileManager.default.isReadableFile(atPath: $0.path) }
+        DispatchQueue.main.async { result(ok) }
+      }
+    case "convertImage":
+      let source = URL(fileURLWithPath: args["source"] as? String ?? "")
+      let target = URL(fileURLWithPath: args["target"] as? String ?? "")
+      copyQueue.async {
+        var ok = false
+        coordinatedRead(source) { ok = convertToJPEG($0, target) }
+        DispatchQueue.main.async { result(ok) }
+      }
+    case "photosAccess":
+      PhotosLibrary.shared.access(request: args["request"] as? Bool ?? false) { result($0) }
+    case "watchPhotos":
+      PhotosLibrary.shared.onChange = { [weak self] in self?.send("photosChanged") }
+      PhotosLibrary.shared.setWatching(args["on"] as? Bool ?? false)
+      result(nil)
+    case "photoChanges":
+      let token = args["token"] as? String
+      copyQueue.async {
+        let changes = PhotosLibrary.shared.changes(since: token)
+        DispatchQueue.main.async { result(changes) }
+      }
+    case "photoAssets":
+      let ids = args["ids"] as? [String] ?? []
+      copyQueue.async {
+        let assets = PhotosLibrary.shared.assets(ids)
+        DispatchQueue.main.async { result(assets) }
+      }
+    case "photoAlbums":
+      copyQueue.async {
+        let albums = PhotosLibrary.shared.albums()
+        DispatchQueue.main.async { result(albums) }
+      }
+    case "photoThumbnail":
+      PhotosLibrary.shared.thumbnail(
+        args["id"] as? String ?? "", to: URL(fileURLWithPath: args["output"] as? String ?? ""),
+        maxSide: args["maxSide"] as? Int ?? 480
+      ) { ok in DispatchQueue.main.async { result(ok) } }
+    case "materializePhoto":
+      let id = args["id"] as? String ?? ""
+      PhotosLibrary.shared.materialize(
+        id, into: URL(fileURLWithPath: args["directory"] as? String ?? NSTemporaryDirectory()),
+        baseName: args["name"] as? String ?? "asset",
+        progress: { [weak self] p in self?.send("materializeProgress", ["id": id, "fraction": p]) }
+      ) { path in DispatchQueue.main.async { result(path) } }
     case "share":
       share(paths: args["paths"] as? [String] ?? [], origin: args["origin"] as? [Double], result: result)
     case "excludeFromBackup":
@@ -71,6 +156,21 @@ final class PlatformServices: NSObject, FlutterPlugin {
       result(values?.volumeAvailableCapacityForImportantUsage.map { Int($0) })
     case "deviceInfo":
       result(deviceInfo())
+    case "networkKind":
+      result(networkKind)
+    case "backgroundReady":
+      dartListening = true
+      let events = pendingEvents
+      pendingEvents = []
+      for (method, arguments) in events { send(method, arguments) }
+      result(nil)
+    case "scheduleBackgroundTasks":
+      BackgroundTasks.shared.schedule(
+        refresh: args["refresh"] as? Bool ?? false, process: args["process"] as? Bool ?? false)
+      result(nil)
+    case "finishBackgroundTask":
+      BackgroundTasks.shared.finish(args["kind"] as? String ?? "", success: args["success"] as? Bool ?? true)
+      result(nil)
     case "thermalState":
       result(ProcessInfo.processInfo.thermalState.rawValue)
     case "setKeepAwake":
@@ -95,6 +195,14 @@ final class PlatformServices: NSObject, FlutterPlugin {
     }
   }
 
+  /// A Dart engine is attached (the app's, or a background one).
+  var hasDart: Bool { channel != nil }
+
+  /// Background task events, held until Dart listens.
+  func sendBackgroundEvent(_ method: String, _ arguments: Any?) {
+    if dartListening { send(method, arguments) } else { pendingEvents.append((method, arguments)) }
+  }
+
   private func send(_ method: String, _ arguments: Any? = nil) {
     DispatchQueue.main.async { self.channel?.invokeMethod(method, arguments: arguments) }
   }
@@ -108,11 +216,13 @@ final class PlatformServices: NSObject, FlutterPlugin {
 
   // MARK: - Import destination
 
-  /// Documents/Imported/<subfolder>/<name>, made unique ("clip (2).mov") so nothing is overwritten.
+  /// Documents/Received/<subfolder>/<name> (files that arrive only as a copy: AirDrop,
+  /// other apps, Photos without access), made unique ("clip (2).mov") so nothing is
+  /// overwritten. The folder shows in the Files app.
   private func destination(for name: String, subfolder: String? = nil) throws -> URL {
     let fm = FileManager.default
     var dir = try fm.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-      .appendingPathComponent("Imported", isDirectory: true)
+      .appendingPathComponent("Received", isDirectory: true)
     if let sub = subfolder, !sub.isEmpty { dir.appendPathComponent(sub, isDirectory: true) }
     try fm.createDirectory(at: dir, withIntermediateDirectories: true)
     let base = (name as NSString).deletingPathExtension
@@ -143,16 +253,6 @@ final class PlatformServices: NSObject, FlutterPlugin {
     return target
   }
 
-  private func convertToJPEG(_ source: URL, _ target: URL) -> Bool {
-    guard let src = CGImageSourceCreateWithURL(source as CFURL, nil),
-      let dst = CGImageDestinationCreateWithURL(target as CFURL, UTType.jpeg.identifier as CFString, 1, nil)
-    else { return false }
-    var props = (CGImageSourceCopyPropertiesAtIndex(src, 0, nil) as? [CFString: Any]) ?? [:]
-    props[kCGImageDestinationLossyCompressionQuality] = 0.95
-    CGImageDestinationAddImageFromSource(dst, src, 0, props as CFDictionary)
-    return CGImageDestinationFinalize(dst)
-  }
-
   private func isMedia(_ url: URL) -> Bool {
     let ext = url.pathExtension.lowercased()
     if mediaExtensions.contains(ext) { return true }
@@ -160,33 +260,11 @@ final class PlatformServices: NSObject, FlutterPlugin {
     return type.conforms(to: .movie) || type.conforms(to: .image)
   }
 
-  /// Media in a folder picked or dropped from the Files app (subfolders included, hidden
-  /// files skipped), copied under a folder of the same name.
-  private func importFolder(_ folder: URL, progress: (Int, Int) -> Void) -> [String] {
-    let fm = FileManager.default
-    var files: [URL] = []
-    if let walker = fm.enumerator(
-      at: folder, includingPropertiesForKeys: [.isRegularFileKey], options: [.skipsHiddenFiles, .skipsPackageDescendants])
-    {
-      for case let url as URL in walker where isMedia(url) {
-        if (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true { files.append(url) }
-      }
-    }
-    var out: [String] = []
-    for (i, file) in files.enumerated() {
-      let relative = file.deletingLastPathComponent().path.replacingOccurrences(of: folder.path, with: "")
-      let sub = folder.lastPathComponent + relative
-      if let copied = coordinatedCopy(file, subfolder: sub) { out.append(copied.path) }
-      progress(i + 1, files.count)
-    }
-    return out
-  }
-
-  /// Reads through a file coordinator, which downloads iCloud-only files first.
+  /// A copy in Documents/Received (read through a file coordinator, which downloads
+  /// iCloud-only files first).
   private func coordinatedCopy(_ url: URL, subfolder: String? = nil) -> URL? {
     var copied: URL?
-    var error: NSError?
-    NSFileCoordinator().coordinate(readingItemAt: url, options: [.withoutChanges], error: &error) { readable in
+    coordinatedRead(url) { readable in
       copied = try? importFile(at: readable, name: url.lastPathComponent, subfolder: subfolder)
     }
     return copied
@@ -194,9 +272,11 @@ final class PlatformServices: NSObject, FlutterPlugin {
 
   // MARK: - Photos
 
+  /// Returns {"assets": [asset], "files": [path]}: items read from the Photos library where
+  /// they are (with access to it), else copies in Documents/Received.
   private func pickPhotos(result: @escaping FlutterResult) {
-    guard pendingPick == nil, let presenter else { return result([]) }
-    var config = PHPickerConfiguration()
+    guard pendingPick == nil, let presenter else { return result(["assets": [], "files": []]) }
+    var config = PHPickerConfiguration(photoLibrary: .shared())
     config.filter = .any(of: [.images, .videos])
     config.selectionLimit = 0
     config.preferredAssetRepresentationMode = .current  // originals, no transcoding
@@ -209,28 +289,42 @@ final class PlatformServices: NSObject, FlutterPlugin {
 
   // MARK: - Files app
 
+  /// Files and folders, used where they are (the app keeps access to them). Returns paths.
   private func pickFiles(result: @escaping FlutterResult) {
     guard pendingPick == nil, let presenter else { return result([]) }
     let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.movie, .image, .folder], asCopy: false)
     picker.allowsMultipleSelection = true
     picker.delegate = self
     pendingPick = result
+    pendingFolderPick = false
     presenter.present(picker, animated: true)
   }
 
-  private func importURLs(_ urls: [URL], completion: @escaping ([String]) -> Void) {
+  /// One folder to watch; returns its path or nil.
+  private func pickFolder(result: @escaping FlutterResult) {
+    guard pendingPick == nil, let presenter else { return result(nil) }
+    let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.folder], asCopy: false)
+    picker.allowsMultipleSelection = false
+    picker.delegate = self
+    pendingPick = result
+    pendingFolderPick = true
+    presenter.present(picker, animated: true)
+  }
+
+  /// Keeps access to picked or opened [urls] and returns their paths.
+  private func useInPlace(_ urls: [URL]) -> [String] {
+    urls.filter { FileAccess.shared.remember($0) }.map(\.path)
+  }
+
+  /// Copies of files that cannot be used in place (Documents/Received); returns paths.
+  private func receiveCopies(_ urls: [URL], completion: @escaping ([String]) -> Void) {
     copyQueue.async {
       var out: [String] = []
-      let total = urls.count
       for (i, url) in urls.enumerated() {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        if (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true {
-          out += self.importFolder(url) { done, count in self.send("importProgress", ["done": done, "total": count]) }
-        } else if self.isMedia(url), let copied = self.coordinatedCopy(url) {
-          out.append(copied.path)
-        }
-        self.send("importProgress", ["done": i + 1, "total": total])
+        if self.isMedia(url), let copied = self.coordinatedCopy(url) { out.append(copied.path) }
+        self.send("importProgress", ["done": i + 1, "total": urls.count])
       }
       DispatchQueue.main.async { completion(out) }
     }
@@ -238,20 +332,24 @@ final class PlatformServices: NSObject, FlutterPlugin {
 
   // MARK: - Open in / Share to the app
 
-  /// Files opened with the app ("Open in…", AirDrop). Called by the scene delegate.
-  func open(_ urls: [URL]) {
+  /// Files opened with the app ("Open in…", AirDrop) and whether they are opened in place
+  /// (from the Files app). Called by the scene delegate.
+  func open(_ items: [(URL, Bool)]) {
     guard dartReady else {
-      openedBeforeReady += urls
+      openedBeforeReady += items
       return
     }
-    importOpened(urls)
+    importOpened(items)
   }
 
-  private func importOpened(_ urls: [URL]) {
-    importURLs(urls) { paths in
+  private func importOpened(_ items: [(URL, Bool)]) {
+    let inPlace = useInPlace(items.filter(\.1).map(\.0))
+    let copies = items.filter { !$0.1 }.map(\.0)
+    receiveCopies(copies) { received in
+      let paths = inPlace + received
       if !paths.isEmpty { self.send("opened", paths) }
-      // Files handed over through the Inbox are copies: drop them once imported.
-      for url in urls where url.path.contains("/Documents/Inbox/") { try? FileManager.default.removeItem(at: url) }
+      // Files handed over through the Inbox are copies: drop them once received.
+      for url in copies where url.path.contains("/Documents/Inbox/") { try? FileManager.default.removeItem(at: url) }
     }
   }
 
@@ -412,7 +510,20 @@ extension PlatformServices: PHPickerViewControllerDelegate {
     picker.dismiss(animated: true)
     guard let result = pendingPick else { return }
     pendingPick = nil
-    if results.isEmpty { return result([]) }
+    if results.isEmpty { return result(["assets": [], "files": []]) }
+    // With access to the library, picked items are used where they are.
+    PhotosLibrary.shared.access(request: true) { _ in
+      let ids = results.compactMap(\.assetIdentifier)
+      let assets = PhotosLibrary.shared.assets(ids)
+      let found = Set(assets.compactMap { $0["id"] as? String })
+      let rest = results.filter { $0.assetIdentifier.map { !found.contains($0) } ?? true }
+      self.copyPicked(rest) { files in result(["assets": assets, "files": files]) }
+    }
+  }
+
+  /// Copies of picked items the app cannot read from the library (Documents/Received).
+  private func copyPicked(_ results: [PHPickerResult], completion: @escaping ([String]) -> Void) {
+    if results.isEmpty { return completion([]) }
     var paths = [String?](repeating: nil, count: results.count)
     let group = DispatchGroup()
     var done = 0
@@ -436,7 +547,7 @@ extension PlatformServices: PHPickerViewControllerDelegate {
         group.leave()
       }
     }
-    group.notify(queue: .main) { result(paths.compactMap { $0 }) }
+    group.notify(queue: .main) { completion(paths.compactMap { $0 }) }
   }
 }
 
@@ -446,11 +557,12 @@ extension PlatformServices: UIDocumentPickerDelegate {
   func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
     guard let result = pendingPick else { return }
     pendingPick = nil
-    importURLs(urls) { result($0) }
+    let paths = useInPlace(urls)
+    result(pendingFolderPick ? paths.first as Any : paths)
   }
 
   func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
-    pendingPick?([])
+    pendingPick?(pendingFolderPick ? nil : [])
     pendingPick = nil
   }
 }
@@ -490,32 +602,35 @@ extension PlatformServices: UIDropInteractionDelegate {
       if provider.hasItemConformingToTypeIdentifier(UTType.folder.identifier) {
         group.enter()
         provider.loadInPlaceFileRepresentation(forTypeIdentifier: UTType.folder.identifier) { url, _, _ in
-          guard let url else { return group.leave() }
-          self.copyQueue.async {
-            let scoped = url.startAccessingSecurityScopedResource()
-            let found = self.importFolder(url) { done, total in
-              self.send("importProgress", ["done": done, "total": total])
-            }
-            if scoped { url.stopAccessingSecurityScopedResource() }
+          if let url, FileAccess.shared.remember(url) {
             lock.lock()
-            paths += found
+            paths.append(url.path)
             lock.unlock()
-            group.leave()
           }
+          group.leave()
         }
         continue
       }
       guard let type = Self.originalType(of: provider) else { continue }
       group.enter()
-      provider.loadFileRepresentation(for: type, openInPlace: false) { url, _, _ in
-        if let url, let copied = try? self.importFile(at: url, name: provider.suggestedName.map {
-          ($0 as NSString).pathExtension.isEmpty ? "\($0).\(url.pathExtension)" : $0
-        } ?? url.lastPathComponent) {
+      // From the Files app the file is used where it is; anything else arrives as a copy.
+      provider.loadInPlaceFileRepresentation(forTypeIdentifier: type.identifier) { url, inPlace, _ in
+        if let url, inPlace, FileAccess.shared.remember(url) {
           lock.lock()
-          paths.append(copied.path)
+          paths.append(url.path)
           lock.unlock()
+          return group.leave()
         }
-        group.leave()
+        provider.loadFileRepresentation(for: type, openInPlace: false) { url, _, _ in
+          if let url, let copied = try? self.importFile(at: url, name: provider.suggestedName.map {
+            ($0 as NSString).pathExtension.isEmpty ? "\($0).\(url.pathExtension)" : $0
+          } ?? url.lastPathComponent) {
+            lock.lock()
+            paths.append(copied.path)
+            lock.unlock()
+          }
+          group.leave()
+        }
       }
     }
     group.notify(queue: .main) {

@@ -38,8 +38,16 @@ abstract interface class AnalysisEngine {
   /// Search the whole library: descriptions, transcript, tags and visual matches.
   AnalysisJob<SearchResult> search(SearchRequest request);
 
-  /// The stored script of a video, or null when it was never analyzed.
-  Future<VideoAnalysis?> analysis(String videoPath);
+  /// The stored script of a video, or null when it was never analyzed. With its [key]
+  /// (see [mediaKey]) the file is not read.
+  Future<VideoAnalysis?> analysis(String videoPath, {String? key});
+
+  /// A file's cache key (content fingerprint). Requests that carry it as `key` do not
+  /// read the file to find its results.
+  Future<String> mediaKey(String path);
+
+  /// Deletes everything cached for [key] (its file is gone); false when nothing was.
+  Future<bool> forget(String key);
   Future<ModelValidationReport> validateModel(String modelDir);
 
   /// Give memory back now (0 = heap, 1 = idle models' buffers and caches,

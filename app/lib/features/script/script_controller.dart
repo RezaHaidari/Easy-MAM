@@ -36,7 +36,7 @@ class VideoAnalysisController extends Notifier<VideoAnalysisState> {
     VideoAnalysis? analysis;
     if (video != null) {
       try {
-        analysis = await ref.read(analysisEngineProvider).analysis(video.path);
+        analysis = await ref.read(analysisEngineProvider).analysis(video.path, key: video.contentKey);
       } catch (_) {
         analysis = null; // engine unavailable or unreadable file: show the empty state
       }

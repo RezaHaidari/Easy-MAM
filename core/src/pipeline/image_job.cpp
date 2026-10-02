@@ -50,7 +50,7 @@ Json run_image_job(const Json& request, const JobContext& ctx, const EventSink& 
     const ImageRGB8 image =
         decode_image(*ctx.registry, ctx.pipeline.indexing, file, ctx.pipeline.images.decode_max_side, info);
     info.path = image_str;
-    const VideoStore store(ctx.config->cache_dir, video_fingerprint(file));
+    const VideoStore store(ctx.config->cache_dir, media_key(request, file));
     store.save_record(VideoRecord{store.fingerprint(), info, {}});
     cancel.throw_if_cancelled();
 

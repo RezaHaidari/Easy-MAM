@@ -166,7 +166,7 @@ abstract class AppLocalizations {
   /// No description provided for @activityEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Import a video, search, or download a model. Each task appears here with its steps and messages.'**
+  /// **'Add a photo or video, or search. Each task appears here with its steps and messages.'**
   String get activityEmptyBody;
 
   /// No description provided for @activityEmptyTitle.
@@ -478,7 +478,7 @@ abstract class AppLocalizations {
   /// No description provided for @activityViewForVideo.
   ///
   /// In en, this message translates to:
-  /// **'View activity'**
+  /// **'History'**
   String get activityViewForVideo;
 
   /// Warning count
@@ -1018,7 +1018,7 @@ abstract class AppLocalizations {
   /// No description provided for @hintDiskFull.
   ///
   /// In en, this message translates to:
-  /// **'The disk is full. Free some space (large model files and the analysis cache are good candidates), then try again.'**
+  /// **'The device is full. Free some space, then try again.'**
   String get hintDiskFull;
 
   /// No description provided for @hintDownload.
@@ -1048,19 +1048,19 @@ abstract class AppLocalizations {
   /// No description provided for @hintModel.
   ///
   /// In en, this message translates to:
-  /// **'A model failed to load or run. Use Validate on the Models page; if it keeps failing, reinstall it or choose another model.'**
+  /// **'Part of the app\'s AI could not start. Try again; if it keeps failing, restart the app.'**
   String get hintModel;
 
   /// No description provided for @hintNotFound.
   ///
   /// In en, this message translates to:
-  /// **'A file or model folder is missing. Check that the video is still in place and the model is installed on the Models page.'**
+  /// **'The file was moved or deleted.'**
   String get hintNotFound;
 
   /// No description provided for @hintNotIndexed.
   ///
   /// In en, this message translates to:
-  /// **'The video has to be indexed first. Index it again from the Library; this is needed after changing the frame encoder.'**
+  /// **'This file has to be read again. Analyse it again from the Library.'**
   String get hintNotIndexed;
 
   /// No description provided for @hintUnavailable.
@@ -1072,7 +1072,7 @@ abstract class AppLocalizations {
   /// No description provided for @hintUnsupported.
   ///
   /// In en, this message translates to:
-  /// **'This model or file type is not supported by this version of the app.'**
+  /// **'This file type is not supported yet.'**
   String get hintUnsupported;
 
   /// No description provided for @hintValidation.
@@ -1390,7 +1390,7 @@ abstract class AppLocalizations {
   /// No description provided for @masksNeedModels.
   ///
   /// In en, this message translates to:
-  /// **'Install a vision-language model and SAM 2.1 (Object masks) on the Models page to find and outline the objects in images.'**
+  /// **'Descriptions, objects and outlines appear as soon as the app has finished getting ready.'**
   String get masksNeedModels;
 
   /// No description provided for @maxVerified.
@@ -1486,13 +1486,13 @@ abstract class AppLocalizations {
   /// No description provided for @modeAccurateTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Also checks every result with the vision-language model and writes a caption'**
+  /// **'Also double-checks every result and writes a caption'**
   String get modeAccurateTooltip;
 
   /// No description provided for @modeAccurateUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Install a verifier model to use Accurate mode'**
+  /// **'Accurate mode is available once the app has finished getting ready'**
   String get modeAccurateUnavailable;
 
   /// No description provided for @modeFast.
@@ -1504,7 +1504,7 @@ abstract class AppLocalizations {
   /// No description provided for @modeFastTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Instant results from the frame encoder'**
+  /// **'Instant results'**
   String get modeFastTooltip;
 
   /// No description provided for @modelActive.
@@ -1612,7 +1612,7 @@ abstract class AppLocalizations {
   /// No description provided for @noEncoderBanner.
   ///
   /// In en, this message translates to:
-  /// **'Install a frame encoder model to start analysing videos.'**
+  /// **'The app is still getting ready. Your files are analysed as soon as it is.'**
   String get noEncoderBanner;
 
   /// No description provided for @noKeywordsYet.
@@ -2632,7 +2632,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusWaitingForModel.
   ///
   /// In en, this message translates to:
-  /// **'Waiting for model'**
+  /// **'Getting ready'**
   String get statusWaitingForModel;
 
   /// No description provided for @tabDetails.
@@ -2962,13 +2962,13 @@ abstract class AppLocalizations {
   /// Setting (phones and tablets)
   ///
   /// In en, this message translates to:
-  /// **'Download models over mobile data'**
+  /// **'Download over mobile data'**
   String get cellularDownloads;
 
   /// Setting description
   ///
   /// In en, this message translates to:
-  /// **'Models are large (up to a few GB). Off: downloads wait for Wi-Fi; they continue in the background either way.'**
+  /// **'The app downloads its AI once (up to a few GB). Off: it waits for Wi-Fi, and continues in the background either way.'**
   String get cellularDownloadsDescription;
 
   /// Analysis failed because iOS kept stopping the app
@@ -2980,20 +2980,506 @@ abstract class AppLocalizations {
   /// No description provided for @objectsNeedVlm.
   ///
   /// In en, this message translates to:
-  /// **'Finding the objects in an image and writing its full description need a vision-language model (Qwen3-VL). Install one on the Models page.'**
+  /// **'Descriptions and objects appear as soon as the app has finished getting ready.'**
   String get objectsNeedVlm;
 
   /// No description provided for @masksNeedSegmenter.
   ///
   /// In en, this message translates to:
-  /// **'Install SAM 2.1 (Object masks) on the Models page to outline the objects found.'**
+  /// **'Object outlines appear as soon as the app has finished getting ready.'**
   String get masksNeedSegmenter;
 
   /// No description provided for @deviceTooSmallForVlm.
   ///
   /// In en, this message translates to:
-  /// **'This device does not have enough memory for a vision-language model, so images get tags and search but no description or objects.'**
+  /// **'This device does not have enough memory to describe images, so they get tags and search only.'**
   String get deviceTooSmallForVlm;
+
+  /// No description provided for @searchSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Search settings'**
+  String get searchSettings;
+
+  /// No description provided for @developerModeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer options are on: models, logs and advanced settings are shown.'**
+  String get developerModeOn;
+
+  /// No description provided for @storageUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Space used by the app'**
+  String get storageUsed;
+
+  /// No description provided for @storageUsedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'AI models, thumbnails and analysis results. Your photos and videos stay where they are.'**
+  String get storageUsedDescription;
+
+  /// No description provided for @sectionDeveloper.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer'**
+  String get sectionDeveloper;
+
+  /// No description provided for @sectionDeveloperDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Models, engine logs and advanced settings.'**
+  String get sectionDeveloperDescription;
+
+  /// No description provided for @developerMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer options'**
+  String get developerMode;
+
+  /// No description provided for @developerModeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off to hide the technical parts again.'**
+  String get developerModeDescription;
+
+  /// No description provided for @historySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What was done to each file, step by step.'**
+  String get historySubtitle;
+
+  /// No description provided for @historyEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos or videos. Each file shows here with what was done to it and how long it took.'**
+  String get historyEmptyBody;
+
+  /// No description provided for @historyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the file'**
+  String get historyOpen;
+
+  /// No description provided for @historyPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Making a smooth preview'**
+  String get historyPreview;
+
+  /// No description provided for @historyFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning what it looks like'**
+  String get historyFrames;
+
+  /// No description provided for @historyTopics.
+  ///
+  /// In en, this message translates to:
+  /// **'Spotting topics and objects'**
+  String get historyTopics;
+
+  /// No description provided for @historySpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening to speech'**
+  String get historySpeech;
+
+  /// No description provided for @historyScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'Describing each scene'**
+  String get historyScenes;
+
+  /// No description provided for @historyImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Describing the image'**
+  String get historyImage;
+
+  /// No description provided for @historyOutlines.
+  ///
+  /// In en, this message translates to:
+  /// **'Outlining objects'**
+  String get historyOutlines;
+
+  /// No description provided for @historyReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get historyReady;
+
+  /// No description provided for @historyWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Working…'**
+  String get historyWorking;
+
+  /// No description provided for @historyStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get historyStopped;
+
+  /// No description provided for @historyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t finish'**
+  String get historyFailed;
+
+  /// No description provided for @historyJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get historyJustNow;
+
+  /// No description provided for @historyMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min ago'**
+  String historyMinutesAgo(int minutes);
+
+  /// No description provided for @historyReadyIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready · took {duration}'**
+  String historyReadyIn(String duration);
+
+  /// No description provided for @historyMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get historyMenu;
+
+  /// No description provided for @setupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting things ready'**
+  String get setupTitle;
+
+  /// No description provided for @setupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The app downloads its AI once. After that, everything runs privately on this device.'**
+  String get setupSubtitle;
+
+  /// No description provided for @setupProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{received} of {total}'**
+  String setupProgress(String received, String total);
+
+  /// No description provided for @setupMinutesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{about 1 minute left} other{about {minutes} minutes left}}'**
+  String setupMinutesLeft(int minutes);
+
+  /// No description provided for @setupUnderAMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'less than a minute left'**
+  String get setupUnderAMinute;
+
+  /// No description provided for @setupPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing…'**
+  String get setupPreparing;
+
+  /// No description provided for @setupPartVisual.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual search'**
+  String get setupPartVisual;
+
+  /// No description provided for @setupPartVisualHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Finds moments and photos by what they show'**
+  String get setupPartVisualHint;
+
+  /// No description provided for @setupPartScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene understanding'**
+  String get setupPartScenes;
+
+  /// No description provided for @setupPartScenesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describes scenes and finds objects'**
+  String get setupPartScenesHint;
+
+  /// No description provided for @setupPartSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech'**
+  String get setupPartSpeech;
+
+  /// No description provided for @setupPartSpeechHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns what is said into searchable text'**
+  String get setupPartSpeechHint;
+
+  /// No description provided for @setupPartOutlines.
+  ///
+  /// In en, this message translates to:
+  /// **'Object outlines'**
+  String get setupPartOutlines;
+
+  /// No description provided for @setupPartOutlinesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cuts out each object it finds'**
+  String get setupPartOutlinesHint;
+
+  /// No description provided for @setupOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Setup continues as soon as you are online.'**
+  String get setupOffline;
+
+  /// No description provided for @setupWaitingForWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Wi-Fi.'**
+  String get setupWaitingForWifi;
+
+  /// No description provided for @setupUseMobileData.
+  ///
+  /// In en, this message translates to:
+  /// **'Use mobile data ({size})'**
+  String setupUseMobileData(String size);
+
+  /// No description provided for @setupNotEnoughSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough free space: about {needed} is needed and {free} is free. Free some space; setup continues by itself.'**
+  String setupNotEnoughSpace(String needed, String free);
+
+  /// No description provided for @setupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'A download did not finish. Check the connection and try again.'**
+  String get setupFailed;
+
+  /// No description provided for @setupRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get setupRetry;
+
+  /// No description provided for @setupContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get setupContinue;
+
+  /// No description provided for @setupContinueHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads continue in the background. New files are analysed as soon as they finish.'**
+  String get setupContinueHint;
+
+  /// No description provided for @setupDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All set'**
+  String get setupDone;
+
+  /// No description provided for @setupChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting ready · {percent}'**
+  String setupChip(String percent);
+
+  /// No description provided for @setupShowProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Show progress'**
+  String get setupShowProgress;
+
+  /// No description provided for @sectionSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Library sources'**
+  String get sectionSources;
+
+  /// No description provided for @sectionSourcesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The library keeps up with these by itself: new photos and videos are added and analysed, deleted ones leave it. Files always stay where they are.'**
+  String get sectionSourcesDescription;
+
+  /// No description provided for @sourcePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'All photos and videos'**
+  String get sourcePhotos;
+
+  /// No description provided for @sourcePhotosDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in Photos, and new photos and videos as you take them.'**
+  String get sourcePhotosDescription;
+
+  /// No description provided for @sourceEverything.
+  ///
+  /// In en, this message translates to:
+  /// **'All photos and videos on this Mac'**
+  String get sourceEverything;
+
+  /// No description provided for @sourceEverythingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Every photo and video in your home folder; new ones are added as they appear.'**
+  String get sourceEverythingDescription;
+
+  /// No description provided for @sourceFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Watched folders'**
+  String get sourceFolders;
+
+  /// No description provided for @sourceFoldersDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'New files in these folders (and their subfolders) are added and analysed.'**
+  String get sourceFoldersDescription;
+
+  /// No description provided for @sourceAddFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add folder'**
+  String get sourceAddFolder;
+
+  /// No description provided for @sourceRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop watching'**
+  String get sourceRemove;
+
+  /// No description provided for @sourceScanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for new files…'**
+  String get sourceScanning;
+
+  /// No description provided for @sourcePhotosDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow access to all photos in the Settings app (Privacy & Security › Photos) to watch the library.'**
+  String get sourcePhotosDenied;
+
+  /// No description provided for @sourceStopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop watching {name}?'**
+  String sourceStopTitle(String name);
+
+  /// No description provided for @sourceStopBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing from it is in the library.} =1{Its 1 item leaves the library.} other{Its {count} items leave the library.}} The files stay where they are.'**
+  String sourceStopBody(int count);
+
+  /// No description provided for @sourcePhotosName.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get sourcePhotosName;
+
+  /// No description provided for @sourceEverythingName.
+  ///
+  /// In en, this message translates to:
+  /// **'This Mac'**
+  String get sourceEverythingName;
+
+  /// No description provided for @viewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get viewAll;
+
+  /// No description provided for @viewFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get viewFolders;
+
+  /// No description provided for @viewAllTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Every photo and video'**
+  String get viewAllTooltip;
+
+  /// No description provided for @viewFoldersTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'By the folders they are in'**
+  String get viewFoldersTooltip;
+
+  /// No description provided for @folderRoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get folderRoot;
+
+  /// No description provided for @folderItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String folderItems(int count);
+
+  /// No description provided for @folderAnalyzeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze all'**
+  String get folderAnalyzeAll;
+
+  /// No description provided for @folderWatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Watched'**
+  String get folderWatched;
+
+  /// No description provided for @folderUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Up'**
+  String get folderUp;
+
+  /// No description provided for @skipBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back 10 seconds'**
+  String get skipBack;
+
+  /// No description provided for @skipForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward 10 seconds'**
+  String get skipForward;
+
+  /// No description provided for @fullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get fullScreen;
+
+  /// No description provided for @exitFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit full screen'**
+  String get exitFullScreen;
+
+  /// No description provided for @maskOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Masks and outlines'**
+  String get maskOptions;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

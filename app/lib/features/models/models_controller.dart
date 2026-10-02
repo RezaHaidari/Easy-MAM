@@ -64,7 +64,9 @@ class ModelsController extends Notifier<ModelsState> {
     state = state.copyWith(catalog: catalog, installed: installed);
   }
 
-  Future<void> download(ModelDescriptor model) async {
+  /// [activate]: the first model of its role becomes active (automatic setup activates
+  /// its own choices).
+  Future<void> download(ModelDescriptor model, {bool activate = true}) async {
     if (state.downloads.containsKey(model.id)) return;
     // Phones and tablets: check the room first (models are large and storage is tight).
     final free = await ref.read(platformServicesProvider).freeDiskSpace();
@@ -113,7 +115,9 @@ class ModelsController extends Notifier<ModelsState> {
       activity.succeed(summary: 'Installed ${model.name}');
       // First model of its role becomes active automatically.
       final settings = ref.read(settingsProvider);
-      if (settings.activeModels[model.role] == null) await activate(model);
+      if (activate && settings.activeModels[model.role] == null) {
+        await ref.read(settingsProvider.notifier).update((s) => s.withActiveModel(model.role, model.id));
+      }
     } catch (e) {
       if (cancel.isCancelled) {
         activity.cancelled();
@@ -129,16 +133,20 @@ class ModelsController extends Notifier<ModelsState> {
 
   void cancelDownload(String id) => _cancels[id]?.cancel();
 
-  Future<void> activate(ModelDescriptor model) =>
-      ref.read(settingsProvider.notifier).update((s) => s.withActiveModel(model.role, model.id));
+  /// Chosen by hand (developer mode): automatic setup no longer changes the models.
+  Future<void> activate(ModelDescriptor model) => ref
+      .read(settingsProvider.notifier)
+      .update((s) => s.withActiveModel(model.role, model.id).copyWith(manualModels: true));
 
   Future<void> deactivate(ModelRole role) =>
-      ref.read(settingsProvider.notifier).update((s) => s.withActiveModel(role, null));
+      ref.read(settingsProvider.notifier).update((s) => s.withActiveModel(role, null).copyWith(manualModels: true));
 
   Future<void> remove(ModelDescriptor model) async {
     await _repo.remove(model.id);
     final settings = ref.read(settingsProvider);
-    if (settings.activeModels[model.role] == model.id) await deactivate(model.role);
+    if (settings.activeModels[model.role] == model.id) {
+      await ref.read(settingsProvider.notifier).update((s) => s.withActiveModel(model.role, null));
+    }
     await refresh();
   }
 

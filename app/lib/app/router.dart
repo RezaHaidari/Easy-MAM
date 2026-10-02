@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/activity/activity_page.dart';
@@ -7,6 +8,8 @@ import '../features/image_viewer/image_page.dart';
 import '../features/library/library_page.dart';
 import '../features/models/models_page.dart';
 import '../features/search/search_page.dart';
+import '../features/settings/settings_controller.dart';
+import '../features/setup/setup_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/workspace/workspace_page.dart';
 import '../shared/widgets/app_shell.dart';
@@ -14,6 +17,11 @@ import '../shared/widgets/app_shell.dart';
 GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
   initialLocation: initialLocation,
   routes: [
+    // First-run setup: full screen, without navigation.
+    GoRoute(
+      path: '/setup',
+      pageBuilder: (context, state) => const NoTransitionPage(child: SetupPage()),
+    ),
     ShellRoute(
       builder: (context, state, child) => AppShell(location: state.uri.path, child: child),
       routes: [
@@ -44,6 +52,9 @@ GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
         ),
         GoRoute(
           path: '/models',
+          // Developer mode only.
+          redirect: (context, state) =>
+              ProviderScope.containerOf(context).read(settingsProvider).developerMode ? null : '/',
           pageBuilder: (context, state) => const NoTransitionPage(child: ModelsPage()),
         ),
         GoRoute(

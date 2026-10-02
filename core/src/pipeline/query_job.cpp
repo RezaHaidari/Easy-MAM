@@ -89,7 +89,7 @@ Json run_query_job(const Json& request, const JobContext& ctx, const EventSink& 
 
     // ---- load the index ---------------------------------------------------------------------
     emit(events::progress("scoring", 0.0));
-    const VideoStore store(ctx.config->cache_dir, video_fingerprint(video));
+    const VideoStore store(ctx.config->cache_dir, media_key(request, video));
     if (!store.has_record()) throw Error(ErrorCode::NotIndexed, "video is not indexed yet");
     const VideoRecord record = store.load_record();
     const auto index_ptr = ctx.load_embeddings(store);

@@ -12,7 +12,7 @@
   "activityCopyReport": "Copy report",
   "activityDetailedLogs": "Detailed logs",
   "activityDetailedLogsTooltip": "Also record the engine's debug messages. Turn on while investigating a problem.",
-  "activityEmptyBody": "Import a video, search, or download a model. Each task appears here with its steps and messages.",
+  "activityEmptyBody": "Add a photo or video, or search. Each task appears here with its steps and messages.",
   "activityEmptyTitle": "Nothing here yet",
   "activityEngineLogEmpty": "The engine has not logged anything yet.",
   "activityEngineLogSearch": "Filter messages",
@@ -128,7 +128,7 @@
       }
     }
   },
-  "activityViewForVideo": "View activity",
+  "activityViewForVideo": "History",
   "activityWarnings": "{count, plural, =1{1 warning} other{{count} warnings}}",
   "@activityWarnings": {
     "description": "Warning count",
@@ -379,16 +379,16 @@
   "hideOnTimeline": "Hide on timeline",
   "hideRejected": "Hide rejected",
   "hintDecode": "The video could not be decoded. The file may be damaged or use a codec this build does not support.",
-  "hintDiskFull": "The disk is full. Free some space (large model files and the analysis cache are good candidates), then try again.",
+  "hintDiskFull": "The device is full. Free some space, then try again.",
   "hintDownload": "Check your internet connection and free disk space, then try the download again.",
   "hintInternal": "Something unexpected happened. Copy the report and include it when asking for help.",
   "hintInvalidArgument": "The request was not valid. Check the settings shown above; resetting a changed option usually helps.",
   "hintIo": "A file could not be read or written. Check free disk space and that the folders are accessible.",
-  "hintModel": "A model failed to load or run. Use Validate on the Models page; if it keeps failing, reinstall it or choose another model.",
-  "hintNotFound": "A file or model folder is missing. Check that the video is still in place and the model is installed on the Models page.",
-  "hintNotIndexed": "The video has to be indexed first. Index it again from the Library; this is needed after changing the frame encoder.",
+  "hintModel": "Part of the app's AI could not start. Try again; if it keeps failing, restart the app.",
+  "hintNotFound": "The file was moved or deleted.",
+  "hintNotIndexed": "This file has to be read again. Analyse it again from the Library.",
   "hintUnavailable": "The analysis engine could not be loaded. Reinstall the app, or copy the report and send it to support.",
-  "hintUnsupported": "This model or file type is not supported by this version of the app.",
+  "hintUnsupported": "This file type is not supported yet.",
   "hintValidation": "Some checks failed, so results may be wrong. Reinstall the model or export it again.",
   "imageAnalyzingStage": "Analyzing: {stage}",
   "@imageAnalyzingStage": {
@@ -492,7 +492,7 @@
   "markCorrect": "Correct",
   "markWrong": "Wrong",
   "maskOutlines": "Outlines",
-  "masksNeedModels": "Install a vision-language model and SAM 2.1 (Object masks) on the Models page to find and outline the objects in images.",
+  "masksNeedModels": "Descriptions, objects and outlines appear as soon as the app has finished getting ready.",
   "maxVerified": "Moments verified per search",
   "memoryFreed": "Freed {amount}",
   "@memoryFreed": {
@@ -541,10 +541,10 @@
   "methodViterbi": "Viterbi (HMM)",
   "minDuration": "Ignore moments shorter than",
   "modeAccurate": "Accurate",
-  "modeAccurateTooltip": "Also checks every result with the vision-language model and writes a caption",
-  "modeAccurateUnavailable": "Install a verifier model to use Accurate mode",
+  "modeAccurateTooltip": "Also double-checks every result and writes a caption",
+  "modeAccurateUnavailable": "Accurate mode is available once the app has finished getting ready",
   "modeFast": "Fast",
-  "modeFastTooltip": "Instant results from the frame encoder",
+  "modeFastTooltip": "Instant results",
   "modelActive": "Working",
   "modelAdded": "Added {name}",
   "@modelAdded": {
@@ -583,7 +583,7 @@
   "nextImage": "Next image",
   "nextMoment": "Next moment (K)",
   "noDescriptionYet": "Analyze the image to get its description.",
-  "noEncoderBanner": "Install a frame encoder model to start analysing videos.",
+  "noEncoderBanner": "The app is still getting ready. Your files are analysed as soon as it is.",
   "noKeywordsYet": "Analyze the image to get its keywords.",
   "noMoments": "Nothing found. Try other words, or lower the detection threshold in Settings.",
   "noObjectsYet": "No objects yet",
@@ -871,7 +871,7 @@
       }
     }
   },
-  "statusWaitingForModel": "Waiting for model",
+  "statusWaitingForModel": "Getting ready",
   "tabDetails": "Details",
   "tabKeywords": "Keywords",
   "tabObjects": "Objects",
@@ -1070,11 +1070,11 @@
       }
     }
   },
-  "cellularDownloads": "Download models over mobile data",
+  "cellularDownloads": "Download over mobile data",
   "@cellularDownloads": {
     "description": "Setting (phones and tablets)"
   },
-  "cellularDownloadsDescription": "Models are large (up to a few GB). Off: downloads wait for Wi-Fi; they continue in the background either way.",
+  "cellularDownloadsDescription": "The app downloads its AI once (up to a few GB). Off: it waits for Wi-Fi, and continues in the background either way.",
   "@cellularDownloadsDescription": {
     "description": "Setting description"
   },
@@ -1082,7 +1082,164 @@
   "@stoppedBySystem": {
     "description": "Analysis failed because iOS kept stopping the app"
   },
-  "objectsNeedVlm": "Finding the objects in an image and writing its full description need a vision-language model (Qwen3-VL). Install one on the Models page.",
-  "masksNeedSegmenter": "Install SAM 2.1 (Object masks) on the Models page to outline the objects found.",
-  "deviceTooSmallForVlm": "This device does not have enough memory for a vision-language model, so images get tags and search but no description or objects."
+  "objectsNeedVlm": "Descriptions and objects appear as soon as the app has finished getting ready.",
+  "masksNeedSegmenter": "Object outlines appear as soon as the app has finished getting ready.",
+  "deviceTooSmallForVlm": "This device does not have enough memory to describe images, so they get tags and search only.",
+  "searchSettings": "Search settings",
+  "developerModeOn": "Developer options are on: models, logs and advanced settings are shown.",
+  "storageUsed": "Space used by the app",
+  "storageUsedDescription": "AI models, thumbnails and analysis results. Your photos and videos stay where they are.",
+  "sectionDeveloper": "Developer",
+  "sectionDeveloperDescription": "Models, engine logs and advanced settings.",
+  "developerMode": "Developer options",
+  "developerModeDescription": "Turn off to hide the technical parts again.",
+  "historySubtitle": "What was done to each file, step by step.",
+  "historyEmptyBody": "Add photos or videos. Each file shows here with what was done to it and how long it took.",
+  "historyOpen": "Opening the file",
+  "historyPreview": "Making a smooth preview",
+  "historyFrames": "Learning what it looks like",
+  "historyTopics": "Spotting topics and objects",
+  "historySpeech": "Listening to speech",
+  "historyScenes": "Describing each scene",
+  "historyImage": "Describing the image",
+  "historyOutlines": "Outlining objects",
+  "historyReady": "Ready",
+  "historyWorking": "Working…",
+  "historyStopped": "Stopped",
+  "historyFailed": "Couldn't finish",
+  "historyJustNow": "Just now",
+  "historyMinutesAgo": "{minutes} min ago",
+  "@historyMinutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "historyReadyIn": "Ready · took {duration}",
+  "@historyReadyIn": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "historyMenu": "History",
+  "setupTitle": "Getting things ready",
+  "setupSubtitle": "The app downloads its AI once. After that, everything runs privately on this device.",
+  "setupProgress": "{received} of {total}",
+  "@setupProgress": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "setupMinutesLeft": "{minutes, plural, =1{about 1 minute left} other{about {minutes} minutes left}}",
+  "@setupMinutesLeft": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "setupUnderAMinute": "less than a minute left",
+  "setupPreparing": "Preparing…",
+  "setupPartVisual": "Visual search",
+  "setupPartVisualHint": "Finds moments and photos by what they show",
+  "setupPartScenes": "Scene understanding",
+  "setupPartScenesHint": "Describes scenes and finds objects",
+  "setupPartSpeech": "Speech",
+  "setupPartSpeechHint": "Turns what is said into searchable text",
+  "setupPartOutlines": "Object outlines",
+  "setupPartOutlinesHint": "Cuts out each object it finds",
+  "setupOffline": "No internet connection. Setup continues as soon as you are online.",
+  "setupWaitingForWifi": "Waiting for Wi-Fi.",
+  "setupUseMobileData": "Use mobile data ({size})",
+  "@setupUseMobileData": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "setupNotEnoughSpace": "Not enough free space: about {needed} is needed and {free} is free. Free some space; setup continues by itself.",
+  "@setupNotEnoughSpace": {
+    "placeholders": {
+      "needed": {
+        "type": "String"
+      },
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "setupFailed": "A download did not finish. Check the connection and try again.",
+  "setupRetry": "Try again",
+  "setupContinue": "Continue",
+  "setupContinueHint": "Downloads continue in the background. New files are analysed as soon as they finish.",
+  "setupDone": "All set",
+  "setupChip": "Getting ready · {percent}",
+  "@setupChip": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "setupShowProgress": "Show progress",
+  "sectionSources": "Library sources",
+  "sectionSourcesDescription": "The library keeps up with these by itself: new photos and videos are added and analysed, deleted ones leave it. Files always stay where they are.",
+  "sourcePhotos": "All photos and videos",
+  "sourcePhotosDescription": "Everything in Photos, and new photos and videos as you take them.",
+  "sourceEverything": "All photos and videos on this Mac",
+  "sourceEverythingDescription": "Every photo and video in your home folder; new ones are added as they appear.",
+  "sourceFolders": "Watched folders",
+  "sourceFoldersDescription": "New files in these folders (and their subfolders) are added and analysed.",
+  "sourceAddFolder": "Add folder",
+  "sourceRemove": "Stop watching",
+  "sourceScanning": "Checking for new files…",
+  "sourcePhotosDenied": "Allow access to all photos in the Settings app (Privacy & Security › Photos) to watch the library.",
+  "sourceStopTitle": "Stop watching {name}?",
+  "@sourceStopTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceStopBody": "{count, plural, =0{Nothing from it is in the library.} =1{Its 1 item leaves the library.} other{Its {count} items leave the library.}} The files stay where they are.",
+  "@sourceStopBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sourcePhotosName": "Photos",
+  "sourceEverythingName": "This Mac",
+  "viewAll": "All",
+  "viewFolders": "Folders",
+  "viewAllTooltip": "Every photo and video",
+  "viewFoldersTooltip": "By the folders they are in",
+  "folderRoot": "Folders",
+  "folderItems": "{count, plural, =1{1 item} other{{count} items}}",
+  "@folderItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "folderAnalyzeAll": "Analyze all",
+  "folderWatched": "Watched",
+  "folderUp": "Up",
+  "skipBack": "Back 10 seconds",
+  "skipForward": "Forward 10 seconds",
+  "fullScreen": "Full screen",
+  "exitFullScreen": "Exit full screen",
+  "maskOptions": "Masks and outlines"
 }
