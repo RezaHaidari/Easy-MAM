@@ -208,7 +208,7 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final library = ref.watch(libraryProvider);
+    final library = watchLibraryItem(ref, widget.videoId);
     final video = library.byId(widget.videoId);
     if (video == null) {
       return Center(child: Text(l10n.videoNotFound));

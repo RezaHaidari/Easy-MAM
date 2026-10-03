@@ -102,13 +102,14 @@ class VideoCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                  if (state == IndexState.indexing || state == IndexState.queued)
+                  // Only the file being worked on shows a bar; waiting ones just say "Queued".
+                  if (state == IndexState.indexing || analysisState == AnalysisState.analyzing)
                     Positioned(
                       left: 0,
                       right: 0,
                       bottom: 0,
                       child: LinearProgressIndicator(
-                        value: state == IndexState.queued ? null : progress?.fraction,
+                        value: state == IndexState.indexing ? progress?.fraction : analysisProgress?.fraction,
                         minHeight: 3,
                       ),
                     ),
@@ -138,9 +139,12 @@ class VideoCard extends StatelessWidget {
                             state == IndexState.indexing || state == IndexState.queued || state == IndexState.failed
                                 ? _StatusPill(state: state, progress: progress, error: error ?? video.lastError)
                                 : script,
+                          // (Both shrink in a narrow card, so neither is squeezed to nothing.)
                           (_, final Widget script) => Row(
                             children: [
-                              _StatusPill(state: state, progress: progress, error: error ?? video.lastError),
+                              Flexible(
+                                child: _StatusPill(state: state, progress: progress, error: error ?? video.lastError),
+                              ),
                               const SizedBox(width: 6),
                               Flexible(child: script),
                             ],

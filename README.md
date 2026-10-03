@@ -38,7 +38,11 @@ The depth is chosen per video: **Quick** (one description every ~10 s),
 **Library search** ranks moments from every video together. BM25 over the
 script (stemmed, with coverage and exact-phrase boosts) is fused with visual
 similarity from the frame embeddings, so both described and undescribed
-moments are found, and overlapping evidence is merged into one result.
+moments are found, and overlapping evidence is merged into one result. The app
+keeps the scripts' words in a full-text index (SQLite FTS5) next to the library,
+so text matches appear in milliseconds while you type, also in libraries of
+millions of files and while files are being analysed; the engine adds the visual
+matches from embeddings it keeps in memory.
 
 ## Features
 
@@ -48,7 +52,7 @@ moments are found, and overlapping evidence is merged into one result.
 - **Activity.** A time-lapse per file: what was done to it and how long each step took.
 - **Images.** Add single photos, many at once, or whole folders (drag and drop works too). Each image gets a full description, keywords and every notable object located and cut out with its exact outline (Qwen3-VL + SAM 2.1): selecting a keyword or an object lights it up on the image with the rest dimmed. Images appear in library search next to videos.
 - **Proxies.** A 480p MP4 copy of heavy videos (4K, high frame rate, HEVC/ProRes …) is made once while indexing. Previews play it, and every AI stage decodes it, so 4K footage is processed at 480p speed. Resolution, frame rate, quality, audio and encoder are configurable, and the proxy can be switched off.
-- **Search.** One box for the whole library: scenes, speech, tags, safety flags and visual matches, with filters; a result opens the video at that moment.
+- **Search.** One box for the whole library: scenes, speech, tags, safety flags and visual matches, with filters; results update as you type, and a result opens the video at that moment.
 - **Script and Keywords.** Each video's segment-by-segment script (descriptions, transcript, tags, safety badges) and every extracted keyword grouped by type (objects, people, actions, teams, on-screen text …). Export the script as Markdown, SRT or JSON.
 - **Workspace.**
   - Player with a multi-lane timeline: shot cuts, confidence curve, script lanes (scenes, speech, safety), hover thumbnails, zoom and pan.

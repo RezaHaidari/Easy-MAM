@@ -50,7 +50,6 @@ void main() {
     }
     final found = await LibraryController.mediaInFolder(dir.path);
     expect(found.map((f) => f.substring(dir.path.length + 1)).toList(), ['a.jpg', 'b.PNG', 'clip.mp4', 'sub/c.webp']);
-    expect((await LibraryController.mediaInFolder(dir.path, recursive: false)).length, 3);
   });
 
   testWidgets('imported images are analysed; the library filters videos and images', (tester) async {

@@ -250,6 +250,10 @@ abstract class PlatformServices {
 
   /// Desktops: closing the window keeps the app running (in the menu bar) while [on].
   Future<void> setKeepRunning(bool on);
+
+  /// Desktops: work is queued or running, so the system must not slow the app down when
+  /// it is in the background (macOS App Nap).
+  Future<void> setBusy(bool on);
 }
 
 /// [PlatformServices] over the `easymam/platform` channel (iOS: PlatformServices.swift;
@@ -504,6 +508,16 @@ class NativePlatformServices implements PlatformServices {
   @override
   Future<void> finishBackgroundTask(String kind, {bool success = true}) async {
     if (Platform.isIOS) await _channel.invokeMethod<void>('finishBackgroundTask', {'kind': kind, 'success': success});
+  }
+
+  @override
+  Future<void> setBusy(bool on) async {
+    if (!Platform.isMacOS) return;
+    try {
+      await _channel.invokeMethod<void>('setBusy', {'on': on});
+    } on MissingPluginException {
+      // an older runner
+    }
   }
 
   @override

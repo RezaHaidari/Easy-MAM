@@ -169,7 +169,8 @@ class EmaiEngine {
 
   /// The cache key of a file (its content fingerprint). Requests that pass it as `key` do
   /// not read the file to identify it.
-  Future<String> mediaKey(String path) async => (await _call('media_key', jsonEncode({'video': path})))['key'] as String;
+  Future<String> mediaKey(String path) async =>
+      (await _call('media_key', jsonEncode({'video': path})))['key'] as String;
 
   /// Deletes everything cached for [key] (index, analysis, proxy); false when nothing was.
   Future<bool> forget(String key) async => (await _call('forget', jsonEncode({'key': key})))['removed'] == true;

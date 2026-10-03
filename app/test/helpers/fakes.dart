@@ -9,6 +9,8 @@ import 'package:easy_mam/core/json.dart';
 import 'package:easy_mam/data/engine/fake_analysis_engine.dart';
 import 'package:easy_mam/domain/entities/activity.dart';
 import 'package:easy_mam/domain/entities/app_settings.dart';
+import 'package:easy_mam/data/db/item_store.dart';
+import 'package:easy_mam/data/db/text_index.dart';
 import 'package:easy_mam/domain/entities/auto_models.dart';
 import 'package:easy_mam/domain/entities/library_source.dart';
 import 'package:easy_mam/domain/entities/model_descriptor.dart';
@@ -23,12 +25,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 class InMemoryLibraryRepository implements LibraryRepository {
-  List<VideoItem> videos = [];
+  InMemoryLibraryRepository() {
+    final dir = Directory.systemTemp.createTempSync('emai_library');
+    items = ItemStore.open('${dir.path}/library.db', AppPaths(dir));
+  }
+
+  /// A real store on a temporary database.
+  @override
+  late final ItemStore items;
+
+  /// Every item (tests seed and check the library through this).
+  List<VideoItem> get videos => items.all();
+  set videos(List<VideoItem> list) => items.putAll(list);
+
   final labels = <String, List<SearchLabel>>{};
-  @override
-  Future<List<VideoItem>> loadVideos() async => videos;
-  @override
-  Future<void> saveVideos(List<VideoItem> v) async => videos = v;
   @override
   Future<List<SearchLabel>> loadLabels(String id) async => labels[id] ?? [];
   @override
@@ -165,7 +175,10 @@ class TestHarness {
        settingsRepo = InMemorySettingsRepository()..settings = settings,
        models = InMemoryModelRepository(bundledCatalog()),
        player = FakeMediaPlayer(),
-       engine = engine ?? FakeAnalysisEngine(step: const Duration(milliseconds: 10));
+       engine = engine ?? FakeAnalysisEngine(step: const Duration(milliseconds: 10)) {
+    // Searches run in place (the fake clock does not wait for other isolates).
+    TextIndex.runner = <R>(FutureOr<R> Function() work) async => work();
+  }
 
   final InMemoryLibraryRepository library;
   final InMemorySettingsRepository settingsRepo;
@@ -189,7 +202,6 @@ class TestHarness {
         pipelineDefaults: pipelineDefaults(),
         catalog: models.models,
         installedModels: models.installedDirs,
-        videos: library.videos,
         sources: library.sources,
         autoTiers: parseAutoTiers(jsonDecode(File(repoPath('config/models.catalog.json')).readAsStringSync())),
       ),
@@ -308,6 +320,7 @@ class FakePlatformServices implements PlatformServices {
       ..writeAsBytesSync(const [0]);
     return file.path;
   }
+
   @override
   Stream<List<String>> get openedFiles => opened.stream;
   @override
@@ -327,6 +340,10 @@ class FakePlatformServices implements PlatformServices {
   (bool, bool)? scheduled;
 
   bool keepRunning = false;
+  bool busy = false;
+
+  @override
+  Future<void> setBusy(bool on) async => busy = on;
 
   @override
   Future<void> setKeepRunning(bool on) async => keepRunning = on;

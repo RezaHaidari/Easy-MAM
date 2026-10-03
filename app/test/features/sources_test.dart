@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:easy_mam/app/providers.dart';
+import 'package:easy_mam/data/db/item_store.dart';
 import 'package:easy_mam/domain/entities/library_source.dart';
 import 'package:easy_mam/domain/entities/video_item.dart';
 import 'package:easy_mam/features/library/library_controller.dart';
@@ -92,7 +93,7 @@ void main() {
     expect(items().map((v) => v.path), unorderedEquals(['photos://A1', 'photos://B2']));
     final a1 = items().firstWhere((v) => v.assetId == 'A1');
     expect(a1.contentKey, photoKey('A1'));
-    expect(a1.albums, ['Holiday']);
+    expect(c.read(libraryProvider).store.ids(const LibraryQuery(album: 'Holiday')), [a1.id]);
     expect(a1.posterPath, isNotNull); // drawn by Photos
     expect(h.platform.watchingPhotos, isTrue);
 

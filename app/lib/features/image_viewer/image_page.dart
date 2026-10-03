@@ -16,6 +16,7 @@ import '../../platform/export_file.dart';
 import '../../shared/layout/breakpoints.dart';
 import '../../app/theme.dart';
 import '../../domain/entities/model_descriptor.dart';
+import '../../data/db/item_store.dart';
 import '../../domain/entities/video_item.dart';
 import '../../shared/widgets/notice_banner.dart';
 import '../library/library_controller.dart';
@@ -271,17 +272,23 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
     );
   }
 
-  void _go(List<VideoItem> images, VideoItem current, int step) {
-    final i = images.indexWhere((v) => v.id == current.id);
-    if (i < 0 || images.length < 2) return;
-    context.pushReplacement('/image/${images[(i + step) % images.length].id}');
+  static const _images = LibraryQuery(kind: KindFilter.images);
+
+  /// The next (+1) or previous (-1) image of the library, wrapping around.
+  void _go(ItemStore store, VideoItem current, int step) {
+    final next =
+        store.neighbour(current.id, _images, step) ??
+        (step > 0 ? store.ids(_images, limit: 1) : store.ids(_images, offset: store.count(_images) - 1, limit: 1))
+            .firstOrNull;
+    if (next == null || next == current.id) return;
+    context.pushReplacement('/image/$next');
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final library = ref.watch(libraryProvider);
+    final library = watchLibraryItem(ref, widget.imageId);
     final controller = ref.read(libraryProvider.notifier);
     final image = library.byId(widget.imageId);
     if (image == null) return Center(child: Text(l10n.videoNotFound));
@@ -298,7 +305,8 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
     final status = controller.analysisStateOf(image);
     final progress = library.analysis[image.id];
     final running = status == AnalysisState.analyzing || status == AnalysisState.queued;
-    final images = library.videos.where((v) => v.isImage).toList();
+    final store = library.store;
+    final imageCount = store.count(_images);
     final hasVlm = ref.watch(activeModelProvider(ModelRole.verifier)) != null;
     final hasSegmenter = ref.watch(activeModelProvider(ModelRole.segmenter)) != null;
     final missingModels = !hasVlm || !hasSegmenter;
@@ -347,7 +355,7 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
             onInteractionEnd: (d) {
               final vx = d.velocity.pixelsPerSecond.dx;
               if (_zoom.value.getMaxScaleOnAxis() <= 1.01 && d.pointerCount <= 1 && vx.abs() > 700) {
-                _go(images, image, vx < 0 ? 1 : -1);
+                _go(store, image, vx < 0 ? 1 : -1);
               }
             },
             child: SizedBox(
@@ -510,8 +518,8 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
       child: CallbackShortcuts(
         bindings: {
           const SingleActivator(LogicalKeyboardKey.escape): _clear,
-          const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _go(images, image, -1),
-          const SingleActivator(LogicalKeyboardKey.arrowRight): () => _go(images, image, 1),
+          const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _go(store, image, -1),
+          const SingleActivator(LogicalKeyboardKey.arrowRight): () => _go(store, image, 1),
           const SingleActivator(LogicalKeyboardKey.keyM): () => setState(() => _showAll = !_showAll),
           const SingleActivator(LogicalKeyboardKey.digit0): _fit,
         },
@@ -526,11 +534,11 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
                 running: running,
                 progress: progress,
                 canExport: analysis.analysis != null && analysis.annotations.isNotEmpty,
-                position: images.indexWhere((v) => v.id == image.id),
-                count: images.length,
+                position: store.positionOf(image.id, _images),
+                count: imageCount,
                 onBack: () => context.canPop() ? context.pop() : context.go('/'),
-                onPrevious: images.length > 1 ? () => _go(images, image, -1) : null,
-                onNext: images.length > 1 ? () => _go(images, image, 1) : null,
+                onPrevious: imageCount > 1 ? () => _go(store, image, -1) : null,
+                onNext: imageCount > 1 ? () => _go(store, image, 1) : null,
                 onExport: () => unawaited(_export(image, analysis.analysis!)),
               ),
               Expanded(

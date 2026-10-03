@@ -22,6 +22,7 @@ class AppPaths {
 
   File get settingsFile => File(p.join(root.path, 'settings.json'));
   File get libraryFile => File(p.join(root.path, 'library.json'));
+  File get libraryDb => File(p.join(root.path, 'library.db'));
   File get sourcesFile => File(p.join(root.path, 'sources.json'));
 
   /// Photos items written out while they are analysed or viewed, and photos converted

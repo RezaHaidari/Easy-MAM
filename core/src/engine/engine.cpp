@@ -72,6 +72,7 @@ Engine::Engine(const EngineConfig& config, BackendRegistry registry)
     : registry_(std::move(registry)),
       config_(std::make_shared<const EngineConfig>(config)),
       data_cache_(config.runtime.memory.index_cache_mb << 20),
+      search_index_(config.runtime.memory.index_cache_mb << 20),
       index_lane_(std::make_unique<Lane>()),
       query_lane_(std::make_unique<Lane>()) {
     encoder_.role = "frame_encoder";
@@ -82,6 +83,7 @@ Engine::Engine(const EngineConfig& config, BackendRegistry registry)
     std::error_code ec;
     fs::create_directories(config.cache_dir, ec);
     text_cache_.set_directory(config.cache_dir / "text");
+    search_index_.set_root(config.cache_dir);
     janitor_ = std::thread([this] { janitor_loop(); });
 }
 
@@ -106,6 +108,8 @@ void Engine::reconfigure(const EngineConfig& config) {
     fs::create_directories(config.cache_dir, ec);
     data_cache_.set_index_budget(config.runtime.memory.index_cache_mb << 20);
     text_cache_.set_directory(config.cache_dir / "text");
+    search_index_.set_budget(config.runtime.memory.index_cache_mb << 20);
+    search_index_.set_root(config.cache_dir);
     std::lock_guard lock(config_mutex_);
     config_ = std::make_shared<const EngineConfig>(config);
 }
@@ -442,6 +446,7 @@ JobContext Engine::make_context(const std::shared_ptr<const EngineConfig>& confi
     ctx.segmenter = [this, config] { return segmenter_for(*config); };
     ctx.text_cache = &text_cache_;
     ctx.data = &data_cache_;
+    ctx.search = &search_index_;
     return ctx;
 }
 
@@ -536,6 +541,7 @@ bool Engine::forget(const Json& request) {
     const fs::path dir = snapshot()->cache_dir / path_from_utf8(key);
     std::error_code ec;
     if (!fs::is_directory(dir, ec)) return false;
+    search_index_.forget(key);
     fs::remove_all(dir, ec);
     if (ec) throw Error(ErrorCode::Io, "cannot remove cached data of " + key + ": " + ec.message());
     log_info("forgot cached data of {}", key);

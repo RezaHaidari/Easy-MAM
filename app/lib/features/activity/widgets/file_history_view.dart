@@ -52,7 +52,7 @@ class FileHistoryList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final histories = fileHistories(records);
-    final items = {for (final v in ref.watch(libraryProvider).videos) v.path: v};
+    final store = ref.watch(libraryProvider).store;
     if (histories.isEmpty) {
       final theme = Theme.of(context);
       return Center(
@@ -82,7 +82,7 @@ class FileHistoryList extends ConsumerWidget {
       itemBuilder: (context, i) => _FileHistoryCard(
         key: ValueKey(histories[i].path),
         history: histories[i],
-        item: items[histories[i].path],
+        item: store.byPath(histories[i].path),
         now: now,
         initiallyOpen: histories[i].path == openPath,
       ),

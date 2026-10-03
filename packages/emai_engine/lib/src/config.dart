@@ -247,6 +247,8 @@ class SearchRequest {
     this.keys = const {},
     this.kinds,
     this.visual = true,
+    this.lexical = true,
+    this.all = false,
     this.limit = 100,
     this.minScore = 0.05,
   });
@@ -254,8 +256,12 @@ class SearchRequest {
   /// Free text; alternatives can be separated with `|`.
   final String query;
 
-  /// Videos to search; null searches every video in the engine cache.
+  /// Videos to search; null searches every video in the engine cache that still exists.
   final List<String>? videos;
+
+  /// Every analysed or indexed file in the engine cache, without checking the files (hits
+  /// carry their [SearchHit.key]; their paths are the ones recorded). Overrides [videos].
+  final bool all;
 
   /// Cache keys of [videos] by path, where known: those files are not read at all.
   final Map<String, String> keys;
@@ -265,18 +271,23 @@ class SearchRequest {
 
   /// Also match the frame embeddings (finds moments nobody described).
   final bool visual;
+
+  /// Match the analyses' text (off when the caller searches the text itself).
+  final bool lexical;
   final int limit;
   final double minScore;
 
   JsonMap toJson() => {
     'query': query,
-    if (videos != null)
+    if (all) 'all': true,
+    if (videos != null && !all)
       'videos': [
         for (final v in videos!)
           if (keys[v] case final k?) {'path': v, 'key': k} else v,
       ],
     if (kinds != null) 'kinds': kinds,
     'visual': visual,
+    if (!lexical) 'lexical': false,
     'limit': limit,
     'min_score': minScore,
   };

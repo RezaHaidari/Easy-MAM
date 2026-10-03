@@ -201,7 +201,7 @@ class _ScriptPanelState extends ConsumerState<ScriptPanel> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final library = ref.watch(libraryProvider);
+    final library = watchLibraryItem(ref, widget.videoId);
     final controller = ref.read(libraryProvider.notifier);
     final video = library.byId(widget.videoId);
     if (video == null) return const SizedBox.shrink();

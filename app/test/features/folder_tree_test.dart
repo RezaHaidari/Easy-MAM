@@ -1,18 +1,20 @@
+import 'package:easy_mam/data/db/item_store.dart';
 import 'package:easy_mam/domain/entities/library_source.dart';
-import 'package:easy_mam/domain/entities/video_item.dart';
 import 'package:easy_mam/features/library/folder_tree.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-VideoItem item(String path, {String? source, List<String> albums = const []}) => VideoItem(
-  id: path,
-  path: path,
-  name: path.split('/').last,
-  addedAt: DateTime(2026),
-  sourceId: source,
-  albums: albums,
-);
-
 void main() {
+  FolderNode tree(List<DirStat> dirs, {List<LibrarySource> sources = const [], (int, String?) photos = (0, null)}) =>
+      buildFolderTree(
+        dirs: dirs,
+        albums: photos.$1 > 0 ? const [DirStat('Holiday', 1, '/p/a.jpg')] : const [],
+        photos: photos,
+        sources: sources,
+        resolve: (s) => s,
+        photosName: 'Photos',
+        everythingName: 'This Mac',
+      );
+
   test('the library by its real folders, Photos albums and watched folders', () {
     final trip = LibrarySource(
       id: 'f1',
@@ -21,50 +23,52 @@ void main() {
       path: '/Users/me/Pictures/Trip',
       addedAt: DateTime(2026),
     );
-    final tree = buildFolderTree(
-      [
-        item('photos://A', albums: ['Holiday']),
-        item('photos://B'),
-        item('/Users/me/Pictures/Trip/beach.mp4', source: 'f1'),
-        item('/Users/me/Pictures/Trip/day 2/sunset.jpg', source: 'f1'),
-        item('/Users/me/Movies/Clips/a.mov'),
-        item('/Users/me/Movies/Clips/b.mov'),
-        item('/Users/me/Movies/Other/c.mov'),
+    final root = tree(
+      const [
+        DirStat('/Users/me/Pictures/Trip', 1, '/posters/beach.jpg'),
+        DirStat('/Users/me/Pictures/Trip/day 2', 1, null),
+        DirStat('/Users/me/Movies/Clips', 2, '/posters/a.jpg'),
+        DirStat('/Users/me/Movies/Other', 1, null),
       ],
-      [trip],
-      photosName: 'Photos',
-      everythingName: 'This Mac',
+      sources: [trip],
+      photos: (2, '/posters/p.jpg'),
     );
 
-    expect([for (final c in tree.children) c.name], ['Movies', 'Photos', 'Trip']);
-    final photos = tree.find('photos')!;
-    expect(photos.total, 2 + 1); // every item, plus the album's
+    expect([for (final c in root.children) c.name], ['Movies', 'Photos', 'Trip']);
+    final photos = root.find('photos')!;
+    expect(photos.count, 2);
+    expect(photos.query, const LibraryQuery(photos: true));
     expect(photos.children.single.name, 'Holiday');
-    expect(photos.children.single.items.single.path, 'photos://A');
+    expect(photos.children.single.query, const LibraryQuery(album: 'Holiday'));
 
-    final watched = tree.find('/Users/me/Pictures/Trip')!;
+    final watched = root.find('/Users/me/Pictures/Trip')!;
     expect(watched.source, trip);
-    expect(watched.items.single.name, 'beach.mp4');
+    expect(watched.count, 1);
     expect(watched.children.single.name, 'day 2');
     expect(watched.total, 2);
 
     // "/ › Users › me › Movies" is folded to "Movies"; its folders keep their own names.
-    final movies = tree.children.first;
+    final movies = root.children.first;
     expect(movies.path, '/Users/me/Movies');
+    expect(movies.query, isNull); // nothing directly in it
     expect([for (final c in movies.children) c.name], ['Clips', 'Other']);
     expect(movies.total, 3);
-    expect(movies.cover?.name, 'a.mov');
-    expect([for (final f in tree.pathTo('/Users/me/Movies/Clips')) f.name], ['', 'Movies', 'Clips']);
+    expect(movies.cover, '/posters/a.jpg');
+    expect(root.find('/Users/me/Movies/Clips')!.query, const LibraryQuery(dir: '/Users/me/Movies/Clips'));
+    expect([for (final f in root.pathTo('/Users/me/Movies/Clips')) f.name], ['', 'Movies', 'Clips']);
   });
 
   test('a single folder of loose files is shown as itself', () {
-    final tree = buildFolderTree(
-      [item('/var/mobile/Documents/Received/x.jpg'), item('/var/mobile/Documents/Received/y.jpg')],
-      const [],
-      photosName: 'Photos',
-      everythingName: 'This Mac',
-    );
-    expect(tree.children.single.name, 'Received');
-    expect(tree.children.single.items, hasLength(2));
+    final root = tree(const [DirStat('/var/mobile/Documents/Received', 2, null)]);
+    expect(root.children.single.name, 'Received');
+    expect(root.children.single.count, 2);
+  });
+
+  test('a hundred thousand folders build quickly', () {
+    final dirs = [for (var i = 0; i < 100000; i++) DirStat('/Users/me/media/${i ~/ 100}/$i', 3, null)];
+    final watch = Stopwatch()..start();
+    final root = tree(dirs);
+    expect(root.children.single.total, 300000);
+    expect(watch.elapsedMilliseconds, lessThan(3000));
   });
 }

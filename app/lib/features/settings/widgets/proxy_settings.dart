@@ -51,7 +51,7 @@ class _ProxySettingsState extends ConsumerState<ProxySettings> {
     final fps = value('max_fps', 30.0);
     final quality = value('quality', 'standard');
     final encoder = value('encoder', 'auto');
-    final withProxy = library.videos.where((v) => v.hasProxy).length;
+    final withProxy = library.store.countWhere('proxy_bytes > 0');
     final dropdownStyle = theme.textTheme.bodyMedium;
 
     Widget dropdown<T>({required T current, required List<(T, String)> items, required ValueChanged<T> onChanged}) =>

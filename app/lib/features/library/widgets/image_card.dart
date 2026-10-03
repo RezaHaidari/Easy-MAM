@@ -38,7 +38,6 @@ class ImageCard extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final running = _running;
     final card = Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -76,15 +75,13 @@ class ImageCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (running)
+                  // Only the image being worked on shows a bar; waiting ones just say "Queued".
+                  if (analysisState == AnalysisState.analyzing)
                     Positioned(
                       left: 0,
                       right: 0,
                       bottom: 0,
-                      child: LinearProgressIndicator(
-                        value: analysisState == AnalysisState.queued ? null : analysisProgress?.fraction,
-                        minHeight: 3,
-                      ),
+                      child: LinearProgressIndicator(value: analysisProgress?.fraction, minHeight: 3),
                     ),
                 ],
               ),

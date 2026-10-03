@@ -1,10 +1,10 @@
+import '../../data/db/item_store.dart';
 import '../entities/library_source.dart';
 import '../entities/search_label.dart';
-import '../entities/video_item.dart';
 
 abstract interface class LibraryRepository {
-  Future<List<VideoItem>> loadVideos();
-  Future<void> saveVideos(List<VideoItem> videos);
+  /// The items (SQLite, opened on first use).
+  ItemStore get items;
   Future<List<SearchLabel>> loadLabels(String videoId);
   Future<void> saveLabels(String videoId, List<SearchLabel> labels);
   Future<void> deleteVideoData(String videoId);

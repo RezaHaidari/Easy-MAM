@@ -80,6 +80,7 @@ set(EMAI_CORE_SOURCES
     src/pipeline/query_job.cpp
     src/engine/engine.cpp
     src/index/data_cache.cpp
+    src/index/search_index.cpp
     src/eval/metrics.cpp
     src/describe/scene_describer.cpp
     src/analysis/annotations.cpp

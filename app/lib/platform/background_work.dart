@@ -166,22 +166,22 @@ class BackgroundWork extends Notifier<BackgroundWorkState> {
   Future<void> _runTask(String kind) async {
     _taskExpired = false;
     ref.read(backgroundTaskProvider.notifier).set(kind);
-    state = BackgroundWorkState(
-      running: state.running,
-      paused: state.paused,
-      pausedForHeat: _hot,
-      task: kind,
-    );
+    state = BackgroundWorkState(running: state.running, paused: state.paused, pausedForHeat: _hot, task: kind);
     var ok = true;
     try {
       await ref.read(sourcesProvider.notifier).scanAll();
       if (kind == 'process' && !_taskExpired && !_hot) {
         final engine = ref.read(analysisEngineProvider)..setPaused(false);
         final library = ref.read(libraryProvider.notifier);
-        for (final v in [...ref.read(libraryProvider).videos]) {
+        // New videos, newest first, until the system's time is up.
+        final store = ref.read(libraryProvider).store;
+        for (final id in store.idsWhere(
+          'kind = 0 AND pending = 1 AND analyzed = 0 ORDER BY added DESC',
+          const [],
+          500,
+        )) {
           if (_taskExpired || !ref.mounted) break;
-          if (v.isImage || !v.pendingAnalysis || v.indexedWith != null) continue;
-          await library.index(v.id, analyzeAfter: false);
+          await library.index(id, analyzeAfter: false);
         }
         if (ref.mounted) engine.setPaused(state.paused);
       }

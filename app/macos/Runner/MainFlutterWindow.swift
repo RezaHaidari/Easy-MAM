@@ -44,6 +44,9 @@ class MainFlutterWindow: NSWindow {
         panel.allowsMultipleSelection = false
         panel.resolvesAliases = true
         self?.present(panel) { result($0 == .OK ? panel.url?.path : nil) }
+      case "setBusy":
+        (NSApp.delegate as? AppDelegate)?.busy = args["on"] as? Bool ?? false
+        result(nil)
       case "keepRunning":
         (NSApp.delegate as? AppDelegate)?.keepRunning = args["on"] as? Bool ?? false
         result(nil)

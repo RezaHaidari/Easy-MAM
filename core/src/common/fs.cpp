@@ -1,8 +1,11 @@
 #include "common/fs.h"
 
 #include <fstream>
+#include <mutex>
 #include <random>
+#include <shared_mutex>
 #include <sstream>
+#include <vector>
 
 #include "common/error.h"
 
@@ -27,6 +30,41 @@ std::string read_binary_file(const fs::path& path) {
 
 std::string read_text_file(const fs::path& path) { return read_binary_file(path); }
 
+namespace {
+
+struct WriteObservers {
+    std::shared_mutex mutex;
+    int next = 1;
+    std::vector<std::pair<int, FileWriteObserver>> list;
+};
+
+WriteObservers& write_observers() {
+    static WriteObservers* observers = new WriteObservers;  // never destroyed: used at exit
+    return *observers;
+}
+
+void notify_written(const fs::path& path) {
+    WriteObservers& o = write_observers();
+    std::shared_lock lock(o.mutex);
+    for (const auto& [_, f] : o.list) f(path);
+}
+
+}  // namespace
+
+int add_file_write_observer(FileWriteObserver observer) {
+    WriteObservers& o = write_observers();
+    std::unique_lock lock(o.mutex);
+    const int id = o.next++;
+    o.list.emplace_back(id, std::move(observer));
+    return id;
+}
+
+void remove_file_write_observer(int id) {
+    WriteObservers& o = write_observers();
+    std::unique_lock lock(o.mutex);
+    std::erase_if(o.list, [id](const auto& e) { return e.first == id; });
+}
+
 void write_file_atomic(const fs::path& path, std::string_view contents) {
     std::error_code ec;
     if (path.has_parent_path()) fs::create_directories(path.parent_path(), ec);
@@ -45,6 +83,7 @@ void write_file_atomic(const fs::path& path, std::string_view contents) {
         fs::rename(tmp, path, ec);
         if (ec) throw Error(ErrorCode::Io, "cannot replace file: " + path_to_utf8(path) + ": " + ec.message());
     }
+    notify_written(path);
 }
 
 }  // namespace emai

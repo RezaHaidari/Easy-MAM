@@ -6,9 +6,33 @@ class AppDelegate: FlutterAppDelegate {
   /// While folders or the whole Mac are watched, closing the window keeps the app running
   /// in the menu bar, so new files keep being found and analysed.
   var keepRunning = false {
-    didSet { if !keepRunning { removeStatusItem() } }
+    didSet {
+      if !keepRunning { removeStatusItem() }
+      updateActivity()
+    }
+  }
+
+  /// Analysis is running or queued.
+  var busy = false {
+    didSet { updateActivity() }
   }
   private var statusItem: NSStatusItem?
+  private var activity: NSObjectProtocol?
+
+  /// Without this, macOS App Nap slows a window-less or background app to a crawl: timers
+  /// fire minutes late and file events pile up, so new files would wait until the window
+  /// is in front again. Idle system sleep is still allowed.
+  private func updateActivity() {
+    if keepRunning || busy {
+      guard activity == nil else { return }
+      activity = ProcessInfo.processInfo.beginActivity(
+        options: [.userInitiatedAllowingIdleSystemSleep, .suddenTerminationDisabled],
+        reason: busy ? "Analysing photos and videos" : "Watching folders for new photos and videos")
+    } else if let a = activity {
+      ProcessInfo.processInfo.endActivity(a)
+      activity = nil
+    }
+  }
 
   override func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
     if keepRunning {

@@ -1,14 +1,24 @@
 import 'package:path/path.dart' as p;
 
+import '../../data/db/item_store.dart';
 import '../../domain/entities/library_source.dart';
-import '../../domain/entities/video_item.dart';
 
 enum FolderKind { root, photos, album, directory }
 
 /// A folder of the library as it is on the device: a real directory, the Photos library
-/// or one of its albums.
+/// or one of its albums. Holds counts only; its items are read a page at a time with
+/// [query].
 class FolderNode {
-  FolderNode({required this.id, required this.name, required this.kind, this.path, this.source});
+  FolderNode({
+    required this.id,
+    required this.name,
+    required this.kind,
+    this.path,
+    this.source,
+    this.query,
+    this.count = 0,
+    this.poster,
+  });
 
   /// Unique within the tree (used to navigate).
   final String id;
@@ -21,40 +31,52 @@ class FolderNode {
   /// The watched source this folder is the root of.
   final LibrarySource? source;
 
-  final children = <FolderNode>[];
+  /// Its own items (null when it holds none directly).
+  LibraryQuery? query;
 
-  /// Items directly in this folder, in library order (newest first).
-  final items = <VideoItem>[];
+  /// Items directly in it, and a poster of one of them.
+  int count;
+  String? poster;
+
+  final children = <FolderNode>[];
+  final _byId = <String, FolderNode>{};
+  FolderNode? parent;
+
+  /// Every folder by id (filled on the root).
+  final _index = <String, FolderNode>{};
+
+  void _add(FolderNode child) {
+    children.add(child);
+    _byId[child.id] = child;
+    child.parent = this;
+  }
+
+  FolderNode? _child(String id) => _byId[id];
 
   /// Every item in it and its subfolders.
-  Iterable<VideoItem> get allItems sync* {
-    yield* items;
-    for (final c in children) {
-      yield* c.allItems;
-    }
-  }
-
-  int get total => items.length + children.fold(0, (sum, c) => sum + c.total);
+  late final int total = count + children.fold(0, (sum, c) => sum + c.total);
 
   /// Shown on the folder's tile.
-  VideoItem? get cover => items.firstOrNull ?? children.map((c) => c.cover).nonNulls.firstOrNull;
+  String? get cover => poster ?? children.map((c) => c.cover).nonNulls.firstOrNull;
 
-  FolderNode? find(String id) {
-    if (this.id == id) return this;
-    for (final c in children) {
-      if (c.find(id) case final f?) return f;
-    }
-    return null;
-  }
+  FolderNode? find(String id) => this.id == id ? this : _index[id];
 
   /// The folders from the root to [id] (inclusive), for breadcrumbs.
   List<FolderNode> pathTo(String id) {
-    if (this.id == id) return [this];
-    for (final c in children) {
-      final sub = c.pathTo(id);
-      if (sub.isNotEmpty) return [this, ...sub];
+    final node = find(id);
+    if (node == null) return const [];
+    final out = <FolderNode>[];
+    for (FolderNode? n = node; n != null; n = n.parent) {
+      out.insert(0, n);
     }
-    return const [];
+    return out;
+  }
+
+  void _indexFrom(FolderNode node) {
+    for (final c in node.children) {
+      _index[c.id] = c;
+      _indexFrom(c);
+    }
   }
 
   void _sort() {
@@ -66,103 +88,113 @@ class FolderNode {
 }
 
 /// The library by folders: the Photos library (with its albums), each watched folder,
-/// and the folders that files added one by one are in. Chains of folders that hold
-/// nothing but one folder are folded ("Users › me › Movies › Trip" becomes "Trip").
-FolderNode buildFolderTree(
-  List<VideoItem> items,
-  List<LibrarySource> sources, {
+/// and the folders that files added one by one are in. Built from per-folder counts (one
+/// query), so it costs as much as there are folders, not items. Chains of folders that
+/// hold nothing but one folder are folded ("Users › me › Movies › Trip" becomes "Trip").
+///
+/// [dirs] are stored folder paths; [resolve] gives their real paths.
+FolderNode buildFolderTree({
+  required List<DirStat> dirs,
+  required List<DirStat> albums,
+  required (int, String?) photos,
+  required List<LibrarySource> sources,
+  required String Function(String stored) resolve,
   required String photosName,
   required String everythingName,
 }) {
   final root = FolderNode(id: '', name: '', kind: FolderKind.root);
-  final sourceById = {for (final s in sources) s.id: s};
 
   // Photos library and albums.
-  final photos = [
-    for (final v in items)
-      if (v.isPhotosAsset) v,
-  ];
-  if (photos.isNotEmpty) {
-    final node = FolderNode(id: 'photos', name: photosName, kind: FolderKind.photos, source: sourceById['photos']);
-    node.items.addAll(photos);
-    final albums = <String, FolderNode>{};
-    for (final v in photos) {
-      for (final a in v.albums) {
-        albums.putIfAbsent(a, () => FolderNode(id: 'photos/album:$a', name: a, kind: FolderKind.album)).items.add(v);
-      }
-    }
-    node.children.addAll(albums.values);
-    root.children.add(node);
-  }
-
-  // Files: under their watched folder, or where they are.
-  final bySourceRoot = <String, FolderNode>{};
-  final loose = <VideoItem>[];
-  for (final v in items) {
-    if (v.isPhotosAsset) continue;
-    final source = v.sourceId == null ? null : sourceById[v.sourceId];
-    final base = source?.path;
-    if (source == null || base == null || !p.isWithin(base, v.path)) {
-      loose.add(v);
-      continue;
-    }
-    final top = bySourceRoot.putIfAbsent(
-      base,
-      () => FolderNode(
-        id: base,
-        name: source.kind == SourceKind.everything ? everythingName : source.name,
-        kind: FolderKind.directory,
-        path: base,
-        source: source,
-      ),
+  if (photos.$1 > 0) {
+    final node = FolderNode(
+      id: 'photos',
+      name: photosName,
+      kind: FolderKind.photos,
+      source: sources.where((s) => s.kind == SourceKind.photos).firstOrNull,
+      query: const LibraryQuery(photos: true),
+      count: photos.$1,
+      poster: photos.$2,
     );
-    _place(top, v);
+    for (final a in albums) {
+      node._add(
+        FolderNode(
+          id: 'photos/album:${a.dir}',
+          name: a.dir,
+          kind: FolderKind.album,
+          query: LibraryQuery(album: a.dir),
+          count: a.count,
+          poster: a.poster,
+        ),
+      );
+    }
+    root._add(node);
   }
-  root.children.addAll(bySourceRoot.values);
 
-  // Loose files: a tree of their directories (per drive), folded from the top.
+  // Watched folders are roots of their own; everything else hangs off its drive.
+  final roots = <FolderNode>[
+    for (final s in sources)
+      if ((s.kind == SourceKind.folder || s.kind == SourceKind.everything) && s.path != null)
+        FolderNode(
+          id: s.path!,
+          name: s.kind == SourceKind.everything ? everythingName : s.name,
+          kind: FolderKind.directory,
+          path: s.path,
+          source: s,
+        ),
+  ]..sort((a, b) => b.path!.length.compareTo(a.path!.length)); // innermost first
   final drives = <String, FolderNode>{};
-  for (final v in loose) {
-    final prefix = p.rootPrefix(v.path);
-    final drive = drives.putIfAbsent(
-      prefix,
-      () => FolderNode(id: prefix, name: prefix, kind: FolderKind.directory, path: prefix),
-    );
-    _place(drive, v);
+  for (final d in dirs) {
+    final dir = resolve(d.dir);
+    final top =
+        roots.where((r) => dir == r.path || p.isWithin(r.path!, dir)).firstOrNull ??
+        drives.putIfAbsent(p.rootPrefix(dir), () {
+          final prefix = p.rootPrefix(dir);
+          return FolderNode(id: prefix, name: prefix, kind: FolderKind.directory, path: prefix);
+        });
+    final node = _folderFor(top, dir);
+    node
+      ..count = d.count
+      ..poster = d.poster
+      ..query = LibraryQuery(dir: d.dir);
+  }
+  for (final r in roots) {
+    if (r.count > 0 || r.children.isNotEmpty) root._add(r);
   }
   for (final drive in drives.values) {
-    root.children.addAll(_foldTop(drive));
+    for (final top in _foldTop(drive)) {
+      root._add(top);
+    }
   }
-  root._sort();
+  root
+    .._sort()
+    .._indexFrom(root);
   return root;
 }
 
-/// Puts [v] into the folder of its directory under [top] (the folder at `top.path`),
-/// creating the folders in between.
-void _place(FolderNode top, VideoItem v) {
-  final rel = p.relative(p.dirname(v.path), from: top.path!);
+/// The folder at [dir] under [top] (the folder at `top.path`), creating the ones between.
+FolderNode _folderFor(FolderNode top, String dir) {
+  final rel = p.relative(dir, from: top.path!);
   var node = top;
-  if (rel != '.') {
-    var path = top.path!;
-    for (final part in p.split(rel)) {
-      path = p.join(path, part);
-      var child = node.children.where((c) => c.id == path).firstOrNull;
-      if (child == null) {
-        child = FolderNode(id: path, name: part, kind: FolderKind.directory, path: path);
-        node.children.add(child);
-      }
-      node = child;
+  if (rel == '.') return node;
+  var path = top.path!;
+  for (final part in p.split(rel)) {
+    path = p.join(path, part);
+    var child = node._child(path);
+    if (child == null) {
+      child = FolderNode(id: path, name: part, kind: FolderKind.directory, path: path);
+      node._add(child);
     }
+    node = child;
   }
-  node.items.add(v);
+  return node;
 }
 
 /// The highest folders worth showing: down from the drive while a folder holds no
 /// files and only one folder.
 List<FolderNode> _foldTop(FolderNode drive) {
   var node = drive;
-  while (node.items.isEmpty && node.children.length == 1) {
+  while (node.count == 0 && node.children.length == 1) {
     node = node.children.single;
   }
-  return node == drive && drive.items.isEmpty ? drive.children : [node];
+  return node == drive && drive.count == 0 ? drive.children : [node];
 }

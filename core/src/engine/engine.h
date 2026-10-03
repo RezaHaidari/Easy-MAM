@@ -14,6 +14,7 @@
 #include "config/engine_config.h"
 #include "embed/text_cache.h"
 #include "index/data_cache.h"
+#include "index/search_index.h"
 #include "pipeline/context.h"
 #include "pipeline/events.h"
 #include "registry/registry.h"
@@ -129,6 +130,7 @@ private:
     ModelSlot<ISegmenter> segmenter_;
     TextEmbeddingCache text_cache_;
     DataCache data_cache_;
+    SearchIndex search_index_;
 
     std::mutex janitor_mutex_;
     std::condition_variable janitor_cv_;

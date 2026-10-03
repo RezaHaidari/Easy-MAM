@@ -1,0 +1,88 @@
+import 'dart:io';
+
+import 'package:easy_mam/core/app_paths.dart';
+import 'package:easy_mam/data/db/item_store.dart';
+import 'package:easy_mam/domain/entities/video_item.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+
+void main() {
+  late Directory dir;
+  late ItemStore store;
+  setUp(() {
+    dir = Directory.systemTemp.createTempSync('emai_store');
+    store = ItemStore.open(p.join(dir.path, 'library.db'), AppPaths(dir));
+  });
+  tearDown(() {
+    store.close();
+    dir.deleteSync(recursive: true);
+  });
+
+  VideoItem item(int i, {bool image = false, String folder = '/media/a'}) => VideoItem(
+    id: 'v$i',
+    path: '$folder/clip$i.${image ? 'jpg' : 'mp4'}',
+    name: 'clip$i',
+    addedAt: DateTime.fromMillisecondsSinceEpoch(1000000 + i),
+    kind: image ? MediaKind.image : MediaKind.video,
+    pendingAnalysis: i.isEven,
+  );
+
+  test('items are stored, paged newest first, counted and found', () {
+    store.putAll([for (var i = 0; i < 250; i++) item(i, image: i % 5 == 0, folder: i < 100 ? '/media/a' : '/media/b')]);
+    expect(store.count(), 250);
+    expect(store.count(const LibraryQuery(kind: KindFilter.images)), 50);
+    expect(store.count(const LibraryQuery(dir: '/media/a')), 100);
+    expect(store.ids(const LibraryQuery(), limit: 3), ['v249', 'v248', 'v247']);
+    expect(store.page(const LibraryQuery(), offset: 248, limit: 5).map((v) => v.id), ['v1', 'v0']);
+    expect(store.byPath('/media/b/clip121.mp4')?.id, 'v121');
+    expect(store.existing(['/media/a/clip3.mp4', '/nope.mp4']), {'/media/a/clip3.mp4'});
+    expect(store.neighbour('v10', const LibraryQuery(), 1), 'v9');
+    expect(store.neighbour('v10', const LibraryQuery(), -1), 'v11');
+    expect({for (final d in store.dirStats()) d.dir: d.count}, {'/media/a': 100, '/media/b': 150});
+
+    // The queue: newest pending first, an item asked for jumps ahead.
+    expect(store.nextPending(), 'v248');
+    store.prioritize('v2');
+    expect(store.nextPending(), 'v2');
+    expect(store.nextPending(skip: {'v2'}), 'v248');
+    expect(store.pendingCount(), 125);
+
+    final gone = store.delete(['v0', 'v1']);
+    expect(gone.map((v) => v.id), ['v0', 'v1']);
+    expect(store.count(), 248);
+    expect(store.get('v0'), isNull);
+  });
+
+  test('an older library.json moves into the database once', () {
+    final json = File(p.join(dir.path, 'library.json'))
+      ..writeAsStringSync(
+        '{"schema":1,"videos":[{"id":"a","path":"/x/a.mp4","name":"a.mp4","added_at":"2026-01-01T00:00:00.000"}]}',
+      );
+    expect(store.importJson(json), 1);
+    expect(store.get('a')?.path, '/x/a.mp4');
+    expect(json.existsSync(), isFalse);
+  });
+
+  test('counts are kept by the database as items come, change and go (any connection)', () {
+    (int, int, int) counted() => (store.countWhere('1'), store.countWhere('kind = 1'), store.countWhere('pending = 1'));
+    store.putAll([for (var i = 0; i < 40; i++) item(i, image: i % 4 == 0)]);
+    expect(store.stats(), counted());
+    expect(store.stats(), (40, 10, 20));
+
+    store.put(item(1).copyWith(pendingAnalysis: true)); // an update, not a new item
+    store.markPending('kind = 1');
+    store.prioritize('v3');
+    store.delete(['v0', 'v2', 'v5']);
+    expect(store.stats(), counted());
+
+    // A scan writes through its own connection.
+    final other = ItemStore.open(store.file, store.paths);
+    other.putAll([for (var i = 100; i < 110; i++) item(i, image: true)]);
+    other.delete(['v1']);
+    other.close();
+    expect(store.stats(), counted());
+    expect(store.count(), store.stats().$1);
+    expect(store.count(const LibraryQuery(kind: KindFilter.videos)), store.countWhere('kind = 0'));
+    expect(store.pendingCount(), store.countWhere('pending = 1'));
+  });
+}

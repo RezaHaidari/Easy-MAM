@@ -365,8 +365,7 @@ class FakeAnalysisEngine implements AnalysisEngine {
   });
 
   @override
-  Future<VideoAnalysis?> analysis(String videoPath, {String? key}) async =>
-      _analyses[key ?? await mediaKey(videoPath)];
+  Future<VideoAnalysis?> analysis(String videoPath, {String? key}) async => _analyses[key ?? await mediaKey(videoPath)];
 
   @override
   Future<String> mediaKey(String path) async => _keyOf(path);
@@ -496,13 +495,16 @@ class FakeAnalysisEngine implements AnalysisEngine {
     await _tick(cancelled);
     final words = request.query.toLowerCase().split(RegExp(r'[^a-z0-9]+')).where((w) => w.length > 1).toList();
     final hits = <SearchHit>[];
-    final entries = request.videos == null
-        ? [for (final e in _analyses.entries) (e.key, e.value)]
+    // (No frame embeddings here: only the text is matched.)
+    final entries = !request.lexical
+        ? const <(String, String, VideoAnalysis)>[]
+        : request.videos == null || request.all
+        ? [for (final e in _analyses.entries) (e.key, e.key, e.value)]
         : [
             for (final v in request.videos!)
-              if (_analyses[request.keys[v] ?? _keyOf(v)] case final a?) (v, a),
+              if (request.keys[v] ?? _keyOf(v) case final k when _analyses.containsKey(k)) (v, k, _analyses[k]!),
           ];
-    for (final (video, analysis) in entries) {
+    for (final (video, key, analysis) in entries) {
       for (final a in analysis.annotations) {
         if (request.kinds != null && !request.kinds!.contains(a.kind)) continue;
         final text = '${a.text} ${a.keywords.join(' ')}'.toLowerCase();
@@ -512,6 +514,8 @@ class FakeAnalysisEngine implements AnalysisEngine {
         hits.add(
           SearchHit(
             video: video,
+            key: key,
+            lexical: score,
             start: a.start,
             end: a.end,
             score: score,

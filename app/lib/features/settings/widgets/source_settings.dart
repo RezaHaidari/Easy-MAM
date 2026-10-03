@@ -18,7 +18,7 @@ class SourceSettings extends ConsumerWidget {
 
   static Future<bool> confirmStop(BuildContext context, WidgetRef ref, LibrarySource source, String name) async {
     final l10n = context.l10n;
-    final count = ref.read(libraryProvider).videos.where((v) => v.sourceId == source.id).length;
+    final count = ref.read(libraryProvider).store.countWhere('source = ?', [source.id]);
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(

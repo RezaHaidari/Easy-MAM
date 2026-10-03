@@ -649,14 +649,20 @@ class SearchHit {
     required this.start,
     required this.end,
     required this.score,
+    this.key = '',
     this.title = '',
     this.sources = const [],
     this.matches = const [],
     this.isImage = false,
+    this.lexical = 0,
+    this.visual = 0,
   });
 
   factory SearchHit.fromJson(JsonMap j) => SearchHit(
     video: asString(j['video']),
+    key: asString(j['key']),
+    lexical: asDouble(j['lexical']),
+    visual: asDouble(j['visual']),
     isImage: asString(j['media']) == 'image',
     start: asDouble(j['start']),
     end: asDouble(j['end']),
@@ -667,6 +673,13 @@ class SearchHit {
   );
 
   final String video;
+
+  /// The engine's cache key of the file.
+  final String key;
+
+  /// The text and the visual evidence (0..1) behind [score].
+  final double lexical;
+  final double visual;
 
   /// The hit is a still image (start and end are 0).
   final bool isImage;

@@ -245,6 +245,19 @@ TEST_SUITE("integration") {
         REQUIRE(keyed["type"] == "done");
         REQUIRE(!keyed["result"]["hits"].empty());
         CHECK(keyed["result"]["hits"][0]["video"] == "photos://A1");
+        CHECK(keyed["result"]["hits"][0]["key"] == key);
+
+        // Everything cached, nothing listed: hits carry their keys (the caller maps them).
+        const Json everything = f.run("search", Json{{"query", "red square"}, {"all", true}});
+        REQUIRE(everything["type"] == "done");
+        REQUIRE(!everything["result"]["hits"].empty());
+        CHECK(everything["result"]["hits"][0]["key"] == key);
+        CHECK(everything["result"]["hits"][0]["media"] == "image");
+        // Only the visual part (the app searches the text itself).
+        const Json visual = f.run("search", Json{{"query", "red square"}, {"all", true}, {"lexical", false}});
+        REQUIRE(visual["type"] == "done");
+        CHECK(visual["result"]["annotations_searched"] == 0);
+        for (const Json& h : visual["result"]["hits"]) CHECK(h["sources"] == Json{"visual"});
     }
 
     TEST_CASE("without a vision-language model, vocabulary tags stand in for the description") {

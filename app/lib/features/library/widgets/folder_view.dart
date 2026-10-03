@@ -21,7 +21,7 @@ class FolderTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final poster = folder.cover?.posterPath;
+    final poster = folder.cover;
     final icon = switch (folder.kind) {
       FolderKind.photos => Icons.photo_library_rounded,
       FolderKind.album => Icons.photo_album_outlined,

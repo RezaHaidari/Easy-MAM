@@ -213,6 +213,9 @@ class VideoItem {
     albums: albums ?? this.albums,
   );
 
+  /// The same item without its poster (made again, e.g. after the file changed).
+  VideoItem withoutPoster() => VideoItem.fromJson(toJson()..remove('poster'));
+
   JsonMap toJson() => {
     'id': id,
     'path': path,

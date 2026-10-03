@@ -1,11 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path/path.dart' as p;
 
 import '../core/app_paths.dart';
 import '../core/json.dart';
+import '../data/db/item_store.dart';
 import '../domain/entities/auto_models.dart';
 import '../data/repositories/catalog_model_repository.dart';
 import '../data/repositories/file_library_repository.dart';
@@ -31,6 +33,14 @@ Future<BootstrapData> bootstrap(Directory root, {Directory? documents, bool mobi
   final paths = AppPaths(root, documents: documents);
   await paths.ensure();
 
+  // The database is brought up to date off the UI thread: a library from before it
+  // (library.json) moved in once, new indexes and counts built (seconds for a large library).
+  await Isolate.run(() {
+    final store = ItemStore.open(paths.libraryDb.path, paths)..importJson(paths.libraryFile);
+    store.text.available; // its search index
+    store.close();
+  });
+
   // Copy prompt files next to the engine cache; the user may edit them there.
   for (final asset in _resourceAssets) {
     final target = File(p.join(paths.resourcesDir.path, p.relative(asset, from: 'assets/config')));
@@ -50,7 +60,6 @@ Future<BootstrapData> bootstrap(Directory root, {Directory? documents, bool mobi
     pipelineDefaults: pipelineDefaults,
     catalog: await models.catalog(),
     installedModels: await models.installed(),
-    videos: await FileLibraryRepository(paths).loadVideos(),
     sources: await FileLibraryRepository(paths).loadSources(),
     autoTiers: parseAutoTiers(jsonDecode(bundledCatalog)),
   );

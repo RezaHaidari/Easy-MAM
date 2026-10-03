@@ -43,8 +43,8 @@ public:
     static fs::path text_model_file(const ModelSpec& spec, const RuntimeOptions& runtime);
 
 private:
-    void ensure_image();  // caller holds sessions_ exclusively
-    void ensure_text();   // caller holds sessions_ exclusively
+    void ensure_image();  // caller holds image_mutex_ exclusively
+    void ensure_text();   // caller holds text_mutex_ exclusively
 
     Matrix run_image_batch(const std::vector<const ImageRGB8*>& images, size_t begin, size_t end);
     Matrix run_text_batch(const std::vector<std::vector<int64_t>>& ids, size_t begin, size_t end);
@@ -71,8 +71,10 @@ private:
     std::string wanted_image_input_, wanted_image_output_;
     std::string wanted_text_input_, wanted_text_output_, wanted_text_mask_;
 
-    // Runs hold it shared; creating or releasing a session holds it exclusively.
-    std::shared_mutex sessions_;
+    // Runs hold one shared; creating or releasing that session holds it exclusively. One per
+    // graph, so a search's query never waits for a long run of frame encoding.
+    std::shared_mutex image_mutex_;
+    std::shared_mutex text_mutex_;
     std::unique_ptr<Ort::Session> image_session_;
     std::unique_ptr<Ort::Session> text_session_;
     std::string image_provider_;

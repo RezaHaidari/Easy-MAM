@@ -18,6 +18,7 @@ add_executable(emai_tests
     test_memory.cpp
     test_proxy.cpp
     test_image.cpp
+    test_search_index.cpp
 )
 target_link_libraries(emai_tests PRIVATE emai_core doctest::doctest)
 target_compile_definitions(emai_tests PRIVATE

@@ -46,11 +46,12 @@ void main() {
         addedAt: DateTime(2026),
         posterPath: '${root.path}/support/posters/a.jpg',
       );
-      await repo.saveVideos([item]);
-      final saved = await File('${root.path}/support/library.json').readAsString();
-      expect(saved, contains('{documents}/Imported/clip.mov'));
-      expect(saved, contains('{data}/posters/a.jpg'));
-      final loaded = (await repo.loadVideos()).single;
+      repo.items.put(item);
+      final saved = repo.items.db.select('SELECT path, data FROM items').single;
+      expect(saved['path'], '{documents}/Imported/clip.mov');
+      expect(saved['data'], contains('{data}/posters/a.jpg'));
+      repo.items.invalidate();
+      final loaded = repo.items.all().single;
       expect(loaded.path, item.path);
       expect(loaded.posterPath, item.posterPath);
     });

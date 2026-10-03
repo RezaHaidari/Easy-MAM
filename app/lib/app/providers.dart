@@ -17,7 +17,6 @@ import '../domain/entities/app_settings.dart';
 import '../domain/entities/auto_models.dart';
 import '../domain/entities/library_source.dart';
 import '../domain/entities/model_descriptor.dart';
-import '../domain/entities/video_item.dart';
 import '../domain/repositories/activity_repository.dart';
 import '../domain/repositories/library_repository.dart';
 import '../domain/repositories/model_repository.dart';
@@ -37,7 +36,6 @@ class BootstrapData {
     required this.pipelineDefaults,
     required this.catalog,
     required this.installedModels,
-    required this.videos,
     this.autoTiers = const [],
     this.sources = const [],
   });
@@ -47,7 +45,6 @@ class BootstrapData {
   final JsonMap pipelineDefaults;
   final List<ModelDescriptor> catalog;
   final Map<String, String> installedModels;
-  final List<VideoItem> videos;
 
   /// The catalog's "auto" table: which models each class of device gets.
   final List<AutoTier> autoTiers;

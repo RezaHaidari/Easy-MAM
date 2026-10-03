@@ -9,6 +9,7 @@
 #include "embed/embedding_model.h"
 #include "embed/text_cache.h"
 #include "index/data_cache.h"
+#include "index/search_index.h"
 #include "registry/registry.h"
 #include "segment/segmenter.h"
 #include "transcribe/transcriber.h"
@@ -41,6 +42,7 @@ struct JobContext {
     std::function<std::shared_ptr<ISegmenter>()> segmenter;
     TextEmbeddingCache* text_cache = nullptr;
     DataCache* data = nullptr;  // optional: cached embedding indexes and scripts
+    SearchIndex* search = nullptr;  // optional: what searches need, kept in memory
 
     // The file the AI stages decode: the proxy when one exists and proxies are used
     // for analysis, otherwise the original. `need_audio` skips a silent proxy.

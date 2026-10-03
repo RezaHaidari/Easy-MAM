@@ -131,6 +131,7 @@ encoder are on.
 |---|---|---|
 | Your photos and videos | where they are (Photos, Files) | as before |
 | Copies handed over by other apps | `Documents/Received` (visible in Files) | yes |
+| The library (`library.db`, SQLite: millions of items, read a page at a time, with the full-text search index of every analysis) | `Library/Application Support` | yes |
 | Models, analysis cache, posters, written-out Photos items | `Library/Application Support` | no (excluded) |
 
 Paths inside the app are stored relative to its folders, because iOS moves an app's container when

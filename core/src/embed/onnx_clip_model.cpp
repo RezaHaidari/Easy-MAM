@@ -154,14 +154,25 @@ void OnnxClipModel::ensure_text() {
         const char* out_names[] = {out.c_str()};
         s.Run(Ort::RunOptions{nullptr}, in_names.data(), inputs.data(), inputs.size(), out_names, 1);
     };
+    // Queries are a few short prompts: the CPU encodes them in milliseconds, loads the graph in
+    // about a second and is free while the GPU and Neural Engine run the analysis. CoreML would
+    // first compile the graph, which takes minutes while they are busy. (A chosen GPU provider
+    // such as CUDA is kept.)
+    RuntimeOptions runtime = runtime_;
+    const auto& providers = runtime.onnx_providers;
+    if (providers.empty() || std::any_of(providers.begin(), providers.end(), [](const std::string& p) {
+            return p == "auto" || p.starts_with("coreml");
+        })) {
+        runtime.onnx_providers = {"cpu"};
+    }
     try {
-        text_session_ = create_ort_session(file, runtime_, probe).session;
+        text_session_ = create_ort_session(file, runtime, probe).session;
     } catch (const Error& e) {
         if (file == full) throw;
         // A half-precision copy that does not load must not break searching.
         log_warn("{} does not load ({}); using {}", path_to_utf8(file.filename()), e.what(),
                  path_to_utf8(full.filename()));
-        text_session_ = create_ort_session(full, runtime_, probe).session;
+        text_session_ = create_ort_session(full, runtime, probe).session;
     }
     text_input_ = pick_name(ort_input_names(*text_session_), wanted_text_input_, "text input", spec_.id);
     text_output_ = pick_name(ort_output_names(*text_session_), wanted_text_output_, "text output", spec_.id);
@@ -174,7 +185,8 @@ void OnnxClipModel::ensure_text() {
 }
 
 bool OnnxClipModel::release_buffers() {
-    std::unique_lock lock(sessions_);
+    std::unique_lock image_lock(image_mutex_);
+    std::unique_lock text_lock(text_mutex_);
     const bool had = image_session_ || text_session_;
     image_session_.reset();
     text_session_.reset();
@@ -183,7 +195,7 @@ bool OnnxClipModel::release_buffers() {
 }
 
 const std::string& OnnxClipModel::image_provider() {
-    std::unique_lock lock(sessions_);
+    std::unique_lock lock(image_mutex_);
     ensure_image();
     return image_provider_;
 }
@@ -229,10 +241,10 @@ Matrix OnnxClipModel::run_image_batch(const std::vector<const ImageRGB8*>& image
 
 Matrix OnnxClipModel::encode_images(const std::vector<const ImageRGB8*>& images) {
     {
-        std::unique_lock lock(sessions_);
+        std::unique_lock lock(image_mutex_);
         ensure_image();
     }
-    std::shared_lock lock(sessions_);
+    std::shared_lock lock(image_mutex_);
     if (!image_session_) {  // released between the two locks
         lock.unlock();
         return encode_images(images);
@@ -287,10 +299,10 @@ Matrix OnnxClipModel::run_text_batch(const std::vector<std::vector<int64_t>>& id
 
 Matrix OnnxClipModel::encode_texts(const std::vector<std::string>& texts) {
     {
-        std::unique_lock lock(sessions_);
+        std::unique_lock lock(text_mutex_);
         ensure_text();
     }
-    std::shared_lock lock(sessions_);
+    std::shared_lock lock(text_mutex_);
     if (!text_session_) {  // released between the two locks
         lock.unlock();
         return encode_texts(texts);

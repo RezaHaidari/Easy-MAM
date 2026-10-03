@@ -136,15 +136,26 @@ scenes. **Analysis** (the `done` result's `analysis` and `emai_get_analysis`):
 
 ## Library search
 
-**Search request:** `{"query": "horse running | galloping", "videos": ["/a.mp4", …], "kinds": ["scene", "speech", "tag", "safety", "visual"], "visual": true, "limit": 100, "min_score": 0.05}`
+**Search request:** `{"query": "horse running | galloping", "videos": ["/a.mp4", …], "kinds": ["scene", "speech", "tag", "safety", "visual"], "visual": true, "lexical": true, "all": false, "limit": 100, "min_score": 0.05}`
 
-`videos` defaults to every video in the cache; `kinds` defaults to all. Works
-without a frame encoder (then only the script is searched).
+`videos` defaults to every cached file that still exists; with `"all": true` every analysed
+or indexed file in the cache is searched without touching the files (the hits' paths are
+the ones recorded; map them by `key`). `kinds` defaults to all. `"lexical": false` skips
+the scripts' text, for a client that searches the text itself (the app keeps it in a
+full-text index) and asks the engine only for visual matches. Works without a frame
+encoder (then only the script is searched).
+
+What a search needs of each file (its kind and length, shot cuts, frame embeddings in
+half precision and their similarity to the background prompts) is kept in memory after
+the first search and follows the cache as jobs write to it, so searches read no files.
+Images always stay; video embeddings beyond `runtime.memory.index_cache_mb` are read per
+search. Query text is encoded on the CPU (milliseconds), never waiting for a GPU or for
+frame encoding in progress.
 
 **Result:** `{"query", "terms", "hits": [...], "videos_searched", "annotations_searched"}` with
 
 ```json
-{"video": "/a.mp4", "start": 60.0, "end": 75.0, "score": 0.82, "lexical": 0.8, "visual": 0.1,
+{"video": "/a.mp4", "key": "5c1f…", "media": "video", "start": 60.0, "end": 75.0, "score": 0.82, "lexical": 0.8, "visual": 0.1,
  "sources": ["scene", "visual"], "title": "A horse gallops across a field.",
  "matches": [{"kind", "text", "annotation", "start", "end", "score"}]}
 ```

@@ -19,7 +19,7 @@ Pod::Spec.new do |s|
   s.vendored_frameworks = 'Frameworks/emai.xcframework'
   s.frameworks = 'Metal', 'MetalKit', 'Accelerate', 'CoreML', 'VideoToolbox', 'AudioToolbox',
                  'CoreMedia', 'CoreVideo', 'Security', 'UIKit', 'Network'
-  s.libraries = 'c++', 'z', 'bz2', 'iconv'
+  s.libraries = 'c++', 'z', 'bz2', 'iconv', 'sqlite3' # sqlite3: the app's library database (Dart FFI)
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES' }
   s.swift_version = '5.0'
 end

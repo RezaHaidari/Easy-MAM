@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:isolate';
 
 import 'package:emai_engine/emai_engine.dart' show AnalysisDepth;
 import 'package:flutter/material.dart';
@@ -19,6 +20,7 @@ import '../setup/setup_controller.dart';
 import '../setup/setup_page.dart';
 import '../script/widgets/script_panel.dart' show depthLabel;
 import '../settings/settings_controller.dart';
+import '../../data/db/item_store.dart';
 import '../../domain/entities/video_item.dart';
 import '../../domain/entities/app_settings.dart';
 import '../../domain/entities/library_source.dart';
@@ -54,45 +56,40 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   /// Right-click on empty space in the library.
   List<PopupMenuEntry<_LibraryAction>> _backgroundMenu(BuildContext context) {
     final l10n = context.l10n;
-    final controller = ref.read(libraryProvider.notifier);
-    final pending = ref.read(libraryProvider).videos.where((v) => _needsAnalysis(controller.analysisStateOf(v))).length;
+    final pending = ref.read(libraryProvider.notifier).notAnalyzedCount();
     return [
       PopupMenuItem(value: _LibraryAction.import, child: Text(l10n.importMediaMenu)),
       if (pending > 0) PopupMenuItem(value: _LibraryAction.analyzePending, child: Text(l10n.analyzePending(pending))),
     ];
   }
 
-  static bool _needsAnalysis(AnalysisState s) => s == AnalysisState.notAnalyzed || s == AnalysisState.failed;
-
   void _onBackgroundAction(_LibraryAction action) {
     switch (action) {
       case _LibraryAction.import:
         unawaited(_import());
       case _LibraryAction.analyzePending:
-        final controller = ref.read(libraryProvider.notifier);
-        for (final v in ref.read(libraryProvider).videos) {
-          if (_needsAnalysis(controller.analysisStateOf(v))) {
-            unawaited(controller.analyze(v.id));
-          }
-        }
+        ref.read(libraryProvider.notifier).queueWhere('1');
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final state = ref.watch(libraryProvider);
+    // Counts and which items there are; each tile follows its own item (see _ItemTile), so
+    // the page itself does not rebuild for every step of every analysis.
+    final (total, videoCount, imageCount, layout) = ref.watch(
+      libraryProvider.select((s) => (s.total, s.videoCount, s.imageCount, s.layout)),
+    );
+    final counts = (total: total, videos: videoCount, images: imageCount, layout: layout);
+    final store = ref.read(libraryProvider).store;
     final controller = ref.read(libraryProvider.notifier);
     final engine = ref.watch(analysisEngineProvider);
     final encoder = ref.watch(activeModelProvider(ModelRole.frameEncoder));
-    final all = state.videos;
     final settings = ref.watch(settingsProvider);
-    final imageCount = all.where((v) => v.isImage).length;
-    final videoCount = all.length - imageCount;
-    final items = switch (_filter) {
-      MediaFilter.all => all,
-      MediaFilter.videos => all.where((v) => !v.isImage).toList(),
-      MediaFilter.images => all.where((v) => v.isImage).toList(),
+    final kind = switch (_filter) {
+      MediaFilter.all => KindFilter.all,
+      MediaFilter.videos => KindFilter.videos,
+      MediaFilter.images => KindFilter.images,
     };
 
     final background = ref.watch(backgroundWorkProvider);
@@ -122,7 +119,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
         children: [
           PageHeader(
             title: l10n.navLibrary,
-            subtitle: all.isEmpty
+            subtitle: total == 0
                 ? l10n.librarySubtitleEmpty
                 : [
                     if (videoCount > 0) l10n.videoCount(videoCount),
@@ -130,7 +127,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                   ].join(' · '),
             actions: [
               const SetupProgressChip(),
-              if (all.isNotEmpty)
+              if (total > 0)
                 _ViewToggle(
                   view: settings.libraryView,
                   onChanged: (v) {
@@ -143,7 +140,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                 onChanged: (d) =>
                     unawaited(ref.read(settingsProvider.notifier).update((s) => s.copyWith(defaultDepth: d))),
               ),
-              if (all.isNotEmpty)
+              if (total > 0)
                 Tooltip(
                   message: l10n.importTooltip,
                   child: FilledButton.icon(
@@ -163,7 +160,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                 spacing: Gap.sm,
                 children: [
                   for (final (f, label) in [
-                    (MediaFilter.all, l10n.filterAllMedia(all.length)),
+                    (MediaFilter.all, l10n.filterAllMedia(total)),
                     (MediaFilter.videos, l10n.filterVideos(videoCount)),
                     (MediaFilter.images, l10n.filterImages(imageCount)),
                   ])
@@ -177,7 +174,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
               ),
             ),
           Expanded(
-            child: all.isEmpty
+            child: total == 0
                 ? EmptyLibrary(
                     title: l10n.emptyLibraryTitle,
                     subtitle: l10n.emptyLibrarySubtitleMedia,
@@ -185,8 +182,13 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                     onBrowse: () => unawaited(_import()),
                   )
                 : settings.libraryView == LibraryView.folders
-                ? _folders(items, state, controller)
-                : _grid(items: items, state: state, controller: controller),
+                ? _folders(kind, store, counts, controller)
+                : _grid(
+                    query: LibraryQuery(kind: kind),
+                    store: store,
+                    counts: counts,
+                    controller: controller,
+                  ),
           ),
         ],
       ),
@@ -196,21 +198,93 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   /// Folder currently open in the folders view (null: the top).
   String? _folderId;
 
-  Widget _folders(List<VideoItem> items, LibraryState state, LibraryController controller) {
+  // The folder tree is rebuilt from per-folder counts at most every few seconds while
+  // items keep coming (a scan adds thousands a second); for a large library on another
+  // isolate, so grouping a million rows never holds up the UI.
+  FolderNode? _tree;
+  int _treeVersion = -1;
+  DateTime _treeAt = DateTime.fromMillisecondsSinceEpoch(0);
+  Timer? _treeRefresh;
+  var _treeBuilding = false;
+
+  @override
+  void dispose() {
+    _treeRefresh?.cancel();
+    super.dispose();
+  }
+
+  FolderNode _folderTree(ItemStore store, int total) {
+    final sources = ref.watch(sourcesProvider).sources;
+    final version = store.version;
+    final stale = _tree == null || _treeVersion != version;
+    final now = DateTime.now();
+    if (stale && !_treeBuilding && (_tree == null || now.difference(_treeAt) > const Duration(seconds: 3))) {
+      final l10n = context.l10n;
+      final (file, paths, photosName, everythingName) = (
+        store.file,
+        store.paths,
+        l10n.sourcePhotosName,
+        l10n.sourceEverythingName,
+      );
+      FolderNode build(ItemStore s) => buildFolderTree(
+        dirs: s.dirStats(),
+        albums: s.albumStats(),
+        photos: s.photosStat(),
+        sources: sources,
+        resolve: s.paths.resolve,
+        photosName: photosName,
+        everythingName: everythingName,
+      );
+      _treeVersion = version;
+      _treeAt = now;
+      if (total < 50000) {
+        _tree = build(store);
+      } else {
+        _treeBuilding = true;
+        unawaited(
+          Isolate.run(() {
+            final own = ItemStore.open(file, paths);
+            try {
+              return build(own);
+            } finally {
+              own.close();
+            }
+          }).then((tree) {
+            _treeBuilding = false;
+            if (mounted) setState(() => _tree = tree);
+          }, onError: (Object _) => _treeBuilding = false),
+        );
+      }
+    } else if (stale) {
+      _treeRefresh ??= Timer(const Duration(seconds: 3), () {
+        _treeRefresh = null;
+        if (mounted) setState(() {});
+      });
+    }
+    return _tree ?? FolderNode(id: '', name: '', kind: FolderKind.root);
+  }
+
+  /// The SQL condition for every item in [f] and its subfolders.
+  static (String, List<Object?>) _folderCondition(FolderNode f, ItemStore store) => switch (f.kind) {
+    FolderKind.photos => (photosCondition, const []),
+    FolderKind.album => ('id IN (SELECT id FROM item_albums WHERE album = ?)', [f.name]),
+    _ => () {
+      final stored = store.paths.toStored(f.path!);
+      return underPath('dir', stored);
+    }(),
+  };
+
+  Widget _folders(KindFilter kind, ItemStore store, _Counts counts, LibraryController controller) {
     final l10n = context.l10n;
-    final tree = buildFolderTree(
-      items,
-      ref.watch(sourcesProvider).sources,
-      photosName: l10n.sourcePhotosName,
-      everythingName: l10n.sourceEverythingName,
-    );
+    final tree = _folderTree(store, counts.total);
     final current = _folderId == null ? tree : tree.find(_folderId!) ?? tree;
     void open(String? id) => setState(() => _folderId = id);
+    final query = current.query;
     return PopScope(
       // Back goes up a folder first.
       canPop: current == tree,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) open(tree.pathTo(current.id).reversed.skip(1).firstOrNull?.id.nullIfEmpty);
+        if (!didPop) open(current.parent?.id.nullIfEmpty);
       },
       child: _grid(
         header: current == tree
@@ -223,9 +297,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
         onFolder: (f, action) => switch (action) {
           FolderAction.open => open(f.id),
           FolderAction.analyzeAll => () {
-            for (final v in f.allItems) {
-              if (_needsAnalysis(controller.analysisStateOf(v))) unawaited(controller.analyze(v.id));
-            }
+            final (condition, args) = _folderCondition(f, store);
+            controller.queueWhere(condition, args);
           }(),
           FolderAction.stopWatching => unawaited(() async {
             final source = f.source!;
@@ -236,20 +309,26 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
             }
           }()),
         },
-        items: current.items,
-        state: state,
+        query: query == null
+            ? null
+            : LibraryQuery(kind: kind, dir: query.dir, album: query.album, photos: query.photos),
+        store: store,
+        counts: counts,
         controller: controller,
       ),
     );
   }
 
-  /// Folders (folders view) then items, in cards of the same width.
+  /// Folders (folders view) then the items of [query], in cards of the same width. Items
+  /// are read a page at a time as they scroll into view, so a million cost as little as
+  /// a hundred.
   Widget _grid({
     Widget? header,
     List<FolderNode> folders = const [],
     void Function(FolderNode folder, FolderAction action)? onFolder,
-    required List<VideoItem> items,
-    required LibraryState state,
+    required LibraryQuery? query,
+    required ItemStore store,
+    required _Counts counts,
     required LibraryController controller,
   }) => LayoutBuilder(
     builder: (context, c) {
@@ -265,12 +344,22 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
         crossAxisSpacing: spacing,
         mainAxisExtent: tileWidth * 9 / 16 + info,
       );
+      // The whole library by kind: the counts the state already has (no query per rebuild).
+      final known = query == null || query.dir != null || query.album != null || query.photos
+          ? null
+          : switch (query.kind) {
+              KindFilter.all => counts.total,
+              KindFilter.videos => counts.videos,
+              KindFilter.images => counts.images,
+            };
+      final pages = query == null ? null : _pagesFor(store, query, counts.layout, known);
+      final count = pages?.count ?? 0;
       return CustomScrollView(
         slivers: [
           if (header != null) SliverToBoxAdapter(child: header),
           if (folders.isNotEmpty)
             SliverPadding(
-              padding: EdgeInsets.fromLTRB(pad, Gap.xs, pad, items.isEmpty ? pad : spacing),
+              padding: EdgeInsets.fromLTRB(pad, Gap.xs, pad, count == 0 ? pad : spacing),
               sliver: SliverGrid.builder(
                 gridDelegate: delegate(64),
                 itemCount: folders.length,
@@ -282,18 +371,39 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                 ),
               ),
             ),
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(pad, folders.isEmpty ? Gap.xs : 0, pad, pad),
-            sliver: SliverGrid.builder(
-              gridDelegate: delegate(infoHeight),
-              itemCount: items.length,
-              itemBuilder: (context, i) => _tile(items[i], state, controller),
+          if (pages != null)
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(pad, folders.isEmpty ? Gap.xs : 0, pad, pad),
+              sliver: SliverGrid.builder(
+                gridDelegate: delegate(infoHeight),
+                itemCount: count,
+                itemBuilder: (context, i) {
+                  final id = pages.idAt(i);
+                  if (id == null) return const SizedBox.shrink();
+                  return _ItemTile(
+                    key: ValueKey(id),
+                    id: id,
+                    builder: (v, state) {
+                      if (v.posterPath == null) controller.wantPoster(v.id);
+                      return _tile(v, state, controller);
+                    },
+                  );
+                },
+              ),
             ),
-          ),
         ],
       );
     },
   );
+
+  /// Kept while the same items are shown (an item's own changes do not move any).
+  _Pages? _pages;
+
+  _Pages _pagesFor(ItemStore store, LibraryQuery query, int layout, int? count) {
+    final cached = _pages;
+    if (cached != null && cached.query == query && cached.layout == layout && cached.store == store) return cached;
+    return _pages = _Pages(store, query, layout, count: count);
+  }
 
   Widget _tile(VideoItem v, LibraryState state, LibraryController controller) {
     if (v.isImage) return _imageCard(v, state, controller);
@@ -345,6 +455,48 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
 }
 
 enum _LibraryAction { import, analyzePending }
+
+typedef _Counts = ({int total, int videos, int images, int layout});
+
+/// Which items a query shows, read 120 ids at a time as the grid asks for them (the
+/// items themselves come from the store's cache).
+class _Pages {
+  _Pages(this.store, this.query, this.layout, {int? count}) : count = count ?? store.count(query);
+
+  final ItemStore store;
+  final LibraryQuery query;
+  final int layout;
+  final int count;
+  final _pages = <int, List<String>>{};
+
+  static const _size = 120;
+
+  String? idAt(int i) {
+    final page = _pages[i ~/ _size] ??= store.ids(query, offset: (i ~/ _size) * _size, limit: _size);
+    final j = i % _size;
+    return j < page.length ? page[j] : null;
+  }
+}
+
+/// One library item, rebuilt when it or its progress changes, not for others'.
+class _ItemTile extends ConsumerWidget {
+  const _ItemTile({super.key, required this.id, required this.builder});
+
+  final String id;
+  final Widget Function(VideoItem item, LibraryState state) builder;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(
+      libraryProvider.select(
+        (s) => (s.store.versionOf(id), s.progress[id], s.failed[id], s.analysis[id], s.analysisFailed[id]),
+      ),
+    );
+    final state = ref.read(libraryProvider);
+    final item = state.store.get(id);
+    return item == null ? const SizedBox.shrink() : builder(item, state);
+  }
+}
 
 /// Every item in one grid, or by the folders they are in.
 class _ViewToggle extends StatelessWidget {

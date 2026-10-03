@@ -4,6 +4,7 @@
 #include <chrono>
 #include <cmath>
 #include <set>
+#include <unordered_map>
 #include <unordered_set>
 
 #include "analysis/annotations.h"
@@ -11,6 +12,7 @@
 #include "common/log.h"
 #include "common/strings.h"
 #include "index/fingerprint.h"
+#include "index/search_index.h"
 #include "index/video_index.h"
 #include "scoring/concept_scorer.h"
 #include "temporal/segments.h"
@@ -25,6 +27,7 @@ constexpr size_t kMaxMatchesPerHit = 6;
 struct SearchVideo {
     std::string path;
     VideoStore store;
+    SearchIndex::Media* media = nullptr;  // kind, length and frame embeddings
 };
 
 struct Match {
@@ -44,33 +47,39 @@ struct Hit {
     double score() const { return 1.0 - (1.0 - lexical) * (1.0 - kVisualWeight * visual); }
 };
 
-std::vector<SearchVideo> resolve_videos(const Json& request, const JobContext& ctx) {
+// The media searched: the request's `videos` (paths, or {"path", "key"} when the caller knows
+// the cache key, so no file is read), or with `"all": true` every analysed or indexed file in
+// the cache, as it was recorded. Without either, every cached file that still exists.
+std::vector<SearchVideo> resolve_videos(const Json& request, const JobContext& ctx, SearchIndex& index) {
     std::vector<SearchVideo> out;
+    const fs::path& root = ctx.config->cache_dir;
     const Json videos = get_or<Json>(request, "videos", Json());
     if (videos.is_array()) {
-        // Entries are paths, or {"path", "key"} when the caller knows the cache key (no
-        // file is read then, so large libraries search without touching every file).
+        std::vector<std::string> keys;
+        std::vector<std::string> paths;
         for (const Json& v : videos) {
             const std::string path = v.is_object() ? get_or<std::string>(v, "path", "") : v.get<std::string>();
             try {
                 const Json& keyed = v.is_object() ? v : Json::object();
-                out.push_back({path, VideoStore(ctx.config->cache_dir, media_key(keyed, path_from_utf8(path)))});
+                keys.push_back(media_key(keyed, path_from_utf8(path)));
+                paths.push_back(path);
             } catch (const Error& e) {
                 log_warn("search: skipping {}: {}", path, e.what());
             }
         }
+        const auto media = index.media(keys, ctx.encoder_key, ctx.shot_key);
+        std::unordered_map<std::string, SearchIndex::Media*> by_key;
+        for (SearchIndex::Media* m : media) by_key[m->key] = m;
+        for (size_t i = 0; i < keys.size(); ++i) {
+            const auto it = by_key.find(keys[i]);
+            out.push_back({paths[i], VideoStore(root, keys[i]), it == by_key.end() ? nullptr : it->second});
+        }
         return out;
     }
-    std::error_code ec;
-    for (const auto& entry : fs::directory_iterator(ctx.config->cache_dir, ec)) {
-        if (!entry.is_directory()) continue;
-        VideoStore store(ctx.config->cache_dir, path_to_utf8(entry.path().filename()));
-        if (!store.has_record()) continue;
-        try {
-            const VideoRecord r = store.load_record();
-            if (!r.info.path.empty() && fs::exists(path_from_utf8(r.info.path))) out.push_back({r.info.path, store});
-        } catch (const Error&) {
-        }
+    const bool all = get_or(request, "all", false);
+    for (SearchIndex::Media* m : index.all(ctx.encoder_key, ctx.shot_key)) {
+        if (!all && !fs::exists(path_from_utf8(m->path))) continue;
+        out.push_back({m->path, VideoStore(root, m->key), m});
     }
     return out;
 }
@@ -109,6 +118,7 @@ Json run_search_job(const Json& request, const JobContext& ctx, const EventSink&
     const std::string query = trim(get_or<std::string>(request, "query", ""));
     if (query.empty()) throw Error(ErrorCode::InvalidArgument, "search request needs a non-empty 'query'");
     const bool want_visual = get_or(request, "visual", true);
+    const bool want_lexical = get_or(request, "lexical", true);
     const size_t limit = static_cast<size_t>(std::max(1, get_or(request, "limit", 100)));
     const double min_score = get_or(request, "min_score", 0.05);
     const auto kinds_list = get_or<std::vector<std::string>>(request, "kinds", {});
@@ -128,7 +138,11 @@ Json run_search_job(const Json& request, const JobContext& ctx, const EventSink&
     }
 
     emit(events::progress("searching", 0.0));
-    std::vector<SearchVideo> videos = resolve_videos(request, ctx);
+    SearchIndex own_index(0);  // (jobs run without an engine in some tests)
+    SearchIndex& index = ctx.search ? *ctx.search : own_index;
+    if (!ctx.search) own_index.set_root(ctx.config->cache_dir);
+    const std::lock_guard index_lock(index.mutex());
+    std::vector<SearchVideo> videos = resolve_videos(request, ctx, index);
 
     // ---- lexical: one BM25 corpus over every annotation of every video ------------------------
     struct DocRef {
@@ -138,7 +152,7 @@ Json run_search_job(const Json& request, const JobContext& ctx, const EventSink&
     };
     std::vector<DocRef> docs;
     Bm25Index bm25;
-    for (size_t v = 0; v < videos.size(); ++v) {
+    for (size_t v = 0; want_lexical && v < videos.size(); ++v) {
         std::shared_ptr<const AnalysisDocument> doc;
         try {
             doc = ctx.data ? ctx.data->analysis(videos[v].store)
@@ -209,19 +223,35 @@ Json run_search_job(const Json& request, const JobContext& ctx, const EventSink&
         }
         const Matrix bg_emb =
             bg_prompts.empty() ? Matrix() : ctx.text_cache->encode(ctx.encoder, ctx.text_key, bg_prompts);
+        // The background prompts' statistics are kept per frame; they change with these.
+        std::string bg_text = ctx.text_key + "|" + std::to_string(static_cast<int>(calibration.type)) + "|" +
+                              std::to_string(calibration.temperature);
+        for (const std::string& b : bg_prompts) bg_text += "\n" + b;
+        const uint64_t bg_id = std::hash<std::string>{}(bg_text);
+        size_t next_report = 0;
         for (size_t v = 0; v < videos.size(); ++v) {
-            cancel.throw_if_cancelled();
-            emit(events::progress("searching", static_cast<double>(v) / videos.size()));
-            const VideoStore& store = videos[v].store;
-            if (!store.has_embeddings(ctx.encoder_key)) continue;
-            const auto index_ptr = ctx.load_embeddings(store);
-            const EmbeddingIndex& index = *index_ptr;
-            if (index.embeddings.cols != static_cast<int>(concept_vec.size()) || index.times.empty()) continue;
-            const VideoRecord record = store.has_record() ? store.load_record() : VideoRecord{};
-            const auto probs = score_frames(index.embeddings, concept_vec, bg_emb, calibration);
-            if (record.info.is_image) {
+            if (v >= next_report) {  // a few progress events, not one per file
+                cancel.throw_if_cancelled();
+                emit(events::progress("searching", static_cast<double>(v) / videos.size()));
+                next_report = v + std::max<size_t>(1, videos.size() / 20);
+            }
+            SearchIndex::Media* m = videos[v].media;
+            if (!m || !m->indexed) continue;
+            std::shared_ptr<const EmbeddingIndex> loaded;
+            if (!m->resident) {  // beyond the memory budget: read for this search
+                try {
+                    loaded = ctx.load_embeddings(videos[v].store);
+                } catch (const Error& e) {
+                    log_warn("search: unreadable index for {}: {}", videos[v].path, e.what());
+                    continue;
+                }
+            }
+            const auto probs =
+                SearchIndex::score(*m, concept_vec, bg_emb, bg_id, calibration, loaded ? &loaded->embeddings : nullptr);
+            if (probs.empty()) continue;
+            if (m->is_image) {
                 // A still image is one frame: it matches as a whole or not at all.
-                if (!probs.empty() && probs[0] >= ctx.pipeline.smoothing.threshold) {
+                if (probs[0] >= ctx.pipeline.smoothing.threshold) {
                     Hit h;
                     h.video = v;
                     h.visual = probs[0];
@@ -230,11 +260,11 @@ Json run_search_job(const Json& request, const JobContext& ctx, const EventSink&
                 }
                 continue;
             }
-            const double duration = store.has_record() ? record.info.duration_sec : index.times.back();
-            const std::vector<double> cuts =
-                store.has_shots(ctx.shot_key) ? store.load_shots(ctx.shot_key) : std::vector<double>{};
-            const SegmentationResult seg = segment_scores(probs, index.times, duration, index.fps > 0 ? index.fps : 1.0,
-                                                          cuts, ctx.pipeline.smoothing, ctx.pipeline.segments);
+            const std::vector<double>& times = loaded ? loaded->times : m->times;
+            const double fps = loaded ? loaded->fps : m->fps;
+            const double duration = m->duration > 0 ? m->duration : times.back();
+            const SegmentationResult seg = segment_scores(probs, times, duration, fps > 0 ? fps : 1.0, m->cuts,
+                                                          ctx.pipeline.smoothing, ctx.pipeline.segments);
             for (const Segment& s : seg.segments) {
                 Hit h;
                 h.video = v;
@@ -285,12 +315,10 @@ Json run_search_job(const Json& request, const JobContext& ctx, const EventSink&
                                {"end", m.end},
                                {"score", m.score}});
         }
-        bool image = false;
-        try {
-            image = videos[h.video].store.load_record().info.is_image;
-        } catch (const Error&) {
-        }
-        out.push_back({{"video", videos[h.video].path},
+        const SearchVideo& sv = videos[h.video];
+        const bool image = sv.media && sv.media->is_image;
+        out.push_back({{"video", sv.path},
+                       {"key", sv.store.fingerprint()},
                        {"media", image ? "image" : "video"},
                        {"start", h.start},
                        {"end", h.end},

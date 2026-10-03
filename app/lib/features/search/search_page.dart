@@ -44,19 +44,22 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final state = ref.watch(librarySearchProvider);
-    final library = ref.watch(libraryProvider);
-    final analyzed = library.videos.where((v) => v.analyzedDepth != null).length;
+    // Not the whole library state: it changes many times a second while files are analysed.
+    final (total, _) = ref.watch(libraryProvider.select((l) => (l.total, l.queued)));
+    final store = ref.read(libraryProvider).store;
+    final analyzed = store.countWhere('analyzed = 1');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PageHeader(title: l10n.navSearch, subtitle: l10n.searchSubtitle(library.videos.length, analyzed)),
+        PageHeader(title: l10n.navSearch, subtitle: l10n.searchSubtitle(total, analyzed)),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: context.gutter),
           child: TextField(
             controller: _text,
             autofocus: true,
             textInputAction: TextInputAction.search,
+            onChanged: (q) => ref.read(librarySearchProvider.notifier).type(q),
             onSubmitted: (_) => _submit(),
             decoration: InputDecoration(
               hintText: l10n.librarySearchHint,
@@ -115,7 +118,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                       );
                     }
                     final hit = state.hits[i - 1];
-                    final video = library.videos.where((v) => v.path == hit.video).firstOrNull;
+                    final video = (hit.key.isEmpty ? null : store.byKey(hit.key)) ?? store.byPath(hit.video);
                     return SearchHitTile(
                       hit: hit,
                       video: video,
