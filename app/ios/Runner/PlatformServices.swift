@@ -191,7 +191,7 @@ final class PlatformServices: NSObject, FlutterPlugin {
       finishContinuedTask(success: args["success"] as? Bool ?? true)
       result(nil)
     default:
-      result(FlutterMethodNotImplemented)
+      if !CloudAuth.shared.handle(call.method, args, result) { result(FlutterMethodNotImplemented) }
     }
   }
 

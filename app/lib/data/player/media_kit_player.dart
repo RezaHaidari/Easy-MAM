@@ -24,6 +24,9 @@ class MediaKitPlayer implements MediaPlayer {
   @override
   Future<void> open(String path) => _player.open(Media(Uri.file(path).toString()), play: false);
   @override
+  Future<void> openUrl(String url, {Map<String, String> headers = const {}}) =>
+      _player.open(Media(url, httpHeaders: headers), play: false);
+  @override
   Future<void> play() => _player.play();
   @override
   Future<void> pause() => _player.pause();

@@ -1,11 +1,16 @@
+import 'dart:async';
+
 import 'package:emai_engine/emai_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../shared/layout/breakpoints.dart';
+import '../../../shared/widgets/context_menu.dart';
 import '../../../core/formatters.dart';
+import '../../../shared/widgets/native_menu.dart';
 
 /// Kinds a script can be filtered by.
 enum ScriptFilter {
@@ -111,6 +116,27 @@ class ScriptEntry extends StatelessWidget {
       ),
     };
     final pos = position;
+    final l10n = context.l10n;
+    final text = a.text.isEmpty ? a.label : a.text;
+    // Right-click: play from here, copy the line or its time.
+    return ContextMenuRegion<int>(
+      items: (context) => [
+        NativeMenuItem(value: 0, label: l10n.playFromHere),
+        if (text.isNotEmpty) NativeMenuItem(value: 1, label: l10n.copyText),
+        NativeMenuItem(value: 2, label: l10n.copyTimecode),
+      ],
+      onSelected: (v) => switch (v) {
+        0 => onSeek(a.start),
+        1 => unawaited(Clipboard.setData(ClipboardData(text: text))),
+        _ => unawaited(Clipboard.setData(ClipboardData(text: '${formatClock(a.start)} – ${formatClock(a.end)}'))),
+      },
+      child: _entry(context, a, color, body, pos),
+    );
+  }
+
+  Widget _entry(BuildContext context, Annotation a, Color color, Widget body, ValueListenable<double>? pos) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 1),
       child: AnimatedContainer(
@@ -324,6 +350,17 @@ class _KeywordChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    return ContextMenuRegion<int>(
+      items: (context) => [
+        if (onTap != null) NativeMenuItem(value: 0, label: context.l10n.findInVideo),
+        NativeMenuItem(value: 1, label: context.l10n.copyText),
+      ],
+      onSelected: (v) => v == 0 ? onTap?.call(label) : unawaited(Clipboard.setData(ClipboardData(text: label))),
+      child: _chip(context, scheme),
+    );
+  }
+
+  Widget _chip(BuildContext context, ColorScheme scheme) {
     return Material(
       color: scheme.surfaceContainerHighest.withValues(alpha: 0.6),
       borderRadius: BorderRadius.circular(6),

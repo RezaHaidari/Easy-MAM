@@ -264,6 +264,9 @@ class LibraryController extends Notifier<LibraryState> {
     state = state.copyWith(revision: _store.version, layout: _store.structure);
   }
 
+  /// Something about an item changed outside this controller (its cloud copy).
+  void notifyItemChanged() => _changed();
+
   /// A folder sync (another connection, see [syncFolder]) changed the database: the
   /// cache is dropped, changed items get new posters, removed ones are cleaned up.
   void afterSync(FolderSyncResult result) {

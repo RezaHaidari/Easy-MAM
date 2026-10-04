@@ -13,6 +13,7 @@ import '../../app/theme.dart';
 import '../../domain/entities/model_descriptor.dart';
 import '../../platform/background_work.dart';
 import '../../shared/widgets/context_menu.dart';
+import '../../shared/widgets/file_layout.dart';
 import '../../shared/widgets/notice_banner.dart';
 import '../../shared/widgets/page_header.dart';
 import '../models/models_controller.dart';
@@ -24,6 +25,8 @@ import '../../data/db/item_store.dart';
 import '../../domain/entities/video_item.dart';
 import '../../domain/entities/app_settings.dart';
 import '../../domain/entities/library_source.dart';
+import '../cloud/cloud_actions.dart';
+import '../cloud/widgets/cloud_widgets.dart' show UploadProgressChip;
 import '../settings/widgets/source_settings.dart';
 import 'folder_tree.dart';
 import 'library_controller.dart';
@@ -33,6 +36,7 @@ import 'media_import.dart';
 import 'widgets/drop_zone.dart';
 import 'widgets/image_card.dart';
 import 'widgets/video_card.dart';
+import '../../shared/widgets/native_menu.dart';
 
 /// Which items the library grid shows.
 enum MediaFilter { all, videos, images }
@@ -58,8 +62,13 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     final l10n = context.l10n;
     final pending = ref.read(libraryProvider.notifier).notAnalyzedCount();
     return [
-      PopupMenuItem(value: _LibraryAction.import, child: Text(l10n.importMediaMenu)),
-      if (pending > 0) PopupMenuItem(value: _LibraryAction.analyzePending, child: Text(l10n.analyzePending(pending))),
+      NativeMenuItem(value: _LibraryAction.import, icon: Icons.add_rounded, label: l10n.importMediaMenu),
+      if (pending > 0)
+        NativeMenuItem(
+          value: _LibraryAction.analyzePending,
+          icon: Icons.auto_awesome_outlined,
+          label: l10n.analyzePending(pending),
+        ),
     ];
   }
 
@@ -86,6 +95,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     final engine = ref.watch(analysisEngineProvider);
     final encoder = ref.watch(activeModelProvider(ModelRole.frameEncoder));
     final settings = ref.watch(settingsProvider);
+    _layout = settings.libraryLayout;
     final kind = switch (_filter) {
       MediaFilter.all => KindFilter.all,
       MediaFilter.videos => KindFilter.videos,
@@ -127,6 +137,13 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                   ].join(' · '),
             actions: [
               const SetupProgressChip(),
+              const UploadProgressChip(),
+              if (total > 0)
+                FileLayoutSwitch(
+                  layout: settings.libraryLayout,
+                  onChanged: (l) =>
+                      unawaited(ref.read(settingsProvider.notifier).update((s) => s.copyWith(libraryLayout: l))),
+                ),
               if (total > 0)
                 _ViewToggle(
                   view: settings.libraryView,
@@ -194,6 +211,9 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
       ),
     );
   }
+
+  /// Large icons, small icons or a list (settings).
+  var _layout = FileLayout.large;
 
   /// Folder currently open in the folders view (null: the top).
   String? _folderId;
@@ -300,6 +320,11 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
             final (condition, args) = _folderCondition(f, store);
             controller.queueWhere(condition, args);
           }(),
+          FolderAction.uploadToCloud => () {
+            final (condition, args) = _folderCondition(f, store);
+            final items = [for (final id in store.idsWhere(condition, args)) ?store.get(id)];
+            unawaited(uploadItemsToCloud(context, ref, items, choose: true));
+          }(),
           FolderAction.stopWatching => unawaited(() async {
             final source = f.source!;
             final name = source.kind == SourceKind.photos ? l10n.sourcePhotosName : f.name;
@@ -332,18 +357,15 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     required LibraryController controller,
   }) => LayoutBuilder(
     builder: (context, c) {
-      // Phones: two smaller cards per row; wider screens: cards of about 300 pt.
+      // Large icons: two cards per row on phones, cards of about 300 pt on wider screens;
+      // small icons: many more; a list: one row each.
       final compact = WindowSize.of(context).isCompact;
-      final pad = context.gutter, spacing = compact ? Gap.md : Gap.lg, infoHeight = 78.0;
-      final minTile = compact ? 150.0 : 300.0;
-      final columns = ((c.maxWidth - 2 * pad + spacing) / (minTile + spacing)).floor().clamp(1, 8);
-      final tileWidth = (c.maxWidth - 2 * pad - (columns - 1) * spacing) / columns;
-      SliverGridDelegate delegate(double info) => SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: columns,
-        mainAxisSpacing: spacing,
-        crossAxisSpacing: spacing,
-        mainAxisExtent: tileWidth * 9 / 16 + info,
-      );
+      final pad = context.gutter;
+      final files = FileGridMetrics(_layout, c.maxWidth - 2 * pad, compact: compact);
+      final folderGrid = _layout == FileLayout.large
+          ? FileGridMetrics(_layout, c.maxWidth - 2 * pad, compact: compact, largeInfo: 64)
+          : files;
+      final spacing = files.spacing;
       // The whole library by kind: the counts the state already has (no query per rebuild).
       final known = query == null || query.dir != null || query.album != null || query.photos
           ? null
@@ -361,10 +383,11 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
             SliverPadding(
               padding: EdgeInsets.fromLTRB(pad, Gap.xs, pad, count == 0 ? pad : spacing),
               sliver: SliverGrid.builder(
-                gridDelegate: delegate(64),
+                gridDelegate: folderGrid.delegate,
                 itemCount: folders.length,
                 itemBuilder: (context, i) => FolderTile(
                   key: ValueKey(folders[i].id),
+                  layout: _layout,
                   folder: folders[i],
                   onOpen: () => onFolder?.call(folders[i], FolderAction.open),
                   onAction: (a) => onFolder?.call(folders[i], a),
@@ -375,7 +398,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
             SliverPadding(
               padding: EdgeInsets.fromLTRB(pad, folders.isEmpty ? Gap.xs : 0, pad, pad),
               sliver: SliverGrid.builder(
-                gridDelegate: delegate(infoHeight),
+                gridDelegate: files.delegate,
                 itemCount: count,
                 itemBuilder: (context, i) {
                   final id = pages.idAt(i);
@@ -410,6 +433,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     return VideoCard(
       key: ValueKey(v.id),
       video: v,
+      layout: _layout,
+      inCloud: isInCloud(ref, v),
       state: controller.indexStateOf(v),
       progress: state.progress[v.id],
       error: state.failed[v.id],
@@ -430,6 +455,10 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
         VideoAction.deleteProxy => unawaited(controller.deleteProxy(v.id)),
         VideoAction.viewActivity => context.go(Uri(path: '/activity', queryParameters: {'video': v.path}).toString()),
         VideoAction.remove => unawaited(controller.removeByUser(v.id)),
+        VideoAction.openWith => unawaited(openWithDefaultApp(ref, v)),
+        VideoAction.copyPath => unawaited(copyText(context, v.path)),
+        VideoAction.uploadToCloud => unawaited(uploadItemsToCloud(context, ref, [v], choose: true)),
+        VideoAction.showInCloud => showItemInCloud(context, ref, v),
       },
     );
   }
@@ -437,6 +466,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   Widget _imageCard(VideoItem v, LibraryState state, LibraryController controller) => ImageCard(
     key: ValueKey(v.id),
     image: v,
+    layout: _layout,
+    inCloud: isInCloud(ref, v),
     analysisState: controller.analysisStateOf(v),
     analysisProgress: state.analysis[v.id],
     error: state.analysisFailed[v.id],
@@ -450,6 +481,10 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
       ImageAction.cancelAnalysis => controller.cancelAnalysis(v.id),
       ImageAction.viewActivity => context.go(Uri(path: '/activity', queryParameters: {'video': v.path}).toString()),
       ImageAction.remove => unawaited(controller.removeByUser(v.id)),
+      ImageAction.openWith => unawaited(openWithDefaultApp(ref, v)),
+      ImageAction.copyPath => unawaited(copyText(context, v.path)),
+      ImageAction.uploadToCloud => unawaited(uploadItemsToCloud(context, ref, [v], choose: true)),
+      ImageAction.showInCloud => showItemInCloud(context, ref, v),
     },
   );
 }
@@ -551,7 +586,7 @@ class _DepthMenu extends StatelessWidget {
       onSelected: onChanged,
       itemBuilder: (context) => [
         for (final d in AnalysisDepth.values)
-          PopupMenuItem(
+          NativeMenuItem(
             value: d,
             child: ListTile(
               dense: true,

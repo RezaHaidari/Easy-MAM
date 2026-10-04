@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
@@ -11,6 +12,7 @@ import '../../../domain/entities/activity.dart';
 import '../../../domain/entities/video_item.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../library/library_controller.dart';
+import '../../library/widgets/item_menu.dart';
 import '../activity_text.dart';
 import '../file_history.dart';
 
@@ -79,13 +81,20 @@ class FileHistoryList extends ConsumerWidget {
       padding: EdgeInsets.fromLTRB(context.gutter, Gap.sm, context.gutter, Gap.xxl),
       itemCount: histories.length,
       separatorBuilder: (_, _) => const SizedBox(height: Gap.sm),
-      itemBuilder: (context, i) => _FileHistoryCard(
-        key: ValueKey(histories[i].path),
-        history: histories[i],
-        item: store.byPath(histories[i].path),
-        now: now,
-        initiallyOpen: histories[i].path == openPath,
-      ),
+      itemBuilder: (context, i) {
+        final item = store.byPath(histories[i].path);
+        return ItemContextMenu(
+          item: item,
+          onOpen: item == null ? null : () => context.push(item.isImage ? '/image/${item.id}' : '/video/${item.id}'),
+          child: _FileHistoryCard(
+            key: ValueKey(histories[i].path),
+            history: histories[i],
+            item: item,
+            now: now,
+            initiallyOpen: histories[i].path == openPath,
+          ),
+        );
+      },
     );
   }
 }

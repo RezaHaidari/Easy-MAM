@@ -23,6 +23,7 @@ class LibrarySource {
     this.path,
     this.token,
     this.excluded = const {},
+    this.autoUpload = false,
   });
 
   factory LibrarySource.fromJson(JsonMap j) => LibrarySource(
@@ -36,6 +37,7 @@ class LibrarySource {
       for (final e in asJsonList(j['excluded']))
         if (e is String) e,
     },
+    autoUpload: j['auto_upload'] == true,
   );
 
   final String id;
@@ -54,7 +56,12 @@ class LibrarySource {
   /// Items the user removed from the library: not added again (paths or Photos ids).
   final Set<String> excluded;
 
-  LibrarySource copyWith({String? path, String? Function()? token, Set<String>? excluded}) => LibrarySource(
+  /// Its files are also uploaded to Easy MAM Cloud, into a folder of its name (watched
+  /// folders; off unless turned on).
+  final bool autoUpload;
+
+  LibrarySource copyWith({String? path, String? Function()? token, Set<String>? excluded, bool? autoUpload}) =>
+      LibrarySource(
     id: id,
     kind: kind,
     name: name,
@@ -62,6 +69,7 @@ class LibrarySource {
     path: path ?? this.path,
     token: token != null ? token() : this.token,
     excluded: excluded ?? this.excluded,
+    autoUpload: autoUpload ?? this.autoUpload,
   );
 
   JsonMap toJson() => {
@@ -72,5 +80,6 @@ class LibrarySource {
     'added_at': addedAt.toIso8601String(),
     if (token != null) 'token': token,
     if (excluded.isNotEmpty) 'excluded': excluded.toList(),
+    if (autoUpload) 'auto_upload': true,
   };
 }

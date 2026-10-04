@@ -66,6 +66,17 @@ const photosCondition = "path >= 'photos://' AND path < 'photos:/0'";
 (String, List<Object?>) underPath(String column, String path) =>
     ('($column = ? OR ($column > ? AND $column < ?))', [path, '$path/', '${path}0']);
 
+/// A library item's copy in Easy MAM Cloud.
+class CloudLink {
+  const CloudLink({required this.server, required this.project, required this.asset, this.bin, required this.uploaded});
+
+  final String server;
+  final int project;
+  final int asset;
+  final int? bin;
+  final DateTime uploaded;
+}
+
 /// Counts of a folder for the folders view.
 class DirStat {
   const DirStat(this.dir, this.count, this.poster);
@@ -128,6 +139,12 @@ class ItemStore {
     db.execute('CREATE TABLE IF NOT EXISTS item_albums(album TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY(album, id))');
     db.execute('CREATE INDEX IF NOT EXISTS item_albums_id ON item_albums(id)');
     db.execute('CREATE INDEX IF NOT EXISTS items_analyzed ON items(key) WHERE analyzed = 1');
+    // Items uploaded to Easy MAM Cloud: which asset of which project holds them.
+    db.execute(
+      'CREATE TABLE IF NOT EXISTS cloud_links(item_id TEXT PRIMARY KEY, server TEXT NOT NULL, project INTEGER NOT NULL, '
+      'asset INTEGER NOT NULL, bin INTEGER, uploaded INTEGER NOT NULL)',
+    );
+    db.execute('CREATE INDEX IF NOT EXISTS cloud_links_asset ON cloud_links(server, project, asset)');
 
     // Counts kept by triggers (every connection's writes, scans included): reading them
     // costs nothing, where counting a million rows would hold up the UI each time.
@@ -429,6 +446,47 @@ class ItemStore {
     return (r[0]! as int, _resolved(r[2]));
   }
 
+  // ---- cloud copies -------------------------------------------------------------------------
+
+  Map<String, CloudLink>? _links;
+
+  Map<String, CloudLink> get _cloudLinks => _links ??= {
+    for (final r in db.prepare('SELECT item_id, server, project, asset, bin, uploaded FROM cloud_links').rows())
+      r[0]! as String: CloudLink(
+        server: r[1]! as String,
+        project: r[2]! as int,
+        asset: r[3]! as int,
+        bin: r[4] as int?,
+        uploaded: DateTime.fromMillisecondsSinceEpoch(r[5]! as int),
+      ),
+  };
+
+  /// Where [id]'s file is in the cloud, if it was uploaded.
+  CloudLink? cloudLink(String id) => _cloudLinks[id];
+
+  /// The item whose upload became [asset] of [project] on [server].
+  String? itemForCloudAsset(String server, int project, int asset) {
+    for (final e in _cloudLinks.entries) {
+      final l = e.value;
+      if (l.asset == asset && l.project == project && l.server == server) return e.key;
+    }
+    return null;
+  }
+
+  void setCloudLink(String id, CloudLink link) {
+    db.execute(
+      'INSERT OR REPLACE INTO cloud_links(item_id, server, project, asset, bin, uploaded) VALUES (?, ?, ?, ?, ?, ?)',
+      [id, link.server, link.project, link.asset, link.bin, link.uploaded.millisecondsSinceEpoch],
+    );
+    _cloudLinks[id] = link;
+    _touched(id);
+  }
+
+  void removeCloudLink(String id) {
+    db.execute('DELETE FROM cloud_links WHERE item_id = ?', [id]);
+    if (_cloudLinks.remove(id) != null) _touched(id);
+  }
+
   /// Keys still used by some item (another copy of a removed file keeps the analysis).
   bool keyInUse(String key) => db.scalar('SELECT 1 FROM items WHERE key = ? LIMIT 1', [key]) != null;
 
@@ -469,11 +527,14 @@ class ItemStore {
     db.transaction(() {
       final del = db.prepare('DELETE FROM items WHERE id = ?');
       final albums = db.prepare('DELETE FROM item_albums WHERE id = ?');
+      final links = db.prepare('DELETE FROM cloud_links WHERE item_id = ?');
       for (final id in ids) {
         final v = get(id);
         if (v == null) continue;
         del.run([id]);
         albums.run([id]);
+        links.run([id]);
+        _links?.remove(id);
         _cache.remove(id);
         _touched(id);
         gone.add(v);

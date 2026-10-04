@@ -13,6 +13,7 @@ import '../../core/formatters.dart';
 import '../../domain/entities/video_item.dart';
 import '../../shared/widgets/page_header.dart';
 import '../library/library_controller.dart';
+import '../library/widgets/item_menu.dart';
 import 'search_controller.dart';
 
 /// Search every video at once: scene descriptions, speech, tags, safety flags
@@ -119,25 +120,26 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                     }
                     final hit = state.hits[i - 1];
                     final video = (hit.key.isEmpty ? null : store.byKey(hit.key)) ?? store.byPath(hit.video);
-                    return SearchHitTile(
-                      hit: hit,
-                      video: video,
-                      onOpen: video == null
-                          ? null
-                          : video.isImage
-                          ? () {
-                              // Open with the matched object selected (its mask lit up).
-                              final object = hit.matches.where((m) => m.kind == 'object').firstOrNull;
-                              context.push(
-                                Uri(
-                                  path: '/image/${video.id}',
-                                  queryParameters: {
-                                    if (object != null && object.annotation.isNotEmpty) 'select': object.annotation,
-                                  },
-                                ).toString(),
-                              );
-                            }
-                          : () => unawaited(context.push('/video/${video.id}?t=${hit.start.toStringAsFixed(2)}')),
+                    final VoidCallback? open = video == null
+                        ? null
+                        : video.isImage
+                        ? () {
+                            // Open with the matched object selected (its mask lit up).
+                            final object = hit.matches.where((m) => m.kind == 'object').firstOrNull;
+                            context.push(
+                              Uri(
+                                path: '/image/${video.id}',
+                                queryParameters: {
+                                  if (object != null && object.annotation.isNotEmpty) 'select': object.annotation,
+                                },
+                              ).toString(),
+                            );
+                          }
+                        : () => unawaited(context.push('/video/${video.id}?t=${hit.start.toStringAsFixed(2)}'));
+                    return ItemContextMenu(
+                      item: video,
+                      onOpen: open,
+                      child: SearchHitTile(hit: hit, video: video, onOpen: open),
                     );
                   },
                 ),

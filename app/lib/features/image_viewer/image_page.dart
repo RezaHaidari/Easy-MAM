@@ -20,6 +20,7 @@ import '../../data/db/item_store.dart';
 import '../../domain/entities/video_item.dart';
 import '../../shared/widgets/notice_banner.dart';
 import '../library/library_controller.dart';
+import '../library/widgets/item_menu.dart';
 import '../library/media_files.dart';
 import '../models/models_controller.dart';
 import '../settings/settings_controller.dart';
@@ -474,7 +475,10 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
         Expanded(
           child: ClipRRect(
             borderRadius: BorderRadius.circular(12),
-            child: ColoredBox(color: Colors.black, child: canvas),
+            child: ItemContextMenu(
+              item: image,
+              child: ColoredBox(color: Colors.black, child: canvas),
+            ),
           ),
         ),
         const SizedBox(height: Gap.sm),
@@ -552,7 +556,10 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
                         children: [
                           Positioned.fill(
                             bottom: c.maxHeight * 0.14,
-                            child: ColoredBox(color: Colors.black, child: canvas),
+                            child: ItemContextMenu(
+                              item: image,
+                              child: ColoredBox(color: Colors.black, child: canvas),
+                            ),
                           ),
                           if (notice != null) Positioned(top: Gap.sm, left: Gap.md, right: Gap.md, child: notice),
                           if (objects.isNotEmpty)

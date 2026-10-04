@@ -24,7 +24,7 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/media_kit_video/ios"
 
 SPEC CHECKSUMS:
-  emai_engine: fa59d6cfb44e237bf105b8f6e31c69b0253a7b91
+  emai_engine: fc9aaa02f32919f9e61c56f42133ade139934e71
   Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
   media_kit_libs_ios_video: 5a18affdb97d1f5d466dc79988b13eff6c5e2854
   media_kit_video: 1746e198cb697d1ffb734b1d05ec429d1fcd1474

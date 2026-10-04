@@ -17,9 +17,12 @@ import '../../shared/widgets/masonry.dart';
 import '../../shared/widgets/page_header.dart';
 import '../../core/formatters.dart';
 import '../../shared/widgets/section_card.dart';
+import '../cloud/cloud_account.dart';
 import 'settings_controller.dart';
 import 'widgets/memory_usage.dart';
 import 'widgets/proxy_settings.dart';
+import 'widgets/cloud_settings.dart';
+import 'widgets/cloud_team_settings.dart';
 import 'widgets/source_settings.dart';
 
 /// Typed into the settings search, turns developer mode on.
@@ -35,6 +38,7 @@ class SettingsPage extends ConsumerStatefulWidget {
 class _SettingsPageState extends ConsumerState<SettingsPage> {
   final _search = TextEditingController();
   String _query = '';
+  var _tab = SettingsTab.general;
 
   @override
   void dispose() {
@@ -78,6 +82,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final settings = ref.watch(settingsProvider);
+    final cloud = ref.watch(cloudAccountProvider.select((s) => (signedIn: s.signedIn, project: s.project)));
     final dev = settings.developerMode;
     final ctrl = ref.read(settingsProvider.notifier);
     final paths = ref.watch(appPathsProvider);
@@ -117,7 +122,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
     String seconds(double v) => l10n.secondsShort(v.toStringAsFixed(v.truncateToDouble() == v ? 0 : 1));
 
-    return Column(
+    final sidebar = WindowSize.of(context) == WindowSize.expanded;
+    final tabs = [
+      for (final t in SettingsTab.values)
+        if (t != SettingsTab.advanced || dev) t,
+    ];
+    final tab = tabs.contains(_tab) ? _tab : SettingsTab.general;
+    final page = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PageHeader(
@@ -154,6 +165,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             ),
           ),
         ),
+        if (_query.isEmpty && !sidebar) _TabStrip(tabs: tabs, selected: tab, onSelect: _select),
         Expanded(
           child: LayoutBuilder(
             builder: (context, c) {
@@ -171,8 +183,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                         columns: columns,
                         spacing: Gap.xl,
                         runSpacing: Gap.xl,
-                        children: [
+                        // One tab at a time; a search looks through all of them.
+                        children: _visible(_query.isEmpty ? tab : null, [
                           SectionCard(
+                            key: const ValueKey((SettingsTab.general, 1)),
                             title: l10n.sectionGeneral,
                             children: [
                               if (ref.watch(platformServicesProvider).isMobile)
@@ -214,8 +228,17 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                               ),
                             ],
                           ),
-                          const SourceSettings(),
+                          const CloudSettings(key: ValueKey((SettingsTab.cloud, 2))),
+                          if (cloud.signedIn) ...[
+                            const CloudUploadSettings(key: ValueKey((SettingsTab.cloud, 20))),
+                            const CloudLicenseSettings(key: ValueKey((SettingsTab.cloud, 21))),
+                            // Only owners and admins manage people, as on the web.
+                            if (const ['Owner', 'Admin'].contains(cloud.project?.role))
+                              const CloudTeamSettings(key: ValueKey((SettingsTab.cloud, 22))),
+                          ],
+                          const SourceSettings(key: ValueKey((SettingsTab.library, 3))),
                           SectionCard(
+                            key: const ValueKey((SettingsTab.analysis, 4)),
                             title: l10n.sectionAnalysis,
                             description: l10n.sectionAnalysisDescription,
                             children: [
@@ -270,9 +293,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                             ],
                           ),
                           if (dev && SettingsQuery.matches(_query.trim().toLowerCase(), [l10n.sectionProxy, 'proxy']))
-                            const ProxySettings(),
+                            const ProxySettings(key: ValueKey((SettingsTab.advanced, 5))),
                           if (dev)
                             SectionCard(
+                              key: const ValueKey((SettingsTab.advanced, 6)),
                               title: l10n.sectionMemory,
                               description: l10n.sectionMemoryDescription,
                               children: [
@@ -325,6 +349,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                             ),
                           if (dev)
                             SectionCard(
+                              key: const ValueKey((SettingsTab.advanced, 7)),
                               title: l10n.sectionPerformance,
                               description: l10n.sectionPerformanceDescription,
                               children: [
@@ -384,6 +409,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                             ),
                           if (dev)
                             SectionCard(
+                              key: const ValueKey((SettingsTab.advanced, 8)),
                               title: l10n.sectionIndexing,
                               children: [
                                 SettingRow(
@@ -402,6 +428,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                             ),
                           if (dev)
                             SectionCard(
+                              key: const ValueKey((SettingsTab.advanced, 9)),
                               title: l10n.sectionResults,
                               description: l10n.sectionResultsDescription,
                               children: [
@@ -480,6 +507,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                               ],
                             ),
                           SectionCard(
+                            key: const ValueKey((SettingsTab.storage, 10)),
                             title: l10n.sectionStorage,
                             children: [
                               SettingRow(
@@ -521,6 +549,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                             ],
                           ),
                           SectionCard(
+                            key: const ValueKey((SettingsTab.about, 11)),
                             title: l10n.sectionAbout,
                             children: [
                               SettingRow(
@@ -544,6 +573,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           ),
                           if (dev)
                             SectionCard(
+                              key: const ValueKey((SettingsTab.advanced, 12)),
                               title: l10n.sectionDeveloper,
                               description: l10n.sectionDeveloperDescription,
                               children: [
@@ -558,7 +588,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                                 ),
                               ],
                             ),
-                        ],
+                        ]),
                       ),
                     ),
                   ),
@@ -569,7 +599,139 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         ),
       ],
     );
+    if (!sidebar) return page;
+    // Wide windows: the tabs as a sidebar, as in System Settings.
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          width: 220,
+          child: _TabSidebar(tabs: tabs, selected: _query.isEmpty ? tab : null, onSelect: _select),
+        ),
+        const VerticalDivider(width: 1),
+        Expanded(child: page),
+      ],
+    );
   }
+
+  void _select(SettingsTab tab) {
+    if (_query.isNotEmpty) _onSearch(_search.text = '');
+    setState(() => _tab = tab);
+  }
+
+  /// The sections of [tab] (null: all, while searching).
+  static List<Widget> _visible(SettingsTab? tab, List<Widget> all) => [
+    for (final w in all)
+      if (tab == null ||
+          w.key is! ValueKey<(SettingsTab, int)> ||
+          (w.key! as ValueKey<(SettingsTab, int)>).value.$1 == tab)
+        w,
+  ];
+}
+
+/// The parts of settings, each a tab.
+enum SettingsTab { general, library, analysis, cloud, storage, advanced, about }
+
+extension on SettingsTab {
+  IconData get icon => switch (this) {
+    SettingsTab.general => Icons.tune_rounded,
+    SettingsTab.library => Icons.video_library_outlined,
+    SettingsTab.analysis => Icons.auto_awesome_outlined,
+    SettingsTab.cloud => Icons.cloud_outlined,
+    SettingsTab.storage => Icons.storage_rounded,
+    SettingsTab.advanced => Icons.developer_mode_rounded,
+    SettingsTab.about => Icons.info_outline_rounded,
+  };
+
+  String label(BuildContext context) {
+    final l10n = context.l10n;
+    return switch (this) {
+      SettingsTab.general => l10n.sectionGeneral,
+      SettingsTab.library => l10n.settingsTabLibrary,
+      SettingsTab.analysis => l10n.sectionAnalysis,
+      SettingsTab.cloud => l10n.navCloud,
+      SettingsTab.storage => l10n.sectionStorage,
+      SettingsTab.advanced => l10n.settingsTabAdvanced,
+      SettingsTab.about => l10n.sectionAbout,
+    };
+  }
+}
+
+class _TabSidebar extends StatelessWidget {
+  const _TabSidebar({required this.tabs, required this.selected, required this.onSelect});
+  final List<SettingsTab> tabs;
+  final SettingsTab? selected;
+  final ValueChanged<SettingsTab> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(Gap.sm, Gap.xl, Gap.sm, Gap.lg),
+      children: [
+        for (final t in tabs)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 2),
+            child: Material(
+              color: t == selected ? scheme.secondaryContainer : Colors.transparent,
+              borderRadius: BorderRadius.circular(8),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => onSelect(t),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Gap.md, vertical: 9),
+                  child: Row(
+                    children: [
+                      Icon(t.icon, size: 18, color: t == selected ? scheme.onSecondaryContainer : scheme.primary),
+                      const SizedBox(width: Gap.md),
+                      Expanded(
+                        child: Text(
+                          t.label(context),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: t == selected ? FontWeight.w600 : FontWeight.w400,
+                            color: t == selected ? scheme.onSecondaryContainer : null,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _TabStrip extends StatelessWidget {
+  const _TabStrip({required this.tabs, required this.selected, required this.onSelect});
+  final List<SettingsTab> tabs;
+  final SettingsTab selected;
+  final ValueChanged<SettingsTab> onSelect;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 44,
+    child: ListView(
+      scrollDirection: Axis.horizontal,
+      padding: EdgeInsets.fromLTRB(context.gutter, 0, context.gutter, Gap.sm),
+      children: [
+        for (final t in tabs)
+          Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: ChoiceChip(
+              avatar: Icon(t.icon, size: 16),
+              label: Text(t.label(context)),
+              selected: t == selected,
+              showCheckmark: false,
+              onSelected: (_) => onSelect(t),
+            ),
+          ),
+      ],
+    ),
+  );
 }
 
 /// Languages offered for the speech transcript (Whisper supports ~100; any ISO

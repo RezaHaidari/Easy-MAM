@@ -4,6 +4,10 @@ import 'package:flutter/widgets.dart';
 /// playback library (media_kit today) and widget tests can use a fake.
 abstract interface class MediaPlayer {
   Future<void> open(String path);
+
+  /// Streams [url] (an HLS playlist or a file on a server) with [headers] (the account's
+  /// token for the cloud's media).
+  Future<void> openUrl(String url, {Map<String, String> headers = const {}});
   Future<void> play();
   Future<void> pause();
   Future<void> playOrPause();

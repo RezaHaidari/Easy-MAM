@@ -1,0 +1,77 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app/l10n.dart';
+import '../../app/providers.dart';
+import '../../data/cloud/cloud_client.dart';
+import '../../domain/entities/video_item.dart';
+import '../library/library_controller.dart';
+import '../library/media_files.dart';
+import 'cloud_account.dart';
+import 'cloud_uploads.dart';
+import 'widgets/cloud_widgets.dart';
+
+/// Sends library [items] to the cloud: into the default folder, or ([choose]) one the
+/// person picks. Asks to sign in first when needed.
+Future<void> uploadItemsToCloud(
+  BuildContext context,
+  WidgetRef ref,
+  List<VideoItem> items, {
+  bool choose = false,
+}) async {
+  final l10n = context.l10n;
+  final messenger = ScaffoldMessenger.of(context);
+  if (items.isEmpty) return;
+  if (!ref.read(cloudAccountProvider).signedIn) {
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.cloudSignInToUpload),
+        action: SnackBarAction(label: l10n.cloudSignIn, onPressed: () => context.go('/cloud')),
+      ),
+    );
+    return;
+  }
+  try {
+    final uploads = ref.read(cloudUploadsProvider.notifier);
+    final destination = choose ? await pickCloudFolder(context, ref) : await uploads.defaultDestination();
+    if (destination == null) return;
+    await uploads.uploadItems(items, binId: destination.$1, binName: destination.$2);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.cloudUploadStarted(items.length, destination.$2)),
+        action: SnackBarAction(label: l10n.cloudShowUploads, onPressed: () => context.push('/cloud/uploads')),
+      ),
+    );
+  } on CloudException catch (e) {
+    messenger.showSnackBar(SnackBar(content: Text(e.message)));
+  }
+}
+
+/// Opens [item]'s cloud copy (when it has one on the server signed in to).
+void showItemInCloud(BuildContext context, WidgetRef ref, VideoItem item) {
+  final link = ref.read(libraryProvider).store.cloudLink(item.id);
+  if (link != null) unawaited(context.push('/cloud/asset/${link.asset}'));
+}
+
+/// Whether [item] has a copy on the cloud server signed in to.
+bool isInCloud(WidgetRef ref, VideoItem item) {
+  final link = ref.read(libraryProvider).store.cloudLink(item.id);
+  return link != null && link.server == ref.read(cloudClientProvider).server;
+}
+
+/// Opens [item] in the app the system uses for its kind of file.
+Future<void> openWithDefaultApp(WidgetRef ref, VideoItem item) async {
+  final path = await ref.read(mediaFilesProvider).local(item);
+  if (path != null) await ref.read(platformServicesProvider).openFile(path);
+}
+
+Future<void> copyText(BuildContext context, String text) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final copied = context.l10n.copied;
+  await Clipboard.setData(ClipboardData(text: text));
+  messenger.showSnackBar(SnackBar(content: Text(copied), duration: const Duration(seconds: 1)));
+}

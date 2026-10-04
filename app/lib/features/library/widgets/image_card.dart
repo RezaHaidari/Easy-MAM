@@ -2,6 +2,10 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../../cloud/widgets/cloud_widgets.dart' show CloudBadge;
+import '../../../domain/entities/app_settings.dart' show FileLayout;
+import '../../../shared/widgets/file_layout.dart';
+
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../core/formatters.dart';
@@ -11,8 +15,22 @@ import '../../../shared/widgets/pill.dart';
 import '../analysis_error.dart';
 import '../library_controller.dart';
 import '../media_import.dart';
+import '../../../shared/widgets/native_menu.dart';
 
-enum ImageAction { open, reveal, analyzeQuick, analyzeStandard, analyzeDeep, cancelAnalysis, viewActivity, remove }
+enum ImageAction {
+  open,
+  reveal,
+  analyzeQuick,
+  analyzeStandard,
+  analyzeDeep,
+  cancelAnalysis,
+  viewActivity,
+  remove,
+  openWith,
+  copyPath,
+  uploadToCloud,
+  showInCloud,
+}
 
 /// A still image in the library grid: poster, size and what the analysis found.
 class ImageCard extends StatelessWidget {
@@ -24,12 +42,20 @@ class ImageCard extends StatelessWidget {
     required this.onAction,
     this.analysisProgress,
     this.error,
+    this.inCloud = false,
+    this.layout = FileLayout.large,
   });
+
+  /// Large icons (this card), small icons or a list row.
+  final FileLayout layout;
 
   final VideoItem image;
   final AnalysisState analysisState;
   final IndexProgress? analysisProgress;
   final String? error;
+
+  /// The file has a copy in Easy MAM Cloud (its menu offers to show it, not upload it).
+  final bool inCloud;
   final VoidCallback onOpen;
   final void Function(ImageAction) onAction;
 
@@ -38,6 +64,7 @@ class ImageCard extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    if (layout != FileLayout.large) return _compact(context);
     final card = Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -51,6 +78,9 @@ class ImageCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   _ImagePoster(path: image.posterPath, original: image.path),
+                  Positioned(top: 8, right: 8, child: CloudBadge(itemId: image.id)),
+                  Positioned(top: 8, left: 8, child: FileFlags(flags: _flags(context))),
+                  if (image.format.isNotEmpty) Positioned(left: 8, bottom: 8, child: ThumbLabel(text: image.format)),
                   Positioned(
                     right: 8,
                     bottom: 8,
@@ -121,6 +151,59 @@ class ImageCard extends StatelessWidget {
     return ContextMenuRegion<ImageAction>(items: _menu, onSelected: onAction, child: card);
   }
 
+  /// T thumbnail, D described: green when ready, red when not.
+  List<FileFlag> _flags(BuildContext context) {
+    final l10n = context.l10n;
+    return [
+      FileFlag(
+        'T',
+        ok: image.posterPath != null,
+        tooltip: image.posterPath != null ? l10n.flagThumbnailReady : l10n.flagThumbnailMissing,
+      ),
+      FileFlag(
+        'D',
+        ok: image.analyzedDepth != null,
+        tooltip: image.analyzedDepth != null ? l10n.flagDescribed : l10n.flagNotDescribed,
+      ),
+    ];
+  }
+
+  /// Small icon or list row.
+  Widget _compact(BuildContext context) {
+    final list = layout == FileLayout.list;
+    return ContextMenuRegion<ImageAction>(
+      items: _menu,
+      onSelected: onAction,
+      child: CompactFileTile(
+        layout: layout,
+        thumbnail: _ImagePoster(path: image.posterPath, original: image.path),
+        title: image.name,
+        details: list
+            ? [
+                if (image.format.isNotEmpty) image.format,
+                if (image.width > 0) '${image.width}×${image.height}',
+                if (image.size > 0) formatBytes(image.size),
+                MaterialLocalizations.of(context).formatMediumDate(image.addedAt),
+              ].join(' · ')
+            : null,
+        status: list ? _status(context) : null,
+        badge: CloudBadge(itemId: image.id),
+        flags: _flags(context),
+        format: image.format.isEmpty ? null : image.format,
+        progress: analysisState == AnalysisState.analyzing ? analysisProgress?.fraction ?? double.nan : null,
+        onOpen: onOpen,
+        menu: list
+            ? PopupMenuButton<ImageAction>(
+                tooltip: context.l10n.moreActions,
+                icon: const Icon(Icons.more_horiz),
+                onSelected: onAction,
+                itemBuilder: _menu,
+              )
+            : null,
+      ),
+    );
+  }
+
   bool get _running => analysisState == AnalysisState.analyzing || analysisState == AnalysisState.queued;
 
   /// The "…" button and the right-click menu.
@@ -128,19 +211,47 @@ class ImageCard extends StatelessWidget {
     final l10n = context.l10n;
     final running = _running;
     return [
-      PopupMenuItem(value: ImageAction.open, child: Text(l10n.openItem)),
-      PopupMenuItem(value: ImageAction.reveal, child: Text(revealLabel(context))),
-      const PopupMenuDivider(),
+      NativeMenuItem(value: ImageAction.open, icon: Icons.open_in_new_rounded, label: l10n.openItem),
+      NativeMenuItem(value: ImageAction.openWith, icon: Icons.launch_rounded, label: l10n.openWithDefaultApp),
+      NativeMenuItem(value: ImageAction.reveal, icon: Icons.folder_open_outlined, label: revealLabel(context)),
+      NativeMenuItem(value: ImageAction.copyPath, icon: Icons.content_copy_rounded, label: l10n.copyPath),
+      NativeMenu.divider,
+      if (inCloud)
+        NativeMenuItem(value: ImageAction.showInCloud, icon: Icons.cloud_outlined, label: l10n.cloudShowInCloud)
+      else
+        NativeMenuItem(
+          value: ImageAction.uploadToCloud,
+          icon: Icons.cloud_upload_outlined,
+          label: l10n.cloudUploadToCloudChoose,
+        ),
+      NativeMenu.divider,
       if (running)
-        PopupMenuItem(value: ImageAction.cancelAnalysis, child: Text(l10n.cancelAnalysis))
+        NativeMenuItem(value: ImageAction.cancelAnalysis, icon: Icons.stop_circle_outlined, label: l10n.cancelAnalysis)
       else ...[
-        PopupMenuItem(value: ImageAction.analyzeQuick, child: Text(l10n.analyzeImageWith(l10n.depthQuick))),
-        PopupMenuItem(value: ImageAction.analyzeStandard, child: Text(l10n.analyzeImageWith(l10n.depthStandard))),
-        PopupMenuItem(value: ImageAction.analyzeDeep, child: Text(l10n.analyzeImageWith(l10n.depthDeep))),
+        NativeMenuItem(
+          value: ImageAction.analyzeQuick,
+          icon: Icons.bolt_rounded,
+          label: l10n.analyzeImageWith(l10n.depthQuick),
+        ),
+        NativeMenuItem(
+          value: ImageAction.analyzeStandard,
+          icon: Icons.auto_awesome_outlined,
+          label: l10n.analyzeImageWith(l10n.depthStandard),
+        ),
+        NativeMenuItem(
+          value: ImageAction.analyzeDeep,
+          icon: Icons.travel_explore_rounded,
+          label: l10n.analyzeImageWith(l10n.depthDeep),
+        ),
       ],
-      const PopupMenuDivider(),
-      PopupMenuItem(value: ImageAction.viewActivity, child: Text(l10n.activityViewForVideo)),
-      PopupMenuItem(value: ImageAction.remove, child: Text(l10n.removeFromLibrary)),
+      NativeMenu.divider,
+      NativeMenuItem(value: ImageAction.viewActivity, icon: Icons.history_rounded, label: l10n.activityViewForVideo),
+      NativeMenuItem(
+        value: ImageAction.remove,
+        icon: Icons.delete_outline_rounded,
+        destructive: true,
+        label: l10n.removeFromLibrary,
+      ),
     ];
   }
 

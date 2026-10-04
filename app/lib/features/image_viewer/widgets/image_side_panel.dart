@@ -12,6 +12,7 @@ import '../../script/widgets/script_panel.dart' show depthLabel;
 import '../image_page.dart' show imageStageLabel;
 import '../keywords.dart';
 import '../mask_art.dart';
+import '../../../shared/widgets/native_menu.dart';
 
 /// Details, keywords and objects of an image, plus its analysis controls.
 class ImageSidePanel extends StatelessWidget {
@@ -161,7 +162,7 @@ class _AnalysisControls extends StatelessWidget {
               onSelected: onAnalyze,
               itemBuilder: (context) => [
                 for (final d in AnalysisDepth.values)
-                  PopupMenuItem(
+                  NativeMenuItem(
                     value: d,
                     child: ListTile(
                       dense: true,

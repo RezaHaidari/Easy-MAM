@@ -16,6 +16,7 @@ import '../../../domain/entities/video_item.dart';
 import '../../library/library_controller.dart';
 import '../script_controller.dart';
 import 'script_view.dart';
+import '../../../shared/widgets/native_menu.dart';
 
 /// The video's script: every described segment, spoken line, tag and safety
 /// flag in time order, with the analysis controls on top.
@@ -283,7 +284,7 @@ class _ScriptPanelState extends ConsumerState<ScriptPanel> {
                   onSelected: (f) => setState(() => _filter = f),
                   itemBuilder: (context) => [
                     for (final f in ScriptFilter.values)
-                      PopupMenuItem(
+                      NativeMenuItem(
                         value: f,
                         child: Row(
                           children: [
@@ -331,7 +332,7 @@ class _ScriptPanelState extends ConsumerState<ScriptPanel> {
                     onSelected: (d) => unawaited(controller.analyze(video.id, depth: d)),
                     itemBuilder: (context) => [
                       for (final d in AnalysisDepth.values)
-                        PopupMenuItem(
+                        NativeMenuItem(
                           value: d,
                           child: ListTile(
                             dense: true,
@@ -594,7 +595,7 @@ class _AnalysisBar extends StatelessWidget {
                 onSelected: onDepth,
                 itemBuilder: (context) => [
                   for (final d in AnalysisDepth.values)
-                    PopupMenuItem(
+                    NativeMenuItem(
                       value: d,
                       child: ListTile(
                         dense: true,

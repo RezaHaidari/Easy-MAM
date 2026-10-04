@@ -23,6 +23,7 @@ import '../../domain/entities/video_item.dart';
 import '../../domain/services/media_player.dart';
 import '../../shared/widgets/notice_banner.dart';
 import '../library/library_controller.dart';
+import '../library/widgets/item_menu.dart';
 import '../library/media_files.dart';
 import '../models/models_controller.dart';
 import '../script/script_controller.dart';
@@ -34,6 +35,7 @@ import 'widgets/search_panel.dart';
 import 'widgets/phone_player.dart';
 import 'widgets/timeline.dart';
 import 'workspace_controller.dart';
+import '../../shared/widgets/native_menu.dart';
 
 class WorkspacePage extends ConsumerStatefulWidget {
   const WorkspacePage({super.key, required this.videoId, this.initialTime});
@@ -280,7 +282,10 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
               aspectRatio: video.aspectRatio,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: ColoredBox(color: Colors.black, child: _player.buildView(context)),
+                child: ItemContextMenu(
+                  item: video,
+                  child: ColoredBox(color: Colors.black, child: _player.buildView(context)),
+                ),
               ),
             ),
           ),
@@ -614,7 +619,7 @@ class _Header extends StatelessWidget {
                   if (scriptExportEnabled) ...[
                     for (final f in ScriptFormat.values)
                       PopupMenuItem<Object>(value: f, child: Text(l10n.exportScriptAs(f.label))),
-                    if (exportEnabled) const PopupMenuDivider(),
+                    if (exportEnabled) NativeMenu.divider,
                   ],
                   if (exportEnabled)
                     for (final f in ExportFormat.values)
@@ -719,7 +724,7 @@ class _PlayerControls extends StatelessWidget {
                 tooltip: l10n.playbackSpeed,
                 initialValue: rate,
                 onSelected: (r) => unawaited(clock.setRate(r)),
-                itemBuilder: (context) => [for (final r in _rates) PopupMenuItem(value: r, child: Text(_rateLabel(r)))],
+                itemBuilder: (context) => [for (final r in _rates) NativeMenuItem(value: r, label: _rateLabel(r))],
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: Gap.sm, vertical: Gap.xs),
                   child: Text(

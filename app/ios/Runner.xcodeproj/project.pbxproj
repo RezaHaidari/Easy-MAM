@@ -11,6 +11,7 @@
 		267A0175C53EF2CEC9908BD5 /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 04D703D6E0EEA6EAC7EA3BB4 /* Pods_Runner.framework */; };
 		2E01529F47DBD0FDEB4DE88A /* BackgroundTasks.swift in Sources */ = {isa = PBXBuildFile; fileRef = C12DF605E53B77D491927B82 /* BackgroundTasks.swift */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
+		35235D906474AA0B0FADF9AE /* CloudAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE131DE2F7888CF33CD0CFF5 /* CloudAuth.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		658E90484F82B33EBC97E056 /* PlatformServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEB6E37774F8AB227A9EE260 /* PlatformServices.swift */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
@@ -76,6 +77,7 @@
 		CF68A509EAEB1C2B9F587617 /* Runner-Paid.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = "Runner-Paid.entitlements"; sourceTree = "<group>"; };
 		DEB6E37774F8AB227A9EE260 /* PlatformServices.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlatformServices.swift; sourceTree = "<group>"; };
 		ECC0FAFFB107C9129F75A8C1 /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
+		FE131DE2F7888CF33CD0CFF5 /* CloudAuth.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CloudAuth.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -179,6 +181,7 @@
 				CF68A509EAEB1C2B9F587617 /* Runner-Paid.entitlements */,
 				0534B23EF9E60BD8E20AAD79 /* MediaAccess.swift */,
 				C12DF605E53B77D491927B82 /* BackgroundTasks.swift */,
+				FE131DE2F7888CF33CD0CFF5 /* CloudAuth.swift */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -407,6 +410,7 @@
 				658E90484F82B33EBC97E056 /* PlatformServices.swift in Sources */,
 				B97227F72472EEE6A5ECF84F /* MediaAccess.swift in Sources */,
 				2E01529F47DBD0FDEB4DE88A /* BackgroundTasks.swift in Sources */,
+				35235D906474AA0B0FADF9AE /* CloudAuth.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

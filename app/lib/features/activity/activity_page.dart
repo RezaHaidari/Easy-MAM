@@ -15,8 +15,10 @@ import 'widgets/activity_detail.dart';
 import 'widgets/activity_list.dart';
 import 'widgets/engine_log_view.dart';
 import 'widgets/file_history_view.dart';
+import 'widgets/overview_view.dart';
+import '../../shared/widgets/native_menu.dart';
 
-enum _Tab { processes, engine }
+enum _Tab { overview, processes, engine }
 
 /// What was done to each file (everyone), or in developer mode every process the app
 /// ran, step by step, plus the raw engine log.
@@ -34,7 +36,10 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
   static const _splitMinWidth = 900.0;
   static const _listWidth = 380.0;
 
-  var _tab = _Tab.processes;
+  // Opened for one file's history: that; developers see the running jobs; others the overview.
+  late var _tab = widget.videoPath == null && !ref.read(settingsProvider).developerMode
+      ? _Tab.overview
+      : _Tab.processes;
   var _filter = ActivityFilter.all;
   String? _selectedId;
   bool _appliedVideo = false;
@@ -102,7 +107,7 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
             title: l10n.navActivity,
             subtitle: l10n.historySubtitle,
             actions: [
-              if (canClear)
+              if (canClear && _tab != _Tab.overview)
                 WindowSize.of(context).isCompact
                     ? IconButton(
                         tooltip: l10n.activityClearHistory,
@@ -112,8 +117,34 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
                     : TextButton(onPressed: _clearHistory, child: Text(l10n.activityClearHistory)),
             ],
           ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(context.gutter, 0, context.gutter, Gap.md),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: SegmentedButton<_Tab>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                    value: _Tab.overview,
+                    icon: const Icon(Icons.insights_rounded, size: 18),
+                    label: Text(l10n.activityTabOverview),
+                  ),
+                  ButtonSegment(
+                    value: _Tab.processes,
+                    icon: const Icon(Icons.history_rounded, size: 18),
+                    label: Text(l10n.activityTabHistory),
+                  ),
+                ],
+                selected: {_tab == _Tab.overview ? _Tab.overview : _Tab.processes},
+                onSelectionChanged: (s) => setState(() => _tab = s.first),
+              ),
+            ),
+          ),
+          const Divider(height: 1),
           Expanded(
-            child: FileHistoryList(records: records, now: _now, openPath: widget.videoPath),
+            child: _tab == _Tab.overview
+                ? const OverviewView()
+                : FileHistoryList(records: records, now: _now, openPath: widget.videoPath),
           ),
         ],
       );
@@ -182,6 +213,11 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
                     showSelectedIcon: false,
                     segments: [
                       ButtonSegment(
+                        value: _Tab.overview,
+                        icon: const Icon(Icons.insights_rounded, size: 18),
+                        label: Text(l10n.activityTabOverview),
+                      ),
+                      ButtonSegment(
                         value: _Tab.processes,
                         icon: const Icon(Icons.checklist_rounded, size: 18),
                         label: Text(l10n.activityTabProcesses),
@@ -206,7 +242,7 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
                   },
                   itemBuilder: (context) => [
                     CheckedPopupMenuItem(value: 'logs', checked: detailedLogs, child: Text(l10n.activityDetailedLogs)),
-                    PopupMenuItem(value: 'clear', enabled: canClear, child: Text(l10n.activityClearHistory)),
+                    NativeMenuItem(value: 'clear', enabled: canClear, child: Text(l10n.activityClearHistory)),
                   ],
                 ),
             ],
@@ -215,6 +251,7 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
         const Divider(),
         Expanded(
           child: switch (_tab) {
+            _Tab.overview => const OverviewView(),
             _Tab.engine => Padding(
               padding: const EdgeInsets.only(top: Gap.lg),
               child: EngineLogView(

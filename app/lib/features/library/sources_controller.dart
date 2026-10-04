@@ -97,6 +97,11 @@ class SourcesController extends Notifier<SourcesState> {
     await scanAll();
   }
 
+  /// Uploads [id]'s files to the cloud as they come (see CloudAutoUpload), or stops.
+  Future<void> setAutoUpload(String id, bool on) async {
+    await _save([for (final s in state.sources) s.id == id ? s.copyWith(autoUpload: on) : s]);
+  }
+
   Future<void> _save(List<LibrarySource> sources) async {
     final watching = state.sources.isNotEmpty;
     state = state.copyWith(sources: sources);

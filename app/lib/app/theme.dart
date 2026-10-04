@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../shared/widgets/native_menu.dart';
+
 /// Spacing scale used across the UI.
 abstract final class Gap {
   static const double xs = 4;
@@ -125,6 +127,7 @@ abstract final class AppTheme {
     return base.copyWith(
       scaffoldBackgroundColor: background,
       textTheme: textTheme,
+      popupMenuTheme: NativeMenu.theme(scheme, textTheme),
       dividerTheme: DividerThemeData(color: outline, thickness: 1, space: 1),
       cardTheme: CardThemeData(
         color: surface,

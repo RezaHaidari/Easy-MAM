@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// iOS thermal pressure (ProcessInfo.ThermalState); desktops always report [nominal].
 enum ThermalLevel { nominal, fair, serious, critical }
@@ -254,6 +257,21 @@ abstract class PlatformServices {
   /// Desktops: work is queued or running, so the system must not slow the app down when
   /// it is in the background (macOS App Nap).
   Future<void> setBusy(bool on);
+
+  /// Opens [url] in the system's secure sign-in sheet (Apple platforms; elsewhere the
+  /// browser). Completes with the address the sign-in returned to when it has the scheme
+  /// [callbackScheme], or null when the sheet was closed or [cancelAuthentication] called.
+  Future<String?> authenticate(Uri url, {required String callbackScheme});
+  Future<void> cancelAuthentication();
+
+  /// Secrets (cloud account tokens): the Keychain on Apple platforms, a file only this
+  /// user can read elsewhere.
+  Future<String?> secureRead(String key);
+  Future<void> secureWrite(String key, String value);
+  Future<void> secureDelete(String key);
+
+  /// Opens [path] with the app the system uses for it.
+  Future<void> openFile(String path);
 }
 
 /// [PlatformServices] over the `easymam/platform` channel (iOS: PlatformServices.swift;
@@ -475,6 +493,87 @@ class NativePlatformServices implements PlatformServices {
   @override
   Future<void> excludeFromBackup(String path) async {
     if (Platform.isIOS) await _channel.invokeMethod<void>('excludeFromBackup', {'path': path});
+  }
+
+  bool get _apple => Platform.isIOS || Platform.isMacOS;
+  Completer<String?>? _browserSignIn;
+
+  @override
+  Future<String?> authenticate(Uri url, {required String callbackScheme}) async {
+    if (_apple) {
+      return _channel.invokeMethod<String>('authenticate', {'url': url.toString(), 'scheme': callbackScheme});
+    }
+    // The browser cannot hand the address back: the sign-in ends on the local return
+    // address (see CloudAuthFlow), which then cancels this.
+    _browserSignIn?.complete(null);
+    final done = _browserSignIn = Completer<String?>();
+    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) return null;
+    return done.future;
+  }
+
+  @override
+  Future<void> cancelAuthentication() async {
+    if (_apple) {
+      await _channel.invokeMethod<void>('cancelAuthentication');
+    } else {
+      _browserSignIn?.complete(null);
+      _browserSignIn = null;
+    }
+  }
+
+  Future<File> _secrets() async => File(p.join((await getApplicationSupportDirectory()).path, 'secrets.json'));
+
+  Future<Map<String, Object?>> _readSecrets() async {
+    try {
+      return Map<String, Object?>.from(jsonDecode(await (await _secrets()).readAsString()) as Map);
+    } on Object {
+      return {};
+    }
+  }
+
+  Future<void> _writeSecrets(Map<String, Object?> values) async {
+    final file = await _secrets();
+    await file.writeAsString(jsonEncode(values), flush: true);
+    if (!Platform.isWindows) await Process.run('chmod', ['600', file.path]);
+  }
+
+  @override
+  Future<String?> secureRead(String key) async =>
+      _apple ? _channel.invokeMethod<String>('secureRead', {'key': key}) : (await _readSecrets())[key] as String?;
+
+  @override
+  Future<void> secureWrite(String key, String value) async {
+    if (_apple) {
+      await _channel.invokeMethod<bool>('secureWrite', {'key': key, 'value': value});
+    } else {
+      await _writeSecrets({...await _readSecrets(), key: value});
+    }
+  }
+
+  @override
+  Future<void> secureDelete(String key) async {
+    if (_apple) {
+      await _channel.invokeMethod<void>('secureDelete', {'key': key});
+    } else {
+      await _writeSecrets({...await _readSecrets()}..remove(key));
+    }
+  }
+
+  @override
+  Future<void> openFile(String path) async {
+    try {
+      if (Platform.isMacOS) {
+        await Process.run('open', [path]);
+      } else if (Platform.isWindows) {
+        await Process.run('cmd', ['/c', 'start', '', path]);
+      } else if (Platform.isLinux) {
+        await Process.run('xdg-open', [path]);
+      } else {
+        await share([path]);
+      }
+    } on ProcessException {
+      // nothing can open it
+    }
   }
 
   @override

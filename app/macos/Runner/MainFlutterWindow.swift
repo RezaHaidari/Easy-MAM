@@ -58,7 +58,7 @@ class MainFlutterWindow: NSWindow {
           DispatchQueue.main.async { result(ok) }
         }
       default:
-        result(FlutterMethodNotImplemented)
+        if !CloudAuth.shared.handle(call.method, args, result) { result(FlutterMethodNotImplemented) }
       }
     }
   }

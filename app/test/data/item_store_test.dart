@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:easy_mam/core/app_paths.dart';
 import 'package:easy_mam/data/db/item_store.dart';
+import 'package:easy_mam/data/db/library_overview.dart';
+import 'package:emai_engine/emai_engine.dart' show AnalysisDepth;
 import 'package:easy_mam/domain/entities/video_item.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -84,5 +86,55 @@ void main() {
     expect(store.count(), store.stats().$1);
     expect(store.count(const LibraryQuery(kind: KindFilter.videos)), store.countWhere('kind = 0'));
     expect(store.pendingCount(), store.countWhere('pending = 1'));
+  });
+
+  test('the overview counts files, analysis, proxies, cloud copies and days without loading items', () {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day, 12);
+    store.putAll([
+      VideoItem(
+        id: 'a',
+        path: '/m/a.mp4',
+        name: 'a',
+        addedAt: today,
+        durationSec: 600,
+        size: 5000,
+        posterPath: '/p/a.jpg',
+        analyzedDepth: AnalysisDepth.standard,
+        proxyPath: '/p/a_proxy.mp4',
+        proxyBytes: 700,
+      ),
+      VideoItem(id: 'b', path: '/m/b.mp4', name: 'b', addedAt: today, durationSec: 300, size: 3000),
+      VideoItem(
+        id: 'c',
+        path: '/m/c.jpg',
+        name: 'c',
+        kind: MediaKind.image,
+        addedAt: today.subtract(const Duration(days: 2)),
+        size: 1000,
+        posterPath: '/p/c.jpg',
+        analyzedDepth: AnalysisDepth.quick,
+        pendingAnalysis: true,
+      ),
+      VideoItem(
+        id: 'd',
+        path: '/m/d.jpg',
+        name: 'd',
+        kind: MediaKind.image,
+        addedAt: today.subtract(const Duration(days: 40)),
+        lastError: 'broken',
+      ),
+    ]);
+    store.setCloudLink('a', CloudLink(server: 's', project: 1, asset: 9, uploaded: now));
+    final o = LibraryOverview.read(store.db, since: today.subtract(const Duration(days: 13)));
+    expect((o.files, o.videos, o.images), (4, 2, 2));
+    expect((o.thumbnails, o.proxies, o.described, o.describedImages, o.describedVideos), (2, 1, 2, 1, 1));
+    expect((o.pending, o.failed, o.inCloud), (1, 1, 1));
+    expect((o.bytes, o.proxyBytes), (9000, 700));
+    expect((o.videoSeconds, o.describedSeconds), (900.0, 600.0));
+    expect(o.addedByDay, {
+      LibraryOverview.dayOf(today): 2,
+      LibraryOverview.dayOf(today.subtract(const Duration(days: 2))): 1,
+    });
   });
 }

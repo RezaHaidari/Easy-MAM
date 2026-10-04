@@ -149,6 +149,8 @@ void main() {
       ),
     );
     await tester.pump();
+    await tester.tap(find.text('History')); // the overview comes first
+    await tester.pump();
     final container = ProviderScope.containerOf(tester.element(find.byType(EasyMamApp)));
     final job = container.read(analysisEngineProvider).analyze(const AnalyzeRequest(video: '/videos/holiday.mp4'));
     unawaited(job.events.drain<void>());

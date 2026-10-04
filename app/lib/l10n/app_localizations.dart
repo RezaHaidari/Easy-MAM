@@ -3480,6 +3480,2286 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Masks and outlines'**
   String get maskOptions;
+
+  /// No description provided for @navCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud'**
+  String get navCloud;
+
+  /// No description provided for @sectionCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy MAM Cloud'**
+  String get sectionCloud;
+
+  /// No description provided for @sectionCloudSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your media in the cloud and share it with your team.'**
+  String get sectionCloudSignedOut;
+
+  /// No description provided for @change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get change;
+
+  /// No description provided for @create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
+
+  /// No description provided for @copyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy name'**
+  String get copyName;
+
+  /// No description provided for @copyPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy path'**
+  String get copyPath;
+
+  /// No description provided for @openWithDefaultApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open with default app'**
+  String get openWithDefaultApp;
+
+  /// No description provided for @kindVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get kindVideo;
+
+  /// No description provided for @kindImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get kindImage;
+
+  /// No description provided for @kindAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get kindAudio;
+
+  /// No description provided for @kindFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get kindFile;
+
+  /// No description provided for @cloudWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy MAM Cloud'**
+  String get cloudWelcomeTitle;
+
+  /// No description provided for @cloudWelcomeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to keep your media safe in the cloud, open it anywhere and work on it with your team.'**
+  String get cloudWelcomeText;
+
+  /// No description provided for @cloudBenefitUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload photos and videos with one click; they stay on this device too.'**
+  String get cloudBenefitUpload;
+
+  /// No description provided for @cloudBenefitAnywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse and preview your cloud library from any device.'**
+  String get cloudBenefitAnywhere;
+
+  /// No description provided for @cloudBenefitTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Share projects with your team.'**
+  String get cloudBenefitTeam;
+
+  /// No description provided for @cloudSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get cloudSignIn;
+
+  /// No description provided for @cloudCreateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get cloudCreateAccount;
+
+  /// No description provided for @cloudNewHere.
+  ///
+  /// In en, this message translates to:
+  /// **'New to Easy MAM?'**
+  String get cloudNewHere;
+
+  /// No description provided for @cloudSecureNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You sign in on Easy MAM\'s secure page. The app never sees your password.'**
+  String get cloudSecureNote;
+
+  /// No description provided for @cloudServerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud server'**
+  String get cloudServerTitle;
+
+  /// No description provided for @cloudServerText.
+  ///
+  /// In en, this message translates to:
+  /// **'The address of your Easy MAM server. Change it only if your organization runs its own.'**
+  String get cloudServerText;
+
+  /// No description provided for @cloudSigningInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue in the sign-in window'**
+  String get cloudSigningInTitle;
+
+  /// No description provided for @cloudSigningInText.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish signing in on the secure page that opened. You\'ll come back here automatically.'**
+  String get cloudSigningInText;
+
+  /// No description provided for @cloudChooseProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a project'**
+  String get cloudChooseProject;
+
+  /// No description provided for @cloudChooseProjectText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account belongs to several projects. Which one do you want to open?'**
+  String get cloudChooseProjectText;
+
+  /// No description provided for @cloudCreateWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Create my workspace'**
+  String get cloudCreateWorkspace;
+
+  /// No description provided for @cloudJoinTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Join the team'**
+  String get cloudJoinTeam;
+
+  /// No description provided for @cloudCreateWorkspaceText.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome! {email} is new to Easy MAM Cloud. Create your workspace to start uploading. Storage is managed for you.'**
+  String cloudCreateWorkspaceText(String email);
+
+  /// No description provided for @cloudTakeOverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue on this device?'**
+  String get cloudTakeOverTitle;
+
+  /// No description provided for @cloudTakeOverText.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re signed in to this project somewhere else. Continuing here signs that session out; unsaved work there may be lost.'**
+  String get cloudTakeOverText;
+
+  /// No description provided for @cloudTakeOverContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue here'**
+  String get cloudTakeOverContinue;
+
+  /// No description provided for @cloudSignInToUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Easy MAM Cloud to upload.'**
+  String get cloudSignInToUpload;
+
+  /// No description provided for @cloudSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get cloudSignOut;
+
+  /// No description provided for @cloudSignOutConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of Easy MAM Cloud?'**
+  String get cloudSignOutConfirm;
+
+  /// No description provided for @cloudSignOutText.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploads in progress stop. Your files stay in the cloud and on this device.'**
+  String get cloudSignOutText;
+
+  /// No description provided for @cloudProjectRole.
+  ///
+  /// In en, this message translates to:
+  /// **'{project} · {role}'**
+  String cloudProjectRole(String project, String role);
+
+  /// No description provided for @cloudPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get cloudPlan;
+
+  /// No description provided for @cloudPlanUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan details are not available right now.'**
+  String get cloudPlanUnknown;
+
+  /// No description provided for @cloudPlanTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'{plan} (free trial)'**
+  String cloudPlanTrial(String plan);
+
+  /// No description provided for @cloudPlanExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'expired'**
+  String get cloudPlanExpired;
+
+  /// No description provided for @cloudPlanRenews.
+  ///
+  /// In en, this message translates to:
+  /// **'until {date}'**
+  String cloudPlanRenews(String date);
+
+  /// No description provided for @cloudLicenseStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Project license: {status}'**
+  String cloudLicenseStatus(String status);
+
+  /// No description provided for @cloudManagePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage plan'**
+  String get cloudManagePlan;
+
+  /// No description provided for @cloudStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get cloudStorage;
+
+  /// No description provided for @cloudStorageUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {total} used'**
+  String cloudStorageUsed(String used, String total);
+
+  /// No description provided for @cloudStorageUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} used'**
+  String cloudStorageUnlimited(String used);
+
+  /// No description provided for @cloudCannotUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploads are paused for this project (storage full or plan ended). Review your plan.'**
+  String get cloudCannotUpload;
+
+  /// No description provided for @cloudUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get cloudUpload;
+
+  /// No description provided for @cloudUploadFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload files'**
+  String get cloudUploadFiles;
+
+  /// No description provided for @cloudUploadFilesHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload files here'**
+  String get cloudUploadFilesHere;
+
+  /// No description provided for @cloudUploadHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload here'**
+  String get cloudUploadHere;
+
+  /// No description provided for @cloudUploadTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload to'**
+  String get cloudUploadTo;
+
+  /// No description provided for @cloudUploadFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload folder to Cloud…'**
+  String get cloudUploadFolder;
+
+  /// No description provided for @cloudUploadToCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload to Cloud'**
+  String get cloudUploadToCloud;
+
+  /// No description provided for @cloudUploadToCloudChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload to Cloud…'**
+  String get cloudUploadToCloudChoose;
+
+  /// No description provided for @cloudShowInCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in Cloud'**
+  String get cloudShowInCloud;
+
+  /// No description provided for @cloudDefaultFolderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder for uploads from this app'**
+  String get cloudDefaultFolderHint;
+
+  /// No description provided for @cloudNoFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'No folders here'**
+  String get cloudNoFolders;
+
+  /// No description provided for @cloudNewFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder'**
+  String get cloudNewFolder;
+
+  /// No description provided for @cloudFolderName.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder name'**
+  String get cloudFolderName;
+
+  /// No description provided for @cloudEmptyTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cloud library is empty. Upload photos and videos to get started.'**
+  String get cloudEmptyTop;
+
+  /// No description provided for @cloudEmptyFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder is empty.'**
+  String get cloudEmptyFolder;
+
+  /// No description provided for @cloudProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing…'**
+  String get cloudProcessing;
+
+  /// No description provided for @cloudOnThisDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Also on this device'**
+  String get cloudOnThisDevice;
+
+  /// No description provided for @cloudOnThisDeviceText.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is also in your library on this device.'**
+  String get cloudOnThisDeviceText;
+
+  /// No description provided for @cloudShowLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Open on this device'**
+  String get cloudShowLocal;
+
+  /// No description provided for @cloudDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get cloudDownload;
+
+  /// No description provided for @cloudDownloadToLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Download to library'**
+  String get cloudDownloadToLibrary;
+
+  /// No description provided for @cloudDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {name}…'**
+  String cloudDownloading(String name);
+
+  /// No description provided for @cloudDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} downloaded'**
+  String cloudDownloaded(String name);
+
+  /// No description provided for @cloudDownloadedToLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added to your library'**
+  String cloudDownloadedToLibrary(String name);
+
+  /// No description provided for @cloudDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The download failed. Please try again.'**
+  String get cloudDownloadFailed;
+
+  /// No description provided for @cloudDeleteFromCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete from Cloud…'**
+  String get cloudDeleteFromCloud;
+
+  /// No description provided for @cloudDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name} from the cloud?'**
+  String cloudDeleteTitle(String name);
+
+  /// No description provided for @cloudDeleteText.
+  ///
+  /// In en, this message translates to:
+  /// **'It moves to the project\'s recycle bin. A copy on this device is not touched.'**
+  String get cloudDeleteText;
+
+  /// No description provided for @cloudDetailType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get cloudDetailType;
+
+  /// No description provided for @cloudDetailSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get cloudDetailSize;
+
+  /// No description provided for @cloudDetailDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get cloudDetailDuration;
+
+  /// No description provided for @cloudDetailResolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolution'**
+  String get cloudDetailResolution;
+
+  /// No description provided for @cloudDetailAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get cloudDetailAdded;
+
+  /// No description provided for @cloudDetailStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get cloudDetailStatus;
+
+  /// No description provided for @cloudUploadStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Uploading 1 file to {folder}} other{Uploading {count} files to {folder}}}'**
+  String cloudUploadStarted(int count, String folder);
+
+  /// No description provided for @cloudShowUploads.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get cloudShowUploads;
+
+  /// No description provided for @cloudUploadsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploads'**
+  String get cloudUploadsTitle;
+
+  /// No description provided for @cloudUploadsIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is uploading right now.'**
+  String get cloudUploadsIdle;
+
+  /// No description provided for @cloudUploadsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file} other{{count} files}} · {sent} of {total}'**
+  String cloudUploadsSummary(int count, String sent, String total);
+
+  /// No description provided for @cloudUploadsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Files you upload appear here with their progress.'**
+  String get cloudUploadsEmpty;
+
+  /// No description provided for @cloudRetryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry {count} failed'**
+  String cloudRetryFailed(int count);
+
+  /// No description provided for @cloudClearFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear finished'**
+  String get cloudClearFinished;
+
+  /// No description provided for @cloudDownloadsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads'**
+  String get cloudDownloadsTitle;
+
+  /// No description provided for @cloudBadgeUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'In Easy MAM Cloud'**
+  String get cloudBadgeUploaded;
+
+  /// No description provided for @cloudBadgeChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded: the cloud is checking it'**
+  String get cloudBadgeChecking;
+
+  /// No description provided for @cloudBadgeUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading to Easy MAM Cloud ({percent})'**
+  String cloudBadgeUploading(String percent);
+
+  /// No description provided for @cloudBadgeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed: see Uploads'**
+  String get cloudBadgeFailed;
+
+  /// No description provided for @uploadsActive.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Uploading · {percent}} other{Uploading {count} · {percent}}}'**
+  String uploadsActive(int count, String percent);
+
+  /// No description provided for @uploadsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 upload failed} other{{count} uploads failed}}'**
+  String uploadsFailed(int count);
+
+  /// No description provided for @uploadWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get uploadWaiting;
+
+  /// No description provided for @uploadPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing…'**
+  String get uploadPreparing;
+
+  /// No description provided for @uploadProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{sent} of {total}'**
+  String uploadProgress(String sent, String total);
+
+  /// No description provided for @uploadTimeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} left'**
+  String uploadTimeLeft(String time);
+
+  /// No description provided for @uploadPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused at {percent}'**
+  String uploadPaused(String percent);
+
+  /// No description provided for @uploadChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the file…'**
+  String get uploadChecking;
+
+  /// No description provided for @uploadCheckingType.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the file type…'**
+  String get uploadCheckingType;
+
+  /// No description provided for @uploadScanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning for malware…'**
+  String get uploadScanning;
+
+  /// No description provided for @uploadFinishing.
+  ///
+  /// In en, this message translates to:
+  /// **'Finishing…'**
+  String get uploadFinishing;
+
+  /// No description provided for @uploadDone.
+  ///
+  /// In en, this message translates to:
+  /// **'In the cloud · {folder}'**
+  String uploadDone(String folder);
+
+  /// No description provided for @uploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed'**
+  String get uploadFailed;
+
+  /// No description provided for @uploadCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get uploadCancelled;
+
+  /// No description provided for @uploadPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get uploadPause;
+
+  /// No description provided for @uploadResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get uploadResume;
+
+  /// No description provided for @playFromHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Play from here'**
+  String get playFromHere;
+
+  /// No description provided for @copyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy text'**
+  String get copyText;
+
+  /// No description provided for @copyTimecode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy timecode'**
+  String get copyTimecode;
+
+  /// No description provided for @findInVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Find in this video'**
+  String get findInVideo;
+
+  /// No description provided for @layoutLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large icons'**
+  String get layoutLarge;
+
+  /// No description provided for @layoutSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small icons'**
+  String get layoutSmall;
+
+  /// No description provided for @layoutList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get layoutList;
+
+  /// No description provided for @layoutTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get layoutTooltip;
+
+  /// No description provided for @cloudFoldersUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders could not be read'**
+  String get cloudFoldersUnavailable;
+
+  /// No description provided for @flagThumbnailReady.
+  ///
+  /// In en, this message translates to:
+  /// **'T · Thumbnail ready'**
+  String get flagThumbnailReady;
+
+  /// No description provided for @flagThumbnailMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'T · No thumbnail yet'**
+  String get flagThumbnailMissing;
+
+  /// No description provided for @flagProxyReady.
+  ///
+  /// In en, this message translates to:
+  /// **'P · Proxy ready ({height}p)'**
+  String flagProxyReady(int height);
+
+  /// No description provided for @flagProxyMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'P · No proxy yet'**
+  String get flagProxyMissing;
+
+  /// No description provided for @flagPreviewReady.
+  ///
+  /// In en, this message translates to:
+  /// **'P · Preview ready'**
+  String get flagPreviewReady;
+
+  /// No description provided for @flagPreviewMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'P · No preview yet'**
+  String get flagPreviewMissing;
+
+  /// No description provided for @flagDescribed.
+  ///
+  /// In en, this message translates to:
+  /// **'D · Described by AI'**
+  String get flagDescribed;
+
+  /// No description provided for @flagNotDescribed.
+  ///
+  /// In en, this message translates to:
+  /// **'D · Not described yet'**
+  String get flagNotDescribed;
+
+  /// No description provided for @settingsTabLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Library & folders'**
+  String get settingsTabLibrary;
+
+  /// No description provided for @settingsTabAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get settingsTabAdvanced;
+
+  /// No description provided for @cloudNoFilesHere.
+  ///
+  /// In en, this message translates to:
+  /// **'No files here. Choose a folder on the left, or upload files into this one.'**
+  String get cloudNoFilesHere;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @revert.
+  ///
+  /// In en, this message translates to:
+  /// **'Revert'**
+  String get revert;
+
+  /// No description provided for @cloudReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get cloudReady;
+
+  /// No description provided for @cloudDetailFrameRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame rate'**
+  String get cloudDetailFrameRate;
+
+  /// No description provided for @cloudTabInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get cloudTabInfo;
+
+  /// No description provided for @cloudTabTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get cloudTabTags;
+
+  /// No description provided for @cloudTabMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'Metadata'**
+  String get cloudTabMetadata;
+
+  /// No description provided for @cloudTabMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Markers & trims'**
+  String get cloudTabMarks;
+
+  /// No description provided for @downloadOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Download original'**
+  String get downloadOriginal;
+
+  /// No description provided for @downloadPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Download preview (proxy)'**
+  String get downloadPreview;
+
+  /// No description provided for @markMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Marker'**
+  String get markMarker;
+
+  /// No description provided for @markIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark In'**
+  String get markIn;
+
+  /// No description provided for @markOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark Out'**
+  String get markOut;
+
+  /// No description provided for @markPending.
+  ///
+  /// In en, this message translates to:
+  /// **'In {time} · go to the end, then Mark Out'**
+  String markPending(String time);
+
+  /// No description provided for @markOutAfterIn.
+  ///
+  /// In en, this message translates to:
+  /// **'The Out point must be at least one frame after In.'**
+  String get markOutAfterIn;
+
+  /// No description provided for @markAt.
+  ///
+  /// In en, this message translates to:
+  /// **'At'**
+  String get markAt;
+
+  /// No description provided for @markInPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'In'**
+  String get markInPoint;
+
+  /// No description provided for @markOutPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Out'**
+  String get markOutPoint;
+
+  /// No description provided for @markEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get markEdit;
+
+  /// No description provided for @markEditMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit marker'**
+  String get markEditMarker;
+
+  /// No description provided for @markEditTrim.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit trim'**
+  String get markEditTrim;
+
+  /// No description provided for @markNewMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'New marker'**
+  String get markNewMarker;
+
+  /// No description provided for @markNewTrim.
+  ///
+  /// In en, this message translates to:
+  /// **'New trim'**
+  String get markNewTrim;
+
+  /// No description provided for @markEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No markers or trims yet. Play the video and choose Marker, or Mark In and then Mark Out.'**
+  String get markEmpty;
+
+  /// No description provided for @markNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches.'**
+  String get markNoMatches;
+
+  /// No description provided for @markFrameBack.
+  ///
+  /// In en, this message translates to:
+  /// **'One frame earlier'**
+  String get markFrameBack;
+
+  /// No description provided for @markFrameForward.
+  ///
+  /// In en, this message translates to:
+  /// **'One frame later'**
+  String get markFrameForward;
+
+  /// No description provided for @markGoTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to'**
+  String get markGoTo;
+
+  /// No description provided for @markPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the trim'**
+  String get markPlay;
+
+  /// No description provided for @markUsePlayhead.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the playhead'**
+  String get markUsePlayhead;
+
+  /// No description provided for @markName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get markName;
+
+  /// No description provided for @markNameMarkerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Goal replay'**
+  String get markNameMarkerHint;
+
+  /// No description provided for @markNameTrimHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Opening shot'**
+  String get markNameTrimHint;
+
+  /// No description provided for @markNameNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name before saving.'**
+  String get markNameNeeded;
+
+  /// No description provided for @markNewAsset.
+  ///
+  /// In en, this message translates to:
+  /// **'New asset from this trim'**
+  String get markNewAsset;
+
+  /// No description provided for @markNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get markNote;
+
+  /// No description provided for @markSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name, note or timecode'**
+  String get markSearchHint;
+
+  /// No description provided for @markDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”?'**
+  String markDeleteTitle(String name);
+
+  /// No description provided for @markDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration {time}'**
+  String markDuration(String time);
+
+  /// No description provided for @markFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count}'**
+  String markFilterAll(int count);
+
+  /// No description provided for @markNewAssetStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'A new asset is being made from “{name}”.'**
+  String markNewAssetStarted(String name);
+
+  /// No description provided for @markOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a time between 00:00:00:00 and {end}.'**
+  String markOutOfRange(String end);
+
+  /// No description provided for @markTimecodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter HH:MM:SS:FF (frames 00 to {last}).'**
+  String markTimecodeInvalid(int last);
+
+  /// No description provided for @metadataNone.
+  ///
+  /// In en, this message translates to:
+  /// **'This file has no metadata fields.'**
+  String get metadataNone;
+
+  /// No description provided for @metadataSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get metadataSaved;
+
+  /// No description provided for @tagAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add tag'**
+  String get tagAdd;
+
+  /// No description provided for @tagAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a tag and press Return'**
+  String get tagAddHint;
+
+  /// No description provided for @tagNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No tags yet.'**
+  String get tagNone;
+
+  /// No description provided for @tagRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove tag'**
+  String get tagRemove;
+
+  /// No description provided for @shareLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Share link'**
+  String get shareLink;
+
+  /// No description provided for @shareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share “{name}”'**
+  String shareTitle(String name);
+
+  /// No description provided for @shareAnyoneCanView.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with the link can view'**
+  String get shareAnyoneCanView;
+
+  /// No description provided for @shareNoSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'No sign-in needed. Playback works once a preview is ready.'**
+  String get shareNoSignIn;
+
+  /// No description provided for @shareAllowDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow downloads of the originals'**
+  String get shareAllowDownloads;
+
+  /// No description provided for @shareAllowDownloadsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Let people save the original files.'**
+  String get shareAllowDownloadsText;
+
+  /// No description provided for @shareExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Link expires in'**
+  String get shareExpires;
+
+  /// No description provided for @share24Hours.
+  ///
+  /// In en, this message translates to:
+  /// **'24 hours'**
+  String get share24Hours;
+
+  /// No description provided for @shareDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days'**
+  String shareDays(int count);
+
+  /// No description provided for @shareExpiryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Every link expires within 30 days.'**
+  String get shareExpiryNote;
+
+  /// No description provided for @shareAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get shareAdvanced;
+
+  /// No description provided for @shareLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Link label (optional)'**
+  String get shareLabel;
+
+  /// No description provided for @shareLabelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Customer preview'**
+  String get shareLabelHint;
+
+  /// No description provided for @sharePlayLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback limit'**
+  String get sharePlayLimit;
+
+  /// No description provided for @shareDownloadLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Download limit'**
+  String get shareDownloadLimit;
+
+  /// No description provided for @shareUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited'**
+  String get shareUnlimited;
+
+  /// No description provided for @shareFolderLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'Limits are shared by every file in this folder and its folders.'**
+  String get shareFolderLimits;
+
+  /// No description provided for @shareLimitInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Limits must be whole numbers above zero, or left empty.'**
+  String get shareLimitInvalid;
+
+  /// No description provided for @shareCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create link'**
+  String get shareCreate;
+
+  /// No description provided for @shareCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Link created. It works until {date}.'**
+  String shareCreated(String date);
+
+  /// No description provided for @shareNoUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'The link was created; open Manage links to copy it.'**
+  String get shareNoUrl;
+
+  /// No description provided for @shareCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get shareCopy;
+
+  /// No description provided for @shareCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get shareCopied;
+
+  /// No description provided for @shareOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in browser'**
+  String get shareOpen;
+
+  /// No description provided for @shareManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage links'**
+  String get shareManage;
+
+  /// No description provided for @shareActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get shareActive;
+
+  /// No description provided for @shareRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked'**
+  String get shareRevoked;
+
+  /// No description provided for @shareExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get shareExpired;
+
+  /// No description provided for @shareNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No links here.'**
+  String get shareNone;
+
+  /// No description provided for @shareNewAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'New address (the old one stops working)'**
+  String get shareNewAddress;
+
+  /// No description provided for @shareRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get shareRevoke;
+
+  /// No description provided for @shareExpiresOn.
+  ///
+  /// In en, this message translates to:
+  /// **'expires {date}'**
+  String shareExpiresOn(String date);
+
+  /// No description provided for @sharePlays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}{limit} plays'**
+  String sharePlays(int count, String limit);
+
+  /// No description provided for @shareDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}{limit} downloads'**
+  String shareDownloads(int count, String limit);
+
+  /// No description provided for @cloudSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the cloud'**
+  String get cloudSearchHint;
+
+  /// No description provided for @cloudSearchVisualHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe what you see'**
+  String get cloudSearchVisualHint;
+
+  /// No description provided for @cloudSearchMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by'**
+  String get cloudSearchMode;
+
+  /// No description provided for @cloudSearchWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Words (names, tags, metadata)'**
+  String get cloudSearchWords;
+
+  /// No description provided for @cloudSearchVisual.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures (visual search)'**
+  String get cloudSearchVisual;
+
+  /// No description provided for @cloudFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get cloudFilters;
+
+  /// No description provided for @cloudEditFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit filters'**
+  String get cloudEditFilters;
+
+  /// No description provided for @cloudClearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get cloudClearSearch;
+
+  /// No description provided for @cloudSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching…'**
+  String get cloudSearching;
+
+  /// No description provided for @cloudSearchingVisual.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking through the pictures…'**
+  String get cloudSearchingVisual;
+
+  /// No description provided for @cloudNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found. Try other words or fewer filters.'**
+  String get cloudNoResults;
+
+  /// No description provided for @cloudResultsFiltered.
+  ///
+  /// In en, this message translates to:
+  /// **'Filtered results'**
+  String get cloudResultsFiltered;
+
+  /// No description provided for @cloudResultsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'“{query}”'**
+  String cloudResultsFor(String query);
+
+  /// No description provided for @cloudResultsVisual.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks like “{query}”'**
+  String cloudResultsVisual(String query);
+
+  /// No description provided for @cloudResultCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file} other{{count} files}}'**
+  String cloudResultCount(int count);
+
+  /// No description provided for @filterAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get filterAny;
+
+  /// No description provided for @filterApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get filterApply;
+
+  /// No description provided for @filterReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get filterReset;
+
+  /// No description provided for @filterName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get filterName;
+
+  /// No description provided for @filterType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get filterType;
+
+  /// No description provided for @filterDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Document'**
+  String get filterDocument;
+
+  /// No description provided for @filterAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get filterAdded;
+
+  /// No description provided for @filterToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get filterToday;
+
+  /// No description provided for @filter7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get filter7Days;
+
+  /// No description provided for @filter30Days.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get filter30Days;
+
+  /// No description provided for @filterLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get filterLength;
+
+  /// No description provided for @filterUnder1Min.
+  ///
+  /// In en, this message translates to:
+  /// **'< 1 min'**
+  String get filterUnder1Min;
+
+  /// No description provided for @filter1To10Min.
+  ///
+  /// In en, this message translates to:
+  /// **'1–10 min'**
+  String get filter1To10Min;
+
+  /// No description provided for @filter10To60Min.
+  ///
+  /// In en, this message translates to:
+  /// **'10–60 min'**
+  String get filter10To60Min;
+
+  /// No description provided for @filterOver1Hour.
+  ///
+  /// In en, this message translates to:
+  /// **'> 1 hour'**
+  String get filterOver1Hour;
+
+  /// No description provided for @filterTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get filterTag;
+
+  /// No description provided for @filterDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get filterDescription;
+
+  /// No description provided for @filterMinWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Width at least'**
+  String get filterMinWidth;
+
+  /// No description provided for @filterMinHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Height at least'**
+  String get filterMinHeight;
+
+  /// No description provided for @filterHasProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview copy (proxy)'**
+  String get filterHasProxy;
+
+  /// No description provided for @filterHasThumbnail.
+  ///
+  /// In en, this message translates to:
+  /// **'Thumbnail'**
+  String get filterHasThumbnail;
+
+  /// No description provided for @filterYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get filterYes;
+
+  /// No description provided for @filterNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get filterNo;
+
+  /// No description provided for @cloudUploadsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploads'**
+  String get cloudUploadsSection;
+
+  /// No description provided for @cloudUploadsSectionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Where files go when you upload without choosing a folder, and which watched folders follow into the cloud.'**
+  String get cloudUploadsSectionDescription;
+
+  /// No description provided for @cloudUploadFolderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Default upload folder'**
+  String get cloudUploadFolderTitle;
+
+  /// No description provided for @cloudUploadFolderChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a cloud folder…'**
+  String get cloudUploadFolderChoose;
+
+  /// No description provided for @cloudUploadFolderName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name a new folder…'**
+  String get cloudUploadFolderName;
+
+  /// No description provided for @cloudUploadFolderNameHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Created at the top of the project with the first upload.'**
+  String get cloudUploadFolderNameHelp;
+
+  /// No description provided for @cloudUploadFolderReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the standard folder'**
+  String get cloudUploadFolderReset;
+
+  /// No description provided for @cloudAutoUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload watched folders'**
+  String get cloudAutoUpload;
+
+  /// No description provided for @cloudAutoUploadNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a watched folder in Library to upload it automatically.'**
+  String get cloudAutoUploadNone;
+
+  /// No description provided for @cloudAutoUploadFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload “{name}” automatically'**
+  String cloudAutoUploadFolder(String name);
+
+  /// No description provided for @cloudAutoUploadInto.
+  ///
+  /// In en, this message translates to:
+  /// **'New files go to {path}'**
+  String cloudAutoUploadInto(String path);
+
+  /// No description provided for @sourceAutoUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload to cloud'**
+  String get sourceAutoUpload;
+
+  /// No description provided for @sourceAutoUploadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New files in this folder are uploaded to Easy MAM Cloud, into a folder of the same name.'**
+  String get sourceAutoUploadHint;
+
+  /// No description provided for @cloudLicenseSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan & license'**
+  String get cloudLicenseSection;
+
+  /// No description provided for @cloudLicenseStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'License'**
+  String get cloudLicenseStatusTitle;
+
+  /// No description provided for @cloudLicenseLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get cloudLicenseLoading;
+
+  /// No description provided for @cloudLicenseUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'until {date}'**
+  String cloudLicenseUntil(String date);
+
+  /// No description provided for @cloudLicenseActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan actions'**
+  String get cloudLicenseActions;
+
+  /// No description provided for @cloudLicenseRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for renewed license'**
+  String get cloudLicenseRenew;
+
+  /// No description provided for @cloudLicenseSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronize'**
+  String get cloudLicenseSync;
+
+  /// No description provided for @cloudMembersSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get cloudMembersSection;
+
+  /// No description provided for @cloudMembersSectionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'People in this project and the invitations not yet accepted.'**
+  String get cloudMembersSectionDescription;
+
+  /// No description provided for @cloudMembersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Members ({count})'**
+  String cloudMembersCount(int count);
+
+  /// No description provided for @cloudInvitationsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations ({count})'**
+  String cloudInvitationsCount(int count);
+
+  /// No description provided for @cloudInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get cloudInvite;
+
+  /// No description provided for @cloudInviteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite to this project'**
+  String get cloudInviteTitle;
+
+  /// No description provided for @cloudInviteEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get cloudInviteEmail;
+
+  /// No description provided for @cloudInviteRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Project role'**
+  String get cloudInviteRole;
+
+  /// No description provided for @cloudRoleUser.
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get cloudRoleUser;
+
+  /// No description provided for @cloudRoleAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get cloudRoleAdmin;
+
+  /// No description provided for @cloudRoleUserText.
+  ///
+  /// In en, this message translates to:
+  /// **'Can browse, upload and work with files.'**
+  String get cloudRoleUserText;
+
+  /// No description provided for @cloudRoleAdminText.
+  ///
+  /// In en, this message translates to:
+  /// **'Can also invite people and manage members.'**
+  String get cloudRoleAdminText;
+
+  /// No description provided for @cloudInviteExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation expires in'**
+  String get cloudInviteExpires;
+
+  /// No description provided for @cloudInviteDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String cloudInviteDays(int count);
+
+  /// No description provided for @cloudInviteSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send invitation'**
+  String get cloudInviteSend;
+
+  /// No description provided for @cloudInviteSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation sent to {email}'**
+  String cloudInviteSent(String email);
+
+  /// No description provided for @cloudInviteNoMail.
+  ///
+  /// In en, this message translates to:
+  /// **'No email went out to {email}. The invitation link is copied — send it yourself.'**
+  String cloudInviteNoMail(String email);
+
+  /// No description provided for @cloudMemberYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (you)'**
+  String cloudMemberYou(String name);
+
+  /// No description provided for @cloudMemberManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get cloudMemberManage;
+
+  /// No description provided for @cloudMakeAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Make Admin'**
+  String get cloudMakeAdmin;
+
+  /// No description provided for @cloudMakeUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Make User'**
+  String get cloudMakeUser;
+
+  /// No description provided for @cloudRemoveMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove member'**
+  String get cloudRemoveMember;
+
+  /// No description provided for @cloudChangeRoleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change member role?'**
+  String get cloudChangeRoleTitle;
+
+  /// No description provided for @cloudChangeRoleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{email} will become {role} in this project.'**
+  String cloudChangeRoleBody(String email, String role);
+
+  /// No description provided for @cloudRemoveMemberTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove member?'**
+  String get cloudRemoveMemberTitle;
+
+  /// No description provided for @cloudRemoveMemberBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{email} will lose access to this project.'**
+  String cloudRemoveMemberBody(String email);
+
+  /// No description provided for @cloudNoInvitations.
+  ///
+  /// In en, this message translates to:
+  /// **'No open invitations.'**
+  String get cloudNoInvitations;
+
+  /// No description provided for @cloudInvitationExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get cloudInvitationExpired;
+
+  /// No description provided for @cloudInvitationExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {date}'**
+  String cloudInvitationExpires(String date);
+
+  /// No description provided for @cloudInvitationNoMail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email not sent'**
+  String get cloudInvitationNoMail;
+
+  /// No description provided for @cloudCancelInvitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel invitation'**
+  String get cloudCancelInvitation;
+
+  /// No description provided for @cloudCancelInvitationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel invitation?'**
+  String get cloudCancelInvitationTitle;
+
+  /// No description provided for @cloudCancelInvitationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The link sent to {email} will stop working.'**
+  String cloudCancelInvitationBody(String email);
+
+  /// No description provided for @activityTabOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get activityTabOverview;
+
+  /// No description provided for @activityTabHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get activityTabHistory;
+
+  /// No description provided for @overviewFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get overviewFiles;
+
+  /// No description provided for @overviewFilesDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{videos, plural, =1{1 video} other{{videos} videos}} · {images, plural, =1{1 image} other{{images} images}}'**
+  String overviewFilesDetail(int videos, int images);
+
+  /// No description provided for @overviewDescribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Described by AI'**
+  String get overviewDescribed;
+
+  /// No description provided for @overviewOfFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} files'**
+  String overviewOfFiles(String done, String total);
+
+  /// No description provided for @overviewVideoAnalysed.
+  ///
+  /// In en, this message translates to:
+  /// **'Video analysed'**
+  String get overviewVideoAnalysed;
+
+  /// No description provided for @overviewOfVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'of {total} of video'**
+  String overviewOfVideo(String total);
+
+  /// No description provided for @overviewInCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'In the cloud'**
+  String get overviewInCloud;
+
+  /// No description provided for @overviewOfLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} of the library'**
+  String overviewOfLibrary(String percent);
+
+  /// No description provided for @overviewCloudSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Not signed in'**
+  String get overviewCloudSignedOut;
+
+  /// No description provided for @overviewAnalysis.
+  ///
+  /// In en, this message translates to:
+  /// **'AI analysis'**
+  String get overviewAnalysis;
+
+  /// No description provided for @overviewRingDescribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Described'**
+  String get overviewRingDescribed;
+
+  /// No description provided for @overviewRingDescribedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenes, speech and objects described by the AI'**
+  String get overviewRingDescribedHint;
+
+  /// No description provided for @overviewRingSearchable.
+  ///
+  /// In en, this message translates to:
+  /// **'Searchable'**
+  String get overviewRingSearchable;
+
+  /// No description provided for @overviewRingSearchableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Indexed for visual search'**
+  String get overviewRingSearchableHint;
+
+  /// No description provided for @overviewRingThumbnails.
+  ///
+  /// In en, this message translates to:
+  /// **'Thumbnails'**
+  String get overviewRingThumbnails;
+
+  /// No description provided for @overviewRingThumbnailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Files with a thumbnail'**
+  String get overviewRingThumbnailsHint;
+
+  /// No description provided for @overviewRingProxies.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxies'**
+  String get overviewRingProxies;
+
+  /// No description provided for @overviewRingProxiesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos with a smaller copy for smooth playback'**
+  String get overviewRingProxiesHint;
+
+  /// No description provided for @overviewVideoAnalysedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} of video described'**
+  String overviewVideoAnalysedOf(String done, String total);
+
+  /// No description provided for @overviewDescribedPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Described'**
+  String get overviewDescribedPart;
+
+  /// No description provided for @overviewNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get overviewNotYet;
+
+  /// No description provided for @overviewDescribedSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'{videos, plural, =1{1 video} other{{videos} videos}} and {images, plural, =1{1 image} other{{images} images}} described'**
+  String overviewDescribedSplit(int videos, int images);
+
+  /// No description provided for @overviewDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {days} days'**
+  String overviewDays(int days);
+
+  /// No description provided for @overviewSeriesAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get overviewSeriesAdded;
+
+  /// No description provided for @overviewSeriesAnalysed.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysed'**
+  String get overviewSeriesAnalysed;
+
+  /// No description provided for @overviewDayAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} added'**
+  String overviewDayAdded(int count);
+
+  /// No description provided for @overviewDayAnalysed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} analysed'**
+  String overviewDayAnalysed(int count);
+
+  /// No description provided for @overviewDaySpent.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} of work'**
+  String overviewDaySpent(String time);
+
+  /// No description provided for @overviewRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'Files analysed'**
+  String get overviewRuns;
+
+  /// No description provided for @overviewTimeSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Time spent'**
+  String get overviewTimeSpent;
+
+  /// No description provided for @overviewPerFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Per file'**
+  String get overviewPerFile;
+
+  /// No description provided for @overviewLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get overviewLibrary;
+
+  /// No description provided for @overviewKinds.
+  ///
+  /// In en, this message translates to:
+  /// **'Kinds'**
+  String get overviewKinds;
+
+  /// No description provided for @overviewVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos {count}'**
+  String overviewVideos(String count);
+
+  /// No description provided for @overviewImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Images {count}'**
+  String overviewImages(String count);
+
+  /// No description provided for @overviewStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get overviewStorage;
+
+  /// No description provided for @overviewOriginals.
+  ///
+  /// In en, this message translates to:
+  /// **'Originals {size}'**
+  String overviewOriginals(String size);
+
+  /// No description provided for @overviewProxies.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxies {size}'**
+  String overviewProxies(String size);
+
+  /// No description provided for @overviewQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue'**
+  String get overviewQueue;
+
+  /// No description provided for @overviewWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Working'**
+  String get overviewWorking;
+
+  /// No description provided for @overviewWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get overviewWaiting;
+
+  /// No description provided for @overviewFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get overviewFailed;
+
+  /// No description provided for @overviewCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy MAM Cloud'**
+  String get overviewCloud;
+
+  /// No description provided for @overviewCloudSignedOutText.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to back up your library and share files with your team.'**
+  String get overviewCloudSignedOutText;
+
+  /// No description provided for @overviewUploadsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploads'**
+  String get overviewUploadsOpen;
+
+  /// No description provided for @overviewInCloudOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} files uploaded'**
+  String overviewInCloudOf(String done, String total);
+
+  /// No description provided for @overviewUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading {count} · {sent} of {size}'**
+  String overviewUploading(int count, String sent, String size);
+
+  /// No description provided for @overviewNoUploads.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing uploading right now.'**
+  String get overviewNoUploads;
+
+  /// No description provided for @overviewUploadsActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading'**
+  String get overviewUploadsActive;
+
+  /// No description provided for @overviewUploadsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded'**
+  String get overviewUploadsDone;
+
+  /// No description provided for @cloudRetryingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Trying again automatically…'**
+  String get cloudRetryingSoon;
+
+  /// No description provided for @cloudCheckConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Check connection'**
+  String get cloudCheckConnection;
+
+  /// No description provided for @cloudCheckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud connection'**
+  String get cloudCheckTitle;
+
+  /// No description provided for @cloudCheckServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get cloudCheckServer;
+
+  /// No description provided for @cloudCheckAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account and project'**
+  String get cloudCheckAccount;
+
+  /// No description provided for @cloudCheckFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get cloudCheckFolders;
+
+  /// No description provided for @cloudCheckFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get cloudCheckFiles;
+
+  /// No description provided for @cloudCheckSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing'**
+  String get cloudCheckSharing;
+
+  /// No description provided for @cloudCheckMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get cloudCheckMembers;
+
+  /// No description provided for @cloudCheckNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'no answer'**
+  String get cloudCheckNoAnswer;
+
+  /// No description provided for @cloudCheckAllGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything answers normally.'**
+  String get cloudCheckAllGood;
+
+  /// No description provided for @cloudCheckServerDown.
+  ///
+  /// In en, this message translates to:
+  /// **'The server can\'t be reached. Check your internet connection or the server address.'**
+  String get cloudCheckServerDown;
+
+  /// No description provided for @cloudCheckAccountProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'The server answers, but not for this account. Try signing out and in again.'**
+  String get cloudCheckAccountProblem;
+
+  /// No description provided for @cloudCheckSomeDown.
+  ///
+  /// In en, this message translates to:
+  /// **'The server answers, but some of its services are failing. This is on the server\'s side: try again later or tell your administrator.'**
+  String get cloudCheckSomeDown;
+
+  /// No description provided for @cloudCheckCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy report'**
+  String get cloudCheckCopy;
+
+  /// No description provided for @cloudCheckCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Report copied'**
+  String get cloudCheckCopied;
+
+  /// No description provided for @cloudCheckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get cloudCheckAgain;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

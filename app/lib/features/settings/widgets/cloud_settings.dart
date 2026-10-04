@@ -1,0 +1,144 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../app/l10n.dart';
+import '../../../app/theme.dart';
+import '../../../shared/widgets/section_card.dart';
+import '../../cloud/cloud_account.dart';
+import '../../cloud/widgets/cloud_diagnostics.dart';
+import '../../cloud/widgets/cloud_sign_in_view.dart';
+import '../../cloud/widgets/cloud_widgets.dart';
+import '../settings_controller.dart';
+
+/// Settings → Easy MAM Cloud: the account, its project and plan, storage, and signing out
+/// (or in).
+class CloudSettings extends ConsumerWidget {
+  const CloudSettings({super.key});
+
+  static final _store = Uri.parse('https://store.easymediasuite.com/products/easy-mam-cloud');
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final state = ref.watch(cloudAccountProvider);
+    final account = ref.read(cloudAccountProvider.notifier);
+    final server = ref.watch(settingsProvider.select((s) => s.cloudServer));
+    final serverRow = SettingRow(
+      title: l10n.cloudServerTitle,
+      description: Uri.tryParse(server)?.host ?? server,
+      keywords: const ['server', 'address', 'url', 'cloud'],
+      control: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextButton(onPressed: () => unawaited(showCloudDiagnostics(context)), child: Text(l10n.cloudCheckConnection)),
+          TextButton(onPressed: () => unawaited(editCloudServer(context, ref)), child: Text(l10n.change)),
+        ],
+      ),
+    );
+    if (!state.signedIn) {
+      return SectionCard(
+        title: l10n.sectionCloud,
+        description: l10n.sectionCloudSignedOut,
+        children: [
+          SettingRow(
+            title: l10n.cloudSignIn,
+            description: l10n.cloudWelcomeText,
+            keywords: const ['account', 'login', 'sign in', 'register', 'cloud'],
+            control: FilledButton(
+              onPressed: state.busy ? null : () => context.go('/cloud'),
+              child: Text(l10n.cloudSignIn),
+            ),
+          ),
+          serverRow,
+        ],
+      );
+    }
+    final plan = state.plan;
+    final quota = state.quota;
+    final project = state.project!;
+    return SectionCard(
+      title: l10n.sectionCloud,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(Gap.lg),
+          child: Row(
+            children: [
+              CloudAvatar(name: state.displayName, radius: 24),
+              const SizedBox(width: Gap.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(state.displayName, style: theme.textTheme.titleMedium),
+                    if (state.email != null)
+                      Text(
+                        state.email!,
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.cloudProjectRole(project.name, project.role),
+                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        SettingRow(
+          title: l10n.cloudPlan,
+          description: plan == null
+              ? (quota?.licenseStatus.isNotEmpty ?? false)
+                    ? l10n.cloudLicenseStatus(quota!.licenseStatus)
+                    : l10n.cloudPlanUnknown
+              : [
+                  plan.trial ? l10n.cloudPlanTrial(plan.name) : plan.name,
+                  if (!plan.active) l10n.cloudPlanExpired,
+                  if (plan.active && plan.expiresAt != null)
+                    l10n.cloudPlanRenews(MaterialLocalizations.of(context).formatMediumDate(plan.expiresAt!.toLocal())),
+                ].join(' · '),
+          keywords: const ['plan', 'subscription', 'license', 'billing'],
+          control: OutlinedButton(
+            onPressed: () => unawaited(launchUrl(_store, mode: LaunchMode.externalApplication)),
+            child: Text(l10n.cloudManagePlan),
+          ),
+        ),
+        if (quota != null)
+          SettingRow(
+            title: l10n.cloudStorage,
+            keywords: const ['storage', 'space', 'quota'],
+            control: SizedBox(width: 220, child: StorageMeter(quota: quota)),
+          ),
+        serverRow,
+        SettingRow(
+          title: l10n.cloudSignOut,
+          description: l10n.cloudSignOutText,
+          keywords: const ['logout', 'sign out', 'account'],
+          control: OutlinedButton(
+            onPressed: () async {
+              final ok = await showDialog<bool>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: Text(l10n.cloudSignOutConfirm),
+                  content: Text(l10n.cloudSignOutText),
+                  actions: [
+                    TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+                    FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.cloudSignOut)),
+                  ],
+                ),
+              );
+              if (ok == true) await account.signOut();
+            },
+            child: Text(l10n.cloudSignOut),
+          ),
+        ),
+      ],
+    );
+  }
+}

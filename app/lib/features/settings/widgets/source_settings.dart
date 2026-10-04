@@ -94,11 +94,35 @@ class SourceSettings extends ConsumerWidget {
           SettingRow(
             title: folder.name,
             description: folder.path,
-            keywords: const ['folder', 'watch'],
-            control: IconButton(
-              tooltip: l10n.sourceRemove,
-              icon: const Icon(Icons.close_rounded),
-              onPressed: () => unawaited(stop(folder, folder.name)),
+            keywords: const ['folder', 'watch', 'cloud', 'upload'],
+            control: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Off unless turned on: new files here also go to the cloud, in a folder of
+                // the same name inside the default upload folder.
+                Tooltip(
+                  message: l10n.sourceAutoUploadHint,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        folder.autoUpload ? Icons.cloud_sync_rounded : Icons.cloud_off_outlined,
+                        size: 18,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(l10n.sourceAutoUpload, style: Theme.of(context).textTheme.bodySmall),
+                      const SizedBox(width: 4),
+                      Switch(value: folder.autoUpload, onChanged: (v) => unawaited(ctrl.setAutoUpload(folder.id, v))),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: l10n.sourceRemove,
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: () => unawaited(stop(folder, folder.name)),
+                ),
+              ],
             ),
           ),
       ],

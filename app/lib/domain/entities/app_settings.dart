@@ -25,6 +25,11 @@ class AppSettings {
     this.logLevel = 'info',
     this.developerMode = false,
     this.libraryView = LibraryView.all,
+    this.cloudServer = defaultCloudServer,
+    this.libraryLayout = FileLayout.large,
+    this.cloudLayout = FileLayout.large,
+    this.cloudUploadFolder = defaultUploadFolder,
+    this.cloudUploadFolderId,
     this.manualModels = false,
     this.autoInstalled = const [],
     this.pipeline = const {},
@@ -47,6 +52,11 @@ class AppSettings {
       'exact_results',
       'developer_mode',
       'library_view',
+      'cloud_server',
+      'library_layout',
+      'cloud_layout',
+      'cloud_upload_folder',
+      'cloud_upload_folder_id',
       'manual_models',
       'auto_installed',
     };
@@ -70,6 +80,11 @@ class AppSettings {
       logLevel: j['log_level'] as String? ?? 'info',
       developerMode: asBoolOr(j['developer_mode'], false),
       libraryView: LibraryView.values.asNameMap()[j['library_view']] ?? LibraryView.all,
+      cloudServer: asStringOrNull(j['cloud_server']) ?? defaultCloudServer,
+      libraryLayout: FileLayout.values.asNameMap()[j['library_layout']] ?? FileLayout.large,
+      cloudLayout: FileLayout.values.asNameMap()[j['cloud_layout']] ?? FileLayout.large,
+      cloudUploadFolder: asStringOrNull(j['cloud_upload_folder']) ?? defaultUploadFolder,
+      cloudUploadFolderId: j['cloud_upload_folder_id'] is num ? (j['cloud_upload_folder_id'] as num).toInt() : null,
       manualModels: asBoolOr(j['manual_models'], false),
       autoInstalled: [
         for (final id in asJsonList(j['auto_installed']))
@@ -123,6 +138,24 @@ class AppSettings {
   /// The library as one grid of every file, or by the folders the files live in.
   final LibraryView libraryView;
 
+  /// The Easy MAM Cloud server signed in to (its public address).
+  final String cloudServer;
+
+  /// How the library and the cloud show their files.
+  final FileLayout libraryLayout;
+  final FileLayout cloudLayout;
+
+  /// The cloud folder uploads go to when none is chosen (watched folders get their own
+  /// folder inside it). Its id once chosen from the server's folders; by name otherwise
+  /// (made when missing).
+  final String cloudUploadFolder;
+  final int? cloudUploadFolderId;
+
+  static const defaultUploadFolder = 'Uploads from Easy MAM AI';
+
+  /// Until the production address is known: the test server's.
+  static const defaultCloudServer = 'https://catherine-retail-happened-canberra.trycloudflare.com';
+
   /// Models were chosen by hand (developer mode): automatic setup leaves them alone.
   final bool manualModels;
 
@@ -150,6 +183,11 @@ class AppSettings {
     String? logLevel,
     bool? developerMode,
     LibraryView? libraryView,
+    String? cloudServer,
+    FileLayout? libraryLayout,
+    FileLayout? cloudLayout,
+    String? cloudUploadFolder,
+    int? Function()? cloudUploadFolderId,
     bool? manualModels,
     List<String>? autoInstalled,
     JsonMap? pipeline,
@@ -170,6 +208,11 @@ class AppSettings {
     logLevel: logLevel ?? this.logLevel,
     developerMode: developerMode ?? this.developerMode,
     libraryView: libraryView ?? this.libraryView,
+    cloudServer: cloudServer ?? this.cloudServer,
+    libraryLayout: libraryLayout ?? this.libraryLayout,
+    cloudLayout: cloudLayout ?? this.cloudLayout,
+    cloudUploadFolder: cloudUploadFolder ?? this.cloudUploadFolder,
+    cloudUploadFolderId: cloudUploadFolderId != null ? cloudUploadFolderId() : this.cloudUploadFolderId,
     manualModels: manualModels ?? this.manualModels,
     autoInstalled: autoInstalled ?? this.autoInstalled,
     pipeline: pipeline ?? this.pipeline,
@@ -204,6 +247,11 @@ class AppSettings {
     'log_level': logLevel,
     'developer_mode': developerMode,
     'library_view': libraryView.name,
+    'cloud_server': cloudServer,
+    'library_layout': libraryLayout.name,
+    'cloud_layout': cloudLayout.name,
+    'cloud_upload_folder': cloudUploadFolder,
+    'cloud_upload_folder_id': ?cloudUploadFolderId,
     'manual_models': manualModels,
     'auto_installed': autoInstalled,
     'pipeline': pipeline,
@@ -211,3 +259,7 @@ class AppSettings {
 }
 
 enum LibraryView { all, folders }
+
+/// How a list of files is shown, as in the Files app: large icons (cards with their status),
+/// small icons, or a list.
+enum FileLayout { large, small, list }

@@ -14,6 +14,9 @@ void main() {
     expect(find.text('Models'), findsNothing);
     expect(find.text('Performance'), findsNothing);
     expect(find.text('ONNX Runtime'), findsNothing);
+    expect(find.text('Advanced'), findsNothing); // no Advanced tab
+    await tester.tap(find.text('Storage').first);
+    await tester.pump();
     expect(find.text('Space used by the app'), findsOneWidget);
 
     // The search filters what is left.
@@ -27,6 +30,8 @@ void main() {
     expect(containerOf(tester).read(settingsProvider).developerMode, isTrue);
     expect(h.settingsRepo.settings.developerMode, isTrue); // saved
     expect(find.text('Models'), findsOneWidget); // navigation
+    await tester.tap(find.text('Advanced'));
+    await tester.pump();
     expect(find.text('Performance'), findsOneWidget);
     expect(find.text('Developer options'), findsOneWidget);
 

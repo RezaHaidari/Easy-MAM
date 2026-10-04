@@ -146,6 +146,12 @@ class VideoItem {
 
   bool get isPhotosAsset => path.startsWith(photosScheme);
 
+  /// The file format as shown on cards: MP4, MOV, JPG … (from the name; empty when none).
+  String get format {
+    final dot = name.lastIndexOf('.');
+    return dot <= 0 || dot == name.length - 1 ? '' : name.substring(dot + 1).toUpperCase();
+  }
+
   /// The Photos library's identifier of the item, or null for a file.
   String? get assetId => isPhotosAsset ? path.substring(photosScheme.length) : null;
 

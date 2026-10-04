@@ -1241,5 +1241,907 @@
   "skipForward": "Forward 10 seconds",
   "fullScreen": "Full screen",
   "exitFullScreen": "Exit full screen",
-  "maskOptions": "Masks and outlines"
+  "maskOptions": "Masks and outlines",
+  "navCloud": "Cloud",
+  "sectionCloud": "Easy MAM Cloud",
+  "sectionCloudSignedOut": "Keep your media in the cloud and share it with your team.",
+  "change": "Change",
+  "create": "Create",
+  "save": "Save",
+  "refresh": "Refresh",
+  "retry": "Retry",
+  "copied": "Copied",
+  "copyName": "Copy name",
+  "copyPath": "Copy path",
+  "openWithDefaultApp": "Open with default app",
+  "kindVideo": "Video",
+  "kindImage": "Image",
+  "kindAudio": "Audio",
+  "kindFile": "File",
+  "cloudWelcomeTitle": "Easy MAM Cloud",
+  "cloudWelcomeText": "Sign in to keep your media safe in the cloud, open it anywhere and work on it with your team.",
+  "cloudBenefitUpload": "Upload photos and videos with one click; they stay on this device too.",
+  "cloudBenefitAnywhere": "Browse and preview your cloud library from any device.",
+  "cloudBenefitTeam": "Share projects with your team.",
+  "cloudSignIn": "Sign in",
+  "cloudCreateAccount": "Create account",
+  "cloudNewHere": "New to Easy MAM?",
+  "cloudSecureNote": "You sign in on Easy MAM's secure page. The app never sees your password.",
+  "cloudServerTitle": "Cloud server",
+  "cloudServerText": "The address of your Easy MAM server. Change it only if your organization runs its own.",
+  "cloudSigningInTitle": "Continue in the sign-in window",
+  "cloudSigningInText": "Finish signing in on the secure page that opened. You'll come back here automatically.",
+  "cloudChooseProject": "Choose a project",
+  "cloudChooseProjectText": "Your account belongs to several projects. Which one do you want to open?",
+  "cloudCreateWorkspace": "Create my workspace",
+  "cloudJoinTeam": "Join the team",
+  "cloudCreateWorkspaceText": "Welcome! {email} is new to Easy MAM Cloud. Create your workspace to start uploading. Storage is managed for you.",
+  "@cloudCreateWorkspaceText": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudTakeOverTitle": "Continue on this device?",
+  "cloudTakeOverText": "You're signed in to this project somewhere else. Continuing here signs that session out; unsaved work there may be lost.",
+  "cloudTakeOverContinue": "Continue here",
+  "cloudSignInToUpload": "Sign in to Easy MAM Cloud to upload.",
+  "cloudSignOut": "Sign out",
+  "cloudSignOutConfirm": "Sign out of Easy MAM Cloud?",
+  "cloudSignOutText": "Uploads in progress stop. Your files stay in the cloud and on this device.",
+  "cloudProjectRole": "{project} · {role}",
+  "@cloudProjectRole": {
+    "placeholders": {
+      "project": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudPlan": "Plan",
+  "cloudPlanUnknown": "Plan details are not available right now.",
+  "cloudPlanTrial": "{plan} (free trial)",
+  "@cloudPlanTrial": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudPlanExpired": "expired",
+  "cloudPlanRenews": "until {date}",
+  "@cloudPlanRenews": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudLicenseStatus": "Project license: {status}",
+  "@cloudLicenseStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudManagePlan": "Manage plan",
+  "cloudStorage": "Storage",
+  "cloudStorageUsed": "{used} of {total} used",
+  "@cloudStorageUsed": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudStorageUnlimited": "{used} used",
+  "@cloudStorageUnlimited": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudCannotUpload": "Uploads are paused for this project (storage full or plan ended). Review your plan.",
+  "cloudUpload": "Upload",
+  "cloudUploadFiles": "Upload files",
+  "cloudUploadFilesHere": "Upload files here",
+  "cloudUploadHere": "Upload here",
+  "cloudUploadTo": "Upload to",
+  "cloudUploadFolder": "Upload folder to Cloud…",
+  "cloudUploadToCloud": "Upload to Cloud",
+  "cloudUploadToCloudChoose": "Upload to Cloud…",
+  "cloudShowInCloud": "Show in Cloud",
+  "cloudDefaultFolderHint": "The folder for uploads from this app",
+  "cloudNoFolders": "No folders here",
+  "cloudNewFolder": "New folder",
+  "cloudFolderName": "Folder name",
+  "cloudEmptyTop": "Your cloud library is empty. Upload photos and videos to get started.",
+  "cloudEmptyFolder": "This folder is empty.",
+  "cloudProcessing": "Processing…",
+  "cloudOnThisDevice": "Also on this device",
+  "cloudOnThisDeviceText": "This file is also in your library on this device.",
+  "cloudShowLocal": "Open on this device",
+  "cloudDownload": "Download",
+  "cloudDownloadToLibrary": "Download to library",
+  "cloudDownloading": "Downloading {name}…",
+  "@cloudDownloading": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudDownloaded": "{name} downloaded",
+  "@cloudDownloaded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudDownloadedToLibrary": "{name} added to your library",
+  "@cloudDownloadedToLibrary": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudDownloadFailed": "The download failed. Please try again.",
+  "cloudDeleteFromCloud": "Delete from Cloud…",
+  "cloudDeleteTitle": "Delete {name} from the cloud?",
+  "@cloudDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudDeleteText": "It moves to the project's recycle bin. A copy on this device is not touched.",
+  "cloudDetailType": "Type",
+  "cloudDetailSize": "Size",
+  "cloudDetailDuration": "Duration",
+  "cloudDetailResolution": "Resolution",
+  "cloudDetailAdded": "Added",
+  "cloudDetailStatus": "Status",
+  "cloudUploadStarted": "{count, plural, =1{Uploading 1 file to {folder}} other{Uploading {count} files to {folder}}}",
+  "@cloudUploadStarted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudShowUploads": "Show",
+  "cloudUploadsTitle": "Uploads",
+  "cloudUploadsIdle": "Nothing is uploading right now.",
+  "cloudUploadsSummary": "{count, plural, =1{1 file} other{{count} files}} · {sent} of {total}",
+  "@cloudUploadsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "sent": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudUploadsEmpty": "Files you upload appear here with their progress.",
+  "cloudRetryFailed": "Retry {count} failed",
+  "@cloudRetryFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudClearFinished": "Clear finished",
+  "cloudDownloadsTitle": "Downloads",
+  "cloudBadgeUploaded": "In Easy MAM Cloud",
+  "cloudBadgeChecking": "Uploaded: the cloud is checking it",
+  "cloudBadgeUploading": "Uploading to Easy MAM Cloud ({percent})",
+  "@cloudBadgeUploading": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudBadgeFailed": "Upload failed: see Uploads",
+  "uploadsActive": "{count, plural, =1{Uploading · {percent}} other{Uploading {count} · {percent}}}",
+  "@uploadsActive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadsFailed": "{count, plural, =1{1 upload failed} other{{count} uploads failed}}",
+  "@uploadsFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadWaiting": "Waiting",
+  "uploadPreparing": "Preparing…",
+  "uploadProgress": "{sent} of {total}",
+  "@uploadProgress": {
+    "placeholders": {
+      "sent": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadTimeLeft": "{time} left",
+  "@uploadTimeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadPaused": "Paused at {percent}",
+  "@uploadPaused": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadChecking": "Checking the file…",
+  "uploadCheckingType": "Checking the file type…",
+  "uploadScanning": "Scanning for malware…",
+  "uploadFinishing": "Finishing…",
+  "uploadDone": "In the cloud · {folder}",
+  "@uploadDone": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadFailed": "Upload failed",
+  "uploadCancelled": "Cancelled",
+  "uploadPause": "Pause",
+  "uploadResume": "Resume",
+  "playFromHere": "Play from here",
+  "copyText": "Copy text",
+  "copyTimecode": "Copy timecode",
+  "findInVideo": "Find in this video",
+  "layoutLarge": "Large icons",
+  "layoutSmall": "Small icons",
+  "layoutList": "List",
+  "layoutTooltip": "View",
+  "cloudFoldersUnavailable": "Folders could not be read",
+  "flagThumbnailReady": "T · Thumbnail ready",
+  "flagThumbnailMissing": "T · No thumbnail yet",
+  "flagProxyReady": "P · Proxy ready ({height}p)",
+  "@flagProxyReady": {
+    "placeholders": {
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "flagProxyMissing": "P · No proxy yet",
+  "flagPreviewReady": "P · Preview ready",
+  "flagPreviewMissing": "P · No preview yet",
+  "flagDescribed": "D · Described by AI",
+  "flagNotDescribed": "D · Not described yet",
+  "settingsTabLibrary": "Library & folders",
+  "settingsTabAdvanced": "Advanced",
+  "cloudNoFilesHere": "No files here. Choose a folder on the left, or upload files into this one.",
+  "close": "Close",
+  "done": "Done",
+  "revert": "Revert",
+  "cloudReady": "Ready",
+  "cloudDetailFrameRate": "Frame rate",
+  "cloudTabInfo": "Info",
+  "cloudTabTags": "Tags",
+  "cloudTabMetadata": "Metadata",
+  "cloudTabMarks": "Markers & trims",
+  "downloadOriginal": "Download original",
+  "downloadPreview": "Download preview (proxy)",
+  "markMarker": "Marker",
+  "markIn": "Mark In",
+  "markOut": "Mark Out",
+  "markPending": "In {time} · go to the end, then Mark Out",
+  "@markPending": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "markOutAfterIn": "The Out point must be at least one frame after In.",
+  "markAt": "At",
+  "markInPoint": "In",
+  "markOutPoint": "Out",
+  "markEdit": "Edit",
+  "markEditMarker": "Edit marker",
+  "markEditTrim": "Edit trim",
+  "markNewMarker": "New marker",
+  "markNewTrim": "New trim",
+  "markEmpty": "No markers or trims yet. Play the video and choose Marker, or Mark In and then Mark Out.",
+  "markNoMatches": "Nothing matches.",
+  "markFrameBack": "One frame earlier",
+  "markFrameForward": "One frame later",
+  "markGoTo": "Go to",
+  "markPlay": "Play the trim",
+  "markUsePlayhead": "Use the playhead",
+  "markName": "Name",
+  "markNameMarkerHint": "e.g. Goal replay",
+  "markNameTrimHint": "e.g. Opening shot",
+  "markNameNeeded": "Enter a name before saving.",
+  "markNewAsset": "New asset from this trim",
+  "markNote": "Note (optional)",
+  "markSearchHint": "Search name, note or timecode",
+  "markDeleteTitle": "Delete “{name}”?",
+  "@markDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "markDuration": "Duration {time}",
+  "@markDuration": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "markFilterAll": "All {count}",
+  "@markFilterAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markNewAssetStarted": "A new asset is being made from “{name}”.",
+  "@markNewAssetStarted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "markOutOfRange": "Use a time between 00:00:00:00 and {end}.",
+  "@markOutOfRange": {
+    "placeholders": {
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "markTimecodeInvalid": "Enter HH:MM:SS:FF (frames 00 to {last}).",
+  "@markTimecodeInvalid": {
+    "placeholders": {
+      "last": {
+        "type": "int"
+      }
+    }
+  },
+  "metadataNone": "This file has no metadata fields.",
+  "metadataSaved": "Saved",
+  "tagAdd": "Add tag",
+  "tagAddHint": "Add a tag and press Return",
+  "tagNone": "No tags yet.",
+  "tagRemove": "Remove tag",
+  "shareLink": "Share link",
+  "shareTitle": "Share “{name}”",
+  "@shareTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareAnyoneCanView": "Anyone with the link can view",
+  "shareNoSignIn": "No sign-in needed. Playback works once a preview is ready.",
+  "shareAllowDownloads": "Allow downloads of the originals",
+  "shareAllowDownloadsText": "Let people save the original files.",
+  "shareExpires": "Link expires in",
+  "share24Hours": "24 hours",
+  "shareDays": "{count} days",
+  "@shareDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareExpiryNote": "Every link expires within 30 days.",
+  "shareAdvanced": "Advanced",
+  "shareLabel": "Link label (optional)",
+  "shareLabelHint": "e.g. Customer preview",
+  "sharePlayLimit": "Playback limit",
+  "shareDownloadLimit": "Download limit",
+  "shareUnlimited": "Unlimited",
+  "shareFolderLimits": "Limits are shared by every file in this folder and its folders.",
+  "shareLimitInvalid": "Limits must be whole numbers above zero, or left empty.",
+  "shareCreate": "Create link",
+  "shareCreated": "Link created. It works until {date}.",
+  "@shareCreated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "shareNoUrl": "The link was created; open Manage links to copy it.",
+  "shareCopy": "Copy link",
+  "shareCopied": "Link copied",
+  "shareOpen": "Open in browser",
+  "shareManage": "Manage links",
+  "shareActive": "Active",
+  "shareRevoked": "Revoked",
+  "shareExpired": "Expired",
+  "shareNone": "No links here.",
+  "shareNewAddress": "New address (the old one stops working)",
+  "shareRevoke": "Revoke",
+  "shareExpiresOn": "expires {date}",
+  "@shareExpiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePlays": "{count}{limit} plays",
+  "@sharePlays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "shareDownloads": "{count}{limit} downloads",
+  "@shareDownloads": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudSearchHint": "Search the cloud",
+  "cloudSearchVisualHint": "Describe what you see",
+  "cloudSearchMode": "Search by",
+  "cloudSearchWords": "Words (names, tags, metadata)",
+  "cloudSearchVisual": "Pictures (visual search)",
+  "cloudFilters": "Filters",
+  "cloudEditFilters": "Edit filters",
+  "cloudClearSearch": "Clear",
+  "cloudSearching": "Searching…",
+  "cloudSearchingVisual": "Looking through the pictures…",
+  "cloudNoResults": "Nothing found. Try other words or fewer filters.",
+  "cloudResultsFiltered": "Filtered results",
+  "cloudResultsFor": "“{query}”",
+  "@cloudResultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudResultsVisual": "Looks like “{query}”",
+  "@cloudResultsVisual": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudResultCount": "{count, plural, =1{1 file} other{{count} files}}",
+  "@cloudResultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterAny": "Any",
+  "filterApply": "Search",
+  "filterReset": "Reset",
+  "filterName": "Name",
+  "filterType": "Type",
+  "filterDocument": "Document",
+  "filterAdded": "Added",
+  "filterToday": "Today",
+  "filter7Days": "7 days",
+  "filter30Days": "30 days",
+  "filterLength": "Length",
+  "filterUnder1Min": "< 1 min",
+  "filter1To10Min": "1–10 min",
+  "filter10To60Min": "10–60 min",
+  "filterOver1Hour": "> 1 hour",
+  "filterTag": "Tag",
+  "filterDescription": "Description",
+  "filterMinWidth": "Width at least",
+  "filterMinHeight": "Height at least",
+  "filterHasProxy": "Preview copy (proxy)",
+  "filterHasThumbnail": "Thumbnail",
+  "filterYes": "Yes",
+  "filterNo": "No",
+  "cloudUploadsSection": "Uploads",
+  "cloudUploadsSectionDescription": "Where files go when you upload without choosing a folder, and which watched folders follow into the cloud.",
+  "cloudUploadFolderTitle": "Default upload folder",
+  "cloudUploadFolderChoose": "Choose a cloud folder…",
+  "cloudUploadFolderName": "Name a new folder…",
+  "cloudUploadFolderNameHelp": "Created at the top of the project with the first upload.",
+  "cloudUploadFolderReset": "Use the standard folder",
+  "cloudAutoUpload": "Upload watched folders",
+  "cloudAutoUploadNone": "Add a watched folder in Library to upload it automatically.",
+  "cloudAutoUploadFolder": "Upload “{name}” automatically",
+  "@cloudAutoUploadFolder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudAutoUploadInto": "New files go to {path}",
+  "@cloudAutoUploadInto": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceAutoUpload": "Upload to cloud",
+  "sourceAutoUploadHint": "New files in this folder are uploaded to Easy MAM Cloud, into a folder of the same name.",
+  "cloudLicenseSection": "Plan & license",
+  "cloudLicenseStatusTitle": "License",
+  "cloudLicenseLoading": "Checking…",
+  "cloudLicenseUntil": "until {date}",
+  "@cloudLicenseUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudLicenseActions": "Plan actions",
+  "cloudLicenseRenew": "Check for renewed license",
+  "cloudLicenseSync": "Synchronize",
+  "cloudMembersSection": "Members",
+  "cloudMembersSectionDescription": "People in this project and the invitations not yet accepted.",
+  "cloudMembersCount": "Members ({count})",
+  "@cloudMembersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudInvitationsCount": "Invitations ({count})",
+  "@cloudInvitationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudInvite": "Invite",
+  "cloudInviteTitle": "Invite to this project",
+  "cloudInviteEmail": "Email address",
+  "cloudInviteRole": "Project role",
+  "cloudRoleUser": "User",
+  "cloudRoleAdmin": "Admin",
+  "cloudRoleUserText": "Can browse, upload and work with files.",
+  "cloudRoleAdminText": "Can also invite people and manage members.",
+  "cloudInviteExpires": "Invitation expires in",
+  "cloudInviteDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@cloudInviteDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudInviteSend": "Send invitation",
+  "cloudInviteSent": "Invitation sent to {email}",
+  "@cloudInviteSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudInviteNoMail": "No email went out to {email}. The invitation link is copied — send it yourself.",
+  "@cloudInviteNoMail": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudMemberYou": "{name} (you)",
+  "@cloudMemberYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudMemberManage": "Manage",
+  "cloudMakeAdmin": "Make Admin",
+  "cloudMakeUser": "Make User",
+  "cloudRemoveMember": "Remove member",
+  "cloudChangeRoleTitle": "Change member role?",
+  "cloudChangeRoleBody": "{email} will become {role} in this project.",
+  "@cloudChangeRoleBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudRemoveMemberTitle": "Remove member?",
+  "cloudRemoveMemberBody": "{email} will lose access to this project.",
+  "@cloudRemoveMemberBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudNoInvitations": "No open invitations.",
+  "cloudInvitationExpired": "Expired",
+  "cloudInvitationExpires": "Expires {date}",
+  "@cloudInvitationExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudInvitationNoMail": "Email not sent",
+  "cloudCancelInvitation": "Cancel invitation",
+  "cloudCancelInvitationTitle": "Cancel invitation?",
+  "cloudCancelInvitationBody": "The link sent to {email} will stop working.",
+  "@cloudCancelInvitationBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "activityTabOverview": "Overview",
+  "activityTabHistory": "History",
+  "overviewFiles": "Files",
+  "overviewFilesDetail": "{videos, plural, =1{1 video} other{{videos} videos}} · {images, plural, =1{1 image} other{{images} images}}",
+  "@overviewFilesDetail": {
+    "placeholders": {
+      "videos": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "images": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "overviewDescribed": "Described by AI",
+  "overviewOfFiles": "{done} of {total} files",
+  "@overviewOfFiles": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewVideoAnalysed": "Video analysed",
+  "overviewOfVideo": "of {total} of video",
+  "@overviewOfVideo": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewInCloud": "In the cloud",
+  "overviewOfLibrary": "{percent} of the library",
+  "@overviewOfLibrary": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewCloudSignedOut": "Not signed in",
+  "overviewAnalysis": "AI analysis",
+  "overviewRingDescribed": "Described",
+  "overviewRingDescribedHint": "Scenes, speech and objects described by the AI",
+  "overviewRingSearchable": "Searchable",
+  "overviewRingSearchableHint": "Indexed for visual search",
+  "overviewRingThumbnails": "Thumbnails",
+  "overviewRingThumbnailsHint": "Files with a thumbnail",
+  "overviewRingProxies": "Proxies",
+  "overviewRingProxiesHint": "Videos with a smaller copy for smooth playback",
+  "overviewVideoAnalysedOf": "{done} of {total} of video described",
+  "@overviewVideoAnalysedOf": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewDescribedPart": "Described",
+  "overviewNotYet": "Not yet",
+  "overviewDescribedSplit": "{videos, plural, =1{1 video} other{{videos} videos}} and {images, plural, =1{1 image} other{{images} images}} described",
+  "@overviewDescribedSplit": {
+    "placeholders": {
+      "videos": {
+        "type": "int"
+      },
+      "images": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewDays": "Last {days} days",
+  "@overviewDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewSeriesAdded": "Added",
+  "overviewSeriesAnalysed": "Analysed",
+  "overviewDayAdded": "{count} added",
+  "@overviewDayAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewDayAnalysed": "{count} analysed",
+  "@overviewDayAnalysed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewDaySpent": "{time} of work",
+  "@overviewDaySpent": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewRuns": "Files analysed",
+  "overviewTimeSpent": "Time spent",
+  "overviewPerFile": "Per file",
+  "overviewLibrary": "Library",
+  "overviewKinds": "Kinds",
+  "overviewVideos": "Videos {count}",
+  "@overviewVideos": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewImages": "Images {count}",
+  "@overviewImages": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewStorage": "Storage",
+  "overviewOriginals": "Originals {size}",
+  "@overviewOriginals": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewProxies": "Proxies {size}",
+  "@overviewProxies": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewQueue": "Queue",
+  "overviewWorking": "Working",
+  "overviewWaiting": "Waiting",
+  "overviewFailed": "Failed",
+  "overviewCloud": "Easy MAM Cloud",
+  "overviewCloudSignedOutText": "Sign in to back up your library and share files with your team.",
+  "overviewUploadsOpen": "Uploads",
+  "overviewInCloudOf": "{done} of {total} files uploaded",
+  "@overviewInCloudOf": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewUploading": "Uploading {count} · {sent} of {size}",
+  "@overviewUploading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "sent": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewNoUploads": "Nothing uploading right now.",
+  "overviewUploadsActive": "Uploading",
+  "overviewUploadsDone": "Uploaded",
+  "cloudRetryingSoon": "Trying again automatically…",
+  "cloudCheckConnection": "Check connection",
+  "cloudCheckTitle": "Cloud connection",
+  "cloudCheckServer": "Server",
+  "cloudCheckAccount": "Account and project",
+  "cloudCheckFolders": "Folders",
+  "cloudCheckFiles": "Files",
+  "cloudCheckSharing": "Sharing",
+  "cloudCheckMembers": "Members",
+  "cloudCheckNoAnswer": "no answer",
+  "cloudCheckAllGood": "Everything answers normally.",
+  "cloudCheckServerDown": "The server can't be reached. Check your internet connection or the server address.",
+  "cloudCheckAccountProblem": "The server answers, but not for this account. Try signing out and in again.",
+  "cloudCheckSomeDown": "The server answers, but some of its services are failing. This is on the server's side: try again later or tell your administrator.",
+  "cloudCheckCopy": "Copy report",
+  "cloudCheckCopied": "Report copied",
+  "cloudCheckAgain": "Check again"
 }

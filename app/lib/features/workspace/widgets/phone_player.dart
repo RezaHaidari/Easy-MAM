@@ -6,6 +6,7 @@ import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../core/formatters.dart';
 import '../playback_clock.dart';
+import '../../../shared/widgets/native_menu.dart';
 
 /// The player on phones: the video edge to edge, with controls over it that show on a
 /// tap and hide while it plays. Double-tap the left or right half to skip 10 s.
@@ -270,7 +271,7 @@ class _PhonePlayerState extends State<PhonePlayer> {
                                     initialValue: rate,
                                     onSelected: (r) => unawaited(clock.setRate(r)),
                                     itemBuilder: (context) => [
-                                      for (final r in _rates) PopupMenuItem(value: r, child: Text(_rateLabel(r))),
+                                      for (final r in _rates) NativeMenuItem(value: r, label: _rateLabel(r)),
                                     ],
                                     child: SizedBox(
                                       height: 44,

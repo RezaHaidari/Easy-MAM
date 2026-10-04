@@ -10,6 +10,7 @@ import '../../app/l10n.dart';
 import '../../app/theme.dart';
 import '../../domain/entities/activity.dart';
 import '../../features/activity/activity_controller.dart';
+import '../../features/cloud/cloud_uploads.dart';
 import '../../features/library/library_controller.dart';
 import '../../features/library/media_import.dart';
 import '../../features/library/widgets/drop_zone.dart';
@@ -30,6 +31,7 @@ class AppShell extends ConsumerWidget {
   static List<String> routesFor({required bool developer}) => [
     '/',
     '/search',
+    '/cloud',
     if (developer) '/models',
     '/activity',
     '/settings',
@@ -42,7 +44,8 @@ class AppShell extends ConsumerWidget {
     return 0;
   }
 
-  bool get _isDetail => location.startsWith('/video/') || location.startsWith('/image/');
+  bool get _isDetail =>
+      location.startsWith('/video/') || location.startsWith('/image/') || location.startsWith('/cloud/asset/');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -54,14 +57,19 @@ class AppShell extends ConsumerWidget {
     final destinations = [
       (Icons.video_library_outlined, Icons.video_library_rounded, l10n.navLibrary),
       (Icons.manage_search_outlined, Icons.manage_search_rounded, l10n.navSearch),
+      (Icons.cloud_outlined, Icons.cloud_rounded, l10n.navCloud),
       if (developer) (Icons.memory_outlined, Icons.memory_rounded, l10n.navModels),
       (null, null, l10n.navActivity),
       (Icons.tune_outlined, Icons.tune_rounded, l10n.navSettings),
     ];
+    final uploading = ref.watch(cloudUploadsProvider.select((s) => s.activeCount));
     Widget icon(int i, {required bool selected}) {
       final d = destinations[i];
       if (d.$1 == null) return _ActivityIcon(selected: selected);
-      return Icon(selected ? d.$2 : d.$1);
+      final glyph = Icon(selected ? d.$2 : d.$1);
+      // Files on their way to the cloud: how many, on its icon.
+      if (routes[i] == '/cloud' && uploading > 0) return Badge(label: Text('$uploading'), child: glyph);
+      return glyph;
     }
 
     // A phone on its side showing a video or image: all of the screen for it (the page

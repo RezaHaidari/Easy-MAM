@@ -3,7 +3,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../data/cloud/cloud_models.dart';
 import '../features/activity/activity_page.dart';
+import '../features/cloud/cloud_asset_page.dart';
+import '../features/cloud/cloud_page.dart';
+import '../features/cloud/cloud_uploads_page.dart';
 import '../features/image_viewer/image_page.dart';
 import '../features/library/library_page.dart';
 import '../features/models/models_page.dart';
@@ -50,6 +54,21 @@ GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
           path: '/search',
           pageBuilder: (context, state) => const NoTransitionPage(child: SearchPage()),
         ),
+        GoRoute(
+          path: '/cloud',
+          pageBuilder: (context, state) => const NoTransitionPage(child: CloudPage()),
+        ),
+        GoRoute(
+          path: '/cloud/asset/:id',
+          pageBuilder: (context, state) => _detailPage(
+            state,
+            CloudAssetPage(
+              assetId: int.tryParse(state.pathParameters['id']!) ?? 0,
+              initial: state.extra is CloudAsset ? state.extra! as CloudAsset : null,
+            ),
+          ),
+        ),
+        GoRoute(path: '/cloud/uploads', pageBuilder: (context, state) => _detailPage(state, const CloudUploadsPage())),
         GoRoute(
           path: '/models',
           // Developer mode only.

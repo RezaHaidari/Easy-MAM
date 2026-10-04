@@ -32,8 +32,8 @@ class PageHeader extends StatelessWidget {
         ],
       ],
     );
-    // Phones: the actions go under the title, so neither gets squeezed.
-    if (compact && actions.isNotEmpty) {
+    // Phones and narrow windows: the actions go under the title, so neither gets squeezed.
+    if (WindowSize.of(context) != WindowSize.expanded && actions.isNotEmpty) {
       return Padding(
         padding: EdgeInsets.fromLTRB(context.gutter, Gap.lg, context.gutter, Gap.md),
         child: Column(

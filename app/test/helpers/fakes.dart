@@ -115,6 +115,8 @@ class FakeMediaPlayer implements MediaPlayer {
   @override
   Future<void> open(String path) async => opened = path;
   @override
+  Future<void> openUrl(String url, {Map<String, String> headers = const {}}) async => opened = url;
+  @override
   Future<void> play() async => _playing.add(_isPlaying = true);
   @override
   Future<void> pause() async => _playing.add(_isPlaying = false);
@@ -239,6 +241,37 @@ class FakePlatformServices implements PlatformServices {
 
   @override
   bool get isMobile => mobile;
+
+  /// Cloud sign-in: what the sheet returns for an address (null: closed), and the
+  /// addresses opened.
+  Future<String?> Function(Uri url)? onAuthenticate;
+  final authenticated = <Uri>[];
+  final secrets = <String, String>{};
+  final launched = <String>[];
+  Completer<String?>? _auth;
+
+  @override
+  Future<String?> authenticate(Uri url, {required String callbackScheme}) {
+    authenticated.add(url);
+    if (onAuthenticate case final f?) return f(url);
+    return (_auth = Completer<String?>()).future;
+  }
+
+  @override
+  Future<void> cancelAuthentication() async {
+    _auth?.complete(null);
+    _auth = null;
+  }
+
+  @override
+  Future<String?> secureRead(String key) async => secrets[key];
+  @override
+  Future<void> secureWrite(String key, String value) async => secrets[key] = value;
+  @override
+  Future<void> secureDelete(String key) async => secrets.remove(key);
+  @override
+  Future<void> openFile(String path) async => launched.add(path);
+
   @override
   Future<void> init({required Iterable<String> mediaExtensions}) async {}
   @override

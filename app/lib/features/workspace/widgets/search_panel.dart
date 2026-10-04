@@ -5,6 +5,7 @@ import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../core/formatters.dart';
 import '../../../domain/entities/search_label.dart';
+import '../../../shared/widgets/native_menu.dart';
 
 /// Search field with the Fast/Accurate switch.
 class SearchBox extends StatefulWidget {
@@ -233,14 +234,20 @@ class LabelTile extends StatelessWidget {
                 icon: Icon(Icons.more_vert, color: scheme.onSurfaceVariant, size: 18),
                 onSelected: onAction,
                 itemBuilder: (context) => [
-                  if (label.isRunning) PopupMenuItem(value: LabelAction.cancel, child: Text(l10n.cancel)),
-                  PopupMenuItem(value: LabelAction.rerunFast, child: Text(l10n.rerunFast)),
-                  PopupMenuItem(value: LabelAction.rerunAccurate, child: Text(l10n.rerunAccurate)),
-                  PopupMenuItem(
+                  if (label.isRunning)
+                    NativeMenuItem(value: LabelAction.cancel, icon: Icons.stop_circle_outlined, label: l10n.cancel),
+                  NativeMenuItem(value: LabelAction.rerunFast, label: l10n.rerunFast),
+                  NativeMenuItem(value: LabelAction.rerunAccurate, label: l10n.rerunAccurate),
+                  NativeMenuItem(
                     value: LabelAction.toggleVisible,
-                    child: Text(label.visible ? l10n.hideOnTimeline : l10n.showOnTimeline),
+                    label: label.visible ? l10n.hideOnTimeline : l10n.showOnTimeline,
                   ),
-                  PopupMenuItem(value: LabelAction.remove, child: Text(l10n.delete)),
+                  NativeMenuItem(
+                    value: LabelAction.remove,
+                    icon: Icons.delete_outline_rounded,
+                    destructive: true,
+                    label: l10n.delete,
+                  ),
                 ],
               ),
             ],

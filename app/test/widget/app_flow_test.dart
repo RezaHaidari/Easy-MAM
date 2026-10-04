@@ -184,9 +184,11 @@ void main() {
     await tester.pump();
     expect(h.engine.trims, [1, 2]);
 
-    // Settings -> Memory shows live usage and frees memory on request.
+    // Settings -> Advanced -> Memory shows live usage and frees memory on request.
+    await tester.tap(find.text('Advanced'));
+    await settle(tester, steps: 5);
     final free = find.text('Free memory now');
-    await tester.dragUntilVisible(free, find.byType(ListView).first, const Offset(0, -200));
+    await tester.dragUntilVisible(free, find.byType(SingleChildScrollView).last, const Offset(0, -200));
     expect(find.text('200 MB of 16.0 GB'), findsOneWidget);
     expect(find.text('Ready'), findsWidgets);
     await tester.ensureVisible(free);
@@ -206,7 +208,7 @@ void main() {
     expect(video.proxyHeight, 480);
     expect(video.proxyStatus, 'cached');
     expect(video.analyzedDepth, isNull); // proxy maintenance does not write scripts
-    expect(find.text('PROXY 480p'), findsOneWidget);
+    expect(find.byTooltip('P · Proxy ready (480p)'), findsOneWidget); // the card's green P
 
     await tester.tap(find.byTooltip('More actions'));
     await settle(tester, steps: 25);
@@ -240,7 +242,9 @@ void main() {
     );
     await pumpApp(tester, h, location: '/settings');
     await settle(tester, steps: 30);
-    final list = find.byType(ListView).first;
+    await tester.tap(find.text('Advanced'));
+    await settle(tester, steps: 5);
+    final list = find.byType(SingleChildScrollView).last;
     await tester.dragUntilVisible(find.text('Resolution'), list, const Offset(0, -200));
     await tester.ensureVisible(find.text('480p'));
     await settle(tester, steps: 5);

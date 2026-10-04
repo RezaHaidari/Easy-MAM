@@ -1975,4 +1975,1316 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get maskOptions => 'Masks and outlines';
+
+  @override
+  String get navCloud => 'Cloud';
+
+  @override
+  String get sectionCloud => 'Easy MAM Cloud';
+
+  @override
+  String get sectionCloudSignedOut => 'Keep your media in the cloud and share it with your team.';
+
+  @override
+  String get change => 'Change';
+
+  @override
+  String get create => 'Create';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get copyName => 'Copy name';
+
+  @override
+  String get copyPath => 'Copy path';
+
+  @override
+  String get openWithDefaultApp => 'Open with default app';
+
+  @override
+  String get kindVideo => 'Video';
+
+  @override
+  String get kindImage => 'Image';
+
+  @override
+  String get kindAudio => 'Audio';
+
+  @override
+  String get kindFile => 'File';
+
+  @override
+  String get cloudWelcomeTitle => 'Easy MAM Cloud';
+
+  @override
+  String get cloudWelcomeText =>
+      'Sign in to keep your media safe in the cloud, open it anywhere and work on it with your team.';
+
+  @override
+  String get cloudBenefitUpload => 'Upload photos and videos with one click; they stay on this device too.';
+
+  @override
+  String get cloudBenefitAnywhere => 'Browse and preview your cloud library from any device.';
+
+  @override
+  String get cloudBenefitTeam => 'Share projects with your team.';
+
+  @override
+  String get cloudSignIn => 'Sign in';
+
+  @override
+  String get cloudCreateAccount => 'Create account';
+
+  @override
+  String get cloudNewHere => 'New to Easy MAM?';
+
+  @override
+  String get cloudSecureNote => 'You sign in on Easy MAM\'s secure page. The app never sees your password.';
+
+  @override
+  String get cloudServerTitle => 'Cloud server';
+
+  @override
+  String get cloudServerText =>
+      'The address of your Easy MAM server. Change it only if your organization runs its own.';
+
+  @override
+  String get cloudSigningInTitle => 'Continue in the sign-in window';
+
+  @override
+  String get cloudSigningInText =>
+      'Finish signing in on the secure page that opened. You\'ll come back here automatically.';
+
+  @override
+  String get cloudChooseProject => 'Choose a project';
+
+  @override
+  String get cloudChooseProjectText => 'Your account belongs to several projects. Which one do you want to open?';
+
+  @override
+  String get cloudCreateWorkspace => 'Create my workspace';
+
+  @override
+  String get cloudJoinTeam => 'Join the team';
+
+  @override
+  String cloudCreateWorkspaceText(String email) {
+    return 'Welcome! $email is new to Easy MAM Cloud. Create your workspace to start uploading. Storage is managed for you.';
+  }
+
+  @override
+  String get cloudTakeOverTitle => 'Continue on this device?';
+
+  @override
+  String get cloudTakeOverText =>
+      'You\'re signed in to this project somewhere else. Continuing here signs that session out; unsaved work there may be lost.';
+
+  @override
+  String get cloudTakeOverContinue => 'Continue here';
+
+  @override
+  String get cloudSignInToUpload => 'Sign in to Easy MAM Cloud to upload.';
+
+  @override
+  String get cloudSignOut => 'Sign out';
+
+  @override
+  String get cloudSignOutConfirm => 'Sign out of Easy MAM Cloud?';
+
+  @override
+  String get cloudSignOutText => 'Uploads in progress stop. Your files stay in the cloud and on this device.';
+
+  @override
+  String cloudProjectRole(String project, String role) {
+    return '$project · $role';
+  }
+
+  @override
+  String get cloudPlan => 'Plan';
+
+  @override
+  String get cloudPlanUnknown => 'Plan details are not available right now.';
+
+  @override
+  String cloudPlanTrial(String plan) {
+    return '$plan (free trial)';
+  }
+
+  @override
+  String get cloudPlanExpired => 'expired';
+
+  @override
+  String cloudPlanRenews(String date) {
+    return 'until $date';
+  }
+
+  @override
+  String cloudLicenseStatus(String status) {
+    return 'Project license: $status';
+  }
+
+  @override
+  String get cloudManagePlan => 'Manage plan';
+
+  @override
+  String get cloudStorage => 'Storage';
+
+  @override
+  String cloudStorageUsed(String used, String total) {
+    return '$used of $total used';
+  }
+
+  @override
+  String cloudStorageUnlimited(String used) {
+    return '$used used';
+  }
+
+  @override
+  String get cloudCannotUpload => 'Uploads are paused for this project (storage full or plan ended). Review your plan.';
+
+  @override
+  String get cloudUpload => 'Upload';
+
+  @override
+  String get cloudUploadFiles => 'Upload files';
+
+  @override
+  String get cloudUploadFilesHere => 'Upload files here';
+
+  @override
+  String get cloudUploadHere => 'Upload here';
+
+  @override
+  String get cloudUploadTo => 'Upload to';
+
+  @override
+  String get cloudUploadFolder => 'Upload folder to Cloud…';
+
+  @override
+  String get cloudUploadToCloud => 'Upload to Cloud';
+
+  @override
+  String get cloudUploadToCloudChoose => 'Upload to Cloud…';
+
+  @override
+  String get cloudShowInCloud => 'Show in Cloud';
+
+  @override
+  String get cloudDefaultFolderHint => 'The folder for uploads from this app';
+
+  @override
+  String get cloudNoFolders => 'No folders here';
+
+  @override
+  String get cloudNewFolder => 'New folder';
+
+  @override
+  String get cloudFolderName => 'Folder name';
+
+  @override
+  String get cloudEmptyTop => 'Your cloud library is empty. Upload photos and videos to get started.';
+
+  @override
+  String get cloudEmptyFolder => 'This folder is empty.';
+
+  @override
+  String get cloudProcessing => 'Processing…';
+
+  @override
+  String get cloudOnThisDevice => 'Also on this device';
+
+  @override
+  String get cloudOnThisDeviceText => 'This file is also in your library on this device.';
+
+  @override
+  String get cloudShowLocal => 'Open on this device';
+
+  @override
+  String get cloudDownload => 'Download';
+
+  @override
+  String get cloudDownloadToLibrary => 'Download to library';
+
+  @override
+  String cloudDownloading(String name) {
+    return 'Downloading $name…';
+  }
+
+  @override
+  String cloudDownloaded(String name) {
+    return '$name downloaded';
+  }
+
+  @override
+  String cloudDownloadedToLibrary(String name) {
+    return '$name added to your library';
+  }
+
+  @override
+  String get cloudDownloadFailed => 'The download failed. Please try again.';
+
+  @override
+  String get cloudDeleteFromCloud => 'Delete from Cloud…';
+
+  @override
+  String cloudDeleteTitle(String name) {
+    return 'Delete $name from the cloud?';
+  }
+
+  @override
+  String get cloudDeleteText => 'It moves to the project\'s recycle bin. A copy on this device is not touched.';
+
+  @override
+  String get cloudDetailType => 'Type';
+
+  @override
+  String get cloudDetailSize => 'Size';
+
+  @override
+  String get cloudDetailDuration => 'Duration';
+
+  @override
+  String get cloudDetailResolution => 'Resolution';
+
+  @override
+  String get cloudDetailAdded => 'Added';
+
+  @override
+  String get cloudDetailStatus => 'Status';
+
+  @override
+  String cloudUploadStarted(int count, String folder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uploading $count files to $folder',
+      one: 'Uploading 1 file to $folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cloudShowUploads => 'Show';
+
+  @override
+  String get cloudUploadsTitle => 'Uploads';
+
+  @override
+  String get cloudUploadsIdle => 'Nothing is uploading right now.';
+
+  @override
+  String cloudUploadsSummary(int count, String sent, String total) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count files', one: '1 file');
+    return '$_temp0 · $sent of $total';
+  }
+
+  @override
+  String get cloudUploadsEmpty => 'Files you upload appear here with their progress.';
+
+  @override
+  String cloudRetryFailed(int count) {
+    return 'Retry $count failed';
+  }
+
+  @override
+  String get cloudClearFinished => 'Clear finished';
+
+  @override
+  String get cloudDownloadsTitle => 'Downloads';
+
+  @override
+  String get cloudBadgeUploaded => 'In Easy MAM Cloud';
+
+  @override
+  String get cloudBadgeChecking => 'Uploaded: the cloud is checking it';
+
+  @override
+  String cloudBadgeUploading(String percent) {
+    return 'Uploading to Easy MAM Cloud ($percent)';
+  }
+
+  @override
+  String get cloudBadgeFailed => 'Upload failed: see Uploads';
+
+  @override
+  String uploadsActive(int count, String percent) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uploading $count · $percent',
+      one: 'Uploading · $percent',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String uploadsFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uploads failed',
+      one: '1 upload failed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get uploadWaiting => 'Waiting';
+
+  @override
+  String get uploadPreparing => 'Preparing…';
+
+  @override
+  String uploadProgress(String sent, String total) {
+    return '$sent of $total';
+  }
+
+  @override
+  String uploadTimeLeft(String time) {
+    return '$time left';
+  }
+
+  @override
+  String uploadPaused(String percent) {
+    return 'Paused at $percent';
+  }
+
+  @override
+  String get uploadChecking => 'Checking the file…';
+
+  @override
+  String get uploadCheckingType => 'Checking the file type…';
+
+  @override
+  String get uploadScanning => 'Scanning for malware…';
+
+  @override
+  String get uploadFinishing => 'Finishing…';
+
+  @override
+  String uploadDone(String folder) {
+    return 'In the cloud · $folder';
+  }
+
+  @override
+  String get uploadFailed => 'Upload failed';
+
+  @override
+  String get uploadCancelled => 'Cancelled';
+
+  @override
+  String get uploadPause => 'Pause';
+
+  @override
+  String get uploadResume => 'Resume';
+
+  @override
+  String get playFromHere => 'Play from here';
+
+  @override
+  String get copyText => 'Copy text';
+
+  @override
+  String get copyTimecode => 'Copy timecode';
+
+  @override
+  String get findInVideo => 'Find in this video';
+
+  @override
+  String get layoutLarge => 'Large icons';
+
+  @override
+  String get layoutSmall => 'Small icons';
+
+  @override
+  String get layoutList => 'List';
+
+  @override
+  String get layoutTooltip => 'View';
+
+  @override
+  String get cloudFoldersUnavailable => 'Folders could not be read';
+
+  @override
+  String get flagThumbnailReady => 'T · Thumbnail ready';
+
+  @override
+  String get flagThumbnailMissing => 'T · No thumbnail yet';
+
+  @override
+  String flagProxyReady(int height) {
+    return 'P · Proxy ready (${height}p)';
+  }
+
+  @override
+  String get flagProxyMissing => 'P · No proxy yet';
+
+  @override
+  String get flagPreviewReady => 'P · Preview ready';
+
+  @override
+  String get flagPreviewMissing => 'P · No preview yet';
+
+  @override
+  String get flagDescribed => 'D · Described by AI';
+
+  @override
+  String get flagNotDescribed => 'D · Not described yet';
+
+  @override
+  String get settingsTabLibrary => 'Library & folders';
+
+  @override
+  String get settingsTabAdvanced => 'Advanced';
+
+  @override
+  String get cloudNoFilesHere => 'No files here. Choose a folder on the left, or upload files into this one.';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get revert => 'Revert';
+
+  @override
+  String get cloudReady => 'Ready';
+
+  @override
+  String get cloudDetailFrameRate => 'Frame rate';
+
+  @override
+  String get cloudTabInfo => 'Info';
+
+  @override
+  String get cloudTabTags => 'Tags';
+
+  @override
+  String get cloudTabMetadata => 'Metadata';
+
+  @override
+  String get cloudTabMarks => 'Markers & trims';
+
+  @override
+  String get downloadOriginal => 'Download original';
+
+  @override
+  String get downloadPreview => 'Download preview (proxy)';
+
+  @override
+  String get markMarker => 'Marker';
+
+  @override
+  String get markIn => 'Mark In';
+
+  @override
+  String get markOut => 'Mark Out';
+
+  @override
+  String markPending(String time) {
+    return 'In $time · go to the end, then Mark Out';
+  }
+
+  @override
+  String get markOutAfterIn => 'The Out point must be at least one frame after In.';
+
+  @override
+  String get markAt => 'At';
+
+  @override
+  String get markInPoint => 'In';
+
+  @override
+  String get markOutPoint => 'Out';
+
+  @override
+  String get markEdit => 'Edit';
+
+  @override
+  String get markEditMarker => 'Edit marker';
+
+  @override
+  String get markEditTrim => 'Edit trim';
+
+  @override
+  String get markNewMarker => 'New marker';
+
+  @override
+  String get markNewTrim => 'New trim';
+
+  @override
+  String get markEmpty => 'No markers or trims yet. Play the video and choose Marker, or Mark In and then Mark Out.';
+
+  @override
+  String get markNoMatches => 'Nothing matches.';
+
+  @override
+  String get markFrameBack => 'One frame earlier';
+
+  @override
+  String get markFrameForward => 'One frame later';
+
+  @override
+  String get markGoTo => 'Go to';
+
+  @override
+  String get markPlay => 'Play the trim';
+
+  @override
+  String get markUsePlayhead => 'Use the playhead';
+
+  @override
+  String get markName => 'Name';
+
+  @override
+  String get markNameMarkerHint => 'e.g. Goal replay';
+
+  @override
+  String get markNameTrimHint => 'e.g. Opening shot';
+
+  @override
+  String get markNameNeeded => 'Enter a name before saving.';
+
+  @override
+  String get markNewAsset => 'New asset from this trim';
+
+  @override
+  String get markNote => 'Note (optional)';
+
+  @override
+  String get markSearchHint => 'Search name, note or timecode';
+
+  @override
+  String markDeleteTitle(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String markDuration(String time) {
+    return 'Duration $time';
+  }
+
+  @override
+  String markFilterAll(int count) {
+    return 'All $count';
+  }
+
+  @override
+  String markNewAssetStarted(String name) {
+    return 'A new asset is being made from “$name”.';
+  }
+
+  @override
+  String markOutOfRange(String end) {
+    return 'Use a time between 00:00:00:00 and $end.';
+  }
+
+  @override
+  String markTimecodeInvalid(int last) {
+    return 'Enter HH:MM:SS:FF (frames 00 to $last).';
+  }
+
+  @override
+  String get metadataNone => 'This file has no metadata fields.';
+
+  @override
+  String get metadataSaved => 'Saved';
+
+  @override
+  String get tagAdd => 'Add tag';
+
+  @override
+  String get tagAddHint => 'Add a tag and press Return';
+
+  @override
+  String get tagNone => 'No tags yet.';
+
+  @override
+  String get tagRemove => 'Remove tag';
+
+  @override
+  String get shareLink => 'Share link';
+
+  @override
+  String shareTitle(String name) {
+    return 'Share “$name”';
+  }
+
+  @override
+  String get shareAnyoneCanView => 'Anyone with the link can view';
+
+  @override
+  String get shareNoSignIn => 'No sign-in needed. Playback works once a preview is ready.';
+
+  @override
+  String get shareAllowDownloads => 'Allow downloads of the originals';
+
+  @override
+  String get shareAllowDownloadsText => 'Let people save the original files.';
+
+  @override
+  String get shareExpires => 'Link expires in';
+
+  @override
+  String get share24Hours => '24 hours';
+
+  @override
+  String shareDays(int count) {
+    return '$count days';
+  }
+
+  @override
+  String get shareExpiryNote => 'Every link expires within 30 days.';
+
+  @override
+  String get shareAdvanced => 'Advanced';
+
+  @override
+  String get shareLabel => 'Link label (optional)';
+
+  @override
+  String get shareLabelHint => 'e.g. Customer preview';
+
+  @override
+  String get sharePlayLimit => 'Playback limit';
+
+  @override
+  String get shareDownloadLimit => 'Download limit';
+
+  @override
+  String get shareUnlimited => 'Unlimited';
+
+  @override
+  String get shareFolderLimits => 'Limits are shared by every file in this folder and its folders.';
+
+  @override
+  String get shareLimitInvalid => 'Limits must be whole numbers above zero, or left empty.';
+
+  @override
+  String get shareCreate => 'Create link';
+
+  @override
+  String shareCreated(String date) {
+    return 'Link created. It works until $date.';
+  }
+
+  @override
+  String get shareNoUrl => 'The link was created; open Manage links to copy it.';
+
+  @override
+  String get shareCopy => 'Copy link';
+
+  @override
+  String get shareCopied => 'Link copied';
+
+  @override
+  String get shareOpen => 'Open in browser';
+
+  @override
+  String get shareManage => 'Manage links';
+
+  @override
+  String get shareActive => 'Active';
+
+  @override
+  String get shareRevoked => 'Revoked';
+
+  @override
+  String get shareExpired => 'Expired';
+
+  @override
+  String get shareNone => 'No links here.';
+
+  @override
+  String get shareNewAddress => 'New address (the old one stops working)';
+
+  @override
+  String get shareRevoke => 'Revoke';
+
+  @override
+  String shareExpiresOn(String date) {
+    return 'expires $date';
+  }
+
+  @override
+  String sharePlays(int count, String limit) {
+    return '$count$limit plays';
+  }
+
+  @override
+  String shareDownloads(int count, String limit) {
+    return '$count$limit downloads';
+  }
+
+  @override
+  String get cloudSearchHint => 'Search the cloud';
+
+  @override
+  String get cloudSearchVisualHint => 'Describe what you see';
+
+  @override
+  String get cloudSearchMode => 'Search by';
+
+  @override
+  String get cloudSearchWords => 'Words (names, tags, metadata)';
+
+  @override
+  String get cloudSearchVisual => 'Pictures (visual search)';
+
+  @override
+  String get cloudFilters => 'Filters';
+
+  @override
+  String get cloudEditFilters => 'Edit filters';
+
+  @override
+  String get cloudClearSearch => 'Clear';
+
+  @override
+  String get cloudSearching => 'Searching…';
+
+  @override
+  String get cloudSearchingVisual => 'Looking through the pictures…';
+
+  @override
+  String get cloudNoResults => 'Nothing found. Try other words or fewer filters.';
+
+  @override
+  String get cloudResultsFiltered => 'Filtered results';
+
+  @override
+  String cloudResultsFor(String query) {
+    return '“$query”';
+  }
+
+  @override
+  String cloudResultsVisual(String query) {
+    return 'Looks like “$query”';
+  }
+
+  @override
+  String cloudResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count files', one: '1 file');
+    return '$_temp0';
+  }
+
+  @override
+  String get filterAny => 'Any';
+
+  @override
+  String get filterApply => 'Search';
+
+  @override
+  String get filterReset => 'Reset';
+
+  @override
+  String get filterName => 'Name';
+
+  @override
+  String get filterType => 'Type';
+
+  @override
+  String get filterDocument => 'Document';
+
+  @override
+  String get filterAdded => 'Added';
+
+  @override
+  String get filterToday => 'Today';
+
+  @override
+  String get filter7Days => '7 days';
+
+  @override
+  String get filter30Days => '30 days';
+
+  @override
+  String get filterLength => 'Length';
+
+  @override
+  String get filterUnder1Min => '< 1 min';
+
+  @override
+  String get filter1To10Min => '1–10 min';
+
+  @override
+  String get filter10To60Min => '10–60 min';
+
+  @override
+  String get filterOver1Hour => '> 1 hour';
+
+  @override
+  String get filterTag => 'Tag';
+
+  @override
+  String get filterDescription => 'Description';
+
+  @override
+  String get filterMinWidth => 'Width at least';
+
+  @override
+  String get filterMinHeight => 'Height at least';
+
+  @override
+  String get filterHasProxy => 'Preview copy (proxy)';
+
+  @override
+  String get filterHasThumbnail => 'Thumbnail';
+
+  @override
+  String get filterYes => 'Yes';
+
+  @override
+  String get filterNo => 'No';
+
+  @override
+  String get cloudUploadsSection => 'Uploads';
+
+  @override
+  String get cloudUploadsSectionDescription =>
+      'Where files go when you upload without choosing a folder, and which watched folders follow into the cloud.';
+
+  @override
+  String get cloudUploadFolderTitle => 'Default upload folder';
+
+  @override
+  String get cloudUploadFolderChoose => 'Choose a cloud folder…';
+
+  @override
+  String get cloudUploadFolderName => 'Name a new folder…';
+
+  @override
+  String get cloudUploadFolderNameHelp => 'Created at the top of the project with the first upload.';
+
+  @override
+  String get cloudUploadFolderReset => 'Use the standard folder';
+
+  @override
+  String get cloudAutoUpload => 'Upload watched folders';
+
+  @override
+  String get cloudAutoUploadNone => 'Add a watched folder in Library to upload it automatically.';
+
+  @override
+  String cloudAutoUploadFolder(String name) {
+    return 'Upload “$name” automatically';
+  }
+
+  @override
+  String cloudAutoUploadInto(String path) {
+    return 'New files go to $path';
+  }
+
+  @override
+  String get sourceAutoUpload => 'Upload to cloud';
+
+  @override
+  String get sourceAutoUploadHint =>
+      'New files in this folder are uploaded to Easy MAM Cloud, into a folder of the same name.';
+
+  @override
+  String get cloudLicenseSection => 'Plan & license';
+
+  @override
+  String get cloudLicenseStatusTitle => 'License';
+
+  @override
+  String get cloudLicenseLoading => 'Checking…';
+
+  @override
+  String cloudLicenseUntil(String date) {
+    return 'until $date';
+  }
+
+  @override
+  String get cloudLicenseActions => 'Plan actions';
+
+  @override
+  String get cloudLicenseRenew => 'Check for renewed license';
+
+  @override
+  String get cloudLicenseSync => 'Synchronize';
+
+  @override
+  String get cloudMembersSection => 'Members';
+
+  @override
+  String get cloudMembersSectionDescription => 'People in this project and the invitations not yet accepted.';
+
+  @override
+  String cloudMembersCount(int count) {
+    return 'Members ($count)';
+  }
+
+  @override
+  String cloudInvitationsCount(int count) {
+    return 'Invitations ($count)';
+  }
+
+  @override
+  String get cloudInvite => 'Invite';
+
+  @override
+  String get cloudInviteTitle => 'Invite to this project';
+
+  @override
+  String get cloudInviteEmail => 'Email address';
+
+  @override
+  String get cloudInviteRole => 'Project role';
+
+  @override
+  String get cloudRoleUser => 'User';
+
+  @override
+  String get cloudRoleAdmin => 'Admin';
+
+  @override
+  String get cloudRoleUserText => 'Can browse, upload and work with files.';
+
+  @override
+  String get cloudRoleAdminText => 'Can also invite people and manage members.';
+
+  @override
+  String get cloudInviteExpires => 'Invitation expires in';
+
+  @override
+  String cloudInviteDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count days', one: '1 day');
+    return '$_temp0';
+  }
+
+  @override
+  String get cloudInviteSend => 'Send invitation';
+
+  @override
+  String cloudInviteSent(String email) {
+    return 'Invitation sent to $email';
+  }
+
+  @override
+  String cloudInviteNoMail(String email) {
+    return 'No email went out to $email. The invitation link is copied — send it yourself.';
+  }
+
+  @override
+  String cloudMemberYou(String name) {
+    return '$name (you)';
+  }
+
+  @override
+  String get cloudMemberManage => 'Manage';
+
+  @override
+  String get cloudMakeAdmin => 'Make Admin';
+
+  @override
+  String get cloudMakeUser => 'Make User';
+
+  @override
+  String get cloudRemoveMember => 'Remove member';
+
+  @override
+  String get cloudChangeRoleTitle => 'Change member role?';
+
+  @override
+  String cloudChangeRoleBody(String email, String role) {
+    return '$email will become $role in this project.';
+  }
+
+  @override
+  String get cloudRemoveMemberTitle => 'Remove member?';
+
+  @override
+  String cloudRemoveMemberBody(String email) {
+    return '$email will lose access to this project.';
+  }
+
+  @override
+  String get cloudNoInvitations => 'No open invitations.';
+
+  @override
+  String get cloudInvitationExpired => 'Expired';
+
+  @override
+  String cloudInvitationExpires(String date) {
+    return 'Expires $date';
+  }
+
+  @override
+  String get cloudInvitationNoMail => 'Email not sent';
+
+  @override
+  String get cloudCancelInvitation => 'Cancel invitation';
+
+  @override
+  String get cloudCancelInvitationTitle => 'Cancel invitation?';
+
+  @override
+  String cloudCancelInvitationBody(String email) {
+    return 'The link sent to $email will stop working.';
+  }
+
+  @override
+  String get activityTabOverview => 'Overview';
+
+  @override
+  String get activityTabHistory => 'History';
+
+  @override
+  String get overviewFiles => 'Files';
+
+  @override
+  String overviewFilesDetail(int videos, int images) {
+    final intl.NumberFormat videosNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String videosString = videosNumberFormat.format(videos);
+    final intl.NumberFormat imagesNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String imagesString = imagesNumberFormat.format(images);
+
+    String _temp0 = intl.Intl.pluralLogic(videos, locale: localeName, other: '$videosString videos', one: '1 video');
+    String _temp1 = intl.Intl.pluralLogic(images, locale: localeName, other: '$imagesString images', one: '1 image');
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get overviewDescribed => 'Described by AI';
+
+  @override
+  String overviewOfFiles(String done, String total) {
+    return '$done of $total files';
+  }
+
+  @override
+  String get overviewVideoAnalysed => 'Video analysed';
+
+  @override
+  String overviewOfVideo(String total) {
+    return 'of $total of video';
+  }
+
+  @override
+  String get overviewInCloud => 'In the cloud';
+
+  @override
+  String overviewOfLibrary(String percent) {
+    return '$percent of the library';
+  }
+
+  @override
+  String get overviewCloudSignedOut => 'Not signed in';
+
+  @override
+  String get overviewAnalysis => 'AI analysis';
+
+  @override
+  String get overviewRingDescribed => 'Described';
+
+  @override
+  String get overviewRingDescribedHint => 'Scenes, speech and objects described by the AI';
+
+  @override
+  String get overviewRingSearchable => 'Searchable';
+
+  @override
+  String get overviewRingSearchableHint => 'Indexed for visual search';
+
+  @override
+  String get overviewRingThumbnails => 'Thumbnails';
+
+  @override
+  String get overviewRingThumbnailsHint => 'Files with a thumbnail';
+
+  @override
+  String get overviewRingProxies => 'Proxies';
+
+  @override
+  String get overviewRingProxiesHint => 'Videos with a smaller copy for smooth playback';
+
+  @override
+  String overviewVideoAnalysedOf(String done, String total) {
+    return '$done of $total of video described';
+  }
+
+  @override
+  String get overviewDescribedPart => 'Described';
+
+  @override
+  String get overviewNotYet => 'Not yet';
+
+  @override
+  String overviewDescribedSplit(int videos, int images) {
+    String _temp0 = intl.Intl.pluralLogic(videos, locale: localeName, other: '$videos videos', one: '1 video');
+    String _temp1 = intl.Intl.pluralLogic(images, locale: localeName, other: '$images images', one: '1 image');
+    return '$_temp0 and $_temp1 described';
+  }
+
+  @override
+  String overviewDays(int days) {
+    return 'Last $days days';
+  }
+
+  @override
+  String get overviewSeriesAdded => 'Added';
+
+  @override
+  String get overviewSeriesAnalysed => 'Analysed';
+
+  @override
+  String overviewDayAdded(int count) {
+    return '$count added';
+  }
+
+  @override
+  String overviewDayAnalysed(int count) {
+    return '$count analysed';
+  }
+
+  @override
+  String overviewDaySpent(String time) {
+    return '$time of work';
+  }
+
+  @override
+  String get overviewRuns => 'Files analysed';
+
+  @override
+  String get overviewTimeSpent => 'Time spent';
+
+  @override
+  String get overviewPerFile => 'Per file';
+
+  @override
+  String get overviewLibrary => 'Library';
+
+  @override
+  String get overviewKinds => 'Kinds';
+
+  @override
+  String overviewVideos(String count) {
+    return 'Videos $count';
+  }
+
+  @override
+  String overviewImages(String count) {
+    return 'Images $count';
+  }
+
+  @override
+  String get overviewStorage => 'Storage';
+
+  @override
+  String overviewOriginals(String size) {
+    return 'Originals $size';
+  }
+
+  @override
+  String overviewProxies(String size) {
+    return 'Proxies $size';
+  }
+
+  @override
+  String get overviewQueue => 'Queue';
+
+  @override
+  String get overviewWorking => 'Working';
+
+  @override
+  String get overviewWaiting => 'Waiting';
+
+  @override
+  String get overviewFailed => 'Failed';
+
+  @override
+  String get overviewCloud => 'Easy MAM Cloud';
+
+  @override
+  String get overviewCloudSignedOutText => 'Sign in to back up your library and share files with your team.';
+
+  @override
+  String get overviewUploadsOpen => 'Uploads';
+
+  @override
+  String overviewInCloudOf(String done, String total) {
+    return '$done of $total files uploaded';
+  }
+
+  @override
+  String overviewUploading(int count, String sent, String size) {
+    return 'Uploading $count · $sent of $size';
+  }
+
+  @override
+  String get overviewNoUploads => 'Nothing uploading right now.';
+
+  @override
+  String get overviewUploadsActive => 'Uploading';
+
+  @override
+  String get overviewUploadsDone => 'Uploaded';
+
+  @override
+  String get cloudRetryingSoon => 'Trying again automatically…';
+
+  @override
+  String get cloudCheckConnection => 'Check connection';
+
+  @override
+  String get cloudCheckTitle => 'Cloud connection';
+
+  @override
+  String get cloudCheckServer => 'Server';
+
+  @override
+  String get cloudCheckAccount => 'Account and project';
+
+  @override
+  String get cloudCheckFolders => 'Folders';
+
+  @override
+  String get cloudCheckFiles => 'Files';
+
+  @override
+  String get cloudCheckSharing => 'Sharing';
+
+  @override
+  String get cloudCheckMembers => 'Members';
+
+  @override
+  String get cloudCheckNoAnswer => 'no answer';
+
+  @override
+  String get cloudCheckAllGood => 'Everything answers normally.';
+
+  @override
+  String get cloudCheckServerDown =>
+      'The server can\'t be reached. Check your internet connection or the server address.';
+
+  @override
+  String get cloudCheckAccountProblem => 'The server answers, but not for this account. Try signing out and in again.';
+
+  @override
+  String get cloudCheckSomeDown =>
+      'The server answers, but some of its services are failing. This is on the server\'s side: try again later or tell your administrator.';
+
+  @override
+  String get cloudCheckCopy => 'Copy report';
+
+  @override
+  String get cloudCheckCopied => 'Report copied';
+
+  @override
+  String get cloudCheckAgain => 'Check again';
 }
