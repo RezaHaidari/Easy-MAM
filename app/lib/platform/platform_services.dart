@@ -272,6 +272,27 @@ abstract class PlatformServices {
 
   /// Opens [path] with the app the system uses for it.
   Future<void> openFile(String path);
+
+  /// Where the cloud session is shared with the Finder / Files extension (the app group's
+  /// `Session` folder), or null where there is no such extension.
+  Future<String?> cloudSessionDirectory();
+
+  /// Shows "Easy MAM Cloud" in Finder (Locations) or the Files app for [project], or removes
+  /// it ([project] null). True when it is shown.
+  Future<bool> cloudFolderSync(int? project);
+
+  /// Asks the extension to look for changes in the cloud.
+  Future<void> cloudFolderSignal(int project);
+
+  /// Where the folder is on this device; [open] also shows it (Finder, the Files app).
+  Future<String?> cloudFolderReveal(int project, {bool open = true});
+
+  /// Whether the person has the folder turned on (a new one is off on a Mac until turned on
+  /// in System Settings; on iOS it can be turned off in the Files app).
+  Future<bool> cloudFolderEnabled(int project);
+
+  /// Opens where the folder is turned on (System Settings on a Mac, the Files app on iOS).
+  Future<void> cloudFolderSettings();
 }
 
 /// [PlatformServices] over the `easymam/platform` channel (iOS: PlatformServices.swift;
@@ -549,6 +570,41 @@ class NativePlatformServices implements PlatformServices {
       await _writeSecrets({...await _readSecrets(), key: value});
     }
   }
+
+  @override
+  Future<String?> cloudSessionDirectory() async {
+    if (!_apple) return null;
+    try {
+      return await _channel.invokeMethod<String>('cloudSessionDirectory');
+    } on PlatformException {
+      return null;
+    }
+  }
+
+  @override
+  Future<bool> cloudFolderSync(int? project) async {
+    if (!_apple) return false;
+    return await _channel.invokeMethod<bool>('cloudFolderSync', {'enabled': project != null, 'project': project}) ??
+        false;
+  }
+
+  @override
+  Future<void> cloudFolderSignal(int project) async {
+    if (_apple) await _channel.invokeMethod<bool>('cloudFolderSignal', {'project': project});
+  }
+
+  @override
+  Future<bool> cloudFolderEnabled(int project) async =>
+      _apple && (await _channel.invokeMethod<bool>('cloudFolderEnabled', {'project': project}) ?? false);
+
+  @override
+  Future<void> cloudFolderSettings() async {
+    if (_apple) await _channel.invokeMethod<bool>('cloudFolderSettings');
+  }
+
+  @override
+  Future<String?> cloudFolderReveal(int project, {bool open = true}) async =>
+      _apple ? _channel.invokeMethod<String>('cloudFolderReveal', {'project': project, 'open': open}) : null;
 
   @override
   Future<void> secureDelete(String key) async {

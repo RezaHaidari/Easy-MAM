@@ -12,9 +12,9 @@ import Security
 
 /// Easy MAM Cloud sign-in in the system's secure web sheet (ASWebAuthenticationSession: the
 /// password is typed into the identity provider's page, never into the app), and the
-/// Keychain for the account's tokens (on Macs built only for this computer, a private
-/// file: see [useKeychain]). The macOS and iOS runners each have a copy of this
-/// file (macos/Runner and ios/Runner); keep them identical.
+/// Keychain for secrets on iOS (a private file on a Mac: see [useKeychain]). The macOS and
+/// iOS runners each have a copy of this file (macos/Runner and ios/Runner); keep them
+/// identical.
 final class CloudAuth: NSObject, ASWebAuthenticationPresentationContextProviding {
   static let shared = CloudAuth()
 
@@ -84,24 +84,11 @@ final class CloudAuth: NSObject, ASWebAuthenticationPresentationContextProviding
   private static let service = "dev.easymam.cloud"
 
   #if os(macOS)
-    /// On a Mac the Keychain trusts the app that saved an item by its code signature. An
-    /// app signed for a team keeps it from version to version, so the Keychain is used.
-    /// One signed only for this computer (local builds: "-") gets a new signature with every
-    /// build, and macOS would ask for the login password at each launch to let it read its
-    /// own item. Those builds keep the session in a file only this user can read instead.
-    private static let useKeychain: Bool = {
-      var code: SecStaticCode?
-      guard SecStaticCodeCreateWithPath(Bundle.main.bundleURL as CFURL, [], &code) == errSecSuccess,
-        let code
-      else { return false }
-      var info: CFDictionary?
-      guard
-        SecCodeCopySigningInformation(code, SecCSFlags(rawValue: kSecCSSigningInformation), &info)
-          == errSecSuccess,
-        let values = info as? [String: Any]
-      else { return false }
-      return values[kSecCodeInfoTeamIdentifier as String] != nil
-    }()
+    /// On a Mac the Keychain trusts the app that saved an item by its code signature, and
+    /// local builds get a new signature with every build: macOS would ask for the login
+    /// password at each launch. So a Mac keeps secrets in a file only this user can read;
+    /// the cloud session itself lives in the app group (CloudFolder), shared with Finder.
+    private static let useKeychain = false
 
     /// ~/Library/Application Support/<bundle id>/secure (0700), one file per key (0600).
     private static func file(_ key: String) -> URL? {
@@ -190,7 +177,7 @@ final class CloudAuth: NSObject, ASWebAuthenticationPresentationContextProviding
       Self.delete(args["key"] as? String ?? "")
       result(nil)
     default:
-      return false
+      return CloudFolder.handle(method, args, result)
     }
     return true
   }

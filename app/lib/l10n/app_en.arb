@@ -2143,5 +2143,14 @@
   "cloudCheckSomeDown": "The server answers, but some of its services are failing. This is on the server's side: try again later or tell your administrator.",
   "cloudCheckCopy": "Copy report",
   "cloudCheckCopied": "Report copied",
-  "cloudCheckAgain": "Check again"
+  "cloudCheckAgain": "Check again",
+  "cloudDriveTitleFinder": "Show in Finder",
+  "cloudDriveTitleFiles": "Show in the Files app",
+  "cloudDriveDescription": "Easy MAM appears under Locations, like Dropbox: files download when you open them, and files you add there upload.",
+  "cloudDriveOpen": "Open",
+  "cloudDriveShowFinder": "Show in Finder",
+  "cloudDriveShowFiles": "Show in Files",
+  "cloudDriveOffFinder": "Easy MAM is in Finder but turned off. Turn it on in System Settings → General → Login Items & Extensions → File Providers.",
+  "cloudDriveOffFiles": "Easy MAM is turned off in the Files app. Turn it on under Locations (Edit).",
+  "cloudDriveTurnOn": "Turn on…"
 }

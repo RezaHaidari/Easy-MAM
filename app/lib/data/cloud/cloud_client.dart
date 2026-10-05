@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import '../../core/json.dart';
 import 'cloud_models.dart';
+import 'shared_session.dart';
 
 /// A failed cloud request, with a message fit to show.
 class CloudException implements Exception {
@@ -99,6 +100,10 @@ class CloudClient {
 
   CloudSession? session;
 
+  /// Where the session is shared with another process (the Finder / Files extension), when
+  /// it is: its renewals are picked up, and this client renews only under its lock.
+  SharedSessionFile? shared;
+
   /// Called whenever the session's tokens change (to keep them), and with null when the
   /// server ended it.
   void Function(CloudSession? session)? onSession;
@@ -174,6 +179,11 @@ class CloudClient {
       );
     }
     final login = endpoint.toLowerCase().replaceFirst('/api/', '').startsWith('login/');
+    // The extension may have renewed the tokens (this copy's refresh token is used up then).
+    if (auth && shared != null && session != null) {
+      final renewed = await shared!.changed(server);
+      if (renewed != null && renewed.token.project.id == session!.token.project.id) session = renewed;
+    }
     var token = session?.token;
     if (auth) {
       if (token == null) throw const CloudException('Please sign in to Easy MAM Cloud.', status: 401);
@@ -389,49 +399,73 @@ class CloudClient {
   /// token the server just refused (then a newer one is used without asking again). Only a
   /// definite refusal ends the session; a network failure keeps it for the next try.
   Future<void> refresh({String? rejected}) {
+    final store = shared;
     return _refreshing ??= () async {
       try {
-        final current = session;
-        if (current == null) throw const CloudException('Please sign in again.', status: 401);
-        if (rejected != null && current.token.accessToken != rejected) return;
-        if (current.token.refreshExpires.isBefore(DateTime.now().toUtc())) {
-          _end();
-          throw const CloudException('Your session has expired. Please sign in again.', status: 401);
-        }
-        final Object? data;
-        try {
-          data = await send(
-            'POST',
-            'Login/RefreshLogin',
-            query: {'id_project': current.token.project.id},
-            body: {'refreshToken': ?current.token.refreshToken},
-            auth: false,
-          );
-        } on CloudException catch (e) {
-          if (const {400, 401, 403}.contains(e.status)) _end();
-          rethrow;
-        }
-        final body = asJsonMap(data);
-        final next = body['token'] is Map && body['accessToken'] == null ? asJsonMap(body['token']) : body;
-        if (next['accessToken'] is! String) {
-          _end();
-          throw const CloudException('Please sign in again.', status: 401);
-        }
-        final latest = session ?? current;
-        final token = CloudToken.fromJson({
-          ...latest.token.toJson(),
-          ...next,
-          // The pair rotates: a missing refresh token now lives only in the cookie.
-          'refreshToken': next['refreshToken'],
-          'refreshTokenExpiration': next['refreshTokenExpiration'] ?? latest.token.toJson()['refreshTokenExpiration'],
-          'user': next['user'] ?? latest.token.user.toJson(),
-          'project': next['project'] ?? latest.token.project.toJson(),
+        if (store == null) return await _renew(rejected);
+        await store.locked(() async {
+          // Renewed by the other process meanwhile: those tokens, not a second renewal.
+          final stored = await store.read(server);
+          final mine = session;
+          if (stored != null &&
+              mine != null &&
+              stored.token.project.id == mine.token.project.id &&
+              stored.token.accessToken != mine.token.accessToken) {
+            session = stored;
+            if (stored.token.accessToken != rejected &&
+                stored.token.accessExpires.isAfter(DateTime.now().toUtc().add(const Duration(seconds: 60)))) {
+              return;
+            }
+          }
+          await _renew(rejected);
+          // Written before the lock is let go, so the other process sees the new pair.
+          await store.write(server, session);
         });
-        _setSession(latest.copyWith(token: token, storeAuth: StoreAuth.fromJson(body['storeAuth'])));
       } finally {
         _refreshing = null;
       }
     }();
+  }
+
+  /// One `Login/RefreshLogin` (callers hold [_refreshing], and the shared lock when there is one).
+  Future<void> _renew(String? rejected) async {
+    final current = session;
+    if (current == null) throw const CloudException('Please sign in again.', status: 401);
+    if (rejected != null && current.token.accessToken != rejected) return;
+    if (current.token.refreshExpires.isBefore(DateTime.now().toUtc())) {
+      _end();
+      throw const CloudException('Your session has expired. Please sign in again.', status: 401);
+    }
+    final Object? data;
+    try {
+      data = await send(
+        'POST',
+        'Login/RefreshLogin',
+        query: {'id_project': current.token.project.id},
+        body: {'refreshToken': ?current.token.refreshToken},
+        auth: false,
+      );
+    } on CloudException catch (e) {
+      if (const {400, 401, 403}.contains(e.status)) _end();
+      rethrow;
+    }
+    final body = asJsonMap(data);
+    final next = body['token'] is Map && body['accessToken'] == null ? asJsonMap(body['token']) : body;
+    if (next['accessToken'] is! String) {
+      _end();
+      throw const CloudException('Please sign in again.', status: 401);
+    }
+    final latest = session ?? current;
+    final token = CloudToken.fromJson({
+      ...latest.token.toJson(),
+      ...next,
+      // The pair rotates: a missing refresh token now lives only in the cookie.
+      'refreshToken': next['refreshToken'],
+      'refreshTokenExpiration': next['refreshTokenExpiration'] ?? latest.token.toJson()['refreshTokenExpiration'],
+      'user': next['user'] ?? latest.token.user.toJson(),
+      'project': next['project'] ?? latest.token.project.toJson(),
+    });
+    _setSession(latest.copyWith(token: token, storeAuth: StoreAuth.fromJson(body['storeAuth'])));
   }
 
   // ---- outside the API ---------------------------------------------------------------------

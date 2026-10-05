@@ -30,6 +30,7 @@ class AppSettings {
     this.cloudLayout = FileLayout.large,
     this.cloudUploadFolder = defaultUploadFolder,
     this.cloudUploadFolderId,
+    this.cloudFolder = true,
     this.manualModels = false,
     this.autoInstalled = const [],
     this.pipeline = const {},
@@ -85,6 +86,7 @@ class AppSettings {
       cloudLayout: FileLayout.values.asNameMap()[j['cloud_layout']] ?? FileLayout.large,
       cloudUploadFolder: asStringOrNull(j['cloud_upload_folder']) ?? defaultUploadFolder,
       cloudUploadFolderId: j['cloud_upload_folder_id'] is num ? (j['cloud_upload_folder_id'] as num).toInt() : null,
+      cloudFolder: j['cloud_folder'] != false,
       manualModels: asBoolOr(j['manual_models'], false),
       autoInstalled: [
         for (final id in asJsonList(j['auto_installed']))
@@ -151,6 +153,9 @@ class AppSettings {
   final String cloudUploadFolder;
   final int? cloudUploadFolderId;
 
+  /// "Easy MAM Cloud" in Finder (Locations) and the Files app while signed in.
+  final bool cloudFolder;
+
   static const defaultUploadFolder = 'Uploads from Easy MAM AI';
 
   /// Until the production address is known: the test server's.
@@ -188,6 +193,7 @@ class AppSettings {
     FileLayout? cloudLayout,
     String? cloudUploadFolder,
     int? Function()? cloudUploadFolderId,
+    bool? cloudFolder,
     bool? manualModels,
     List<String>? autoInstalled,
     JsonMap? pipeline,
@@ -213,6 +219,7 @@ class AppSettings {
     cloudLayout: cloudLayout ?? this.cloudLayout,
     cloudUploadFolder: cloudUploadFolder ?? this.cloudUploadFolder,
     cloudUploadFolderId: cloudUploadFolderId != null ? cloudUploadFolderId() : this.cloudUploadFolderId,
+    cloudFolder: cloudFolder ?? this.cloudFolder,
     manualModels: manualModels ?? this.manualModels,
     autoInstalled: autoInstalled ?? this.autoInstalled,
     pipeline: pipeline ?? this.pipeline,
@@ -252,6 +259,7 @@ class AppSettings {
     'cloud_layout': cloudLayout.name,
     'cloud_upload_folder': cloudUploadFolder,
     'cloud_upload_folder_id': ?cloudUploadFolderId,
+    'cloud_folder': cloudFolder,
     'manual_models': manualModels,
     'auto_installed': autoInstalled,
     'pipeline': pipeline,

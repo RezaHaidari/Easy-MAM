@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,6 +9,7 @@ import '../../core/json.dart';
 import '../../data/cloud/cloud_api.dart';
 import '../../data/cloud/cloud_client.dart';
 import '../../data/cloud/cloud_models.dart';
+import '../../data/cloud/shared_session.dart';
 import '../settings/settings_controller.dart';
 import 'cloud_sign_in.dart';
 
@@ -89,7 +91,8 @@ final cloudApiProvider = Provider<CloudApi>((ref) => CloudApi(ref.watch(cloudCli
 
 final cloudAccountProvider = NotifierProvider<CloudAccount, CloudAccountState>(CloudAccount.new);
 
-/// The Easy MAM Cloud account: signing in and out, the saved session (in the Keychain), the
+/// The Easy MAM Cloud account: signing in and out, the saved session (shared with the
+/// Finder / Files extension on macOS and iOS; a private store elsewhere), the
 /// project's storage and the person's plan.
 class CloudAccount extends Notifier<CloudAccountState> {
   static const _secretKey = 'cloud.session';
@@ -126,6 +129,8 @@ class CloudAccount extends Notifier<CloudAccountState> {
   Future<void> _save(CloudSession? session) async {
     final platform = ref.read(platformServicesProvider);
     try {
+      // Shared with the Finder / Files extension (macOS, iOS).
+      if (_client.shared case final shared?) return await shared.write(_client.server, session);
       if (session == null) {
         await platform.secureDelete(_secretKey);
       } else {
@@ -139,11 +144,21 @@ class CloudAccount extends Notifier<CloudAccountState> {
   Future<void> _restore() async {
     if (!ref.mounted) return;
     CloudSession? saved;
+    final platform = ref.read(platformServicesProvider);
     try {
-      final raw = await ref.read(platformServicesProvider).secureRead(_secretKey);
-      if (raw != null) {
-        final j = asJsonMap(jsonDecode(raw));
-        if (j['server'] == _client.server) saved = CloudSession.fromJson(asJsonMap(j['session']));
+      // Where the Finder / Files extension can read (and renew) it too; an older session
+      // moves there by itself.
+      final dir = await platform.cloudSessionDirectory();
+      if (dir != null) {
+        final shared = SharedSessionFile(Directory(dir));
+        _client.shared = shared;
+        saved = await shared.read(_client.server);
+      } else {
+        final raw = await platform.secureRead(_secretKey);
+        if (raw != null) {
+          final j = asJsonMap(jsonDecode(raw));
+          if (j['server'] == _client.server) saved = CloudSession.fromJson(asJsonMap(j['session']));
+        }
       }
     } on Object {
       saved = null;

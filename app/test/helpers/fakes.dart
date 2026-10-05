@@ -272,6 +272,36 @@ class FakePlatformServices implements PlatformServices {
   @override
   Future<void> openFile(String path) async => launched.add(path);
 
+  /// The shared session folder (null: none, as on Windows and Linux).
+  String? sessionDirectory;
+
+  /// The project whose Finder folder is shown, and the signals sent to it.
+  int? cloudFolderProject;
+  final cloudFolderSignals = <int>[];
+
+  @override
+  Future<String?> cloudSessionDirectory() async => sessionDirectory;
+  @override
+  Future<bool> cloudFolderSync(int? project) async {
+    cloudFolderProject = project;
+    return project != null;
+  }
+
+  @override
+  Future<void> cloudFolderSignal(int project) async => cloudFolderSignals.add(project);
+
+  /// Whether the person turned the folder on (System Settings on a Mac).
+  bool cloudFolderOn = true;
+  @override
+  Future<bool> cloudFolderEnabled(int project) async => cloudFolderOn;
+  @override
+  Future<void> cloudFolderSettings() async => launched.add('cloud-folder-settings');
+  @override
+  Future<String?> cloudFolderReveal(int project, {bool open = true}) async {
+    if (open) launched.add('cloud-folder:$project');
+    return '/CloudStorage/EasyMAMAI-EasyMAMCloud';
+  }
+
   @override
   Future<void> init({required Iterable<String> mediaExtensions}) async {}
   @override

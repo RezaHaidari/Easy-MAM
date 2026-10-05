@@ -3287,4 +3287,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cloudCheckAgain => 'Check again';
+
+  @override
+  String get cloudDriveTitleFinder => 'Show in Finder';
+
+  @override
+  String get cloudDriveTitleFiles => 'Show in the Files app';
+
+  @override
+  String get cloudDriveDescription =>
+      'Easy MAM appears under Locations, like Dropbox: files download when you open them, and files you add there upload.';
+
+  @override
+  String get cloudDriveOpen => 'Open';
+
+  @override
+  String get cloudDriveShowFinder => 'Show in Finder';
+
+  @override
+  String get cloudDriveShowFiles => 'Show in Files';
+
+  @override
+  String get cloudDriveOffFinder =>
+      'Easy MAM is in Finder but turned off. Turn it on in System Settings → General → Login Items & Extensions → File Providers.';
+
+  @override
+  String get cloudDriveOffFiles => 'Easy MAM is turned off in the Files app. Turn it on under Locations (Edit).';
+
+  @override
+  String get cloudDriveTurnOn => 'Turn on…';
 }

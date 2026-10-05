@@ -46,6 +46,32 @@ The app can keep media in an Easy MAM Cloud project. The same public API serves 
   - Kinds and storage; the queue.
   - Files in the cloud and uploads in progress.
 
+## Easy MAM Cloud in Finder and the Files app
+
+Like Dropbox or iCloud Drive, the project appears as **Easy MAM Cloud** under Locations in Finder (macOS) and in the Files app (iOS). This uses the system's File Provider (`NSFileProviderReplicatedExtension`), so it is a real place on disk (`~/Library/CloudStorage/…` on a Mac) that every app can open and save to.
+
+- **On demand:** folders and files show at once, with their size and thumbnail; a file downloads when it is opened (or with *Download Now*). The system frees space by removing downloads not used lately; they stay listed.
+- **Two-way:**
+  - Files added there upload (in parts, then the server's checks).
+  - New folders, renames and moves go to the cloud.
+  - Delete moves files to the project's recycle bin; a deleted folder is deleted in the cloud.
+  - A file changed in place is uploaded as a new asset, and the old one goes to the recycle bin; it keeps its place and identity in Finder.
+  - Hidden files (`.DS_Store`, `~$…`), links and packages stay on this device.
+- **Cloud changes:** the extension lists again the folders looked into lately (up to 150), when the app signals it. That happens every 3 minutes while the app runs, when the app comes back to the foreground, and soon after the app's own uploads, new folders and deletes. With the app closed, the folder shows what it last saw, and opening and saving still work.
+- **When it shows:** while signed in, for the project signed in to. It can be turned off in Settings → Cloud (*Show in Finder* / *Show in the Files app*), which also has *Open*; the Cloud tab has a *Show in Finder* button. Signing out removes it; the system keeps downloaded files and unsent changes in a recovery folder.
+
+**How it works:**
+- `native/CloudFileProvider/` is one Swift extension for both platforms:
+  - `FileProviderExtension.swift`: listing, changes, downloads, uploads, rename, move, delete and thumbnails.
+  - `CloudAPI.swift`: the same endpoints as the app.
+  - `CloudItem.swift`: identifiers `bin-<id>` and `asset-<id>`.
+  - `ItemIndex.swift`: what each folder held at the last look.
+  - `SharedSession.swift`: the shared session.
+- **Shared session:** `Runner/CloudFolder.swift` registers the domain (`easymam-p<project>`) and gives the app the app group's `Session` folder. There the app (`lib/data/cloud/shared_session.dart`) and the extension keep one `cloud.session`. Refresh tokens work once, so either side renews only while holding `cloud.session.lock` (created exclusively; one older than 30 s is stale). It reads the file again first, in case the other side already renewed, and writes the new tokens before letting go. A session saved the older way moves there by itself on first launch.
+- `lib/features/cloud/cloud_drive.dart` keeps the domain in step with the account and the setting, and sends the signals.
+- **Signing:** the extension loads only in a team-signed app. Both projects use automatic signing with team `W8628V4446`. The app groups are `W8628V4446.dev.easymam.easyMam` (macOS, no provisioning profile needed) and `group.dev.easymam.easyMam` (iOS). `scripts/add_file_provider.sh macos|ios` (re)creates the targets, embeds the extension and sets the signing. With a free (personal) team, iOS profiles last 7 days, so the iPhone build has to be installed again each week; Macs need no profile. Builds for other people's Macs need a paid team's Developer ID signature and notarization.
+- **Windows and Linux** come next: the Cloud Files API (a sync root, like OneDrive) and a FUSE or synced folder.
+
 ## Signing in
 
 Sign-in follows the Identity API's browser flow, as in the web app (`src/cloud/identity.ts`):
@@ -69,7 +95,7 @@ To have servers use the app's own address, allow it in the Identity API configur
 - Logto's post-sign-out redirect URIs: add `easymam://auth/signed-out` to end the provider session from the app as well.
 
 **Session.**
-- **Storage:** the project session lives in the Keychain on iOS and on Macs where the app is signed for a team. A Mac build signed only for this computer (`CODE_SIGN_IDENTITY = "-"`) gets a new signature with every build, and macOS would ask for the login password at each launch. Those builds keep the session in `~/Library/Application Support/<bundle id>/secure/` instead (folder 0700, files 0600). Elsewhere it is a file only the user can read. It holds:
+- **Storage:** on macOS and iOS the project session lives in the app group's `Session/cloud.session`, shared with the Finder / Files extension (see above). The Keychain is not used on a Mac: local builds get a new signature with every build, and macOS would ask for the login password at each launch. Elsewhere it is a file only the user can read. It holds:
   - the access and refresh tokens and their expiry,
   - the EMS Store credential,
   - the refresh cookie the server sets on `/api/Login`.

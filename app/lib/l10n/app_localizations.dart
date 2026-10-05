@@ -5760,6 +5760,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check again'**
   String get cloudCheckAgain;
+
+  /// No description provided for @cloudDriveTitleFinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in Finder'**
+  String get cloudDriveTitleFinder;
+
+  /// No description provided for @cloudDriveTitleFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in the Files app'**
+  String get cloudDriveTitleFiles;
+
+  /// No description provided for @cloudDriveDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy MAM appears under Locations, like Dropbox: files download when you open them, and files you add there upload.'**
+  String get cloudDriveDescription;
+
+  /// No description provided for @cloudDriveOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get cloudDriveOpen;
+
+  /// No description provided for @cloudDriveShowFinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in Finder'**
+  String get cloudDriveShowFinder;
+
+  /// No description provided for @cloudDriveShowFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in Files'**
+  String get cloudDriveShowFiles;
+
+  /// No description provided for @cloudDriveOffFinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy MAM is in Finder but turned off. Turn it on in System Settings → General → Login Items & Extensions → File Providers.'**
+  String get cloudDriveOffFinder;
+
+  /// No description provided for @cloudDriveOffFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy MAM is turned off in the Files app. Turn it on under Locations (Edit).'**
+  String get cloudDriveOffFiles;
+
+  /// No description provided for @cloudDriveTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on…'**
+  String get cloudDriveTurnOn;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

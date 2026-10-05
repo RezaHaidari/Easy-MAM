@@ -23,6 +23,7 @@ import '../library/library_controller.dart';
 import '../library/media_import.dart';
 import 'cloud_account.dart';
 import 'cloud_downloads.dart';
+import 'cloud_drive.dart';
 import 'cloud_folder.dart';
 import 'cloud_uploads.dart';
 import '../settings/settings_controller.dart';
@@ -132,6 +133,7 @@ class _CloudPageState extends ConsumerState<CloudPage> {
       } else {
         final parent = target.lastOrNull?.id;
         await ref.read(cloudApiProvider).createBin(name, parent: parent ?? 0);
+        ref.read(cloudDriveProvider.notifier).changed();
         ref.invalidate(cloudBinsProvider(parent));
       }
     } on CloudException catch (e) {
@@ -196,6 +198,14 @@ class _CloudPageState extends ConsumerState<CloudPage> {
                 onChanged: (l) =>
                     unawaited(ref.read(settingsProvider.notifier).update((s) => s.copyWith(cloudLayout: l))),
               ),
+              if (ref.watch(cloudDriveProvider.select((d) => d.shown)))
+                IconButton(
+                  tooltip: ref.watch(platformServicesProvider).isMobile
+                      ? l10n.cloudDriveShowFiles
+                      : l10n.cloudDriveShowFinder,
+                  icon: const Icon(Icons.folder_open_rounded),
+                  onPressed: () => unawaited(ref.read(cloudDriveProvider.notifier).open()),
+                ),
               IconButton(
                 tooltip: l10n.shareManage,
                 icon: const Icon(Icons.link_rounded),
@@ -263,6 +273,7 @@ class _CloudPageState extends ConsumerState<CloudPage> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             const SizedBox(height: Gap.sm),
+                            const _DriveOffNotice(),
                             _Breadcrumbs(path: _path, onOpen: _up),
                             Expanded(child: _content(folder)),
                           ],
@@ -273,6 +284,7 @@ class _CloudPageState extends ConsumerState<CloudPage> {
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      const _DriveOffNotice(),
                       _Breadcrumbs(path: _path, onOpen: _up),
                       Expanded(child: _content(folder)),
                     ],
@@ -764,6 +776,45 @@ class _Breadcrumbs extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The Finder / Files folder was added but is still off (a Mac asks the person to turn a
+/// new one on): one line, with the way to turn it on.
+class _DriveOffNotice extends ConsumerWidget {
+  const _DriveOffNotice();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final drive = ref.watch(cloudDriveProvider);
+    if (!drive.shown || drive.enabled) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final mobile = ref.watch(platformServicesProvider).isMobile;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(Gap.lg, 0, Gap.lg, Gap.sm),
+      padding: const EdgeInsets.fromLTRB(Gap.md, Gap.xs, Gap.xs, Gap.xs),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.secondaryContainer.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.folder_off_outlined, size: 18, color: theme.colorScheme.onSecondaryContainer),
+          const SizedBox(width: Gap.sm),
+          Expanded(
+            child: Text(
+              mobile ? l10n.cloudDriveOffFiles : l10n.cloudDriveOffFinder,
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSecondaryContainer),
+            ),
+          ),
+          TextButton(
+            onPressed: () => unawaited(ref.read(cloudDriveProvider.notifier).openSettings()),
+            child: Text(l10n.cloudDriveTurnOn),
+          ),
+        ],
       ),
     );
   }

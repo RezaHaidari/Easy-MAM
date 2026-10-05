@@ -16,6 +16,7 @@ import '../library/media_files.dart';
 import '../../domain/entities/app_settings.dart';
 import '../settings/settings_controller.dart';
 import 'cloud_account.dart';
+import 'cloud_drive.dart';
 
 enum UploadStage {
   /// Waiting for a free slot.
@@ -470,6 +471,8 @@ class CloudUploads extends Notifier<CloudUploadsState> {
           (u) => u.copyWith(stage: UploadStage.done, check: () => 'Completed', assetId: check.assetId),
           now: true,
         );
+        // Finder / Files show it soon.
+        ref.read(cloudDriveProvider.notifier).changed();
         return;
       }
       if (check.failed) {

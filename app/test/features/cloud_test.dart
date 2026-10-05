@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:easy_mam/data/cloud/cloud_api.dart';
 import 'package:easy_mam/data/cloud/cloud_client.dart';
+import 'package:easy_mam/data/cloud/cloud_models.dart';
+import 'package:easy_mam/data/cloud/shared_session.dart';
 import 'package:easy_mam/domain/entities/app_settings.dart';
 import 'package:easy_mam/domain/entities/library_source.dart';
 import 'package:easy_mam/domain/entities/video_item.dart';
@@ -147,6 +149,51 @@ void main() {
     expect(ended, isNull);
   });
 
+  test('a session shared with the Finder extension is renewed once, and each side uses the other\'s renewal', () async {
+    final dir = Directory.systemTemp.createTempSync('emai_shared');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final app = CloudClient(cloud.url)..shared = SharedSessionFile(dir);
+    addTearDown(app.close);
+    app.pendingCookies['EasyMamRefresh'] = 'cookie-1';
+    cloud.refreshCookie = 'cookie-1';
+    final token = (await CloudApi(app).exchangeCode('/api/Login/ExchangeCode', 'good-code')).token!;
+    app.begin(token);
+    // Both hold a token that has run out (the refresh cookie works once).
+    final expired = app.session!.copyWith(
+      token: CloudToken.fromJson({...token.toJson(), 'accessTokenExpiration': '2020-01-01T00:00:00.000Z'}),
+    );
+    app.session = expired;
+    await app.shared!.write(app.server, expired);
+    // The extension: another process with its own reader of the same file.
+    final extension = CloudClient(cloud.url)..shared = SharedSessionFile(dir);
+    addTearDown(extension.close);
+    extension.session = await extension.shared!.read(cloud.url);
+    expect(extension.session, isNotNull);
+
+    final results = await Future.wait([CloudApi(app).bins(), CloudApi(extension).bins()]);
+    expect(results.map((r) => r.length), [2, 2]);
+    expect(cloud.refreshes, 1); // the second one used the first one's new tokens
+    expect(app.session!.token.accessToken, extension.session!.token.accessToken);
+    final stored = await SharedSessionFile(dir).read(cloud.url);
+    expect(stored!.token.accessToken, app.session!.token.accessToken);
+    expect(stored.cookies['EasyMamRefresh'], cloud.refreshCookie);
+
+    // The extension renews again later; the app picks that up instead of using its spent cookie.
+    final later = extension.session!.copyWith(
+      token: CloudToken.fromJson({
+        ...extension.session!.token.toJson(),
+        'accessTokenExpiration': '2020-01-01T00:00:00.000Z',
+      }),
+    );
+    extension.session = later;
+    await CloudApi(extension).bins();
+    expect(cloud.refreshes, 2);
+    await Future<void>.delayed(const Duration(milliseconds: 1100)); // file times have 1 s steps on some systems
+    await CloudApi(app).bins();
+    expect(cloud.refreshes, 2);
+    expect(app.session!.token.accessToken, extension.session!.token.accessToken);
+  });
+
   test('folders and pages of files are read from the cloud', () async {
     final h = harness();
     h.platform.onAuthenticate = (_) async => '${CloudSignIn.appCallback}?code=good-code';
@@ -273,18 +320,21 @@ void main() {
     await eventually(() => c.read(cloudAccountProvider).phase, (p) => p == CloudPhase.signedOut);
     await c.read(cloudAccountProvider.notifier).signIn();
     final store = c.read(libraryProvider).store;
-    c
-        .read(cloudUploadsProvider.notifier)
-        .uploadToFolders([for (final id in ['a', 'b']) (store.get(id)!, folderPathFor(source, store.get(id)!.path))]);
+    c.read(cloudUploadsProvider.notifier).uploadToFolders([
+      for (final id in ['a', 'b']) (store.get(id)!, folderPathFor(source, store.get(id)!.path)),
+    ]);
     final done = await eventually(
       () => c.read(cloudUploadsProvider).uploads,
       (u) => u.length == 2 && u.every((x) => x.stage == UploadStage.done || x.stage == UploadStage.failed),
     );
     expect(done.map((u) => u.error), [null, null]);
-    expect({for (final u in done) u.name: u.binName}, {
-      'sea.mp4': '${AppSettings.defaultUploadFolder} / Holiday',
-      'boat.mp4': '${AppSettings.defaultUploadFolder} / Holiday / Day 1',
-    });
+    expect(
+      {for (final u in done) u.name: u.binName},
+      {
+        'sea.mp4': '${AppSettings.defaultUploadFolder} / Holiday',
+        'boat.mp4': '${AppSettings.defaultUploadFolder} / Holiday / Day 1',
+      },
+    );
     // One folder each, nested as on disk.
     int bin(String name, int? parent) =>
         cloud.bins.singleWhere((b) => b['name'] == name && b['id_parent_bin'] == parent)['id_bin']! as int;
@@ -292,7 +342,9 @@ void main() {
     final holiday = bin('Holiday', root);
     bin('Day 1', holiday);
     // Already on its way or uploaded: not queued again.
-    c.read(cloudUploadsProvider.notifier).uploadToFolders([(store.get('a')!, ['Holiday'])]);
+    c.read(cloudUploadsProvider.notifier).uploadToFolders([
+      (store.get('a')!, ['Holiday']),
+    ]);
     expect(c.read(cloudUploadsProvider).uploads, hasLength(2));
   });
 }

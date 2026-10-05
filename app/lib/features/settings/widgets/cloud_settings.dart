@@ -8,7 +8,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../shared/widgets/section_card.dart';
+import '../../../app/providers.dart';
 import '../../cloud/cloud_account.dart';
+import '../../cloud/cloud_drive.dart';
 import '../../cloud/widgets/cloud_diagnostics.dart';
 import '../../cloud/widgets/cloud_sign_in_view.dart';
 import '../../cloud/widgets/cloud_widgets.dart';
@@ -60,6 +62,8 @@ class CloudSettings extends ConsumerWidget {
     }
     final plan = state.plan;
     final quota = state.quota;
+    final drive = ref.watch(cloudDriveProvider);
+    final mobile = ref.watch(platformServicesProvider).isMobile;
     final project = state.project!;
     return SectionCard(
       title: l10n.sectionCloud,
@@ -114,6 +118,38 @@ class CloudSettings extends ConsumerWidget {
             title: l10n.cloudStorage,
             keywords: const ['storage', 'space', 'quota'],
             control: SizedBox(width: 220, child: StorageMeter(quota: quota)),
+          ),
+        if (drive.available)
+          SettingRow(
+            title: mobile ? l10n.cloudDriveTitleFiles : l10n.cloudDriveTitleFinder,
+            description:
+                drive.error ??
+                (drive.shown && !drive.enabled
+                    ? (mobile ? l10n.cloudDriveOffFiles : l10n.cloudDriveOffFinder)
+                    : drive.shown && drive.path != null
+                    ? drive.path
+                    : l10n.cloudDriveDescription),
+            keywords: const ['finder', 'files', 'folder', 'sync', 'dropbox', 'drive', 'locations'],
+            control: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (drive.shown && !drive.enabled)
+                  FilledButton.tonal(
+                    onPressed: () => unawaited(ref.read(cloudDriveProvider.notifier).openSettings()),
+                    child: Text(l10n.cloudDriveTurnOn),
+                  )
+                else if (drive.shown)
+                  TextButton(
+                    onPressed: () => unawaited(ref.read(cloudDriveProvider.notifier).open()),
+                    child: Text(l10n.cloudDriveOpen),
+                  ),
+                Switch(
+                  value: ref.watch(settingsProvider.select((s) => s.cloudFolder)),
+                  onChanged: (v) =>
+                      unawaited(ref.read(settingsProvider.notifier).update((s) => s.copyWith(cloudFolder: v))),
+                ),
+              ],
+            ),
           ),
         serverRow,
         SettingRow(

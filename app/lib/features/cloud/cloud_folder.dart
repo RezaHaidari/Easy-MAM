@@ -6,6 +6,7 @@ import '../../data/cloud/cloud_api.dart';
 import '../../data/cloud/cloud_client.dart';
 import '../../data/cloud/cloud_models.dart';
 import 'cloud_account.dart';
+import 'cloud_drive.dart';
 
 /// A cloud folder (bin) to show; [id] null is the top of the library.
 typedef CloudFolderKey = ({int? id, String name});
@@ -159,6 +160,7 @@ class CloudFolder extends Notifier<CloudFolderState> {
   /// Takes [ids] out of the cloud.
   Future<void> delete(List<int> ids) async {
     await _api.deleteAssets(ids);
+    ref.read(cloudDriveProvider.notifier).changed();
     if (!ref.mounted) return;
     state = state.copyWith(
       assets: [
@@ -171,6 +173,7 @@ class CloudFolder extends Notifier<CloudFolderState> {
 
   Future<void> createFolder(String name) async {
     await _api.createBin(name, parent: folder.id ?? 0);
+    ref.read(cloudDriveProvider.notifier).changed();
     ref.invalidate(cloudBinsProvider(folder.id));
     await refresh();
   }
