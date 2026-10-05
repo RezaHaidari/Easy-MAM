@@ -255,4 +255,20 @@ extension CloudFeatures on CloudApi {
       (data['totalCount'] as num?)?.toInt() ?? 0,
     );
   }
+
+  // ---- folders and files kept in step with a folder on disk ----------------------------------
+
+  Future<void> renameBin(int id, String name) =>
+      client.send('PUT', 'Bin/editBin', query: {'id_bin': id, 'new_name': name});
+
+  Future<void> moveBins(List<int> ids, int parent) =>
+      client.send('PUT', 'Bin/moveBin', query: {'id_parent_bin': parent}, body: ids);
+
+  Future<void> deleteBin(int id) => client.delete('Bin/deleteBin', query: {'id_bin': id});
+
+  Future<void> renameAsset(int id, String name, {String description = ''}) =>
+      client.post('Asset/editAsset', query: {'id_asset': id, 'new_name': name, 'description': description});
+
+  Future<void> moveAssets(List<int> ids, int bin) =>
+      client.post('Asset/moveAsset', query: {'id_parent_bin': bin}, body: ids);
 }

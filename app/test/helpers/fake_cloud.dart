@@ -60,6 +60,10 @@ class FakeCloud {
   ];
   final invitations = <Map<String, Object?>>[];
 
+  /// Asset id → its content (downloads); assets sent to the recycle bin.
+  final files = <int, List<int>>{};
+  final deleted = <Map<String, Object?>>[];
+
   /// Uploads: session -> received parts; storage -> bytes.
   final sessions = <String, Map<String, Object?>>{};
   final stored = <String, List<int>>{};
@@ -221,6 +225,49 @@ class FakeCloud {
         }
       case ('GET', '/api/Login/ProjectLicense'):
         if (authorized()) send({'status': 'Active', 'expiresAt': '2027-01-31T00:00:00Z', 'lmIdentityLinked': true});
+      case ('POST', '/api/Asset/Download'):
+        if (authorized()) send({'url': '/files/${q['id_asset']}', 'fileName': 'download'});
+      case ('GET', final p) when p.startsWith('/files/'):
+        final id = int.parse(p.substring(7));
+        res.add(files[id] ?? utf8.encode('content-$id'));
+      case ('PUT', '/api/Bin/editBin'):
+        if (authorized()) {
+          bins.singleWhere((b) => '${b['id_bin']}' == q['id_bin'])['name'] = q['new_name'];
+          send(1);
+        }
+      case ('PUT', '/api/Bin/moveBin'):
+        if (authorized()) {
+          final parent = int.parse(q['id_parent_bin']!);
+          for (final id in json()! as List) {
+            bins.singleWhere((b) => b['id_bin'] == id)['id_parent_bin'] = parent == 0 ? null : parent;
+          }
+          send(1);
+        }
+      case ('DELETE', '/api/Bin/deleteBin'):
+        if (authorized()) {
+          bins.removeWhere((b) => '${b['id_bin']}' == q['id_bin']);
+          send(1);
+        }
+      case ('POST', '/api/Asset/editAsset'):
+        if (authorized()) {
+          assets.singleWhere((a) => '${a['id_asset']}' == q['id_asset'])['name'] = q['new_name'];
+          send(1);
+        }
+      case ('POST', '/api/Asset/moveAsset'):
+        if (authorized()) {
+          final parent = int.parse(q['id_parent_bin']!);
+          for (final id in json()! as List) {
+            assets.singleWhere((a) => a['id_asset'] == id)['id_parent_bin'] = parent;
+          }
+          send(1);
+        }
+      case ('POST', '/api/Asset/deleteAsset'):
+        if (authorized()) {
+          final ids = (json()! as List).toSet();
+          deleted.addAll(assets.where((a) => ids.contains(a['id_asset'])));
+          assets.removeWhere((a) => ids.contains(a['id_asset']));
+          send(ids.length);
+        }
       case ('GET', '/api/Bin/getSubBinList'):
         if (authorized()) {
           final parent = int.tryParse(q['id_parent_bin'] ?? '');
@@ -295,13 +342,19 @@ class FakeCloud {
           final checks = (s['checks'] as int) + 1;
           s['checks'] = checks;
           final done = checks >= checksUntilDone;
-          if (done) {
+          final id = 900 + sessions.keys.toList().indexOf(q['operationId']!.substring(3)) + 1;
+          if (checks == checksUntilDone) {
             assets.add({
-              'id_asset': 900 + sessions.length,
+              'id_asset': id,
               'name': s['name'],
               'type': 'Video',
               'id_parent_bin': s['bin'],
+              'file_size': s['size'],
             });
+            final session = q['operationId']!.substring(3);
+            files[id] = [
+              for (var n = 1; stored.containsKey('/storage/$session/$n'); n++) ...stored['/storage/$session/$n']!,
+            ];
           }
           send({
             'operationId': q['operationId'],
@@ -309,7 +362,7 @@ class FakeCloud {
             'fileName': s['name'],
             'canRetry': false,
             'canCancel': !done,
-            if (done) 'assetId': 900 + sessions.length,
+            if (done) 'assetId': id,
           });
         } else if (!res.headers.contentType.toString().contains('json')) {
           send({'detail': 'not found'}, status: 404);

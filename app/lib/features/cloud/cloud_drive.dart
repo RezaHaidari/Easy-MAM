@@ -1,11 +1,15 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
 
 import '../../app/providers.dart';
+import '../../data/cloud/cloud_sync_engine.dart';
 import '../settings/settings_controller.dart';
 import 'cloud_account.dart';
+import 'cloud_sync_host.dart';
 
 /// "Easy MAM Cloud" in Finder (Locations) and the Files app.
 class CloudDriveState {
@@ -70,15 +74,22 @@ class CloudDrive extends Notifier<CloudDriveState> with WidgetsBindingObserver {
   Future<void> _apply() async {
     if (!ref.mounted) return;
     final platform = ref.read(platformServicesProvider);
-    if (await platform.cloudSessionDirectory() == null) {
-      if (ref.mounted) state = const CloudDriveState();
-      return;
-    }
     final account = ref.read(cloudAccountProvider);
     // Still finding out whether there is a session: nothing changes yet (removing the folder
     // would drop what was downloaded into it).
-    if (!const {CloudPhase.signedIn, CloudPhase.signedOut}.contains(account.phase)) return;
+    final settled = const {CloudPhase.signedIn, CloudPhase.signedOut}.contains(account.phase);
     final project = account.signedIn && ref.read(settingsProvider).cloudFolder ? account.project?.id : null;
+    if (await platform.cloudSessionDirectory() == null) {
+      // Windows and Linux: the app serves the folder itself.
+      final native = ref.read(syncRootNativeProvider);
+      if (native == null || !await native.available()) {
+        if (ref.mounted) state = const CloudDriveState();
+        return;
+      }
+      if (settled) await _host(native, project);
+      return;
+    }
+    if (!settled) return;
     try {
       final shown = await platform.cloudFolderSync(project);
       final path = shown && project != null ? await platform.cloudFolderReveal(project, open: false) : null;
@@ -94,9 +105,52 @@ class CloudDrive extends Notifier<CloudDriveState> with WidgetsBindingObserver {
     if (_project != null) _poll = Timer.periodic(pollEvery, (_) => _signal());
   }
 
+  // ---- Windows and Linux --------------------------------------------------------------------
+
+  CloudSyncHost? _syncHost;
+
+  /// Serves the folder for [project] (null: takes it away).
+  Future<void> _host(SyncRootNative native, int? project) async {
+    final current = _syncHost;
+    if (current != null && current.project != project) {
+      _syncHost = null;
+      // Signed out or turned off: gone from the sidebar and the disk too.
+      await current.stop(unregister: true).catchError((Object _) {});
+    }
+    _poll?.cancel();
+    if (project == null) {
+      _project = null;
+      if (ref.mounted) state = const CloudDriveState(available: true);
+      return;
+    }
+    try {
+      if (_syncHost == null) {
+        final host = CloudSyncHost(
+          native,
+          CloudSyncEngine(
+            ref.read(cloudApiProvider),
+            cacheDir: Directory(p.join(ref.read(appPathsProvider).cacheDir.path, 'cloud-folder')),
+            windowsNames: Platform.isWindows,
+          ),
+          root: CloudSyncHost.defaultRoot(),
+          project: project,
+        );
+        await host.start();
+        _syncHost = host;
+      }
+      _project = project;
+      if (ref.mounted) state = CloudDriveState(available: true, shown: true, path: _syncHost!.root);
+      _poll = Timer.periodic(pollEvery, (_) => _signal());
+    } on Object catch (e) {
+      _project = null;
+      if (ref.mounted) state = CloudDriveState(available: true, error: '$e');
+    }
+  }
+
   Future<void> _signal() async {
     final project = _project;
     if (project == null) return;
+    if (_syncHost case final host?) return host.poll();
     try {
       await ref.read(platformServicesProvider).cloudFolderSignal(project);
     } on Object {
@@ -119,6 +173,8 @@ class CloudDrive extends Notifier<CloudDriveState> with WidgetsBindingObserver {
   Future<void> open() async {
     if (!state.enabled) return openSettings();
     final project = _project;
-    if (project != null) await ref.read(platformServicesProvider).cloudFolderReveal(project);
+    if (project == null) return;
+    if (_syncHost case final host?) return ref.read(platformServicesProvider).openFile(host.root);
+    await ref.read(platformServicesProvider).cloudFolderReveal(project);
   }
 }

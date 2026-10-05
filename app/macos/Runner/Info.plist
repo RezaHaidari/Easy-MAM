@@ -6,8 +6,11 @@
 	<string>$(EM_APP_GROUP)</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>LSHasLocalizedDisplayName</key>
+	<true/>
+	<!-- Matches the app's file name; the name shown is the localized one (en.lproj/InfoPlist.strings: Easy MAM). -->
 	<key>CFBundleDisplayName</key>
-	<string>Easy MAM</string>
+	<string>Easy MAM AI</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIconFile</key>

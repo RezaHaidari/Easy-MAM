@@ -38,6 +38,7 @@
 		AB4FA18DB39D31E8F646C6C1 /* CloudAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC1760E55EA2938DCCE288E9 /* CloudAuth.swift */; };
 		B55A879D2E1D6608C8A5758E /* FileProvider.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AEB97B042828A3FE8991ADFD /* FileProvider.framework */; };
 		D57CC605FEACCF13B4A7CEBC /* SharedSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D77433ED53FA31820C0FF74 /* SharedSession.swift */; };
+		DCDADBDCADD46E3AECA27CD6 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 73B032EA218CBB3A89132FF6 /* InfoPlist.strings */; };
 		E07A55D18F9E3062CB330A76 /* CloudItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4033D9AF44F7231538F6ABF8 /* CloudItem.swift */; };
 		F0CE133B5FA71B4C51A70A82 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9A15BE60CCE8E47F760E3805 /* Pods_RunnerTests.framework */; };
 /* End PBXBuildFile section */
@@ -122,6 +123,7 @@
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
 		9A15BE60CCE8E47F760E3805 /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		9E935A486D911C5BE676B723 /* CloudFileProvider.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CloudFileProvider.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A857C3E65574345DCB7C3FE2 /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		AAC24DD85490930091C38E90 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AEB97B042828A3FE8991ADFD /* FileProvider.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = FileProvider.framework; path = System/Library/Frameworks/FileProvider.framework; sourceTree = SDKROOT; };
 		AF9147C96A83B2B38BD081D1 /* ItemIndex.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ItemIndex.swift; sourceTree = "<group>"; };
@@ -239,6 +241,7 @@
 				33BA886A226E78AF003329D5 /* Configs */,
 				FC1760E55EA2938DCCE288E9 /* CloudAuth.swift */,
 				5F9340BC671237813E2EB2D6 /* CloudFolder.swift */,
+				73B032EA218CBB3A89132FF6 /* InfoPlist.strings */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -447,6 +450,7 @@
 			files = (
 				33CC10F32044A3C60003C045 /* Assets.xcassets in Resources */,
 				33CC10F62044A3C60003C045 /* MainMenu.xib in Resources */,
+				DCDADBDCADD46E3AECA27CD6 /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -635,6 +639,14 @@
 			);
 			name = MainMenu.xib;
 			path = Runner;
+			sourceTree = "<group>";
+		};
+		73B032EA218CBB3A89132FF6 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A857C3E65574345DCB7C3FE2 /* en */,
+			);
+			name = InfoPlist.strings;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */

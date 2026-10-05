@@ -3,7 +3,9 @@ import 'dart:io';
 import 'package:easy_mam/domain/entities/app_settings.dart';
 import 'package:easy_mam/features/cloud/cloud_account.dart';
 import 'package:easy_mam/features/cloud/cloud_drive.dart';
+import 'package:easy_mam/data/cloud/cloud_sync_engine.dart';
 import 'package:easy_mam/features/cloud/cloud_sign_in.dart';
+import 'package:easy_mam/features/cloud/cloud_sync_host.dart';
 import 'package:easy_mam/features/settings/settings_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -84,4 +86,62 @@ void main() {
     expect(h.platform.cloudFolderProject, isNull);
     expect(File('${dir.path}/cloud.session').existsSync(), isFalse);
   });
+
+  test('on Windows and Linux the app serves the folder: it answers, passes cloud changes on, and goes', () async {
+    final native = _FakeSyncRoot();
+    final h = harness();
+    h.platform.onAuthenticate = (_) async => '${CloudSignIn.appCallback}?code=good-code';
+    final c = ProviderContainer(overrides: [...h.overrides(), syncRootNativeProvider.overrideWithValue(native)]);
+    addTearDown(c.dispose);
+    final sub = c.listen(cloudDriveProvider, (_, _) {});
+    addTearDown(sub.close);
+    await eventually(() => c.read(cloudAccountProvider).phase, (p) => p == CloudPhase.signedOut);
+    expect(native.started, isNull);
+
+    await c.read(cloudAccountProvider.notifier).signIn();
+    final shown = await eventually(() => c.read(cloudDriveProvider), (d) => d.shown);
+    expect(shown.path, endsWith('Easy MAM'));
+    expect(native.started, (shown.path, 'Easy MAM', 7));
+
+    // The native side asks; the engine answers from the cloud.
+    final top = (await native.ask('list', {'path': ''}))! as List;
+    expect(top.map((e) => (e as Map)['name']), unorderedEquals(['Projects', 'Archive']));
+    await native.ask('list', {'path': 'Projects'});
+    final file = (await native.ask('fetch', {'path': 'Projects/clip2.mp4'}))! as String;
+    expect(File(file).readAsStringSync(), 'content-102');
+    await expectLater(native.ask('list', {'path': 'Nowhere/else'}), throwsA(anything));
+
+    // A change in the cloud reaches the native side on the next look.
+    cloud.assets.add({'id_asset': 700, 'name': 'late.mp4', 'type': 'Video', 'id_parent_bin': 10});
+    c.read(cloudDriveProvider.notifier).changed();
+    await eventually(() => native.applied, (a) => a.isNotEmpty, tries: 300);
+    expect(native.applied.single.$1, 'Projects');
+    expect(native.applied.single.$2.added.single.name, 'late.mp4');
+
+    await c.read(cloudAccountProvider.notifier).signOut();
+    await eventually(() => native.stopped, (s) => s != null);
+    expect(native.stopped, isTrue); // unregistered: gone from the sidebar and the disk
+    expect(c.read(cloudDriveProvider).shown, isFalse);
+  });
+}
+
+class _FakeSyncRoot implements SyncRootNative {
+  (String, String, int)? started;
+  bool? stopped;
+  final applied = <(String, SyncChanges)>[];
+  Future<Object?> Function(String, Map<String, Object?>)? _handler;
+
+  Future<Object?> ask(String method, Map<String, Object?> args) => _handler!(method, args);
+
+  @override
+  Future<bool> available() async => true;
+  @override
+  Future<void> start({required String root, required String name, required int project}) async =>
+      started = (root, name, project);
+  @override
+  Future<void> stop({bool unregister = false}) async => stopped = unregister;
+  @override
+  Future<void> apply(String path, SyncChanges changes) async => applied.add((path, changes));
+  @override
+  void setHandler(Future<Object?> Function(String method, Map<String, Object?> args)? handler) => _handler = handler;
 }

@@ -83,6 +83,17 @@ runner_group = project.main_group.children.find { |g| g.display_name == 'Runner'
 folder_ref = runner_group.files.find { |f| f.path == 'CloudFolder.swift' } || runner_group.new_reference('CloudFolder.swift')
 runner.source_build_phase.add_file_reference(folder_ref, true) unless runner.source_build_phase.files_references.include?(folder_ref)
 
+# macOS: Finder names the app (and its location under Locations) by its localized display
+# name, "Easy MAM" (Runner/en.lproj/InfoPlist.strings; LSHasLocalizedDisplayName in Info.plist).
+if osx
+  strings = runner_group.children.find { |c| c.display_name == 'InfoPlist.strings' }
+  unless strings
+    strings = runner_group.new_variant_group('InfoPlist.strings')
+    strings.new_reference('en.lproj/InfoPlist.strings').name = 'en'
+  end
+  runner.resources_build_phase.add_file_reference(strings, true) unless runner.resources_build_phase.files_references.include?(strings)
+end
+
 runner.add_dependency(ext) unless runner.dependencies.any? { |d| d.target == ext }
 embed = runner.copy_files_build_phases.find { |p| p.name == 'Embed Foundation Extensions' }
 unless embed

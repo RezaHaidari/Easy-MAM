@@ -5,6 +5,7 @@
 #include <gdk/gdkx.h>
 #endif
 
+#include "cloud_fuse.h"
 #include "flutter/generated_plugin_registrant.h"
 
 struct _MyApplication {
@@ -74,6 +75,8 @@ static void my_application_activate(GApplication* application) {
   gtk_widget_realize(GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
+  // "Easy MAM" in the file manager (a FUSE drive served while the app runs).
+  cloud_fuse_register(fl_engine_get_binary_messenger(fl_view_get_engine(view)));
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
@@ -113,6 +116,7 @@ static void my_application_shutdown(GApplication* application) {
   // MyApplication* self = MY_APPLICATION(object);
 
   // Perform any actions required at application shutdown.
+  cloud_fuse_stop();
 
   G_APPLICATION_CLASS(my_application_parent_class)->shutdown(application);
 }

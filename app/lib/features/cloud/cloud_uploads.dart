@@ -369,11 +369,14 @@ class CloudUploads extends Notifier<CloudUploadsState> {
 
       var (plan, eTags) =
           _plans[id] ??
-          (await _api.startUpload(file, bin: upload.binId, name: upload.name, contentType: _type(path)), <String>[]);
+          (
+            await _api.startUpload(file, bin: upload.binId, name: upload.name, contentType: contentTypeFor(path)),
+            <String>[],
+          );
       if (plan.expiresAt.isBefore(DateTime.now())) {
         // The session expired while paused: a new one from the start.
         await _api.abortUpload(plan.sessionId).catchError((Object _) {});
-        plan = await _api.startUpload(file, bin: upload.binId, name: upload.name, contentType: _type(path));
+        plan = await _api.startUpload(file, bin: upload.binId, name: upload.name, contentType: contentTypeFor(path));
         eTags = <String>[];
       }
       _plans[id] = (plan, eTags);
@@ -531,7 +534,8 @@ class CloudUploads extends Notifier<CloudUploadsState> {
     return ref.read(mediaFilesProvider).local(item);
   }
 
-  static String _type(String path) => switch (p.extension(path).toLowerCase()) {
+  /// The MIME type uploads are sent with (by the file's extension).
+  static String contentTypeFor(String path) => switch (p.extension(path).toLowerCase()) {
     '.mp4' || '.m4v' => 'video/mp4',
     '.mov' => 'video/quicktime',
     '.mkv' => 'video/x-matroska',
