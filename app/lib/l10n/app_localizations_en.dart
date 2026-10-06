@@ -3316,4 +3316,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cloudDriveTurnOn => 'Turn on…';
+
+  @override
+  String get markTimeline => 'Timeline';
+
+  @override
+  String get markGoToOut => 'Go to Out';
+
+  @override
+  String markGoHere(String time) {
+    return 'Go to $time';
+  }
+
+  @override
+  String get markMarkerHere => 'Add marker here';
+
+  @override
+  String get markInHere => 'Mark In here';
+
+  @override
+  String get markOutHere => 'Mark Out here';
+
+  @override
+  String get markHintMove => 'Drag to move · right-click for more';
+
+  @override
+  String get markHintResize => 'Drag to change the In or Out';
 }

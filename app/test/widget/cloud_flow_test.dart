@@ -108,6 +108,16 @@ void main() {
     await frames(tester);
     await tester.tap(find.text(AppSettings.defaultUploadFolder));
     await wait(tester, () => c.read(cloudUploadsProvider).uploads.isNotEmpty);
+    // The toast can be closed, and its button works after the menu that asked is gone.
+    await wait(tester, () => find.byType(SnackBar).evaluate().isNotEmpty);
+    expect(find.descendant(of: find.byType(SnackBar), matching: find.byIcon(Icons.close)), findsOneWidget);
+    expect(tester.widget<SnackBar>(find.byType(SnackBar)).persist, isFalse); // goes by itself
+    await frames(tester); // slid in
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Show'));
+    await frames(tester);
+    expect(find.text('Uploads'), findsWidgets);
+    GoRouter.of(tester.element(find.text('Uploads').first)).pop();
+    await frames(tester);
     await wait(tester, () => c.read(cloudUploadsProvider).uploads.single.stage == UploadStage.done, tries: 300);
     expect(c.read(cloudUploadsProvider).uploads.single.binName, CloudUploads.defaultBin);
     expect(c.read(libraryProvider).store.cloudLink('v1'), isNotNull);

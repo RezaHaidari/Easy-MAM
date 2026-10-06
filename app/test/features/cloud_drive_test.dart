@@ -73,7 +73,7 @@ void main() {
     // In-app changes make the folder look again shortly.
     c.read(cloudDriveProvider.notifier).changed();
     await eventually(() => h.platform.cloudFolderSignals, (s) => s.isNotEmpty, tries: 200);
-    expect(h.platform.cloudFolderSignals, [7]);
+    expect(h.platform.cloudFolderSignals, everyElement(7)); // (one more may come from showing it at start)
 
     await c.read(settingsProvider.notifier).update((s) => s.copyWith(cloudFolder: false));
     await eventually(() => c.read(cloudDriveProvider), (d) => !d.shown);

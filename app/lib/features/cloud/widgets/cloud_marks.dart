@@ -13,9 +13,11 @@ import '../../../shared/layout/breakpoints.dart';
 import '../../../shared/widgets/context_menu.dart';
 import '../../../shared/widgets/native_menu.dart';
 import '../cloud_asset_details.dart';
+import 'mark_timeline.dart';
 
-const _markerColor = Color(0xFFF59E0B);
-const _trimColor = Color(0xFF3B82F6);
+/// Markers are amber flags, trims blue bars (as on the web).
+const markerColor = Color(0xFFF59E0B);
+const trimColor = Color(0xFF3B82F6);
 
 /// Non-drop timecode (HH:MM:SS:FF) of [seconds] at [fps], as the web app shows it.
 String timecode(double seconds, double fps) {
@@ -80,22 +82,22 @@ class _MarkBarState extends ConsumerState<MarkBar> {
     super.dispose();
   }
 
-  Future<void> _marker() async {
+  Future<void> _marker([double? at]) async {
     unawaited(widget.player.pause());
     await editMark(
       context,
       ref,
       widget.assetId,
-      CloudMark(id: 0, name: '', start: _now, marker: true),
+      CloudMark(id: 0, name: '', start: at ?? _now, marker: true),
       widget.fps,
       _duration,
       widget.player,
     );
   }
 
-  Future<void> _markOut() async {
+  Future<void> _markOut([double? at]) async {
     final start = _in!;
-    final end = _now;
+    final end = at ?? _now;
     if (end - start < 1 / widget.fps) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.markOutAfterIn)));
       return;
@@ -125,12 +127,18 @@ class _MarkBarState extends ConsumerState<MarkBar> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          MarkStrip(
+          MarkTimeline(
+            assetId: widget.assetId,
             marks: marks,
             duration: _duration,
             position: widget.player.position.inMilliseconds / 1000,
+            fps: widget.fps,
+            player: widget.player,
             pendingIn: pending,
             onSeek: (t) => unawaited(widget.player.seek(Duration(milliseconds: (t * 1000).round()))),
+            onMarkIn: busy ? null : (t) => setState(() => _in = t),
+            onMarkOut: (t) => unawaited(_markOut(t)),
+            onMarker: busy ? null : (t) => unawaited(_marker(t)),
           ),
           const SizedBox(height: Gap.sm),
           Row(
@@ -143,14 +151,14 @@ class _MarkBarState extends ConsumerState<MarkBar> {
               if (pending == null) ...[
                 _MarkButton(
                   icon: Icons.flag_rounded,
-                  color: _markerColor,
+                  color: markerColor,
                   label: l10n.markMarker,
                   onPressed: busy ? null : () => unawaited(_marker()),
                 ),
                 const SizedBox(width: Gap.sm),
                 _MarkButton(
                   icon: Icons.content_cut_rounded,
-                  color: _trimColor,
+                  color: trimColor,
                   label: l10n.markIn,
                   onPressed: busy || _now >= _duration - 1 / widget.fps ? null : () => setState(() => _in = _now),
                 ),
@@ -160,7 +168,7 @@ class _MarkBarState extends ConsumerState<MarkBar> {
                     l10n.markPending(timecode(pending, widget.fps)),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(color: _trimColor, fontWeight: FontWeight.w600),
+                    style: theme.textTheme.bodySmall?.copyWith(color: trimColor, fontWeight: FontWeight.w600),
                   ),
                 ),
                 const SizedBox(width: Gap.sm),
@@ -172,7 +180,7 @@ class _MarkBarState extends ConsumerState<MarkBar> {
                 ),
                 _MarkButton(
                   icon: Icons.content_cut_rounded,
-                  color: _trimColor,
+                  color: trimColor,
                   label: l10n.markOut,
                   onPressed: () => unawaited(_markOut()),
                 ),
@@ -204,130 +212,66 @@ class _MarkButton extends StatelessWidget {
   );
 }
 
-/// The marks across the length of the video: trims as bars, markers as flags, the playhead
-/// and a pending In point; tapping or dragging seeks.
-class MarkStrip extends StatelessWidget {
-  const MarkStrip({
-    super.key,
-    required this.marks,
-    required this.duration,
-    required this.position,
-    required this.onSeek,
-    this.pendingIn,
-  });
-
-  final List<CloudMark> marks;
-  final double duration;
-  final double position;
-  final double? pendingIn;
-  final ValueChanged<double> onSeek;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return LayoutBuilder(
-      builder: (context, c) {
-        double at(double dx) => duration <= 0 ? 0 : (dx / c.maxWidth).clamp(0.0, 1.0) * duration;
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: (d) => onSeek(at(d.localPosition.dx)),
-          onHorizontalDragUpdate: (d) => onSeek(at(d.localPosition.dx)),
-          child: CustomPaint(
-            size: Size(c.maxWidth, 30),
-            painter: _StripPainter(
-              marks: marks,
-              duration: duration,
-              position: position,
-              pendingIn: pendingIn,
-              track: scheme.surfaceContainerHighest,
-              playhead: scheme.onSurface,
+/// Does [action] to [mark] (from the list's menu or the timeline's).
+Future<void> runMarkAction(
+  BuildContext context,
+  WidgetRef ref, {
+  required int assetId,
+  required CloudMark mark,
+  required MarkAction action,
+  required double fps,
+  required double duration,
+  MediaPlayer? player,
+}) async {
+  final m = mark;
+  final l10n = context.l10n;
+  final details = ref.read(cloudAssetDetailsProvider(assetId).notifier);
+  final messenger = ScaffoldMessenger.of(context);
+  switch (action) {
+    case MarkAction.go:
+      if (player == null) return;
+      unawaited(player.seek(Duration(milliseconds: (m.start * 1000).round())));
+      if (!m.marker) unawaited(player.play());
+    case MarkAction.goOut:
+      if (player == null) return;
+      unawaited(player.pause());
+      unawaited(player.seek(Duration(milliseconds: (m.end * 1000).round())));
+    case MarkAction.edit:
+      await editMark(context, ref, assetId, m, fps, duration, player);
+    case MarkAction.copy:
+      await Clipboard.setData(
+        ClipboardData(text: m.marker ? timecode(m.start, fps) : '${timecode(m.start, fps)} – ${timecode(m.end, fps)}'),
+      );
+      messenger.showSnackBar(SnackBar(content: Text(l10n.copied), duration: const Duration(seconds: 1)));
+    case MarkAction.newAsset:
+      final error = await details.assetFromTrim(m);
+      messenger.showSnackBar(SnackBar(content: Text(error ?? l10n.markNewAssetStarted(m.name))));
+    case MarkAction.delete:
+      if (!context.mounted) return;
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.markDeleteTitle(m.name)),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.delete),
             ),
-          ),
-        );
-      },
-    );
+          ],
+        ),
+      );
+      if (ok != true) return;
+      final error = await details.deleteMark(m);
+      if (error != null) messenger.showSnackBar(SnackBar(content: Text(error)));
   }
-}
-
-class _StripPainter extends CustomPainter {
-  _StripPainter({
-    required this.marks,
-    required this.duration,
-    required this.position,
-    required this.pendingIn,
-    required this.track,
-    required this.playhead,
-  });
-
-  final List<CloudMark> marks;
-  final double duration;
-  final double position;
-  final double? pendingIn;
-  final Color track;
-  final Color playhead;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    double x(double t) => duration <= 0 ? 0 : (t / duration).clamp(0.0, 1.0) * size.width;
-    final rail = RRect.fromRectAndRadius(Rect.fromLTWH(0, 10, size.width, 12), const Radius.circular(4));
-    canvas.drawRRect(rail, Paint()..color = track);
-    for (final m in marks.where((m) => !m.marker)) {
-      final r = Rect.fromLTRB(x(m.start), 10, math.max(x(m.end), x(m.start) + 2), 22);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(r, const Radius.circular(3)),
-        Paint()..color = _trimColor.withValues(alpha: 0.75),
-      );
-    }
-    for (final m in marks.where((m) => m.marker)) {
-      final dx = x(m.start);
-      canvas.drawLine(
-        Offset(dx, 4),
-        Offset(dx, 26),
-        Paint()
-          ..color = _markerColor
-          ..strokeWidth = 2,
-      );
-      canvas.drawPath(
-        Path()
-          ..moveTo(dx, 4)
-          ..lineTo(dx + 7, 7)
-          ..lineTo(dx, 10)
-          ..close(),
-        Paint()..color = _markerColor,
-      );
-    }
-    if (pendingIn != null) {
-      final from = x(pendingIn!), to = x(position);
-      canvas.drawRect(
-        Rect.fromLTRB(math.min(from, to), 10, math.max(from, to), 22),
-        Paint()..color = _trimColor.withValues(alpha: 0.35),
-      );
-      canvas.drawLine(
-        Offset(from, 6),
-        Offset(from, 26),
-        Paint()
-          ..color = _trimColor
-          ..strokeWidth = 2,
-      );
-    }
-    final p = x(position);
-    canvas.drawLine(
-      Offset(p, 2),
-      Offset(p, 28),
-      Paint()
-        ..color = playhead
-        ..strokeWidth = 2,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_StripPainter old) =>
-      old.position != position || old.marks != marks || old.pendingIn != pendingIn || old.duration != duration;
 }
 
 enum _MarkFilter { all, markers, trims }
 
-enum _MarkAction { go, edit, copy, newAsset, delete }
+/// What can be done with a marker or trim (the list's menu, the timeline's).
+enum MarkAction { go, goOut, edit, copy, newAsset, delete }
 
 /// The markers and trims of a cloud video: found by name, note or timecode, filtered by kind;
 /// a tap goes there (a trim plays its range), the menu edits, copies or deletes.
@@ -360,47 +304,16 @@ class _MarksPanelState extends ConsumerState<MarksPanel> {
     if (!m.marker) unawaited(player.play());
   }
 
-  Future<void> _act(CloudMark m, _MarkAction action) async {
-    final l10n = context.l10n;
-    final details = ref.read(cloudAssetDetailsProvider(widget.assetId).notifier);
-    final messenger = ScaffoldMessenger.of(context);
-    switch (action) {
-      case _MarkAction.go:
-        _go(m);
-      case _MarkAction.edit:
-        await editMark(context, ref, widget.assetId, m, widget.fps, widget.duration, widget.player);
-      case _MarkAction.copy:
-        await Clipboard.setData(
-          ClipboardData(
-            text: m.marker
-                ? timecode(m.start, widget.fps)
-                : '${timecode(m.start, widget.fps)} – ${timecode(m.end, widget.fps)}',
-          ),
-        );
-        messenger.showSnackBar(SnackBar(content: Text(l10n.copied), duration: const Duration(seconds: 1)));
-      case _MarkAction.newAsset:
-        final error = await details.assetFromTrim(m);
-        messenger.showSnackBar(SnackBar(content: Text(error ?? l10n.markNewAssetStarted(m.name))));
-      case _MarkAction.delete:
-        final ok = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text(l10n.markDeleteTitle(m.name)),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
-              FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(l10n.delete),
-              ),
-            ],
-          ),
-        );
-        if (ok != true) return;
-        final error = await details.deleteMark(m);
-        if (error != null) messenger.showSnackBar(SnackBar(content: Text(error)));
-    }
-  }
+  Future<void> _act(CloudMark m, MarkAction action) => runMarkAction(
+    context,
+    ref,
+    assetId: widget.assetId,
+    mark: m,
+    action: action,
+    fps: widget.fps,
+    duration: widget.duration,
+    player: widget.player,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -443,12 +356,12 @@ class _MarksPanelState extends ConsumerState<MarksPanel> {
               ButtonSegment(value: _MarkFilter.all, label: Text(l10n.markFilterAll(all.length))),
               ButtonSegment(
                 value: _MarkFilter.markers,
-                icon: const Icon(Icons.flag_rounded, size: 16, color: _markerColor),
+                icon: const Icon(Icons.flag_rounded, size: 16, color: markerColor),
                 label: Text('${all.where((m) => m.marker).length}'),
               ),
               ButtonSegment(
                 value: _MarkFilter.trims,
-                icon: const Icon(Icons.content_cut_rounded, size: 16, color: _trimColor),
+                icon: const Icon(Icons.content_cut_rounded, size: 16, color: trimColor),
                 label: Text('${all.where((m) => !m.marker).length}'),
               ),
             ],
@@ -486,32 +399,32 @@ class _MarksPanelState extends ConsumerState<MarksPanel> {
   Widget _row(CloudMark m) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    List<PopupMenuEntry<_MarkAction>> menu(BuildContext context) => [
+    List<PopupMenuEntry<MarkAction>> menu(BuildContext context) => [
       NativeMenuItem(
-        value: _MarkAction.go,
+        value: MarkAction.go,
         icon: m.marker ? Icons.my_location_rounded : Icons.play_arrow_rounded,
         label: m.marker ? l10n.markGoTo : l10n.markPlay,
       ),
-      NativeMenuItem(value: _MarkAction.edit, icon: Icons.edit_outlined, label: l10n.markEdit),
-      NativeMenuItem(value: _MarkAction.copy, icon: Icons.content_copy_rounded, label: l10n.copyTimecode),
+      NativeMenuItem(value: MarkAction.edit, icon: Icons.edit_outlined, label: l10n.markEdit),
+      NativeMenuItem(value: MarkAction.copy, icon: Icons.content_copy_rounded, label: l10n.copyTimecode),
       if (!m.marker)
-        NativeMenuItem(value: _MarkAction.newAsset, icon: Icons.library_add_outlined, label: l10n.markNewAsset),
+        NativeMenuItem(value: MarkAction.newAsset, icon: Icons.library_add_outlined, label: l10n.markNewAsset),
       NativeMenu.divider,
       NativeMenuItem(
-        value: _MarkAction.delete,
+        value: MarkAction.delete,
         icon: Icons.delete_outline_rounded,
         destructive: true,
         label: l10n.delete,
       ),
     ];
-    return ContextMenuRegion<_MarkAction>(
+    return ContextMenuRegion<MarkAction>(
       items: menu,
       onSelected: (a) => unawaited(_act(m, a)),
       child: ListTile(
         dense: true,
         leading: Icon(
           m.marker ? Icons.flag_rounded : Icons.content_cut_rounded,
-          color: m.marker ? _markerColor : _trimColor,
+          color: m.marker ? markerColor : trimColor,
         ),
         title: Text(m.name, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text(
@@ -527,7 +440,7 @@ class _MarksPanelState extends ConsumerState<MarksPanel> {
           style: theme.textTheme.bodySmall?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
         ),
         onTap: () => _go(m),
-        trailing: PopupMenuButton<_MarkAction>(
+        trailing: PopupMenuButton<MarkAction>(
           tooltip: l10n.moreActions,
           icon: const Icon(Icons.more_horiz, size: 20),
           onSelected: (a) => unawaited(_act(m, a)),
@@ -724,10 +637,7 @@ class _MarkEditorState extends ConsumerState<_MarkEditor> {
         children: [
           Row(
             children: [
-              Icon(
-                _marker ? Icons.flag_rounded : Icons.content_cut_rounded,
-                color: _marker ? _markerColor : _trimColor,
-              ),
+              Icon(_marker ? Icons.flag_rounded : Icons.content_cut_rounded, color: _marker ? markerColor : trimColor),
               const SizedBox(width: Gap.sm),
               Text(
                 widget.mark.id > 0

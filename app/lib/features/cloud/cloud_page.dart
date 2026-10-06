@@ -69,6 +69,7 @@ class _CloudPageState extends ConsumerState<CloudPage> {
 
   Future<void> _upload({CloudBin? into}) async {
     final l10n = context.l10n;
+    final router = GoRouter.of(context);
     final target = into ?? _path.lastOrNull;
     final pick = await pickMedia(context);
     if (pick.isEmpty || !mounted) return;
@@ -99,7 +100,9 @@ class _CloudPageState extends ConsumerState<CloudPage> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(l10n.cloudUploadStarted(count, destination.$2)),
-        action: SnackBarAction(label: l10n.cloudShowUploads, onPressed: () => context.push('/cloud/uploads')),
+        persist: false,
+        duration: const Duration(seconds: 6),
+        action: SnackBarAction(label: l10n.cloudShowUploads, onPressed: () => unawaited(router.push('/cloud/uploads'))),
       ),
     );
   }
@@ -548,6 +551,8 @@ class _CloudPageState extends ConsumerState<CloudPage> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(toLibrary ? l10n.cloudDownloadedToLibrary(asset.name) : l10n.cloudDownloaded(asset.name)),
+              persist: false,
+              duration: const Duration(seconds: 6),
               action: SnackBarAction(
                 label: l10n.showInFolder,
                 onPressed: () => unawaited(ref.read(platformServicesProvider).reveal(path)),

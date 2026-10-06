@@ -5814,6 +5814,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn on…'**
   String get cloudDriveTurnOn;
+
+  /// No description provided for @markTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get markTimeline;
+
+  /// No description provided for @markGoToOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Out'**
+  String get markGoToOut;
+
+  /// No description provided for @markGoHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to {time}'**
+  String markGoHere(String time);
+
+  /// No description provided for @markMarkerHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Add marker here'**
+  String get markMarkerHere;
+
+  /// No description provided for @markInHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark In here'**
+  String get markInHere;
+
+  /// No description provided for @markOutHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark Out here'**
+  String get markOutHere;
+
+  /// No description provided for @markHintMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to move · right-click for more'**
+  String get markHintMove;
+
+  /// No description provided for @markHintResize.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to change the In or Out'**
+  String get markHintResize;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

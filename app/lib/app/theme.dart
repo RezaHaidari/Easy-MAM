@@ -202,6 +202,8 @@ abstract final class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
+        // Every toast can be closed by hand (and still goes by itself: see [AppSnack]).
+        showCloseIcon: true,
         shape: RoundedRectangleBorder(borderRadius: radius),
         width: 420,
       ),

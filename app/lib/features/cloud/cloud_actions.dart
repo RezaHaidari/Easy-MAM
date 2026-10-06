@@ -25,12 +25,16 @@ Future<void> uploadItemsToCloud(
 }) async {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
+  // The menu that asked may be gone when a toast's button is pressed.
+  final router = GoRouter.of(context);
   if (items.isEmpty) return;
   if (!ref.read(cloudAccountProvider).signedIn) {
     messenger.showSnackBar(
       SnackBar(
         content: Text(l10n.cloudSignInToUpload),
-        action: SnackBarAction(label: l10n.cloudSignIn, onPressed: () => context.go('/cloud')),
+        persist: false,
+        duration: const Duration(seconds: 6),
+        action: SnackBarAction(label: l10n.cloudSignIn, onPressed: () => router.go('/cloud')),
       ),
     );
     return;
@@ -43,7 +47,9 @@ Future<void> uploadItemsToCloud(
     messenger.showSnackBar(
       SnackBar(
         content: Text(l10n.cloudUploadStarted(items.length, destination.$2)),
-        action: SnackBarAction(label: l10n.cloudShowUploads, onPressed: () => context.push('/cloud/uploads')),
+        persist: false,
+        duration: const Duration(seconds: 6),
+        action: SnackBarAction(label: l10n.cloudShowUploads, onPressed: () => unawaited(router.push('/cloud/uploads'))),
       ),
     );
   } on CloudException catch (e) {

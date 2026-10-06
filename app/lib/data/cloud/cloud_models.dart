@@ -291,7 +291,8 @@ class CloudAsset {
           if (s is String && s.isNotEmpty) s else if (s is Map && s['url'] is String) s['url'] as String,
       ],
       size: _int(j['file_size']),
-      durationSec: _num(j['real_duration'] ?? j['file_duration']),
+      // The server gives lengths in milliseconds (196430 is 3:16).
+      durationSec: _num(j['real_duration'] ?? j['file_duration']) / 1000,
       width: _int(j['width']),
       height: _int(j['height']),
       created: DateTime.tryParse(_str(j['createDate'])),

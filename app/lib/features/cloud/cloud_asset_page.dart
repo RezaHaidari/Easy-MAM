@@ -118,6 +118,8 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> {
               ? l10n.cloudDownloadedToLibrary(asset.name)
               : l10n.cloudDownloaded(asset.name),
         ),
+        persist: false,
+        duration: const Duration(seconds: 6),
         action: path == null
             ? null
             : SnackBarAction(
@@ -189,8 +191,10 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> {
             child: Column(
               children: [
                 TabBar(
-                  isScrollable: !wide,
-                  tabAlignment: wide ? TabAlignment.fill : TabAlignment.start,
+                  // Each name in full (a fixed share of the width cut "Metadata" short).
+                  isScrollable: true,
+                  tabAlignment: TabAlignment.start,
+                  labelPadding: const EdgeInsets.symmetric(horizontal: 14),
                   tabs: [
                     Tab(text: l10n.cloudTabInfo),
                     Tab(text: l10n.cloudTabTags),
