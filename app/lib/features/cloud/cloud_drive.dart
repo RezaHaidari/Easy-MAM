@@ -97,6 +97,8 @@ class CloudDrive extends Notifier<CloudDriveState> with WidgetsBindingObserver {
       if (!ref.mounted) return;
       _project = shown ? project : null;
       state = CloudDriveState(available: true, shown: shown, enabled: enabled, path: path);
+      // A look at the cloud now: changes made while the app was closed show at once.
+      if (shown) changed();
     } on Object catch (e) {
       _project = null;
       if (ref.mounted) state = CloudDriveState(available: true, error: '$e');

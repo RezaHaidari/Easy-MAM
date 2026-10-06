@@ -49,6 +49,8 @@ struct ItemRecord: Codable, Equatable {
   var folder: Bool
   var size: Int64
   var created: Date?
+  /// Last changed in the cloud (folders have no dates there: when first seen here).
+  var modified: Date?
   var thumbnail: String?
   var description: String?
   var writable: Bool
@@ -68,7 +70,7 @@ struct ItemRecord: Codable, Equatable {
       identifier: CloudID.bin(id).identifier.rawValue,
       parent: CloudID.parent((j["id_parent_bin"] as? NSNumber)?.intValue).rawValue,
       name: safeName(j["name"] as? String ?? "Folder \(id)"),
-      folder: true, size: 0, created: ISODate.parse(j["createDate"]), thumbnail: nil, description: nil,
+      folder: true, size: 0, created: ISODate.parse(j["createDate"]), modified: nil, thumbnail: nil, description: nil,
       writable: (auth?["canWrite"] as? Bool) != false && (j["locked"] as? Bool) != true, ready: true, asset: nil)
   }
 
@@ -87,7 +89,9 @@ struct ItemRecord: Codable, Equatable {
       parent: CloudID.parent((j["id_parent_bin"] as? NSNumber)?.intValue).rawValue,
       name: safeName(name), folder: false,
       size: (j["file_size"] as? NSNumber)?.int64Value ?? 0,
-      created: ISODate.parse(j["createDate"]), thumbnail: j["thumbnailUrl"] as? String,
+      created: ISODate.parse(j["createDate"]),
+      modified: ISODate.parse(j["lastupdate"]) ?? ISODate.parse(j["createDate"]),
+      thumbnail: j["thumbnailUrl"] as? String,
       description: j["description"] as? String, writable: true,
       ready: state == "Completed" || state == "Unknown", asset: id)
   }
@@ -115,7 +119,7 @@ final class CloudItem: NSObject, NSFileProviderItem {
 
   var documentSize: NSNumber? { record.folder ? nil : NSNumber(value: record.size) }
   var creationDate: Date? { record.created }
-  var contentModificationDate: Date? { record.created }
+  var contentModificationDate: Date? { record.modified ?? record.created }
 
   var capabilities: NSFileProviderItemCapabilities {
     if record.folder {

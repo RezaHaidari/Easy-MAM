@@ -95,8 +95,19 @@ actor ItemIndex {
     }
     stored.children[container] = records.map(\.identifier)
     visit(container)
+    // Folders seen here are kept up to date too (after the ones looked into).
+    for r in records where r.folder && !stored.visited.contains(r.identifier) {
+      if stored.visited.count >= Self.maxVisited { break }
+      stored.visited.append(r.identifier)
+    }
     save()
     return (updated, Array(deleted))
+  }
+
+  /// [container] could not be listed: looked at again with the working set.
+  func failed(_ container: String) {
+    if !stored.visited.contains(container) { stored.visited.insert(container, at: min(1, stored.visited.count)) }
+    save()
   }
 
   func visit(_ container: String) {

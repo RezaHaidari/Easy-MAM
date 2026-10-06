@@ -115,7 +115,14 @@ class CloudFolder extends Notifier<CloudFolderState> {
       _page = 0;
       bins.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
       _failures = 0;
-      state = CloudFolderState(bins: bins, assets: page.assets, total: page.total, loading: false);
+      // The top's listing has every file of the project: only the ones kept at the top.
+      final assets = folder.id == null ? page.assets.where((a) => (a.binId ?? 0) == 0).toList() : page.assets;
+      state = CloudFolderState(
+        bins: bins,
+        assets: assets,
+        total: folder.id == null ? assets.length : page.total,
+        loading: false,
+      );
     } on CloudException catch (e) {
       if (!ref.mounted || generation != _generation) return;
       final again = e.temporary;

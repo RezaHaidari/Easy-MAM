@@ -46,9 +46,19 @@ The app can keep media in an Easy MAM Cloud project. The same public API serves 
   - Kinds and storage; the queue.
   - Files in the cloud and uploads in progress.
 
-## Easy MAM Cloud in Finder and the Files app
+## The Easy MAM folder (Finder, Files, File Explorer, Linux file managers)
 
-Like Dropbox or iCloud Drive, the project appears as **Easy MAM Cloud** under Locations in Finder (macOS) and in the Files app (iOS). This uses the system's File Provider (`NSFileProviderReplicatedExtension`), so it is a real place on disk (`~/Library/CloudStorage/…` on a Mac) that every app can open and save to.
+Like Dropbox or iCloud Drive, the project appears as **Easy MAM**:
+- under Locations in Finder (macOS) and the Files app (iOS);
+- in File Explorer's navigation pane (Windows);
+- as `~/Easy MAM` with a sidebar bookmark (Linux).
+
+On macOS and iOS it is the system's File Provider (`NSFileProviderReplicatedExtension`), a real place on disk (`~/Library/CloudStorage/…` on a Mac) that every app can open and save to.
+
+**Turning it on:**
+- A Mac keeps a new File Provider off until the person turns it on in System Settings → General → Login Items & Extensions → File Providers.
+- Until then the system reports "Sync is not enabled". The app notices, and shows *Turn on…* in Settings → Cloud and on the Cloud tab.
+- **Name:** Finder names it after the app's localized display name, "Easy MAM" (`macos/Runner/en.lproj/InfoPlist.strings`, `LSHasLocalizedDisplayName`). The non-localized `CFBundleDisplayName` must stay equal to the file name `Easy MAM AI.app`, or macOS ignores the localized one.
 
 - **On demand:** folders and files show at once, with their size and thumbnail; a file downloads when it is opened (or with *Download Now*). The system frees space by removing downloads not used lately; they stay listed.
 - **Two-way:**
@@ -70,7 +80,26 @@ Like Dropbox or iCloud Drive, the project appears as **Easy MAM Cloud** under Lo
 - **Shared session:** `Runner/CloudFolder.swift` registers the domain (`easymam-p<project>`) and gives the app the app group's `Session` folder. There the app (`lib/data/cloud/shared_session.dart`) and the extension keep one `cloud.session`. Refresh tokens work once, so either side renews only while holding `cloud.session.lock` (created exclusively; one older than 30 s is stale). It reads the file again first, in case the other side already renewed, and writes the new tokens before letting go. A session saved the older way moves there by itself on first launch.
 - `lib/features/cloud/cloud_drive.dart` keeps the domain in step with the account and the setting, and sends the signals.
 - **Signing:** the extension loads only in a team-signed app. Both projects use automatic signing with team `W8628V4446`. The app groups are `W8628V4446.dev.easymam.easyMam` (macOS, no provisioning profile needed) and `group.dev.easymam.easyMam` (iOS). `scripts/add_file_provider.sh macos|ios` (re)creates the targets, embeds the extension and sets the signing. With a free (personal) team, iOS profiles last 7 days, so the iPhone build has to be installed again each week; Macs need no profile. Builds for other people's Macs need a paid team's Developer ID signature and notarization.
-- **Windows and Linux** come next: the Cloud Files API (a sync root, like OneDrive) and a FUSE or synced folder.
+**Windows and Linux** use the same engine in Dart, with a thin native layer (channel `easymam/syncroot`). The folder is served by the app while it runs, as OneDrive's and Dropbox's apps do.
+- **Engine:** `lib/data/cloud/cloud_sync_engine.dart` handles paths ↔ cloud folders and files:
+  - listing (all pages; same names told apart as `name (2).ext`; names made safe for Windows);
+  - downloads into a cache, with a version note;
+  - uploads in parts with the server's checks;
+  - rename/move, delete, a new version, and the changes since a folder was last listed.
+- **Host:** `lib/features/cloud/cloud_sync_host.dart` answers the native side and passes cloud changes on every 3 minutes, and soon after the app's own changes. `CloudDrive` starts it when signed in (and turned on), and on sign-out removes the folder from the sidebar and the disk.
+- **Windows** (`windows/runner/cloud_sync_root.cpp`, Cloud Files API, `cldapi.lib`, Windows 10 1709+):
+  - A sync root at `%USERPROFILE%\Easy MAM` (identity `easymam-project:<id>`; another project's is cleared first).
+  - Placeholders are made when a folder is first opened (`FETCH_PLACEHOLDERS`), and filled when a file is opened (`FETCH_DATA`, with progress so long downloads don't time out).
+  - Deletes and renames are confirmed by the cloud first (`NOTIFY_DELETE` / `NOTIFY_RENAME`; refused ones stay); a move out of the folder deletes in the cloud.
+  - A watcher uploads new files and folders and changed files (not in sync), then converts them to placeholders.
+  - Cloud changes become new placeholders, removed ones, and emptied files with new content.
+  - The navigation pane entry is registered under HKCU like OneDrive's, and removed on sign-out.
+- **Linux** (`linux/runner/cloud_fuse.cc`, FUSE 3, built when `libfuse3-dev` is present):
+  - A drive mounted at `~/Easy MAM`. Listings come from the cloud (kept 10 s); a file is downloaded when opened.
+  - Files written there are sent when closed (new, or a new version), and mkdir/rename/delete go to the cloud.
+  - Editors' own files (`.goutputstream-…`, `~` backups, swap files) stay local until renamed onto a real name, which is how GNOME apps save.
+  - A GTK bookmark puts it in the Files sidebar.
+- **Not tested on the systems themselves yet:** the native Windows and Linux code was written on a Mac and has not been compiled or run there. The engine and host are tested (`test/data/cloud_sync_engine_test.dart`, `test/features/cloud_drive_test.dart`).
 
 ## Signing in
 

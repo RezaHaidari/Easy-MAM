@@ -270,7 +270,8 @@ actor CloudAPI {
     return data as? [[String: Any]] ?? []
   }
 
-  static let pageSize = 200
+  /// The server takes 10 to 100 files a page.
+  static let pageSize = 100
 
   /// A page of the files directly in [bin] and how many there are.
   func assets(bin: Int, page: Int) async throws -> ([[String: Any]], Int) {

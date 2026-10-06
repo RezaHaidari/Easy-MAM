@@ -66,12 +66,22 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension, 
       }, completionHandler)
   }
 
-  /// Everything in [container] now: its folders, then its files (all pages).
+  /// Everything in [container] now: its folders, then its files (all pages). Folders keep
+  /// the date they were first seen (the cloud gives them none).
   func list(_ container: CloudID) async throws -> [ItemRecord] {
     guard let bin = container.binID else { return [] }
-    var records = try await api.bins(parent: bin == 0 ? nil : bin).compactMap(ItemRecord.bin)
+    let parent = container.identifier.rawValue
+    var records: [ItemRecord] = []
+    for j in try await api.bins(parent: bin == 0 ? nil : bin) {
+      guard var r = ItemRecord.bin(j) else { continue }
+      r.parent = parent
+      let known = await index.item(r.identifier)
+      r.created = r.created ?? known?.created ?? Date()
+      r.modified = r.modified ?? known?.modified ?? r.created
+      records.append(r)
+    }
     var page = 0
-    var seen = 0
+    var seen = Set<Int>()
     while true {
       let (assets, total): ([[String: Any]], Int)
       do {
@@ -79,12 +89,20 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension, 
       } catch where bin == 0 {
         break  // the top holds folders; some servers list no files there
       }
+      var added = 0
       for j in assets {
-        guard let id = (j["id_asset"] as? NSNumber)?.intValue else { continue }
-        if let r = ItemRecord.asset(j, identifier: await index.identifier(forAsset: id)) { records.append(r) }
+        guard let id = (j["id_asset"] as? NSNumber)?.intValue, !seen.contains(id) else { continue }
+        seen.insert(id)
+        added += 1
+        // Only the files of this folder (the top's listing has every file of the project).
+        let owner = (j["id_parent_bin"] as? NSNumber)?.intValue ?? 0
+        guard owner == bin, let r = ItemRecord.asset(j, identifier: await index.identifier(forAsset: id)) else {
+          continue
+        }
+        records.append(r)
       }
-      seen += assets.count
-      if assets.isEmpty || seen >= total { break }
+      // The last page, or one with nothing new (a server that repeats pages).
+      if assets.isEmpty || added == 0 || seen.count >= total { break }
       page += 1
     }
     return records
@@ -303,7 +321,15 @@ private func anchorNow() -> NSFileProviderSyncAnchor {
   NSFileProviderSyncAnchor(withUnsafeBytes(of: Date().timeIntervalSince1970) { Data($0) })
 }
 
-private func report(_ error: Error) -> Error { (error as? CloudError)?.fileProviderError ?? error }
+/// A listing that failed is reported so the system tries again later (not as a folder with
+/// nothing in it): the cloud's refusals other than sign-in and "gone" count as out of reach.
+private func report(_ error: Error) -> Error {
+  guard let cloud = error as? CloudError else { return error }
+  switch cloud {
+  case .signedOut, .http(401, _, _), .http(404, _, _): return cloud.fileProviderError
+  default: return NSFileProviderError(.serverUnreachable)
+  }
+}
 
 /// One folder's contents.
 final class FolderEnumerator: NSObject, NSFileProviderEnumerator {
@@ -327,6 +353,7 @@ final class FolderEnumerator: NSObject, NSFileProviderEnumerator {
         }
         observer.finishEnumerating(upTo: nil)
       } catch {
+        await ext.index.failed(container.identifier.rawValue)
         observer.finishEnumeratingWithError(report(error))
       }
     }
@@ -367,7 +394,16 @@ final class WorkingSetEnumerator: NSObject, NSFileProviderEnumerator {
   func enumerateChanges(for observer: NSFileProviderChangeObserver, from anchor: NSFileProviderSyncAnchor) {
     Task<Void, Never> {
       var failure: Error?
-      for raw in await ext.index.visited {
+      // From the top down through every folder found (the ones looked into lately first),
+      // up to [ItemIndex.maxVisited] folders: what Finder shows stays as the cloud has it,
+      // whatever this extension remembered before.
+      let top = NSFileProviderItemIdentifier.rootContainer.rawValue
+      var done = Set<String>()
+      var queue = [top] + (await ext.index.visited).filter { $0 != top }
+      while !queue.isEmpty, done.count < ItemIndex.maxVisited {
+        let raw = queue.removeFirst()
+        if done.contains(raw) { continue }
+        done.insert(raw)
         let identifier = NSFileProviderItemIdentifier(raw)
         guard let container = CloudID(identifier), container.binID != nil else { continue }
         do {
@@ -375,6 +411,7 @@ final class WorkingSetEnumerator: NSObject, NSFileProviderEnumerator {
           let (updated, deleted) = await ext.index.replaceChildren(of: raw, with: records)
           if !updated.isEmpty { observer.didUpdate(updated.map(CloudItem.init)) }
           if !deleted.isEmpty { observer.didDeleteItems(withIdentifiers: deleted.map { NSFileProviderItemIdentifier($0) }) }
+          queue += records.filter { $0.folder && !done.contains($0.identifier) }.map(\.identifier)
         } catch CloudError.http(404, _, _) {
           // The folder is gone from the cloud.
           await ext.index.remove(raw)

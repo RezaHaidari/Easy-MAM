@@ -122,4 +122,12 @@ void main() {
     final names = (await engine.list('Archive')).map((e) => e.name).toList();
     expect(names, containsAll(['clip1.mp4', 'clip1 (2).mp4', 'what- a- -take-.mov']));
   });
+
+  test('the top lists only its own files (the server lists every file of the project there)', () async {
+    cloud.topListsEverything = true;
+    cloud.assets.add({'id_asset': 800, 'name': 'loose.mp4', 'type': 'Video', 'id_parent_bin': null});
+    final top = await engine.list('');
+    expect(top.where((e) => !e.folder).map((e) => e.name), ['loose.mp4']);
+    expect((await engine.list('Projects')).where((e) => !e.folder), hasLength(75));
+  });
 }

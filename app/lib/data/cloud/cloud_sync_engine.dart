@@ -325,6 +325,7 @@ class CloudSyncEngine {
   Future<List<SyncEntry>> _read(int bin) async {
     final bins = await api.bins(parent: bin == 0 ? null : bin);
     final assets = <CloudAsset>[];
+    var seen = 0;
     for (var page = 0; ; page++) {
       final CloudPage result;
       try {
@@ -333,8 +334,10 @@ class CloudSyncEngine {
         if (bin == 0) break; // the top holds folders; some servers list no files there
         rethrow;
       }
-      assets.addAll(result.assets);
-      if (result.assets.isEmpty || assets.length >= result.total) break;
+      // Only the files of this folder (the top's listing has every file of the project).
+      assets.addAll(result.assets.where((a) => (a.binId ?? 0) == bin));
+      seen += result.assets.length;
+      if (result.assets.isEmpty || seen >= result.total) break;
     }
     final used = <String>{};
     String unique(String name) {

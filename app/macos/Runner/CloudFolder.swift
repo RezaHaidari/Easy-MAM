@@ -132,7 +132,12 @@ enum CloudFolder {
   static func enabled(project: Int, result: @escaping (Any?) -> Void) {
     NSFileProviderManager.getDomainsWithCompletionHandler { domains, _ in
       let d = domains.first { $0.identifier == domain(project: project).identifier }
-      DispatchQueue.main.async { result(d.map { $0.userEnabled && !$0.isDisconnected } ?? false) }
+      #if os(macOS)
+        let on = d.map { $0.userEnabled && !$0.isDisconnected } ?? false
+      #else
+        let on = d?.userEnabled ?? false
+      #endif
+      DispatchQueue.main.async { result(on) }
     }
   }
 

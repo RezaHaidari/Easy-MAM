@@ -41,7 +41,7 @@ List<CloudCheck> cloudChecks(BuildContext context, {required bool admin}) {
       l10n.cloudCheckFiles,
       'Asset/getAssetList',
       method: 'POST',
-      query: const {'id_parent_bin': 0, 'limit': 1, 'index': 0},
+      query: const {'id_parent_bin': 0, 'limit': 10, 'index': 0},
     ),
     CloudCheck(l10n.cloudCheckSharing, 'Shared/list'),
     if (admin) CloudCheck(l10n.cloudCheckMembers, 'AdminPanel/getCloudProjectMembers'),

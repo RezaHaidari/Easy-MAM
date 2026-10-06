@@ -60,6 +60,9 @@ class FakeCloud {
   ];
   final invitations = <Map<String, Object?>>[];
 
+  /// As the real server: the top's file list has every file of the project.
+  bool topListsEverything = false;
+
   /// Asset id → its content (downloads); assets sent to the recycle bin.
   final files = <int, List<int>>{};
   final deleted = <Map<String, Object?>>[];
@@ -286,9 +289,18 @@ class FakeCloud {
       case ('POST', '/api/Asset/getAssetList'):
         if (authorized()) {
           final bin = int.parse(q['id_parent_bin']!);
-          final limit = int.parse(q['limit']!);
           final page = int.parse(q['index']!);
-          final inBin = assets.where((a) => a['id_parent_bin'] == bin).toList();
+          final inBin = assets.where((a) => a['id_parent_bin'] == bin || (bin == 0 && topListsEverything)).toList();
+          final limit = int.parse(q['limit']!);
+          if (limit < 10 || limit > 100) {
+            send({
+              'title': 'Request validation failed.',
+              'errors': {
+                'limit': ['Limit must be between 10 and 100.'],
+              },
+            }, status: 400);
+            break;
+          }
           send({
             'totalCount': inBin.length,
             'pageIndex': page,
