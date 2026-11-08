@@ -35,7 +35,7 @@ import 'widgets/search_panel.dart';
 import 'widgets/phone_player.dart';
 import 'widgets/timeline.dart';
 import 'workspace_controller.dart';
-import '../../shared/widgets/native_menu.dart';
+import '../../shared/ui/ui.dart';
 
 class WorkspacePage extends ConsumerStatefulWidget {
   const WorkspacePage({super.key, required this.videoId, this.initialTime});
@@ -957,15 +957,13 @@ class _PreviewSource extends StatelessWidget {
     final l10n = context.l10n;
     return Tooltip(
       message: l10n.previewSourceTooltip,
-      child: SegmentedButton<bool>(
-        showSelectedIcon: false,
-        style: const ButtonStyle(visualDensity: VisualDensity.compact, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+      child: MamSegmented<bool>(
         segments: [
-          ButtonSegment(value: true, label: Text(l10n.previewProxy(proxyHeight))),
-          ButtonSegment(value: false, label: Text(l10n.previewOriginal)),
+          MamSegment(value: true, label: l10n.previewProxy(proxyHeight)),
+          MamSegment(value: false, label: l10n.previewOriginal),
         ],
-        selected: {usingProxy},
-        onSelectionChanged: (s) => onChanged(s.first),
+        selected: usingProxy,
+        onChanged: (s) => onChanged(s),
       ),
     );
   }

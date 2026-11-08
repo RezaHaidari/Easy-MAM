@@ -16,7 +16,7 @@ import 'widgets/activity_list.dart';
 import 'widgets/engine_log_view.dart';
 import 'widgets/file_history_view.dart';
 import 'widgets/overview_view.dart';
-import '../../shared/widgets/native_menu.dart';
+import '../../shared/ui/ui.dart';
 
 enum _Tab { overview, processes, engine }
 
@@ -63,16 +63,11 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
 
   Future<void> _clearHistory() async {
     final l10n = context.l10n;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.activityClearHistoryTitle),
-        content: Text(l10n.activityClearHistoryBody),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.activityClearHistory)),
-        ],
-      ),
+    final ok = await confirmAction(
+      context,
+      title: l10n.activityClearHistoryTitle,
+      message: l10n.activityClearHistoryBody,
+      confirmLabel: l10n.activityClearHistory,
     );
     if (ok == true) {
       ref.read(activityProvider.notifier).clearHistory();
@@ -121,22 +116,13 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
             padding: EdgeInsets.fromLTRB(context.gutter, 0, context.gutter, Gap.md),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: SegmentedButton<_Tab>(
-                showSelectedIcon: false,
+              child: MamSegmented<_Tab>(
                 segments: [
-                  ButtonSegment(
-                    value: _Tab.overview,
-                    icon: const Icon(Icons.insights_rounded, size: 18),
-                    label: Text(l10n.activityTabOverview),
-                  ),
-                  ButtonSegment(
-                    value: _Tab.processes,
-                    icon: const Icon(Icons.history_rounded, size: 18),
-                    label: Text(l10n.activityTabHistory),
-                  ),
+                  MamSegment(value: _Tab.overview, icon: Icons.insights_rounded, label: l10n.activityTabOverview),
+                  MamSegment(value: _Tab.processes, icon: Icons.history_rounded, label: l10n.activityTabHistory),
                 ],
-                selected: {_tab == _Tab.overview ? _Tab.overview : _Tab.processes},
-                onSelectionChanged: (s) => setState(() => _tab = s.first),
+                selected: _tab == _Tab.overview ? _Tab.overview : _Tab.processes,
+                onChanged: (s) => setState(() => _tab = s),
               ),
             ),
           ),
@@ -189,7 +175,7 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
                       children: [
                         Text(l10n.activityDetailedLogs, style: Theme.of(context).textTheme.bodyMedium),
                         const SizedBox(width: Gap.sm),
-                        Switch(value: detailedLogs, onChanged: setDetailedLogs),
+                        MamSwitch(value: detailedLogs, onChanged: setDetailedLogs),
                       ],
                     ),
                   ),
@@ -209,40 +195,31 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
               Expanded(
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: SegmentedButton<_Tab>(
-                    showSelectedIcon: false,
+                  child: MamSegmented<_Tab>(
                     segments: [
-                      ButtonSegment(
-                        value: _Tab.overview,
-                        icon: const Icon(Icons.insights_rounded, size: 18),
-                        label: Text(l10n.activityTabOverview),
-                      ),
-                      ButtonSegment(
+                      MamSegment(value: _Tab.overview, icon: Icons.insights_rounded, label: l10n.activityTabOverview),
+                      MamSegment(
                         value: _Tab.processes,
-                        icon: const Icon(Icons.checklist_rounded, size: 18),
-                        label: Text(l10n.activityTabProcesses),
+                        icon: Icons.checklist_rounded,
+                        label: l10n.activityTabProcesses,
                       ),
-                      ButtonSegment(
-                        value: _Tab.engine,
-                        icon: const Icon(Icons.terminal_rounded, size: 18),
-                        label: Text(l10n.activityTabEngineLog),
-                      ),
+                      MamSegment(value: _Tab.engine, icon: Icons.terminal_rounded, label: l10n.activityTabEngineLog),
                     ],
-                    selected: {_tab},
-                    onSelectionChanged: (s) => setState(() => _tab = s.first),
+                    selected: _tab,
+                    onChanged: (s) => setState(() => _tab = s),
                   ),
                 ),
               ),
               if (compact)
-                PopupMenuButton<String>(
+                MamMenuButton<String>(
                   tooltip: l10n.moreActions,
                   onSelected: (v) => switch (v) {
                     'logs' => setDetailedLogs(!detailedLogs),
                     _ => unawaited(_clearHistory()),
                   },
                   itemBuilder: (context) => [
-                    CheckedPopupMenuItem(value: 'logs', checked: detailedLogs, child: Text(l10n.activityDetailedLogs)),
-                    NativeMenuItem(value: 'clear', enabled: canClear, child: Text(l10n.activityClearHistory)),
+                    NativeMenuItem(value: 'logs', checked: detailedLogs, label: l10n.activityDetailedLogs),
+                    NativeMenuItem(value: 'clear', enabled: canClear, label: l10n.activityClearHistory),
                   ],
                 ),
             ],

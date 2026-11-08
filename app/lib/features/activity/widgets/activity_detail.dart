@@ -9,6 +9,7 @@ import '../../../domain/entities/activity.dart';
 import '../../../shared/widgets/pill.dart';
 import '../activity_text.dart';
 import 'log_line.dart';
+import '../../../shared/ui/ui.dart';
 
 enum _LevelFilter { all, info, problems }
 
@@ -613,16 +614,14 @@ class _LogToolbar extends StatelessWidget {
             ),
           ),
         ),
-        SegmentedButton<_LevelFilter>(
-          showSelectedIcon: false,
-          style: const ButtonStyle(visualDensity: VisualDensity.compact),
+        MamSegmented<_LevelFilter>(
           segments: [
-            ButtonSegment(value: _LevelFilter.all, label: Text(l10n.activityLevelAll)),
-            ButtonSegment(value: _LevelFilter.info, label: Text(l10n.activityLevelInfo)),
-            ButtonSegment(value: _LevelFilter.problems, label: Text(l10n.activityLevelProblems)),
+            MamSegment(value: _LevelFilter.all, label: l10n.activityLevelAll),
+            MamSegment(value: _LevelFilter.info, label: l10n.activityLevelInfo),
+            MamSegment(value: _LevelFilter.problems, label: l10n.activityLevelProblems),
           ],
-          selected: {level},
-          onSelectionChanged: (s) => onLevel(s.first),
+          selected: level,
+          onChanged: (s) => onLevel(s),
         ),
         if (stages.length > 1)
           DropdownButton<String?>(

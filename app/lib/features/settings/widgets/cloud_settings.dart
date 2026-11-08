@@ -15,6 +15,7 @@ import '../../cloud/widgets/cloud_diagnostics.dart';
 import '../../cloud/widgets/cloud_sign_in_view.dart';
 import '../../cloud/widgets/cloud_widgets.dart';
 import '../settings_controller.dart';
+import '../../../shared/ui/ui.dart';
 
 /// Settings → Easy MAM Cloud: the account, its project and plan, storage, and signing out
 /// (or in).
@@ -143,7 +144,7 @@ class CloudSettings extends ConsumerWidget {
                     onPressed: () => unawaited(ref.read(cloudDriveProvider.notifier).open()),
                     child: Text(l10n.cloudDriveOpen),
                   ),
-                Switch(
+                MamSwitch(
                   value: ref.watch(settingsProvider.select((s) => s.cloudFolder)),
                   onChanged: (v) =>
                       unawaited(ref.read(settingsProvider.notifier).update((s) => s.copyWith(cloudFolder: v))),
@@ -158,16 +159,11 @@ class CloudSettings extends ConsumerWidget {
           keywords: const ['logout', 'sign out', 'account'],
           control: OutlinedButton(
             onPressed: () async {
-              final ok = await showDialog<bool>(
-                context: context,
-                builder: (context) => AlertDialog(
-                  title: Text(l10n.cloudSignOutConfirm),
-                  content: Text(l10n.cloudSignOutText),
-                  actions: [
-                    TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
-                    FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.cloudSignOut)),
-                  ],
-                ),
+              final ok = await confirmAction(
+                context,
+                title: l10n.cloudSignOutConfirm,
+                message: l10n.cloudSignOutText,
+                confirmLabel: l10n.cloudSignOut,
               );
               if (ok == true) await account.signOut();
             },

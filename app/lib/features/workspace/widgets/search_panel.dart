@@ -5,7 +5,7 @@ import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../core/formatters.dart';
 import '../../../domain/entities/search_label.dart';
-import '../../../shared/widgets/native_menu.dart';
+import '../../../shared/ui/ui.dart';
 
 /// Search field with the Fast/Accurate switch.
 class SearchBox extends StatefulWidget {
@@ -72,25 +72,24 @@ class _SearchBoxState extends State<SearchBox> {
           ),
         ),
         const SizedBox(height: Gap.sm),
-        SegmentedButton<SearchMode>(
-          showSelectedIcon: false,
+        MamSegmented<SearchMode>(
           segments: [
-            ButtonSegment(
+            MamSegment(
               value: SearchMode.fast,
-              icon: const Icon(Icons.bolt_rounded, size: 16),
-              label: Text(l10n.modeFast),
+              icon: Icons.bolt_rounded,
+              label: l10n.modeFast,
               tooltip: l10n.modeFastTooltip,
             ),
-            ButtonSegment(
+            MamSegment(
               value: SearchMode.accurate,
-              icon: const Icon(Icons.verified_outlined, size: 16),
-              label: Text(l10n.modeAccurate),
+              icon: Icons.verified_outlined,
+              label: l10n.modeAccurate,
               tooltip: widget.accurateAvailable ? l10n.modeAccurateTooltip : l10n.modeAccurateUnavailable,
               enabled: widget.accurateAvailable,
             ),
           ],
-          selected: {widget.accurateAvailable ? widget.mode : SearchMode.fast},
-          onSelectionChanged: (s) => widget.onModeChanged(s.first),
+          selected: widget.accurateAvailable ? widget.mode : SearchMode.fast,
+          onChanged: (s) => widget.onModeChanged(s),
         ),
       ],
     );

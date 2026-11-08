@@ -10,12 +10,12 @@ import '../../../data/cloud/cloud_api_features.dart';
 import '../../../data/cloud/cloud_client.dart';
 import '../../../data/cloud/cloud_models.dart';
 import '../../../domain/entities/app_settings.dart';
-import '../../../shared/widgets/native_menu.dart';
 import '../../../shared/widgets/section_card.dart';
 import '../../cloud/cloud_account.dart';
 import '../../cloud/widgets/cloud_widgets.dart';
 import '../../library/sources_controller.dart';
 import '../settings_controller.dart';
+import '../../../shared/ui/ui.dart';
 
 void _say(BuildContext context, String text) =>
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -108,7 +108,7 @@ class CloudUploadSettings extends ConsumerWidget {
             title: l10n.cloudAutoUploadFolder(f.name),
             description: f.autoUpload ? l10n.cloudAutoUploadInto('$folder / ${f.name}') : f.path,
             keywords: const ['auto', 'upload', 'watch', 'sync'],
-            control: Switch(value: f.autoUpload, onChanged: (v) => unawaited(sources.setAutoUpload(f.id, v))),
+            control: MamSwitch(value: f.autoUpload, onChanged: (v) => unawaited(sources.setAutoUpload(f.id, v))),
           ),
       ],
     );
@@ -282,18 +282,7 @@ class _CloudTeamSettingsState extends ConsumerState<CloudTeamSettings> {
 
   /// Asks first, runs [change], reads the lists again.
   Future<void> _run(String title, String body, String action, Future<void> Function() change) async {
-    final l10n = context.l10n;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: Text(body),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(action)),
-        ],
-      ),
-    );
+    final ok = await confirmAction(context, title: title, message: body, confirmLabel: action);
     if (ok != true || !mounted) return;
     setState(() => _busy = true);
     try {
@@ -343,15 +332,13 @@ class _CloudTeamSettingsState extends ConsumerState<CloudTeamSettings> {
               Expanded(
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: SegmentedButton<bool>(
-                    showSelectedIcon: false,
-                    style: const ButtonStyle(visualDensity: VisualDensity.compact),
+                  child: MamSegmented<bool>(
                     segments: [
-                      ButtonSegment(value: false, label: Text(l10n.cloudMembersCount(_members.length))),
-                      ButtonSegment(value: true, label: Text(l10n.cloudInvitationsCount(pending.length))),
+                      MamSegment(value: false, label: l10n.cloudMembersCount(_members.length)),
+                      MamSegment(value: true, label: l10n.cloudInvitationsCount(pending.length)),
                     ],
-                    selected: {_invites},
-                    onSelectionChanged: (s) => setState(() => _invites = s.first),
+                    selected: _invites,
+                    onChanged: (s) => setState(() => _invites = s),
                   ),
                 ),
               ),
@@ -578,27 +565,25 @@ class _InviteDialogState extends ConsumerState<_InviteDialog> {
             const SizedBox(height: Gap.lg),
             Text(l10n.cloudInviteRole, style: theme.textTheme.labelLarge),
             const SizedBox(height: Gap.xs),
-            SegmentedButton<String>(
-              showSelectedIcon: false,
+            MamSegmented<String>(
               segments: [
-                ButtonSegment(value: 'User', label: Text(l10n.cloudRoleUser)),
-                ButtonSegment(value: 'Admin', label: Text(l10n.cloudRoleAdmin)),
+                MamSegment(value: 'User', label: l10n.cloudRoleUser),
+                MamSegment(value: 'Admin', label: l10n.cloudRoleAdmin),
               ],
-              selected: {_role},
-              onSelectionChanged: (s) => setState(() => _role = s.first),
+              selected: _role,
+              onChanged: (s) => setState(() => _role = s),
             ),
             const SizedBox(height: Gap.xs),
             Text(_role == 'Admin' ? l10n.cloudRoleAdminText : l10n.cloudRoleUserText, style: theme.textTheme.bodySmall),
             const SizedBox(height: Gap.lg),
             Text(l10n.cloudInviteExpires, style: theme.textTheme.labelLarge),
             const SizedBox(height: Gap.xs),
-            SegmentedButton<int>(
-              showSelectedIcon: false,
+            MamSegmented<int>(
               segments: [
-                for (final d in const [1, 3, 7, 30]) ButtonSegment(value: d, label: Text(l10n.cloudInviteDays(d))),
+                for (final d in const [1, 3, 7, 30]) MamSegment(value: d, label: l10n.cloudInviteDays(d)),
               ],
-              selected: {_days},
-              onSelectionChanged: (s) => setState(() => _days = s.first),
+              selected: _days,
+              onChanged: (s) => setState(() => _days = s),
             ),
             if (_error != null) ...[
               const SizedBox(height: Gap.md),

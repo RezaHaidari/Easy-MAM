@@ -44,44 +44,89 @@ class SectionCard extends StatelessWidget {
               if (c is SettingRow && SettingsQuery.matches(query, [c.title, c.description, ...c.keywords])) c,
           ];
     if (children.isEmpty) return const SizedBox.shrink();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: Gap.xs, bottom: Gap.sm),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: theme.textTheme.titleSmall),
-                    if (description != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text(
-                          description!,
-                          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              ?trailing,
-            ],
-          ),
-        ),
-        Card(
-          child: Column(
-            children: [
-              for (var i = 0; i < children.length; i++) ...[
-                if (i > 0) const Divider(indent: Gap.lg, endIndent: Gap.lg),
-                children[i],
-              ],
-            ],
-          ),
-        ),
+    final c = context.mam;
+    final rows = [
+      for (var i = 0; i < children.length; i++) ...[
+        if (i > 0) Divider(indent: Gap.lg, endIndent: isDesktopPlatform ? Gap.lg : 0, color: c.line),
+        children[i],
       ],
+    ];
+    if (!isDesktopPlatform) {
+      // iOS: an inset grouped list, the heading above it and the explanation under it.
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Gap.lg, 0, Gap.sm, 6),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: theme.textTheme.bodySmall?.copyWith(color: c.fgFaint, fontSize: 13, letterSpacing: 0.2),
+                  ),
+                ),
+                ?trailing,
+              ],
+            ),
+          ),
+          Material(
+            color: c.surface1,
+            borderRadius: BorderRadius.circular(MamRadius.card),
+            clipBehavior: Clip.antiAlias,
+            child: Column(children: rows),
+          ),
+          if (description != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Gap.lg, 6, Gap.lg, 0),
+              child: Text(description!, style: theme.textTheme.bodySmall?.copyWith(color: c.fgFaint, fontSize: 13)),
+            ),
+        ],
+      );
+    }
+    // Desktop: the web's settings card, a titled band over the rows.
+    return Material(
+      color: c.surface1,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(MamRadius.card),
+        side: BorderSide(color: c.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            constraints: const BoxConstraints(minHeight: 36),
+            padding: const EdgeInsets.symmetric(horizontal: Gap.lg, vertical: 7),
+            decoration: BoxDecoration(
+              color: c.surface2,
+              border: Border(bottom: BorderSide(color: c.line)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: theme.textTheme.titleSmall?.copyWith(fontSize: 12)),
+                      if (description != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 1),
+                          child: Text(
+                            description!,
+                            style: theme.textTheme.bodySmall?.copyWith(color: c.fgFaint, fontSize: 11),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                ?trailing,
+              ],
+            ),
+          ),
+          ...rows,
+        ],
+      ),
     );
   }
 }
@@ -106,19 +151,21 @@ class SettingRow extends StatelessWidget {
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
+        Text(
+          title,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontWeight: isDesktopPlatform ? FontWeight.w500 : FontWeight.w400,
+          ),
+        ),
         if (description != null)
           Padding(
             padding: const EdgeInsets.only(top: 2),
-            child: Text(
-              description!,
-              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
+            child: Text(description!, style: theme.textTheme.bodySmall?.copyWith(color: context.mam.fgFaint)),
           ),
       ],
     );
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Gap.lg, vertical: Gap.md),
+      padding: EdgeInsets.symmetric(horizontal: Gap.lg, vertical: isDesktopPlatform ? 10 : Gap.md),
       child: LayoutBuilder(
         builder: (context, c) => c.maxWidth < stackBelow
             ? Column(

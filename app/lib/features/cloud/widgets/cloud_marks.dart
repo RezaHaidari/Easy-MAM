@@ -10,10 +10,9 @@ import '../../../app/theme.dart';
 import '../../../data/cloud/cloud_models.dart';
 import '../../../domain/services/media_player.dart';
 import '../../../shared/layout/breakpoints.dart';
-import '../../../shared/widgets/context_menu.dart';
-import '../../../shared/widgets/native_menu.dart';
 import '../cloud_asset_details.dart';
 import 'mark_timeline.dart';
+import '../../../shared/ui/ui.dart';
 
 /// Markers are amber flags, trims blue bars (as on the web).
 const markerColor = StatusPalette.warning;
@@ -248,19 +247,11 @@ Future<void> runMarkAction(
       messenger.showSnackBar(SnackBar(content: Text(error ?? l10n.markNewAssetStarted(m.name))));
     case MarkAction.delete:
       if (!context.mounted) return;
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(l10n.markDeleteTitle(m.name)),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
-            FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(l10n.delete),
-            ),
-          ],
-        ),
+      final ok = await confirmAction(
+        context,
+        title: l10n.markDeleteTitle(m.name),
+        confirmLabel: l10n.delete,
+        destructive: true,
       );
       if (ok != true) return;
       final error = await details.deleteMark(m);
@@ -349,24 +340,22 @@ class _MarksPanelState extends ConsumerState<MarksPanel> {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: Gap.md),
-          child: SegmentedButton<_MarkFilter>(
-            showSelectedIcon: false,
-            style: const ButtonStyle(visualDensity: VisualDensity.compact),
+          child: MamSegmented<_MarkFilter>(
             segments: [
-              ButtonSegment(value: _MarkFilter.all, label: Text(l10n.markFilterAll(all.length))),
-              ButtonSegment(
+              MamSegment(value: _MarkFilter.all, label: l10n.markFilterAll(all.length)),
+              MamSegment(
                 value: _MarkFilter.markers,
-                icon: const Icon(Icons.flag_rounded, size: 16, color: markerColor),
-                label: Text('${all.where((m) => m.marker).length}'),
+                icon: Icons.flag_rounded,
+                label: '${all.where((m) => m.marker).length}',
               ),
-              ButtonSegment(
+              MamSegment(
                 value: _MarkFilter.trims,
-                icon: const Icon(Icons.content_cut_rounded, size: 16, color: trimColor),
-                label: Text('${all.where((m) => !m.marker).length}'),
+                icon: Icons.content_cut_rounded,
+                label: '${all.where((m) => !m.marker).length}',
               ),
             ],
-            selected: {_filter},
-            onSelectionChanged: (s) => setState(() => _filter = s.first),
+            selected: _filter,
+            onChanged: (s) => setState(() => _filter = s),
           ),
         ),
         const SizedBox(height: Gap.sm),

@@ -7,6 +7,7 @@ import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../shared/layout/breakpoints.dart';
 import '../cloud_search.dart';
+import '../../../shared/ui/ui.dart';
 
 /// The cloud's search field: words or pictures (a switch in the field), filters beside it.
 class CloudSearchField extends ConsumerStatefulWidget {
@@ -47,7 +48,7 @@ class _CloudSearchFieldState extends ConsumerState<CloudSearchField> {
             decoration: InputDecoration(
               isDense: true,
               hintText: visual ? l10n.cloudSearchVisualHint : l10n.cloudSearchHint,
-              prefixIcon: PopupMenuButton<CloudSearchMode>(
+              prefixIcon: MamMenuButton<CloudSearchMode>(
                 tooltip: l10n.cloudSearchMode,
                 icon: Icon(visual ? Icons.image_search_rounded : Icons.search_rounded, size: 20),
                 onSelected: (m) {
@@ -55,16 +56,8 @@ class _CloudSearchFieldState extends ConsumerState<CloudSearchField> {
                   if (_text.text.trim().isNotEmpty) unawaited(controller.search(_text.text, mode: m));
                 },
                 itemBuilder: (context) => [
-                  CheckedPopupMenuItem(
-                    value: CloudSearchMode.text,
-                    checked: !visual,
-                    child: Text(l10n.cloudSearchWords),
-                  ),
-                  CheckedPopupMenuItem(
-                    value: CloudSearchMode.visual,
-                    checked: visual,
-                    child: Text(l10n.cloudSearchVisual),
-                  ),
+                  NativeMenuItem(value: CloudSearchMode.text, checked: !visual, label: l10n.cloudSearchWords),
+                  NativeMenuItem(value: CloudSearchMode.visual, checked: visual, label: l10n.cloudSearchVisual),
                 ],
               ),
               suffixIcon: search.query.isEmpty && _text.text.isEmpty

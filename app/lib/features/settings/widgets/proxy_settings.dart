@@ -10,6 +10,7 @@ import '../../../core/formatters.dart';
 import '../../../shared/widgets/section_card.dart';
 import '../../library/library_controller.dart';
 import '../settings_controller.dart';
+import '../../../shared/ui/ui.dart';
 
 /// Proxy resolutions offered (short side in pixels).
 const proxyHeights = [360, 480, 540, 720, 1080];
@@ -72,7 +73,7 @@ class _ProxySettingsState extends ConsumerState<ProxySettings> {
         SettingRow(
           title: l10n.proxyEnabled,
           description: l10n.proxyEnabledDescription,
-          control: Switch(
+          control: MamSwitch(
             value: enabled,
             onChanged: (v) async {
               await ctrl.setPipelineValue('indexing.proxy.enabled', v);
@@ -100,21 +101,20 @@ class _ProxySettingsState extends ConsumerState<ProxySettings> {
         SettingRow(
           title: l10n.proxyQuality,
           description: l10n.proxyQualityDescription,
-          control: SegmentedButton<String>(
-            showSelectedIcon: false,
+          control: MamSegmented<String>(
             segments: [
-              ButtonSegment(value: 'low', label: Text(l10n.qualityLow)),
-              ButtonSegment(value: 'standard', label: Text(l10n.qualityStandard)),
-              ButtonSegment(value: 'high', label: Text(l10n.qualityHigh)),
+              MamSegment(value: 'low', label: l10n.qualityLow),
+              MamSegment(value: 'standard', label: l10n.qualityStandard),
+              MamSegment(value: 'high', label: l10n.qualityHigh),
             ],
-            selected: {quality},
-            onSelectionChanged: enabled ? (s) => set('quality', s.first) : null,
+            selected: quality,
+            onChanged: enabled ? (s) => set('quality', s) : null,
           ),
         ),
         SettingRow(
           title: l10n.proxyAudio,
           description: l10n.proxyAudioDescription,
-          control: Switch(value: value('audio', true), onChanged: enabled ? (v) => set('audio', v) : null),
+          control: MamSwitch(value: value('audio', true), onChanged: enabled ? (v) => set('audio', v) : null),
         ),
         SettingRow(
           title: l10n.proxyEncoder,
@@ -131,7 +131,7 @@ class _ProxySettingsState extends ConsumerState<ProxySettings> {
         SettingRow(
           title: l10n.proxyForAnalysis,
           description: l10n.proxyForAnalysisDescription,
-          control: Switch(
+          control: MamSwitch(
             value: value('use_for_analysis', true),
             onChanged: enabled ? (v) => set('use_for_analysis', v) : null,
           ),
@@ -139,7 +139,7 @@ class _ProxySettingsState extends ConsumerState<ProxySettings> {
         SettingRow(
           title: l10n.proxyForPreview,
           description: l10n.proxyForPreviewDescription,
-          control: Switch(
+          control: MamSwitch(
             value: settings.proxyPreview,
             onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(proxyPreview: v))),
           ),

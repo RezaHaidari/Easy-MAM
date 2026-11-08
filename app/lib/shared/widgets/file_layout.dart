@@ -4,6 +4,7 @@ import '../../app/l10n.dart';
 import '../../app/theme.dart';
 import '../../domain/entities/app_settings.dart' show FileLayout;
 import '../layout/breakpoints.dart';
+import '../ui/ui.dart';
 
 /// Large icons, small icons or a list (icons only; on phones a menu).
 class FileLayoutSwitch extends StatelessWidget {
@@ -27,36 +28,22 @@ class FileLayoutSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (WindowSize.of(context).isCompact) {
-      return PopupMenuButton<FileLayout>(
+      return MamMenuButton<FileLayout>(
         tooltip: context.l10n.layoutTooltip,
         icon: Icon(iconOf(layout)),
-        initialValue: layout,
         onSelected: onChanged,
         itemBuilder: (context) => [
           for (final l in FileLayout.values)
-            CheckedPopupMenuItem(
-              value: l,
-              checked: l == layout,
-              child: Row(
-                children: [
-                  Icon(iconOf(l), size: 18),
-                  const SizedBox(width: Gap.sm),
-                  Text(labelOf(context, l)),
-                ],
-              ),
-            ),
+            NativeMenuItem(value: l, checked: l == layout, icon: iconOf(l), label: labelOf(context, l)),
         ],
       );
     }
-    return SegmentedButton<FileLayout>(
-      showSelectedIcon: false,
-      style: const ButtonStyle(visualDensity: VisualDensity.compact),
+    return MamSegmented<FileLayout>(
       segments: [
-        for (final l in FileLayout.values)
-          ButtonSegment(value: l, icon: Icon(iconOf(l), size: 18), tooltip: labelOf(context, l)),
+        for (final l in FileLayout.values) MamSegment(value: l, icon: iconOf(l), tooltip: labelOf(context, l)),
       ],
-      selected: {layout},
-      onSelectionChanged: (s) => onChanged(s.first),
+      selected: layout,
+      onChanged: onChanged,
     );
   }
 }

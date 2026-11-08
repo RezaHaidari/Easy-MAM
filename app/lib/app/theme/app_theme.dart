@@ -312,7 +312,8 @@ abstract final class AppTheme {
           (s) => IconThemeData(size: 24, color: s.contains(WidgetState.selected) ? c.accent : c.fgFaint),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
-          (s) => text.labelSmall?.copyWith(fontSize: 10, color: s.contains(WidgetState.selected) ? c.accent : c.fgFaint),
+          (s) =>
+              text.labelSmall?.copyWith(fontSize: 10, color: s.contains(WidgetState.selected) ? c.accent : c.fgFaint),
         ),
       ),
       tabBarTheme: TabBarThemeData(

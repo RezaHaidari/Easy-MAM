@@ -10,6 +10,7 @@ import '../../../domain/entities/library_source.dart';
 import '../../../shared/widgets/section_card.dart';
 import '../../library/library_controller.dart';
 import '../../library/sources_controller.dart';
+import '../../../shared/ui/ui.dart';
 
 /// Settings -> Library sources: the Photos library (iOS) or the whole Mac, and watched
 /// folders. All off by default.
@@ -19,16 +20,11 @@ class SourceSettings extends ConsumerWidget {
   static Future<bool> confirmStop(BuildContext context, WidgetRef ref, LibrarySource source, String name) async {
     final l10n = context.l10n;
     final count = ref.read(libraryProvider).store.countWhere('source = ?', [source.id]);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.sourceStopTitle(name)),
-        content: Text(l10n.sourceStopBody(count)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.sourceRemove)),
-        ],
-      ),
+    final ok = await confirmAction(
+      context,
+      title: l10n.sourceStopTitle(name),
+      message: l10n.sourceStopBody(count),
+      confirmLabel: l10n.sourceRemove,
     );
     return ok == true;
   }
@@ -71,14 +67,14 @@ class SourceSettings extends ConsumerWidget {
             title: l10n.sourcePhotos,
             description: l10n.sourcePhotosDescription,
             keywords: const ['photos', 'camera', 'library', 'watch', 'sync'],
-            control: Switch(value: state.photos != null, onChanged: (v) => unawaited(setPhotos(v))),
+            control: MamSwitch(value: state.photos != null, onChanged: (v) => unawaited(setPhotos(v))),
           )
         else if (Platform.isMacOS)
           SettingRow(
             title: l10n.sourceEverything,
             description: l10n.sourceEverythingDescription,
             keywords: const ['mac', 'all', 'watch', 'sync'],
-            control: Switch(value: state.everything != null, onChanged: (v) => unawaited(setEverything(v))),
+            control: MamSwitch(value: state.everything != null, onChanged: (v) => unawaited(setEverything(v))),
           ),
         SettingRow(
           title: l10n.sourceFolders,
@@ -113,7 +109,7 @@ class SourceSettings extends ConsumerWidget {
                       const SizedBox(width: 6),
                       Text(l10n.sourceAutoUpload, style: Theme.of(context).textTheme.bodySmall),
                       const SizedBox(width: 4),
-                      Switch(value: folder.autoUpload, onChanged: (v) => unawaited(ctrl.setAutoUpload(folder.id, v))),
+                      MamSwitch(value: folder.autoUpload, onChanged: (v) => unawaited(ctrl.setAutoUpload(folder.id, v))),
                     ],
                   ),
                 ),

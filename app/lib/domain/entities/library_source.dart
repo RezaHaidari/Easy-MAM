@@ -62,15 +62,15 @@ class LibrarySource {
 
   LibrarySource copyWith({String? path, String? Function()? token, Set<String>? excluded, bool? autoUpload}) =>
       LibrarySource(
-    id: id,
-    kind: kind,
-    name: name,
-    addedAt: addedAt,
-    path: path ?? this.path,
-    token: token != null ? token() : this.token,
-    excluded: excluded ?? this.excluded,
-    autoUpload: autoUpload ?? this.autoUpload,
-  );
+        id: id,
+        kind: kind,
+        name: name,
+        addedAt: addedAt,
+        path: path ?? this.path,
+        token: token != null ? token() : this.token,
+        excluded: excluded ?? this.excluded,
+        autoUpload: autoUpload ?? this.autoUpload,
+      );
 
   JsonMap toJson() => {
     'id': id,

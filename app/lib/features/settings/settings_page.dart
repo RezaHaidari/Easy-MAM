@@ -24,6 +24,7 @@ import 'widgets/proxy_settings.dart';
 import 'widgets/cloud_settings.dart';
 import 'widgets/cloud_team_settings.dart';
 import 'widgets/source_settings.dart';
+import '../../shared/ui/ui.dart';
 
 /// Typed into the settings search, turns developer mode on.
 const developerPhrase = 'ems developer';
@@ -60,16 +61,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   Future<void> _clearCache(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.clearCacheTitle),
-        content: Text(l10n.clearCacheBody),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.clearCache)),
-        ],
-      ),
+    final ok = await confirmAction(
+      context,
+      title: l10n.clearCacheTitle,
+      message: l10n.clearCacheBody,
+      confirmLabel: l10n.clearCache,
     );
     if (ok != true) return;
     final dir = ref.read(appPathsProvider).cacheDir;
@@ -193,37 +189,33 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                                 SettingRow(
                                   title: l10n.cellularDownloads,
                                   description: l10n.cellularDownloadsDescription,
-                                  control: Switch(
+                                  control: MamSwitch(
                                     value: settings.cellularDownloads,
                                     onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(cellularDownloads: v))),
                                   ),
                                 ),
                               SettingRow(
                                 title: l10n.theme,
-                                control: SegmentedButton<ThemeMode>(
-                                  showSelectedIcon: false,
+                                control: MamSegmented<ThemeMode>(
                                   segments: [
-                                    ButtonSegment(value: ThemeMode.system, label: Text(l10n.themeSystem)),
-                                    ButtonSegment(value: ThemeMode.light, label: Text(l10n.themeLight)),
-                                    ButtonSegment(value: ThemeMode.dark, label: Text(l10n.themeDark)),
+                                    MamSegment(value: ThemeMode.system, label: l10n.themeSystem),
+                                    MamSegment(value: ThemeMode.light, label: l10n.themeLight),
+                                    MamSegment(value: ThemeMode.dark, label: l10n.themeDark),
                                   ],
-                                  selected: {settings.themeMode},
-                                  onSelectionChanged: (s) =>
-                                      unawaited(ctrl.update((x) => x.copyWith(themeMode: s.first))),
+                                  selected: settings.themeMode,
+                                  onChanged: (s) => unawaited(ctrl.update((x) => x.copyWith(themeMode: s))),
                                 ),
                               ),
                               SettingRow(
                                 title: l10n.defaultMode,
                                 description: l10n.defaultModeDescription,
-                                control: SegmentedButton<SearchMode>(
-                                  showSelectedIcon: false,
+                                control: MamSegmented<SearchMode>(
                                   segments: [
-                                    ButtonSegment(value: SearchMode.fast, label: Text(l10n.modeFast)),
-                                    ButtonSegment(value: SearchMode.accurate, label: Text(l10n.modeAccurate)),
+                                    MamSegment(value: SearchMode.fast, label: l10n.modeFast),
+                                    MamSegment(value: SearchMode.accurate, label: l10n.modeAccurate),
                                   ],
-                                  selected: {settings.defaultMode},
-                                  onSelectionChanged: (s) =>
-                                      unawaited(ctrl.update((x) => x.copyWith(defaultMode: s.first))),
+                                  selected: settings.defaultMode,
+                                  onChanged: (s) => unawaited(ctrl.update((x) => x.copyWith(defaultMode: s))),
                                 ),
                               ),
                             ],
@@ -245,15 +237,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                               SettingRow(
                                 title: l10n.defaultDepth,
                                 description: l10n.defaultDepthDescription,
-                                control: SegmentedButton<AnalysisDepth>(
-                                  showSelectedIcon: false,
+                                control: MamSegmented<AnalysisDepth>(
                                   segments: [
                                     for (final d in AnalysisDepth.values)
-                                      ButtonSegment(value: d, label: Text(depthLabel(context, d))),
+                                      MamSegment(value: d, label: depthLabel(context, d)),
                                   ],
-                                  selected: {settings.defaultDepth},
-                                  onSelectionChanged: (s) =>
-                                      unawaited(ctrl.update((x) => x.copyWith(defaultDepth: s.first))),
+                                  selected: settings.defaultDepth,
+                                  onChanged: (s) => unawaited(ctrl.update((x) => x.copyWith(defaultDepth: s))),
                                 ),
                               ),
                               SettingRow(
@@ -391,7 +381,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                                 SettingRow(
                                   title: l10n.verifierOnGpu,
                                   description: l10n.verifierOnGpuDescription,
-                                  control: Switch(
+                                  control: MamSwitch(
                                     value: settings.gpuLayers != 0,
                                     onChanged: (v) =>
                                         unawaited(ctrl.update((x) => x.copyWith(gpuLayers: () => v ? null : 0))),
@@ -400,7 +390,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                                 SettingRow(
                                   title: l10n.exactResults,
                                   description: l10n.exactResultsDescription,
-                                  control: Switch(
+                                  control: MamSwitch(
                                     value: settings.exactResults,
                                     onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(exactResults: v))),
                                   ),
@@ -476,7 +466,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                                 SettingRow(
                                   title: l10n.snapToShots,
                                   description: l10n.snapToShotsDescription,
-                                  control: Switch(
+                                  control: MamSwitch(
                                     value: flag('segments.snap_to_shots', true),
                                     onChanged: (v) => unawaited(ctrl.setPipelineValue('segments.snap_to_shots', v)),
                                   ),
@@ -581,7 +571,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                                   title: l10n.developerMode,
                                   description: l10n.developerModeDescription,
                                   keywords: const ['developer', 'advanced', 'models', 'logs'],
-                                  control: Switch(
+                                  control: MamSwitch(
                                     value: true,
                                     onChanged: (_) => unawaited(ctrl.update((x) => x.copyWith(developerMode: false))),
                                   ),

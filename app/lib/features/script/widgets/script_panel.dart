@@ -16,7 +16,7 @@ import '../../../domain/entities/video_item.dart';
 import '../../library/library_controller.dart';
 import '../script_controller.dart';
 import 'script_view.dart';
-import '../../../shared/widgets/native_menu.dart';
+import '../../../shared/ui/ui.dart';
 
 /// The video's script: every described segment, spoken line, tag and safety
 /// flag in time order, with the analysis controls on top.
@@ -638,15 +638,13 @@ class _AnalysisBar extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SegmentedButton<AnalysisDepth>(
-          showSelectedIcon: false,
-          style: const ButtonStyle(visualDensity: VisualDensity.compact),
+        MamSegmented<AnalysisDepth>(
           segments: [
             for (final d in AnalysisDepth.values)
-              ButtonSegment(value: d, label: Text(depthLabel(context, d)), tooltip: _depthHint(context, d)),
+              MamSegment(value: d, label: depthLabel(context, d), tooltip: _depthHint(context, d)),
           ],
-          selected: {depth},
-          onSelectionChanged: running ? null : (s) => onDepth(s.first),
+          selected: depth,
+          onChanged: running ? null : (s) => onDepth(s),
         ),
         const SizedBox(height: Gap.sm),
         action,

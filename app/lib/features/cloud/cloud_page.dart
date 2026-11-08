@@ -15,7 +15,6 @@ import '../../data/cloud/cloud_models.dart';
 import '../../domain/entities/video_item.dart';
 import '../../shared/layout/breakpoints.dart';
 import '../../domain/entities/app_settings.dart' show FileLayout;
-import '../../shared/widgets/context_menu.dart';
 import '../../shared/widgets/file_layout.dart';
 import '../../shared/widgets/notice_banner.dart';
 import '../../shared/widgets/page_header.dart';
@@ -34,7 +33,7 @@ import 'widgets/cloud_search_bar.dart';
 import 'widgets/cloud_share.dart';
 import 'widgets/cloud_sign_in_view.dart';
 import 'widgets/cloud_widgets.dart';
-import '../../shared/widgets/native_menu.dart';
+import '../../shared/ui/ui.dart';
 
 /// Easy MAM Cloud: sign in, then browse the project's folders and files, upload, preview
 /// and download.
@@ -110,24 +109,12 @@ class _CloudPageState extends ConsumerState<CloudPage> {
   /// A new folder in [inside] (the open folder when null).
   Future<void> _newFolder({List<CloudBin>? inside}) async {
     final l10n = context.l10n;
-    final controller = TextEditingController();
-    final name = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.cloudNewFolder),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: InputDecoration(hintText: l10n.cloudFolderName),
-          onSubmitted: (v) => Navigator.pop(context, v.trim()),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(context, controller.text.trim()), child: Text(l10n.create)),
-        ],
-      ),
+    final name = await promptText(
+      context,
+      title: l10n.cloudNewFolder,
+      hint: l10n.cloudFolderName,
+      confirmLabel: l10n.create,
     );
-    controller.dispose();
     if (name == null || name.isEmpty || !mounted) return;
     try {
       final target = inside ?? _path;
@@ -568,20 +555,12 @@ class _CloudPageState extends ConsumerState<CloudPage> {
         await Clipboard.setData(ClipboardData(text: asset.name));
         if (mounted) _say(l10n.copied);
       case _AssetAction.delete:
-        final ok = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text(l10n.cloudDeleteTitle(asset.name)),
-            content: Text(l10n.cloudDeleteText),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
-              FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(l10n.delete),
-              ),
-            ],
-          ),
+        final ok = await confirmAction(
+          context,
+          title: l10n.cloudDeleteTitle(asset.name),
+          message: l10n.cloudDeleteText,
+          confirmLabel: l10n.delete,
+          destructive: true,
         );
         if (ok != true || !mounted) return;
         try {

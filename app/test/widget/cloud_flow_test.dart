@@ -161,7 +161,7 @@ void main() {
     await frames(tester);
     await tester.tap(find.text('Make Admin'));
     await frames(tester);
-    await tester.tap(find.widgetWithText(FilledButton, 'Change'));
+    await tester.tap(find.text('Change').last);
     await wait(tester, () => cloud.members.last['role'] == 'Admin');
     await wait(tester, () => find.text('Admin').evaluate().isNotEmpty);
     expect(find.text('Admin'), findsOneWidget);

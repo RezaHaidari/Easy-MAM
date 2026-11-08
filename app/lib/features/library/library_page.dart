@@ -12,7 +12,6 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../domain/entities/model_descriptor.dart';
 import '../../platform/background_work.dart';
-import '../../shared/widgets/context_menu.dart';
 import '../../shared/widgets/file_layout.dart';
 import '../../shared/widgets/notice_banner.dart';
 import '../../shared/widgets/page_header.dart';
@@ -36,7 +35,7 @@ import 'media_import.dart';
 import 'widgets/drop_zone.dart';
 import 'widgets/image_card.dart';
 import 'widgets/video_card.dart';
-import '../../shared/widgets/native_menu.dart';
+import '../../shared/ui/ui.dart';
 
 /// Which items the library grid shows.
 enum MediaFilter { all, videos, images }
@@ -544,25 +543,23 @@ class _ViewToggle extends StatelessWidget {
     final l10n = context.l10n;
     // Icons only unless there is plenty of room (the header also holds depth and Add).
     final compact = WindowSize.of(context) != WindowSize.expanded;
-    return SegmentedButton<LibraryView>(
-      showSelectedIcon: false,
-      style: const ButtonStyle(visualDensity: VisualDensity.compact),
+    return MamSegmented<LibraryView>(
       segments: [
-        ButtonSegment(
+        MamSegment(
           value: LibraryView.all,
-          icon: const Icon(Icons.grid_view_rounded, size: 18),
-          label: compact ? null : Text(l10n.viewAll),
+          icon: Icons.grid_view_rounded,
+          label: compact ? null : l10n.viewAll,
           tooltip: l10n.viewAllTooltip,
         ),
-        ButtonSegment(
+        MamSegment(
           value: LibraryView.folders,
-          icon: const Icon(Icons.folder_outlined, size: 18),
-          label: compact ? null : Text(l10n.viewFolders),
+          icon: Icons.folder_outlined,
+          label: compact ? null : l10n.viewFolders,
           tooltip: l10n.viewFoldersTooltip,
         ),
       ],
-      selected: {view},
-      onSelectionChanged: (s) => onChanged(s.first),
+      selected: view,
+      onChanged: (s) => onChanged(s),
     );
   }
 }
