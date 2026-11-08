@@ -140,7 +140,7 @@ class _StatePill extends StatelessWidget {
     final l10n = context.l10n;
     return switch (state) {
       'active' => Pill(label: l10n.modelActive, color: Theme.of(context).colorScheme.primary, filled: true),
-      'ready' => Pill(label: l10n.modelReady, color: const Color(0xFF10B981)),
+      'ready' => Pill(label: l10n.modelReady, color: context.mam.ready),
       _ => Pill(label: l10n.modelLight),
     };
   }

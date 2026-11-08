@@ -385,8 +385,8 @@ class FileFlags extends StatelessWidget {
   final List<FileFlag> flags;
   final double size;
 
-  static const ready = Color(0xFF16A34A);
-  static const missing = Color(0xFFDC2626);
+  static const ready = StatusPalette.success;
+  static const missing = StatusPalette.error;
 
   @override
   Widget build(BuildContext context) => Row(

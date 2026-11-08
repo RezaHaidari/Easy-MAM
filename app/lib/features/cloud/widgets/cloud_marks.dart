@@ -16,8 +16,8 @@ import '../cloud_asset_details.dart';
 import 'mark_timeline.dart';
 
 /// Markers are amber flags, trims blue bars (as on the web).
-const markerColor = Color(0xFFF59E0B);
-const trimColor = Color(0xFF3B82F6);
+const markerColor = StatusPalette.warning;
+const trimColor = Color(0xFF0A84FF);
 
 /// Non-drop timecode (HH:MM:SS:FF) of [seconds] at [fps], as the web app shows it.
 String timecode(double seconds, double fps) {

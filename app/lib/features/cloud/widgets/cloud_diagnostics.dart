@@ -163,7 +163,7 @@ class _DiagnosticsState extends ConsumerState<_Diagnostics> {
                         final r => Icon(
                           r.ok ? Icons.check_circle_rounded : Icons.error_rounded,
                           size: 18,
-                          color: r.ok ? const Color(0xFF16A34A) : scheme.error,
+                          color: r.ok ? context.mam.ready : scheme.error,
                         ),
                       },
                     ),

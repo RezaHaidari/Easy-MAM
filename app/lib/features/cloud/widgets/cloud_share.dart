@@ -137,7 +137,7 @@ class _ShareDialogState extends ConsumerState<_ShareDialog> {
           if (created != null) ...[
             Row(
               children: [
-                const Icon(Icons.check_circle_rounded, color: Color(0xFF16A34A)),
+                Icon(Icons.check_circle_rounded, color: context.mam.ready),
                 const SizedBox(width: Gap.sm),
                 Expanded(
                   child: Text(l10n.shareCreated(MaterialLocalizations.of(context).formatMediumDate(created.expiresAt))),

@@ -126,7 +126,7 @@ class _UploadRow extends ConsumerWidget {
     final uploads = ref.read(cloudUploadsProvider.notifier);
     final scheme = theme.colorScheme;
     final (icon, color) = switch (u.stage) {
-      UploadStage.done => (Icons.cloud_done_rounded, const Color(0xFF10B981)),
+      UploadStage.done => (Icons.cloud_done_rounded, context.mam.ready),
       UploadStage.failed => (Icons.error_outline_rounded, scheme.error),
       UploadStage.cancelled => (Icons.block_rounded, scheme.onSurfaceVariant),
       UploadStage.paused => (Icons.pause_circle_outline_rounded, scheme.onSurfaceVariant),

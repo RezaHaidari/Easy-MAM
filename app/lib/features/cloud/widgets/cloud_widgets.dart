@@ -95,7 +95,7 @@ class CloudBadge extends ConsumerWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            Icon(icon, size: 16, color: failed ? const Color(0xFFFF8A80) : Colors.white),
+            Icon(icon, size: 16, color: failed ? StatusPalette.error : Colors.white),
             if (active && upload.stage == UploadStage.sending)
               SizedBox.square(
                 dimension: 22,

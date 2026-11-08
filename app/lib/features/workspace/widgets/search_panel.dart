@@ -286,7 +286,7 @@ class SegmentTile extends StatelessWidget {
     final statusIcon = switch (s.status) {
       SegmentStatus.verified => Tooltip(
         message: l10n.segmentVerified,
-        child: const Icon(Icons.verified_rounded, size: 15, color: Color(0xFF10B981)),
+        child: Icon(Icons.verified_rounded, size: 15, color: context.mam.ready),
       ),
       SegmentStatus.rejected => Tooltip(
         message: l10n.segmentRejected,

@@ -391,7 +391,7 @@ class _MarkTimelineState extends ConsumerState<MarkTimeline> {
             constraints: const BoxConstraints(maxWidth: 280),
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: const Color(0xF2202024),
+                color: const Color(0xF21C1C1E),
                 borderRadius: BorderRadius.circular(8),
                 boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 2))],
               ),

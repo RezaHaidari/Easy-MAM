@@ -56,7 +56,7 @@ class ModelCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final muted = scheme.onSurfaceVariant;
-    const amber = Color(0xFFD97706);
+    final amber = context.mam.warn;
 
     Widget actions;
     if (download != null) {
@@ -92,7 +92,7 @@ class ModelCard extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           if (active)
-            Pill(label: l10n.active, color: const Color(0xFF10B981), icon: Icons.check_rounded, filled: true)
+            Pill(label: l10n.active, color: context.mam.ready, icon: Icons.check_rounded, filled: true)
           else
             FilledButton.tonal(onPressed: onUse, child: Text(l10n.useModel)),
           if (!model.isBuiltin) ...[
@@ -208,7 +208,7 @@ class ModelCard extends StatelessWidget {
                       Icon(
                         c.ok ? Icons.check_circle_rounded : Icons.cancel_rounded,
                         size: 14,
-                        color: c.ok ? const Color(0xFF10B981) : scheme.error,
+                        color: c.ok ? context.mam.ready : scheme.error,
                       ),
                       const SizedBox(width: 6),
                       Expanded(

@@ -27,7 +27,7 @@ class OverviewView extends ConsumerStatefulWidget {
   /// Days in the day-by-day chart.
   static const days = 14;
 
-  static const green = Color(0xFF16A34A);
+  static const green = StatusPalette.success;
 
   @override
   ConsumerState<OverviewView> createState() => _OverviewViewState();

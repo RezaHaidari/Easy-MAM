@@ -18,14 +18,14 @@ class NoticeBanner extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final color = switch (tone) {
       NoticeTone.info => scheme.primary,
-      NoticeTone.warning => const Color(0xFFD97706),
+      NoticeTone.warning => context.mam.warn,
       NoticeTone.error => scheme.error,
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: Gap.lg, vertical: Gap.md),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(MamRadius.card),
         border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
       child: Row(

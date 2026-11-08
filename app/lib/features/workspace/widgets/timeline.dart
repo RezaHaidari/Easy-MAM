@@ -645,7 +645,7 @@ class _TimelinePainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: formatClock(t),
-          style: TextStyle(color: muted, fontSize: 10.5, fontFamily: 'Inter'),
+          style: TextStyle(color: muted, fontSize: 10.5, fontFamily: MamType.family),
         ),
         textDirection: TextDirection.ltr,
       )..layout();

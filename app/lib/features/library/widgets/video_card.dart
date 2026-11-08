@@ -377,8 +377,8 @@ class _StatusPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    const green = Color(0xFF10B981);
-    const amber = Color(0xFFD97706);
+    final green = context.mam.ready;
+    final amber = context.mam.warn;
     final pill = switch (state) {
       IndexState.ready => Pill(label: l10n.statusReady, color: green, icon: Icons.check_rounded, filled: true),
       IndexState.indexing => Pill(
