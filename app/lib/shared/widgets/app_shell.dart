@@ -7,129 +7,78 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/l10n.dart';
-import '../../app/theme.dart';
-import '../../domain/entities/activity.dart';
-import '../../features/activity/activity_controller.dart';
-import '../../features/cloud/cloud_uploads.dart';
 import '../../features/library/library_controller.dart';
 import '../../features/library/media_import.dart';
 import '../../features/library/widgets/drop_zone.dart';
-import '../../features/settings/settings_controller.dart';
 import '../../app/providers.dart';
 import '../layout/breakpoints.dart';
+import '../layout/desktop_shell.dart';
+import '../layout/navigation.dart';
+import '../layout/phone_shell.dart';
 
-/// Navigation + content. Phones get a bottom navigation bar (hidden on the full-screen
-/// video and image pages); tablets and desktops a rail, with labels when there is room.
-/// Workspace routes keep "Library" highlighted.
+/// Navigation + content. iPhones get the iOS tab bar (hidden on the full-screen video and
+/// image pages); Macs, iPads and other desktops a sidebar, a toolbar with the search field
+/// and (macOS) the menu bar. Video and image pages keep "Library" highlighted.
 /// Models only appear in developer mode.
-class AppShell extends ConsumerWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.location, required this.child});
 
   final String location;
   final Widget child;
 
-  static List<String> routesFor({required bool developer}) => [
-    '/',
-    '/search',
-    '/cloud',
-    if (developer) '/models',
-    '/activity',
-    '/settings',
-  ];
+  @override
+  ConsumerState<AppShell> createState() => _AppShellState();
+}
 
-  static int indexOf(String location, List<String> routes) {
-    for (var i = routes.length - 1; i > 0; i--) {
-      if (location.startsWith(routes[i])) return i;
-    }
-    return 0;
-  }
+class _AppShellState extends ConsumerState<AppShell> {
+  final _history = NavHistory();
 
   bool get _isDetail =>
-      location.startsWith('/video/') || location.startsWith('/image/') || location.startsWith('/cloud/asset/');
+      widget.location.startsWith('/video/') ||
+      widget.location.startsWith('/image/') ||
+      widget.location.startsWith('/cloud/asset/');
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final size = WindowSize.of(context);
-    final developer = ref.watch(settingsProvider.select((s) => s.developerMode));
-    final routes = routesFor(developer: developer);
-    final selected = indexOf(location, routes);
-    final destinations = [
-      (Icons.video_library_outlined, Icons.video_library_rounded, l10n.navLibrary),
-      (Icons.manage_search_outlined, Icons.manage_search_rounded, l10n.navSearch),
-      (Icons.cloud_outlined, Icons.cloud_rounded, l10n.navCloud),
-      if (developer) (Icons.memory_outlined, Icons.memory_rounded, l10n.navModels),
-      (null, null, l10n.navActivity),
-      (Icons.tune_outlined, Icons.tune_rounded, l10n.navSettings),
-    ];
-    final uploading = ref.watch(cloudUploadsProvider.select((s) => s.activeCount));
-    Widget icon(int i, {required bool selected}) {
-      final d = destinations[i];
-      if (d.$1 == null) return _ActivityIcon(selected: selected);
-      final glyph = Icon(selected ? d.$2 : d.$1);
-      // Files on their way to the cloud: how many, on its icon.
-      if (routes[i] == '/cloud' && uploading > 0) return Badge(label: Text('$uploading'), child: glyph);
-      return glyph;
-    }
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _history.visit(GoRouterState.of(context).uri.toString());
+  }
 
+  @override
+  void didUpdateWidget(AppShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _history.visit(GoRouterState.of(context).uri.toString());
+  }
+
+  @override
+  void dispose() {
+    _history.dispose();
+    super.dispose();
+  }
+
+  /// Phones (touch screens under 600 pt on their short side) get tabs; everything else the
+  /// sidebar window.
+  static bool usesTabs(BuildContext context) =>
+      isTouchPlatform(context) && MediaQuery.sizeOf(context).shortestSide < 600;
+
+  @override
+  Widget build(BuildContext context) {
+    final child = _ImportDropTarget(child: widget.child);
     // A phone on its side showing a video or image: all of the screen for it (the page
     // keeps its own controls clear of the notch).
     final screen = MediaQuery.sizeOf(context);
+    final Widget shell;
     if (_isDetail && screen.shortestSide < 600 && screen.width > screen.height) {
-      return Scaffold(body: _ImportDropTarget(child: child));
-    }
-    // Clear of the status bar, notch and home indicator (the rail keeps the left edge).
-    final body = SafeArea(
-      left: size.isCompact,
-      child: _ImportDropTarget(child: child),
-    );
-    final Widget scaffold;
-    if (size.isCompact) {
-      scaffold = Scaffold(
-        body: body,
-        bottomNavigationBar: _isDetail
-            ? null
-            : NavigationBar(
-                selectedIndex: selected,
-                labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-                onDestinationSelected: (i) => context.go(routes[i]),
-                destinations: [
-                  for (var i = 0; i < destinations.length; i++)
-                    NavigationDestination(
-                      icon: icon(i, selected: false),
-                      selectedIcon: icon(i, selected: true),
-                      label: destinations[i].$3,
-                    ),
-                ],
-              ),
-      );
+      shell = Scaffold(body: child);
+    } else if (usesTabs(context)) {
+      shell = PhoneShell(location: widget.location, showTabs: !_isDetail, child: child);
     } else {
-      scaffold = Scaffold(
-        body: Row(
-          children: [
-            SafeArea(
-              right: false,
-              child: NavigationRail(
-                selectedIndex: selected,
-                labelType: size == WindowSize.expanded ? NavigationRailLabelType.all : NavigationRailLabelType.selected,
-                minWidth: 76,
-                groupAlignment: -0.9,
-                leading: const Padding(padding: EdgeInsets.only(top: 18, bottom: 22), child: _AppMark()),
-                destinations: [
-                  for (var i = 0; i < destinations.length; i++)
-                    NavigationRailDestination(
-                      icon: icon(i, selected: false),
-                      selectedIcon: icon(i, selected: true),
-                      label: Text(destinations[i].$3),
-                    ),
-                ],
-                onDestinationSelected: (i) => context.go(routes[i]),
-              ),
-            ),
-            const VerticalDivider(width: 1),
-            Expanded(child: body),
-          ],
-        ),
+      shell = DesktopShell(
+        location: widget.location,
+        history: _history,
+        onImport: () => unawaited(_ImportDropTarget.pickAndImport(context)),
+        // Clear of the iPad's status bar and home indicator.
+        child: isTouchPlatform(context) ? SafeArea(top: false, child: child) : child,
       );
     }
     return CallbackShortcuts(
@@ -142,19 +91,9 @@ class AppShell extends ConsumerWidget {
         ): () =>
             unawaited(_ImportDropTarget.pickAndImport(context)),
       },
-      child: scaffold,
+      child: shell,
     );
   }
-}
-
-class _AppMark extends StatelessWidget {
-  const _AppMark();
-
-  @override
-  Widget build(BuildContext context) => Tooltip(
-    message: context.l10n.appTitle,
-    child: Image.asset('assets/brand/logo.png', width: 36, height: 36, filterQuality: FilterQuality.medium),
-  );
 }
 
 /// Videos, images and folders can be dropped on any page, and (phones and tablets) files
@@ -210,28 +149,5 @@ class _ImportDropTargetState extends ConsumerState<_ImportDropTarget> {
       onFiles: (paths) => unawaited(_ImportDropTarget._import(context, MediaPick(paths: paths))),
       child: widget.child,
     );
-  }
-}
-
-/// Rail icon with the number of running processes, or a red dot after a failure.
-class _ActivityIcon extends ConsumerWidget {
-  const _ActivityIcon({required this.selected});
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final (running, failedRecently) = ref.watch(
-      activityProvider.select((s) {
-        final cutoff = DateTime.now().subtract(const Duration(minutes: 10));
-        return (
-          s.records.where((r) => r.isRunning).length,
-          s.records.any((r) => r.status == ActivityStatus.failed && (r.endedAt?.isAfter(cutoff) ?? false)),
-        );
-      }),
-    );
-    final icon = Icon(selected ? Icons.monitor_heart_rounded : Icons.monitor_heart_outlined);
-    if (running > 0) return Badge(label: Text('$running'), child: icon);
-    if (failedRecently) return Badge(backgroundColor: StatusPalette.error, child: icon);
-    return icon;
   }
 }

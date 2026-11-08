@@ -129,7 +129,7 @@ void main() {
     expect(find.text('Holiday trip v1.mp4'), findsOneWidget);
     expect(find.text('What are you looking for?'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), 'a dog');
+    await tester.enterText(find.byType(TextField).last, 'a dog');
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await settle(tester);
 

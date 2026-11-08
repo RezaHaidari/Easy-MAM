@@ -9,3 +9,4 @@ export 'mam_tabs.dart';
 export 'mam_dialog.dart';
 export 'mam_field.dart';
 export 'splitter.dart';
+export 'lucide_icons.dart';

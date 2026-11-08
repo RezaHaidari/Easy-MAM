@@ -11,6 +11,7 @@ import '../../app/l10n.dart';
 import '../../app/theme.dart';
 import '../../core/formatters.dart';
 import '../../domain/entities/video_item.dart';
+import '../../shared/layout/desktop_shell.dart';
 import '../../shared/widgets/page_header.dart';
 import '../library/library_controller.dart';
 import '../library/widgets/item_menu.dart';
@@ -26,7 +27,13 @@ class SearchPage extends ConsumerStatefulWidget {
 }
 
 class _SearchPageState extends ConsumerState<SearchPage> {
-  late final _text = TextEditingController(text: ref.read(librarySearchProvider).query);
+  late final TextEditingController _text;
+
+  @override
+  void initState() {
+    super.initState();
+    _text = TextEditingController(text: ref.read(librarySearchProvider).query);
+  }
 
   @override
   void dispose() {
@@ -54,26 +61,32 @@ class _SearchPageState extends ConsumerState<SearchPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PageHeader(title: l10n.navSearch, subtitle: l10n.searchSubtitle(total, analyzed)),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: context.gutter),
-          child: TextField(
-            controller: _text,
-            autofocus: true,
-            textInputAction: TextInputAction.search,
-            onChanged: (q) => ref.read(librarySearchProvider.notifier).type(q),
-            onSubmitted: (_) => _submit(),
-            decoration: InputDecoration(
-              hintText: l10n.librarySearchHint,
-              prefixIcon: const Icon(Icons.search_rounded),
-              suffixIcon: state.running
-                  ? const Padding(
-                      padding: EdgeInsets.all(12),
-                      child: SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-                    )
-                  : IconButton(tooltip: l10n.search, icon: const Icon(Icons.arrow_forward_rounded), onPressed: _submit),
+        // On Macs and iPads the search field is in the window's toolbar.
+        if (!ShellChrome.hasToolbar(context))
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: context.gutter),
+            child: TextField(
+              controller: _text,
+              autofocus: true,
+              textInputAction: TextInputAction.search,
+              onChanged: (q) => ref.read(librarySearchProvider.notifier).type(q),
+              onSubmitted: (_) => _submit(),
+              decoration: InputDecoration(
+                hintText: l10n.librarySearchHint,
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: state.running
+                    ? const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+                      )
+                    : IconButton(
+                        tooltip: l10n.search,
+                        icon: const Icon(Icons.arrow_forward_rounded),
+                        onPressed: _submit,
+                      ),
+              ),
             ),
           ),
-        ),
         SizedBox(
           height: 48,
           child: ListView(

@@ -109,7 +109,10 @@ class SourceSettings extends ConsumerWidget {
                       const SizedBox(width: 6),
                       Text(l10n.sourceAutoUpload, style: Theme.of(context).textTheme.bodySmall),
                       const SizedBox(width: 4),
-                      MamSwitch(value: folder.autoUpload, onChanged: (v) => unawaited(ctrl.setAutoUpload(folder.id, v))),
+                      MamSwitch(
+                        value: folder.autoUpload,
+                        onChanged: (v) => unawaited(ctrl.setAutoUpload(folder.id, v)),
+                      ),
                     ],
                   ),
                 ),

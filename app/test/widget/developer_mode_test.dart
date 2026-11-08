@@ -21,12 +21,12 @@ void main() {
     expect(find.text('Space used by the app'), findsOneWidget);
 
     // The search filters what is left.
-    await tester.enterText(find.byType(TextField), 'theme');
+    await tester.enterText(find.byType(TextField).last, 'theme');
     await tester.pump();
     expect(find.text('Theme'), findsOneWidget);
     expect(find.text('Space used by the app'), findsNothing);
 
-    await tester.enterText(find.byType(TextField), 'EMS Developer ');
+    await tester.enterText(find.byType(TextField).last, 'EMS Developer ');
     await tester.pump();
     expect(containerOf(tester).read(settingsProvider).developerMode, isTrue);
     expect(h.settingsRepo.settings.developerMode, isTrue); // saved

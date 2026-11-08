@@ -75,11 +75,7 @@ class _SplitterState extends State<Splitter> {
             child: SizedBox(
               width: 5,
               child: Center(
-                child: AnimatedContainer(
-                  duration: MamMotion.fast,
-                  width: lit ? 3 : 1,
-                  color: lit ? c.accent : c.line,
-                ),
+                child: AnimatedContainer(duration: MamMotion.fast, width: lit ? 3 : 1, color: lit ? c.accent : c.line),
               ),
             ),
           ),
@@ -96,10 +92,5 @@ class _SplitterState extends State<Splitter> {
 }
 
 /// Keyboard shortcut helper: [LogicalKeyboardKey.meta] on Apple platforms, control elsewhere.
-SingleActivator primaryShortcut(LogicalKeyboardKey key, {bool shift = false, bool alt = false}) => SingleActivator(
-  key,
-  meta: isApplePlatform,
-  control: !isApplePlatform,
-  shift: shift,
-  alt: alt,
-);
+SingleActivator primaryShortcut(LogicalKeyboardKey key, {bool shift = false, bool alt = false}) =>
+    SingleActivator(key, meta: isApplePlatform, control: !isApplePlatform, shift: shift, alt: alt);

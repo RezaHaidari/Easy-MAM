@@ -24,12 +24,18 @@ class MamField extends StatelessWidget {
       if (hint != null && error == null)
         Padding(
           padding: const EdgeInsets.only(top: 3),
-          child: Text(hint!, style: theme.textTheme.bodySmall?.copyWith(color: c.fgFaint, fontSize: MamType.xs)),
+          child: Text(
+            hint!,
+            style: theme.textTheme.bodySmall?.copyWith(color: c.fgFaint, fontSize: MamType.xs),
+          ),
         ),
       if (error != null)
         Padding(
           padding: const EdgeInsets.only(top: 3),
-          child: Text(error!, style: theme.textTheme.bodySmall?.copyWith(color: c.danger, fontSize: MamType.xs)),
+          child: Text(
+            error!,
+            style: theme.textTheme.bodySmall?.copyWith(color: c.danger, fontSize: MamType.xs),
+          ),
         ),
     ];
     return LayoutBuilder(

@@ -128,7 +128,11 @@ void main() {
     expect(find.textContaining('Analyse it again from the Library'), findsOneWidget);
     expect(find.text('Tagging objects and actions'), findsWidgets);
     final coreml = find.byWidgetPredicate((w) => w is LogLine && w.entry.message.contains("provider 'coreml' failed"));
-    await tester.scrollUntilVisible(coreml, 200, scrollable: find.byType(Scrollable).last);
+    await tester.scrollUntilVisible(
+      coreml,
+      200,
+      scrollable: find.ancestor(of: find.text('What went wrong'), matching: find.byType(Scrollable)).first,
+    );
     expect(coreml, findsOneWidget);
 
     // The engine log tab lists what the engine wrote.

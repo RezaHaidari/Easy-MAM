@@ -15,6 +15,13 @@ class MainFlutterWindow: NSWindow {
     // Closing the window while folders are watched keeps the app (and its engine) running.
     self.isReleasedWhenClosed = false
 
+    // A unified window: the app draws its own sidebar and toolbar under the traffic lights.
+    self.styleMask.insert(.fullSizeContentView)
+    self.titlebarAppearsTransparent = true
+    self.titleVisibility = .hidden
+    self.toolbarStyle = .unified
+    self.minSize = NSSize(width: 760, height: 520)
+
     super.awakeFromNib()
   }
 
@@ -44,6 +51,17 @@ class MainFlutterWindow: NSWindow {
         panel.allowsMultipleSelection = false
         panel.resolvesAliases = true
         self?.present(panel) { result($0 == .OK ? panel.url?.path : nil) }
+      case "startWindowDrag":
+        // The app's toolbar moves the window (the title bar is drawn by Flutter).
+        if let window = self, let event = NSApp.currentEvent { window.performDrag(with: event) }
+        result(nil)
+      case "zoomWindow":
+        // Double-clicking the toolbar does what the user chose in System Settings.
+        let action = UserDefaults.standard.string(forKey: "AppleActionOnDoubleClick") ?? "Maximize"
+        if action == "Minimize" { self?.miniaturize(nil) } else if action != "None" { self?.zoom(nil) }
+        result(nil)
+      case "isFullScreen":
+        result(self?.styleMask.contains(.fullScreen) ?? false)
       case "setBusy":
         (NSApp.delegate as? AppDelegate)?.busy = args["on"] as? Bool ?? false
         result(nil)

@@ -2167,5 +2167,44 @@
   "markInHere": "Mark In here",
   "markOutHere": "Mark Out here",
   "markHintMove": "Drag to move · right-click for more",
-  "markHintResize": "Drag to change the In or Out"
+  "markHintResize": "Drag to change the In or Out",
+  "forward": "Forward",
+  "toggleSidebar": "Show or hide the sidebar",
+  "toolbarSearchHint": "Search",
+  "navSectionCloud": "Easy MAM Cloud",
+  "navSectionApp": "App",
+  "menuFile": "File",
+  "menuView": "View",
+  "menuGo": "Go",
+  "menuWindow": "Window",
+  "menuHelp": "Help",
+  "menuImport": "Import…",
+  "menuSettings": "Settings…",
+  "menuShowSidebar": "Show Sidebar",
+  "menuHideSidebar": "Hide Sidebar",
+  "menuFind": "Find",
+  "statusItems": "{count, plural, =0{No items} =1{1 item} other{{count} items}}",
+  "@statusItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusUploading": "{count, plural, =1{Uploading 1 file} other{Uploading {count} files}}",
+  "@statusUploading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusRunning": "{count, plural, =1{1 task running} other{{count} tasks running}}",
+  "@statusRunning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -5862,6 +5862,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drag to change the In or Out'**
   String get markHintResize;
+
+  /// No description provided for @forward.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward'**
+  String get forward;
+
+  /// No description provided for @toggleSidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'Show or hide the sidebar'**
+  String get toggleSidebar;
+
+  /// No description provided for @toolbarSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get toolbarSearchHint;
+
+  /// No description provided for @navSectionCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy MAM Cloud'**
+  String get navSectionCloud;
+
+  /// No description provided for @navSectionApp.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get navSectionApp;
+
+  /// No description provided for @menuFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get menuFile;
+
+  /// No description provided for @menuView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get menuView;
+
+  /// No description provided for @menuGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Go'**
+  String get menuGo;
+
+  /// No description provided for @menuWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Window'**
+  String get menuWindow;
+
+  /// No description provided for @menuHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get menuHelp;
+
+  /// No description provided for @menuImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import…'**
+  String get menuImport;
+
+  /// No description provided for @menuSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings…'**
+  String get menuSettings;
+
+  /// No description provided for @menuShowSidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Sidebar'**
+  String get menuShowSidebar;
+
+  /// No description provided for @menuHideSidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Sidebar'**
+  String get menuHideSidebar;
+
+  /// No description provided for @menuFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find'**
+  String get menuFind;
+
+  /// No description provided for @statusItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No items} =1{1 item} other{{count} items}}'**
+  String statusItems(int count);
+
+  /// No description provided for @statusUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Uploading 1 file} other{Uploading {count} files}}'**
+  String statusUploading(int count);
+
+  /// No description provided for @statusRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 task running} other{{count} tasks running}}'**
+  String statusRunning(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

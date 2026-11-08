@@ -35,6 +35,7 @@ import 'media_import.dart';
 import 'widgets/drop_zone.dart';
 import 'widgets/image_card.dart';
 import 'widgets/video_card.dart';
+import '../../shared/layout/desktop_shell.dart';
 import '../../shared/ui/ui.dart';
 
 /// Which items the library grid shows.
@@ -156,7 +157,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                 onChanged: (d) =>
                     unawaited(ref.read(settingsProvider.notifier).update((s) => s.copyWith(defaultDepth: d))),
               ),
-              if (total > 0)
+              // On Macs and iPads the window's toolbar has the Add button.
+              if (total > 0 && !ShellChrome.hasToolbar(context))
                 Tooltip(
                   message: l10n.importTooltip,
                   child: FilledButton.icon(

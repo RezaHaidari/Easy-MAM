@@ -1,5 +1,7 @@
 import 'package:easy_mam/app/app.dart';
 import 'package:flutter/foundation.dart';
+import 'package:easy_mam/shared/layout/desktop_shell.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,14 +55,15 @@ void main() {
         final error = tester.takeException();
         if (error is FlutterError) debugPrint(error.toStringDeep());
         expect(error, isNull, reason: '$route on an $name');
-        final phone = size.width < 600;
+        final phone = size.shortestSide < 600;
         final detail = route.startsWith('/video') || route.startsWith('/image');
-        expect(find.byType(NavigationBar), phone && !detail ? findsOneWidget : findsNothing, reason: route);
-        // A phone on its side gives videos and images the whole screen.
+        expect(find.byType(CupertinoTabBar), phone && !detail ? findsOneWidget : findsNothing, reason: route);
+        // A phone on its side gives videos and images the whole screen; tablets get the
+        // sidebar window.
         final sideways = size.shortestSide < 600 && size.width > size.height;
         expect(
-          find.byType(NavigationRail),
-          phone || (sideways && detail) ? findsNothing : findsOneWidget,
+          find.byType(DesktopShell),
+          size.shortestSide < 600 || (sideways && detail) ? findsNothing : findsOneWidget,
           reason: route,
         );
       }

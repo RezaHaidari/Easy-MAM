@@ -32,7 +32,50 @@ class PageHeader extends StatelessWidget {
         ],
       ],
     );
-    // Phones and narrow windows: the actions go under the title, so neither gets squeezed.
+    // iPhone: the actions in the navigation bar at the top, a large title under them.
+    if (compact && isTouchPlatform(context)) {
+      return Padding(
+        padding: EdgeInsets.fromLTRB(context.gutter, 0, context.gutter, Gap.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: 44,
+              child: Row(
+                children: [
+                  ?leading,
+                  Expanded(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      reverse: true,
+                      child: Row(
+                        children: [
+                          for (final a in actions) ...[const SizedBox(width: Gap.sm), a],
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.headlineMedium?.copyWith(fontSize: 34, fontWeight: FontWeight.w700, height: 1.2),
+            ),
+            if (subtitle != null)
+              Text(
+                subtitle!,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+          ],
+        ),
+      );
+    }
+    // Tablets and narrow windows: the actions go under the title, so neither gets squeezed.
     if (WindowSize.of(context) != WindowSize.expanded && actions.isNotEmpty) {
       return Padding(
         padding: EdgeInsets.fromLTRB(context.gutter, Gap.lg, context.gutter, Gap.md),

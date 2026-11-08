@@ -3342,4 +3342,83 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get markHintResize => 'Drag to change the In or Out';
+
+  @override
+  String get forward => 'Forward';
+
+  @override
+  String get toggleSidebar => 'Show or hide the sidebar';
+
+  @override
+  String get toolbarSearchHint => 'Search';
+
+  @override
+  String get navSectionCloud => 'Easy MAM Cloud';
+
+  @override
+  String get navSectionApp => 'App';
+
+  @override
+  String get menuFile => 'File';
+
+  @override
+  String get menuView => 'View';
+
+  @override
+  String get menuGo => 'Go';
+
+  @override
+  String get menuWindow => 'Window';
+
+  @override
+  String get menuHelp => 'Help';
+
+  @override
+  String get menuImport => 'Import…';
+
+  @override
+  String get menuSettings => 'Settings…';
+
+  @override
+  String get menuShowSidebar => 'Show Sidebar';
+
+  @override
+  String get menuHideSidebar => 'Hide Sidebar';
+
+  @override
+  String get menuFind => 'Find';
+
+  @override
+  String statusItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+      zero: 'No items',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusUploading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uploading $count files',
+      one: 'Uploading 1 file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks running',
+      one: '1 task running',
+    );
+    return '$_temp0';
+  }
 }

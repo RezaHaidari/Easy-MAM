@@ -31,14 +31,22 @@ Future<void> _font(String family, List<String> files) async {
 }
 
 Future<void> _loadFonts() async {
-  final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? File(Platform.resolvedExecutable).parent.parent.parent.parent.parent.path;
+  final flutterRoot =
+      Platform.environment['FLUTTER_ROOT'] ?? File(Platform.resolvedExecutable).parent.parent.parent.parent.parent.path;
   const sf = ['/System/Library/Fonts/SFNS.ttf'];
   for (final family in ['CupertinoSystemText', 'CupertinoSystemDisplay', '.AppleSystemUIFont']) {
     await _font(family, sf);
   }
   await _font('Menlo', ['/System/Library/Fonts/SFNSMono.ttf']);
-  await _font('Inter', [for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) 'assets/fonts/Inter-$w.ttf']);
+  await _font('Inter', [
+    for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) 'assets/fonts/Inter-$w.ttf',
+  ]);
   await _font('MaterialIcons', ['$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);
+  final pubCache = Platform.environment['PUB_CACHE'] ?? '${Platform.environment['HOME']}/.pub-cache';
+  await _font('Lucide', ['assets/fonts/Lucide.ttf']);
+  await _font('packages/cupertino_icons/CupertinoIcons', [
+    '$pubCache/hosted/pub.dev/cupertino_icons-1.0.9/assets/CupertinoIcons.ttf',
+  ]);
 }
 
 class _Device {
@@ -55,7 +63,14 @@ const _devices = [
   _Device('ipad', TargetPlatform.iOS, Size(1180, 820), 2),
 ];
 
-const _routes = {'library': '/', 'search': '/search', 'video': '/video/v1', 'settings': '/settings', 'activity': '/activity', 'cloud': '/cloud'};
+const _routes = {
+  'library': '/',
+  'search': '/search',
+  'video': '/video/v1',
+  'settings': '/settings',
+  'activity': '/activity',
+  'cloud': '/cloud',
+};
 
 void main() {
   setUpAll(() async {
@@ -72,7 +87,10 @@ void main() {
           tester.view.devicePixelRatio = device.ratio;
           addTearDown(tester.view.reset);
           final h = TestHarness(
-            videos: [sampleVideo(indexedWith: 'fake'), sampleVideo(id: 'v2', indexedWith: 'fake')],
+            videos: [
+              sampleVideo(indexedWith: 'fake'),
+              sampleVideo(id: 'v2', indexedWith: 'fake'),
+            ],
             settings: AppSettings(themeMode: mode),
             mobile: device.platform == TargetPlatform.iOS,
           );
@@ -80,7 +98,10 @@ void main() {
           await tester.pumpWidget(
             RepaintBoundary(
               key: key,
-              child: ProviderScope(overrides: h.overrides(), child: EasyMamApp(initialLocation: location)),
+              child: ProviderScope(
+                overrides: h.overrides(),
+                child: EasyMamApp(initialLocation: location),
+              ),
             ),
           );
           for (var i = 0; i < 30; i++) {

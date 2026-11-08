@@ -54,7 +54,6 @@ class MamSegmented<T> extends StatelessWidget {
           duration: MamMotion.of(context, MamMotion.fast),
           height: height - 4,
           padding: EdgeInsets.symmetric(horizontal: s.label == null ? (desktop ? 8 : 12) : (desktop ? 10 : 12)),
-          alignment: Alignment.center,
           decoration: BoxDecoration(
             color: on ? c.segOn : Colors.transparent,
             borderRadius: BorderRadius.circular(MamRadius.segmentInner),
@@ -65,16 +64,20 @@ class MamSegmented<T> extends StatelessWidget {
                   ]
                 : const [],
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (s.icon != null) Icon(s.icon, size: desktop ? 14 : 17, color: on ? c.fg : c.fgMuted),
-              if (s.icon != null && s.label != null) const SizedBox(width: 5),
-              if (s.label != null)
-                Flexible(
-                  child: Text(s.label!, style: text, maxLines: 1, overflow: TextOverflow.ellipsis),
-                ),
-            ],
+          // Sized to its content (centred when the segments share the width).
+          child: Center(
+            widthFactor: 1,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (s.icon != null) Icon(s.icon, size: desktop ? 14 : 17, color: on ? c.fg : c.fgMuted),
+                if (s.icon != null && s.label != null) const SizedBox(width: 5),
+                if (s.label != null)
+                  Flexible(
+                    child: Text(s.label!, style: text, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ),
+              ],
+            ),
           ),
         ),
       );
