@@ -7,7 +7,7 @@ import 'package:easy_mam/features/cloud/cloud_account.dart';
 import 'package:easy_mam/features/cloud/cloud_sign_in.dart';
 import 'package:easy_mam/features/manage/manage_page.dart';
 import 'package:easy_mam/features/settings/settings_page.dart';
-import 'package:easy_mam/shared/ui/mam_dialog.dart';
+import 'package:easy_mam/shared/ui/ui.dart';
 
 import 'dart:ui' as ui;
 
@@ -50,8 +50,19 @@ void main() {
 
   Future<void> fill(WidgetTester tester, String text) async {
     await tester.enterText(find.descendant(of: find.byType(MamDialog), matching: find.byType(TextField)).first, text);
-    await tester.tap(find.descendant(of: find.byType(MamDialog), matching: find.text('Save')));
+    await tester.tap(find.descendant(of: find.byType(MamDialog), matching: find.text('Create')));
     await frames(tester);
+  }
+
+  Future<void> shot(WidgetTester tester, String name) async {
+    if (Platform.environment['SCREENS'] != '1') return;
+    await tester.runAsync(() async {
+      final layer = tester.binding.renderViews.first.debugLayer! as OffsetLayer;
+      final image = await layer.toImage(Offset.zero & tester.view.physicalSize);
+      final png = await image.toByteData(format: ui.ImageByteFormat.png);
+      Directory('build/screens').createSync(recursive: true);
+      File('build/screens/mac-manage-$name.png').writeAsBytesSync(png!.buffer.asUint8List());
+    });
   }
 
   testWidgets(
@@ -69,11 +80,16 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
       await wait(tester, () => c.read(cloudAccountProvider).signedIn);
 
-      // In the sidebar for the project's owner.
+      // In the sidebar for the project's owner: the Overview first.
       await wait(tester, () => find.text('Manage').evaluate().isNotEmpty);
       await tester.tap(find.text('Manage'));
-      await wait(tester, () => find.text('Sam').evaluate().isNotEmpty);
+      await wait(tester, () => find.text('Project setup').evaluate().isNotEmpty);
       expect(find.byType(ManagePage), findsOneWidget);
+      expect(find.text('People & access'), findsOneWidget);
+      await shot(tester, 'overview');
+
+      await tester.tap(find.text('Users').first);
+      await wait(tester, () => find.text('Sam').evaluate().isNotEmpty);
       expect(find.text('Reza H'), findsOneWidget);
 
       // Groups: a new one, then a member added to Editors.
@@ -87,18 +103,21 @@ void main() {
       await tester.tap(find.text('Editors'));
       await frames(tester);
       expect(find.text('Members of Editors'), findsOneWidget);
-      await tester.tap(find.byTooltip('Add a member'));
-      await frames(tester);
+      await wait(tester, () => false, tries: 10); // its members and the users
+      await tester.tap(find.text('Add a member'));
+      await wait(tester, () => find.text('Reza H').evaluate().length > 1);
       await tester.tap(find.text('Reza H').last);
       await wait(tester, () => cloud.memberships.contains((1, 1)));
       expect(cloud.memberships, contains((1, 1)));
+      await shot(tester, 'groups');
 
       // Permissions: Delete for Editors.
       await tester.tap(find.text('Permissions').first);
-      await wait(tester, () => find.byType(Checkbox).evaluate().isNotEmpty);
-      await tester.tap(find.byWidgetPredicate((w) => w is Checkbox && w.semanticLabel == 'Delete: Editors'));
+      await wait(tester, () => find.bySemanticsLabel('Delete: Editors').evaluate().isNotEmpty);
+      await tester.tap(find.bySemanticsLabel('Delete: Editors'));
       await wait(tester, () => cloud.grants.first['canDelete'] == true);
       expect(cloud.grants.first['canRead'], isTrue);
+      await shot(tester, 'permissions');
 
       // Metadata: a new field.
       await tester.tap(find.text('Metadata').first);
@@ -108,6 +127,7 @@ void main() {
       await fill(tester, 'Location');
       await wait(tester, () => cloud.metaFields.any((f) => f['name'] == 'Location'));
       expect(cloud.metaFields.last['metatype'], 4);
+      await shot(tester, 'metadata');
 
       // Transcode presets: a new one.
       await tester.tap(find.text('Transcode presets').first);
@@ -116,21 +136,6 @@ void main() {
       await frames(tester);
       await fill(tester, 'ProRes');
       await wait(tester, () => cloud.presets.any((p) => p['title'] == 'ProRes'));
-
-      // SCREENS=1: a picture of Manage (build/screens/mac-manage-*.png).
-      if (Platform.environment['SCREENS'] == '1') {
-        for (final section in ['Groups', 'Permissions', 'Metadata']) {
-          await tester.tap(find.text(section).first);
-          await wait(tester, () => false, tries: 20);
-          await tester.runAsync(() async {
-            final boundary = tester.renderObject<RenderRepaintBoundary>(find.byType(RepaintBoundary).first);
-            final image = await boundary.toImage(pixelRatio: 1);
-            final png = await image.toByteData(format: ui.ImageByteFormat.png);
-            Directory('build/screens').createSync(recursive: true);
-            File('build/screens/mac-manage-${section.toLowerCase()}.png').writeAsBytesSync(png!.buffer.asUint8List());
-          });
-        }
-      }
 
       // Members in Settings: an invitation sent again; the owner's mail server.
       cloud.invitations.add({
@@ -142,16 +147,11 @@ void main() {
       });
       GoRouter.of(tester.element(find.byType(ManagePage))).go('/settings');
       await frames(tester);
-      await tester.tap(find.descendant(of: find.byType(SettingsPage), matching: find.text('Cloud')).first);
-      await wait(tester, () => find.text('Invitations (1)').evaluate().isNotEmpty);
-      await tester.ensureVisible(find.text('Invitations (1)'));
-      await frames(tester);
-      await tester.tap(find.text('Invitations (1)'));
+      await tester.tap(find.descendant(of: find.byType(SettingsPage), matching: find.text('Members')).first);
+      await wait(tester, () => find.text('Invitations').evaluate().isNotEmpty);
+      await tester.tap(find.text('Invitations'));
       await wait(tester, () => find.text('kim@example.com').evaluate().isNotEmpty);
-      final row = find.ancestor(of: find.text('kim@example.com'), matching: find.byType(ListTile));
-      await tester.ensureVisible(row);
-      await frames(tester);
-      await tester.tap(find.descendant(of: row, matching: find.byTooltip('Manage')));
+      await tester.tap(find.byTooltip('Manage invitation for kim@example.com'));
       await frames(tester);
       await tester.tap(find.text('Resend invitation'));
       await wait(tester, () => cloud.invitations.length == 2);
@@ -163,11 +163,15 @@ void main() {
         scrollable: find.descendant(of: find.byType(SettingsPage), matching: find.byType(Scrollable)).first,
       );
       await frames(tester);
-      await tester.tap(find.text('Set up a mail server'));
+      await tester.tap(mail);
       await frames(tester);
-      await tester.enterText(find.widgetWithText(TextField, 'SMTP host'), 'smtp.example.com');
-      await tester.enterText(find.widgetWithText(TextField, 'Sender email'), 'news@example.com');
-      await tester.enterText(find.widgetWithText(TextField, 'SMTP password'), 'secret');
+      Finder field(String label) => find.descendant(
+        of: find.ancestor(of: find.textContaining(label), matching: find.byType(MamField)).first,
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(field('SMTP host'), 'smtp.example.com');
+      await tester.enterText(field('Sender email'), 'news@example.com');
+      await tester.enterText(field('SMTP password'), 'secret');
       await tester.ensureVisible(find.text('Save mail settings'));
       await frames(tester);
       await tester.tap(find.text('Save mail settings'));

@@ -6,624 +6,480 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/l10n.dart';
 import '../../app/theme.dart';
+import '../../core/formatters.dart';
 import '../../data/cloud/cloud_api.dart';
 import '../../data/cloud/cloud_api_features.dart';
 import '../../data/cloud/cloud_api_manage.dart';
 import '../../data/cloud/cloud_client.dart';
-import '../../shared/layout/breakpoints.dart';
 import '../../shared/ui/ui.dart';
-import '../../shared/widgets/page_header.dart';
-import '../../shared/widgets/section_card.dart';
 import '../cloud/cloud_account.dart';
+import '../cloud/widgets/cloud_share.dart' show SharedLinksManager;
+import '../cloud/widgets/cloud_publish.dart' show SocialAccountsSection;
+import '../settings/widgets/settings_frame.dart';
+import 'manage_overview.dart';
+import 'resource_section.dart';
 
-/// The parts of Manage, in the web's order.
-enum ManageSection { users, groups, permissions, metadata, formats, presets }
+enum ManageSection { overview, users, groups, permissions, metadata, formats, presets, social, shares }
 
-/// Whether the signed-in person may manage the project (its owner and administrators).
-bool canManageProject(WidgetRef ref) =>
-    const ['Owner', 'Admin'].contains(ref.watch(cloudAccountProvider.select((s) => s.project?.role)));
-
-/// The web's Manage for a cloud project's owners and administrators: users, groups,
-/// permissions, the metadata schema, accepted formats and transcode presets. Laid out like
-/// Settings: the sections listed on the left (a list that pushes each one on iPhones).
+/// Project administration (the web's `ManagePage`), laid out like a settings app: a grouped
+/// sidebar, one section at a time filling the window, sub-tabs where a section has several
+/// lists. The Overview is the landing page.
 class ManagePage extends ConsumerStatefulWidget {
-  const ManagePage({super.key});
+  const ManagePage({super.key, this.initial = ManageSection.overview});
+
+  final ManageSection initial;
 
   @override
   ConsumerState<ManagePage> createState() => _ManagePageState();
 }
 
 class _ManagePageState extends ConsumerState<ManagePage> {
-  var _section = ManageSection.users;
+  late var _section = widget.initial;
 
-  /// iPhone: the section open (null: the list).
-  ManageSection? _phoneSection;
+  CloudApi get _api => ref.read(cloudApiProvider);
 
-  static IconData iconOf(ManageSection s) => switch (s) {
-    ManageSection.users => LucideIcons.user,
-    ManageSection.groups => LucideIcons.users,
-    ManageSection.permissions => LucideIcons.shieldCheck,
-    ManageSection.metadata => LucideIcons.tags,
-    ManageSection.formats => LucideIcons.fileType,
-    ManageSection.presets => LucideIcons.slidersHorizontal,
-  };
-
-  static String labelOf(BuildContext context, ManageSection s) {
+  List<FrameSection<ManageSection>> _sections(BuildContext context) {
     final l10n = context.l10n;
-    return switch (s) {
-      ManageSection.users => l10n.manageUsers,
-      ManageSection.groups => l10n.manageGroups,
-      ManageSection.permissions => l10n.managePermissions,
-      ManageSection.metadata => l10n.manageMetadata,
-      ManageSection.formats => l10n.manageFormats,
-      ManageSection.presets => l10n.managePresets,
-    };
+    return [
+      FrameSection(id: ManageSection.overview, label: l10n.pgMgOverview, icon: LucideIcons.layoutDashboard, description: l10n.pgMgOverviewDesc),
+      FrameSection(id: ManageSection.users, group: l10n.pgMgPeople, label: l10n.pgMgUsers, icon: LucideIcons.users, description: l10n.pgMgUsersDesc),
+      FrameSection(id: ManageSection.groups, group: l10n.pgMgPeople, label: l10n.pgMgGroups, icon: LucideIcons.users2, description: l10n.pgMgGroupsDesc),
+      FrameSection(id: ManageSection.permissions, group: l10n.pgMgPeople, label: l10n.pgMgPermissions, icon: LucideIcons.keyRound, description: l10n.pgMgPermissionsDesc),
+      FrameSection(id: ManageSection.metadata, group: l10n.pgMgContent, label: l10n.pgMgMetadata, icon: LucideIcons.tags, description: l10n.pgMgMetadataDesc),
+      FrameSection(id: ManageSection.formats, group: l10n.pgMgContent, label: l10n.pgMgFormats, icon: LucideIcons.fileType2, description: l10n.pgMgFormatsDesc),
+      FrameSection(id: ManageSection.presets, group: l10n.pgMgContent, label: l10n.pgMgTranscode, icon: LucideIcons.slidersHorizontal, description: l10n.pgMgTranscodeDesc),
+      FrameSection(id: ManageSection.social, group: l10n.pgMgContent, label: l10n.pgMgSocial, icon: LucideIcons.megaphone, description: l10n.pgMgSocialDesc),
+      FrameSection(id: ManageSection.shares, group: l10n.pgMgContent, label: l10n.pgMgShares, icon: LucideIcons.link2, description: l10n.pgMgSharesDesc),
+    ];
   }
-
-  Widget _body(ManageSection s) => switch (s) {
-    ManageSection.users => const _UsersSection(),
-    ManageSection.groups => const _GroupsSection(),
-    ManageSection.permissions => const _PermissionsSection(),
-    ManageSection.metadata => const _MetadataSection(),
-    ManageSection.formats => const _FormatsSection(),
-    ManageSection.presets => const _PresetsSection(),
-  };
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final account = ref.watch(cloudAccountProvider);
+    if (!const ['Owner', 'Admin'].contains(account.project?.role)) {
+      return PaneMessage(
+        icon: LucideIcons.lock,
+        title: l10n.pgMgOnlyAdmins,
+        action: GestureDetector(
+          onTap: () => context.go('/search'),
+          child: Text(l10n.pgMgBack, style: TextStyle(fontSize: MamType.sm, color: context.mam.accent)),
+        ),
+      );
+    }
+    final scroll = _section == ManageSection.overview || _section == ManageSection.social || _section == ManageSection.shares;
+    final body = KeyedSubtree(
+      key: ValueKey(_section),
+      child: switch (_section) {
+        ManageSection.overview => ManageOverview(onOpen: (s) => setState(() => _section = s)),
+        ManageSection.users => ResourceSection(config: _users(context)),
+        ManageSection.groups => ResourceSection(config: _groups(context)),
+        ManageSection.permissions => const _PermissionsSection(),
+        ManageSection.metadata => _SubTabs(
+          labels: [l10n.pgMetaTabFields, l10n.pgMetaTabGroups],
+          children: [ResourceSection(config: _fields(context)), ResourceSection(config: _metaGroups(context))],
+        ),
+        ManageSection.formats => ResourceSection(config: _formats(context)),
+        ManageSection.presets => ResourceSection(config: _presets(context)),
+        ManageSection.social => const SocialAccountsSection(),
+        ManageSection.shares => const SharedLinksManager(),
+      },
+    );
+    return SectionFrame<ManageSection>(
+      title: l10n.pgManageProject,
+      titleIcon: LucideIcons.shieldCheck,
+      subtitle: account.project?.name,
+      sections: _sections(context),
+      selected: _section,
+      onSelect: (s) => setState(() => _section = s),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: scroll
+            ? SingleChildScrollView(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1500), child: body),
+                ),
+              )
+            : body,
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------- users and groups
+
+  ResourceConfig<ProjectUser> _users(BuildContext context) {
+    final l10n = context.l10n;
     final c = context.mam;
-    final project = ref.watch(cloudAccountProvider.select((s) => s.project?.name)) ?? '';
-    final header = PageHeader(title: l10n.manageTitle, subtitle: l10n.manageSubtitle(project));
-    if (!canManageProject(ref)) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return ResourceConfig(
+      storageKey: 'manage.users',
+      title: l10n.pgMgUsers,
+      description: l10n.pgUsersCloudDesc,
+      singular: l10n.pgSingUser,
+      load: _api.projectUsers,
+      idOf: (u) => u.id,
+      nameOf: (u) => u.displayName,
+      searchText: (u) => '${u.username} ${u.name} ${u.lastName} ${u.email}',
+      note: Row(
         children: [
-          header,
-          Expanded(
-            child: Center(
-              child: Text(l10n.manageNotAllowed, style: TextStyle(color: c.fgMuted)),
-            ),
+          Text('${l10n.pgUsersInviteNote} '),
+          GestureDetector(
+            onTap: () => unawaited(context.push('/settings')),
+            child: Text(l10n.pgUsersInviteLink, style: TextStyle(color: c.accent)),
           ),
         ],
-      );
-    }
-    if (WindowSize.of(context) != WindowSize.expanded) {
-      final open = _phoneSection;
-      if (open != null) {
-        return PopScope(
-          canPop: false,
-          onPopInvokedWithResult: (popped, _) {
-            if (!popped) setState(() => _phoneSection = null);
-          },
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(Gap.xs, Gap.sm, Gap.lg, 0),
-                child: Row(
-                  children: [
-                    MamButton(
-                      icon: LucideIcons.chevronLeft,
-                      label: l10n.manageTitle,
-                      variant: MamButtonVariant.ghost,
-                      onPressed: () => setState(() => _phoneSection = null),
-                    ),
-                  ],
-                ),
-              ),
-              PageHeader(title: labelOf(context, open)),
-              Expanded(child: _body(open)),
-            ],
-          ),
-        );
-      }
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          header,
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.symmetric(horizontal: context.gutter),
-              children: [
-                SectionCard(
-                  title: l10n.manageTitle,
-                  children: [
-                    for (final s in ManageSection.values)
-                      ListTile(
-                        leading: Icon(iconOf(s), color: c.accent),
-                        title: Text(labelOf(context, s)),
-                        trailing: Icon(LucideIcons.chevronRight, size: 16, color: c.fgFaint),
-                        onTap: () => setState(() => _phoneSection = s),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        header,
-        Expanded(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                width: 220,
-                child: ListView(
-                  padding: const EdgeInsets.symmetric(horizontal: Gap.md),
-                  children: [
-                    for (final s in ManageSection.values)
-                      _SectionRow(
-                        icon: iconOf(s),
-                        label: labelOf(context, s),
-                        selected: s == _section,
-                        onTap: () => setState(() => _section = s),
-                      ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: KeyedSubtree(key: ValueKey(_section), child: _body(_section)),
-              ),
-            ],
-          ),
+      ),
+      columns: [
+        MamGridColumn(id: 'username', header: l10n.pgColUserName, width: 150, value: (u) => u.username),
+        MamGridColumn(id: 'name', header: l10n.pgColName, width: 200, value: (u) => u.displayName),
+        MamGridColumn(id: 'email', header: l10n.pgColEmailShort, width: 220, value: (u) => u.email.isEmpty ? '—' : u.email),
+        MamGridColumn(
+          id: 'admin',
+          header: l10n.pgColAdministrator,
+          width: 110,
+          value: (u) => u.admin,
+          cell: (context, u) => u.admin ? TonePill(l10n.pgAdmin, tone: Tone.info) : Text('—', style: TextStyle(color: c.fgFaint)),
+        ),
+        MamGridColumn(
+          id: 'active',
+          header: l10n.pgColStatus,
+          width: 90,
+          value: (u) => u.active,
+          cell: (context, u) => TonePill(u.active ? l10n.pgActive : l10n.pgDisabled, tone: u.active ? Tone.ready : Tone.neutral),
         ),
       ],
     );
   }
-}
 
-class _SectionRow extends StatelessWidget {
-  const _SectionRow({required this.icon, required this.label, required this.selected, required this.onTap});
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.mam;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 2),
-      child: Material(
-        color: selected ? c.surfaceSel : Colors.transparent,
-        borderRadius: BorderRadius.circular(MamRadius.navIcon),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(MamRadius.navIcon),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Gap.sm, vertical: 6),
-            child: Row(
-              children: [
-                Icon(icon, size: 16, color: c.accent),
-                const SizedBox(width: Gap.sm),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: TextStyle(fontSize: MamType.base, fontWeight: selected ? FontWeight.w600 : FontWeight.w400),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ---- shared pieces -------------------------------------------------------------------------
-
-/// Loads what a section shows, runs its changes (saying what failed) and loads again.
-mixin _Loads<W extends ConsumerStatefulWidget, T> on ConsumerState<W> {
-  T? data;
-  String? error;
-  var busy = true;
-
-  CloudApi get api => ref.read(cloudApiProvider);
-
-  Future<T> load();
-
-  @override
-  void initState() {
-    super.initState();
-    unawaited(reload());
-  }
-
-  Future<void> reload() async {
-    setState(() => busy = true);
-    try {
-      final value = await load();
-      if (mounted) {
-        setState(() {
-          data = value;
-          error = null;
-        });
-      }
-    } on CloudException catch (e) {
-      if (mounted) setState(() => error = e.message);
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
-  }
-
-  Future<void> change(Future<void> Function() run) async {
-    setState(() => busy = true);
-    try {
-      await run();
-    } on CloudException catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
-    }
-    await reload();
-  }
-
-  Future<void> delete(String name, Future<void> Function() run) async {
+  ResourceConfig<UserGroup> _groups(BuildContext context) {
     final l10n = context.l10n;
-    final ok = await confirmAction(
-      context,
-      title: l10n.manageDeleteTitle(name),
-      message: l10n.manageDeleteText,
-      confirmLabel: l10n.delete,
-      destructive: true,
+    return ResourceConfig(
+      storageKey: 'manage.groups',
+      title: l10n.pgMgGroups,
+      description: l10n.pgGroupsDescLong,
+      singular: l10n.pgSingGroup,
+      load: _api.groups,
+      idOf: (g) => g.id,
+      nameOf: (g) => g.name,
+      columns: [
+        MamGridColumn(id: 'name', header: l10n.pgColGroup, width: 260, value: (g) => g.name),
+        MamGridColumn(
+          id: 'ad',
+          header: l10n.pgColDirectoryGroup,
+          width: 120,
+          value: (g) => g.directory ? l10n.pgRsYes : l10n.pgRsNo,
+        ),
+        MamGridColumn(
+          id: 'active',
+          header: l10n.pgColStatus,
+          width: 90,
+          value: (g) => g.active,
+          cell: (context, g) => TonePill(g.active ? l10n.pgActive : l10n.pgDisabled, tone: g.active ? Tone.ready : Tone.neutral),
+        ),
+      ],
+      fields: [
+        FieldDef('name', l10n.pgFieldName, required: true),
+        FieldDef('active', l10n.pgFieldActive, kind: FieldKind.bool),
+      ],
+      toRecord: (g) => {'name': g?.name ?? '', 'active': g?.active ?? true},
+      create: (r) => _api.saveGroup(UserGroup(id: 0, name: '${r['name']}'.trim(), active: r['active'] == true)),
+      update: (g, r) => _api.saveGroup(UserGroup(id: g.id, name: '${r['name']}'.trim(), active: r['active'] == true, directory: g.directory)),
+      remove: (g) => _api.deleteGroup(g.id),
+      detail: (g, _) => _GroupMembers(key: ValueKey(g.id), group: g),
     );
-    if (ok && mounted) await change(run);
   }
 
-  /// The section's page: its cards, or why there is nothing.
-  Widget page(List<Widget> cards) => Stack(
+  // ---------------------------------------------------------------- metadata
+
+  static const _metaTypes = [4, 7, 1, 2, 3, 8, 9, 5, 6];
+
+  static String metaTypeLabel(BuildContext context, int code) {
+    final l10n = context.l10n;
+    return switch (code) {
+      1 => l10n.pgMetaInteger,
+      2 => l10n.pgMetaDecimal,
+      3 => l10n.pgMetaCheck,
+      5 => l10n.pgMetaDateTime,
+      6 => l10n.pgMetaList,
+      7 => l10n.pgMetaMultiline,
+      8 => l10n.pgMetaDate,
+      9 => l10n.pgMetaTime,
+      _ => l10n.pgMetaText,
+    };
+  }
+
+  ResourceConfig<MetadataFieldDef> _fields(BuildContext context) {
+    final l10n = context.l10n;
+    return ResourceConfig(
+      storageKey: 'manage.fields',
+      title: l10n.pgMetaFields,
+      description: l10n.pgMetaFieldsDesc,
+      singular: l10n.pgSingField,
+      load: _api.metadataFields,
+      idOf: (f) => f.id,
+      nameOf: (f) => f.name,
+      columns: [
+        MamGridColumn(id: 'name', header: l10n.pgColField, width: 240, value: (f) => f.name),
+        MamGridColumn(id: 'type', header: l10n.pgFieldType, width: 140, value: (f) => metaTypeLabel(context, f.type)),
+      ],
+      fields: [
+        FieldDef('name', l10n.pgFieldName, required: true),
+        FieldDef(
+          'metatype',
+          l10n.pgFieldType,
+          kind: FieldKind.select,
+          required: true,
+          options: [for (final t in _metaTypes) MamOption('$t', metaTypeLabel(context, t))],
+        ),
+      ],
+      toRecord: (f) => {'name': f?.name ?? '', 'metatype': '${f?.type ?? 4}'},
+      create: (r) => _api.saveMetadataField(0, '${r['name']}'.trim(), int.parse('${r['metatype']}')),
+      update: (f, r) => _api.saveMetadataField(f.id, '${r['name']}'.trim(), int.parse('${r['metatype']}')),
+      remove: (f) => _api.deleteMetadataField(f.id),
+      detail: (f, _) => f.type == 6
+          ? _ListItems(key: ValueKey(f.id), field: f)
+          : Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(l10n.pgMetaOnlyList, style: TextStyle(fontSize: MamType.sm, color: context.mam.fgFaint)),
+            ),
+    );
+  }
+
+  ResourceConfig<MetadataGroupDef> _metaGroups(BuildContext context) {
+    final l10n = context.l10n;
+    return ResourceConfig(
+      storageKey: 'manage.metaGroups',
+      title: l10n.pgMetaGroups,
+      description: l10n.pgMetaGroupsDesc,
+      singular: l10n.pgSingGroup,
+      load: _api.metadataGroups,
+      idOf: (g) => g.id,
+      nameOf: (g) => g.name,
+      columns: [MamGridColumn(id: 'name', header: l10n.pgColGroup, width: 260, value: (g) => g.name)],
+      fields: [FieldDef('name', l10n.pgFieldName, required: true)],
+      toRecord: (g) => {'name': g?.name ?? ''},
+      create: (r) => _api.saveMetadataGroup(0, '${r['name']}'.trim()),
+      update: (g, r) => _api.saveMetadataGroup(g.id, '${r['name']}'.trim()),
+      remove: (g) => _api.deleteMetadataGroup(g.id),
+      detail: (g, changed) => _GroupFields(key: ValueKey(g.id), group: g, changed: changed),
+      detailWidth: (w) => (w * 0.44).clamp(360.0, 620.0),
+    );
+  }
+
+  // ---------------------------------------------------------------- formats and presets
+
+  ResourceConfig<SupportedFormat> _formats(BuildContext context) {
+    final l10n = context.l10n;
+    return ResourceConfig(
+      storageKey: 'manage.formats',
+      title: l10n.pgFmtTitle,
+      description: l10n.pgFmtDesc,
+      singular: l10n.pgSingFormat,
+      load: _api.supportedFormats,
+      idOf: (f) => f.id,
+      nameOf: (f) => f.extension,
+      searchText: (f) => '${f.extension} ${f.type} ${f.description}',
+      columns: [
+        MamGridColumn(id: 'format', header: l10n.pgColExtension, width: 120, mono: true, value: (f) => f.extension),
+        MamGridColumn(id: 'type', header: l10n.pgColMediaType, width: 120, value: (f) => f.type),
+        MamGridColumn(id: 'description', header: l10n.pgColDescription, width: 320, value: (f) => f.description),
+      ],
+      fields: [
+        FieldDef('format', l10n.pgColExtension, required: true, placeholder: '.mxf'),
+        FieldDef(
+          'type',
+          l10n.pgColMediaType,
+          kind: FieldKind.select,
+          required: true,
+          options: [for (final t in SupportedFormat.types) MamOption(t, t.replaceAll('_', ' '))],
+        ),
+        FieldDef('description', l10n.pgColDescription),
+      ],
+      toRecord: (f) => {'format': '', 'type': 'Video', 'description': ''},
+      create: (r) => _api.addSupportedFormat('${r['format']}'.trim(), '${r['type']}', description: '${r['description'] ?? ''}'),
+      remove: (f) => _api.deleteSupportedFormat(f.id),
+    );
+  }
+
+  ResourceConfig<TranscodePreset> _presets(BuildContext context) {
+    final l10n = context.l10n;
+    final c = context.mam;
+    String attr(TranscodePreset p, String name) =>
+        RegExp('<$name>([^<]*)</$name>', caseSensitive: false).firstMatch(p.xml)?.group(1)?.trim() ?? '';
+    return ResourceConfig(
+      storageKey: 'manage.presets',
+      title: l10n.pgPresetTitle,
+      description: l10n.pgPresetDesc,
+      singular: l10n.pgSingPreset,
+      load: _api.transcodePresets,
+      idOf: (p) => p.id,
+      nameOf: (p) => p.title,
+      columns: [
+        MamGridColumn(id: 'title', header: l10n.pgColPreset, width: 220, value: (p) => p.title),
+        MamGridColumn(id: 'container', header: 'Container', width: 90, mono: true, value: (p) => attr(p, 'container').toUpperCase()),
+        MamGridColumn(id: 'encoder', header: 'Encoder', width: 120, mono: true, value: (p) => attr(p, 'preset').toUpperCase()),
+        MamGridColumn(id: 'resolution', header: 'Resolution', width: 110, mono: true, value: (p) => attr(p, 'resolution')),
+        MamGridColumn(id: 'bitrate', header: 'Bitrate', width: 100, mono: true, value: (p) => attr(p, 'bitrate')),
+        MamGridColumn(
+          id: 'updated',
+          header: l10n.pgColUpdated,
+          width: 150,
+          mono: true,
+          value: (p) => p.updated,
+          cell: (context, p) => Text(formatDateTime(p.updated, seconds: false), style: MamType.mono(size: MamType.sm, color: c.fg)),
+        ),
+      ],
+      fields: [
+        FieldDef('name', l10n.pgFieldName, required: true),
+        FieldDef('xml', l10n.pgPresetXml, kind: FieldKind.textarea),
+      ],
+      toRecord: (p) => {'name': p?.title ?? '', 'xml': p?.xml ?? ''},
+      create: (r) => _api.saveTranscodePreset(TranscodePreset(id: 0, title: '${r['name']}'.trim(), xml: '${r['xml'] ?? ''}')),
+      update: (p, r) => _api.saveTranscodePreset(TranscodePreset(id: p.id, title: '${r['name']}'.trim(), xml: '${r['xml'] ?? ''}')),
+      remove: (p) => _api.deleteTranscodePreset(p.id),
+    );
+  }
+}
+
+/// Tabs inside a section, one list per tab filling the space (the web's `SubTabs`).
+class _SubTabs extends StatefulWidget {
+  const _SubTabs({required this.labels, required this.children});
+  final List<String> labels;
+  final List<Widget> children;
+
+  @override
+  State<_SubTabs> createState() => _SubTabsState();
+}
+
+class _SubTabsState extends State<_SubTabs> {
+  var _i = 0;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      if (data == null && error != null)
-        Center(
-          child: Text(error!, style: TextStyle(color: context.mam.danger)),
-        )
-      else if (data == null)
-        const SizedBox.shrink()
-      else
-        ListView(padding: EdgeInsets.fromLTRB(context.gutter, 0, context.gutter, Gap.xl), children: cards),
-      if (busy) const Positioned(top: 0, left: 0, right: 0, child: LinearProgressIndicator(minHeight: 2)),
+      MamTabStrip(labels: widget.labels, selected: _i, onSelected: (i) => setState(() => _i = i), height: 36),
+      const SizedBox(height: 12),
+      Expanded(child: KeyedSubtree(key: ValueKey(_i), child: widget.children[_i])),
     ],
   );
 }
 
-/// A row of a list: name, details, pills and a menu.
-class _Row extends StatelessWidget {
-  const _Row({required this.title, this.subtitle, this.leading, this.pills = const [], this.menu, this.onTap});
-  final String title;
-  final String? subtitle;
-  final Widget? leading;
-  final List<Widget> pills;
-  final Widget? menu;
-  final VoidCallback? onTap;
+void _fail(BuildContext context, String title, CloudException e) =>
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$title: ${e.message}')));
+
+// ---------------------------------------------------------------- group members
+
+class _GroupMembers extends ConsumerStatefulWidget {
+  const _GroupMembers({super.key, required this.group});
+  final UserGroup group;
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.mam;
-    return Material(
-      type: MaterialType.transparency,
-      child: ListTile(
-        dense: true,
-        leading: leading,
-        onTap: onTap,
-        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: subtitle == null || subtitle!.isEmpty
-            ? null
-            : Text(
-                subtitle!,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: c.fgFaint),
-              ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final p in pills) ...[p, const SizedBox(width: 4)],
-            ?menu,
-          ],
-        ),
-      ),
-    );
+  ConsumerState<_GroupMembers> createState() => _GroupMembersState();
+}
+
+class _GroupMembersState extends ConsumerState<_GroupMembers> {
+  List<ProjectUser>? _users;
+  List<(int, int)>? _memberships;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
   }
-}
 
-class _Empty extends StatelessWidget {
-  const _Empty();
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(Gap.lg),
-    child: Text(context.l10n.manageEmpty, style: TextStyle(color: context.mam.fgFaint)),
-  );
-}
-
-/// The ⋯ menu of a row.
-Widget _menu<T>(BuildContext context, List<PopupMenuEntry<T>> items, ValueChanged<T> onSelected) => MamMenuButton<T>(
-  tooltip: context.l10n.moreActions,
-  icon: const Icon(LucideIcons.moreHorizontal, size: 16),
-  itemBuilder: (_) => items,
-  onSelected: onSelected,
-);
-
-Widget _addButton(String label, VoidCallback onPressed) =>
-    MamButton(icon: LucideIcons.plus, label: label, size: MamButtonSize.sm, onPressed: onPressed);
-
-/// A small dialog of text fields (and a choice); the values, or null when cancelled.
-Future<Map<String, String>?> _form(
-  BuildContext context, {
-  required String title,
-  required List<(String key, String label, String initial)> fields,
-  (String key, String label, List<(String, String)> options, String initial)? choice,
-  String? multiline,
-}) => showMamDialog<Map<String, String>>(
-  context,
-  builder: (_) => _FormDialog(title: title, fields: fields, choice: choice, multiline: multiline),
-);
-
-class _FormDialog extends StatefulWidget {
-  const _FormDialog({required this.title, required this.fields, this.choice, this.multiline});
-  final String title;
-  final List<(String, String, String)> fields;
-  final (String, String, List<(String, String)>, String)? choice;
-
-  /// The key of a field that takes several lines (monospaced: XML).
-  final String? multiline;
-
-  @override
-  State<_FormDialog> createState() => _FormDialogState();
-}
-
-class _FormDialogState extends State<_FormDialog> {
-  late final _controllers = {for (final (k, _, v) in widget.fields) k: TextEditingController(text: v)};
-  late String? _choice = widget.choice?.$4;
-
-  @override
-  void dispose() {
-    for (final c in _controllers.values) {
-      c.dispose();
+  Future<void> _load() async {
+    final api = ref.read(cloudApiProvider);
+    try {
+      final users = await api.projectUsers();
+      final memberships = await api.groupMemberships();
+      if (mounted) {
+        setState(() {
+          _users = users;
+          _memberships = memberships;
+        });
+      }
+    } on CloudException {
+      if (mounted) setState(() => _users = const []);
     }
-    super.dispose();
   }
 
-  void _save() {
-    if (_controllers.values.first.text.trim().isEmpty) return;
-    Navigator.pop(context, {
-      for (final MapEntry(:key, :value) in _controllers.entries) key: value.text.trim(),
-      if (widget.choice != null) widget.choice!.$1: _choice ?? '',
-    });
+  Future<void> _change(Future<void> Function() fn, String failure) async {
+    try {
+      await fn();
+    } on CloudException catch (e) {
+      if (mounted) _fail(context, failure, e);
+    }
+    await _load();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final choice = widget.choice;
-    return MamDialog(
-      title: widget.title,
-      size: widget.multiline == null ? MamDialogSize.sm : MamDialogSize.md,
-      body: Column(
-        mainAxisSize: MainAxisSize.min,
+    final api = ref.read(cloudApiProvider);
+    final g = widget.group;
+    final ids = {for (final (group, user) in _memberships ?? const <(int, int)>[]) if (group == g.id) user};
+    final members = [for (final u in _users ?? const <ProjectUser>[]) if (ids.contains(u.id)) u];
+    final others = [for (final u in _users ?? const <ProjectUser>[]) if (!ids.contains(u.id)) u];
+    void remove(ProjectUser u) => unawaited(_change(() => api.removeFromGroup(g.id, u.id), l10n.pgCouldNotRemoveMember));
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (i, (k, label, _)) in widget.fields.indexed) ...[
-            if (i > 0) const SizedBox(height: Gap.md),
-            TextField(
-              controller: _controllers[k],
-              autofocus: i == 0,
-              minLines: k == widget.multiline ? 8 : 1,
-              maxLines: k == widget.multiline ? 16 : 1,
-              style: k == widget.multiline ? MamType.mono(size: MamType.sm) : null,
-              decoration: InputDecoration(labelText: label, isDense: true, border: const OutlineInputBorder()),
-              onSubmitted: k == widget.multiline ? null : (_) => _save(),
-            ),
-          ],
-          if (choice != null) ...[
-            const SizedBox(height: Gap.md),
-            DropdownButtonFormField<String>(
-              initialValue: _choice,
-              decoration: InputDecoration(labelText: choice.$2, isDense: true, border: const OutlineInputBorder()),
-              items: [for (final (v, label) in choice.$3) DropdownMenuItem(value: v, child: Text(label))],
-              onChanged: (v) => setState(() => _choice = v),
-            ),
-          ],
-        ],
-      ),
-      actions: [
-        MamButton(label: l10n.cancel, onPressed: () => Navigator.pop(context)),
-        MamButton.primary(label: l10n.save, onPressed: _save),
-      ],
-    );
-  }
-}
-
-// ---- users ---------------------------------------------------------------------------------
-
-class _UsersSection extends ConsumerStatefulWidget {
-  const _UsersSection();
-  @override
-  ConsumerState<_UsersSection> createState() => _UsersSectionState();
-}
-
-class _UsersSectionState extends ConsumerState<_UsersSection> with _Loads<_UsersSection, List<ProjectUser>> {
-  @override
-  Future<List<ProjectUser>> load() => api.projectUsers();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final c = context.mam;
-    final users = data ?? const [];
-    return page([
-      SectionCard(
-        title: l10n.manageUsers,
-        description: l10n.manageUsersText,
-        trailing: MamButton(
-          icon: LucideIcons.userPlus,
-          label: l10n.manageInviteMembers,
-          size: MamButtonSize.sm,
-          onPressed: () => context.go('/settings'),
-        ),
-        children: [
-          if (users.isEmpty) const _Empty(),
-          for (final u in users)
-            _Row(
-              leading: CircleAvatar(
-                radius: 14,
-                backgroundColor: c.surface3,
-                child: Text(u.displayName.characters.first.toUpperCase(), style: TextStyle(color: c.fg)),
-              ),
-              title: u.displayName,
-              subtitle: [u.username, u.email].where((s) => s.isNotEmpty).join(' · '),
-              pills: [
-                if (u.admin) Pill(label: l10n.manageAdmin, color: c.info),
-                if (!u.active) Pill(label: l10n.manageDisabled),
-              ],
-            ),
-        ],
-      ),
-    ]);
-  }
-}
-
-// ---- groups --------------------------------------------------------------------------------
-
-typedef _GroupsData = ({List<UserGroup> groups, List<ProjectUser> users, List<(int, int)> members});
-
-class _GroupsSection extends ConsumerStatefulWidget {
-  const _GroupsSection();
-  @override
-  ConsumerState<_GroupsSection> createState() => _GroupsSectionState();
-}
-
-enum _GroupAction { rename, toggle, delete }
-
-class _GroupsSectionState extends ConsumerState<_GroupsSection> with _Loads<_GroupsSection, _GroupsData> {
-  int? _open;
-
-  @override
-  Future<_GroupsData> load() async {
-    final (groups, users, members) = await (api.groups(), api.projectUsers(), api.groupMemberships()).wait;
-    return (groups: groups, users: users, members: members);
-  }
-
-  Future<void> _edit([UserGroup? group]) async {
-    final l10n = context.l10n;
-    final values = await _form(
-      context,
-      title: group == null ? l10n.manageNewGroup : l10n.manageRename,
-      fields: [('name', l10n.manageName, group?.name ?? '')],
-    );
-    final name = values?['name'];
-    if (name == null || name.isEmpty || !mounted) return;
-    await change(
-      () => api.saveGroup(
-        UserGroup(id: group?.id ?? 0, name: name, active: group?.active ?? true, directory: group?.directory ?? false),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final c = context.mam;
-    final d = data;
-    if (d == null) return page(const []);
-    String nameOf(int user) => d.users.where((u) => u.id == user).firstOrNull?.displayName ?? '#$user';
-    return page([
-      SectionCard(
-        title: l10n.manageGroups,
-        description: l10n.manageGroupsText,
-        trailing: _addButton(l10n.manageNewGroup, () => unawaited(_edit())),
-        children: [
-          if (d.groups.isEmpty) const _Empty(),
-          for (final g in d.groups) ...[
-            _Row(
-              leading: Icon(_open == g.id ? LucideIcons.chevronDown : LucideIcons.chevronRight, size: 16),
-              title: g.name,
-              subtitle: l10n.cloudMembersCount(d.members.where((m) => m.$1 == g.id).length),
-              onTap: () => setState(() => _open = _open == g.id ? null : g.id),
-              pills: [
-                Pill(label: g.active ? l10n.manageActive : l10n.manageDisabled, color: g.active ? c.ready : null),
-              ],
-              menu: _menu<_GroupAction>(
-                context,
-                [
-                  NativeMenuItem(value: _GroupAction.rename, icon: LucideIcons.pencil, label: l10n.manageRename),
-                  NativeMenuItem(
-                    value: _GroupAction.toggle,
-                    icon: g.active ? LucideIcons.pause : LucideIcons.play,
-                    label: g.active ? l10n.manageDisable : l10n.manageEnable,
-                  ),
-                  NativeMenu.divider,
-                  NativeMenuItem(
-                    value: _GroupAction.delete,
-                    icon: LucideIcons.trash2,
-                    label: l10n.delete,
-                    destructive: true,
+          Text(l10n.pgMembersOf(g.name), style: MamType.label(context)),
+          const SizedBox(height: 8),
+          MamSelect<int>(
+            value: null,
+            placeholder: l10n.pgAddMember,
+            semanticLabel: l10n.pgAddMember,
+            enabled: others.isNotEmpty,
+            options: [for (final u in others) MamOption(u.id, u.displayName)],
+            onChanged: (id) => unawaited(_change(() => api.addToGroup(g.id, id), l10n.pgCouldNotAddMember)),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 288,
+            child: DecoratedBox(
+              decoration: BoxDecoration(border: Border.all(color: context.mam.line)),
+              child: MamDataGrid<ProjectUser>(
+                storageKey: 'manage.groupMembers',
+                toolbar: false,
+                data: members,
+                loading: _users == null,
+                rowHeight: 30,
+                rowId: (u) => '${u.id}',
+                onDeleteKey: (list) => list.forEach(remove),
+                rowMenu: (u, sel) => [
+                  MamMenuItem(
+                    sel.length > 1 ? l10n.pgRemoveNMembers(sel.length) : l10n.pgRemoveFromGroup,
+                    icon: LucideIcons.x,
+                    danger: true,
+                    onSelect: () => (sel.isEmpty ? [u] : sel).forEach(remove),
                   ),
                 ],
-                (a) => unawaited(switch (a) {
-                  _GroupAction.rename => _edit(g),
-                  _GroupAction.toggle => change(
-                    () => api.saveGroup(UserGroup(id: g.id, name: g.name, active: !g.active, directory: g.directory)),
-                  ),
-                  _GroupAction.delete => delete(g.name, () => api.deleteGroup(g.id)),
-                }),
-              ),
-            ),
-            if (_open == g.id) _members(g, d, nameOf),
-          ],
-        ],
-      ),
-    ]);
-  }
-
-  Widget _members(UserGroup g, _GroupsData d, String Function(int) nameOf) {
-    final l10n = context.l10n;
-    final ids = {
-      for (final (group, user) in d.members)
-        if (group == g.id) user,
-    };
-    final others = d.users.where((u) => !ids.contains(u.id)).toList();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(Gap.xl + Gap.lg, 0, Gap.lg, Gap.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.manageMembersOf(g.name), style: MamType.label(context)),
-          const SizedBox(height: Gap.xs),
-          if (ids.isEmpty) Text(l10n.manageNoMembers, style: TextStyle(color: context.mam.fgFaint)),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final id in ids)
-                InputChip(
-                  label: Text(nameOf(id)),
-                  deleteButtonTooltipMessage: l10n.manageRemoveFromGroup,
-                  onDeleted: () => unawaited(change(() => api.removeFromGroup(g.id, id))),
-                ),
-              if (others.isNotEmpty)
-                MamMenuButton<int>(
-                  tooltip: l10n.manageAddMember,
-                  title: l10n.manageAddMember,
-                  itemBuilder: (_) => [for (final u in others) NativeMenuItem(value: u.id, label: u.displayName)],
-                  onSelected: (id) => unawaited(change(() => api.addToGroup(g.id, id))),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(LucideIcons.plus, size: 14, color: context.mam.accent),
-                        const SizedBox(width: 4),
-                        Text(l10n.manageAddMember, style: TextStyle(color: context.mam.accent)),
-                      ],
+                columns: [
+                  MamGridColumn(id: 'name', header: l10n.pgColName, width: 200, value: (u) => u.displayName),
+                  MamGridColumn(id: 'username', header: l10n.pgColUserName, width: 140, mono: true, value: (u) => u.username),
+                  MamGridColumn(
+                    id: 'remove',
+                    header: '',
+                    label: l10n.pgRsDelete,
+                    width: 40,
+                    sortable: false,
+                    resizable: false,
+                    cell: (context, u) => MamButton.icon(
+                      icon: LucideIcons.x,
+                      tooltip: l10n.pgRemoveWho(u.displayName),
+                      variant: MamButtonVariant.ghost,
+                      size: MamButtonSize.sm,
+                      onPressed: () => remove(u),
                     ),
                   ),
-                ),
-            ],
+                ],
+                empty: MamEmpty(title: l10n.pgNoMembersYet),
+              ),
+            ),
           ),
         ],
       ),
@@ -631,39 +487,81 @@ class _GroupsSectionState extends ConsumerState<_GroupsSection> with _Loads<_Gro
   }
 }
 
-// ---- permissions ---------------------------------------------------------------------------
-
-typedef _GrantsData = ({List<PermissionGrant> grants, List<ProjectUser> users, List<UserGroup> groups});
+// ---------------------------------------------------------------- permissions
 
 class _PermissionsSection extends ConsumerStatefulWidget {
   const _PermissionsSection();
+
   @override
   ConsumerState<_PermissionsSection> createState() => _PermissionsSectionState();
 }
 
-class _PermissionsSectionState extends ConsumerState<_PermissionsSection>
-    with _Loads<_PermissionsSection, _GrantsData> {
+class _PermissionsSectionState extends ConsumerState<_PermissionsSection> {
+  List<PermissionGrant>? _grants;
+  List<ProjectUser> _users = const [];
+  List<UserGroup> _groups = const [];
+  final _pending = <PermissionGrant>[];
+  String? _error;
+  var _busy = false;
+
   @override
-  Future<_GrantsData> load() async {
-    final (grants, users, groups) = await (api.permissionGrants(), api.projectUsers(), api.groups()).wait;
-    return (grants: grants, users: users, groups: groups);
+  void initState() {
+    super.initState();
+    unawaited(_load());
   }
 
-  static String label(BuildContext context, String p) {
+  Future<void> _load() async {
+    final api = ref.read(cloudApiProvider);
+    try {
+      final grants = await api.permissionGrants();
+      final users = await api.projectUsers();
+      final groups = await api.groups();
+      if (mounted) {
+        setState(() {
+          _grants = grants;
+          _users = users;
+          _groups = groups;
+          _error = null;
+        });
+      }
+    } on CloudException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    }
+  }
+
+  static String _key(PermissionGrant g) => g.isGroup ? 'g${g.groupId}' : 'u${g.userId}';
+
+  String _who(PermissionGrant g) => g.isGroup
+      ? (_groups.where((x) => x.id == g.groupId).firstOrNull?.name ?? '#${g.groupId}')
+      : (_users.where((u) => u.id == g.userId).firstOrNull?.displayName ?? '#${g.userId}');
+
+  Future<void> _save(PermissionGrant g) async {
+    setState(() => _busy = true);
+    try {
+      await ref.read(cloudApiProvider).savePermissionGrant(g);
+      _pending.removeWhere((x) => _key(x) == _key(g));
+    } on CloudException catch (e) {
+      if (mounted) _fail(context, context.l10n.pgPermCouldNotSave, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+    await _load();
+  }
+
+  String _label(String p) {
     final l10n = context.l10n;
     return switch (p) {
-      'canRead' => l10n.permRead,
-      'canWrite' => l10n.permWrite,
-      'canEdit' => l10n.permEdit,
-      'canDelete' => l10n.permDelete,
-      'canDownload' => l10n.permDownload,
-      'canDownloadProxy' => l10n.permDownloadProxy,
-      'canDownload_W_P' => l10n.permDownloadWatermark,
-      'canRequest' => l10n.permRequest,
-      'canArchive' => l10n.permArchive,
-      'canBroadcast' => l10n.permBroadcast,
-      'canAuthorize' => l10n.permAuthorize,
-      _ => p,
+      'canRead' => l10n.pgPermView,
+      'canWrite' => l10n.pgPermAdd,
+      'canEdit' => l10n.pgPermEdit,
+      'canDelete' => l10n.pgPermDelete,
+      'canDownload' => l10n.pgPermDownload,
+      'canDownloadProxy' => l10n.pgPermDownloadProxy,
+      'canDownload_W_P' => l10n.pgPermDownloadWm,
+      'canRequest' => l10n.pgPermRequest,
+      'canArchive' => l10n.pgPermArchive,
+      'canBroadcast' => l10n.pgPermBroadcast,
+      _ => l10n.pgPermManageAccess,
     };
   }
 
@@ -671,439 +569,443 @@ class _PermissionsSectionState extends ConsumerState<_PermissionsSection>
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final c = context.mam;
-    final d = data;
-    if (d == null) return page(const []);
-    String who(PermissionGrant g) => g.isGroup
-        ? d.groups.where((x) => x.id == g.groupId).firstOrNull?.name ?? '#${g.groupId}'
-        : d.users.where((u) => u.id == g.userId).firstOrNull?.displayName ?? '#${g.userId}';
+    final saved = _grants ?? const <PermissionGrant>[];
+    final rows = [...saved, ..._pending.where((p) => !saved.any((s) => _key(s) == _key(p)))];
     final free = [
-      for (final g in d.groups)
-        if (!d.grants.any((x) => x.isGroup && x.groupId == g.id)) ('g${g.id}', '${l10n.manageGroup}: ${g.name}'),
-      for (final u in d.users)
-        if (!d.grants.any((x) => !x.isGroup && x.userId == u.id)) ('u${u.id}', '${l10n.manageUser}: ${u.displayName}'),
+      for (final g in _groups)
+        if (!rows.any((r) => r.isGroup && r.groupId == g.id)) MamOption('g${g.id}', '${l10n.pgPermGroup}: ${g.name}'),
+      for (final u in _users)
+        if (!rows.any((r) => !r.isGroup && r.userId == u.id)) MamOption('u${u.id}', '${l10n.pgPermUser}: ${u.displayName}'),
     ];
-    const permissions = PermissionGrant.permissions;
-    return page([
-      SectionCard(
-        title: l10n.managePermissions,
-        description: l10n.managePermissionsText,
-        trailing: free.isEmpty
-            ? null
-            : MamMenuButton<String>(
-                tooltip: l10n.manageGrantAccess,
-                title: l10n.manageGrantAccess,
-                itemBuilder: (_) => [for (final (v, label) in free) NativeMenuItem(value: v, label: label)],
-                onSelected: (v) {
-                  final id = int.parse(v.substring(1));
-                  final grant = v.startsWith('g')
-                      ? PermissionGrant(groupId: id, allowed: const {'canRead'})
-                      : PermissionGrant(userId: id, allowed: const {'canRead'});
-                  unawaited(change(() => api.savePermissionGrant(grant)));
-                },
-                child: IgnorePointer(
-                  child: MamButton(
-                    icon: LucideIcons.plus,
-                    label: l10n.manageGrantAccess,
-                    size: MamButtonSize.sm,
-                    onPressed: () {},
+    PermissionGrant all(PermissionGrant g, bool Function(String p) on) => PermissionGrant(
+      id: g.id,
+      userId: g.userId,
+      groupId: g.groupId,
+      allowed: {for (final p in PermissionGrant.permissions) if (on(p)) p},
+    );
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: c.surface1,
+        borderRadius: BorderRadius.circular(MamRadius.card),
+        border: Border.all(color: c.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(color: c.surface2, border: Border(bottom: BorderSide(color: c.line))),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.pgPermProject, style: TextStyle(fontSize: MamType.sm, fontWeight: FontWeight.w600, color: c.fg)),
+                      Text(l10n.pgPermProjectDesc, style: TextStyle(fontSize: MamType.xs, color: c.fgFaint)),
+                    ],
                   ),
                 ),
-              ),
-        children: [
-          if (d.grants.isEmpty)
-            const _Empty()
-          else
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.all(Gap.sm),
-              child: DataTable(
-                headingRowHeight: 36,
-                dataRowMinHeight: 32,
-                dataRowMaxHeight: 36,
-                columnSpacing: 12,
-                headingTextStyle: MamType.label(context),
-                columns: [
-                  DataColumn(label: Text(l10n.manageUser)),
-                  for (final p in permissions) DataColumn(label: Text(label(context, p))),
-                ],
-                rows: [
-                  for (final g in d.grants)
-                    DataRow(
-                      cells: [
-                        DataCell(
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Pill(
-                                label: g.isGroup ? l10n.manageGroup : l10n.manageUser,
-                                color: g.isGroup ? c.info : null,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(who(g)),
-                            ],
-                          ),
+                MamSelect<String>(
+                  width: 256,
+                  value: null,
+                  placeholder: l10n.pgPermGrantTo,
+                  semanticLabel: l10n.pgPermGrantTo,
+                  enabled: free.isNotEmpty,
+                  options: free,
+                  onChanged: (v) {
+                    final id = int.parse(v.substring(1));
+                    setState(
+                      () => _pending.add(
+                        PermissionGrant(userId: v[0] == 'u' ? id : null, groupId: v[0] == 'g' ? id : null, allowed: const {'canRead'}),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: _error != null
+                ? MamErrorState(message: _error!, what: l10n.pgPermWhat, onRetry: () => unawaited(_load()))
+                : MamDataGrid<PermissionGrant>(
+                    storageKey: 'manage.permissions',
+                    exportName: 'permissions',
+                    toolbar: false,
+                    data: rows,
+                    loading: _grants == null,
+                    rowHeight: 30,
+                    multiSelect: false,
+                    rowId: _key,
+                    rowMenu: (g, _) => [
+                      MamMenuLabel(_who(g)),
+                      MamMenuItem(l10n.pgPermEverything, onSelect: () => unawaited(_save(all(g, (_) => true)))),
+                      MamMenuItem(l10n.pgPermViewOnly, onSelect: () => unawaited(_save(all(g, (p) => p == 'canRead')))),
+                      MamMenuItem(
+                        l10n.pgPermViewDownload,
+                        onSelect: () => unawaited(
+                          _save(all(g, (p) => p == 'canRead' || p == 'canDownload' || p == 'canDownloadProxy')),
                         ),
-                        for (final p in permissions)
-                          DataCell(
-                            Checkbox(
-                              value: g.allowed.contains(p),
-                              semanticLabel: '${label(context, p)}: ${who(g)}',
-                              onChanged: busy
-                                  ? null
-                                  : (v) => unawaited(change(() => api.savePermissionGrant(g.withPermission(p, v!)))),
-                            ),
-                          ),
-                      ],
-                    ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    ]);
-  }
-}
-
-// ---- metadata ------------------------------------------------------------------------------
-
-typedef _MetaData = ({List<MetadataFieldDef> fields, List<MetadataGroupDef> groups});
-
-class _MetadataSection extends ConsumerStatefulWidget {
-  const _MetadataSection();
-  @override
-  ConsumerState<_MetadataSection> createState() => _MetadataSectionState();
-}
-
-enum _FieldAction { edit, items, delete }
-
-class _MetadataSectionState extends ConsumerState<_MetadataSection> with _Loads<_MetadataSection, _MetaData> {
-  @override
-  Future<_MetaData> load() async {
-    final (fields, groups) = await (api.metadataFields(), api.metadataGroups()).wait;
-    return (fields: fields, groups: groups);
-  }
-
-  static String typeLabel(BuildContext context, int code) {
-    final l10n = context.l10n;
-    return switch (MetaType.of(code)) {
-      MetaType.integer => l10n.metaInteger,
-      MetaType.decimal => l10n.metaDecimal,
-      MetaType.check => l10n.metaCheck,
-      MetaType.text => l10n.metaText,
-      MetaType.dateTime => l10n.metaDateTime,
-      MetaType.list => l10n.metaList,
-      MetaType.multilineText => l10n.metaMultiline,
-      MetaType.date => l10n.metaDate,
-      MetaType.time => l10n.metaTime,
-      null => '#$code',
-    };
-  }
-
-  Future<void> _editField([MetadataFieldDef? f]) async {
-    final l10n = context.l10n;
-    final values = await _form(
-      context,
-      title: f == null ? l10n.manageNewField : l10n.manageRename,
-      fields: [('name', l10n.manageName, f?.name ?? '')],
-      choice: (
-        'type',
-        l10n.manageType,
-        [for (final t in MetaType.values) ('${t.code}', typeLabel(context, t.code))],
-        '${f?.type ?? MetaType.text.code}',
-      ),
-    );
-    if (values == null || values['name']!.isEmpty || !mounted) return;
-    await change(() => api.saveMetadataField(f?.id ?? 0, values['name']!, int.parse(values['type']!)));
-  }
-
-  Future<void> _editGroup([MetadataGroupDef? g]) async {
-    final l10n = context.l10n;
-    final values = await _form(
-      context,
-      title: g == null ? l10n.manageNewMetadataGroup : l10n.manageRename,
-      fields: [('name', l10n.manageName, g?.name ?? '')],
-    );
-    final name = values?['name'];
-    if (name == null || name.isEmpty || !mounted) return;
-    await change(() => api.saveMetadataGroup(g?.id ?? 0, name));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final d = data;
-    if (d == null) return page(const []);
-    String fieldName(int id) => d.fields.where((f) => f.id == id).firstOrNull?.name ?? '#$id';
-    return page([
-      SectionCard(
-        title: l10n.manageMetadata,
-        description: l10n.manageMetadataFieldsText,
-        trailing: _addButton(l10n.manageNewField, () => unawaited(_editField())),
-        children: [
-          if (d.fields.isEmpty) const _Empty(),
-          for (final f in d.fields)
-            _Row(
-              title: f.name,
-              subtitle: typeLabel(context, f.type),
-              menu: _menu<_FieldAction>(
-                context,
-                [
-                  NativeMenuItem(value: _FieldAction.edit, icon: LucideIcons.pencil, label: l10n.markEdit),
-                  if (f.type == MetaType.list.code)
-                    NativeMenuItem(value: _FieldAction.items, icon: LucideIcons.list, label: l10n.manageListItems),
-                  NativeMenu.divider,
-                  NativeMenuItem(
-                    value: _FieldAction.delete,
-                    icon: LucideIcons.trash2,
-                    label: l10n.delete,
-                    destructive: true,
-                  ),
-                ],
-                (a) => unawaited(switch (a) {
-                  _FieldAction.edit => _editField(f),
-                  _FieldAction.items => showMamDialog<void>(context, builder: (_) => _ListItemsDialog(field: f)),
-                  _FieldAction.delete => delete(f.name, () => api.deleteMetadataField(f.id)),
-                }),
-              ),
-            ),
-        ],
-      ),
-      const SizedBox(height: Gap.lg),
-      SectionCard(
-        title: l10n.manageGroups,
-        description: l10n.manageMetadataGroupsText,
-        trailing: _addButton(l10n.manageNewMetadataGroup, () => unawaited(_editGroup())),
-        children: [
-          if (d.groups.isEmpty) const _Empty(),
-          for (final g in d.groups)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Gap.lg, Gap.sm, Gap.sm, Gap.sm),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(g.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                        const SizedBox(height: 6),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
+                      ),
+                      const MamMenuSeparator(),
+                      MamMenuItem(l10n.pgPermRevoke, danger: true, onSelect: () => unawaited(_save(all(g, (_) => false)))),
+                    ],
+                    columns: [
+                      MamGridColumn(
+                        id: 'who',
+                        header: l10n.pgPermWho,
+                        width: 220,
+                        value: _who,
+                        cell: (context, g) => Row(
                           children: [
-                            if (g.fields.isEmpty)
-                              Text(l10n.manageNoFields, style: TextStyle(color: context.mam.fgFaint)),
-                            for (final id in g.fields)
-                              InputChip(
-                                label: Text(fieldName(id)),
-                                onDeleted: () => unawaited(change(() => api.removeFieldFromGroup(g.id, id))),
-                              ),
+                            TonePill(g.isGroup ? l10n.pgPermGroup : l10n.pgPermUser, tone: g.isGroup ? Tone.info : Tone.neutral),
+                            const SizedBox(width: 6),
+                            Flexible(child: Text(_who(g), maxLines: 1, overflow: TextOverflow.ellipsis)),
                           ],
                         ),
-                      ],
-                    ),
+                      ),
+                      for (final p in PermissionGrant.permissions)
+                        MamGridColumn(
+                          id: p,
+                          header: _label(p),
+                          width: 92,
+                          sortable: false,
+                          align: TextAlign.center,
+                          cell: (context, g) => Semantics(
+                            label: '${_label(p)}: ${_who(g)}',
+                            child: MamCheckbox(
+                              value: g.allowed.contains(p),
+                              onChanged: _busy ? null : (v) => unawaited(_save(g.withPermission(p, v))),
+                            ),
+                          ),
+                        ),
+                    ],
+                    empty: MamEmpty(title: l10n.pgPermNone, body: l10n.pgPermNoneBody),
                   ),
-                  if (d.fields.any((f) => !g.fields.contains(f.id)))
-                    MamMenuButton<int>(
-                      tooltip: l10n.manageAddField,
-                      title: l10n.manageAddField,
-                      icon: const Icon(LucideIcons.plus, size: 16),
-                      itemBuilder: (_) => [
-                        for (final f in d.fields)
-                          if (!g.fields.contains(f.id)) NativeMenuItem(value: f.id, label: f.name),
-                      ],
-                      onSelected: (id) => unawaited(change(() => api.addFieldToGroup(g.id, id))),
-                    ),
-                  _menu<int>(context, [
-                    NativeMenuItem(value: 0, icon: LucideIcons.pencil, label: l10n.manageRename),
-                    NativeMenu.divider,
-                    NativeMenuItem(value: 1, icon: LucideIcons.trash2, label: l10n.delete, destructive: true),
-                  ], (a) => unawaited(a == 0 ? _editGroup(g) : delete(g.name, () => api.deleteMetadataGroup(g.id)))),
-                ],
-              ),
-            ),
+          ),
         ],
       ),
-    ]);
+    );
   }
 }
 
-/// The choices of a list field: added and removed one at a time.
-class _ListItemsDialog extends ConsumerStatefulWidget {
-  const _ListItemsDialog({required this.field});
+// ---------------------------------------------------------------- list choices
+
+class _ListItems extends ConsumerStatefulWidget {
+  const _ListItems({super.key, required this.field});
   final MetadataFieldDef field;
+
   @override
-  ConsumerState<_ListItemsDialog> createState() => _ListItemsDialogState();
+  ConsumerState<_ListItems> createState() => _ListItemsState();
 }
 
-class _ListItemsDialogState extends ConsumerState<_ListItemsDialog> with _Loads<_ListItemsDialog, List<String>> {
-  final _new = TextEditingController();
+class _ListItemsState extends ConsumerState<_ListItems> {
+  List<String>? _items;
+  final _value = TextEditingController();
 
   @override
-  Future<List<String>> load() => api.metadataOptions('${widget.field.id}');
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
 
   @override
   void dispose() {
-    _new.dispose();
+    _value.dispose();
     super.dispose();
   }
 
+  Future<void> _load() async {
+    try {
+      final items = await ref.read(cloudApiProvider).metadataOptions('${widget.field.id}');
+      if (mounted) setState(() => _items = items);
+    } on CloudException {
+      if (mounted) setState(() => _items = const []);
+    }
+  }
+
+  Future<void> _change(Future<void> Function() fn) async {
+    try {
+      await fn();
+    } on CloudException catch (e) {
+      if (mounted) _fail(context, context.l10n.pgMetaCouldNotChange, e);
+    }
+    await _load();
+  }
+
   Future<void> _add() async {
-    final item = _new.text.trim();
-    if (item.isEmpty) return;
-    _new.clear();
-    await change(() => api.addListItem(widget.field.id, item));
+    final v = _value.text.trim();
+    if (v.isEmpty) return;
+    await _change(() => ref.read(cloudApiProvider).addListItem(widget.field.id, v));
+    _value.clear();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return MamDialog(
-      title: '${widget.field.name} · ${l10n.manageListItems}',
-      body: Column(
-        mainAxisSize: MainAxisSize.min,
+    final api = ref.read(cloudApiProvider);
+    final f = widget.field;
+    void remove(String item) => unawaited(_change(() => api.removeListItem(f.id, item)));
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
+          Text(l10n.pgMetaChoicesOf(f.name), style: MamType.label(context)),
+          const SizedBox(height: 8),
+          Row(
             children: [
-              for (final item in data ?? const <String>[])
-                InputChip(
-                  label: Text(item),
-                  onDeleted: () => unawaited(change(() => api.removeListItem(widget.field.id, item))),
+              Expanded(
+                child: MamInput(
+                  controller: _value,
+                  placeholder: l10n.pgMetaNewChoice,
+                  semanticLabel: l10n.pgMetaNewChoice,
+                  onSubmitted: (_) => unawaited(_add()),
+                ),
+              ),
+              const SizedBox(width: 4),
+              MamButton.icon(
+                icon: LucideIcons.plus,
+                tooltip: l10n.pgMetaAddChoice,
+                variant: MamButtonVariant.standard,
+                size: MamButtonSize.sm,
+                onPressed: () => unawaited(_add()),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 288,
+            child: DecoratedBox(
+              decoration: BoxDecoration(border: Border.all(color: context.mam.line)),
+              child: MamDataGrid<String>(
+                storageKey: 'manage.listChoices',
+                toolbar: false,
+                data: _items ?? const [],
+                loading: _items == null,
+                rowHeight: 28,
+                rowId: (x) => x,
+                rowMenu: (x, sel) => [
+                  MamMenuItem(
+                    sel.length > 1 ? l10n.pgMetaRemoveNChoices(sel.length) : l10n.pgMetaRemoveChoice,
+                    icon: LucideIcons.x,
+                    danger: true,
+                    onSelect: () => (sel.isEmpty ? [x] : sel).forEach(remove),
+                  ),
+                ],
+                columns: [
+                  MamGridColumn(id: 'value', header: l10n.pgMetaChoice, width: 240, value: (x) => x),
+                  MamGridColumn(
+                    id: 'remove',
+                    header: '',
+                    label: l10n.pgRsDelete,
+                    width: 40,
+                    sortable: false,
+                    resizable: false,
+                    cell: (context, x) => MamButton.icon(
+                      icon: LucideIcons.x,
+                      tooltip: l10n.pgMetaRemoveItem(x),
+                      variant: MamButtonVariant.ghost,
+                      size: MamButtonSize.sm,
+                      onPressed: () => remove(x),
+                    ),
+                  ),
+                ],
+                empty: MamEmpty(title: l10n.pgMetaNoChoices),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- the fields of a metadata group
+
+class _GroupFields extends ConsumerStatefulWidget {
+  const _GroupFields({super.key, required this.group, required this.changed});
+  final MetadataGroupDef group;
+  final VoidCallback changed;
+
+  @override
+  ConsumerState<_GroupFields> createState() => _GroupFieldsState();
+}
+
+class _GroupFieldsState extends ConsumerState<_GroupFields> {
+  List<MetadataFieldDef>? _fields;
+  late final _inGroup = {...widget.group.fields};
+  var _q = '';
+  final _picked = <int>{};
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    try {
+      final fields = await ref.read(cloudApiProvider).metadataFields();
+      if (mounted) setState(() => _fields = fields);
+    } on CloudException {
+      if (mounted) setState(() => _fields = const []);
+    }
+  }
+
+  Future<void> _run(bool add, List<int> ids) async {
+    final l10n = context.l10n;
+    final api = ref.read(cloudApiProvider);
+    try {
+      for (final id in ids) {
+        add ? await api.addFieldToGroup(widget.group.id, id) : await api.removeFieldFromGroup(widget.group.id, id);
+      }
+      setState(() {
+        add ? _inGroup.addAll(ids) : _inGroup.removeAll(ids);
+        _picked.removeAll(ids);
+      });
+      if (ids.length > 1 && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(add ? l10n.pgMetaFieldsAdded(ids.length, widget.group.name) : l10n.pgMetaFieldsRemoved(ids.length))),
+        );
+      }
+      widget.changed();
+    } on CloudException catch (e) {
+      if (mounted) _fail(context, l10n.pgMetaCouldNotChangeGroup, e);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final c = context.mam;
+    final fields = _fields ?? const <MetadataFieldDef>[];
+    final members = [for (final f in fields) if (_inGroup.contains(f.id)) f];
+    final available = [
+      for (final f in fields)
+        if (!_inGroup.contains(f.id) && f.name.toLowerCase().contains(_q.trim().toLowerCase())) f,
+    ];
+    Widget row(MetadataFieldDef f, {required bool inGroup}) => MamContextMenu(
+      entries: () => [
+        inGroup
+            ? MamMenuItem(l10n.pgRemoveFromGroup, icon: LucideIcons.x, danger: true, onSelect: () => unawaited(_run(false, [f.id])))
+            : MamMenuItem(l10n.pgMetaAddTo(widget.group.name), icon: LucideIcons.plus, onSelect: () => unawaited(_run(true, [f.id]))),
+      ],
+      child: Container(
+        height: 32,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+          color: !inGroup && _picked.contains(f.id) ? c.surfaceSel : null,
+          border: Border(bottom: BorderSide(color: c.line)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: inGroup
+                  ? Text(f.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: MamType.sm, color: c.fg))
+                  : MamCheckbox(
+                      value: _picked.contains(f.id),
+                      label: f.name,
+                      onChanged: (v) => setState(() => v ? _picked.add(f.id) : _picked.remove(f.id)),
+                    ),
+            ),
+            TonePill(_ManagePageState.metaTypeLabel(context, f.type), tone: Tone.muted),
+            const SizedBox(width: 6),
+            if (inGroup)
+              MamButton.icon(
+                icon: LucideIcons.x,
+                tooltip: l10n.pgMetaRemoveField(f.name),
+                variant: MamButtonVariant.ghost,
+                size: MamButtonSize.sm,
+                onPressed: () => unawaited(_run(false, [f.id])),
+              )
+            else
+              MamButton(
+                label: l10n.pgMetaAdd,
+                icon: LucideIcons.plus,
+                size: MamButtonSize.xs,
+                variant: MamButtonVariant.ghost,
+                tooltip: l10n.pgMetaAddField(f.name),
+                onPressed: () => unawaited(_run(true, [f.id])),
+              ),
+          ],
+        ),
+      ),
+    );
+    final label = MamType.label(context);
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(l10n.pgMetaFieldsIn(widget.group.name), style: label)),
+              Text('${members.length}', style: MamType.mono(size: MamType.xs, color: c.fgFaint)),
+            ],
+          ),
+          const SizedBox(height: 4),
+          if (_fields == null)
+            Text(l10n.pgLoading, style: TextStyle(fontSize: MamType.xs, color: c.fgFaint))
+          else if (members.isEmpty)
+            CustomPaint(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                decoration: BoxDecoration(border: Border.all(color: c.line), borderRadius: BorderRadius.circular(MamRadius.button)),
+                child: Text(
+                  l10n.pgMetaNoFieldsYet,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+                ),
+              ),
+            )
+          else
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 200),
+              child: Container(
+                decoration: BoxDecoration(border: Border.all(color: c.line), borderRadius: BorderRadius.circular(MamRadius.button)),
+                child: ListView(shrinkWrap: true, children: [for (final f in members) row(f, inGroup: true)]),
+              ),
+            ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: Text(l10n.pgMetaAddFields, style: label)),
+              if (available.length > 1)
+                GestureDetector(
+                  onTap: () => unawaited(_run(true, [for (final f in available) f.id])),
+                  child: Text(l10n.pgMetaAddAll(available.length), style: TextStyle(fontSize: MamType.xs, color: c.accent)),
                 ),
             ],
           ),
-          const SizedBox(height: Gap.md),
-          TextField(
-            controller: _new,
-            autofocus: true,
-            decoration: InputDecoration(
-              labelText: l10n.manageAddItem,
-              isDense: true,
-              border: const OutlineInputBorder(),
-              suffixIcon: IconButton(icon: const Icon(LucideIcons.plus, size: 16), onPressed: () => unawaited(_add())),
+          const SizedBox(height: 6),
+          MamFilterInput(placeholder: l10n.pgMetaFindField, width: double.infinity, onChanged: (v) => setState(() => _q = v)),
+          const SizedBox(height: 6),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(border: Border.all(color: c.line), borderRadius: BorderRadius.circular(MamRadius.button)),
+              child: available.isEmpty
+                  ? Center(
+                      child: Text(
+                        _q.isNotEmpty ? l10n.pgMetaNoMatch(_q) : l10n.pgMetaEveryField,
+                        style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+                      ),
+                    )
+                  : ListView(children: [for (final f in available) row(f, inGroup: false)]),
             ),
-            onSubmitted: (_) => unawaited(_add()),
           ),
-        ],
-      ),
-      actions: [MamButton.primary(label: l10n.done, onPressed: () => Navigator.pop(context))],
-    );
-  }
-}
-
-// ---- formats -------------------------------------------------------------------------------
-
-class _FormatsSection extends ConsumerStatefulWidget {
-  const _FormatsSection();
-  @override
-  ConsumerState<_FormatsSection> createState() => _FormatsSectionState();
-}
-
-class _FormatsSectionState extends ConsumerState<_FormatsSection> with _Loads<_FormatsSection, List<SupportedFormat>> {
-  @override
-  Future<List<SupportedFormat>> load() => api.supportedFormats();
-
-  Future<void> _add() async {
-    final l10n = context.l10n;
-    final values = await _form(
-      context,
-      title: l10n.manageNewFormat,
-      fields: [('format', l10n.manageExtension, ''), ('description', l10n.manageDescription, '')],
-      choice: (
-        'type',
-        l10n.manageType,
-        [for (final t in SupportedFormat.types) (t, t.replaceAll('_', ' '))],
-        SupportedFormat.types.first,
-      ),
-    );
-    if (values == null || values['format']!.isEmpty || !mounted) return;
-    await change(
-      () => api.addSupportedFormat(values['format']!, values['type']!, description: values['description'] ?? ''),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final formats = data ?? const [];
-    return page([
-      SectionCard(
-        title: l10n.manageFormats,
-        description: l10n.manageFormatsText,
-        trailing: _addButton(l10n.manageNewFormat, () => unawaited(_add())),
-        children: [
-          if (formats.isEmpty) const _Empty(),
-          for (final f in formats)
-            _Row(
-              title: f.extension,
-              subtitle: f.description,
-              pills: [Pill(label: f.type.replaceAll('_', ' '))],
-              menu: MamButton.icon(
-                icon: LucideIcons.trash2,
-                tooltip: l10n.delete,
-                onPressed: () => unawaited(delete(f.extension, () => api.deleteSupportedFormat(f.id))),
-              ),
+          if (_picked.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            MamButton.primary(
+              label: l10n.pgMetaAddSelected(_picked.length),
+              icon: LucideIcons.plus,
+              size: MamButtonSize.sm,
+              onPressed: () => unawaited(_run(true, [..._picked])),
             ),
+          ],
         ],
       ),
-    ]);
-  }
-}
-
-// ---- transcode presets ---------------------------------------------------------------------
-
-class _PresetsSection extends ConsumerStatefulWidget {
-  const _PresetsSection();
-  @override
-  ConsumerState<_PresetsSection> createState() => _PresetsSectionState();
-}
-
-class _PresetsSectionState extends ConsumerState<_PresetsSection> with _Loads<_PresetsSection, List<TranscodePreset>> {
-  @override
-  Future<List<TranscodePreset>> load() => api.transcodePresets();
-
-  Future<void> _edit([TranscodePreset? p]) async {
-    final l10n = context.l10n;
-    final values = await _form(
-      context,
-      title: p == null ? l10n.manageNewPreset : l10n.manageEditPreset,
-      fields: [('title', l10n.manageTitleField, p?.title ?? ''), ('xml', l10n.managePresetXml, p?.xml ?? '')],
-      multiline: 'xml',
     );
-    if (values == null || values['title']!.isEmpty || !mounted) return;
-    await change(
-      () => api.saveTranscodePreset(TranscodePreset(id: p?.id ?? 0, title: values['title']!, xml: values['xml']!)),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final presets = data ?? const [];
-    final date = MaterialLocalizations.of(context);
-    return page([
-      SectionCard(
-        title: l10n.managePresets,
-        description: l10n.managePresetsText,
-        trailing: _addButton(l10n.manageNewPreset, () => unawaited(_edit())),
-        children: [
-          if (presets.isEmpty) const _Empty(),
-          for (final p in presets)
-            _Row(
-              title: p.title,
-              subtitle: p.updated == null ? null : date.formatMediumDate(p.updated!.toLocal()),
-              onTap: () => unawaited(_edit(p)),
-              menu: _menu<int>(context, [
-                NativeMenuItem(value: 0, icon: LucideIcons.pencil, label: l10n.manageEditPreset),
-                NativeMenu.divider,
-                NativeMenuItem(value: 1, icon: LucideIcons.trash2, label: l10n.delete, destructive: true),
-              ], (a) => unawaited(a == 0 ? _edit(p) : delete(p.title, () => api.deleteTranscodePreset(p.id)))),
-            ),
-        ],
-      ),
-    ]);
   }
 }
