@@ -158,6 +158,7 @@ class _MarkBarState extends ConsumerState<MarkBar> with SingleTickerProviderStat
                     ),
                   ),
             onClear: () => setState(() => _in = _out = null),
+            keys: false, // (only Space is bound on the cloud page)
           ),
           const SizedBox(height: Gap.sm),
           ValueListenableBuilder<double>(

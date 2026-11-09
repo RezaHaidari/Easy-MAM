@@ -26,6 +26,7 @@ class PlayerBar extends StatelessWidget {
     this.onMarker,
     this.onClear,
     this.extras = const [],
+    this.keys = true,
   });
 
   final PlaybackClock clock;
@@ -45,6 +46,10 @@ class PlayerBar extends StatelessWidget {
   /// Before the speed: what else the page offers (proxy / original, previous / next moment).
   final List<Widget> extras;
 
+  /// Whether the page binds the bar's keys (I, O, T, M, X, comma and period), so the
+  /// tooltips name them.
+  final bool keys;
+
   static const background = Color(0xFF0D0F12);
   static const foreground = Color(0xFFE6E8EB);
   static const muted = Color(0xFF8B929C);
@@ -58,7 +63,7 @@ class PlayerBar extends StatelessWidget {
     final l10n = context.l10n;
     final c = context.mam;
     final touch = isTouchPlatform(context);
-    String hint(String label, String key) => touch ? label : '$label ($key)';
+    String hint(String label, String key) => touch || !keys ? label : '$label ($key)';
     final marking = onIn != null || onOut != null || onMarker != null;
     return Theme(
       // The bar is dark in both themes, as a player's controls are.
