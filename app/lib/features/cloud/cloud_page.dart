@@ -41,6 +41,7 @@ import 'widgets/cloud_widgets.dart';
 import '../../shared/ui/results/asset_card.dart';
 import '../../shared/ui/results/selection.dart';
 import '../../shared/ui/results/selection_bar.dart';
+import '../../shared/layout/upload_button.dart';
 import '../../shared/ui/ui.dart';
 
 /// Easy MAM Cloud: sign in, then browse the project's folders and files, upload, preview
@@ -453,6 +454,8 @@ class _CloudPageState extends ConsumerState<CloudPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // The toolbar's Upload goes into the folder open here (the web's upload scope).
+          UploadScope(folder: _path.isEmpty ? null : (_path.last.id, _path.last.name), child: const SizedBox()),
           if (_desktop && _selection.isNotEmpty) ...[
             SelectionBar(
               count: _selection.count,

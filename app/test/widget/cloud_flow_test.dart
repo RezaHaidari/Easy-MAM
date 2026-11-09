@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:easy_mam/features/settings/settings_page.dart';
 import 'package:easy_mam/core/formatters.dart';
 import 'package:easy_mam/data/cloud/cloud_client.dart';
 import 'package:easy_mam/domain/entities/app_settings.dart';
@@ -65,7 +66,7 @@ void main() {
     final c = containerOf(tester);
 
     // Signed out: the Cloud tab invites to sign in or create an account.
-    await tester.tap(find.text('Cloud').first);
+    await tester.tap(find.text('Library').first);
     await wait(tester, () => c.read(cloudAccountProvider).phase == CloudPhase.signedOut);
     expect(find.text('Easy MAM Cloud'), findsWidgets);
     expect(find.text('Create account'), findsOneWidget);
@@ -97,7 +98,7 @@ void main() {
     await frames(tester);
 
     // Library: right-click a card, upload it.
-    await tester.tap(find.text('Library').first);
+    await tester.tap(find.text('Files').first);
     await tester.pump();
     await tester.tap(find.text('beach.mp4'), buttons: kSecondaryButton);
     await frames(tester);
@@ -142,7 +143,7 @@ void main() {
     // ignore: avoid_print
     await tester.tap(find.text('Cloud').last); // its settings tab
     await frames(tester);
-    expect(find.text('Reza H'), findsOneWidget);
+    expect(find.descendant(of: find.byType(SettingsPage), matching: find.text('Reza H')), findsOneWidget);
     expect(find.textContaining('Newsroom · Owner'), findsOneWidget);
     expect(c.read(cloudAccountProvider).quota?.capacityBytes, 100 << 30);
     final storage = find.text('${formatBytes(25 << 30)} of ${formatBytes(100 << 30)} used');

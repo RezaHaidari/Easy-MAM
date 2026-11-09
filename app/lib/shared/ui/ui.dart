@@ -11,3 +11,4 @@ export 'mam_field.dart';
 export 'splitter.dart';
 export 'lucide_icons.dart';
 export '../widgets/pill.dart';
+export 'mam_popover.dart';

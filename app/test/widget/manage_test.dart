@@ -74,7 +74,7 @@ void main() {
       await tester.tap(find.text('Manage'));
       await wait(tester, () => find.text('Sam').evaluate().isNotEmpty);
       expect(find.byType(ManagePage), findsOneWidget);
-      expect(find.text('Reza H'), findsOneWidget);
+      expect(find.descendant(of: find.byType(ManagePage), matching: find.text('Reza H')), findsOneWidget);
 
       // Groups: a new one, then a member added to Editors.
       await tester.tap(find.text('Groups').first);

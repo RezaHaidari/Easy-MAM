@@ -1,3 +1,4 @@
+import 'package:easy_mam/features/activity/activity_page.dart';
 import 'package:easy_mam/domain/entities/video_item.dart';
 import 'package:emai_engine/emai_engine.dart' show AnalysisDepth;
 import 'package:flutter_test/flutter_test.dart';
@@ -33,7 +34,8 @@ void main() {
     expect(tester.takeException(), isNull);
 
     expect(find.text('Overview'), findsOneWidget);
-    expect(find.text('Files'), findsOneWidget);
+    // (Not the sidebar's Files.)
+    expect(find.descendant(of: find.byType(ActivityPage), matching: find.text('Files')), findsOneWidget);
     expect(find.text('2 videos · 1 image'), findsOneWidget);
     expect(find.text('Described by AI'), findsOneWidget);
     expect(find.text('1 of 3 files'), findsOneWidget);

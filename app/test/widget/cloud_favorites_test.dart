@@ -66,7 +66,7 @@ void main() {
       await settle(tester, steps: 5);
       expect(c.read(cloudFavoritesProvider).map((a) => a.name), ['clip1.mp4']);
 
-      await tester.tap(find.text('Favorites'));
+      await tester.tap(find.text('Saved'));
       await settle(tester, steps: 10);
       expect(find.byType(CloudFavoritesPage), findsOneWidget);
       expect(find.text('clip1.mp4'), findsOneWidget);

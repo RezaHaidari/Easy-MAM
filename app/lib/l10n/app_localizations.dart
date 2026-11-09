@@ -6238,7 +6238,7 @@ abstract class AppLocalizations {
   /// No description provided for @navRecycleBin.
   ///
   /// In en, this message translates to:
-  /// **'Recycle Bin'**
+  /// **'Recycle bin'**
   String get navRecycleBin;
 
   /// No description provided for @recycleTitle.
@@ -7974,6 +7974,588 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Star files in the cloud to find them here.'**
   String get cloudFavoritesEmpty;
+
+  /// No description provided for @navSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get navSaved;
+
+  /// No description provided for @navLocalFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get navLocalFiles;
+
+  /// No description provided for @navSectionLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device'**
+  String get navSectionLocal;
+
+  /// No description provided for @homeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy MAM home'**
+  String get homeLabel;
+
+  /// No description provided for @uploadFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload files'**
+  String get uploadFiles;
+
+  /// No description provided for @uploadFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a folder'**
+  String get uploadFolder;
+
+  /// No description provided for @uploadToAnotherFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload to another folder'**
+  String get uploadToAnotherFolder;
+
+  /// No description provided for @uploadMoreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More upload options'**
+  String get uploadMoreOptions;
+
+  /// No description provided for @uploadFilesTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload files to {folder}'**
+  String uploadFilesTo(Object folder);
+
+  /// No description provided for @themeLightTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Light theme'**
+  String get themeLightTip;
+
+  /// No description provided for @themeDarkTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark theme'**
+  String get themeDarkTip;
+
+  /// No description provided for @planTrialEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial ended'**
+  String get planTrialEnded;
+
+  /// No description provided for @planExpiredShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get planExpiredShort;
+
+  /// No description provided for @planTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial'**
+  String get planTrial;
+
+  /// No description provided for @planEndsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends today'**
+  String get planEndsToday;
+
+  /// No description provided for @planDaysLeftShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d left'**
+  String planDaysLeftShort(Object days);
+
+  /// No description provided for @planDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day left} other{{days} days left}}'**
+  String planDaysLeft(num days);
+
+  /// No description provided for @planFreeTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Free trial'**
+  String get planFreeTrial;
+
+  /// No description provided for @planProjectLicense.
+  ///
+  /// In en, this message translates to:
+  /// **'Project license'**
+  String get planProjectLicense;
+
+  /// No description provided for @planRenewsOrEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Renews or ends {date}'**
+  String planRenewsOrEnds(Object date);
+
+  /// No description provided for @planTrialEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial ends {date}'**
+  String planTrialEnds(Object date);
+
+  /// No description provided for @planActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get planActive;
+
+  /// No description provided for @planExpiring.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiring soon'**
+  String get planExpiring;
+
+  /// No description provided for @planInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid'**
+  String get planInvalid;
+
+  /// No description provided for @planSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get planSuspended;
+
+  /// No description provided for @planRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked'**
+  String get planRevoked;
+
+  /// No description provided for @planInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get planInactive;
+
+  /// No description provided for @planUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Status unavailable'**
+  String get planUnknown;
+
+  /// No description provided for @planLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading plan…'**
+  String get planLoading;
+
+  /// No description provided for @planAndBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan & billing'**
+  String get planAndBilling;
+
+  /// No description provided for @storageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get storageLabel;
+
+  /// No description provided for @storageNoLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'no limit'**
+  String get storageNoLimit;
+
+  /// No description provided for @storageMeterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage used'**
+  String get storageMeterLabel;
+
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account;
+
+  /// No description provided for @accountMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get accountMembers;
+
+  /// No description provided for @deploymentCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud'**
+  String get deploymentCloud;
+
+  /// No description provided for @keyboardShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard shortcuts'**
+  String get keyboardShortcuts;
+
+  /// No description provided for @notificationsUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unread notification} other{{count} unread notifications}}'**
+  String notificationsUnread(num count);
+
+  /// No description provided for @notifyClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get notifyClearAll;
+
+  /// No description provided for @notifyClearThese.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear these'**
+  String get notifyClearThese;
+
+  /// No description provided for @notifyAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get notifyAssets;
+
+  /// No description provided for @notifySystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get notifySystem;
+
+  /// No description provided for @notificationsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications'**
+  String get notificationsNone;
+
+  /// No description provided for @notificationsNoneText.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished jobs, uploads and changes made by others appear here.'**
+  String get notificationsNoneText;
+
+  /// No description provided for @notificationUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get notificationUnread;
+
+  /// No description provided for @notificationDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get notificationDismiss;
+
+  /// No description provided for @notifyUploadedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Uploaded 1 file to {folder}} other{Uploaded {count} files to {folder}}}'**
+  String notifyUploadedTo(num count, Object folder);
+
+  /// No description provided for @notifyUploadedFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Uploaded 1 file} other{Uploaded {count} files}}'**
+  String notifyUploadedFiles(num count);
+
+  /// No description provided for @notifyUploadsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 upload failed} other{{count} uploads failed}}'**
+  String notifyUploadsFailed(num count);
+
+  /// No description provided for @commandPalette.
+  ///
+  /// In en, this message translates to:
+  /// **'Command palette'**
+  String get commandPalette;
+
+  /// No description provided for @paletteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a command or a saved search'**
+  String get paletteHint;
+
+  /// No description provided for @paletteEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching command.'**
+  String get paletteEmpty;
+
+  /// No description provided for @paletteGoTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to'**
+  String get paletteGoTo;
+
+  /// No description provided for @paletteAsset.
+  ///
+  /// In en, this message translates to:
+  /// **'Asset'**
+  String get paletteAsset;
+
+  /// No description provided for @paletteView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get paletteView;
+
+  /// No description provided for @paletteApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'Application'**
+  String get paletteApplication;
+
+  /// No description provided for @paletteSavedSearches.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved searches'**
+  String get paletteSavedSearches;
+
+  /// No description provided for @paletteFocusSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus search'**
+  String get paletteFocusSearch;
+
+  /// No description provided for @paletteNewSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'New search'**
+  String get paletteNewSearch;
+
+  /// No description provided for @commandOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get commandOn;
+
+  /// No description provided for @shortcutsFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter shortcuts'**
+  String get shortcutsFilter;
+
+  /// No description provided for @shortcutsAnywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Anywhere'**
+  String get shortcutsAnywhere;
+
+  /// No description provided for @shortcutsGoTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Search, Library, Saved, Uploads, Activity, Recycle bin'**
+  String get shortcutsGoTo;
+
+  /// No description provided for @shortcutsResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get shortcutsResults;
+
+  /// No description provided for @shortcutsMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move between results'**
+  String get shortcutsMove;
+
+  /// No description provided for @shortcutsExtend.
+  ///
+  /// In en, this message translates to:
+  /// **'Extend the selection'**
+  String get shortcutsExtend;
+
+  /// No description provided for @shortcutsSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all loaded results'**
+  String get shortcutsSelectAll;
+
+  /// No description provided for @shortcutsQuickLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick look'**
+  String get shortcutsQuickLook;
+
+  /// No description provided for @shortcutsOpenAsset.
+  ///
+  /// In en, this message translates to:
+  /// **'Open asset'**
+  String get shortcutsOpenAsset;
+
+  /// No description provided for @shortcutsPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle the preview panel'**
+  String get shortcutsPreview;
+
+  /// No description provided for @shortcutsCopyIds.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy asset IDs'**
+  String get shortcutsCopyIds;
+
+  /// No description provided for @shortcutsClearSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the selection'**
+  String get shortcutsClearSelection;
+
+  /// No description provided for @shortcutsViews.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid, photo, list, filmstrip view'**
+  String get shortcutsViews;
+
+  /// No description provided for @shortcutsSizes.
+  ///
+  /// In en, this message translates to:
+  /// **'Bigger / smaller thumbnails'**
+  String get shortcutsSizes;
+
+  /// No description provided for @shortcutsPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Player'**
+  String get shortcutsPlayer;
+
+  /// No description provided for @shortcutsPlayPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Play / pause'**
+  String get shortcutsPlayPause;
+
+  /// No description provided for @shortcutsShuttle.
+  ///
+  /// In en, this message translates to:
+  /// **'Play backwards / forwards (press again to go faster)'**
+  String get shortcutsShuttle;
+
+  /// No description provided for @shortcutsFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous / next frame'**
+  String get shortcutsFrame;
+
+  /// No description provided for @shortcutsSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'Back / forward 1 second'**
+  String get shortcutsSecond;
+
+  /// No description provided for @shortcutsStartEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Start / end'**
+  String get shortcutsStartEnd;
+
+  /// No description provided for @shortcutsInOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark in / out'**
+  String get shortcutsInOut;
+
+  /// No description provided for @shortcutsMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Add marker at the playhead'**
+  String get shortcutsMarker;
+
+  /// No description provided for @shortcutsFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get shortcutsFullScreen;
+
+  /// No description provided for @shortcutsJump.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to 0% … 90%'**
+  String get shortcutsJump;
+
+  /// No description provided for @shortcutsQuickLookGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick look'**
+  String get shortcutsQuickLookGroup;
+
+  /// No description provided for @shortcutsPrevNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous / next result'**
+  String get shortcutsPrevNext;
+
+  /// No description provided for @shortcutsClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get shortcutsClose;
+
+  /// No description provided for @statusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get statusLabel;
+
+  /// No description provided for @statusLinkTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Live updates from the MAM server'**
+  String get statusLinkTip;
+
+  /// No description provided for @statusNoLiveUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'No live updates'**
+  String get statusNoLiveUpdates;
+
+  /// No description provided for @statusOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get statusOffline;
+
+  /// No description provided for @statusUploadingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading {count}'**
+  String statusUploadingCount(Object count);
+
+  /// No description provided for @statusFailedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} failed'**
+  String statusFailedCount(Object count);
+
+  /// No description provided for @menuUploadFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload Files…'**
+  String get menuUploadFiles;
+
+  /// No description provided for @menuUploadFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a Folder…'**
+  String get menuUploadFolder;
+
+  /// No description provided for @menuCommandPalette.
+  ///
+  /// In en, this message translates to:
+  /// **'Command Palette…'**
+  String get menuCommandPalette;
+
+  /// No description provided for @menuNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get menuNotifications;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

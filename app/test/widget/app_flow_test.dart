@@ -10,6 +10,7 @@ import 'package:easy_mam/features/script/widgets/insight_panels.dart';
 import 'package:easy_mam/features/script/widgets/keywords_panel.dart';
 import 'package:easy_mam/features/search/widgets/search_field.dart';
 import 'package:easy_mam/features/search/widgets/search_filters.dart';
+import 'package:easy_mam/shared/ui/lucide_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -171,7 +172,7 @@ void main() {
     unawaited(containerOf(tester).read(libraryProvider.notifier).analyze('v1'));
     await settle(tester, steps: 60);
     expect(containerOf(tester).read(notificationsProvider).unread, greaterThan(0));
-    await tester.tap(find.byTooltip('Notifications'));
+    await tester.tap(find.byIcon(LucideIcons.bell));
     await settle(tester, steps: 25);
     expect(find.text('Holiday trip v1.mp4 analysed'), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
