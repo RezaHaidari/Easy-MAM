@@ -134,7 +134,7 @@ abstract final class NativeMenuStyle {
   };
 
   static MenuStyle panel(MamColors c) => MenuStyle(
-    backgroundColor: WidgetStatePropertyAll(c.isDark ? const Color(0xF2282829) : const Color(0xF7F6F6F6)),
+    backgroundColor: WidgetStatePropertyAll(c.isDark ? const Color(0xFF2A2A2C) : const Color(0xFFF6F6F6)),
     surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
     shadowColor: WidgetStatePropertyAll(Colors.black.withValues(alpha: c.isDark ? 0.5 : 0.18)),
     elevation: const WidgetStatePropertyAll(10),

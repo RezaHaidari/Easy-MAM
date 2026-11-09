@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../shared/ui/strings.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -48,16 +50,17 @@ ResultAsset cloudResult(CloudAsset a, {bool favorite = false}) {
   final proxy = a.proxyUrl != null || a.hlsUrls.isNotEmpty;
   final complete = r['complated'] == true || r['completed'] == true;
   final (tone, label) = r['mediaError'] == true
-      ? (AssetTone.danger, 'Media error')
+      ? (AssetTone.danger, tr.libMediaError)
       : r['archived'] == true
-      ? (AssetTone.info, 'Archived')
+      ? (AssetTone.info, tr.libArchived)
       : !a.ready || (av && !proxy && !complete)
-      ? (AssetTone.cued, 'Processing')
+      ? (AssetTone.cued, tr.libProcessing)
       : complete
-      ? (AssetTone.ready, 'Ready')
-      : (AssetTone.neutral, 'Available');
+      ? (AssetTone.ready, tr.libReady)
+      : (AssetTone.neutral, tr.libAvailable);
   // The model reads 25 fps when the server says nothing; the web then shows none.
-  final hasFps = r['fps'] is num && (r['fps'] as num) > 0 || double.tryParse(str('fps')) != null && double.parse(str('fps')) > 0;
+  final hasFps =
+      r['fps'] is num && (r['fps'] as num) > 0 || double.tryParse(str('fps')) != null && double.parse(str('fps')) > 0;
   return ResultAsset(
     key: 'a${a.id}:${number('id_asset_shortcut')}',
     id: a.id,
@@ -83,9 +86,10 @@ ResultAsset cloudResult(CloudAsset a, {bool favorite = false}) {
     tone: tone,
     toneLabel: label,
     flags: [
-      if (av || kind == ResultKind.image) (letter: 'P', label: 'Proxy', ok: proxy),
-      (letter: 'T', label: 'Thumbnail', ok: a.thumbnailUrl != null),
-      if (av) (letter: 'F', label: 'Fingerprint', ok: r['fingerprintId'] != null && str('fingerprintId').isNotEmpty),
+      if (av || kind == ResultKind.image) (letter: 'P', label: tr.libProxy, ok: proxy),
+      (letter: 'T', label: tr.libThumbnail, ok: a.thumbnailUrl != null),
+      if (av)
+        (letter: 'F', label: tr.libFingerprint, ok: r['fingerprintId'] != null && str('fingerprintId').isNotEmpty),
     ],
     favorite: favorite,
     shortcut: number('id_asset_shortcut') != 0,
@@ -118,7 +122,10 @@ class CloudPicture extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: BoxDecoration(color: _badgeColor(v.kindLabel), borderRadius: BorderRadius.circular(6)),
-                child: Text(v.kindLabel, style: MamType.mono(size: 10, color: Colors.white, weight: FontWeight.w600)),
+                child: Text(
+                  v.kindLabel,
+                  style: MamType.mono(size: 10, color: Colors.white, weight: FontWeight.w600),
+                ),
               ),
             ],
         ],
@@ -180,10 +187,20 @@ class _Reveal extends Notifier<(int, int)?> {
 
 /// "Paste metadata": greyed out until metadata was copied; then all of it, or one of the
 /// copied groups (`pasteMetadataEntry`).
-MamMenuEntry pasteMetadataEntry(CopiedMetadata? copied, void Function(int? group) onPaste, {int count = 1, String? label}) {
-  final title = label ?? (count > 1 ? 'Paste metadata onto $count assets' : 'Paste metadata');
+MamMenuEntry pasteMetadataEntry(
+  CopiedMetadata? copied,
+  void Function(int? group) onPaste, {
+  int count = 1,
+  String? label,
+}) {
+  final title = label ?? (count > 1 ? tr.libPasteMetadataOntoNAssets(count) : tr.libPasteMetadata);
   if (copied == null) {
-    return MamMenuItem(label: title, icon: LucideIcons.clipboardPaste, disabled: true, title: 'Copy metadata from an asset first');
+    return MamMenuItem(
+      label: title,
+      icon: LucideIcons.clipboardPaste,
+      disabled: true,
+      title: tr.libCopyMetadataFromAnAssetFirst,
+    );
   }
   int fields(MetadataPage g) => g.fields.length;
   final all = copied.pages.fold(0, (n, g) => n + fields(g));
@@ -191,12 +208,15 @@ MamMenuEntry pasteMetadataEntry(CopiedMetadata? copied, void Function(int? group
     label: title,
     icon: LucideIcons.clipboardPaste,
     items: [
-      MamMenuLabel('From “${copied.source}”'),
-      MamMenuItem(label: 'All metadata ($all fields)', onSelect: () => onPaste(null)),
+      MamMenuLabel(tr.libFromN(copied.source)),
+      MamMenuItem(label: tr.libAllMetadataNFields(all), onSelect: () => onPaste(null)),
       if (copied.pages.length > 1) ...[
         const MamMenuSeparator(),
         for (final g in copied.pages)
-          MamMenuItem(label: '${g.title.isEmpty ? 'Group' : g.title} (${fields(g)} fields)', onSelect: () => onPaste(g.id)),
+          MamMenuItem(
+            label: tr.libGroupFields(g.title.isEmpty ? tr.libGroup : g.title, fields(g)),
+            onSelect: () => onPaste(g.id),
+          ),
       ],
     ],
   );
@@ -252,14 +272,14 @@ class CloudResultActions extends ResultActions<CloudAsset> {
     final downloads = ref.read(cloudDownloadsProvider.notifier);
     if (proxy) {
       final ready = list.where((a) => a.hasPreview).toList();
-      if (ready.isEmpty) return _say('No proxy to download — proxies are made after upload; this asset has none yet.');
+      if (ready.isEmpty) return _say(tr.libNoProxyToDownloadProxiesAre);
       list = ready;
     }
     for (final a in list) {
       final path = await downloads.download(a, proxy: proxy);
       if (path == null) {
         final failed = ref.read(cloudDownloadsProvider).lastOrNull?.error;
-        if (failed != null) _say('Download failed: ${a.name}');
+        if (failed != null) _say(tr.libDownloadFailedN(a.name));
       }
     }
   }
@@ -270,15 +290,15 @@ class CloudResultActions extends ResultActions<CloudAsset> {
     final hasProxy = items.any((a) => a.hasPreview);
     return [
       MamMenuItem(
-        label: many ? '${items.length} originals' : 'Original file',
+        label: many ? tr.libNOriginals(items.length) : tr.libOriginalFile,
         icon: LucideIcons.fileVideo,
         onSelect: () => unawaited(download(items)),
       ),
       MamMenuItem(
-        label: many ? '${items.length} proxies' : 'Proxy (preview quality)',
+        label: many ? tr.libNProxies(items.length) : tr.libProxyPreviewQuality,
         icon: LucideIcons.film,
         disabled: !hasProxy,
-        title: hasProxy ? null : 'No proxy yet',
+        title: hasProxy ? null : tr.libNoProxyYet,
         onSelect: () => unawaited(download(items, proxy: true)),
       ),
     ];
@@ -289,31 +309,45 @@ class CloudResultActions extends ResultActions<CloudAsset> {
     final favorites = ref.read(cloudFavoritesProvider.notifier);
     final allOn = items.every((a) => favorites.has(a.id));
     favorites.set(items, !allOn);
-    _say(allOn ? 'Removed from favorites' : (items.length == 1 ? 'Added to favorites' : '${items.length} assets added to favorites'));
+    _say(
+      allOn
+          ? tr.libRemovedFromFavorites
+          : (items.length == 1 ? tr.libAddedToFavorites : tr.libNAssetsAddedToFavorites(items.length)),
+    );
   }
 
   @override
   Future<void> rename(CloudAsset item) async {
-    final name = await promptText(context, title: 'Rename asset', hint: 'Name', initial: item.name, confirmLabel: 'Rename');
+    final name = await promptText(
+      context,
+      title: tr.libRenameAsset,
+      hint: tr.libName,
+      initial: item.name,
+      confirmLabel: tr.libRename,
+    );
     if (name == null || name.isEmpty || name == item.name || !context.mounted) return;
     await run(
-      'Could not rename',
+      tr.libCouldNotRename,
       () => ref.read(cloudApiProvider).renameAsset(item.id, name, description: item.description),
-      success: 'Renamed',
+      success: tr.libRenamed,
     );
   }
 
   @override
   void cut(List<CloudAsset> items) {
-    ref.read(cloudClipboardProvider.notifier).put(assets: [for (final a in items) a.id], cut: true, names: [for (final a in items) a.name]);
-    _say(items.length == 1 ? 'Cut “${items.single.name}”' : 'Cut ${items.length} assets');
+    ref
+        .read(cloudClipboardProvider.notifier)
+        .put(assets: [for (final a in items) a.id], cut: true, names: [for (final a in items) a.name]);
+    _say(items.length == 1 ? tr.libCutN(items.single.name) : tr.libCutNAssets(items.length));
   }
 
   @override
   void copyToClipboard(List<CloudAsset> items) {
-    ref.read(cloudClipboardProvider.notifier).put(assets: [for (final a in items) a.id], cut: false, names: [for (final a in items) a.name]);
+    ref
+        .read(cloudClipboardProvider.notifier)
+        .put(assets: [for (final a in items) a.id], cut: false, names: [for (final a in items) a.name]);
     unawaited(Clipboard.setData(ClipboardData(text: items.map(_mediaId).join('\n'))));
-    _say(items.length == 1 ? 'Copied “${items.single.name}”' : 'Copied ${items.length} assets');
+    _say(items.length == 1 ? tr.libCopiedN(items.single.name) : tr.libCopiedNAssets(items.length));
   }
 
   Future<void> _transfer(List<CloudAsset> items, {required bool copy}) async {
@@ -321,16 +355,16 @@ class CloudResultActions extends ResultActions<CloudAsset> {
     final target = await pickCloudFolder(
       context,
       ref,
-      title: copy ? 'Copy $n assets to' : 'Move $n assets to',
-      confirmLabel: copy ? 'Copy here' : 'Move here',
+      title: copy ? tr.libCopyNAssetsTo(n) : tr.libMoveNAssetsTo(n),
+      confirmLabel: copy ? tr.libCopyHere : tr.libMoveHere,
     );
     if (target == null || !context.mounted) return;
     final api = ref.read(cloudApiProvider);
     final ids = [for (final a in items) a.id];
     await run(
-      copy ? 'Could not copy' : 'Could not move',
+      copy ? tr.libCouldNotCopy : tr.libCouldNotMove,
       () => copy ? api.copyAssets(ids, target.$1) : api.moveAssets(ids, target.$1),
-      success: '${copy ? 'Copied' : 'Moved'} to ${target.$2}',
+      success: copy ? tr.libCopiedToN(target.$2) : tr.libMovedToN(target.$2),
     );
   }
 
@@ -344,9 +378,9 @@ class CloudResultActions extends ResultActions<CloudAsset> {
   Future<void> moveTo(List<int> ids, int bin, String name, {required bool copy}) {
     final api = ref.read(cloudApiProvider);
     return run(
-      copy ? 'Could not copy' : 'Could not move',
+      copy ? tr.libCouldNotCopy : tr.libCouldNotMove,
       () => copy ? api.copyAssets(ids, bin) : api.moveAssets(ids, bin),
-      success: '${copy ? 'Copied' : 'Moved'} to $name',
+      success: copy ? tr.libCopiedToN(name) : tr.libMovedToN(name),
     );
   }
 
@@ -354,25 +388,28 @@ class CloudResultActions extends ResultActions<CloudAsset> {
     final target = await pickTransferTarget(context, items.length);
     if (target == null || !context.mounted) return;
     await run(
-      'Could not start the transfer',
+      tr.libCouldNotStartTheTransfer,
       () => ref.read(cloudApiProvider).createTransferJobs([for (final a in items) a.id], target),
-      success: 'Sending to ${target.name}',
+      success: tr.libSendingToN(target.name),
     );
   }
 
   Future<void> process(List<CloudAsset> items) async {
     final job = await pickCloudJob(context);
     if (job == null || !context.mounted) return;
-    await run('Could not create the jobs', () => ref.read(cloudApiProvider).createJobs([for (final a in items) a.id], job));
+    await run(
+      tr.libCouldNotCreateTheJobs,
+      () => ref.read(cloudApiProvider).createJobs([for (final a in items) a.id], job),
+    );
   }
 
   Future<void> copyMetadata(CloudAsset a) async {
     try {
       final pages = await ref.read(cloudApiProvider).metadata(a.id);
       ref.read(copiedMetadataProvider.notifier).put(CopiedMetadata(source: a.name, pages: pages));
-      _say('Metadata of “${a.name}” copied');
+      _say(tr.libMetadataOfNCopied(a.name));
     } on CloudException catch (e) {
-      _say('Could not copy the metadata: ${e.message}');
+      _say(tr.libCouldNotCopyTheMetadataN(e.message));
     }
   }
 
@@ -381,7 +418,7 @@ class CloudResultActions extends ResultActions<CloudAsset> {
     final copied = ref.read(copiedMetadataProvider);
     if (copied == null) return;
     final api = ref.read(cloudApiProvider);
-    final ok = await run('Could not paste metadata', () async {
+    final ok = await run(tr.libCouldNotPasteMetadata, () async {
       for (final t in targets) {
         final pages = await api.metadata(t.id);
         for (final from in copied.pages) {
@@ -400,7 +437,7 @@ class CloudResultActions extends ResultActions<CloudAsset> {
       for (final t in targets) {
         ref.invalidate(cloudAssetDetailsProvider(t.id));
       }
-      _say(targets.length == 1 ? 'Metadata pasted' : 'Metadata pasted onto ${targets.length} assets');
+      _say(targets.length == 1 ? tr.libMetadataPasted : tr.libMetadataPastedOntoNAssets(targets.length));
     }
   }
 
@@ -409,16 +446,18 @@ class CloudResultActions extends ResultActions<CloudAsset> {
     if (items.isEmpty) return;
     final ok = await confirmAction(
       context,
-      title: items.length == 1 ? 'Move “${items.single.name}” to the recycle bin?' : 'Move ${items.length} assets to the recycle bin?',
-      message: 'You can restore them from the recycle bin.',
-      confirmLabel: 'Move to recycle bin',
+      title: items.length == 1
+          ? tr.libMoveNToTheRecycleBin(items.single.name)
+          : tr.libMoveNAssetsToTheRecycle(items.length),
+      message: tr.libYouCanRestoreThemFromThe,
+      confirmLabel: tr.libMoveToRecycleBin,
       destructive: true,
     );
     if (!ok || !context.mounted) return;
     final done = await run(
-      'Could not delete',
+      tr.libCouldNotDelete,
       () => ref.read(cloudApiProvider).deleteAssets([for (final a in items) a.id]),
-      success: items.length == 1 ? 'Moved to the recycle bin' : '${items.length} assets moved to the recycle bin',
+      success: items.length == 1 ? tr.libMovedToTheRecycleBin : tr.libNAssetsMovedToTheRecycle(items.length),
     );
     if (done) {
       ref.read(cloudFavoritesProvider.notifier).set(items, false);
@@ -439,12 +478,12 @@ class CloudResultActions extends ResultActions<CloudAsset> {
   };
 
   List<MamMenuEntry> _shareEntries(CloudAsset a) => [
-    MamMenuItem(label: 'Share link', icon: LucideIcons.link2, onSelect: () => _share(a)),
+    MamMenuItem(label: tr.libShareLink, icon: LucideIcons.link2, onSelect: () => _share(a)),
     if (a.isVideo)
       MamMenuItem(
-        label: 'Publish to social media',
+        label: tr.libPublishToSocialMedia,
         icon: LucideIcons.megaphone,
-        title: 'YouTube, Instagram, Facebook, LinkedIn or TikTok',
+        title: tr.libYoutubeInstagramFacebookLinkedinOrTiktok,
         onSelect: () => unawaited(showPublishDialog(context, asset: a)),
       ),
   ];
@@ -465,73 +504,101 @@ class CloudResultActions extends ResultActions<CloudAsset> {
     final hasProxy = list.any((a) => a.hasPreview);
     final metadata = ref.read(copiedMetadataProvider);
     return [
-      if (many) MamMenuLabel('${list.length} assets selected'),
+      if (many) MamMenuLabel(tr.libNAssetsSelected(list.length)),
       if (!many) ...[
-        MamMenuItem(label: 'Open', icon: LucideIcons.externalLink, shortcut: 'Enter', onSelect: () => open(asset)),
-        if (quickLook != null) MamMenuItem(label: 'Quick look', icon: LucideIcons.eye, shortcut: 'Space', onSelect: quickLook),
+        MamMenuItem(label: tr.libOpen, icon: LucideIcons.externalLink, shortcut: 'Enter', onSelect: () => open(asset)),
+        if (quickLook != null)
+          MamMenuItem(label: tr.libQuickLook, icon: LucideIcons.eye, shortcut: 'Space', onSelect: quickLook),
         if (asset.isVideo)
-          MamSubmenu(label: 'Share', icon: LucideIcons.share2, disabled: !asset.ready, items: _shareEntries(asset))
+          MamSubmenu(label: tr.libShare, icon: LucideIcons.share2, disabled: !asset.ready, items: _shareEntries(asset))
         else
-          MamMenuItem(label: 'Share link', icon: LucideIcons.link2, disabled: !asset.ready, onSelect: () => _share(asset)),
+          MamMenuItem(
+            label: tr.libShareLink,
+            icon: LucideIcons.link2,
+            disabled: !asset.ready,
+            onSelect: () => _share(asset),
+          ),
         if ((asset.binId ?? 0) > 0 && asset.binId != currentBin)
-          MamMenuItem(label: 'Show in folder', icon: LucideIcons.folderOpen, onSelect: () => showInFolder(asset)),
+          MamMenuItem(label: tr.libShowInFolder, icon: LucideIcons.folderOpen, onSelect: () => showInFolder(asset)),
         MamMenuItem(
-          label: 'Collection & CC',
+          label: tr.libCollectionCc,
           icon: LucideIcons.subtitles,
           onSelect: () => unawaited(context.push('/cloud/asset/${asset.id}?tab=collection', extra: asset)),
         ),
       ],
       const MamMenuSeparator(),
       MamMenuItem(
-        label: starred ? 'Remove from favorites' : 'Add to favorites',
+        label: starred ? tr.libRemoveFromFavorites : tr.libAddToFavorites,
         icon: starred ? LucideIcons.starOff : LucideIcons.star,
         shortcut: 'S',
         onSelect: () => toggleFavorite(list),
       ),
       MamSubmenu(
-        label: 'Download',
+        label: tr.libDownload,
         icon: LucideIcons.download,
         items: [
-          MamMenuItem(label: many ? '${list.length} originals' : 'Original file', onSelect: () => unawaited(download(list))),
           MamMenuItem(
-            label: many ? '${list.length} proxies' : 'Proxy (preview quality)',
+            label: many ? tr.libNOriginals2(list.length) : tr.libOriginalFile,
+            onSelect: () => unawaited(download(list)),
+          ),
+          MamMenuItem(
+            label: many ? tr.libNProxies2(list.length) : tr.libProxyPreviewQuality,
             disabled: !hasProxy,
             onSelect: () => unawaited(download(list, proxy: true)),
           ),
         ],
       ),
       MamSubmenu(
-        label: 'Copy',
+        label: tr.libCopy,
         icon: LucideIcons.copy,
         items: [
           MamMenuItem(
-            label: many ? 'Media IDs' : 'Media ID',
+            label: many ? tr.libMediaIds : tr.libMediaId,
             onSelect: () => unawaited(
-              _copy(list.map(_mediaId).join('\n'), many ? '${list.length} media IDs copied' : 'Media ID copied'),
+              _copy(list.map(_mediaId).join('\n'), many ? tr.libNMediaIdsCopied(list.length) : tr.libMediaIdCopied),
             ),
           ),
-          MamMenuItem(label: many ? 'Names' : 'Name', onSelect: () => unawaited(_copy(list.map((a) => a.name).join('\n'), 'Names copied'))),
+          MamMenuItem(
+            label: many ? tr.libNames : tr.libName,
+            onSelect: () => unawaited(_copy(list.map((a) => a.name).join('\n'), tr.libNamesCopied)),
+          ),
           if (!many)
             MamMenuItem(
-              label: 'Link',
+              label: tr.libLink,
               icon: LucideIcons.link2,
-              onSelect: () => unawaited(_copy('easymam://asset/${asset.id}', 'Link copied')),
+              onSelect: () => unawaited(_copy('easymam://asset/${asset.id}', tr.libLinkCopied)),
             ),
         ],
       ),
-      if (!many) MamMenuItem(label: 'Copy metadata', icon: LucideIcons.clipboardCopy, onSelect: () => unawaited(copyMetadata(asset))),
+      if (!many)
+        MamMenuItem(
+          label: tr.libCopyMetadata,
+          icon: LucideIcons.clipboardCopy,
+          onSelect: () => unawaited(copyMetadata(asset)),
+        ),
       pasteMetadataEntry(metadata, (group) => unawaited(pasteMetadata(list, group)), count: list.length),
       const MamMenuSeparator(),
-      if (!many) MamMenuItem(label: 'Rename', icon: LucideIcons.pencil, shortcut: 'F2', onSelect: () => unawaited(rename(asset))),
-      MamMenuItem(label: 'Cut', icon: LucideIcons.scissors, shortcut: 'Ctrl+X', onSelect: () => cut(list)),
-      MamMenuItem(label: 'Copy for pasting', icon: LucideIcons.files, shortcut: 'Ctrl+C', onSelect: () => copyToClipboard(list)),
-      MamMenuItem(label: 'Move to', icon: LucideIcons.folderInput, onSelect: () => unawaited(move(list))),
-      MamMenuItem(label: 'Copy to', icon: LucideIcons.files, onSelect: () => unawaited(copyTo(list))),
-      MamMenuItem(label: 'Send to', icon: LucideIcons.send, onSelect: () => unawaited(sendTo(list))),
-      MamMenuItem(label: 'Process', icon: LucideIcons.cpu, onSelect: () => unawaited(process(list))),
+      if (!many)
+        MamMenuItem(
+          label: tr.libRename,
+          icon: LucideIcons.pencil,
+          shortcut: 'F2',
+          onSelect: () => unawaited(rename(asset)),
+        ),
+      MamMenuItem(label: tr.libCut, icon: LucideIcons.scissors, shortcut: 'Ctrl+X', onSelect: () => cut(list)),
+      MamMenuItem(
+        label: tr.libCopyForPasting,
+        icon: LucideIcons.files,
+        shortcut: 'Ctrl+C',
+        onSelect: () => copyToClipboard(list),
+      ),
+      MamMenuItem(label: tr.libMoveTo, icon: LucideIcons.folderInput, onSelect: () => unawaited(move(list))),
+      MamMenuItem(label: tr.libCopyTo, icon: LucideIcons.files, onSelect: () => unawaited(copyTo(list))),
+      MamMenuItem(label: tr.libSendTo, icon: LucideIcons.send, onSelect: () => unawaited(sendTo(list))),
+      MamMenuItem(label: tr.libProcess, icon: LucideIcons.cpu, onSelect: () => unawaited(process(list))),
       const MamMenuSeparator(),
       MamMenuItem(
-        label: 'Move to recycle bin',
+        label: tr.libMoveToRecycleBin,
         icon: LucideIcons.trash2,
         danger: true,
         shortcut: 'Del',
@@ -562,7 +629,7 @@ class CloudResultMedia extends ResultMedia<CloudAsset> {
     return [
       PreviewTab(
         id: 'metadata',
-        label: 'Metadata',
+        label: tr.libMetadata,
         badge: tags,
         content: ListView(
           padding: const EdgeInsets.all(12),
@@ -573,7 +640,13 @@ class CloudResultMedia extends ResultMedia<CloudAsset> {
           ],
         ),
       ),
-      if (playable) PreviewTab(id: 'marks', label: 'Trims', badge: marks, content: CloudPreviewMarks(asset: item)),
+      if (playable)
+        PreviewTab(
+          id: 'marks',
+          label: tr.libTrims,
+          badge: marks,
+          content: CloudPreviewMarks(asset: item),
+        ),
     ];
   }
 }

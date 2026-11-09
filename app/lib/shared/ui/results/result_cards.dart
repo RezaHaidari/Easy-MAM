@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../shared/ui/strings.dart';
+
 import '../../../app/theme.dart';
 import '../lucide_glyph.dart';
 import '../lucide_icons.dart';
@@ -16,7 +18,8 @@ double get folderLabelHeight => 6 + MamType.sm * 1.35 + 2 + MamType.xs * 1.35 + 
 double folderCardHeight(double width) => (width - 2) * 9 / 16 + 2 + folderLabelHeight;
 
 /// A card's height for its width: 1-pt border each side, 16:9 picture, the label.
-double resultCardHeight(double width, {required bool label}) => (width - 2) * 9 / 16 + 2 + (label ? cardLabelHeight : 0);
+double resultCardHeight(double width, {required bool label}) =>
+    (width - 2) * 9 / 16 + 2 + (label ? cardLabelHeight : 0);
 
 /// The pointer is over it.
 mixin _Hover<T extends StatefulWidget> on State<T> {
@@ -31,22 +34,27 @@ mixin _Hover<T extends StatefulWidget> on State<T> {
 /// The card frame of the Apple skin: 10-pt corners, a hairline edge, a soft shadow under
 /// the pointer; selected: the accent edge with a 1.5-pt ring on the selection fill; the
 /// keyboard cursor: a 1-pt accent ring.
-BoxDecoration cardDecoration(MamColors c, {required bool selected, required bool hover, bool focused = false, bool over = false}) =>
-    BoxDecoration(
-      color: selected ? c.surfaceSel : (hover ? c.cardHover : c.cardBg),
-      borderRadius: BorderRadius.circular(MamRadius.card),
-      border: Border.all(color: selected || over ? c.accent : c.hairline, width: over ? 2 : 1),
-      boxShadow: [
-        if (selected)
-          BoxShadow(color: c.accent, spreadRadius: 1.5)
-        else if (hover)
-          const BoxShadow(color: Color(0x29000000), blurRadius: 10, offset: Offset(0, 2))
-        else if (focused)
-          BoxShadow(color: c.accent, spreadRadius: 1)
-        else if (!c.isDark)
-          const BoxShadow(color: Color(0x14000000), blurRadius: 1.5, offset: Offset(0, 0.5)),
-      ],
-    );
+BoxDecoration cardDecoration(
+  MamColors c, {
+  required bool selected,
+  required bool hover,
+  bool focused = false,
+  bool over = false,
+}) => BoxDecoration(
+  color: selected ? c.surfaceSel : (hover ? c.cardHover : c.cardBg),
+  borderRadius: BorderRadius.circular(MamRadius.card),
+  border: Border.all(color: selected || over ? c.accent : c.hairline, width: over ? 2 : 1),
+  boxShadow: [
+    if (selected)
+      BoxShadow(color: c.accent, spreadRadius: 1.5)
+    else if (hover)
+      const BoxShadow(color: Color(0x29000000), blurRadius: 10, offset: Offset(0, 2))
+    else if (focused)
+      BoxShadow(color: c.accent, spreadRadius: 1)
+    else if (!c.isDark)
+      const BoxShadow(color: Color(0x14000000), blurRadius: 1.5, offset: Offset(0, 0.5)),
+  ],
+);
 
 /// The select box over a picture's top-left corner: shown under the pointer, filled with
 /// the accent colour when selected (`AssetCard`'s check button).
@@ -112,11 +120,15 @@ class ResultFlags extends StatelessWidget {
           for (final (i, f) in flags.indexed) ...[
             if (i > 0) const SizedBox(width: 3),
             Tooltip(
-              message: '${f.label}: ${f.ok ? 'ready' : 'missing'}',
+              message: tr.libFlagState(f.label, f.ok ? tr.libFlagReady : tr.libFlagMissing),
               waitDuration: MamMotion.tooltip,
               child: Text(
                 f.letter,
-                style: MamType.mono(size: 10, weight: FontWeight.w700, color: f.ok ? c.ready : c.danger).copyWith(height: 1),
+                style: MamType.mono(
+                  size: 10,
+                  weight: FontWeight.w700,
+                  color: f.ok ? c.ready : c.danger,
+                ).copyWith(height: 1),
               ),
             ),
           ],
@@ -175,7 +187,10 @@ class _ResultCardState extends State<ResultCard> with _Hover {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    ColoredBox(color: c.mediaBg, child: LayoutBuilder(builder: (context, box) => a.picture(BoxFit.contain, box.maxWidth))),
+                    ColoredBox(
+                      color: c.mediaBg,
+                      child: LayoutBuilder(builder: (context, box) => a.picture(BoxFit.contain, box.maxWidth)),
+                    ),
                     ?widget.extra,
                     if (widget.onToggle != null)
                       PositionedDirectional(
@@ -185,7 +200,7 @@ class _ResultCardState extends State<ResultCard> with _Hover {
                           selected: widget.selected,
                           visible: hover,
                           onTap: widget.onToggle!,
-                          label: widget.selected ? 'Deselect' : 'Select',
+                          label: widget.selected ? tr.libDeselect : tr.libSelect,
                         ),
                       ),
                     PositionedDirectional(
@@ -267,7 +282,12 @@ class _ResultCardState extends State<ResultCard> with _Hover {
                                 a.name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: MamType.sm, fontWeight: FontWeight.w500, color: c.fg, height: 1.35),
+                                style: TextStyle(
+                                  fontSize: MamType.sm,
+                                  fontWeight: FontWeight.w500,
+                                  color: c.fg,
+                                  height: 1.35,
+                                ),
                               ),
                             ),
                           ],
@@ -307,7 +327,14 @@ class _ResultCardState extends State<ResultCard> with _Hover {
 /// A photo on the justified wall (`JustifiedView`): the picture filling its box; the select
 /// box and the name with the frame size show under the pointer.
 class ResultPhoto extends StatefulWidget {
-  const ResultPhoto({super.key, required this.asset, required this.selected, this.focused = false, this.showLabel = true, this.onToggle});
+  const ResultPhoto({
+    super.key,
+    required this.asset,
+    required this.selected,
+    this.focused = false,
+    this.showLabel = true,
+    this.onToggle,
+  });
 
   final ResultAsset asset;
   final bool selected;
@@ -369,7 +396,10 @@ class _ResultPhotoState extends State<ResultPhoto> with _Hover {
                           ),
                           if (a.dimensions.isNotEmpty) ...[
                             const SizedBox(width: 4),
-                            Text(a.dimensions, style: MamType.mono(size: 10, color: Colors.white.withValues(alpha: 0.75))),
+                            Text(
+                              a.dimensions,
+                              style: MamType.mono(size: 10, color: Colors.white.withValues(alpha: 0.75)),
+                            ),
                           ],
                         ],
                       ),
@@ -413,7 +443,14 @@ class FilmChip {
 /// One row of the filmstrip (`FilmstripView`): the picture with its length, then the name,
 /// the media ID, the technical facts, the description and chips.
 class ResultFilmRow extends StatefulWidget {
-  const ResultFilmRow({super.key, required this.asset, required this.selected, this.focused = false, this.chips = const [], this.onChip});
+  const ResultFilmRow({
+    super.key,
+    required this.asset,
+    required this.selected,
+    this.focused = false,
+    this.chips = const [],
+    this.onChip,
+  });
 
   final ResultAsset asset;
   final bool selected;
@@ -462,7 +499,10 @@ class _ResultFilmRowState extends State<ResultFilmRow> with _Hover {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    ColoredBox(color: c.mediaBg, child: LayoutBuilder(builder: (context, box) => a.picture(BoxFit.contain, box.maxWidth))),
+                    ColoredBox(
+                      color: c.mediaBg,
+                      child: LayoutBuilder(builder: (context, box) => a.picture(BoxFit.contain, box.maxWidth)),
+                    ),
                     if (a.playable && a.durationSec > 0)
                       PositionedDirectional(end: 4, bottom: 4, child: _chipText(smpte(a.durationSec, a.fps))),
                   ],
@@ -487,13 +527,22 @@ class _ResultFilmRowState extends State<ResultFilmRow> with _Hover {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(a.mediaId, style: MamType.mono(size: MamType.xs, color: c.fgFaint)),
+                      Text(
+                        a.mediaId,
+                        style: MamType.mono(size: MamType.xs, color: c.fgFaint),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 4),
                   Wrap(
                     spacing: 12,
-                    children: [for (final f in facts) Text(f, style: MamType.mono(size: MamType.xs, color: c.fgMuted))],
+                    children: [
+                      for (final f in facts)
+                        Text(
+                          f,
+                          style: MamType.mono(size: MamType.xs, color: c.fgMuted),
+                        ),
+                    ],
                   ),
                   if (a.description.isNotEmpty) ...[
                     const SizedBox(height: 4),
@@ -515,7 +564,9 @@ class _ResultFilmRowState extends State<ResultFilmRow> with _Hover {
                           children: [
                             for (final (i, chip) in widget.chips.indexed) ...[
                               if (i > 0) const SizedBox(width: 4),
-                              Flexible(child: _FilmChipView(chip: chip, onTap: () => widget.onChip?.call(i))),
+                              Flexible(
+                                child: _FilmChipView(chip: chip, onTap: () => widget.onChip?.call(i)),
+                              ),
                             ],
                           ],
                         ),
@@ -540,7 +591,7 @@ class _FilmChipView extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.mam;
     return Tooltip(
-      message: 'Play from here',
+      message: tr.libPlayFromHere,
       waitDuration: MamMotion.tooltip,
       child: GestureDetector(
         onTap: onTap,
@@ -563,7 +614,10 @@ class _FilmChipView extends StatelessWidget {
                   ),
                 ),
               ),
-              if (chip.time != null) ...[const SizedBox(width: 4), Text(chip.time!, style: MamType.mono(size: 10, color: c.fgFaint))],
+              if (chip.time != null) ...[
+                const SizedBox(width: 4),
+                Text(chip.time!, style: MamType.mono(size: 10, color: c.fgFaint)),
+              ],
             ],
           ),
         ),
@@ -600,7 +654,7 @@ class FolderCardView extends StatefulWidget {
     this.over = false,
     this.nameField,
     this.badge,
-    this.subtitle = 'Folder',
+    this.subtitle,
   });
 
   final String name;
@@ -618,7 +672,7 @@ class FolderCardView extends StatefulWidget {
 
   /// Over the picture's bottom (uploads into it).
   final Widget? badge;
-  final String subtitle;
+  final String? subtitle;
 
   @override
   State<FolderCardView> createState() => _FolderCardViewState();
@@ -674,7 +728,13 @@ class _FolderCardViewState extends State<FolderCardView> with _Hover {
                         child: AnimatedScale(
                           scale: hover ? 1.05 : 1,
                           duration: MamMotion.of(context, MamMotion.fast),
-                          child: LucideIcon(LucideGlyph.folder, size: 64, color: color, strokeWidth: 1.4, fillOpacity: 0.18),
+                          child: LucideIcon(
+                            LucideGlyph.folder,
+                            size: 64,
+                            color: color,
+                            strokeWidth: 1.4,
+                            fillOpacity: 0.18,
+                          ),
                         ),
                       ),
                       ?widget.badge,
@@ -704,10 +764,18 @@ class _FolderCardViewState extends State<FolderCardView> with _Hover {
                           widget.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: MamType.sm, fontWeight: FontWeight.w500, color: c.fg, height: 1.35),
+                          style: TextStyle(
+                            fontSize: MamType.sm,
+                            fontWeight: FontWeight.w500,
+                            color: c.fg,
+                            height: 1.35,
+                          ),
                         ),
                     const SizedBox(height: 2),
-                    Text(widget.subtitle, style: TextStyle(fontSize: MamType.xs, color: c.fgFaint, height: 1.35)),
+                    Text(
+                      widget.subtitle ?? tr.libFolder,
+                      style: TextStyle(fontSize: MamType.xs, color: c.fgFaint, height: 1.35),
+                    ),
                   ],
                 ),
               ),

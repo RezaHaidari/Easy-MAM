@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../shared/ui/strings.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -113,7 +115,12 @@ class CloudFolderActions {
   Future<void> upload(CloudBin? into) async {
     final pick = await pickMedia(context);
     if (pick.isEmpty || !context.mounted) return;
-    await uploadPickToCloud(context, ProviderScope.containerOf(context), pick, into: into == null ? null : (into.id, into.name));
+    await uploadPickToCloud(
+      context,
+      ProviderScope.containerOf(context),
+      pick,
+      into: into == null ? null : (into.id, into.name),
+    );
   }
 
   /// A new folder, as in a desktop file browser: it appears in the folder that will hold
@@ -125,7 +132,7 @@ class CloudFolderActions {
 
   Future<void> commitCreate(int parent, String name) async {
     ref.read(folderEditProvider.notifier).stop();
-    await _run('Could not create the folder', () => _api.createBin(name, parent: parent < 0 ? 0 : parent));
+    await _run(tr.libCouldNotCreateTheFolder, () => _api.createBin(name, parent: parent < 0 ? 0 : parent));
     ref.invalidate(cloudBinsProvider(parent < 0 ? null : parent));
   }
 
@@ -134,20 +141,24 @@ class CloudFolderActions {
   Future<void> commitRename(CloudBin b, String name) async {
     ref.read(folderEditProvider.notifier).stop();
     if (name.isEmpty || name == b.name) return;
-    await _run('Could not rename the folder', () => _api.renameBin(b.id, name));
+    await _run(tr.libCouldNotRenameTheFolder, () => _api.renameBin(b.id, name));
     ref.invalidate(cloudBinsProvider);
   }
 
   Future<void> remove(CloudBin b) async {
     final ok = await confirmAction(
       context,
-      title: 'Delete folder “${b.name}”?',
-      message: 'The folder and everything in it move to the recycle bin.',
-      confirmLabel: 'Delete folder',
+      title: tr.libDeleteFolderN(b.name),
+      message: tr.libTheFolderAndEverythingInIt,
+      confirmLabel: tr.libDeleteFolder,
       destructive: true,
     );
     if (!ok || !context.mounted) return;
-    final done = await _run('Could not delete the folder', () => _api.deleteBin(b.id), success: 'Folder moved to the recycle bin');
+    final done = await _run(
+      tr.libCouldNotDeleteTheFolder,
+      () => _api.deleteBin(b.id),
+      success: tr.libFolderMovedToTheRecycleBin,
+    );
     ref.invalidate(cloudBinsProvider);
     if (done && b.id == currentBin && context.mounted) {
       final parent = b.parentId;
@@ -160,42 +171,42 @@ class CloudFolderActions {
     if (bins.length == 1) return remove(bins.single);
     final ok = await confirmAction(
       context,
-      title: 'Delete ${bins.length} folders?',
-      message: 'The folders and everything in them move to the recycle bin.',
-      confirmLabel: 'Delete folders',
+      title: tr.libDeleteNFolders(bins.length),
+      message: tr.libTheFoldersAndEverythingInThem,
+      confirmLabel: tr.libDeleteFolders,
       destructive: true,
     );
     if (!ok || !context.mounted) return;
-    await _run('Could not delete the folders', () async {
+    await _run(tr.libCouldNotDeleteTheFolders, () async {
       for (final b in bins) {
         await _api.deleteBin(b.id);
       }
-    }, success: '${bins.length} folders moved to the recycle bin');
+    }, success: tr.libNFoldersMovedToTheRecycle(bins.length));
     ref.invalidate(cloudBinsProvider);
   }
 
   void cut(CloudBin b) {
     ref.read(cloudClipboardProvider.notifier).put(bins: [b.id], cut: true, names: [b.name]);
-    _say('Cut folder “${b.name}”');
+    _say(tr.libCutFolderN(b.name));
   }
 
   void copy(CloudBin b) {
     ref.read(cloudClipboardProvider.notifier).put(bins: [b.id], cut: false, names: [b.name]);
-    _say('Copied folder “${b.name}”');
+    _say(tr.libCopiedFolderN(b.name));
   }
 
   Future<void> _moveOrCopy(CloudBin b, {required bool copy}) async {
     final target = await pickCloudFolder(
       context,
       ref,
-      title: copy ? 'Copy “${b.name}” to' : 'Move “${b.name}” to',
-      confirmLabel: copy ? 'Copy here' : 'Move here',
+      title: copy ? tr.libCopyNTo(b.name) : tr.libMoveNTo(b.name),
+      confirmLabel: copy ? tr.libCopyHere : tr.libMoveHere,
     );
     if (target == null || !context.mounted || target.$1 == b.id) return;
     await _run(
-      copy ? 'Could not copy the folder' : 'Could not move the folder',
+      copy ? tr.libCouldNotCopyTheFolder : tr.libCouldNotMoveTheFolder,
       () => copy ? _api.copyBins([b.id], target.$1) : _api.moveBins([b.id], target.$1),
-      success: '${copy ? 'Copied' : 'Moved'} to ${target.$2}',
+      success: copy ? tr.libCopiedToN(target.$2) : tr.libMovedToN(target.$2),
     );
     ref.invalidate(cloudBinsProvider);
   }
@@ -204,13 +215,13 @@ class CloudFolderActions {
   Future<void> paste(CloudBin target) async {
     final clip = ref.read(cloudClipboardProvider);
     if (clip.isEmpty) return;
-    if (clip.bins.contains(target.id)) return _say('A folder cannot be pasted into itself');
+    if (clip.bins.contains(target.id)) return _say(tr.libAFolderCannotBePastedInto);
     final what = clip.label;
     try {
       await ref.read(cloudClipboardProvider.notifier).paste(target.id);
-      _say('${clip.cut ? 'Moved' : 'Copied'} $what to ${target.name}');
+      _say(clip.cut ? tr.libMovedWhatTo(what, target.name) : tr.libCopiedWhatTo(what, target.name));
     } on CloudException catch (e) {
-      _say('${clip.cut ? 'Could not move' : 'Could not copy'}: ${e.message}');
+      _say('${clip.cut ? tr.libCouldNotMove : tr.libCouldNotCopy}: ${e.message}');
     }
   }
 
@@ -225,22 +236,22 @@ class CloudFolderActions {
         targets.addAll(more.assets);
       }
       if (!context.mounted) return;
-      if (targets.isEmpty) return _say('“${b.name}” has no assets');
+      if (targets.isEmpty) return _say(tr.libNHasNoAssets(b.name));
       final ok = await confirmAction(
         context,
-        title: 'Paste metadata onto ${targets.length} assets in “${b.name}”?',
-        message: 'Fields that have a value in the copied metadata are filled in; other fields are kept. Subfolders are not changed.',
-        confirmLabel: 'Paste metadata',
+        title: tr.libPasteMetadataOntoNAssetsIn(targets.length, b.name),
+        message: tr.libFieldsThatHaveAValueIn,
+        confirmLabel: tr.libPasteMetadata,
       );
       if (!ok || !context.mounted) return;
       await CloudResultActions(context, ref).pasteMetadata(targets, group);
     } on CloudException catch (e) {
-      _say('Could not paste metadata: ${e.message}');
+      _say(tr.libCouldNotPasteMetadataN(e.message));
     }
   }
 
   Future<void> setColor(CloudBin b, String hex) async {
-    await _run('Could not change the colour', () => _api.setFolderColor(b.id, hex.isEmpty ? null : hex));
+    await _run(tr.libCouldNotChangeTheColour, () => _api.setFolderColor(b.id, hex.isEmpty ? null : hex));
     ref.invalidate(cloudBinsProvider);
   }
 
@@ -248,40 +259,55 @@ class CloudFolderActions {
     final ws = ref.read(workspaceProvider);
     final pins = asJsonList(ws.json['pinned_folders']).map(asJsonMap).toList();
     final on = !pins.any((f) => f['id'] == b.id);
-    final next = on ? [...pins, {'id': b.id, 'name': b.name, 'color': ?b.color}] : pins.where((f) => f['id'] != b.id).toList();
+    final next = on
+        ? [
+            ...pins,
+            {'id': b.id, 'name': b.name, 'color': ?b.color},
+          ]
+        : pins.where((f) => f['id'] != b.id).toList();
     unawaited(ref.setWorkspace({'pinned_folders': next}));
-    _say(on ? '“${b.name}” pinned to the start page' : '“${b.name}” unpinned');
+    _say(on ? tr.libNPinnedToTheStartPage(b.name) : tr.libNUnpinned(b.name));
   }
 
-  void search(CloudBin b) => context.go(Uri(path: '/search', queryParameters: {'bin': '${b.id}', 'binName': b.name}).toString());
+  void search(CloudBin b) =>
+      context.go(Uri(path: '/search', queryParameters: {'bin': '${b.id}', 'binName': b.name}).toString());
 
   Future<void> copyLink(CloudBin b) async {
     await Clipboard.setData(ClipboardData(text: 'easymam://library/${b.id}'));
-    _say('Folder link copied');
+    _say(tr.libFolderLinkCopied);
   }
 
   List<MamMenuEntry> pasteEntry(CloudBin target) {
     final c = ref.read(cloudClipboardProvider);
     if (c.isEmpty) return const [];
     return [
-      MamMenuItem(label: 'Paste ${c.label}', icon: LucideIcons.clipboardPaste, shortcut: 'Ctrl+V', onSelect: () => unawaited(paste(target))),
+      MamMenuItem(
+        label: tr.libPasteN(c.label),
+        icon: LucideIcons.clipboardPaste,
+        shortcut: 'Ctrl+V',
+        onSelect: () => unawaited(paste(target)),
+      ),
     ];
   }
 
   List<MamMenuEntry> _settingsEntries(CloudBin b) => [
-    MamMenuItem(label: 'General options', icon: LucideIcons.settings2, onSelect: () => unawaited(showFolderSettings(context, id: b.id, name: b.name))),
     MamMenuItem(
-      label: 'File processing',
+      label: tr.libGeneralOptions,
+      icon: LucideIcons.settings2,
+      onSelect: () => unawaited(showFolderSettings(context, id: b.id, name: b.name)),
+    ),
+    MamMenuItem(
+      label: tr.libFileProcessing,
       icon: LucideIcons.slidersHorizontal,
       onSelect: () => unawaited(showFolderSettings(context, id: b.id, name: b.name, tab: 'processing')),
     ),
     MamMenuItem(
-      label: 'Transcode',
+      label: tr.libTranscode,
       icon: LucideIcons.slidersHorizontal,
       onSelect: () => unawaited(showFolderSettings(context, id: b.id, name: b.name, tab: 'processing')),
     ),
     MamMenuItem(
-      label: 'Permissions',
+      label: tr.libPermissions,
       icon: LucideIcons.keyRound,
       onSelect: () => unawaited(showFolderSettings(context, id: b.id, name: b.name, tab: 'permissions')),
     ),
@@ -301,68 +327,90 @@ class CloudFolderActions {
   List<MamMenuEntry> menu(CloudBin b, RenameWhere where) {
     final pinned = pinnedFolders(ref.read(workspaceProvider)).any((f) => f.id == b.id);
     return [
-      MamMenuItem(label: 'Open', icon: LucideIcons.folder, shortcut: 'Enter', onSelect: () => open(b)),
+      MamMenuItem(label: tr.libOpen, icon: LucideIcons.folder, shortcut: 'Enter', onSelect: () => open(b)),
       MamMenuItem(
-        label: 'Share link',
+        label: tr.libShareLink,
         icon: LucideIcons.link2,
         onSelect: () => unawaited(shareCloudItem(context, id: b.id, folder: true, name: b.name)),
       ),
-      MamMenuItem(label: 'Search in this folder', icon: LucideIcons.search, onSelect: () => search(b)),
+      MamMenuItem(label: tr.libSearchInThisFolder, icon: LucideIcons.search, onSelect: () => search(b)),
       MamMenuItem(
-        label: pinned ? 'Unpin from start page' : 'Pin to start page',
+        label: pinned ? tr.libUnpinFromStartPage : tr.libPinToStartPage,
         icon: pinned ? LucideIcons.pinOff : LucideIcons.pin,
         onSelect: () => togglePin(b),
       ),
       const MamMenuSeparator(),
-      MamMenuItem(label: 'New folder inside', icon: LucideIcons.folderPlus, onSelect: () => create(b)),
-      MamMenuItem(label: 'Upload here', icon: LucideIcons.upload, onSelect: () => unawaited(upload(b))),
+      MamMenuItem(label: tr.libNewFolderInside, icon: LucideIcons.folderPlus, onSelect: () => create(b)),
+      MamMenuItem(label: tr.libUploadHere, icon: LucideIcons.upload, onSelect: () => unawaited(upload(b))),
       ...pasteEntry(b),
       pasteMetadataEntry(
         ref.read(copiedMetadataProvider),
         (group) => unawaited(pasteMetadataInto(b, group)),
-        label: 'Paste metadata onto its assets',
+        label: tr.libPasteMetadataOntoItsAssets,
       ),
       const MamMenuSeparator(),
-      MamMenuItem(label: 'Rename', icon: LucideIcons.pencil, shortcut: 'F2', onSelect: () => rename(b, where)),
-      MamMenuItem(label: 'Cut', icon: LucideIcons.scissors, shortcut: 'Ctrl+X', onSelect: () => cut(b)),
-      MamMenuItem(label: 'Copy for pasting', icon: LucideIcons.files, shortcut: 'Ctrl+C', onSelect: () => copy(b)),
-      MamMenuItem(label: 'Move to', icon: LucideIcons.folderInput, onSelect: () => unawaited(_moveOrCopy(b, copy: false))),
-      MamMenuItem(label: 'Copy to', icon: LucideIcons.files, onSelect: () => unawaited(_moveOrCopy(b, copy: true))),
+      MamMenuItem(label: tr.libRename, icon: LucideIcons.pencil, shortcut: 'F2', onSelect: () => rename(b, where)),
+      MamMenuItem(label: tr.libCut, icon: LucideIcons.scissors, shortcut: 'Ctrl+X', onSelect: () => cut(b)),
+      MamMenuItem(label: tr.libCopyForPasting, icon: LucideIcons.files, shortcut: 'Ctrl+C', onSelect: () => copy(b)),
+      MamMenuItem(
+        label: tr.libMoveTo,
+        icon: LucideIcons.folderInput,
+        onSelect: () => unawaited(_moveOrCopy(b, copy: false)),
+      ),
+      MamMenuItem(label: tr.libCopyTo, icon: LucideIcons.files, onSelect: () => unawaited(_moveOrCopy(b, copy: true))),
       MamSubmenu(
-        label: 'Copy',
+        label: tr.libCopy,
         icon: LucideIcons.copy,
         items: [
-          MamMenuItem(label: 'Name', onSelect: () => unawaited(Clipboard.setData(ClipboardData(text: b.name)))),
-          MamMenuItem(label: 'Link', icon: LucideIcons.link2, onSelect: () => unawaited(copyLink(b))),
+          MamMenuItem(
+            label: tr.libName,
+            onSelect: () => unawaited(Clipboard.setData(ClipboardData(text: b.name))),
+          ),
+          MamMenuItem(label: tr.libLink, icon: LucideIcons.link2, onSelect: () => unawaited(copyLink(b))),
         ],
       ),
       if (canManage) ...[
-        MamSubmenu(label: 'Colour', icon: LucideIcons.palette, items: _colorEntries(b)),
+        MamSubmenu(label: tr.libColour, icon: LucideIcons.palette, items: _colorEntries(b)),
         const MamMenuSeparator(),
-        MamSubmenu(label: 'Folder settings', icon: LucideIcons.settings2, items: _settingsEntries(b)),
+        MamSubmenu(label: tr.libFolderSettings, icon: LucideIcons.settings2, items: _settingsEntries(b)),
       ],
       const MamMenuSeparator(),
-      MamMenuItem(label: 'Delete folder', icon: LucideIcons.trash2, danger: true, shortcut: 'Del', onSelect: () => unawaited(remove(b))),
+      MamMenuItem(
+        label: tr.libDeleteFolder,
+        icon: LucideIcons.trash2,
+        danger: true,
+        shortcut: 'Del',
+        onSelect: () => unawaited(remove(b)),
+      ),
     ];
   }
 
   /// A right-click on empty space in [current] (or the top level), around the view's own
   /// [view] entries.
   List<MamMenuEntry> backgroundMenu(CloudBin? current, [List<MamMenuEntry> view = const []]) => [
-    MamMenuItem(label: current != null ? 'New folder' : 'New top-level folder', icon: LucideIcons.folderPlus, onSelect: () => create(current)),
+    MamMenuItem(
+      label: current != null ? tr.libNewFolder : tr.libNewTopLevelFolder,
+      icon: LucideIcons.folderPlus,
+      onSelect: () => create(current),
+    ),
     if (current != null) ...[
-      MamMenuItem(label: 'Upload files here', icon: LucideIcons.upload, shortcut: 'Ctrl+U', onSelect: () => unawaited(upload(current))),
+      MamMenuItem(
+        label: tr.libUploadFilesHere,
+        icon: LucideIcons.upload,
+        shortcut: 'Ctrl+U',
+        onSelect: () => unawaited(upload(current)),
+      ),
       ...pasteEntry(current),
     ],
     if (view.isNotEmpty) ...[const MamMenuSeparator(), ...view],
     const MamMenuSeparator(),
-    MamMenuItem(label: 'Refresh', icon: LucideIcons.refreshCw, onSelect: () => refreshCloudFrom(ref)),
+    MamMenuItem(label: tr.libRefresh, icon: LucideIcons.refreshCw, onSelect: () => refreshCloudFrom(ref)),
     if (current != null) ...[
-      MamMenuItem(label: 'Search in this folder', icon: LucideIcons.search, onSelect: () => search(current)),
-      MamMenuItem(label: 'Copy folder link', icon: LucideIcons.link2, onSelect: () => unawaited(copyLink(current))),
+      MamMenuItem(label: tr.libSearchInThisFolder, icon: LucideIcons.search, onSelect: () => search(current)),
+      MamMenuItem(label: tr.libCopyFolderLink, icon: LucideIcons.link2, onSelect: () => unawaited(copyLink(current))),
       if (canManage) ...[
         const MamMenuSeparator(),
-        MamSubmenu(label: 'Folder settings', icon: LucideIcons.settings2, items: _settingsEntries(current)),
+        MamSubmenu(label: tr.libFolderSettings, icon: LucideIcons.settings2, items: _settingsEntries(current)),
       ],
     ],
   ];

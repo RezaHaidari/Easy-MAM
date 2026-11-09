@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../shared/ui/strings.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -237,12 +239,14 @@ class _CloudPageState extends ConsumerState<CloudPage> {
                       Container(
                         height: 40,
                         padding: const EdgeInsets.symmetric(horizontal: 12),
-                        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: context.mam.line))),
+                        decoration: BoxDecoration(
+                          border: Border(bottom: BorderSide(color: context.mam.line)),
+                        ),
                         child: Row(
                           children: [
                             LucideIcon(LucideGlyph.folderTree, size: 12, color: context.mam.fgFaint),
                             const SizedBox(width: 6),
-                            Text('Folders', style: MamType.label(context)),
+                            Text(tr.libFolders, style: MamType.label(context)),
                           ],
                         ),
                       ),
@@ -269,7 +273,10 @@ class _CloudPageState extends ConsumerState<CloudPage> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Text('Folders', style: TextStyle(fontSize: MamType.lg, fontWeight: FontWeight.w600)),
+            child: Text(
+              tr.libFolders,
+              style: TextStyle(fontSize: MamType.lg, fontWeight: FontWeight.w600),
+            ),
           ),
           Expanded(child: tree),
         ],
@@ -290,11 +297,13 @@ class _CloudPageState extends ConsumerState<CloudPage> {
         if (items.bins.isNotEmpty) await api.moveBins(items.bins, target.id);
       }
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${copy ? 'Copied' : 'Moved'} to ${target.name}')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(copy ? tr.libCopiedToN(target.name) : tr.libMovedToN(target.name))));
       }
     } on Object catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${copy ? 'Could not copy' : 'Could not move'}: $e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('${copy ? tr.libCouldNotCopy : tr.libCouldNotMove}: $e')));
       }
     }
     if (mounted) refreshCloudFrom(ref);
@@ -337,17 +346,25 @@ class _Breadcrumbs extends ConsumerWidget {
     return Container(
       constraints: const BoxConstraints(minHeight: 44),
       padding: EdgeInsets.symmetric(horizontal: width >= 768 ? 16 : 12, vertical: 4),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.line)),
+      ),
       child: Row(
         children: [
-          ToolIcon(glyph: LucideGlyph.folderTree, tooltip: 'Folder tree', size: 28, active: treeActive, onTap: onTree),
+          ToolIcon(
+            glyph: LucideGlyph.folderTree,
+            tooltip: tr.libFolderTree,
+            size: 28,
+            active: treeActive,
+            onTap: onTree,
+          ),
           const SizedBox(width: 4),
           Expanded(
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  _Crumb(icon: LucideIcons.home, label: 'Library', onTap: onTop),
+                  _Crumb(icon: LucideIcons.home, label: tr.libLibrary, onTap: onTop),
                   for (final (i, b) in (path ?? const <CloudBin>[]).indexed) ...[
                     const SizedBox(width: 2),
                     Icon(LucideIcons.chevronRight, size: 14, color: c.fgFaint),
@@ -363,13 +380,16 @@ class _Breadcrumbs extends ConsumerWidget {
                       )
                     else if (i == path!.length - 1)
                       Tooltip(
-                        message: 'Double-click to rename',
+                        message: tr.libDoubleClickToRename,
                         waitDuration: const Duration(milliseconds: 900),
                         child: GestureDetector(
                           onDoubleTap: () => actions.rename(b, RenameWhere.crumb),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            child: Text(b.name, style: TextStyle(fontSize: MamType.md, fontWeight: FontWeight.w600, color: c.fg)),
+                            child: Text(
+                              b.name,
+                              style: TextStyle(fontSize: MamType.md, fontWeight: FontWeight.w600, color: c.fg),
+                            ),
                           ),
                         ),
                       )
@@ -377,7 +397,8 @@ class _Breadcrumbs extends ConsumerWidget {
                       DragTarget<CloudDragItems>(
                         onWillAcceptWithDetails: (d) => !d.data.bins.contains(b.id),
                         onAcceptWithDetails: (d) => onDrop(d.data, b),
-                        builder: (context, over, _) => _Crumb(label: b.name, onTap: () => onOpen(b), over: over.isNotEmpty),
+                        builder: (context, over, _) =>
+                            _Crumb(label: b.name, onTap: () => onOpen(b), over: over.isNotEmpty),
                       ),
                   ],
                 ],
@@ -397,14 +418,14 @@ class _Breadcrumbs extends ConsumerWidget {
                 children: [
                   MamButton(
                     icon: LucideIcons.clipboardPaste,
-                    label: sm ? (clip.cut ? 'Move ${clip.label} here' : 'Paste ${clip.label}') : null,
-                    tooltip: 'Paste here (${platformShortcut('Ctrl+V')})',
+                    label: sm ? (clip.cut ? tr.libMoveNHere(clip.label) : tr.libPasteN2(clip.label)) : null,
+                    tooltip: tr.libPasteHereShortcut(platformShortcut('Ctrl+V')),
                     variant: MamButtonVariant.ghost,
                     size: MamButtonSize.sm,
                     onPressed: () => unawaited(actions.paste(current)),
                   ),
                   Tooltip(
-                    message: 'Clear the clipboard',
+                    message: tr.libClearTheClipboard,
                     child: GestureDetector(
                       onTap: ref.read(cloudClipboardProvider.notifier).clear,
                       child: SizedBox.square(dimension: 24, child: Icon(LucideIcons.x, size: 12, color: c.fgFaint)),
@@ -418,8 +439,8 @@ class _Breadcrumbs extends ConsumerWidget {
           if (current != null) ...[
             MamButton(
               icon: LucideIcons.search,
-              label: sm ? 'Search here' : null,
-              tooltip: sm ? null : 'Search here',
+              label: sm ? tr.libSearchHere : null,
+              tooltip: sm ? null : tr.libSearchHere,
               variant: MamButtonVariant.ghost,
               size: MamButtonSize.sm,
               onPressed: () => actions.search(current),
@@ -428,8 +449,8 @@ class _Breadcrumbs extends ConsumerWidget {
           ],
           MamButton(
             icon: LucideIcons.folderPlus,
-            label: sm ? 'New folder' : null,
-            tooltip: sm ? null : 'New folder',
+            label: sm ? tr.libNewFolder : null,
+            tooltip: sm ? null : tr.libNewFolder,
             size: MamButtonSize.sm,
             onPressed: () => actions.create(bin == null ? null : (current ?? CloudBin(id: bin!, name: ''))),
           ),
@@ -440,10 +461,14 @@ class _Breadcrumbs extends ConsumerWidget {
                 dimension: 28,
                 child: MamButton.icon(
                   icon: LucideIcons.moreHorizontal,
-                  tooltip: 'Folder actions',
+                  tooltip: tr.libFolderActions,
                   variant: MamButtonVariant.ghost,
                   onPressed: () => unawaited(
-                    showMamMenuAt(b, alignEnd: true, entries: actions.menu(current, RenameWhere.crumb).skip(2).toList()),
+                    showMamMenuAt(
+                      b,
+                      alignEnd: true,
+                      entries: actions.menu(current, RenameWhere.crumb).skip(2).toList(),
+                    ),
                   ),
                 ),
               ),
@@ -453,7 +478,7 @@ class _Breadcrumbs extends ConsumerWidget {
           const UploadProgressChip(),
           MamButton.primary(
             icon: LucideIcons.uploadCloud,
-            label: sm ? 'Upload' : null,
+            label: sm ? tr.libUpload : null,
             size: MamButtonSize.sm,
             onPressed: () => unawaited(actions.upload(current)),
           ),
@@ -495,8 +520,14 @@ class _CrumbState extends State<_Crumb> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (widget.icon != null) ...[Icon(widget.icon, size: 14, color: _hover ? c.fg : c.fgMuted), const SizedBox(width: 4)],
-              Text(widget.label, style: TextStyle(fontSize: MamType.md, color: _hover ? c.fg : c.fgMuted)),
+              if (widget.icon != null) ...[
+                Icon(widget.icon, size: 14, color: _hover ? c.fg : c.fgMuted),
+                const SizedBox(width: 4),
+              ],
+              Text(
+                widget.label,
+                style: TextStyle(fontSize: MamType.md, color: _hover ? c.fg : c.fgMuted),
+              ),
             ],
           ),
         ),
@@ -506,8 +537,14 @@ class _CrumbState extends State<_Crumb> {
 }
 
 /// [b] as a folder of the result views.
-FolderEntry _entry(CloudBin b) =>
-    FolderEntry(id: b.id, name: b.name, color: parseHexColor(b.color), locked: b.locked, watching: b.watching, parent: b.parentId ?? 0);
+FolderEntry _entry(CloudBin b) => FolderEntry(
+  id: b.id,
+  name: b.name,
+  color: parseHexColor(b.color),
+  locked: b.locked,
+  watching: b.watching,
+  parent: b.parentId ?? 0,
+);
 
 /// Folder cards that take dropped assets and folders, and can be dragged themselves.
 FolderItems _folderItems({
@@ -529,7 +566,7 @@ FolderItems _folderItems({
     onCancelRename: ref.read(folderEditProvider.notifier).stop,
     draft: edit.creating == parent
         ? FolderDraft(
-            name: newFolderName('New folder', bins.map((b) => b.name)),
+            name: newFolderName(tr.libNewFolder, bins.map((b) => b.name)),
             onCommit: (name) => unawaited(actions.commitCreate(parent, name)),
             onCancel: ref.read(folderEditProvider.notifier).stop,
           )
@@ -540,7 +577,11 @@ FolderItems _folderItems({
       onAcceptWithDetails: (d) => unawaited(onTransfer(d.data, of(f), copy: CloudDragItems.copying)),
       builder: (context, over, _) => card(over.isNotEmpty),
     ),
-    draggable: (f, child) => CloudDraggable(enabled: isDesktopPlatform, items: CloudDragItems(bins: [f.id]), child: child),
+    draggable: (f, child) => CloudDraggable(
+      enabled: isDesktopPlatform,
+      items: CloudDragItems(bins: [f.id]),
+      child: child,
+    ),
   );
 }
 
@@ -591,11 +632,17 @@ class _RootFoldersState extends ConsumerState<_RootFolders> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Could not load the folders', style: TextStyle(fontWeight: FontWeight.w600, color: c.fg)),
+            Text(
+              tr.libCouldNotLoadTheFolders,
+              style: TextStyle(fontWeight: FontWeight.w600, color: c.fg),
+            ),
             const SizedBox(height: 4),
-            Text('$error', style: TextStyle(fontSize: MamType.sm, color: c.fgMuted)),
+            Text(
+              '$error',
+              style: TextStyle(fontSize: MamType.sm, color: c.fgMuted),
+            ),
             const SizedBox(height: 12),
-            MamButton(label: 'Retry', onPressed: () => ref.invalidate(cloudBinsProvider(null))),
+            MamButton(label: tr.libRetry, onPressed: () => ref.invalidate(cloudBinsProvider(null))),
           ],
         ),
       );
@@ -624,8 +671,14 @@ class _RootFoldersState extends ConsumerState<_RootFolders> {
       focusNode: _focus,
       onKeyEvent: (node, e) {
         if (e is! KeyDownEvent) return KeyEventResult.ignored;
-        if ((e.logicalKey == LogicalKeyboardKey.delete || e.logicalKey == LogicalKeyboardKey.backspace) && _sel.isNotEmpty) {
-          unawaited(actions.removeMany([for (final b in bins) if (_sel.contains(folderKey(b.id))) b]));
+        if ((e.logicalKey == LogicalKeyboardKey.delete || e.logicalKey == LogicalKeyboardKey.backspace) &&
+            _sel.isNotEmpty) {
+          unawaited(
+            actions.removeMany([
+              for (final b in bins)
+                if (_sel.contains(folderKey(b.id))) b,
+            ]),
+          );
           return KeyEventResult.handled;
         }
         if (e.logicalKey == LogicalKeyboardKey.escape) {
@@ -637,7 +690,11 @@ class _RootFoldersState extends ConsumerState<_RootFolders> {
       child: MamContextMenu(
         items: () => actions.backgroundMenu(null),
         child: empty
-            ? LibraryEmptyState(library: true, onNewFolder: () => actions.create(null), onUpload: () => unawaited(actions.upload(null)))
+            ? LibraryEmptyState(
+                library: true,
+                onNewFolder: () => actions.create(null),
+                onUpload: () => unawaited(actions.upload(null)),
+              )
             : MarqueeSelector(
                 selection: _sel,
                 registry: _registry,
@@ -655,7 +712,7 @@ class _RootFoldersState extends ConsumerState<_RootFolders> {
                       slivers: [
                         SliverPadding(
                           padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                          sliver: SliverToBoxAdapter(child: Text('Top-level folders', style: MamType.label(context))),
+                          sliver: SliverToBoxAdapter(child: Text(tr.libTopLevelFolders, style: MamType.label(context))),
                         ),
                         SliverPadding(
                           padding: const EdgeInsets.all(16),
@@ -733,7 +790,11 @@ class _FolderContents extends ConsumerWidget {
             children: [
               Icon(LucideIcons.cloudOff, size: 32, color: c.fgFaint),
               const SizedBox(height: 12),
-              Text(folder.error!, textAlign: TextAlign.center, style: TextStyle(fontSize: MamType.base, color: c.fg)),
+              Text(
+                folder.error!,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: MamType.base, color: c.fg),
+              ),
               if (folder.failure?.details != null || folder.retrying) ...[
                 const SizedBox(height: 4),
                 SelectableText(
@@ -746,7 +807,10 @@ class _FolderContents extends ConsumerWidget {
               Wrap(
                 spacing: 8,
                 children: [
-                  MamButton(label: 'Retry', onPressed: () => unawaited(ref.read(cloudFolderProvider(key).notifier).refresh())),
+                  MamButton(
+                    label: tr.libRetry,
+                    onPressed: () => unawaited(ref.read(cloudFolderProvider(key).notifier).refresh()),
+                  ),
                   MamButton(
                     label: context.l10n.cloudCheckConnection,
                     variant: MamButtonVariant.ghost,
@@ -813,7 +877,10 @@ class _DriveOffNotice extends ConsumerWidget {
           Icon(LucideIcons.folderX, size: 16, color: c.fgMuted),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(mobile ? l10n.cloudDriveOffFiles : l10n.cloudDriveOffFinder, style: TextStyle(fontSize: MamType.sm, color: c.fg)),
+            child: Text(
+              mobile ? l10n.cloudDriveOffFiles : l10n.cloudDriveOffFinder,
+              style: TextStyle(fontSize: MamType.sm, color: c.fg),
+            ),
           ),
           MamButton(
             label: l10n.cloudDriveTurnOn,

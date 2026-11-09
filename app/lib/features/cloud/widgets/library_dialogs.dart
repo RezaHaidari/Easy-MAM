@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../../shared/ui/strings.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,16 +17,16 @@ import '../cloud_account.dart';
 import '../cloud_clipboard.dart';
 
 /// Folder colours (empty: the default folder colour), as the web offers them.
-const webFolderColors = [
-  ('', 'Default'),
-  ('#e5484d', 'Red'),
-  ('#f2a516', 'Amber'),
-  ('#2fb35a', 'Green'),
-  ('#14b8a6', 'Teal'),
-  ('#4c8dff', 'Blue'),
-  ('#8e6cf0', 'Purple'),
-  ('#e058a8', 'Pink'),
-  ('#8b95a3', 'Grey'),
+List<(String, String)> get webFolderColors => [
+  ('', tr.libDefault),
+  ('#e5484d', tr.libRed),
+  ('#f2a516', tr.libAmber),
+  ('#2fb35a', tr.libGreen),
+  ('#14b8a6', tr.libTeal),
+  ('#4c8dff', tr.libBlue),
+  ('#8e6cf0', tr.libPurple),
+  ('#e058a8', tr.libPink),
+  ('#8b95a3', tr.libGrey),
 ];
 
 /// `#rrggbb` as a colour (null when empty or unreadable).
@@ -54,12 +56,12 @@ class _TransferPickerState extends ConsumerState<_TransferPicker> {
   Widget build(BuildContext context) {
     final c = context.mam;
     return MamDialog(
-      title: widget.count == 1 ? 'Send 1 file to' : 'Send ${widget.count} files to',
+      title: widget.count == 1 ? tr.libSendFileTo : tr.libSendNFilesTo(widget.count),
       icon: LucideIcons.send,
       actions: [
-        MamButton(label: 'Cancel', onPressed: () => Navigator.pop(context)),
+        MamButton(label: tr.libCancel, onPressed: () => Navigator.pop(context)),
         MamButton.primary(
-          label: 'Start transfer',
+          label: tr.libStartTransfer,
           icon: LucideIcons.send,
           onPressed: _chosen == null ? null : () => Navigator.pop(context, _chosen),
         ),
@@ -68,16 +70,21 @@ class _TransferPickerState extends ConsumerState<_TransferPicker> {
         future: _targets,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
-            return const Center(child: SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 1.5)));
+            return const Center(
+              child: SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 1.5)),
+            );
           }
           final list = snap.data ?? const <TransferTarget>[];
           if (list.isEmpty) {
             return Column(
               children: [
-                Text('No destinations configured', style: TextStyle(fontSize: MamType.base, fontWeight: FontWeight.w600, color: c.fg)),
+                Text(
+                  tr.libNoDestinationsConfigured,
+                  style: TextStyle(fontSize: MamType.base, fontWeight: FontWeight.w600, color: c.fg),
+                ),
                 const SizedBox(height: 4),
                 Text(
-                  'An administrator can add target locations and file servers in Manage.',
+                  tr.libAnAdministratorCanAddTargetLocations,
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: MamType.sm, color: c.fgMuted),
                 ),
@@ -85,8 +92,8 @@ class _TransferPickerState extends ConsumerState<_TransferPicker> {
             );
           }
           final groups = [
-            ('Target locations', list.where((t) => t.kind == 'location').toList()),
-            ('File servers', list.where((t) => t.kind == 'server').toList()),
+            (tr.libTargetLocations, list.where((t) => t.kind == 'location').toList()),
+            (tr.libFileServers, list.where((t) => t.kind == 'server').toList()),
           ];
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -117,7 +124,13 @@ class _TransferPickerState extends ConsumerState<_TransferPicker> {
                                 color: t.kind == 'location' ? c.accent : c.fgFaint,
                               ),
                               const SizedBox(width: 8),
-                              Expanded(child: Text(t.name, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: MamType.sm))),
+                              Expanded(
+                                child: Text(
+                                  t.name,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(fontSize: MamType.sm),
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -125,7 +138,10 @@ class _TransferPickerState extends ConsumerState<_TransferPicker> {
                     ),
                   const SizedBox(height: 8),
                 ],
-              Text('Follow progress under Activity › Transfers.', style: TextStyle(fontSize: MamType.xs, color: c.fgFaint)),
+              Text(
+                tr.libFollowProgressUnderActivityTransfers,
+                style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+              ),
             ],
           );
         },
@@ -136,8 +152,15 @@ class _TransferPickerState extends ConsumerState<_TransferPicker> {
 
 /// The folder settings dialog (`library/folder-settings.tsx`), at the page [tab] (`general`,
 /// `processing`, `permissions`).
-Future<void> showFolderSettings(BuildContext context, {required int id, required String name, String tab = 'general'}) =>
-    showMamDialog<void>(context, builder: (_) => _FolderSettings(id: id, name: name, tab: tab));
+Future<void> showFolderSettings(
+  BuildContext context, {
+  required int id,
+  required String name,
+  String tab = 'general',
+}) => showMamDialog<void>(
+  context,
+  builder: (_) => _FolderSettings(id: id, name: name, tab: tab),
+);
 
 class _FolderSettings extends StatefulWidget {
   const _FolderSettings({required this.id, required this.name, required this.tab});
@@ -155,13 +178,25 @@ class _FolderSettingsState extends State<_FolderSettings> {
   @override
   Widget build(BuildContext context) {
     final tabs = [
-      PreviewTab(id: 'general', label: 'General', content: _GeneralTab(id: widget.id)),
-      PreviewTab(id: 'processing', label: 'Processing', content: _ProcessingTab(id: widget.id)),
-      PreviewTab(id: 'permissions', label: 'Permissions', content: _PermissionsTab(id: widget.id)),
+      PreviewTab(
+        id: 'general',
+        label: 'General',
+        content: _GeneralTab(id: widget.id),
+      ),
+      PreviewTab(
+        id: 'processing',
+        label: tr.libProcessing,
+        content: _ProcessingTab(id: widget.id),
+      ),
+      PreviewTab(
+        id: 'permissions',
+        label: tr.libPermissions,
+        content: _PermissionsTab(id: widget.id),
+      ),
     ];
     final tab = tabs.firstWhere((t) => t.id == _tab, orElse: () => tabs.first);
     return MamDialog(
-      title: 'Folder settings · ${widget.name}',
+      title: tr.libFolderSettingsN(widget.name),
       icon: LucideIcons.settings2,
       size: MamDialogSize.lg,
       padBody: false,
@@ -172,7 +207,10 @@ class _FolderSettingsState extends State<_FolderSettings> {
           children: [
             PreviewTabStrip(tabs: tabs, selected: tab.id, onSelected: (id) => setState(() => _tab = id)),
             Expanded(
-              child: Padding(padding: const EdgeInsets.all(16), child: KeyedSubtree(key: ValueKey(tab.id), child: tab.content)),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: KeyedSubtree(key: ValueKey(tab.id), child: tab.content),
+              ),
             ),
           ],
         ),
@@ -201,7 +239,13 @@ class FieldGroup extends StatelessWidget {
             decoration: BoxDecoration(border: Border.all(color: c.line)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [for (final (i, w) in children.indexed) Padding(padding: EdgeInsets.only(top: i == 0 ? 0 : 8), child: w)],
+              children: [
+                for (final (i, w) in children.indexed)
+                  Padding(
+                    padding: EdgeInsets.only(top: i == 0 ? 0 : 8),
+                    child: w,
+                  ),
+              ],
             ),
           ),
           Positioned(
@@ -272,14 +316,16 @@ class _SectionState extends ConsumerState<_Section> {
     try {
       await ref.read(cloudApiProvider).saveFolderSection(widget.name, widget.id, widget.prepare?.call(v) ?? v);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Folder settings saved')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr.libFolderSettingsSaved)));
       setState(() {
         _loaded = v;
         _draft = null;
       });
       refreshCloudFrom(ref);
     } on CloudException catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save the folder settings: ${e.message}')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr.libCouldNotSaveTheFolderSettings(e.message))));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -293,32 +339,45 @@ class _SectionState extends ConsumerState<_Section> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(_error!, style: TextStyle(color: c.danger, fontSize: MamType.sm)),
+            Text(
+              _error!,
+              style: TextStyle(color: c.danger, fontSize: MamType.sm),
+            ),
             const SizedBox(height: 8),
-            MamButton(label: 'Retry', size: MamButtonSize.sm, onPressed: () => unawaited(_load())),
+            MamButton(label: tr.libRetry, size: MamButtonSize.sm, onPressed: () => unawaited(_load())),
           ],
         ),
       );
     }
     final value = _draft ?? _loaded;
-    if (value == null) return const Center(child: SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 1.5)));
+    if (value == null) {
+      return const Center(child: SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 1.5)));
+    }
     final dirty = _draft != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: ListView(children: widget.builder(value, (p) => setState(() => _draft = {...value, ...p}))),
-        ),
+        Expanded(child: ListView(children: widget.builder(value, (p) => setState(() => _draft = {...value, ...p})))),
         Container(
           padding: const EdgeInsets.only(top: 12),
-          decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: c.line)),
+          ),
           child: Row(
             children: [
-              if (dirty) Text('Unsaved changes', style: TextStyle(fontSize: MamType.xs, color: c.warn)),
+              if (dirty)
+                Text(
+                  tr.libUnsavedChanges,
+                  style: TextStyle(fontSize: MamType.xs, color: c.warn),
+                ),
               const Spacer(),
-              MamButton(label: 'Revert', onPressed: dirty ? () => setState(() => _draft = null) : null),
+              MamButton(label: tr.libRevert, onPressed: dirty ? () => setState(() => _draft = null) : null),
               const SizedBox(width: 8),
-              MamButton.primary(label: 'Save', icon: LucideIcons.save, onPressed: dirty && !_busy ? () => unawaited(_save()) : null),
+              MamButton.primary(
+                label: tr.libSave,
+                icon: LucideIcons.save,
+                onPressed: dirty && !_busy ? () => unawaited(_save()) : null,
+              ),
             ],
           ),
         ),
@@ -337,39 +396,48 @@ class _GeneralTab extends StatelessWidget {
     name: 'General',
     builder: (v, patch) => [
       FieldGroup(
-        title: 'Playout',
+        title: tr.libPlayout,
         children: [
           MamField(
-            label: 'Playlist folder',
+            label: tr.libPlaylistFolder,
             hint: "Show this folder's media in the playout scheduler.",
             child: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: MamSwitch(value: v['is_playlist_folder'] == true, onChanged: (x) => patch({'is_playlist_folder': x})),
+              child: MamSwitch(
+                value: v['is_playlist_folder'] == true,
+                onChanged: (x) => patch({'is_playlist_folder': x}),
+              ),
             ),
           ),
           MamField(
-            label: 'Use as playlist category',
+            label: tr.libUseAsPlaylistCategory,
             child: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: MamSwitch(value: v['use_as_playlist_category'] == true, onChanged: (x) => patch({'use_as_playlist_category': x})),
+              child: MamSwitch(
+                value: v['use_as_playlist_category'] == true,
+                onChanged: (x) => patch({'use_as_playlist_category': x}),
+              ),
             ),
           ),
           MamField(
-            label: 'Block file transfers',
-            hint: 'Media in this folder cannot be sent to target locations.',
+            label: tr.libBlockFileTransfers,
+            hint: tr.libMediaInThisFolderCannotBe,
             child: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: MamSwitch(value: v['disable_file_transfer'] == true, onChanged: (x) => patch({'disable_file_transfer': x})),
+              child: MamSwitch(
+                value: v['disable_file_transfer'] == true,
+                onChanged: (x) => patch({'disable_file_transfer': x}),
+              ),
             ),
           ),
         ],
       ),
       const SizedBox(height: 16),
       FieldGroup(
-        title: 'Appearance',
+        title: tr.libAppearance,
         children: [
           MamField(
-            label: 'Folder colour',
+            label: tr.libFolderColour,
             child: Wrap(
               spacing: 6,
               runSpacing: 6,
@@ -395,7 +463,12 @@ class _GeneralTab extends StatelessWidget {
                     ),
                   ),
                 if ('${v['color'] ?? ''}'.isNotEmpty)
-                  MamButton(label: 'Default', size: MamButtonSize.xs, variant: MamButtonVariant.ghost, onPressed: () => patch({'color': ''})),
+                  MamButton(
+                    label: tr.libDefault,
+                    size: MamButtonSize.xs,
+                    variant: MamButtonVariant.ghost,
+                    onPressed: () => patch({'color': ''}),
+                  ),
               ],
             ),
           ),
@@ -429,46 +502,53 @@ class _ProcessingTab extends ConsumerWidget {
         int n(String k, int d) => v[k] is num ? (v[k] as num).toInt() : d;
         return [
           FieldGroup(
-            title: 'When new files arrive',
+            title: tr.libWhenNewFilesArrive,
             children: [
               MamField(
-                label: 'Processing',
+                label: tr.libProcessing,
                 child: MamSelect<int>(
                   value: n('options', 0),
-                  options: const [(0, 'Process immediately'), (1, 'Process in a time window'), (2, 'Process manually')],
+                  options: [(0, tr.libProcessImmediately), (1, tr.libProcessInATimeWindow), (2, tr.libProcessManually)],
                   onChanged: (x) => patch({'options': x}),
                 ),
               ),
               if (n('options', 0) == 1)
                 MamField(
-                  label: 'Time window',
-                  hint: 'Proxies, thumbnails and fingerprints run between these times.',
-                  child: Text('${_time(v['schedule_start'])} – ${_time(v['schedule_end'])}', style: MamType.mono(size: MamType.sm)),
+                  label: tr.libTimeWindow,
+                  hint: tr.libProxiesThumbnailsAndFingerprintsRunBetween,
+                  child: Text(
+                    '${_time(v['schedule_start'])} – ${_time(v['schedule_end'])}',
+                    style: MamType.mono(size: MamType.sm),
+                  ),
                 ),
               MamField(
-                label: 'Priority',
+                label: tr.libPriority,
                 child: MamSelect<int>(
                   value: n('priority', 2),
-                  options: const [(1, 'High'), (2, 'Normal'), (3, 'Low'), (4, 'Manual')],
+                  options: [(1, tr.libHigh), (2, tr.libNormal), (3, tr.libLow), (4, tr.libManual)],
                   onChanged: (x) => patch({'priority': x}),
                 ),
               ),
               MamField(
-                label: 'Same file again',
-                hint: 'What happens when a file with the same name is uploaded.',
+                label: tr.libSameFileAgain,
+                hint: tr.libWhatHappensWhenAFileWith,
                 child: MamSelect<int>(
                   value: n('overwrite_action', 0),
-                  options: const [(0, 'Skip the new file'), (1, 'Overwrite the existing asset'), (2, 'Create a new version')],
+                  options: [
+                    (0, tr.libSkipTheNewFile),
+                    (1, tr.libOverwriteTheExistingAsset),
+                    (2, tr.libCreateANewVersion),
+                  ],
                   onChanged: (x) => patch({'overwrite_action': x}),
                 ),
               ),
               MamField(
-                label: 'Quality check',
+                label: tr.libQualityCheck,
                 child: Row(
                   children: [
                     MamSwitch(value: v['qc'] == true, onChanged: (x) => patch({'qc': x})),
                     const SizedBox(width: 8),
-                    Text('Run automatic QC', style: TextStyle(fontSize: MamType.sm)),
+                    Text(tr.libRunAutomaticQc, style: TextStyle(fontSize: MamType.sm)),
                   ],
                 ),
               ),
@@ -476,26 +556,36 @@ class _ProcessingTab extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           FieldGroup(
-            title: 'Transcoding',
+            title: tr.libTranscoding,
             children: [
               MamField(
-                label: 'Transcode preset',
+                label: tr.libTranscodePreset,
                 child: MamSelect<int>(
                   value: n('id_transcode_preset', 0),
-                  options: [(0, 'Do not transcode'), for (final p in presets.data ?? const <TranscodePreset>[]) (p.id, p.title)],
+                  options: [
+                    (0, tr.libDoNotTranscode),
+                    for (final p in presets.data ?? const <TranscodePreset>[]) (p.id, p.title),
+                  ],
                   onChanged: (x) => patch({'id_transcode_preset': x}),
                 ),
               ),
               MamField(
-                label: 'While uploading',
+                label: tr.libWhileUploading,
                 child: Row(
                   children: [
                     MamSwitch(
                       value: v['transcode_while_uploading'] == true,
-                      onChanged: n('id_transcode_preset', 0) == 0 ? null : (x) => patch({'transcode_while_uploading': x}),
+                      onChanged: n('id_transcode_preset', 0) == 0
+                          ? null
+                          : (x) => patch({'transcode_while_uploading': x}),
                     ),
                     const SizedBox(width: 8),
-                    Flexible(child: Text('Start transcoding before the upload finishes', style: TextStyle(fontSize: MamType.sm))),
+                    Flexible(
+                      child: Text(
+                        tr.libStartTranscodingBeforeTheUploadFinishes,
+                        style: TextStyle(fontSize: MamType.sm),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -507,15 +597,15 @@ class _ProcessingTab extends ConsumerWidget {
   );
 }
 
-const _permissionLabels = {
-  'canRead': 'View',
-  'canWrite': 'Add',
-  'canEdit': 'Edit',
-  'canDelete': 'Delete',
-  'canDownload': 'Download',
-  'canDownloadProxy': 'Download proxy',
-  'canArchive': 'Archive',
-  'canBroadcast': 'Broadcast',
+Map<String, String> get _permissionLabels => {
+  'canRead': tr.libView,
+  'canWrite': tr.libAdd,
+  'canEdit': tr.libEdit,
+  'canDelete': tr.libDelete,
+  'canDownload': tr.libDownload,
+  'canDownloadProxy': tr.libDownloadProxy,
+  'canArchive': tr.libArchive,
+  'canBroadcast': tr.libBroadcast,
 };
 
 class _PermissionsTab extends ConsumerStatefulWidget {
@@ -572,29 +662,34 @@ class _PermissionsTabState extends ConsumerState<_PermissionsTab> {
       _pending.removeWhere((p) => p.key == g.key);
       await _load();
     } on CloudException catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save the permission: ${e.message}')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr.libCouldNotSaveThePermissionN(e.message))));
+      }
     }
   }
 
-  void _setAll(FolderGrant g, bool Function(String p) on) => unawaited(_save(g.copyWith({for (final p in folderPermissions) p: on(p)})));
+  void _setAll(FolderGrant g, bool Function(String p) on) =>
+      unawaited(_save(g.copyWith({for (final p in folderPermissions) p: on(p)})));
 
   @override
   Widget build(BuildContext context) {
     final c = context.mam;
-    if (_error != null) return Center(child: Text(_error!, style: TextStyle(color: c.danger)));
+    if (_error != null) {
+      return Center(child: Text(_error!, style: TextStyle(color: c.danger)));
+    }
     final grants = _grants;
     final rows = [...?grants, ..._pending.where((p) => !(grants ?? const []).any((g) => g.key == p.key))];
     final free = [
       for (final g in _groups)
-        if (!rows.any((r) => r.group == g.id)) ('g${g.id}', 'Group: ${g.name}'),
+        if (!rows.any((r) => r.group == g.id)) ('g${g.id}', tr.libGroupN(g.name)),
       for (final u in _users)
-        if (!rows.any((r) => r.user == u.id && (r.group ?? 0) == 0)) ('u${u.id}', 'User: ${u.displayName}'),
+        if (!rows.any((r) => r.user == u.id && (r.group ?? 0) == 0)) ('u${u.id}', tr.libUserN(u.displayName)),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Folder permissions replace the project permissions for this folder and the folders inside it.',
+          tr.libFolderPermissionsReplaceTheProjectPermissions,
           style: TextStyle(fontSize: MamType.sm, color: c.fgMuted),
         ),
         const SizedBox(height: 8),
@@ -604,7 +699,7 @@ class _PermissionsTabState extends ConsumerState<_PermissionsTab> {
               width: 224,
               child: Builder(
                 builder: (b) => MamButton(
-                  label: 'Grant access to',
+                  label: tr.libGrantAccessTo,
                   trailingIcon: LucideIcons.chevronDown,
                   size: MamButtonSize.sm,
                   onPressed: free.isEmpty
@@ -641,10 +736,15 @@ class _PermissionsTabState extends ConsumerState<_PermissionsTab> {
         const SizedBox(height: 8),
         Expanded(
           child: Container(
-            decoration: BoxDecoration(border: Border.all(color: c.line), borderRadius: BorderRadius.circular(6)),
+            decoration: BoxDecoration(
+              border: Border.all(color: c.line),
+              borderRadius: BorderRadius.circular(6),
+            ),
             clipBehavior: Clip.antiAlias,
             child: grants == null
-                ? const Center(child: SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 1.5)))
+                ? const Center(
+                    child: SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 1.5)),
+                  )
                 : MamDataGrid<FolderGrant>(
                     rows: rows,
                     rowId: (g) => g.key,
@@ -656,10 +756,13 @@ class _PermissionsTabState extends ConsumerState<_PermissionsTab> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text('This folder uses the project permissions', style: TextStyle(fontWeight: FontWeight.w600, fontSize: MamType.base, color: c.fg)),
+                            Text(
+                              tr.libThisFolderUsesTheProjectPermissions,
+                              style: TextStyle(fontWeight: FontWeight.w600, fontSize: MamType.base, color: c.fg),
+                            ),
                             const SizedBox(height: 4),
                             Text(
-                              'Grant access to a user or group to give this folder its own rules.',
+                              tr.libGrantAccessToAUserOr,
                               style: TextStyle(fontSize: MamType.sm, color: c.fgMuted),
                             ),
                           ],
@@ -669,12 +772,12 @@ class _PermissionsTabState extends ConsumerState<_PermissionsTab> {
                     columns: [
                       GridColumn(
                         id: 'who',
-                        header: 'User or group',
+                        header: tr.libUserOrGroup,
                         width: 200,
                         text: _who,
                         cell: (context, g) => Row(
                           children: [
-                            TonePill(label: (g.group ?? 0) != 0 ? 'Group' : 'User', info: (g.group ?? 0) != 0),
+                            TonePill(label: (g.group ?? 0) != 0 ? tr.libGroup : tr.libUser, info: (g.group ?? 0) != 0),
                             const SizedBox(width: 6),
                             Flexible(child: Text(_who(g), overflow: TextOverflow.ellipsis)),
                           ],
@@ -696,14 +799,19 @@ class _PermissionsTabState extends ConsumerState<_PermissionsTab> {
                     ],
                     rowMenu: (g, _) => [
                       MamMenuLabel(_who(g)),
-                      MamMenuItem(label: 'Grant everything', onSelect: () => _setAll(g, (_) => true)),
-                      MamMenuItem(label: 'View only', onSelect: () => _setAll(g, (p) => p == 'canRead')),
+                      MamMenuItem(label: tr.libGrantEverything, onSelect: () => _setAll(g, (_) => true)),
+                      MamMenuItem(label: tr.libViewOnly, onSelect: () => _setAll(g, (p) => p == 'canRead')),
                       MamMenuItem(
-                        label: 'View and download',
-                        onSelect: () => _setAll(g, (p) => p == 'canRead' || p == 'canDownload' || p == 'canDownloadProxy'),
+                        label: tr.libViewAndDownload,
+                        onSelect: () =>
+                            _setAll(g, (p) => p == 'canRead' || p == 'canDownload' || p == 'canDownloadProxy'),
                       ),
                       const MamMenuSeparator(),
-                      MamMenuItem(label: 'Revoke everything', danger: true, onSelect: () => _setAll(g, (_) => false)),
+                      MamMenuItem(
+                        label: tr.libRevokeEverything,
+                        danger: true,
+                        onSelect: () => _setAll(g, (_) => false),
+                      ),
                     ],
                   ),
           ),
@@ -765,7 +873,11 @@ class LibraryEmptyState extends StatelessWidget {
                             child: Container(
                               width: 64,
                               height: 64,
-                              decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle, boxShadow: c.shadowPop),
+                              decoration: BoxDecoration(
+                                color: c.accent,
+                                shape: BoxShape.circle,
+                                boxShadow: c.shadowPop,
+                              ),
                               child: const Icon(LucideIcons.uploadCloud, size: 28, color: Colors.white),
                             ),
                           ),
@@ -774,16 +886,14 @@ class LibraryEmptyState extends StatelessWidget {
                     ),
                     const SizedBox(height: 20),
                     Text(
-                      library ? 'Your library is empty' : 'This folder is empty',
+                      library ? tr.libYourLibraryIsEmpty : tr.libThisFolderIsEmpty,
                       style: TextStyle(fontSize: MamType.lg, fontWeight: FontWeight.w600, color: c.fg),
                     ),
                     const SizedBox(height: 6),
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 384),
                       child: Text(
-                        library
-                            ? 'Start with a folder — for a show, a project or a source — then upload video, photos, audio and documents into it.'
-                            : 'Upload video, photos, audio and documents here, or make sub-folders to organise them.',
+                        library ? tr.libStartWithAFolderForA : tr.libUploadVideoPhotosAudioAndDocuments,
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: MamType.sm, color: c.fgMuted),
                       ),
@@ -795,19 +905,25 @@ class LibraryEmptyState extends StatelessWidget {
                       alignment: WrapAlignment.center,
                       children: library
                           ? [
-                              MamButton.primary(label: 'Create your first folder', icon: LucideIcons.folderPlus, onPressed: onNewFolder),
-                              MamButton(label: 'Upload files', icon: LucideIcons.uploadCloud, onPressed: onUpload),
+                              MamButton.primary(
+                                label: tr.libCreateYourFirstFolder,
+                                icon: LucideIcons.folderPlus,
+                                onPressed: onNewFolder,
+                              ),
+                              MamButton(label: tr.libUploadFiles, icon: LucideIcons.uploadCloud, onPressed: onUpload),
                             ]
                           : [
-                              MamButton.primary(label: 'Upload files', icon: LucideIcons.uploadCloud, onPressed: onUpload),
-                              MamButton(label: 'New folder', icon: LucideIcons.folderPlus, onPressed: onNewFolder),
+                              MamButton.primary(
+                                label: tr.libUploadFiles,
+                                icon: LucideIcons.uploadCloud,
+                                onPressed: onUpload,
+                              ),
+                              MamButton(label: tr.libNewFolder, icon: LucideIcons.folderPlus, onPressed: onNewFolder),
                             ],
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      library
-                          ? 'Tip: you can also drag files anywhere onto this window.'
-                          : 'Tip: drop files or whole folders anywhere on this window to upload them here.',
+                      library ? tr.libTipYouCanAlsoDragFiles : tr.libTipDropFilesOrWholeFolders,
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
                     ),

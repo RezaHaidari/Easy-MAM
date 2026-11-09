@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../shared/ui/strings.dart';
+
 import '../../app/l10n.dart';
 import '../../app/theme.dart';
 import '../../data/cloud/cloud_models.dart';
@@ -40,7 +42,10 @@ class CloudFavoritesPage extends ConsumerWidget {
                 children: [
                   Icon(LucideIcons.star, size: 32, color: c.fgFaint),
                   const SizedBox(height: 12),
-                  Text('No favorites yet', style: TextStyle(fontSize: MamType.base, fontWeight: FontWeight.w600, color: c.fg)),
+                  Text(
+                    tr.libNoFavoritesYet,
+                    style: TextStyle(fontSize: MamType.base, fontWeight: FontWeight.w600, color: c.fg),
+                  ),
                   const SizedBox(height: 4),
                   Text(
                     l10n.cloudFavoritesEmpty,

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../shared/ui/strings.dart';
+
 import '../../app/theme.dart';
 
 /// A name typed in place (`library/inline-name.tsx`): focused with the text selected; Enter
@@ -13,7 +15,7 @@ class InlineFolderName extends StatefulWidget {
     required this.onCancel,
     this.height = 24,
     this.width,
-    this.label = 'Folder name',
+    this.label,
     this.bold = false,
   });
 
@@ -22,7 +24,7 @@ class InlineFolderName extends StatefulWidget {
   final VoidCallback onCancel;
   final double height;
   final double? width;
-  final String label;
+  final String? label;
   final bool bold;
 
   @override
@@ -74,9 +76,7 @@ class _InlineFolderNameState extends State<InlineFolderName> {
       padding: const EdgeInsets.symmetric(horizontal: 4),
       alignment: Alignment.centerLeft,
       child: CallbackShortcuts(
-        bindings: {
-          const SingleActivator(LogicalKeyboardKey.escape): () => _finish(false),
-        },
+        bindings: {const SingleActivator(LogicalKeyboardKey.escape): () => _finish(false)},
         child: TextField(
           controller: _text,
           focusNode: _focus,
@@ -84,9 +84,13 @@ class _InlineFolderNameState extends State<InlineFolderName> {
           enableSuggestions: false,
           onSubmitted: (_) => _finish(true),
           onTapOutside: (_) => _focus.unfocus(),
-          style: TextStyle(fontSize: MamType.sm, color: c.fg, fontWeight: widget.bold ? FontWeight.w600 : FontWeight.w400),
+          style: TextStyle(
+            fontSize: MamType.sm,
+            color: c.fg,
+            fontWeight: widget.bold ? FontWeight.w600 : FontWeight.w400,
+          ),
           cursorHeight: MamType.sm + 2,
-          decoration: InputDecoration.collapsed(hintText: widget.label).copyWith(
+          decoration: InputDecoration.collapsed(hintText: widget.label ?? tr.libFolderName).copyWith(
             filled: false,
             isDense: true,
             border: InputBorder.none,

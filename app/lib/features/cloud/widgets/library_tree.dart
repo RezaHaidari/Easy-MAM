@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../shared/ui/strings.dart';
+
 import '../../../app/theme.dart';
 import '../../../data/cloud/cloud_models.dart';
 import '../../../shared/ui/inline_name.dart';
@@ -112,7 +114,10 @@ class _LibraryTreeState extends ConsumerState<LibraryTree> {
           rows.add(
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Text('No folders', style: TextStyle(fontSize: MamType.sm, color: c.fgFaint)),
+              child: Text(
+                tr.libNoFolders,
+                style: TextStyle(fontSize: MamType.sm, color: c.fgFaint),
+              ),
             ),
           );
         }
@@ -150,7 +155,10 @@ class _LibraryTreeState extends ConsumerState<LibraryTree> {
               height: 28,
               padding: EdgeInsetsDirectional.only(start: indent),
               alignment: AlignmentDirectional.centerStart,
-              child: Text('Could not load folders — retry', style: TextStyle(fontSize: MamType.xs, color: c.danger)),
+              child: Text(
+                tr.libCouldNotLoadFoldersRetry,
+                style: TextStyle(fontSize: MamType.xs, color: c.danger),
+              ),
             ),
           ),
         );
@@ -163,7 +171,10 @@ class _LibraryTreeState extends ConsumerState<LibraryTree> {
               children: [
                 const SizedBox.square(dimension: 12, child: CircularProgressIndicator(strokeWidth: 1.5)),
                 const SizedBox(width: 8),
-                Text('Loading…', style: TextStyle(fontSize: MamType.sm, color: c.fgFaint)),
+                Text(
+                  tr.libLoading,
+                  style: TextStyle(fontSize: MamType.sm, color: c.fgFaint),
+                ),
               ],
             ),
           ),
@@ -252,9 +263,17 @@ class _NodeState extends State<_Node> {
                         onCommit: (n) => widget.onRename?.call(b, n),
                         onCancel: () => widget.onCancelRename?.call(),
                       )
-                    : Text(b.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: MamType.sm, color: fg)),
+                    : Text(
+                        b.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: MamType.sm, color: fg),
+                      ),
               ),
-              if (b.locked || !b.canWrite) ...[const SizedBox(width: 4), Icon(LucideIcons.lock, size: 12, color: c.fgFaint)],
+              if (b.locked || !b.canWrite) ...[
+                const SizedBox(width: 4),
+                Icon(LucideIcons.lock, size: 12, color: c.fgFaint),
+              ],
             ],
           ),
         ),

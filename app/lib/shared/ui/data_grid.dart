@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../shared/ui/strings.dart';
+
 import '../../app/theme.dart';
 import '../../core/json.dart';
 import 'lucide_icons.dart';
@@ -204,7 +206,8 @@ class _MamDataGridState<T> extends ConsumerState<MamDataGrid<T>> {
     final range = keys.isShiftPressed;
     final id = widget.rowId(rows[i]);
     final now = DateTime.now();
-    final double = !toggle && !range && _lastClick == id && now.difference(_lastClickAt) < const Duration(milliseconds: 400);
+    final double =
+        !toggle && !range && _lastClick == id && now.difference(_lastClickAt) < const Duration(milliseconds: 400);
     _lastClick = id;
     _lastClickAt = double ? DateTime(0) : now;
     _select(rows, i, toggle: toggle, range: range);
@@ -230,7 +233,9 @@ class _MamDataGridState<T> extends ConsumerState<MamDataGrid<T>> {
     if (widget.onExtraKey?.call(e, row) ?? false) return KeyEventResult.handled;
     final keys = HardwareKeyboard.instance;
     final ctrl = keys.isMetaPressed || keys.isControlPressed;
-    final page = _scroll.hasClients ? math.max(1, (_scroll.position.viewportDimension / widget.rowHeight).floor() - 1) : 10;
+    final page = _scroll.hasClients
+        ? math.max(1, (_scroll.position.viewportDimension / widget.rowHeight).floor() - 1)
+        : 10;
     int? to;
     switch (e.logicalKey) {
       case LogicalKeyboardKey.arrowDown:
@@ -292,7 +297,7 @@ class _MamDataGridState<T> extends ConsumerState<MamDataGrid<T>> {
 
   List<MamMenuEntry> _gridMenu() => [
     MamSubmenu(
-      label: 'Show columns',
+      label: tr.libShowColumns,
       icon: LucideIcons.eye,
       items: [
         for (final c in _ordered)
@@ -305,7 +310,7 @@ class _MamDataGridState<T> extends ConsumerState<MamDataGrid<T>> {
           ),
       ],
     ),
-    MamMenuItem(label: 'Reset columns', icon: LucideIcons.rotateCcw, onSelect: _resetColumns),
+    MamMenuItem(label: tr.libResetColumns, icon: LucideIcons.rotateCcw, onSelect: _resetColumns),
   ];
 
   List<MamMenuEntry> _headerMenu(GridColumn<T> c) {
@@ -314,7 +319,7 @@ class _MamDataGridState<T> extends ConsumerState<MamDataGrid<T>> {
     return [
       if (c.sortable) ...[
         MamMenuItem(
-          label: 'Sort ascending',
+          label: tr.libSortAscending,
           icon: LucideIcons.arrowUpNarrowWide,
           checked: _sortBy == c.id && !_desc,
           onSelect: () => setState(() {
@@ -323,7 +328,7 @@ class _MamDataGridState<T> extends ConsumerState<MamDataGrid<T>> {
           }),
         ),
         MamMenuItem(
-          label: 'Sort descending',
+          label: tr.libSortDescending,
           icon: LucideIcons.arrowDownWideNarrow,
           checked: _sortBy == c.id && _desc,
           onSelect: () => setState(() {
@@ -331,21 +336,27 @@ class _MamDataGridState<T> extends ConsumerState<MamDataGrid<T>> {
             _desc = true;
           }),
         ),
-        if (_sortBy == c.id) MamMenuItem(label: 'Clear sort', icon: LucideIcons.x, onSelect: () => setState(() => _sortBy = null)),
+        if (_sortBy == c.id)
+          MamMenuItem(label: tr.libClearSort, icon: LucideIcons.x, onSelect: () => setState(() => _sortBy = null)),
         const MamMenuSeparator(),
       ],
-      MamMenuItem(label: 'Move left', icon: LucideIcons.chevronLeft, disabled: at <= 0, onSelect: () => _moveColumn(c.id, -1)),
       MamMenuItem(
-        label: 'Move right',
+        label: tr.libMoveLeft,
+        icon: LucideIcons.chevronLeft,
+        disabled: at <= 0,
+        onSelect: () => _moveColumn(c.id, -1),
+      ),
+      MamMenuItem(
+        label: tr.libMoveRight,
         icon: LucideIcons.chevronRight,
         disabled: at >= vis.length - 1,
         onSelect: () => _moveColumn(c.id, 1),
       ),
       MamMenuItem(
-        label: 'Hide ${c.name}',
+        label: tr.libHideN(c.name),
         icon: LucideIcons.eyeOff,
         disabled: vis.length <= 1,
-        title: vis.length <= 1 ? 'At least one column stays visible' : null,
+        title: vis.length <= 1 ? tr.libAtLeastOneColumnStaysVisible : null,
         onSelect: () => _toggleColumn(c.id),
       ),
       const MamMenuSeparator(),
@@ -369,19 +380,23 @@ class _MamDataGridState<T> extends ConsumerState<MamDataGrid<T>> {
       ...own,
       if (own.isNotEmpty) const MamMenuSeparator(),
       MamSubmenu(
-        label: 'Copy',
+        label: tr.libCopy,
         icon: LucideIcons.copy,
         items: [
-          MamMenuItem(label: 'Copy cell', disabled: cell.isEmpty, onSelect: () => unawaited(Clipboard.setData(ClipboardData(text: cell)))),
           MamMenuItem(
-            label: count > 1 ? 'Copy $count rows' : 'Copy row',
+            label: tr.libCopyCell,
+            disabled: cell.isEmpty,
+            onSelect: () => unawaited(Clipboard.setData(ClipboardData(text: cell))),
+          ),
+          MamMenuItem(
+            label: count > 1 ? tr.libCopyNRows(count) : tr.libCopyRow,
             onSelect: () => unawaited(
               Clipboard.setData(ClipboardData(text: count > 1 ? selected.map(rowText).join('\n') : rowText(row))),
             ),
           ),
         ],
       ),
-      MamSubmenu(label: 'Table', icon: LucideIcons.columns, items: _gridMenu()),
+      MamSubmenu(label: tr.libTable, icon: LucideIcons.columns, items: _gridMenu()),
     ];
   }
 
@@ -508,7 +523,10 @@ class _MamDataGridState<T> extends ConsumerState<MamDataGrid<T>> {
                   height: box.maxHeight,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [header, Expanded(child: body)],
+                    children: [
+                      header,
+                      Expanded(child: body),
+                    ],
                   ),
                 ),
               ),
@@ -570,13 +588,15 @@ class _HeaderCellState<T> extends State<_HeaderCell<T>> {
               onTap: widget.onSort,
               onSecondaryTapUp: (d) => widget.onMenu(d.globalPosition),
               child: Tooltip(
-                message: col.sortable ? 'Click to sort · right-click for columns' : 'Right-click for columns',
+                message: col.sortable ? tr.libClickToSortRightClickFor : tr.libRightClickForColumns,
                 waitDuration: const Duration(milliseconds: 900),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6),
                   decoration: widget.last
                       ? null
-                      : BoxDecoration(border: BorderDirectional(end: BorderSide(color: c.line))),
+                      : BoxDecoration(
+                          border: BorderDirectional(end: BorderSide(color: c.line)),
+                        ),
                   child: Row(
                     mainAxisAlignment: align,
                     children: [

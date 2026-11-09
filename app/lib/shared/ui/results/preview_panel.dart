@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../../shared/ui/strings.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -67,7 +69,11 @@ class _PreviewPanelState<T> extends ConsumerState<PreviewPanel<T>> with SingleTi
     final meta = kindMeta(a.kind);
     final similar = widget.actions.findSimilar(widget.item);
     final tabs = [
-      PreviewTab(id: 'info', label: 'Info', content: PreviewInfo(asset: a)),
+      PreviewTab(
+        id: 'info',
+        label: tr.libInfo,
+        content: PreviewInfo(asset: a),
+      ),
       ...widget.media.tabs(context, widget.item),
     ];
     final chosen = ref.watch(workspaceProvider).value('preview.tab') ?? 'info';
@@ -80,7 +86,7 @@ class _PreviewPanelState<T> extends ConsumerState<PreviewPanel<T>> with SingleTi
         builder: (context, child) => Transform.translate(offset: Offset(12 * (1 - slide.value), 0), child: child),
         child: Semantics(
           container: true,
-          label: 'Preview',
+          label: tr.libPreview,
           child: ColoredBox(
             color: c.surface1,
             child: Column(
@@ -89,7 +95,9 @@ class _PreviewPanelState<T> extends ConsumerState<PreviewPanel<T>> with SingleTi
                 Container(
                   height: 36,
                   padding: const EdgeInsetsDirectional.only(start: 12, end: 4),
-                  decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+                  decoration: BoxDecoration(
+                    border: Border(bottom: BorderSide(color: c.line)),
+                  ),
                   child: Row(
                     children: [
                       Icon(meta.icon, size: 14, color: meta.color(c)),
@@ -110,7 +118,7 @@ class _PreviewPanelState<T> extends ConsumerState<PreviewPanel<T>> with SingleTi
                         const SizedBox(width: 8),
                         Flexible(
                           child: Text(
-                            '+${widget.count - 1} selected',
+                            tr.libNSelected2(widget.count - 1),
                             maxLines: 1,
                             overflow: TextOverflow.clip,
                             softWrap: false,
@@ -119,12 +127,16 @@ class _PreviewPanelState<T> extends ConsumerState<PreviewPanel<T>> with SingleTi
                         ),
                       ],
                       const SizedBox(width: 8),
-                      ToolIcon(icon: LucideIcons.externalLink, tooltip: 'Open (Enter)', onTap: () => widget.actions.open(widget.item)),
+                      ToolIcon(
+                        icon: LucideIcons.externalLink,
+                        tooltip: tr.libOpenEnter,
+                        onTap: () => widget.actions.open(widget.item),
+                      ),
                       const SizedBox(width: 8),
                       Builder(
                         builder: (b) => ToolIcon(
                           icon: LucideIcons.download,
-                          tooltip: 'Download',
+                          tooltip: tr.libDownload,
                           onTap: () => unawaited(
                             showMamMenuAt(b, entries: widget.actions.downloadEntries([widget.item]), alignEnd: true),
                           ),
@@ -134,14 +146,19 @@ class _PreviewPanelState<T> extends ConsumerState<PreviewPanel<T>> with SingleTi
                         const SizedBox(width: 8),
                         ToolIcon(
                           glyph: LucideGlyph.scanSearch,
-                          tooltip: 'Find assets containing this media',
+                          tooltip: tr.libFindAssetsContainingThisMedia,
                           onTap: similar,
                         ),
                       ],
-                      Container(width: 1, height: 16, margin: const EdgeInsets.symmetric(horizontal: 10), color: c.line),
-                      ToolIcon(icon: LucideIcons.maximize2, tooltip: 'Quick look (Space)', onTap: widget.onQuickLook),
+                      Container(
+                        width: 1,
+                        height: 16,
+                        margin: const EdgeInsets.symmetric(horizontal: 10),
+                        color: c.line,
+                      ),
+                      ToolIcon(icon: LucideIcons.maximize2, tooltip: tr.libQuickLookSpace, onTap: widget.onQuickLook),
                       const SizedBox(width: 8),
-                      ToolIcon(icon: LucideIcons.x, tooltip: 'Close preview (I)', onTap: widget.onClose),
+                      ToolIcon(icon: LucideIcons.x, tooltip: tr.libClosePreviewI, onTap: widget.onClose),
                     ],
                   ),
                 ),
@@ -157,7 +174,9 @@ class _PreviewPanelState<T> extends ConsumerState<PreviewPanel<T>> with SingleTi
                   selected: tab.id,
                   onSelected: (id) => unawaited(ref.setPagePref('preview.tab', id)),
                 ),
-                Expanded(child: KeyedSubtree(key: ValueKey(tab.id), child: tab.content)),
+                Expanded(
+                  child: KeyedSubtree(key: ValueKey(tab.id), child: tab.content),
+                ),
               ],
             ),
           ),
@@ -169,7 +188,15 @@ class _PreviewPanelState<T> extends ConsumerState<PreviewPanel<T>> with SingleTi
 
 /// A 24-pt toolbar icon button (`variant="toolbar" size="icon"`).
 class ToolIcon extends StatefulWidget {
-  const ToolIcon({super.key, this.icon, this.glyph, required this.tooltip, required this.onTap, this.active = false, this.size = 24});
+  const ToolIcon({
+    super.key,
+    this.icon,
+    this.glyph,
+    required this.tooltip,
+    required this.onTap,
+    this.active = false,
+    this.size = 24,
+  });
 
   final IconData? icon;
   final LucideGlyph? glyph;
@@ -293,7 +320,10 @@ class _TabButtonState extends State<_TabButton> {
                 children: [
                   TextSpan(text: widget.tab.label),
                   if ((widget.tab.badge ?? 0) > 0)
-                    TextSpan(text: '  ${widget.tab.badge}', style: TextStyle(color: c.fgFaint, fontWeight: FontWeight.w400)),
+                    TextSpan(
+                      text: '  ${widget.tab.badge}',
+                      style: TextStyle(color: c.fgFaint, fontWeight: FontWeight.w400),
+                    ),
                 ],
               ),
               style: TextStyle(
@@ -347,7 +377,10 @@ class TonePill extends StatelessWidget {
             ),
             const SizedBox(width: 4),
           ],
-          Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: fg, height: 1)),
+          Text(
+            label,
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: fg, height: 1),
+          ),
         ],
       ),
     );
@@ -366,16 +399,16 @@ class PreviewInfo extends StatelessWidget {
     Widget label(String text) => Text(text, style: MamType.label(context));
     String by(DateTime? t, String who) => '${formatDateTime(t)}${who.isNotEmpty ? ' · $who' : ''}';
     final rows = <(String, String, bool)>[
-      ('Media ID', a.mediaId, true),
-      if (a.playable) ('Duration', smpte(a.durationSec, a.fps), true),
-      if (a.dimensions.isNotEmpty) ('Frame', '${a.dimensions}${a.aspect.isNotEmpty ? ' · ${a.aspect}' : ''}', true),
-      if (a.fps > 0) ('Frame rate', '${fpsLabel(a.fps)} fps', true),
-      if (a.channels > 0) ('Audio', '${a.channels} ch', false),
-      ('Format', [a.format, a.extension].where((s) => s.isNotEmpty).join(' · ').ifEmpty('—'), false),
-      if (a.bitrate > 0) ('Bitrate', formatBitrate(a.bitrate), false),
-      ('File size', formatBytesWeb(a.size), false),
-      ('Created', by(a.created, a.createdBy), false),
-      ('Updated', by(a.updated, a.updatedBy), false),
+      (tr.libMediaId, a.mediaId, true),
+      if (a.playable) (tr.libDuration, smpte(a.durationSec, a.fps), true),
+      if (a.dimensions.isNotEmpty) (tr.libFrame, '${a.dimensions}${a.aspect.isNotEmpty ? ' · ${a.aspect}' : ''}', true),
+      if (a.fps > 0) (tr.libFrameRate, '${fpsLabel(a.fps)} fps', true),
+      if (a.channels > 0) (tr.libAudio, '${a.channels} ch', false),
+      (tr.libFormat, [a.format, a.extension].where((s) => s.isNotEmpty).join(' · ').ifEmpty('—'), false),
+      if (a.bitrate > 0) (tr.libBitrate, formatBitrate(a.bitrate), false),
+      (tr.libFileSize, formatBytesWeb(a.size), false),
+      (tr.libCreated, by(a.created, a.createdBy), false),
+      (tr.libUpdated, by(a.updated, a.updatedBy), false),
     ];
     return SelectionArea(
       child: ListView(
@@ -388,21 +421,30 @@ class PreviewInfo extends StatelessWidget {
               if (a.tone != AssetTone.neutral) TonePill(label: a.toneLabel, tone: a.tone, dot: true),
               TonePill(label: kindMeta(a.kind).label),
               if (a.resolution.isNotEmpty) TonePill(label: a.resolution),
-              if (a.archived && a.toneLabel != 'Archived') const TonePill(label: 'Archived', info: true),
+              if (a.archived && a.toneLabel != tr.libArchived) TonePill(label: tr.libArchived, info: true),
             ],
           ),
           const SizedBox(height: 16),
-          label('Name'),
+          label(tr.libName),
           const SizedBox(height: 4),
-          Text(a.name, style: TextStyle(fontSize: MamType.sm, fontWeight: FontWeight.w500, color: c.fg)),
+          Text(
+            a.name,
+            style: TextStyle(fontSize: MamType.sm, fontWeight: FontWeight.w500, color: c.fg),
+          ),
           const SizedBox(height: 12),
-          label('Description'),
+          label(tr.libDescription),
           const SizedBox(height: 4),
           a.description.isNotEmpty
-              ? Text(a.description, style: TextStyle(fontSize: MamType.sm, color: c.fgMuted, height: 1.6))
-              : Text('No description', style: TextStyle(fontSize: MamType.sm, color: c.fgFaint)),
+              ? Text(
+                  a.description,
+                  style: TextStyle(fontSize: MamType.sm, color: c.fgMuted, height: 1.6),
+                )
+              : Text(
+                  tr.libNoDescription,
+                  style: TextStyle(fontSize: MamType.sm, color: c.fgFaint),
+                ),
           const SizedBox(height: 16),
-          label('Technical'),
+          label(tr.libTechnical),
           const SizedBox(height: 6),
           for (final (i, (k, v, mono)) in rows.indexed)
             Padding(
@@ -412,7 +454,12 @@ class PreviewInfo extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: 96,
-                    child: Text(k, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: MamType.sm, color: c.fgMuted)),
+                    child: Text(
+                      k,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: MamType.sm, color: c.fgMuted),
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -422,7 +469,11 @@ class PreviewInfo extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: mono
                           ? MamType.mono(size: MamType.sm, color: c.fg)
-                          : TextStyle(fontSize: MamType.sm, color: c.fg, fontFeatures: const [FontFeature.tabularFigures()]),
+                          : TextStyle(
+                              fontSize: MamType.sm,
+                              color: c.fg,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                            ),
                     ),
                   ),
                 ],

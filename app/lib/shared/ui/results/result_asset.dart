@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../shared/ui/strings.dart';
+
 import '../../../app/theme.dart';
 import '../../../core/formatters.dart';
 import '../lucide_icons.dart';
@@ -37,7 +39,7 @@ class ResultAsset {
     this.bitrate = 0,
     this.aspect = '',
     this.tone = AssetTone.neutral,
-    this.toneLabel = 'Available',
+    this.toneLabel = '',
     this.flags = const [],
     this.favorite = false,
     this.shortcut = false,
@@ -124,14 +126,14 @@ class ResultAsset {
 
 /// The label, icon and colour of a kind (the web's `TYPE_META`).
 ({String label, IconData icon, Color Function(MamColors) color}) kindMeta(ResultKind k) => switch (k) {
-  ResultKind.video => (label: 'Video', icon: LucideIcons.film, color: (c) => c.typeVideo),
-  ResultKind.image => (label: 'Image', icon: LucideIcons.image, color: (c) => c.typeImage),
-  ResultKind.audio => (label: 'Audio', icon: LucideIcons.music, color: (c) => c.typeAudio),
-  ResultKind.document => (label: 'Document', icon: LucideIcons.fileText, color: (c) => c.typeDoc),
-  ResultKind.graphics => (label: 'Graphics', icon: LucideIcons.layers, color: (c) => c.typeCg),
-  ResultKind.subtitle => (label: 'Subtitle', icon: LucideIcons.subtitles, color: (c) => c.typeCaption),
-  ResultKind.captions => (label: 'Captions', icon: LucideIcons.subtitles, color: (c) => c.typeCaption),
-  ResultKind.file => (label: 'File', icon: LucideIcons.file, color: (c) => c.fgFaint),
+  ResultKind.video => (label: tr.libVideo, icon: LucideIcons.film, color: (c) => c.typeVideo),
+  ResultKind.image => (label: tr.libImage, icon: LucideIcons.image, color: (c) => c.typeImage),
+  ResultKind.audio => (label: tr.libAudio, icon: LucideIcons.music, color: (c) => c.typeAudio),
+  ResultKind.document => (label: tr.libDocument, icon: LucideIcons.fileText, color: (c) => c.typeDoc),
+  ResultKind.graphics => (label: tr.libGraphics, icon: LucideIcons.layers, color: (c) => c.typeCg),
+  ResultKind.subtitle => (label: tr.libSubtitle, icon: LucideIcons.subtitles, color: (c) => c.typeCaption),
+  ResultKind.captions => (label: tr.libCaptions, icon: LucideIcons.subtitles, color: (c) => c.typeCaption),
+  ResultKind.file => (label: tr.libFile, icon: LucideIcons.file, color: (c) => c.fgFaint),
 };
 
 ResultKind resultKindOf(String type) => switch (type) {

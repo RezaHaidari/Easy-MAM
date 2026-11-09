@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import '../../shared/ui/strings.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -106,7 +108,10 @@ class _CloudAssetMediaState extends ConsumerState<CloudAssetMedia> {
     final player = _player;
     if (!a.ready) {
       return Center(
-        child: Text('Processing', style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: MamType.sm)),
+        child: Text(
+          tr.libProcessing,
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: MamType.sm),
+        ),
       );
     }
     if (player != null) {
@@ -138,7 +143,7 @@ class _CloudAssetMediaState extends ConsumerState<CloudAssetMedia> {
             bottom: 12,
             child: MamButton(
               icon: LucideIcons.eye,
-              label: 'Quick Look',
+              label: tr.libQuickLook2,
               size: MamButtonSize.sm,
               onPressed: _busy ? null : () => unawaited(_quickLook()),
             ),
@@ -184,40 +189,47 @@ class _CloudPreviewMarksState extends ConsumerState<CloudPreviewMarks> {
     }
     final name = await promptText(
       context,
-      title: marker ? 'Add marker' : 'Name the trim',
-      hint: 'Name',
-      confirmLabel: 'Add',
+      title: marker ? tr.libAddMarker : tr.libNameTheTrim,
+      hint: tr.libName,
+      confirmLabel: tr.libAdd,
     );
     if (name == null || !mounted) return;
     final mark = marker
-        ? CloudMark(id: 0, name: name.isEmpty ? 'Marker' : name, start: at, marker: true)
-        : CloudMark(id: 0, name: name.isEmpty ? 'Trim' : name, start: _in! < at ? _in! : at, end: _in! < at ? at : _in!);
+        ? CloudMark(id: 0, name: name.isEmpty ? tr.libMarker : name, start: at, marker: true)
+        : CloudMark(
+            id: 0,
+            name: name.isEmpty ? tr.libTrim : name,
+            start: _in! < at ? _in! : at,
+            end: _in! < at ? at : _in!,
+          );
     setState(() => _in = null);
     final error = await ref.read(cloudAssetDetailsProvider(widget.asset.id).notifier).saveMark(mark);
     if (error != null && mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
   }
 
   List<MamMenuEntry> _menu(CloudMark m) => [
-    MamMenuItem(label: 'Play from here', icon: LucideIcons.play, onSelect: () => _seek(m)),
+    MamMenuItem(label: tr.libPlayFromHere, icon: LucideIcons.play, onSelect: () => _seek(m)),
     MamMenuItem(
-      label: 'Rename',
+      label: tr.libRename,
       icon: LucideIcons.pencil,
       onSelect: () async {
-        final name = await promptText(context, title: 'Rename', initial: m.name, confirmLabel: 'Rename');
+        final name = await promptText(context, title: tr.libRename, initial: m.name, confirmLabel: tr.libRename);
         if (name == null || name.isEmpty || !mounted) return;
         await ref
             .read(cloudAssetDetailsProvider(widget.asset.id).notifier)
-            .saveMark(CloudMark(id: m.id, name: name, start: m.start, end: m.end, description: m.description, marker: m.marker));
+            .saveMark(
+              CloudMark(id: m.id, name: name, start: m.start, end: m.end, description: m.description, marker: m.marker),
+            );
       },
     ),
     MamMenuItem(
-      label: 'Copy timecode',
+      label: tr.libCopyTimecode,
       icon: LucideIcons.copy,
       onSelect: () => unawaited(Clipboard.setData(ClipboardData(text: smpte(m.start, _fps)))),
     ),
     const MamMenuSeparator(),
     MamMenuItem(
-      label: 'Delete',
+      label: tr.libDelete,
       icon: LucideIcons.trash2,
       danger: true,
       onSelect: () => unawaited(ref.read(cloudAssetDetailsProvider(widget.asset.id).notifier).deleteMark(m)),
@@ -242,18 +254,23 @@ class _CloudPreviewMarksState extends ConsumerState<CloudPreviewMarks> {
             children: [
               Expanded(
                 child: Tooltip(
-                  message: 'Add a marker at the playhead (M)',
-                  child: _IconLabelButton(icon: LucideIcons.bookmark, iconColor: c.warn, label: 'Add marker', onTap: () => unawaited(_add(marker: true))),
+                  message: tr.libAddAMarkerAtThePlayhead,
+                  child: _IconLabelButton(
+                    icon: LucideIcons.bookmark,
+                    iconColor: c.warn,
+                    label: tr.libAddMarker,
+                    onTap: () => unawaited(_add(marker: true)),
+                  ),
                 ),
               ),
               const SizedBox(width: 6),
               Expanded(
                 child: Tooltip(
-                  message: _in == null ? 'Set the in point here (I); then set the out point (O)' : 'Set the out point here and name the trim (O)',
+                  message: _in == null ? tr.libSetTheInPointHereI : tr.libSetTheOutPointHereAnd,
                   child: _IconLabelButton(
                     icon: LucideIcons.scissors,
                     iconColor: c.typeVideo,
-                    label: _in == null ? 'Start trim' : 'End trim',
+                    label: _in == null ? tr.libStartTrim : tr.libEndTrim,
                     onTap: () => unawaited(_add(marker: false)),
                   ),
                 ),
@@ -268,7 +285,7 @@ class _CloudPreviewMarksState extends ConsumerState<CloudPreviewMarks> {
               ? Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 32),
                   child: Text(
-                    'No markers or trims yet. Use the buttons above or I, O and M in the player.',
+                    tr.libNoMarkersOrTrimsYetUse,
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: MamType.sm, color: c.fgFaint),
                   ),
@@ -276,7 +293,12 @@ class _CloudPreviewMarksState extends ConsumerState<CloudPreviewMarks> {
               : ListView.separated(
                   itemCount: sorted.length,
                   separatorBuilder: (_, _) => Divider(height: 1, color: c.line.withValues(alpha: 0.6)),
-                  itemBuilder: (context, i) => _MarkRow(mark: sorted[i], fps: _fps, onPlay: () => _seek(sorted[i]), menu: () => _menu(sorted[i])),
+                  itemBuilder: (context, i) => _MarkRow(
+                    mark: sorted[i],
+                    fps: _fps,
+                    onPlay: () => _seek(sorted[i]),
+                    menu: () => _menu(sorted[i]),
+                  ),
                 ),
         ),
       ],
@@ -305,7 +327,12 @@ class _IconLabelButton extends StatelessWidget {
             Icon(icon, size: 14, color: iconColor),
             const SizedBox(width: 6),
             Flexible(
-              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: MamType.sm, fontWeight: FontWeight.w500, color: c.controlFg)),
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: MamType.sm, fontWeight: FontWeight.w500, color: c.controlFg),
+              ),
             ),
           ],
         ),
@@ -346,15 +373,29 @@ class _MarkRowState extends State<_MarkRow> {
             color: _hover ? c.surface4 : null,
             child: Row(
               children: [
-                Icon(m.marker ? LucideIcons.bookmark : LucideIcons.scissors, size: 14, color: m.marker ? c.warn : c.typeVideo),
+                Icon(
+                  m.marker ? LucideIcons.bookmark : LucideIcons.scissors,
+                  size: 14,
+                  color: m.marker ? c.warn : c.typeVideo,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(m.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: MamType.sm, color: c.fg)),
+                      Text(
+                        m.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: MamType.sm, color: c.fg),
+                      ),
                       if (m.description.isNotEmpty)
-                        Text(m.description, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: MamType.xs, color: c.fgFaint)),
+                        Text(
+                          m.description,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+                        ),
                     ],
                   ),
                 ),
@@ -362,19 +403,32 @@ class _MarkRowState extends State<_MarkRow> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(smpte(m.start, widget.fps), style: MamType.mono(size: MamType.xs, color: c.fgMuted)),
-                    if (!m.marker) Text(smpte(m.duration, widget.fps), style: MamType.mono(size: MamType.xs, color: c.fgFaint)),
+                    Text(
+                      smpte(m.start, widget.fps),
+                      style: MamType.mono(size: MamType.xs, color: c.fgMuted),
+                    ),
+                    if (!m.marker)
+                      Text(
+                        smpte(m.duration, widget.fps),
+                        style: MamType.mono(size: MamType.xs, color: c.fgFaint),
+                      ),
                   ],
                 ),
                 const SizedBox(width: 10),
-                Opacity(opacity: _hover ? 1 : 0, child: Icon(LucideIcons.play, size: 14, color: c.fgFaint)),
+                Opacity(
+                  opacity: _hover ? 1 : 0,
+                  child: Icon(LucideIcons.play, size: 14, color: c.fgFaint),
+                ),
                 const SizedBox(width: 4),
                 Opacity(
                   opacity: _hover ? 1 : 0,
                   child: Builder(
                     builder: (b) => GestureDetector(
                       onTap: () => unawaited(showMamMenuAt(b, entries: widget.menu(), alignEnd: true)),
-                      child: SizedBox.square(dimension: 24, child: Icon(LucideIcons.moreHorizontal, size: 16, color: c.fgFaint)),
+                      child: SizedBox.square(
+                        dimension: 24,
+                        child: Icon(LucideIcons.moreHorizontal, size: 16, color: c.fgFaint),
+                      ),
                     ),
                   ),
                 ),

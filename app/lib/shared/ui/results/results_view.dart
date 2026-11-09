@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../shared/ui/strings.dart';
+
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../layout/breakpoints.dart';
@@ -387,20 +389,20 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
     final sort = _sortValue;
     return [
       MamSubmenu(
-        label: 'View',
+        label: tr.libView,
         icon: LucideIcons.layoutGrid,
         items: [
           for (final (m, label, key) in [
-            (ResultsMode.grid, 'Grid', '1'),
-            (ResultsMode.justified, 'Photo wall', '2'),
-            (ResultsMode.list, 'List', '3'),
-            (ResultsMode.filmstrip, 'Filmstrip', '4'),
+            (ResultsMode.grid, tr.libGrid, '1'),
+            (ResultsMode.justified, tr.libPhotoWall, '2'),
+            (ResultsMode.list, tr.libList, '3'),
+            (ResultsMode.filmstrip, tr.libFilmstripMenu, '4'),
           ])
             MamMenuItem(label: label, shortcut: key, checked: mode == m, onSelect: () => _setMode(m)),
         ],
       ),
       MamSubmenu(
-        label: 'Sort by',
+        label: tr.libSortBy,
         icon: LucideIcons.rows,
         items: [
           for (final s in ResultsSort.values)
@@ -413,7 +415,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
       ),
       if (mode == ResultsMode.grid || mode == ResultsMode.justified)
         MamSubmenu(
-          label: 'Thumbnail size',
+          label: tr.libThumbnailSize,
           icon: LucideIcons.image,
           items: [
             for (final z in CardSize.values)
@@ -421,16 +423,16 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
           ],
         ),
       MamMenuItem(
-        label: 'Show names under thumbnails',
+        label: tr.libShowNamesUnderThumbnails,
         checked: ws.cardLabels,
         onSelect: () => unawaited(ref.setWorkspace({'card_labels': !ws.cardLabels})),
       ),
       const MamMenuSeparator(),
-      MamMenuItem(label: 'Select all', shortcut: 'Ctrl+A', disabled: _items.isEmpty, onSelect: _selectAll),
+      MamMenuItem(label: tr.libSelectAll, shortcut: 'Ctrl+A', disabled: _items.isEmpty, onSelect: _selectAll),
       if (_sel.isNotEmpty)
-        MamMenuItem(label: 'Clear selection', shortcut: 'Esc', onSelect: () => _sel.replace(const {})),
+        MamMenuItem(label: tr.libClearSelection, shortcut: 'Esc', onSelect: () => _sel.replace(const {})),
       MamMenuItem(
-        label: _previewOpen ? 'Hide preview panel' : 'Show preview panel',
+        label: _previewOpen ? tr.libHidePreviewPanel : tr.libShowPreviewPanel,
         icon: LucideIcons.eye,
         shortcut: 'I',
         onSelect: _togglePreview,
@@ -597,14 +599,14 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
               Builder(
                 builder: (b) => button(
                   LucideIcons.download,
-                  'Download',
+                  tr.libDownload,
                   any ? () => unawaited(showMamMenuAt(b, entries: a.downloadEntries(selected))) : null,
                 ),
               ),
-              button(LucideIcons.star, 'Favorite', any ? () => a.toggleFavorite(selected) : null),
-              button(LucideIcons.folderInput, 'Move', any ? () => unawaited(a.move(selected)) : null),
-              button(LucideIcons.files, 'Copy to', any ? () => unawaited(a.copyTo(selected)) : null),
-              button(LucideIcons.trash2, 'Delete', any ? () => unawaited(a.remove(selected)) : null, danger: true),
+              button(LucideIcons.star, tr.libFavorite, any ? () => a.toggleFavorite(selected) : null),
+              button(LucideIcons.folderInput, tr.libMove, any ? () => unawaited(a.move(selected)) : null),
+              button(LucideIcons.files, tr.libCopyTo, any ? () => unawaited(a.copyTo(selected)) : null),
+              button(LucideIcons.trash2, tr.libDelete, any ? () => unawaited(a.remove(selected)) : null, danger: true),
             ],
           ),
         ),
@@ -679,16 +681,16 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
                   const SizedBox.square(dimension: 12, child: CircularProgressIndicator(strokeWidth: 1.5)),
                   const SizedBox(width: 8),
                   Text(
-                    'Loading more…',
+                    tr.libLoadingMore,
                     style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
                   ),
                 ],
               )
             : widget.hasMore
-            ? MamButton(label: 'Load more', size: MamButtonSize.sm, onPressed: widget.loadMore)
+            ? MamButton(label: tr.libLoadMore, size: MamButtonSize.sm, onPressed: widget.loadMore)
             : loaded > 0
             ? Text(
-                'All $loaded results shown',
+                tr.libAllNResultsShown(loaded),
                 style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
               )
             : null,
@@ -983,7 +985,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
       GridColumn(
         id: 'thumb',
         header: '',
-        label: 'Thumbnail',
+        label: tr.libThumbnail,
         width: 72,
         sortable: false,
         resizable: false,
@@ -1001,7 +1003,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
       ),
       GridColumn(
         id: 'name',
-        header: 'Name',
+        header: tr.libName,
         width: 320,
         text: (a) => widget.asset(a).name,
         cell: (context, a) {
@@ -1026,10 +1028,10 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
           );
         },
       ),
-      GridColumn(id: 'id', header: 'Media ID', width: 130, mono: true, text: (a) => widget.asset(a).mediaId),
+      GridColumn(id: 'id', header: tr.libMediaId, width: 130, mono: true, text: (a) => widget.asset(a).mediaId),
       GridColumn(
         id: 'type',
-        header: 'Type',
+        header: tr.libType,
         width: 104,
         text: (a) => kindMeta(widget.asset(a).kind).label,
         cell: (context, a) {
@@ -1045,7 +1047,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
       ),
       GridColumn(
         id: 'duration',
-        header: 'Duration',
+        header: tr.libDuration,
         width: 112,
         mono: true,
         align: TextAlign.end,
@@ -1057,7 +1059,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
       ),
       GridColumn(
         id: 'res',
-        header: 'Resolution',
+        header: tr.libResolution,
         width: 120,
         sortValue: (a) => widget.asset(a).height,
         text: (a) => '${widget.asset(a).dimensions} ${widget.asset(a).resolution}'.trim(),
@@ -1079,7 +1081,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
       ),
       GridColumn(
         id: 'fps',
-        header: 'FPS',
+        header: tr.libFps,
         width: 64,
         mono: true,
         align: TextAlign.end,
@@ -1088,13 +1090,13 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
       ),
       GridColumn(
         id: 'format',
-        header: 'Format',
+        header: tr.libFormat,
         width: 90,
         text: (a) => widget.asset(a).format.isNotEmpty ? widget.asset(a).format : widget.asset(a).extension,
       ),
       GridColumn(
         id: 'size',
-        header: 'Size',
+        header: tr.libSize,
         width: 90,
         mono: true,
         align: TextAlign.end,
@@ -1103,13 +1105,13 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
       ),
       GridColumn(
         id: 'created',
-        header: 'Created',
+        header: tr.libCreated,
         width: 150,
         mono: true,
         sortValue: (a) => widget.asset(a).created?.millisecondsSinceEpoch ?? 0,
         text: (a) => formatDateTime(widget.asset(a).created),
       ),
-      GridColumn(id: 'by', header: 'Created by', width: 120, text: (a) => widget.asset(a).createdBy),
+      GridColumn(id: 'by', header: tr.libCreatedBy, width: 120, text: (a) => widget.asset(a).createdBy),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1193,14 +1195,14 @@ class _Nav {
 
 /// "Best match" (or "Default order" for unranked lists), "Newest first" …
 String sortLabel(ResultsSort s, {required bool ranked}) => switch (s) {
-  ResultsSort.relevance => ranked ? 'Best match' : 'Default order',
-  ResultsSort.newest => 'Newest first',
-  ResultsSort.oldest => 'Oldest first',
-  ResultsSort.name => 'Name A–Z',
-  ResultsSort.nameDesc => 'Name Z–A',
-  ResultsSort.longest => 'Longest first',
-  ResultsSort.shortest => 'Shortest first',
-  ResultsSort.largest => 'Largest file first',
+  ResultsSort.relevance => ranked ? tr.libBestMatch : tr.libDefaultOrder,
+  ResultsSort.newest => tr.libNewestFirst,
+  ResultsSort.oldest => tr.libOldestFirst,
+  ResultsSort.name => tr.libNameAZ,
+  ResultsSort.nameDesc => tr.libNameZA,
+  ResultsSort.longest => tr.libLongestFirst,
+  ResultsSort.shortest => tr.libShortestFirst,
+  ResultsSort.largest => tr.libLargestFileFirst,
 };
 
 /// The results toolbar (`Toolbar`): heading, count, sort, view switch, size slider, preview.
@@ -1260,15 +1262,15 @@ class _Toolbar extends StatelessWidget {
                     const SizedBox.square(dimension: 12, child: CircularProgressIndicator(strokeWidth: 1.5)),
                     const SizedBox(width: 6),
                     Text(
-                      'Searching…',
+                      tr.libSearching,
                       style: TextStyle(fontSize: MamType.sm, color: c.fgMuted),
                     ),
                   ],
                 )
               : Text(
-                  '${_thousands(total)} results',
+                  tr.libNResults(_thousands(total)),
                   style: MamType.mono(size: MamType.sm, color: c.fgMuted),
-                  semanticsLabel: '$total results',
+                  semanticsLabel: tr.libNResults2(total),
                 ),
           const SizedBox(width: 8),
           // A narrow bar scrolls its controls, as the web's does.
@@ -1290,14 +1292,14 @@ class _Toolbar extends StatelessWidget {
                   MamSelect<ResultsSort>(
                     value: sort,
                     width: 160,
-                    tooltip: 'Sort',
+                    tooltip: tr.libSort,
                     options: [for (final s in ResultsSort.values) (s, sortLabel(s, ranked: ranked))],
                     onChanged: onSort,
                   ),
                   if (partial) ...[
                     const SizedBox(width: 6),
                     Tooltip(
-                      message: 'The server ranks search results; sorting applies to the $loaded results loaded so far.',
+                      message: tr.libTheServerRanksSearchResultsSorting(loaded),
                       child: Icon(LucideIcons.info, size: 14, color: c.fgFaint),
                     ),
                   ],
@@ -1305,22 +1307,22 @@ class _Toolbar extends StatelessWidget {
                   MamSegmented<ResultsMode>(
                     selected: mode,
                     onChanged: onMode,
-                    segments: const [
+                    segments: [
                       MamSegment(
                         value: ResultsMode.grid,
-                        iconWidget: LucideIcon(LucideGlyph.grid2x2),
-                        tooltip: 'Grid (1)',
+                        iconWidget: const LucideIcon(LucideGlyph.grid2x2),
+                        tooltip: tr.libGrid2,
                       ),
                       MamSegment(
                         value: ResultsMode.justified,
-                        iconWidget: LucideIcon(LucideGlyph.images),
-                        tooltip: 'Photo wall (2)',
+                        iconWidget: const LucideIcon(LucideGlyph.images),
+                        tooltip: tr.libPhotoWall2,
                       ),
-                      MamSegment(value: ResultsMode.list, icon: LucideIcons.layoutList, tooltip: 'List (3)'),
+                      MamSegment(value: ResultsMode.list, icon: LucideIcons.layoutList, tooltip: tr.libList2),
                       MamSegment(
                         value: ResultsMode.filmstrip,
-                        iconWidget: LucideIcon(LucideGlyph.rows3),
-                        tooltip: 'Filmstrip (4)',
+                        iconWidget: const LucideIcon(LucideGlyph.rows3),
+                        tooltip: tr.libFilmstrip,
                       ),
                     ],
                   ),
@@ -1334,7 +1336,7 @@ class _Toolbar extends StatelessWidget {
                       dimension: 28,
                       child: MamButton.icon(
                         icon: LucideIcons.eye,
-                        tooltip: previewOpen ? 'Hide preview (I)' : 'Show preview (I)',
+                        tooltip: previewOpen ? tr.libHidePreviewI : tr.libShowPreviewI,
                         active: previewOpen,
                         onPressed: onPreview,
                       ),
@@ -1362,7 +1364,7 @@ class _SizeSlider extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.mam;
     return Tooltip(
-      message: 'Thumbnail size (+ / −)',
+      message: tr.libThumbnailSize2,
       waitDuration: MamMotion.tooltip,
       child: SizedBox(
         width: 80,
@@ -1444,20 +1446,20 @@ class _BatchBar<T> extends StatelessWidget {
             dimension: 24,
             child: MamButton.icon(
               icon: LucideIcons.x,
-              tooltip: 'Clear selection',
+              tooltip: tr.libClearSelection,
               size: MamButtonSize.sm,
               onPressed: onClear,
             ),
           ),
           const SizedBox(width: 4),
           Text(
-            '$count selected',
+            tr.libNSelected(count),
             style: TextStyle(fontSize: MamType.sm, fontWeight: FontWeight.w600, color: c.fg),
           ),
           const SizedBox(width: 8),
           if (!allSelected)
             MamButton(
-              label: 'Select all',
+              label: tr.libSelectAll,
               variant: MamButtonVariant.ghost,
               size: MamButtonSize.sm,
               onPressed: onSelectAll,
@@ -1471,12 +1473,12 @@ class _BatchBar<T> extends StatelessWidget {
               child: Row(
                 children: [
                   for (final w in [
-                    button(LucideIcons.eye, 'Quick look', none ? null : onQuickLook, show: sm),
+                    button(LucideIcons.eye, tr.libQuickLook, none ? null : onQuickLook, show: sm),
                     Builder(
                       builder: (b) => MamButton(
                         icon: LucideIcons.download,
-                        label: sm ? 'Download' : null,
-                        tooltip: sm ? null : 'Download',
+                        label: sm ? tr.libDownload : null,
+                        tooltip: sm ? null : tr.libDownload,
                         trailingIcon: sm ? LucideIcons.chevronDown : null,
                         size: MamButtonSize.sm,
                         onPressed: none
@@ -1486,23 +1488,28 @@ class _BatchBar<T> extends StatelessWidget {
                       ),
                     ),
                     if (share != null)
-                      Builder(builder: (b) => button(LucideIcons.share2, 'Share', () => share(b), show: sm)),
+                      Builder(builder: (b) => button(LucideIcons.share2, tr.libShare, () => share(b), show: sm)),
                     button(
                       LucideIcons.folderInput,
-                      'Move',
+                      tr.libMove,
                       none ? null : () => unawaited(actions.move(assets)),
                       show: sm,
                     ),
                     button(
                       LucideIcons.files,
-                      'Copy to',
+                      tr.libCopyTo,
                       none ? null : () => unawaited(actions.copyTo(assets)),
                       show: sm,
                     ),
-                    button(LucideIcons.star, 'Favorite', none ? null : () => actions.toggleFavorite(assets), show: lg),
+                    button(
+                      LucideIcons.star,
+                      tr.libFavorite,
+                      none ? null : () => actions.toggleFavorite(assets),
+                      show: lg,
+                    ),
                     button(
                       LucideIcons.trash2,
-                      'Delete',
+                      tr.libDelete,
                       none ? null : () => unawaited(actions.remove(assets)),
                       show: sm,
                       danger: true,

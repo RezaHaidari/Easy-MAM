@@ -1,12 +1,21 @@
 import 'package:flutter/material.dart';
 
+import '../../../shared/ui/strings.dart';
+
 import '../inline_name.dart';
 import '../mam_menu.dart';
 import 'result_cards.dart';
 
 /// A folder among results (the library's folders, before its assets).
 class FolderEntry {
-  const FolderEntry({required this.id, required this.name, this.color, this.locked = false, this.watching = false, this.parent = 0});
+  const FolderEntry({
+    required this.id,
+    required this.name,
+    this.color,
+    this.locked = false,
+    this.watching = false,
+    this.parent = 0,
+  });
 
   final int id;
   final String name;
@@ -97,7 +106,11 @@ class FolderTile extends StatelessWidget {
         name: draft.name,
         selected: false,
         compact: compact,
-        nameField: InlineFolderName(initial: draft.name, onCommit: (n) => draft.onCommit(n.isEmpty ? draft.name : n), onCancel: draft.onCancel),
+        nameField: InlineFolderName(
+          initial: draft.name,
+          onCommit: (n) => draft.onCommit(n.isEmpty ? draft.name : n),
+          onCancel: draft.onCancel,
+        ),
       );
     }
     final f = folder!;
@@ -121,7 +134,7 @@ class FolderTile extends StatelessWidget {
     Widget w = items.dropTarget == null ? card(false) : items.dropTarget!(f, card);
     if (items.draggable != null && !editing) w = items.draggable!(f, w);
     return Semantics(
-      label: 'Folder ${f.name}',
+      label: tr.libFolderN(f.name),
       selected: selected,
       child: MamContextMenu(
         enabled: !editing,

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../shared/ui/strings.dart';
+
 import '../../../app/theme.dart';
 import '../lucide_icons.dart';
 import '../mam_button.dart';
@@ -25,7 +27,8 @@ Future<void> showQuickLook<T>(
     barrierDismissible: false,
     transitionDuration: MamMotion.of(context, MamMotion.fade),
     reverseTransitionDuration: MamMotion.of(context, MamMotion.fade),
-    pageBuilder: (context, _, _) => QuickLook<T>(items: items, index: index, asset: asset, media: media, onOpen: onOpen, onIndex: onIndex),
+    pageBuilder: (context, _, _) =>
+        QuickLook<T>(items: items, index: index, asset: asset, media: media, onOpen: onOpen, onIndex: onIndex),
     transitionsBuilder: (context, animation, _, child) => FadeTransition(opacity: animation, child: child),
   ),
 );
@@ -129,7 +132,7 @@ class _QuickLookState<T> extends State<QuickLook<T>> {
       scopesRoute: true,
       explicitChildNodes: true,
       namesRoute: true,
-      label: 'Quick look: ${a.name}',
+      label: tr.libQuickLookN(a.name),
       child: Material(
         color: Colors.black.withValues(alpha: 0.95),
         child: SafeArea(
@@ -158,15 +161,26 @@ class _QuickLookState<T> extends State<QuickLook<T>> {
                           const SizedBox(width: 12),
                           for (final (i, f) in facts.indexed) ...[
                             if (i > 0) const SizedBox(width: 12),
-                            Text(f, style: MamType.mono(size: MamType.xs, color: white60)),
+                            Text(
+                              f,
+                              style: MamType.mono(size: MamType.xs, color: white60),
+                            ),
                           ],
                         ],
                         const SizedBox(width: 12),
-                        Text('${_i + 1} / ${widget.items.length}', style: MamType.mono(size: MamType.xs, color: white60)),
+                        Text(
+                          '${_i + 1} / ${widget.items.length}',
+                          style: MamType.mono(size: MamType.xs, color: white60),
+                        ),
                         const SizedBox(width: 12),
-                        MamButton.primary(label: 'Open', icon: LucideIcons.externalLink, size: MamButtonSize.sm, onPressed: _open),
+                        MamButton.primary(
+                          label: tr.libOpen,
+                          icon: LucideIcons.externalLink,
+                          size: MamButtonSize.sm,
+                          onPressed: _open,
+                        ),
                         const SizedBox(width: 12),
-                        _RoundButton(icon: LucideIcons.x, label: 'Close', size: 32, round: false, onTap: _close),
+                        _RoundButton(icon: LucideIcons.x, label: tr.libClose, size: 32, round: false, onTap: _close),
                       ],
                     ),
                   ),
@@ -182,7 +196,11 @@ class _QuickLookState<T> extends State<QuickLook<T>> {
                           top: 0,
                           bottom: 0,
                           child: Center(
-                            child: _RoundButton(icon: LucideIcons.chevronLeft, label: 'Previous', onTap: () => _go(_i - 1)),
+                            child: _RoundButton(
+                              icon: LucideIcons.chevronLeft,
+                              label: tr.libPrevious,
+                              onTap: () => _go(_i - 1),
+                            ),
                           ),
                         ),
                       if (_i < widget.items.length - 1)
@@ -191,7 +209,11 @@ class _QuickLookState<T> extends State<QuickLook<T>> {
                           top: 0,
                           bottom: 0,
                           child: Center(
-                            child: _RoundButton(icon: LucideIcons.chevronRight, label: 'Next', onTap: () => _go(_i + 1)),
+                            child: _RoundButton(
+                              icon: LucideIcons.chevronRight,
+                              label: tr.libNext,
+                              onTap: () => _go(_i + 1),
+                            ),
                           ),
                         ),
                     ],
@@ -203,12 +225,15 @@ class _QuickLookState<T> extends State<QuickLook<T>> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       for (final (i, hint) in [
-                        a.playable ? 'Alt+← / → or Page Up / Down: previous / next' : '← / →: previous / next',
-                        'Enter: open',
-                        'Esc: close',
+                        a.playable ? tr.libAltOrPageUpDownPrevious : tr.libPreviousNext,
+                        tr.libEnterOpen,
+                        tr.libEscClose,
                       ].indexed) ...[
                         if (i > 0) const SizedBox(width: 16),
-                        Text(hint, style: TextStyle(fontSize: MamType.xs, color: Colors.white.withValues(alpha: 0.5))),
+                        Text(
+                          hint,
+                          style: TextStyle(fontSize: MamType.xs, color: Colors.white.withValues(alpha: 0.5)),
+                        ),
                       ],
                     ],
                   ),
