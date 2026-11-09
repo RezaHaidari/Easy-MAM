@@ -241,3 +241,53 @@ String applySuggestion(String query, String insert) {
   final head = i < 0 ? '' : query.substring(0, i + 1);
   return '$head$insert${insert.endsWith(':') ? '' : ' '}';
 }
+
+// ---- editing a query's filters (the filter panel) ----------------------------------------
+
+final _tokenAt = RegExp(r'''(\w+):("[^"]*"|\S*)''');
+
+String _unquote(String v) => v.length >= 2 && v.startsWith('"') && v.endsWith('"') ? v.substring(1, v.length - 1) : v;
+
+String _tidy(String q) => q.replaceAll(RegExp(r'\s+'), ' ').trim();
+
+/// The value of the first token of [query] whose key is one of [keys] (quotes removed).
+String? tokenValue(String query, Set<String> keys) {
+  for (final m in _tokenAt.allMatches(query)) {
+    if (keys.contains(m.group(1)!.toLowerCase())) return _unquote(m.group(2)!);
+  }
+  return null;
+}
+
+/// [query] without its tokens of [keys] (all of them, or only those with a value in
+/// [values]), then with `key:value` added when [value] is given (quoted when it has spaces).
+String withToken(String query, Set<String> keys, String key, String? value, {Set<String>? values}) {
+  final rest = query.replaceAllMapped(_tokenAt, (m) {
+    final k = m.group(1)!.toLowerCase();
+    if (!keys.contains(k)) return m.group(0)!;
+    if (values != null && !values.contains(_unquote(m.group(2)!).toLowerCase())) return m.group(0)!;
+    return ' ';
+  });
+  final v = value?.trim() ?? '';
+  if (v.isEmpty) return _tidy(rest);
+  return _tidy('$rest $key:${v.contains(' ') ? '"$v"' : v}');
+}
+
+/// Whether [query] asks for items with [flag] (`has:`), without it (`no:`), or either (null).
+bool? hasFlag(String query, String flag) {
+  for (final m in _tokenAt.allMatches(query)) {
+    if (_unquote(m.group(2)!).toLowerCase() != flag) continue;
+    switch (m.group(1)!.toLowerCase()) {
+      case 'has':
+        return true;
+      case 'no':
+        return false;
+    }
+  }
+  return null;
+}
+
+/// [query] asking for items with [flag] ([on] true), without it (false), or either (null).
+String withHasFlag(String query, String flag, bool? on) {
+  final rest = withToken(query, const {'has', 'no'}, '', null, values: {flag});
+  return on == null ? rest : _tidy('$rest ${on ? 'has' : 'no'}:$flag');
+}

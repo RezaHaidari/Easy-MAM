@@ -4412,4 +4412,108 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cloudMailSetUp => 'Set up a mail server';
+
+  @override
+  String get searchFilters => 'Filters';
+
+  @override
+  String get searchFiltersReset => 'Reset';
+
+  @override
+  String get searchFiltersShowHide => 'Show or hide the filters';
+
+  @override
+  String searchShowResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count results',
+      one: 'Show 1 result',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filterSearchIn => 'Search in';
+
+  @override
+  String get filterDateAdded => 'Date added';
+
+  @override
+  String get filterThisWeek => 'This week';
+
+  @override
+  String get filterThisMonth => 'This month';
+
+  @override
+  String get filterThisYear => 'This year';
+
+  @override
+  String get filterDuration => 'Duration';
+
+  @override
+  String get filterUnder30s => 'Under 30 s';
+
+  @override
+  String get filter30sTo2m => '30 s – 2 min';
+
+  @override
+  String get filter2mTo10m => '2 – 10 min';
+
+  @override
+  String get filterOver10m => 'Over 10 min';
+
+  @override
+  String get filterFrom => 'From';
+
+  @override
+  String get filterTo => 'To';
+
+  @override
+  String get filterDurationHint => 'Seconds, or m:ss. Press Enter to apply.';
+
+  @override
+  String get filterResolution => 'Resolution';
+
+  @override
+  String get filterAspect => 'Aspect ratio';
+
+  @override
+  String get filterLandscape => 'Landscape';
+
+  @override
+  String get filterPortrait => 'Portrait';
+
+  @override
+  String get filterSquare => 'Square';
+
+  @override
+  String get filterMediaState => 'Media state';
+
+  @override
+  String get filterHasScript => 'Script (described)';
+
+  @override
+  String get filterHasPoster => 'Thumbnail';
+
+  @override
+  String get filterCollection => 'Collection';
+
+  @override
+  String get filterFavoritesOnly => 'Favorites only';
+
+  @override
+  String get filterWords => 'Words';
+
+  @override
+  String get filterFileName => 'File name';
+
+  @override
+  String get filterSpoken => 'Spoken words';
+
+  @override
+  String get filterWordsHint => 'Press Enter to apply.';
+
+  @override
+  String get filterLabelType => 'Type';
 }

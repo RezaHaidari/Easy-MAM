@@ -7662,6 +7662,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set up a mail server'**
   String get cloudMailSetUp;
+
+  /// No description provided for @searchFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get searchFilters;
+
+  /// No description provided for @searchFiltersReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get searchFiltersReset;
+
+  /// No description provided for @searchFiltersShowHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Show or hide the filters'**
+  String get searchFiltersShowHide;
+
+  /// No description provided for @searchShowResults.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 result} other{Show {count} results}}'**
+  String searchShowResults(int count);
+
+  /// No description provided for @filterSearchIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in'**
+  String get filterSearchIn;
+
+  /// No description provided for @filterDateAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Date added'**
+  String get filterDateAdded;
+
+  /// No description provided for @filterThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get filterThisWeek;
+
+  /// No description provided for @filterThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get filterThisMonth;
+
+  /// No description provided for @filterThisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get filterThisYear;
+
+  /// No description provided for @filterDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get filterDuration;
+
+  /// No description provided for @filterUnder30s.
+  ///
+  /// In en, this message translates to:
+  /// **'Under 30 s'**
+  String get filterUnder30s;
+
+  /// No description provided for @filter30sTo2m.
+  ///
+  /// In en, this message translates to:
+  /// **'30 s – 2 min'**
+  String get filter30sTo2m;
+
+  /// No description provided for @filter2mTo10m.
+  ///
+  /// In en, this message translates to:
+  /// **'2 – 10 min'**
+  String get filter2mTo10m;
+
+  /// No description provided for @filterOver10m.
+  ///
+  /// In en, this message translates to:
+  /// **'Over 10 min'**
+  String get filterOver10m;
+
+  /// No description provided for @filterFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get filterFrom;
+
+  /// No description provided for @filterTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get filterTo;
+
+  /// No description provided for @filterDurationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Seconds, or m:ss. Press Enter to apply.'**
+  String get filterDurationHint;
+
+  /// No description provided for @filterResolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolution'**
+  String get filterResolution;
+
+  /// No description provided for @filterAspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Aspect ratio'**
+  String get filterAspect;
+
+  /// No description provided for @filterLandscape.
+  ///
+  /// In en, this message translates to:
+  /// **'Landscape'**
+  String get filterLandscape;
+
+  /// No description provided for @filterPortrait.
+  ///
+  /// In en, this message translates to:
+  /// **'Portrait'**
+  String get filterPortrait;
+
+  /// No description provided for @filterSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get filterSquare;
+
+  /// No description provided for @filterMediaState.
+  ///
+  /// In en, this message translates to:
+  /// **'Media state'**
+  String get filterMediaState;
+
+  /// No description provided for @filterHasScript.
+  ///
+  /// In en, this message translates to:
+  /// **'Script (described)'**
+  String get filterHasScript;
+
+  /// No description provided for @filterHasPoster.
+  ///
+  /// In en, this message translates to:
+  /// **'Thumbnail'**
+  String get filterHasPoster;
+
+  /// No description provided for @filterCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection'**
+  String get filterCollection;
+
+  /// No description provided for @filterFavoritesOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites only'**
+  String get filterFavoritesOnly;
+
+  /// No description provided for @filterWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Words'**
+  String get filterWords;
+
+  /// No description provided for @filterFileName.
+  ///
+  /// In en, this message translates to:
+  /// **'File name'**
+  String get filterFileName;
+
+  /// No description provided for @filterSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoken words'**
+  String get filterSpoken;
+
+  /// No description provided for @filterWordsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Press Enter to apply.'**
+  String get filterWordsHint;
+
+  /// No description provided for @filterLabelType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get filterLabelType;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -13,11 +13,13 @@ import '../../core/formatters.dart';
 import '../../domain/entities/video_item.dart';
 import '../../shared/layout/desktop_shell.dart';
 import '../../shared/widgets/page_header.dart';
+import '../../data/db/item_store.dart';
 import '../library/library_controller.dart';
 import '../library/widgets/item_menu.dart';
 import 'search_controller.dart';
 import 'search_tokens.dart';
 import 'widgets/search_field.dart';
+import 'widgets/search_filters.dart';
 import '../settings/settings_controller.dart';
 import '../../shared/ui/ui.dart';
 
@@ -60,21 +62,67 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   }
 
   /// The query with its `type:` filter set to [type] (null: all media).
-  static String _withType(String query, String? type) {
-    final rest = query.replaceAll(RegExp(r'\b(type|kind):\S*'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
-    return type == null ? rest : '$rest type:$type'.trim();
+  static String _withType(String query, String? type) => withToken(query, const {'type', 'kind'}, 'type', type);
+
+  /// The docked filter panel (Macs, iPads), shown or hidden while the app runs.
+  static var _panelOpen = true;
+
+  /// The filter panel for [state]'s query.
+  Widget _panel(LibrarySearchState state, {Widget? footer}) => SearchFilterPanel(
+    query: state.query,
+    scope: state.scope,
+    onQuery: _run,
+    onScope: (sc) => ref.read(librarySearchProvider.notifier).setScope(sc),
+    footer: footer,
+  );
+
+  /// Phones: the filters in a sheet, with the way back to the results.
+  void _openSheet() {
+    final l10n = context.l10n;
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        showDragHandle: true,
+        builder: (sheet) => SizedBox(
+          height: MediaQuery.sizeOf(sheet).height * 0.8,
+          child: Consumer(
+            builder: (context, ref, _) {
+              final state = ref.watch(librarySearchProvider);
+              return _panel(
+                state,
+                footer: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.all(Gap.md),
+                    child: MamButton.primary(
+                      label: l10n.searchShowResults(state.hits.length),
+                      size: MamButtonSize.lg,
+                      onPressed: () => Navigator.pop(sheet),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
     final state = ref.watch(librarySearchProvider);
+    // Macs and iPads: the filters docked beside the results (as on the web); phones: a sheet.
+    final wide = WindowSize.of(context) == WindowSize.expanded;
+    final docked = wide && _panelOpen;
     // Not the whole library state: it changes many times a second while files are analysed.
     final (total, _) = ref.watch(libraryProvider.select((l) => (l.total, l.queued)));
     final store = ref.read(libraryProvider).store;
     final analyzed = store.countWhere('analyzed = 1');
+    final results = _results(state, store);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -100,67 +148,88 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                   : null,
             ),
           ),
+        _MediaTabs(query: state.query, onType: (t) => _run(_withType(state.query, t))),
         _FilterBar(
           query: state.query,
           scope: state.scope,
-          onType: (t) => _run(_withType(state.query, t)),
+          docked: docked,
+          onFilters: () => wide ? setState(() => _panelOpen = !_panelOpen) : _openSheet(),
           onScope: (sc) => ref.read(librarySearchProvider.notifier).setScope(sc),
-          onRemove: (token) => _run(state.query.replaceFirst(token, '').replaceAll(RegExp(r'\s+'), ' ').trim()),
-          onClear: () => _run(ParsedQuery.parse(state.query).text),
+          onQuery: _run,
+          onClear: () {
+            _run(withToken(ParsedQuery.parse(state.query).text, const {'in', 'said', 'tag'}, '', null));
+            ref.read(librarySearchProvider.notifier).setScope(SearchScope.everything);
+          },
         ),
         Expanded(
-          child: state.error != null
-              ? Center(
-                  child: Text(state.error!, style: TextStyle(color: theme.colorScheme.error)),
-                )
-              : !state.searched
-              ? _Suggestions(onPick: _submit, onRun: _run)
-              : state.hits.isEmpty
-              ? Center(
-                  child: Text(
-                    l10n.noSearchResults(state.query),
-                    style: theme.textTheme.bodyMedium?.copyWith(color: muted),
-                  ),
-                )
-              : ListView.separated(
-                  padding: EdgeInsets.fromLTRB(context.gutter, Gap.sm, context.gutter, Gap.xl),
-                  itemCount: state.hits.length + 1,
-                  separatorBuilder: (_, _) => const SizedBox(height: Gap.sm),
-                  itemBuilder: (context, i) {
-                    if (i == 0) {
-                      return Text(
-                        l10n.searchResultCount(state.hits.length),
-                        style: theme.textTheme.bodySmall?.copyWith(color: muted),
-                      );
-                    }
-                    final hit = state.hits[i - 1];
-                    final video = (hit.key.isEmpty ? null : store.byKey(hit.key)) ?? store.byPath(hit.video);
-                    final VoidCallback? open = video == null
-                        ? null
-                        : video.isImage
-                        ? () {
-                            // Open with the matched object selected (its mask lit up).
-                            final object = hit.matches.where((m) => m.kind == 'object').firstOrNull;
-                            context.push(
-                              Uri(
-                                path: '/image/${video.id}',
-                                queryParameters: {
-                                  if (object != null && object.annotation.isNotEmpty) 'select': object.annotation,
-                                },
-                              ).toString(),
-                            );
-                          }
-                        : () => unawaited(context.push('/video/${video.id}?t=${hit.start.toStringAsFixed(2)}'));
-                    return ItemContextMenu(
-                      item: video,
-                      onOpen: open,
-                      child: SearchHitTile(hit: hit, video: video, onOpen: open),
-                    );
-                  },
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (docked) ...[
+                SizedBox(
+                  width: 264,
+                  child: ColoredBox(color: context.mam.surface1, child: _panel(state)),
                 ),
+                VerticalDivider(width: 1, color: context.mam.line),
+              ],
+              Expanded(child: results),
+            ],
+          ),
         ),
       ],
     );
+  }
+
+  Widget _results(LibrarySearchState state, ItemStore store) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    return state.error != null
+        ? Center(
+            child: Text(state.error!, style: TextStyle(color: theme.colorScheme.error)),
+          )
+        : !state.searched
+        ? _Suggestions(onPick: _submit, onRun: _run)
+        : state.hits.isEmpty
+        ? Center(
+            child: Text(l10n.noSearchResults(state.query), style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
+          )
+        : ListView.separated(
+            padding: EdgeInsets.fromLTRB(context.gutter, Gap.sm, context.gutter, Gap.xl),
+            itemCount: state.hits.length + 1,
+            separatorBuilder: (_, _) => const SizedBox(height: Gap.sm),
+            itemBuilder: (context, i) {
+              if (i == 0) {
+                return Text(
+                  l10n.searchResultCount(state.hits.length),
+                  style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                );
+              }
+              final hit = state.hits[i - 1];
+              final video = (hit.key.isEmpty ? null : store.byKey(hit.key)) ?? store.byPath(hit.video);
+              final VoidCallback? open = video == null
+                  ? null
+                  : video.isImage
+                  ? () {
+                      // Open with the matched object selected (its mask lit up).
+                      final object = hit.matches.where((m) => m.kind == 'object').firstOrNull;
+                      context.push(
+                        Uri(
+                          path: '/image/${video.id}',
+                          queryParameters: {
+                            if (object != null && object.annotation.isNotEmpty) 'select': object.annotation,
+                          },
+                        ).toString(),
+                      );
+                    }
+                  : () => unawaited(context.push('/video/${video.id}?t=${hit.start.toStringAsFixed(2)}'));
+              return ItemContextMenu(
+                item: video,
+                onOpen: open,
+                child: SearchHitTile(hit: hit, video: video, onOpen: open),
+              );
+            },
+          );
   }
 
   static String _scopeLabel(BuildContext context, SearchScope s) {
@@ -176,23 +245,81 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   }
 }
 
-/// Media type, the evidence searched, and the typed filters as removable chips; Save
-/// search keeps the query.
+/// The media type, the first and biggest filter: underlined tabs above the filters.
+class _MediaTabs extends StatelessWidget {
+  const _MediaTabs({required this.query, required this.onType});
+  final String query;
+  final ValueChanged<String?> onType;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final c = context.mam;
+    final type = tokenValue(query, const {'type', 'kind'})?.toLowerCase();
+    final selected = type == null ? null : (type.startsWith('im') || type.startsWith('photo') ? 'image' : 'video');
+    return Container(
+      height: 38,
+      padding: EdgeInsets.symmetric(horizontal: context.gutter - Gap.sm),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.line)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (value, label) in [
+            (null, l10n.filterAll),
+            ('video', l10n.searchTypeVideos),
+            ('image', l10n.searchTypeImages),
+          ])
+            Semantics(
+              selected: value == selected,
+              button: true,
+              child: InkWell(
+                onTap: () => onType(value),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: Gap.md),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(color: value == selected ? c.accent : Colors.transparent, width: 2),
+                    ),
+                  ),
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: MamType.md,
+                      fontWeight: FontWeight.w500,
+                      color: value == selected ? c.fg : c.fgFaint,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The web's filter bar: Filters (shows or hides the panel, with how many apply), each
+/// active filter as a chip that removes it, Clear all, and Save search.
 class _FilterBar extends ConsumerWidget {
   const _FilterBar({
     required this.query,
     required this.scope,
-    required this.onType,
+    required this.docked,
+    required this.onFilters,
     required this.onScope,
-    required this.onRemove,
+    required this.onQuery,
     required this.onClear,
   });
 
   final String query;
   final SearchScope scope;
-  final ValueChanged<String?> onType;
+  final bool docked;
+  final VoidCallback onFilters;
   final ValueChanged<SearchScope> onScope;
-  final ValueChanged<String> onRemove;
+  final ValueChanged<String> onQuery;
   final VoidCallback onClear;
 
   @override
@@ -200,74 +327,148 @@ class _FilterBar extends ConsumerWidget {
     final l10n = context.l10n;
     final c = context.mam;
     final parsed = ParsedQuery.parse(query);
-    final type = parsed.filters.where((f) => f.kind == FilterKind.type).firstOrNull?.token.split(':').last;
-    final mediaType = type == null ? null : (type.startsWith('im') || type.startsWith('photo') ? 'image' : 'video');
     final saved = ref.watch(settingsProvider.select((s) => s.savedSearches)).contains(query.trim());
-    final chips = parsed.filters.where((f) => f.kind != FilterKind.type).toList();
-    return Padding(
-      padding: EdgeInsets.fromLTRB(context.gutter, Gap.sm, context.gutter, Gap.xs),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    String labelOf(FilterKind k) => switch (k) {
+      FilterKind.type => l10n.filterLabelType,
+      FilterKind.duration => l10n.filterDuration,
+      FilterKind.resolution => l10n.filterResolution,
+      FilterKind.aspect => l10n.filterAspect,
+      FilterKind.name => l10n.filterFileName,
+      FilterKind.has || FilterKind.no => l10n.filterMediaState,
+      FilterKind.favorite => l10n.filterCollection,
+      FilterKind.added => l10n.filterDateAdded,
+    };
+
+    /// What a filter asks for, in words (`has:script` → "Script (described): Yes").
+    String valueOf(SearchFilter f) {
+      final v = f.token.substring(f.token.indexOf(':') + 1).replaceAll('"', '');
+      return switch (f.kind) {
+        FilterKind.has || FilterKind.no =>
+          '${switch (v.toLowerCase()) {
+            'script' || 'description' => l10n.filterHasScript,
+            'proxy' => l10n.filterHasProxy,
+            _ => l10n.filterHasPoster,
+          }}: ${f.kind == FilterKind.has ? l10n.filterYes : l10n.filterNo}',
+        FilterKind.added => switch (v.toLowerCase()) {
+          'today' => l10n.filterToday,
+          'week' => l10n.filterThisWeek,
+          'month' => l10n.filterThisMonth,
+          _ => l10n.filterThisYear,
+        },
+        FilterKind.favorite => l10n.filterFavoritesOnly,
+        FilterKind.resolution => RegExp(r'^\d+$').hasMatch(v) ? '${v}p' : v.toUpperCase(),
+        _ => v,
+      };
+    }
+
+    // (The media type has its tabs.)
+    final chips = <(String label, String value, VoidCallback remove)>[
+      for (final f in parsed.filters)
+        if (f.kind != FilterKind.type)
+          (
+            labelOf(f.kind),
+            valueOf(f),
+            () => onQuery(query.replaceFirst(f.token, '').replaceAll(RegExp(r'\s+'), ' ').trim()),
+          ),
+      if ((parsed.scope ?? scope) != SearchScope.everything)
+        (
+          l10n.filterSearchIn,
+          _SearchPageState._scopeLabel(context, parsed.scope ?? scope),
+          () {
+            onQuery(withToken(query, const {'in'}, '', null));
+            onScope(SearchScope.everything);
+          },
+        ),
+    ];
+    return Container(
+      constraints: const BoxConstraints(minHeight: 40),
+      padding: EdgeInsets.fromLTRB(context.gutter - Gap.xs, 6, context.gutter - Gap.xs, 6),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.line)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
+          Expanded(
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                MamSegmented<String?>(
-                  segments: [
-                    MamSegment(value: null, label: l10n.filterAll),
-                    MamSegment(value: 'video', icon: LucideIcons.film, label: l10n.searchTypeVideos),
-                    MamSegment(value: 'image', icon: LucideIcons.image, label: l10n.searchTypeImages),
-                  ],
-                  selected: mediaType,
-                  onChanged: onType,
+                MamButton(
+                  icon: LucideIcons.slidersHorizontal,
+                  label: chips.isEmpty ? l10n.searchFilters : '${l10n.searchFilters} · ${chips.length}',
+                  tooltip: l10n.searchFiltersShowHide,
+                  size: MamButtonSize.sm,
+                  active: docked,
+                  variant: docked
+                      ? MamButtonVariant.toolbar
+                      : (chips.isNotEmpty ? MamButtonVariant.standard : MamButtonVariant.ghost),
+                  onPressed: onFilters,
                 ),
-                const SizedBox(width: Gap.md),
-                for (final sc in SearchScope.values)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: ChoiceChip(
-                      visualDensity: VisualDensity.compact,
-                      label: Text(_SearchPageState._scopeLabel(context, sc)),
-                      selected: (parsed.scope ?? scope) == sc,
-                      onSelected: (_) => onScope(sc),
+                for (final (label, value, remove) in chips)
+                  Container(
+                    height: isDesktopPlatform ? 24 : 32,
+                    padding: const EdgeInsets.only(left: 8, right: 2),
+                    decoration: BoxDecoration(
+                      color: c.surface3,
+                      borderRadius: BorderRadius.circular(MamRadius.control),
+                      border: Border.all(color: c.lineStrong),
                     ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: c.fgFaint, fontSize: MamType.sm),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 220),
+                            child: Text(
+                              value,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: MamType.sm, color: c.fg, fontWeight: FontWeight.w500),
+                            ),
+                          ),
+                        ),
+                        InkResponse(
+                          radius: 12,
+                          onTap: remove,
+                          child: Tooltip(
+                            message: l10n.removeFilter,
+                            child: Padding(
+                              padding: const EdgeInsets.all(4),
+                              child: Icon(LucideIcons.x, size: 12, color: c.fgFaint),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                if (chips.isNotEmpty)
+                  MamButton(
+                    label: l10n.clearFilters,
+                    variant: MamButtonVariant.ghost,
+                    size: MamButtonSize.sm,
+                    onPressed: onClear,
                   ),
               ],
             ),
           ),
-          if (chips.isNotEmpty || query.trim().isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: Gap.sm),
-              child: Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  for (final f in chips)
-                    InputChip(
-                      label: Text(f.token, style: MamType.mono(size: 12, color: c.fg)),
-                      deleteIcon: const Icon(Icons.close_rounded, size: 14),
-                      deleteButtonTooltipMessage: l10n.removeFilter,
-                      onDeleted: () => onRemove(f.token),
-                    ),
-                  if (chips.isNotEmpty)
-                    MamButton(
-                      label: l10n.clearFilters,
-                      variant: MamButtonVariant.ghost,
-                      size: MamButtonSize.sm,
-                      onPressed: onClear,
-                    ),
-                  if (query.trim().isNotEmpty)
-                    MamButton(
-                      icon: saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-                      label: saved ? l10n.unsaveSearch : l10n.saveSearch,
-                      variant: MamButtonVariant.ghost,
-                      size: MamButtonSize.sm,
-                      onPressed: () => ref.read(librarySearchProvider.notifier).setSaved(query, save: !saved),
-                    ),
-                ],
-              ),
+          if (query.trim().isNotEmpty)
+            MamButton(
+              icon: saved ? LucideIcons.bookmarkMinus : LucideIcons.bookmark,
+              label: saved ? l10n.unsaveSearch : l10n.saveSearch,
+              variant: MamButtonVariant.ghost,
+              size: MamButtonSize.sm,
+              onPressed: () => ref.read(librarySearchProvider.notifier).setSaved(query, save: !saved),
             ),
         ],
       ),

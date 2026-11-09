@@ -8,6 +8,7 @@ import 'package:easy_mam/features/activity/notifications.dart';
 import 'package:easy_mam/features/library/library_controller.dart';
 import 'package:easy_mam/features/script/widgets/insight_panels.dart';
 import 'package:easy_mam/features/script/widgets/keywords_panel.dart';
+import 'package:easy_mam/features/search/widgets/search_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -118,7 +119,10 @@ void main() {
     await settle(tester, steps: 25);
     expect(find.textContaining('analysed'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), 'someone drinking');
+    await tester.enterText(
+      find.descendant(of: find.byType(LibrarySearchField), matching: find.byType(TextField)),
+      'someone drinking',
+    );
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await settle(tester, steps: 10);
     expect(find.text('Two men drink beer at a crowded bar.'), findsWidgets);

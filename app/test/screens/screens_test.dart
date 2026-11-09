@@ -9,6 +9,7 @@ import 'dart:ui' as ui;
 
 import 'package:easy_mam/app/app.dart';
 import 'package:easy_mam/domain/entities/app_settings.dart';
+import 'package:easy_mam/features/search/search_controller.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -73,6 +74,7 @@ const _routes = {
   'cloud': '/cloud',
   'library-wall': '/',
   'library-filmstrip': '/',
+  'search-filters': '/search',
 };
 
 /// The library's view in the screens named after one.
@@ -116,6 +118,14 @@ void main() {
           );
           for (var i = 0; i < 30; i++) {
             await tester.pump(const Duration(milliseconds: 20));
+          }
+          // A search with filters, for the filter panel and its chips.
+          if (name == 'search-filters') {
+            final container = ProviderScope.containerOf(tester.element(find.byType(EasyMamApp)));
+            await container.read(librarySearchProvider.notifier).search('type:video res:1080 has:script added:year');
+            for (var i = 0; i < 20; i++) {
+              await tester.pump(const Duration(milliseconds: 20));
+            }
           }
           await tester.runAsync(() async {
             final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;

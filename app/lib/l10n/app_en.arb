@@ -2771,5 +2771,44 @@
   "cloudMailSaved": "Mail settings saved",
   "cloudMailStored": "A password is stored.",
   "cloudMailNotStored": "No password is stored.",
-  "cloudMailSetUp": "Set up a mail server"
+  "cloudMailSetUp": "Set up a mail server",
+  "searchFilters": "Filters",
+  "searchFiltersReset": "Reset",
+  "searchFiltersShowHide": "Show or hide the filters",
+  "searchShowResults": "{count, plural, =1{Show 1 result} other{Show {count} results}}",
+  "@searchShowResults": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterSearchIn": "Search in",
+  "filterDateAdded": "Date added",
+  "filterThisWeek": "This week",
+  "filterThisMonth": "This month",
+  "filterThisYear": "This year",
+  "filterDuration": "Duration",
+  "filterUnder30s": "Under 30 s",
+  "filter30sTo2m": "30 s – 2 min",
+  "filter2mTo10m": "2 – 10 min",
+  "filterOver10m": "Over 10 min",
+  "filterFrom": "From",
+  "filterTo": "To",
+  "filterDurationHint": "Seconds, or m:ss. Press Enter to apply.",
+  "filterResolution": "Resolution",
+  "filterAspect": "Aspect ratio",
+  "filterLandscape": "Landscape",
+  "filterPortrait": "Portrait",
+  "filterSquare": "Square",
+  "filterMediaState": "Media state",
+  "filterHasScript": "Script (described)",
+  "filterHasPoster": "Thumbnail",
+  "filterCollection": "Collection",
+  "filterFavoritesOnly": "Favorites only",
+  "filterWords": "Words",
+  "filterFileName": "File name",
+  "filterSpoken": "Spoken words",
+  "filterWordsHint": "Press Enter to apply.",
+  "filterLabelType": "Type"
 }

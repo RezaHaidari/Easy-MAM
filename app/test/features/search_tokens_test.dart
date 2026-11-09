@@ -65,4 +65,22 @@ void main() {
     expect(applySuggestion('horse ty', 'type:'), 'horse type:');
     expect(applySuggestion('horse type:v', 'type:video'), 'horse type:video ');
   });
+
+  test('the filter panel edits a query\'s tokens in place', () {
+    const q = 'horse dur:>60 res:4k';
+    expect(tokenValue(q, {'dur', 'duration'}), '>60');
+    expect(tokenValue(q, {'aspect'}), isNull);
+    expect(withToken(q, {'res', 'resolution'}, 'res', '1080'), 'horse dur:>60 res:1080');
+    expect(withToken(q, {'dur', 'duration'}, 'dur', null), 'horse res:4k');
+    expect(withToken('beach', {'name'}, 'name', 'two words'), 'beach name:"two words"');
+    expect(tokenValue('beach name:"two words"', {'name'}), 'two words');
+    expect(ParsedQuery.parse('beach name:"two words"').filters.single.kind, FilterKind.name);
+
+    expect(hasFlag('x has:script no:proxy', 'script'), isTrue);
+    expect(hasFlag('x has:script no:proxy', 'proxy'), isFalse);
+    expect(hasFlag('x has:script', 'poster'), isNull);
+    expect(withHasFlag('x has:script no:proxy', 'script', false), 'x no:proxy no:script');
+    expect(withHasFlag('x has:script no:proxy', 'proxy', null), 'x has:script');
+    expect(withHasFlag('x', 'poster', true), 'x has:poster');
+  });
 }
