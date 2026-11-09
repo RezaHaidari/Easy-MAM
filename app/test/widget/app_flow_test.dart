@@ -10,7 +10,9 @@ import 'package:easy_mam/features/script/widgets/insight_panels.dart';
 import 'package:easy_mam/features/script/widgets/keywords_panel.dart';
 import 'package:easy_mam/features/search/widgets/search_field.dart';
 import 'package:easy_mam/features/search/widgets/search_filters.dart';
+import 'package:easy_mam/shared/player/mam_player.dart';
 import 'package:easy_mam/shared/ui/lucide_icons.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -286,8 +288,12 @@ void main() {
     await pumpApp(tester, h, location: '/video/v1');
     await settle(tester, steps: 5);
     expect(h.player.opened, proxy.path);
+    // The picture's menu: Preview ▸ Proxy 480p / Original.
+    await tester.tapAt(tester.getCenter(find.byType(MamPlayer)) - const Offset(0, 100), buttons: kSecondaryButton);
+    await settle(tester, steps: 15);
+    await tester.tap(find.text('Preview'));
+    await settle(tester, steps: 15);
     expect(find.text('Proxy 480p'), findsOneWidget);
-
     await tester.tap(find.text('Original'));
     await settle(tester, steps: 5);
     expect(h.player.opened, video.path);

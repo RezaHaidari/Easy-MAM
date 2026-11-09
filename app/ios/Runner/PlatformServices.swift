@@ -151,6 +151,13 @@ final class PlatformServices: NSObject, FlutterPlugin {
       let item: Any = URL(string: text).flatMap { $0.scheme == nil ? nil : $0 } ?? text
       present(sheet: UIActivityViewController(activityItems: [item], applicationActivities: nil),
               origin: args["origin"] as? [Double], result: result)
+    case "copyImage":
+      // "Copy frame as image" in the player's menu.
+      guard let data = (args["png"] as? FlutterStandardTypedData)?.data, let image = UIImage(data: data) else {
+        return result(false)
+      }
+      UIPasteboard.general.image = image
+      result(true)
     case "quickLook":
       // Cloud documents (Word, Excel, PowerPoint, PDF …) in the system's preview.
       let urls = (args["paths"] as? [String] ?? []).map { URL(fileURLWithPath: $0) }

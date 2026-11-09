@@ -4918,4 +4918,451 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get menuNotifications => 'Notifications';
+
+  @override
+  String get playerAudioLevel => 'Audio level';
+
+  @override
+  String get playerClip => 'Clip';
+
+  @override
+  String get playerCouldNotPlay => 'The preview could not be played.';
+
+  @override
+  String get playerNoPicture => 'No picture to capture yet.';
+
+  @override
+  String get playerFrameCopied => 'Frame copied as an image';
+
+  @override
+  String get playerCouldNotCopyFrame => 'Could not copy the frame';
+
+  @override
+  String get playerCouldNotSaveFrame => 'Could not save the frame';
+
+  @override
+  String get playerPlay => 'Play';
+
+  @override
+  String get playerPause => 'Pause';
+
+  @override
+  String get playerMarkInHere => 'Mark in here';
+
+  @override
+  String get playerMarkOutHere => 'Mark out here';
+
+  @override
+  String get playerAddMarkerHere => 'Add marker here';
+
+  @override
+  String get playerMakeTrim => 'Make a trim from in to out';
+
+  @override
+  String get playerClearInOut => 'Clear in and out';
+
+  @override
+  String playerCopiedTimecode(String tc) {
+    return 'Copied $tc';
+  }
+
+  @override
+  String get playerCopyFrame => 'Copy frame as image';
+
+  @override
+  String get playerSaveFrame => 'Save frame as PNG';
+
+  @override
+  String get playerSpeed => 'Speed';
+
+  @override
+  String get playerAudioTrack => 'Audio track';
+
+  @override
+  String get playerShowCaptions => 'Show captions';
+
+  @override
+  String get playerHideCaptions => 'Hide captions';
+
+  @override
+  String get playerLabel => 'Media player';
+
+  @override
+  String get playerPauseKey => 'Pause (K)';
+
+  @override
+  String get playerPlayKey => 'Play (K)';
+
+  @override
+  String get playerPreviousFrame => 'Previous frame (←)';
+
+  @override
+  String get playerNextFrame => 'Next frame (→)';
+
+  @override
+  String get playerAddTrimKey => 'Add trim from in to out (T)';
+
+  @override
+  String get playerTrim => 'Trim';
+
+  @override
+  String get playerAddMarkerKey => 'Add marker here (M)';
+
+  @override
+  String get playerMarker => 'Marker';
+
+  @override
+  String get playerClearInOutKey => 'Clear in and out (X)';
+
+  @override
+  String get playerFullScreenKey => 'Full screen (F)';
+
+  @override
+  String get playerMarkInKey => 'Mark in (I)';
+
+  @override
+  String get playerMarkOutKey => 'Mark out (O)';
+
+  @override
+  String get playerGoToIn => 'Go to in (Shift+I)';
+
+  @override
+  String get playerGoToOut => 'Go to out (Shift+O)';
+
+  @override
+  String get playerPosition => 'Position';
+
+  @override
+  String get timelineTitle => 'Timeline';
+
+  @override
+  String timelineCounts(String n, String m) {
+    return '$n markers · $m trims';
+  }
+
+  @override
+  String get timelinePlayFromHere => 'Play from here';
+
+  @override
+  String get timelineZoomInHere => 'Zoom in here';
+
+  @override
+  String get timelineUseAsInOut => 'Use as in / out (then name a trim)';
+
+  @override
+  String get timelineZoomHint => 'Ctrl + wheel to zoom';
+
+  @override
+  String get timelineZoom => 'Timeline zoom';
+
+  @override
+  String get timelineMarkers => 'Markers';
+
+  @override
+  String get timelineTrims => 'Trims';
+
+  @override
+  String get timelineDragIn => 'Drag to move the in point';
+
+  @override
+  String get timelineDragOut => 'Drag to move the out point';
+
+  @override
+  String get timelineFitClip => 'Fit the whole clip';
+
+  @override
+  String get loggingOutAfterIn => 'Out must be after in';
+
+  @override
+  String loggingTrimN(String n) {
+    return 'Trim $n';
+  }
+
+  @override
+  String loggingMarkerN(String n) {
+    return 'Marker $n';
+  }
+
+  @override
+  String loggingTrimAdded(String name) {
+    return 'Trim “$name” added';
+  }
+
+  @override
+  String loggingMarkerAdded(String name) {
+    return 'Marker “$name” added';
+  }
+
+  @override
+  String get loggingNameTrim => 'Name this trim, then Enter';
+
+  @override
+  String get loggingNameMarker => 'Name this marker, then Enter';
+
+  @override
+  String get loggingCancel => 'Cancel (Esc)';
+
+  @override
+  String get gridFilterRows => 'Filter rows';
+
+  @override
+  String gridRows(String n) {
+    return '$n rows';
+  }
+
+  @override
+  String gridRowsOf(String n, String total) {
+    return '$n of $total';
+  }
+
+  @override
+  String get gridName => 'Name';
+
+  @override
+  String get gridIn => 'In';
+
+  @override
+  String get gridOut => 'Out';
+
+  @override
+  String get gridDuration => 'Duration';
+
+  @override
+  String get gridNotes => 'Notes';
+
+  @override
+  String get markRenameMarker => 'Rename marker';
+
+  @override
+  String get markRenameTrim => 'Rename trim';
+
+  @override
+  String get markRename => 'Rename';
+
+  @override
+  String get markEditShort => 'Edit';
+
+  @override
+  String get markExportFile => 'Export as file';
+
+  @override
+  String get markExportAsset => 'Export as a new asset';
+
+  @override
+  String get markSubClip => 'Make a sub-clip asset';
+
+  @override
+  String markSubClipMade(String name) {
+    return 'New asset created from “$name”';
+  }
+
+  @override
+  String get markAddAtPlayhead => 'Add marker at playhead (M)';
+
+  @override
+  String get markTrimHint => 'Mark in (I), then out (O): the trim is named over the picture';
+
+  @override
+  String get markNoneYet => 'No markers yet';
+
+  @override
+  String get markNoneYetHint => 'Press M while playing to drop a marker, or I and O to mark a range.';
+
+  @override
+  String get markFormEdit => 'Edit';
+
+  @override
+  String get markFormNew => 'New';
+
+  @override
+  String get markFormMarker => 'marker';
+
+  @override
+  String get markFormTrim => 'trim';
+
+  @override
+  String get markFormTrimRange => 'Trim (range)';
+
+  @override
+  String get markFormNameHint => 'Name (e.g. Goal, Interview start)';
+
+  @override
+  String get markFormAt => 'At';
+
+  @override
+  String get markFormNotes => 'Notes (optional)';
+
+  @override
+  String get markSetToPlayhead => 'Set to playhead';
+
+  @override
+  String get infoNameAndDescription => 'Name & description';
+
+  @override
+  String get infoNoDescription => 'No description';
+
+  @override
+  String get infoTechnical => 'Technical';
+
+  @override
+  String get infoMediaId => 'Media ID';
+
+  @override
+  String get infoType => 'Type';
+
+  @override
+  String get infoFrameSize => 'Frame size';
+
+  @override
+  String get infoAspect => 'Aspect';
+
+  @override
+  String get infoFrameRate => 'Frame rate';
+
+  @override
+  String get infoAudioChannels => 'Audio channels';
+
+  @override
+  String get infoBitrate => 'Bitrate';
+
+  @override
+  String get infoFileSize => 'File size';
+
+  @override
+  String get infoVersion => 'Version';
+
+  @override
+  String get infoHistory => 'History';
+
+  @override
+  String get infoCreated => 'Created';
+
+  @override
+  String get infoUpdated => 'Updated';
+
+  @override
+  String get tagCouldNotAdd => 'Could not add the tag.';
+
+  @override
+  String get tagAddEnter => 'Add a tag and press Enter';
+
+  @override
+  String get tagNoneYet => 'No tags yet.';
+
+  @override
+  String get tagAddShort => 'Add';
+
+  @override
+  String get assetBackEsc => 'Back (Esc)';
+
+  @override
+  String get assetMore => 'More actions';
+
+  @override
+  String get assetShare => 'Share';
+
+  @override
+  String get assetDownload => 'Download';
+
+  @override
+  String get assetOriginalFile => 'Original file';
+
+  @override
+  String get assetProxyFile => 'Proxy (preview quality)';
+
+  @override
+  String get assetNoProxy => 'No proxy yet';
+
+  @override
+  String get assetDownloadOriginal => 'Download original';
+
+  @override
+  String get assetDownloadProxy => 'Download proxy';
+
+  @override
+  String get assetCopyMediaId => 'Copy media ID';
+
+  @override
+  String get assetCopyLink => 'Copy link';
+
+  @override
+  String get assetMoveTo => 'Move to';
+
+  @override
+  String get assetCopyTo => 'Copy to';
+
+  @override
+  String get assetMoveToBin => 'Move to recycle bin';
+
+  @override
+  String get assetPublish => 'Publish to social media';
+
+  @override
+  String get assetShareLink => 'Share link';
+
+  @override
+  String get assetStateReady => 'Ready';
+
+  @override
+  String get assetStateProcessing => 'Processing';
+
+  @override
+  String get assetStateAvailable => 'Available';
+
+  @override
+  String get assetFactsTip => 'Frame size · frame rate · audio · format · duration';
+
+  @override
+  String get assetTabCollection => 'Collection & CC';
+
+  @override
+  String get assetTabVersions => 'Versions';
+
+  @override
+  String get assetTabMetadata => 'Metadata';
+
+  @override
+  String get assetTabInfo => 'Info';
+
+  @override
+  String get assetTabMarkers => 'Markers';
+
+  @override
+  String get assetNoProxyYet => 'No playable proxy yet — the file may still be processing.';
+
+  @override
+  String get assetGoToFrame => 'Go to this frame';
+
+  @override
+  String get assetSetInHere => 'Set in point here';
+
+  @override
+  String get assetSetOutHere => 'Set out point here';
+
+  @override
+  String get assetSetOutAndName => 'Set out point here and name the trim';
+
+  @override
+  String get assetOpenLocal => 'Open the copy on this device';
+
+  @override
+  String get assetFavorite => 'Add to Favorites';
+
+  @override
+  String get assetUnfavorite => 'Remove from Favorites';
+
+  @override
+  String get assetCopied => 'Copied';
+
+  @override
+  String get playerPreviousMoment => 'Previous moment';
+
+  @override
+  String get playerNextMoment => 'Next moment';
+
+  @override
+  String get timelineShowInScript => 'Show in the script';
+
+  @override
+  String get playerPreviewSource => 'Preview';
 }

@@ -2927,5 +2927,217 @@
   "menuUploadFiles": "Upload Files…",
   "menuUploadFolder": "Upload a Folder…",
   "menuCommandPalette": "Command Palette…",
-  "menuNotifications": "Notifications"
+  "menuNotifications": "Notifications",
+  "playerAudioLevel": "Audio level",
+  "playerClip": "Clip",
+  "playerCouldNotPlay": "The preview could not be played.",
+  "playerNoPicture": "No picture to capture yet.",
+  "playerFrameCopied": "Frame copied as an image",
+  "playerCouldNotCopyFrame": "Could not copy the frame",
+  "playerCouldNotSaveFrame": "Could not save the frame",
+  "playerPlay": "Play",
+  "playerPause": "Pause",
+  "playerMarkInHere": "Mark in here",
+  "playerMarkOutHere": "Mark out here",
+  "playerAddMarkerHere": "Add marker here",
+  "playerMakeTrim": "Make a trim from in to out",
+  "playerClearInOut": "Clear in and out",
+  "playerCopiedTimecode": "Copied {tc}",
+  "@playerCopiedTimecode": {
+    "placeholders": {
+      "tc": {
+        "type": "String"
+      }
+    }
+  },
+  "playerCopyFrame": "Copy frame as image",
+  "playerSaveFrame": "Save frame as PNG",
+  "playerSpeed": "Speed",
+  "playerAudioTrack": "Audio track",
+  "playerShowCaptions": "Show captions",
+  "playerHideCaptions": "Hide captions",
+  "playerLabel": "Media player",
+  "playerPauseKey": "Pause (K)",
+  "playerPlayKey": "Play (K)",
+  "playerPreviousFrame": "Previous frame (←)",
+  "playerNextFrame": "Next frame (→)",
+  "playerAddTrimKey": "Add trim from in to out (T)",
+  "playerTrim": "Trim",
+  "playerAddMarkerKey": "Add marker here (M)",
+  "playerMarker": "Marker",
+  "playerClearInOutKey": "Clear in and out (X)",
+  "playerFullScreenKey": "Full screen (F)",
+  "playerMarkInKey": "Mark in (I)",
+  "playerMarkOutKey": "Mark out (O)",
+  "playerGoToIn": "Go to in (Shift+I)",
+  "playerGoToOut": "Go to out (Shift+O)",
+  "playerPosition": "Position",
+  "timelineTitle": "Timeline",
+  "timelineCounts": "{n} markers · {m} trims",
+  "@timelineCounts": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "timelinePlayFromHere": "Play from here",
+  "timelineZoomInHere": "Zoom in here",
+  "timelineUseAsInOut": "Use as in / out (then name a trim)",
+  "timelineZoomHint": "Ctrl + wheel to zoom",
+  "timelineZoom": "Timeline zoom",
+  "timelineMarkers": "Markers",
+  "timelineTrims": "Trims",
+  "timelineDragIn": "Drag to move the in point",
+  "timelineDragOut": "Drag to move the out point",
+  "timelineFitClip": "Fit the whole clip",
+  "loggingOutAfterIn": "Out must be after in",
+  "loggingTrimN": "Trim {n}",
+  "@loggingTrimN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "loggingMarkerN": "Marker {n}",
+  "@loggingMarkerN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "loggingTrimAdded": "Trim “{name}” added",
+  "@loggingTrimAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loggingMarkerAdded": "Marker “{name}” added",
+  "@loggingMarkerAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loggingNameTrim": "Name this trim, then Enter",
+  "loggingNameMarker": "Name this marker, then Enter",
+  "loggingCancel": "Cancel (Esc)",
+  "gridFilterRows": "Filter rows",
+  "gridRows": "{n} rows",
+  "@gridRows": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "gridRowsOf": "{n} of {total}",
+  "@gridRowsOf": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "gridName": "Name",
+  "gridIn": "In",
+  "gridOut": "Out",
+  "gridDuration": "Duration",
+  "gridNotes": "Notes",
+  "markRenameMarker": "Rename marker",
+  "markRenameTrim": "Rename trim",
+  "markRename": "Rename",
+  "markEditShort": "Edit",
+  "markExportFile": "Export as file",
+  "markExportAsset": "Export as a new asset",
+  "markSubClip": "Make a sub-clip asset",
+  "markSubClipMade": "New asset created from “{name}”",
+  "@markSubClipMade": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "markAddAtPlayhead": "Add marker at playhead (M)",
+  "markTrimHint": "Mark in (I), then out (O): the trim is named over the picture",
+  "markNoneYet": "No markers yet",
+  "markNoneYetHint": "Press M while playing to drop a marker, or I and O to mark a range.",
+  "markFormEdit": "Edit",
+  "markFormNew": "New",
+  "markFormMarker": "marker",
+  "markFormTrim": "trim",
+  "markFormTrimRange": "Trim (range)",
+  "markFormNameHint": "Name (e.g. Goal, Interview start)",
+  "markFormAt": "At",
+  "markFormNotes": "Notes (optional)",
+  "markSetToPlayhead": "Set to playhead",
+  "infoNameAndDescription": "Name & description",
+  "infoNoDescription": "No description",
+  "infoTechnical": "Technical",
+  "infoMediaId": "Media ID",
+  "infoType": "Type",
+  "infoFrameSize": "Frame size",
+  "infoAspect": "Aspect",
+  "infoFrameRate": "Frame rate",
+  "infoAudioChannels": "Audio channels",
+  "infoBitrate": "Bitrate",
+  "infoFileSize": "File size",
+  "infoVersion": "Version",
+  "infoHistory": "History",
+  "infoCreated": "Created",
+  "infoUpdated": "Updated",
+  "tagCouldNotAdd": "Could not add the tag.",
+  "tagAddEnter": "Add a tag and press Enter",
+  "tagNoneYet": "No tags yet.",
+  "tagAddShort": "Add",
+  "assetBackEsc": "Back (Esc)",
+  "assetMore": "More actions",
+  "assetShare": "Share",
+  "assetDownload": "Download",
+  "assetOriginalFile": "Original file",
+  "assetProxyFile": "Proxy (preview quality)",
+  "assetNoProxy": "No proxy yet",
+  "assetDownloadOriginal": "Download original",
+  "assetDownloadProxy": "Download proxy",
+  "assetCopyMediaId": "Copy media ID",
+  "assetCopyLink": "Copy link",
+  "assetMoveTo": "Move to",
+  "assetCopyTo": "Copy to",
+  "assetMoveToBin": "Move to recycle bin",
+  "assetPublish": "Publish to social media",
+  "assetShareLink": "Share link",
+  "assetStateReady": "Ready",
+  "assetStateProcessing": "Processing",
+  "assetStateAvailable": "Available",
+  "assetFactsTip": "Frame size · frame rate · audio · format · duration",
+  "assetTabCollection": "Collection & CC",
+  "assetTabVersions": "Versions",
+  "assetTabMetadata": "Metadata",
+  "assetTabInfo": "Info",
+  "assetTabMarkers": "Markers",
+  "assetNoProxyYet": "No playable proxy yet — the file may still be processing.",
+  "assetGoToFrame": "Go to this frame",
+  "assetSetInHere": "Set in point here",
+  "assetSetOutHere": "Set out point here",
+  "assetSetOutAndName": "Set out point here and name the trim",
+  "assetOpenLocal": "Open the copy on this device",
+  "assetFavorite": "Add to Favorites",
+  "assetUnfavorite": "Remove from Favorites",
+  "assetCopied": "Copied",
+  "playerPreviousMoment": "Previous moment",
+  "playerNextMoment": "Next moment",
+  "timelineShowInScript": "Show in the script",
+  "playerPreviewSource": "Preview"
 }

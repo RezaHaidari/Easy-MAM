@@ -22,7 +22,6 @@ import '../../domain/entities/video_item.dart';
 import '../../domain/services/media_player.dart';
 import '../../shared/widgets/notice_banner.dart';
 import '../library/library_controller.dart';
-import '../library/widgets/item_menu.dart';
 import '../library/media_files.dart';
 import '../models/models_controller.dart';
 import '../script/script_controller.dart';
@@ -32,8 +31,14 @@ import '../settings/settings_controller.dart';
 import 'playback_clock.dart';
 import 'widgets/search_panel.dart';
 import 'widgets/phone_player.dart';
-import 'widgets/player_bar.dart';
-import '../cloud/widgets/cloud_marks.dart' show MarksPanel, newMarker, newTrim;
+import '../cloud/widgets/cloud_marks.dart' show MarksPanel, editMark, newMarker, newTrim;
+import '../cloud/widgets/asset_panels.dart' show markMenu;
+import '../../data/cloud/cloud_models.dart' show CloudMark;
+import '../../shared/player/asset_timeline.dart';
+import '../../shared/player/logging.dart';
+import '../../shared/player/mam_player.dart';
+import '../../shared/player/player_parts.dart' show PlayerCtl;
+import '../../shared/widgets/menu_entries.dart';
 import '../cloud/widgets/mark_owner.dart';
 import '../cloud/widgets/mark_timeline.dart';
 import 'widgets/timeline.dart';
@@ -64,9 +69,10 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
   late final TabController _tabs;
   String _scriptFilter = '';
 
-  /// In and Out on the control bar (I / O), until a trim is made of them (T) or cleared (X).
-  double? _in;
-  double? _out;
+  /// In and Out (I / O) and the logging bar over the picture (M, O, T), as on the web.
+  late final AssetLogging _logging;
+  final _playerKey = GlobalKey<MamPlayerState>();
+  int? _selectedMark;
 
   /// Library videos do not record their frame rate: timecodes and frame snapping count
   /// 25 frames a second (the player's own frame steps are exact).
@@ -78,28 +84,35 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
 
   double _durationOf(VideoItem v) => v.durationSec > 0 ? v.durationSec : _player.duration.inMilliseconds / 1000;
 
-  void _markIn() => setState(() => _in = _now);
-  void _markOut() => setState(() => _out = _now);
-  void _clearInOut() => setState(() => _in = _out = null);
+  void _selectMark(CloudMark m) {
+    setState(() => _selectedMark = m.id);
+    _seek(m.start);
+    if (!m.marker) {
+      _logging
+        ..setIn(m.start)
+        ..setOut(m.end);
+    }
+  }
 
+  // Phones (no logging bar over their player): the marker and trim editors.
   Future<void> _marker(VideoItem v, [double? at]) =>
       newMarker(context, ref, _owner, at: at ?? _now, fps: _fps, duration: _durationOf(v), player: _player);
 
   Future<void> _trim(VideoItem v, [double? out]) async {
-    final start = _in;
+    final start = _logging.inPoint;
     if (start == null) return;
     final made = await newTrim(
       context,
       ref,
       _owner,
       start: start,
-      end: out ?? _out ?? _now,
+      end: out ?? _logging.outPoint ?? _now,
       fps: _fps,
       duration: _durationOf(v),
       player: _player,
     );
     if (!mounted) return;
-    if (made) _clearInOut();
+    if (made) _logging.clearMarks();
   }
 
   /// Whether the player shows the proxy (lighter, smoother) or the original.
@@ -139,6 +152,14 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
   void initState() {
     super.initState();
     _player = ref.read(mediaPlayerFactoryProvider)();
+    _logging = AssetLogging(
+      canEdit: true,
+      save: (m) async => saveMarkOf(ref, _owner, m),
+      marks: () => ref.read(localMarksProvider(widget.videoId)),
+      say: (text) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+      },
+    )..addListener(() => setState(() {}));
     final video = ref.read(libraryProvider).byId(widget.videoId);
     if (video != null) ref.read(libraryProvider).store.markOpened(video.id); // "Recently opened"
     _clock = PlaybackClock(_player, vsync: this, duration: video?.durationSec ?? 0);
@@ -168,6 +189,7 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
     }
     unawaited(SystemChrome.setPreferredOrientations(const []));
     _tabs.dispose();
+    _logging.dispose();
     _clock.dispose();
     unawaited(_player.dispose());
     _hoveredEntry.dispose();
@@ -311,13 +333,13 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
           position: position,
           fps: _fps,
           player: _player,
-          pendingIn: _in,
-          outPoint: _out,
+          pendingIn: _logging.inPoint,
+          outPoint: _logging.outPoint,
           viewStart: from,
           viewEnd: to,
           showRuler: false,
           onSeek: _seek,
-          onMarkIn: (t) => setState(() => _in = t),
+          onMarkIn: _logging.markIn,
           onMarkOut: (t) => unawaited(_trim(video, t)),
           onMarker: (t) => unawaited(_marker(video, t)),
         ),
@@ -333,61 +355,121 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
       },
     );
 
+    // The web's asset page media: the player (picture, meter, control bar) over the editing
+    // timeline, whose extra lanes are the searches and the script.
     final main = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (fileMissing)
-          Padding(
-            padding: const EdgeInsets.only(bottom: Gap.md),
-            child: NoticeBanner(tone: NoticeTone.error, message: l10n.fileMissing(video.path)),
-          ),
+        if (fileMissing) NoticeBanner(tone: NoticeTone.error, message: l10n.fileMissing(video.path)),
         Expanded(
-          child: Center(
-            child: AspectRatio(
-              aspectRatio: video.aspectRatio,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: ItemContextMenu(
-                  item: video,
-                  child: ColoredBox(color: Colors.black, child: _player.buildView(context)),
-                ),
+          child: MamPlayer(
+            key: _playerKey,
+            player: _player,
+            clock: _clock,
+            duration: _durationOf(video),
+            fps: _fps,
+            marks: localMarks,
+            inPoint: _logging.inPoint,
+            outPoint: _logging.outPoint,
+            onMarkIn: _logging.markIn,
+            onMarkOut: (s) => _logging.markOut(context, s),
+            onAddMarker: _logging.addMarker,
+            onAddTrim: (s) => _logging.addTrim(context, s),
+            onClearMarks: _logging.clearMarks,
+            overlay: _logging.overlay(context, _fps),
+            keys: PlayerKeys.window,
+            fileName: video.name,
+            extra: [
+              PlayerCtl(
+                label: l10n.playerPreviousMoment,
+                onTap: () => _jumpSegment(-1),
+                child: const Icon(LucideIcons.skipBack),
               ),
-            ),
+              PlayerCtl(
+                label: l10n.playerNextMoment,
+                onTap: () => _jumpSegment(1),
+                child: const Icon(LucideIcons.skipForward),
+              ),
+            ],
+            menu: (_) => [
+              // The lighter proxy or the original file (kept at the same moment).
+              if (_proxyAvailable(video))
+                MenuSub(
+                  label: l10n.playerPreviewSource,
+                  icon: LucideIcons.film,
+                  items: [
+                    MenuItem(
+                      label: l10n.previewProxy(video.proxyHeight),
+                      checked: _usingProxy,
+                      onSelect: () => unawaited(_setPreviewSource(video, true)),
+                    ),
+                    MenuItem(
+                      label: l10n.previewOriginal,
+                      checked: !_usingProxy,
+                      onSelect: () => unawaited(_setPreviewSource(video, false)),
+                    ),
+                  ],
+                ),
+              if (isDesktopPlatform)
+                MenuItem(
+                  label: l10n.showInFinder,
+                  icon: LucideIcons.folderOpen,
+                  onSelect: () => unawaited(ref.read(platformServicesProvider).reveal(video.path)),
+                ),
+            ],
           ),
         ),
-        const SizedBox(height: Gap.md),
-        PlayerBar(
-          clock: _clock,
-          duration: video.durationSec,
+        AssetTimeline(
+          duration: _durationOf(video) > 0 ? _durationOf(video) : 1,
           fps: _fps,
-          inPoint: _in,
-          outPoint: _out,
-          onIn: _markIn,
-          onOut: _markOut,
-          onTrim: () => unawaited(_trim(video)),
-          onMarker: () => unawaited(_marker(video)),
-          onClear: _clearInOut,
-          extras: [
-            if (_proxyAvailable(video))
-              _PreviewSource(
-                usingProxy: _usingProxy,
-                proxyHeight: video.proxyHeight,
-                onChanged: (proxy) => unawaited(_setPreviewSource(video, proxy)),
+          time: _position,
+          marks: localMarks,
+          inPoint: _logging.inPoint,
+          outPoint: _logging.outPoint,
+          selectedMark: _selectedMark,
+          onSeek: _seek,
+          onSelectMark: _selectMark,
+          onEditMark: (m) => unawaited(editMark(context, ref, _owner, m, _fps, _durationOf(video), _player)),
+          onInPoint: _logging.markIn,
+          onOutPoint: _logging.moveOut,
+          lanes: [
+            for (final label in timelineLabels)
+              TimelineLane(
+                id: label.id,
+                label: _laneTitle(label),
+                items: [
+                  for (final s in label.visibleSegments(includeRejected: ws.showRejected))
+                    TimelineLaneItem(
+                      id: s.id,
+                      start: s.start,
+                      end: s.end,
+                      label: (s.caption ?? '').isNotEmpty ? s.caption! : label.query,
+                      color: LabelPalette.of(label.colorIndex),
+                    ),
+                ],
+                menu: (item) => [
+                  MenuItem(
+                    label: l10n.timelineShowInScript,
+                    icon: LucideIcons.scrollText,
+                    onSelect: () {
+                      if (!label.id.startsWith('@')) _controller.selectSegment(label.id, '${item.id}');
+                      _tabs.animateTo(label.id.startsWith('@') ? _Tab.script.index : _Tab.search.index);
+                    },
+                  ),
+                ],
               ),
-            IconButton(
-              tooltip: isTouchPlatform(context) ? l10n.previousMoment : '${l10n.previousMoment} (J)',
-              onPressed: () => _jumpSegment(-1),
-              icon: const Icon(LucideIcons.skipBack),
-            ),
-            IconButton(
-              tooltip: isTouchPlatform(context) ? l10n.nextMoment : '${l10n.nextMoment} (K)',
-              onPressed: () => _jumpSegment(1),
-              icon: const Icon(LucideIcons.skipForward),
-            ),
           ],
+          markMenu: (m) => markMenu(
+            context,
+            ref,
+            owner: _owner,
+            mark: m,
+            fps: _fps,
+            canEdit: true,
+            onPlay: _selectMark,
+            onEdit: (x) => unawaited(editMark(context, ref, _owner, x, _fps, _durationOf(video), _player)),
+          ),
         ),
-        const SizedBox(height: Gap.sm),
-        timeline(compact: false),
       ],
     );
 
@@ -539,17 +621,14 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
                     max: 0.55,
                     minSideWidth: 340,
                     minMainWidth: 520,
-                    main: Padding(padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.lg, Gap.xl), child: main),
+                    main: main,
                     side: side,
                   );
                 }
                 // Tablets upright: the player above, the panels below.
                 return Column(
                   children: [
-                    Expanded(
-                      flex: 3,
-                      child: Padding(padding: const EdgeInsets.fromLTRB(Gap.lg, 0, Gap.lg, Gap.md), child: main),
-                    ),
+                    Expanded(flex: 3, child: main),
                     const Divider(height: 1),
                     Expanded(flex: 2, child: side),
                   ],
@@ -566,28 +645,22 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
       color: Theme.of(context).scaffoldBackgroundColor,
       child: CallbackShortcuts(
         bindings: {
-          const SingleActivator(LogicalKeyboardKey.space): () => unawaited(_clock.togglePlay()),
-          const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _nudge(-5),
-          const SingleActivator(LogicalKeyboardKey.arrowRight): () => _nudge(5),
-          const SingleActivator(LogicalKeyboardKey.arrowLeft, shift: true): () => _nudge(-1),
-          const SingleActivator(LogicalKeyboardKey.arrowRight, shift: true): () => _nudge(1),
+          // The player takes the playback and logging keys (J / K / L, I / O, M, T, X …) where
+          // it is on screen; phones keep these.
+          if (phone) ...{
+            const SingleActivator(LogicalKeyboardKey.space): () => unawaited(_clock.togglePlay()),
+            const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _nudge(-5),
+            const SingleActivator(LogicalKeyboardKey.arrowRight): () => _nudge(5),
+            const SingleActivator(LogicalKeyboardKey.home): () => _seek(0),
+            const SingleActivator(LogicalKeyboardKey.end): () => _seek(video.durationSec),
+            const SingleActivator(LogicalKeyboardKey.keyI): () => _logging.markIn(_now),
+            const SingleActivator(LogicalKeyboardKey.keyO): () => _logging.setOut(_now),
+            const SingleActivator(LogicalKeyboardKey.keyT): () => unawaited(_trim(video)),
+            const SingleActivator(LogicalKeyboardKey.keyM): () => unawaited(_marker(video)),
+            const SingleActivator(LogicalKeyboardKey.keyX): _logging.clearMarks,
+          },
           const SingleActivator(LogicalKeyboardKey.comma): () => unawaited(_clock.stepFrame(forward: false)),
           const SingleActivator(LogicalKeyboardKey.period): () => unawaited(_clock.stepFrame()),
-          const SingleActivator(LogicalKeyboardKey.home): () => _seek(0),
-          const SingleActivator(LogicalKeyboardKey.end): () => _seek(video.durationSec),
-          const SingleActivator(LogicalKeyboardKey.keyJ): () => _jumpSegment(-1),
-          const SingleActivator(LogicalKeyboardKey.keyK): () => _jumpSegment(1),
-          const SingleActivator(LogicalKeyboardKey.keyI): _markIn,
-          const SingleActivator(LogicalKeyboardKey.keyO): _markOut,
-          const SingleActivator(LogicalKeyboardKey.keyI, shift: true): () {
-            if (_in != null) _seek(_in!);
-          },
-          const SingleActivator(LogicalKeyboardKey.keyO, shift: true): () {
-            if (_out != null) _seek(_out!);
-          },
-          const SingleActivator(LogicalKeyboardKey.keyT): () => unawaited(_trim(video)),
-          const SingleActivator(LogicalKeyboardKey.keyM): () => unawaited(_marker(video)),
-          const SingleActivator(LogicalKeyboardKey.keyX): _clearInOut,
           const SingleActivator(LogicalKeyboardKey.slash): () => _searchFocus.requestFocus(),
           const SingleActivator(LogicalKeyboardKey.keyF, control: true): () => _searchFocus.requestFocus(),
           const SingleActivator(LogicalKeyboardKey.keyF, meta: true): () => _searchFocus.requestFocus(),
@@ -926,30 +999,6 @@ class _SectionTitle extends StatelessWidget {
             ?trailing,
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Compact switch between the proxy and the original file.
-class _PreviewSource extends StatelessWidget {
-  const _PreviewSource({required this.usingProxy, required this.proxyHeight, required this.onChanged});
-  final bool usingProxy;
-  final int proxyHeight;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Tooltip(
-      message: l10n.previewSourceTooltip,
-      child: MamSegmented<bool>(
-        segments: [
-          MamSegment(value: true, label: l10n.previewProxy(proxyHeight)),
-          MamSegment(value: false, label: l10n.previewOriginal),
-        ],
-        selected: usingProxy,
-        onChanged: (s) => onChanged(s),
       ),
     );
   }
