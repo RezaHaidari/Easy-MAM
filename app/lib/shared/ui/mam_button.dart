@@ -117,10 +117,12 @@ class _MamButtonState extends State<MamButton> {
             : (hover ? Color.lerp(c.primary, Colors.white, 0.1)! : c.primary);
         fg = c.primaryFg;
         shadow = c.controlEdge;
+        // The skin's gloss (white 14 % → 0 % over the fill); a gradient replaces the fill
+        // colour, so it is mixed in.
         gloss = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Colors.white.withValues(alpha: 0.14), Colors.white.withValues(alpha: 0)],
+          colors: [Color.lerp(bg, Colors.white, 0.14)!, bg],
         );
       case MamButtonVariant.danger:
         bg = hover ? c.danger : c.controlBg;

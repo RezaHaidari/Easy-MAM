@@ -2,8 +2,12 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../app/l10n.dart';
 import '../../app/theme.dart';
+import 'lucide_icons.dart';
 import 'mam_button.dart';
+import 'mam_field.dart';
+import 'mam_form.dart';
 
 enum MamDialogSize {
   sm(420),
@@ -29,6 +33,11 @@ class MamDialog extends StatelessWidget {
     this.actions = const [],
     this.size = MamDialogSize.sm,
     this.padBody = true,
+    this.iconColor,
+    this.footerLeading,
+    this.headerActions = const [],
+    this.scrollable = true,
+    this.onClose,
   });
 
   final String title;
@@ -41,37 +50,57 @@ class MamDialog extends StatelessWidget {
   /// Pads the body by 16 pt (off for lists that reach the edges).
   final bool padBody;
 
+  /// The icon's colour (muted when null).
+  final Color? iconColor;
+
+  /// At the start of the footer, before the buttons (a summary line).
+  final Widget? footerLeading;
+
+  /// Small controls in the title bar, before the close button.
+  final List<Widget> headerActions;
+
+  /// The body scrolls (off when it lays out its own scrolling parts).
+  final bool scrollable;
+
+  /// Instead of closing the route (e.g. refuse while busy).
+  final VoidCallback? onClose;
+
   @override
   Widget build(BuildContext context) {
     final c = context.mam;
     final theme = Theme.of(context);
     final sheet = !isDesktopPlatform;
+    final close = onClose ?? () => Navigator.maybePop(context);
     final header = Container(
       height: sheet ? 52 : 40,
-      padding: EdgeInsets.only(left: Gap.lg, right: sheet ? Gap.xs : 6),
+      padding: EdgeInsets.only(left: sheet ? Gap.lg : Gap.md, right: sheet ? Gap.xs : 4),
       decoration: BoxDecoration(
         color: c.surface1,
-        border: Border(bottom: BorderSide(color: c.line)),
+        border: Border(bottom: BorderSide(color: c.hairline)),
       ),
       child: Row(
         children: [
-          if (icon != null) ...[Icon(icon, size: sheet ? 18 : 14, color: c.fgMuted), const SizedBox(width: Gap.sm)],
+          if (icon != null) ...[
+            Icon(icon, size: sheet ? 18 : 14, color: iconColor ?? c.fgMuted),
+            const SizedBox(width: Gap.sm),
+          ],
           Expanded(
             child: Text(
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleSmall?.copyWith(fontSize: sheet ? 17 : 13),
+              style: theme.textTheme.titleSmall?.copyWith(fontSize: sheet ? 17 : 12, fontWeight: FontWeight.w600),
             ),
           ),
+          ...headerActions,
           if (sheet)
             CupertinoButton(
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              onPressed: () => Navigator.maybePop(context),
+              onPressed: close,
               child: Text(MaterialLocalizations.of(context).closeButtonLabel),
             )
           else
-            _CloseButton(onPressed: () => Navigator.maybePop(context)),
+            _CloseButton(onPressed: close),
         ],
       ),
     );
@@ -83,22 +112,33 @@ class MamDialog extends StatelessWidget {
         if (description != null)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: Gap.lg, vertical: Gap.sm),
-            color: c.surface2,
-            child: Text(description!, style: theme.textTheme.bodySmall?.copyWith(color: c.fgMuted)),
+            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+            child: Text(description!, style: TextStyle(fontSize: MamType.sm, color: c.fgMuted)),
           ),
         Flexible(
-          child: SingleChildScrollView(padding: padBody ? const EdgeInsets.all(Gap.lg) : EdgeInsets.zero, child: body),
+          child: scrollable
+              ? SingleChildScrollView(padding: padBody ? const EdgeInsets.all(Gap.lg) : EdgeInsets.zero, child: body)
+              : Padding(padding: padBody ? const EdgeInsets.all(Gap.lg) : EdgeInsets.zero, child: body),
         ),
-        if (actions.isNotEmpty)
+        if (actions.isNotEmpty || footerLeading != null)
           Container(
-            padding: EdgeInsets.fromLTRB(Gap.md, Gap.sm, Gap.md, sheet ? Gap.md : Gap.sm),
+            padding: EdgeInsets.fromLTRB(Gap.md, 10, Gap.md, sheet ? Gap.md : 10),
             decoration: BoxDecoration(
-              color: c.surface2,
-              border: Border(top: BorderSide(color: c.line)),
+              color: c.surface1,
+              border: Border(top: BorderSide(color: c.hairline)),
             ),
             child: SafeArea(
               top: false,
-              child: Wrap(alignment: WrapAlignment.end, spacing: Gap.sm, runSpacing: Gap.sm, children: actions),
+              child: Row(
+                children: [
+                  if (footerLeading != null) Expanded(child: footerLeading!) else const Spacer(),
+                  const SizedBox(width: Gap.sm),
+                  Flexible(
+                    flex: 0,
+                    child: Wrap(alignment: WrapAlignment.end, spacing: Gap.sm, runSpacing: Gap.sm, children: actions),
+                  ),
+                ],
+              ),
             ),
           ),
       ],
@@ -143,7 +183,7 @@ class _CloseButtonState extends State<_CloseButton> {
               color: _hover ? c.danger : Colors.transparent,
               borderRadius: BorderRadius.circular(MamRadius.button),
             ),
-            child: Icon(Icons.close_rounded, size: 14, color: _hover ? Colors.white : c.fgMuted),
+            child: Icon(Icons.close_rounded, size: 14, color: _hover ? Colors.white : c.fgFaint),
           ),
         ),
       ),
@@ -156,6 +196,8 @@ Future<T?> showMamDialog<T>(BuildContext context, {required WidgetBuilder builde
   if (!isDesktopPlatform) {
     return showModalBottomSheet<T>(
       context: context,
+      // Over everything, the tab bar and the upload tray included.
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: false,
@@ -168,8 +210,9 @@ Future<T?> showMamDialog<T>(BuildContext context, {required WidgetBuilder builde
   return showDialog<T>(context: context, builder: builder);
 }
 
-/// Asks to confirm an action: the native alert on iOS, the v4 dialog elsewhere. True when
-/// confirmed. [destructive] colours the confirming button red.
+/// Asks to confirm an action (the web's `confirm`): the native alert on iOS, the v4 dialog
+/// elsewhere (a question mark, or a red warning when [destructive]). True when confirmed.
+/// [typeToConfirm]: a word to type before the button works (large deletions).
 Future<bool> confirmAction(
   BuildContext context, {
   required String title,
@@ -177,9 +220,10 @@ Future<bool> confirmAction(
   required String confirmLabel,
   bool destructive = false,
   String? cancelLabel,
+  String? typeToConfirm,
 }) async {
   final cancel = cancelLabel ?? MaterialLocalizations.of(context).cancelButtonLabel;
-  if (_cupertino) {
+  if (_cupertino && typeToConfirm == null) {
     final ok = await showCupertinoDialog<bool>(
       context: context,
       builder: (dialog) => CupertinoAlertDialog(
@@ -199,21 +243,54 @@ Future<bool> confirmAction(
     return ok ?? false;
   }
   if (!context.mounted) return false;
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (dialog) => MamDialog(
-      title: title,
-      icon: destructive ? Icons.warning_amber_rounded : null,
-      body: message == null ? const SizedBox.shrink() : Text(message),
-      actions: [
-        MamButton(label: cancel, onPressed: () => Navigator.pop(dialog, false)),
-        MamButton(
-          label: confirmLabel,
-          variant: destructive ? MamButtonVariant.solidDanger : MamButtonVariant.primary,
-          onPressed: () => Navigator.pop(dialog, true),
+  final typed = ValueNotifier('');
+  final ok = await showMamDialog<bool>(
+    context,
+    builder: (dialog) {
+      final c = dialog.mam;
+      return MamDialog(
+        title: title,
+        icon: destructive ? LucideIcons.alertTriangle : LucideIcons.helpCircle,
+        iconColor: destructive ? c.danger : null,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (message != null) Text(message, style: TextStyle(fontSize: MamType.sm, color: c.fgMuted, height: 1.6)),
+            if (typeToConfirm != null) ...[
+              const SizedBox(height: Gap.md),
+              Text.rich(
+                TextSpan(
+                  children: [
+                    for (final (i, part) in dialog.l10n.pgTypeToConfirm('\u0000').split('\u0000').indexed) ...[
+                      if (i > 0)
+                        TextSpan(
+                          text: typeToConfirm,
+                          style: MamType.mono(size: MamType.sm, color: c.fg, weight: FontWeight.w700),
+                        ),
+                      TextSpan(text: part),
+                    ],
+                  ],
+                ),
+                style: TextStyle(fontSize: MamType.sm, color: c.fgMuted),
+              ),
+              const SizedBox(height: 4),
+              MamInput(autofocus: true, onChanged: (v) => typed.value = v),
+            ],
+          ],
         ),
-      ],
-    ),
+        actions: [
+          MamButton(label: cancel, onPressed: () => Navigator.pop(dialog, false)),
+          ValueListenableBuilder(
+            valueListenable: typed,
+            builder: (_, value, _) => MamButton(
+              label: confirmLabel,
+              variant: destructive ? MamButtonVariant.solidDanger : MamButtonVariant.primary,
+              onPressed: typeToConfirm != null && value != typeToConfirm ? null : () => Navigator.pop(dialog, true),
+            ),
+          ),
+        ],
+      );
+    },
   );
   return ok ?? false;
 }
@@ -226,6 +303,7 @@ Future<String?> promptText(
   String? hint,
   String initial = '',
   required String confirmLabel,
+  String? label,
 }) async {
   final controller = TextEditingController(text: initial)
     ..selection = TextSelection(baseOffset: 0, extentOffset: initial.length);
@@ -263,20 +341,34 @@ Future<String?> promptText(
       context: context,
       builder: (dialog) => MamDialog(
         title: title,
+        icon: LucideIcons.helpCircle,
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (message != null)
               Padding(
-                padding: const EdgeInsets.only(bottom: Gap.sm),
-                child: Text(message),
+                padding: const EdgeInsets.only(bottom: Gap.md),
+                child: Text(message, style: TextStyle(fontSize: MamType.sm, color: dialog.mam.fgMuted, height: 1.6)),
               ),
-            TextField(
-              controller: controller,
-              autofocus: true,
-              decoration: InputDecoration(hintText: hint),
-              onSubmitted: (v) => Navigator.pop(dialog, v),
-            ),
+            if (label != null)
+              MamField(
+                label: label,
+                stacked: true,
+                required: true,
+                child: MamInput(
+                  controller: controller,
+                  autofocus: true,
+                  placeholder: hint,
+                  onSubmitted: (v) => Navigator.pop(dialog, v),
+                ),
+              )
+            else
+              MamInput(
+                controller: controller,
+                autofocus: true,
+                placeholder: hint,
+                onSubmitted: (v) => Navigator.pop(dialog, v),
+              ),
           ],
         ),
         actions: [

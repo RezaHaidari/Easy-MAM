@@ -2830,5 +2830,1309 @@
   "localProcessingTitle": "On-device processing",
   "localProcessingText": "Makes thumbnails and preview copies (proxies) of files on this device. Proxies are made while videos are indexed, so they also need on-device AI.",
   "cloudSignInTagline": "Your media library, everywhere.",
-  "cloudFavoritesEmpty": "Star files in the cloud to find them here."
+  "cloudFavoritesEmpty": "Star files in the cloud to find them here.",
+  "pgLoading": "Loading…",
+  "pgNotPermitted": "Not permitted",
+  "pgNotPermittedBody": "Your account cannot view {what}. Ask an administrator for the required permission.",
+  "@pgNotPermittedBody": {
+    "placeholders": {
+      "what": {}
+    }
+  },
+  "pgCouldNotLoad": "Could not load {what}",
+  "@pgCouldNotLoad": {
+    "placeholders": {
+      "what": {}
+    }
+  },
+  "pgGridFilterRows": "Filter rows",
+  "pgGridRowCount": "{n} rows",
+  "@pgGridRowCount": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgGridRowsOf": "{shown} of {total}",
+  "@pgGridRowsOf": {
+    "placeholders": {
+      "shown": {},
+      "total": {}
+    }
+  },
+  "pgGridSelected": "{n} selected",
+  "@pgGridSelected": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgGridColumns": "Columns",
+  "pgGridColumnsTip": "Show, hide and order columns",
+  "pgGridCsv": "CSV",
+  "pgGridCsvTip": "Export the visible columns as CSV",
+  "pgGridNothing": "Nothing to show",
+  "pgGridSortAsc": "Sort ascending",
+  "pgGridSortDesc": "Sort descending",
+  "pgGridClearSort": "Clear sort",
+  "pgGridMoveLeft": "Move left",
+  "pgGridMoveRight": "Move right",
+  "pgGridHide": "Hide {column}",
+  "@pgGridHide": {
+    "placeholders": {
+      "column": {}
+    }
+  },
+  "pgGridShowColumns": "Show columns",
+  "pgGridArrange": "Arrange columns",
+  "pgGridReset": "Reset columns",
+  "pgGridExport": "Export CSV",
+  "pgGridCopy": "Copy",
+  "pgGridCopyCell": "Copy cell",
+  "pgGridCopyRow": "Copy row",
+  "pgGridCopyRows": "Copy {n} rows",
+  "@pgGridCopyRows": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgGridTable": "Table",
+  "pgGridResetDefault": "Reset to default",
+  "pgGridDone": "Done",
+  "pgGridHeaderTip": "Click to sort · right-click for columns",
+  "pgTypeToConfirm": "Type {word} to confirm",
+  "@pgTypeToConfirm": {
+    "placeholders": {
+      "word": {}
+    }
+  },
+  "pgUploadTitle": "Upload files",
+  "pgUploadDestination": "Destination",
+  "pgUploadDrop": "Drop files or folders here",
+  "pgUploadReading": "Reading folder…",
+  "pgUploadChooseFiles": "Choose files",
+  "pgUploadChooseFolder": "Choose folder",
+  "pgUploadHint": "Video, photos, audio, documents and caption files · resumable 10 MB chunks",
+  "pgUploadKeepStructure": "Keep the folder structure ({m} folders)",
+  "@pgUploadKeepStructure": {
+    "placeholders": {
+      "m": {}
+    }
+  },
+  "pgUploadReused": "Existing folders with the same name are reused",
+  "pgUploadAllInto": "All files go into {folder}",
+  "@pgUploadAllInto": {
+    "placeholders": {
+      "folder": {}
+    }
+  },
+  "pgUploadTheDestination": "the destination",
+  "pgUploadFilesCount": "{n} files",
+  "@pgUploadFilesCount": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgUploadRemoveFolder": "Remove folder {name}",
+  "@pgUploadRemoveFolder": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "pgUploadRemove": "Remove {name}",
+  "@pgUploadRemove": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "pgUploadMore": "… and {n} more files",
+  "@pgUploadMore": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgUploadSummaryFolders": "{n} files in {m} folders · {size}",
+  "@pgUploadSummaryFolders": {
+    "placeholders": {
+      "n": {},
+      "m": {},
+      "size": {}
+    }
+  },
+  "pgUploadSummary": "{n} files · {size}",
+  "@pgUploadSummary": {
+    "placeholders": {
+      "n": {},
+      "size": {}
+    }
+  },
+  "pgUploadNoFiles": "No files chosen",
+  "pgUploadTo": "to",
+  "pgUploadStart": "Start upload",
+  "pgUploadChooseDestination": "Choose a destination folder",
+  "pgUploadAddFirst": "Add files first",
+  "pgUploadCreatingFolders": "Creating folders…",
+  "pgUploadCreatingFoldersN": "Creating folders {done} / {all}",
+  "@pgUploadCreatingFoldersN": {
+    "placeholders": {
+      "done": {},
+      "all": {}
+    }
+  },
+  "pgUploadStarted": "Uploading {n} files",
+  "@pgUploadStarted": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgUploadStartedTo": "to {folder}",
+  "@pgUploadStartedTo": {
+    "placeholders": {
+      "folder": {}
+    }
+  },
+  "pgUploadStartedToFolders": "to {folder}, in {m} folders",
+  "@pgUploadStartedToFolders": {
+    "placeholders": {
+      "folder": {},
+      "m": {}
+    }
+  },
+  "pgUploadShow": "Show",
+  "pgUploadNotStarted": "Upload not started",
+  "pgUpWaiting": "Waiting…",
+  "pgUpPreparing": "Checking for duplicates…",
+  "pgUpPercentLeft": "{p}% · {left} left",
+  "@pgUpPercentLeft": {
+    "placeholders": {
+      "p": {},
+      "left": {}
+    }
+  },
+  "pgUpPausedAt": "Paused at {p}%",
+  "@pgUpPausedAt": {
+    "placeholders": {
+      "p": {}
+    }
+  },
+  "pgUpUploaded": "Uploaded",
+  "pgUpFailed": "Failed",
+  "pgUpCancelled": "Cancelled",
+  "pgUpCheckingFile": "Checking file…",
+  "pgUpUploadingOne": "Uploading 1 file",
+  "pgUpUploadingN": "Uploading {n} files",
+  "@pgUpUploadingN": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgUpFailedOne": "1 upload failed",
+  "pgUpFailedN": "{n} uploads failed",
+  "@pgUpFailedN": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgUpCompleteOne": "1 upload complete",
+  "pgUpCompleteN": "{n} uploads complete",
+  "@pgUpCompleteN": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgUpShowList": "Show the uploads",
+  "pgUpHideList": "Hide the list",
+  "pgUpHideContinue": "Hide (uploads continue)",
+  "pgUpClose": "Close",
+  "pgUpViewAll": "View all uploads",
+  "pgUpClearFinished": "Clear finished",
+  "pgUpPause": "Pause",
+  "pgUpResume": "Resume",
+  "pgUpRetry": "Retry",
+  "pgUpCancel": "Cancel",
+  "pgUpRemoveFromList": "Remove from the list",
+  "pgUpOpenFolder": "Open {folder}",
+  "@pgUpOpenFolder": {
+    "placeholders": {
+      "folder": {}
+    }
+  },
+  "pgUpHereOne": "Uploading 1 file here",
+  "pgUpHereN": "Uploading {n} files here",
+  "@pgUpHereN": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgUpAll": "All uploads",
+  "pgUpShowFewer": "Show fewer",
+  "pgUpShowAll": "Show all {n}",
+  "@pgUpShowAll": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgUpSeconds": "{n} s",
+  "@pgUpSeconds": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgUpMinutes": "{n} min",
+  "@pgUpMinutes": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgUpHours": "{h} h {m} min",
+  "@pgUpHours": {
+    "placeholders": {
+      "h": {},
+      "m": {}
+    }
+  },
+  "pgUploadsTitle": "Uploads",
+  "pgUploadsUploadingN": "Uploading {n}",
+  "@pgUploadsUploadingN": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgUploadsKeepOpen": "Keep the app open until uploads finish. Paused and failed uploads resume from the last completed part.",
+  "pgUploadsEmptyTitle": "No uploads in this session",
+  "pgUploadsEmptyBody": "Drop files anywhere in the app, or use the Upload button.",
+  "pgColFile": "File",
+  "pgColStatus": "Status",
+  "pgColProgress": "Progress",
+  "pgColSize": "Size",
+  "pgColSpeed": "Speed",
+  "pgColDestination": "Destination",
+  "pgColStarted": "Started",
+  "pgColDetails": "Details",
+  "pgStQueued": "Queued",
+  "pgStChecking": "Checking",
+  "pgStUploading": "Uploading",
+  "pgStPaused": "Paused",
+  "pgStCheckingFile": "Checking file",
+  "pgStDone": "Done",
+  "pgStFailed": "Failed",
+  "pgStCancelled": "Cancelled",
+  "pgUpResumeRetry": "Resume / retry",
+  "pgUpAnyway": "Upload anyway",
+  "pgUpRemoveList": "Remove from list",
+  "pgDownloadsTitle": "Downloads",
+  "pgMfaSetupTitle": "Set up an authenticator",
+  "pgMfaApproveTitle": "Approve permanent deletion",
+  "pgMfaDescription": "Permanently deleting {n} items cannot be undone. Approve it with a code from your authenticator app.",
+  "@pgMfaDescription": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgMfaConfirmSetup": "Confirm setup",
+  "pgMfaDeletePermanently": "Delete permanently",
+  "pgMfaTryAgain": "Try again",
+  "pgMfaChecking": "Checking your authenticator…",
+  "pgMfaScan": "Scan this code in your authenticator app, or enter the setup key, then type the six-digit code it shows.",
+  "pgMfaQrLabel": "Authenticator setup QR code",
+  "pgMfaCopyKey": "Copy setup key",
+  "pgMfaCode": "Authenticator code",
+  "pgMfaNextCode": "Next code in {s} s",
+  "@pgMfaNextCode": {
+    "placeholders": {
+      "s": {}
+    }
+  },
+  "pgMfaWaitNext": "Wait for the next authenticator code. The previous code has already been used.",
+  "pgMfaSixDigits": "Enter the six-digit authenticator code.",
+  "pgRecycleTitle": "Recycle bin",
+  "pgRecycleRestore": "Restore",
+  "pgRecycleDeletePermanently": "Delete permanently",
+  "pgRecycleWhat": "the recycle bin",
+  "pgRecycleEmpty": "The recycle bin is empty",
+  "pgRecycleRestored": "{n} items restored",
+  "@pgRecycleRestored": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgRecycleDeleted": "{n} items deleted permanently",
+  "@pgRecycleDeleted": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgRecycleCouldNotRestore": "Could not restore",
+  "pgRecycleCouldNotDelete": "Could not delete",
+  "pgRecycleAskTitle": "Delete {n} items permanently?",
+  "@pgRecycleAskTitle": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgRecycleAskBody": "This cannot be undone. The files are removed from storage.",
+  "pgColName": "Name",
+  "pgColType": "Type",
+  "pgColDeleted": "Deleted",
+  "pgColBy": "By",
+  "pgTypeVideo": "Video",
+  "pgTypeImage": "Image",
+  "pgTypeAudio": "Audio",
+  "pgTypeDocument": "Document",
+  "pgTypeGraphics": "Graphics",
+  "pgTypeSubtitle": "Subtitle",
+  "pgTypeCaptions": "Captions",
+  "pgTypeFile": "File",
+  "pgTypeFolder": "Folder",
+  "pgFrom": "From",
+  "pgTo": "To",
+  "pgLastSpan": "Last {span}",
+  "@pgLastSpan": {
+    "placeholders": {
+      "span": {}
+    }
+  },
+  "pgSpan1h": "1 h",
+  "pgSpan24h": "24 h",
+  "pgSpan7d": "7 days",
+  "pgSpan30d": "30 days",
+  "pgUpdatedAt": "Updated {time}",
+  "@pgUpdatedAt": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "pgAll": "All",
+  "pgPageRange": "{from}–{to} of {total}",
+  "@pgPageRange": {
+    "placeholders": {
+      "from": {},
+      "to": {},
+      "total": {}
+    }
+  },
+  "pgPageOf": "· page {page}/{pages}",
+  "@pgPageOf": {
+    "placeholders": {
+      "page": {},
+      "pages": {}
+    }
+  },
+  "pgFirstPage": "First page",
+  "pgPrevPage": "Previous page",
+  "pgNextPage": "Next page",
+  "pgLastPage": "Last page",
+  "pgActivityTitle": "Activity",
+  "pgTabProcessing": "Processing",
+  "pgTabExports": "Exports",
+  "pgTabHistory": "History",
+  "pgTabDevice": "On this device",
+  "pgJobsInProgress": "In progress",
+  "pgJobsCompleted": "Completed",
+  "pgJobRunning": "Running",
+  "pgJobQueued": "Queued",
+  "pgJobDone": "Done",
+  "pgJobFailed": "Failed",
+  "pgJobPaused": "Paused",
+  "pgJobFilter": "File, job or server",
+  "pgJobsSelected": "{n} selected",
+  "@pgJobsSelected": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgSelectJobsFirst": "Select jobs first",
+  "pgSelectFailedFirst": "Select failed jobs first",
+  "pgJobPause": "Pause",
+  "pgJobResume": "Resume",
+  "pgJobRetry": "Retry",
+  "pgJobRunAgain": "Run again",
+  "pgJobCopyFile": "Copy file name",
+  "pgJobsResumed": "{n} jobs resumed",
+  "@pgJobsResumed": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgJobsPaused": "{n} jobs paused",
+  "@pgJobsPaused": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgJobsChangeFailed": "Could not change the jobs",
+  "pgJobsQueuedAgain": "{n} jobs queued again",
+  "@pgJobsQueuedAgain": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgJobsRetryFailed": "{n} jobs could not be retried",
+  "@pgJobsRetryFailed": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgJobsNoMatch": "No jobs match these filters",
+  "pgJobsNothingRunning": "Nothing is processing right now",
+  "pgJobsNoneCompleted": "No completed jobs in this period",
+  "pgJobsCount": "{n} jobs",
+  "@pgJobsCount": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgJobsWhat": "the job list",
+  "pgColJob": "Job",
+  "pgColServer": "Server",
+  "pgColCreated": "Created",
+  "pgColElapsed": "Elapsed",
+  "pgColResult": "Result",
+  "pgColPriority": "Priority",
+  "pgColActivity": "Activity",
+  "pgColUser": "User",
+  "pgColReference": "Reference",
+  "pgColTime": "Time",
+  "pgColExport": "Export",
+  "pgHistAllActions": "All actions",
+  "pgHistAllResults": "All results",
+  "pgHistSucceeded": "Succeeded",
+  "pgHistFailed": "Failed",
+  "pgHistFilter": "User, object or details",
+  "pgHistOpenAsset": "Open asset",
+  "pgHistCopyDetails": "Copy details",
+  "pgHistEmpty": "No activity in this period",
+  "pgHistEmptyBody": "Widen the date range or clear the filters.",
+  "pgHistWhat": "the activity log",
+  "pgExpQueued": "Queued",
+  "pgExpReading": "Reading source",
+  "pgExpRendering": "Rendering",
+  "pgExpSaving": "Saving",
+  "pgExpReady": "Ready",
+  "pgExpFailed": "Failed",
+  "pgExpExpired": "Expired",
+  "pgExpNewAsset": "New asset",
+  "pgExpFile": "File download",
+  "pgExpDownload": "Download",
+  "pgExpOpenAsset": "Open the new asset",
+  "pgExpRefresh": "Refresh status",
+  "pgExpRemove": "Remove from list",
+  "pgExpEmpty": "No exports in this session",
+  "pgExpEmptyBody": "Exports of trims and markers appear here while they render.",
+  "pgPriorityHigh": "High",
+  "pgPriorityNormal": "Normal",
+  "pgPriorityLow": "Low",
+  "pgPriorityManual": "Manual",
+  "pgLicInvalid": "Invalid",
+  "pgLicInvalidSummary": "We couldn’t validate this license.",
+  "pgLicSuspended": "Suspended",
+  "pgLicRevoked": "Revoked",
+  "pgLicSuspendedSummary": "Your project license is suspended.",
+  "pgLicRevokedSummary": "Your project license is revoked.",
+  "pgLicInactive": "Inactive",
+  "pgLicInactiveSummary": "No active project license.",
+  "pgLicExpired": "Expired",
+  "pgLicTrialEnded": "Your free trial has ended.",
+  "pgLicExpiredSummary": "Your project license has expired.",
+  "pgLicUnknown": "Status unavailable",
+  "pgLicUnknownSummary": "License status needs to be checked.",
+  "pgLicExpiring": "Expiring soon",
+  "pgLicTrialEndsIn": "Your free trial ends {when}.",
+  "@pgLicTrialEndsIn": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "pgLicExpiresIn": "Your project license expires {when}.",
+  "@pgLicExpiresIn": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "pgLicLessThanDay": "in less than a day",
+  "pgLicInDays": "in {n} days",
+  "@pgLicInDays": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgLicActive": "Active",
+  "pgLicTrialActive": "Your free trial is active.",
+  "pgLicActiveSummary": "Your project license is active.",
+  "pgLicGuideOwnerActive": "Your project owner manages this license.",
+  "pgLicGuideContactOwner": "Contact your project owner for help.",
+  "pgLicGuidePurchase": "Purchase a license in EMS Store, then check for updates below.",
+  "pgLicGuideRenew": "Renew in EMS Store, then check for your renewed license below.",
+  "pgLicGuideSync": "Synchronize to check the latest license status.",
+  "pgLicGuideReview": "Review your license in EMS Store or contact your administrator.",
+  "pgLicGuideAfter": "After purchasing or renewing, check for updates to apply your license.",
+  "pgLicFreeTrial": "Free trial",
+  "pgLicProjectLicense": "Project license",
+  "pgLicCurrentPlan": "Current plan",
+  "pgLicDayLeft": "day left",
+  "pgLicDaysLeft": "days left",
+  "pgLicTrialEnds": "Trial ends {date}",
+  "@pgLicTrialEnds": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "pgLicValidUntil": "Valid until {date}",
+  "@pgLicValidUntil": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "pgLicNoEndDate": "No end date",
+  "pgLicChoosePlan": "Choose a plan",
+  "pgLicUpgrade": "Upgrade",
+  "pgLicManageSubscription": "Manage subscription",
+  "pgLicSyncFailedBanner": "The last synchronization was unsuccessful. Your current license information is shown above.",
+  "pgLicDetails": "License details",
+  "pgLicTrialEndsLabel": "Trial ends",
+  "pgLicExpires": "Expires",
+  "pgLicLastSynced": "Last synchronized",
+  "pgLicAccount": "License account",
+  "pgLicConnected": "Connected",
+  "pgLicNotConnected": "Not connected",
+  "pgLicLicense": "License",
+  "pgLicAfterPurchase": "After purchasing or renewing a license, check for updates to apply it to this project.",
+  "pgLicCheckRenewed": "Check for renewed license",
+  "pgLicSynchronize": "Synchronize",
+  "pgLicReconnect": "Reconnect EMS Store / License Manager",
+  "pgLicConnect": "Connect EMS Store / License Manager",
+  "pgLicOwnerOnly": "Only the project owner can renew or synchronize the license.",
+  "pgLicLoading": "Loading your plan…",
+  "pgLicWhat": "the project license",
+  "pgLicChecked": "Checked for a renewed license",
+  "pgLicSynced": "License synchronized",
+  "pgLicUpdateFailed": "Could not update the license",
+  "pgUsageLoading": "Loading usage…",
+  "pgUsageWhat": "the project usage",
+  "pgUsageStorage": "Storage",
+  "pgUsageOf": "of {total}",
+  "@pgUsageOf": {
+    "placeholders": {
+      "total": {}
+    }
+  },
+  "pgUsageNoLimit": "· no limit",
+  "pgUsageUnlimited": "Unlimited storage",
+  "pgUsageAvailable": "{size} available",
+  "@pgUsageAvailable": {
+    "placeholders": {
+      "size": {}
+    }
+  },
+  "pgUsageReserved": "{size} reserved for uploads in progress",
+  "@pgUsageReserved": {
+    "placeholders": {
+      "size": {}
+    }
+  },
+  "pgUsageUploadsPaused": "Uploads are paused: storage or license limit reached.",
+  "pgUsageMembers": "Members",
+  "pgUsageOfSeats": "of {total} seats",
+  "@pgUsageOfSeats": {
+    "placeholders": {
+      "total": {}
+    }
+  },
+  "pgUsageUnlimitedSeats": "· unlimited seats",
+  "pgUsageActivePending": "{a} active · {p} pending invitations",
+  "@pgUsageActivePending": {
+    "placeholders": {
+      "a": {},
+      "p": {}
+    }
+  },
+  "pgUsageSeatLimit": "Seat limit reached: new invitations are paused.",
+  "pgMemInvite": "Invite member",
+  "pgMemChangeFailed": "The change was not saved",
+  "pgMemMailFailed": "Invitation created, but the email could not be delivered. Copy the invitation link or check your mail settings.",
+  "pgMemUpdatedResent": "Invitation updated and resent.",
+  "pgMemSent": "Invitation sent.",
+  "pgMemLinkCopied": "Invitation link copied",
+  "pgMemOwnerFixed": "The owner cannot be changed",
+  "pgMemMakeUser": "Make User",
+  "pgMemMakeAdmin": "Make Admin",
+  "pgMemChangeRoleTitle": "Change member role?",
+  "pgMemChangeRoleBody": "{who} will become {role} in this project.",
+  "@pgMemChangeRoleBody": {
+    "placeholders": {
+      "who": {},
+      "role": {}
+    }
+  },
+  "pgMemChangeRole": "Change role",
+  "pgMemRoleChanged": "Role changed",
+  "pgMemRemove": "Remove member",
+  "pgMemRemoveTitle": "Remove member?",
+  "pgMemRemoveBody": "{who} will lose access to this project.",
+  "@pgMemRemoveBody": {
+    "placeholders": {
+      "who": {}
+    }
+  },
+  "pgMemRemoveConfirm": "Remove",
+  "pgMemRemoved": "Member removed",
+  "pgMemResend": "Resend invitation",
+  "pgMemCopyLink": "Copy invitation link",
+  "pgMemCancelInvite": "Cancel invitation",
+  "pgMemCancelTitle": "Cancel invitation?",
+  "pgMemCancelBody": "{who} will no longer be able to use this invitation.",
+  "@pgMemCancelBody": {
+    "placeholders": {
+      "who": {}
+    }
+  },
+  "pgMemCancelled": "Invitation cancelled",
+  "pgMemManage": "Manage {who}",
+  "@pgMemManage": {
+    "placeholders": {
+      "who": {}
+    }
+  },
+  "pgMemManageInvite": "Manage invitation for {who}",
+  "@pgMemManageInvite": {
+    "placeholders": {
+      "who": {}
+    }
+  },
+  "pgMemColMember": "Member",
+  "pgMemColRole": "Role",
+  "pgMemColAccount": "Account",
+  "pgMemColEmail": "Email",
+  "pgMemColExpires": "Expires",
+  "pgMemMembers": "Members",
+  "pgMemInvitations": "Invitations",
+  "pgMemSearch": "Search by name or email",
+  "pgMemRefresh": "Refresh members",
+  "pgMemWhat": "the project members",
+  "pgMemNoMatch": "No matching results",
+  "pgMemNoMatchBody": "Try a different name or email.",
+  "pgMemNoMatchEmail": "Try a different email.",
+  "pgMemNone": "No members to show",
+  "pgMemStart": "Invite someone to start collaborating.",
+  "pgMemNoInvites": "No invitations yet",
+  "pgMemDismiss": "Dismiss",
+  "pgMemInviteTitle": "Invite a member",
+  "pgMemInviteDesc": "They’ll receive a secure link to join this project. Invitations expire after 7 days.",
+  "pgMemSending": "Sending…",
+  "pgMemSend": "Send invitation",
+  "pgMemEmailAddress": "Email address",
+  "pgMemProjectRole": "Project role",
+  "pgMemAdminHint": "Administrators can manage project members and settings.",
+  "pgMemUserHint": "Members work with media according to their project permissions.",
+  "pgMemRoleUser": "User",
+  "pgMemRoleAdmin": "Admin",
+  "pgMemRoleOwner": "Owner",
+  "pgMemPending": "Pending",
+  "pgMemExpired": "Expired",
+  "pgMailTitle": "Send invitations from your own mail server",
+  "pgMailBody": "Optional. Invitations are sent for you; set this only if they must come from your organisation's address.",
+  "pgMailHost": "SMTP host",
+  "pgMailPort": "Port",
+  "pgMailSender": "Sender email",
+  "pgMailPassword": "SMTP password",
+  "pgMailPasswordHint": "The stored password is never displayed.",
+  "pgMailSaving": "Saving…",
+  "pgMailSave": "Save mail settings",
+  "pgMailStored": "A password is stored.",
+  "pgMailNotStored": "No password is stored.",
+  "pgMailSaved": "Mail settings saved",
+  "pgMailFailed": "Could not save the mail settings",
+  "pgMemOnlyAdmins": "Only project owners and administrators can manage members",
+  "pgSettings": "Settings",
+  "pgSettingsSections": "Settings sections",
+  "pgSecPlan": "Plan & billing",
+  "pgSecPlanDesc": "Your plan, what it includes, and how much of it is in use.",
+  "pgSecPreferences": "Preferences",
+  "pgSecPreferencesDesc": "How Easy MAM looks and behaves on this device.",
+  "pgSecMembers": "Members",
+  "pgSecMembersDesc": "Invite your team and manage access to this project.",
+  "pgSecLibraryDesc": "Folders and Photos the library on this device watches.",
+  "pgSecAnalysisDesc": "How videos are described and searched on this device.",
+  "pgSecStorageDesc": "Space the app uses on this device.",
+  "pgSecAdvancedDesc": "Options for developers.",
+  "pgSecAboutDesc": "Version and platform.",
+  "pgManageProject": "Manage project",
+  "pgAppearance": "Appearance",
+  "pgTheme": "Theme",
+  "pgSecurityTitle": "Authenticator approval",
+  "pgSecurityBody": "Permanently deleting from the Recycle Bin is approved with a six-digit code from an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password …).",
+  "pgSecurityChecking": "Checking…",
+  "pgSecurityOn": "On",
+  "pgSecurityOff": "Off",
+  "pgSecuritySetUpOn": "Set up {date}",
+  "@pgSecuritySetUpOn": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "pgSecuritySetUp": "Set up",
+  "pgSecurityFirstTime": "You set it up the first time you permanently delete something.",
+  "pgSecurityTurnOff": "Turn off",
+  "pgSecurityCurrentCode": "Current authenticator code",
+  "pgSecurityTurnedOff": "Authenticator turned off",
+  "pgConnection": "Connection",
+  "pgConnDeployment": "Deployment",
+  "pgConnApi": "API",
+  "pgConnProject": "Project",
+  "pgConnSignedInAs": "Signed in as",
+  "pgConnRole": "Role",
+  "pgConnVersion": "Version",
+  "pgSearchSettings": "Search settings",
+  "pgMgOnlyAdmins": "Only project administrators can manage the project",
+  "pgMgBack": "Back to search",
+  "pgMgOverview": "Overview",
+  "pgMgOverviewDesc": "Library, jobs, servers and storage at a glance.",
+  "pgMgPeople": "People & access",
+  "pgMgUsers": "Users",
+  "pgMgUsersDesc": "Who can sign in to this project.",
+  "pgMgGroups": "Groups",
+  "pgMgGroupsDesc": "Teams that share the same access.",
+  "pgMgPermissions": "Permissions",
+  "pgMgPermissionsDesc": "What users and groups may do across the project.",
+  "pgMgContent": "Content",
+  "pgMgMetadata": "Metadata",
+  "pgMgMetadataDesc": "Fields people fill in on assets, and the groups that show them.",
+  "pgMgFormats": "Formats",
+  "pgMgFormatsDesc": "File types the project accepts and how each is processed.",
+  "pgMgTranscode": "Transcode presets",
+  "pgMgTranscodeDesc": "Output formats for transcoding and exports.",
+  "pgMgSocial": "Social accounts",
+  "pgMgSocialDesc": "YouTube, Instagram, Facebook, LinkedIn and TikTok accounts videos are published to.",
+  "pgMgShares": "Shared links",
+  "pgMgSharesDesc": "Public links to assets and folders: who can open them, and until when.",
+  "pgRsFilter": "Filter",
+  "pgRsFilterWhat": "Filter {what}",
+  "@pgRsFilterWhat": {
+    "placeholders": {
+      "what": {}
+    }
+  },
+  "pgRsNew": "New {what}",
+  "@pgRsNew": {
+    "placeholders": {
+      "what": {}
+    }
+  },
+  "pgRsEdit": "Edit",
+  "pgRsEditName": "Edit {name}",
+  "@pgRsEditName": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "pgRsDuplicate": "Duplicate",
+  "pgRsCopyName": "Copy name",
+  "pgRsCopied": "Copied",
+  "pgRsDelete": "Delete",
+  "pgRsDeleteTitle": "Delete {what} “{name}”?",
+  "@pgRsDeleteTitle": {
+    "placeholders": {
+      "what": {},
+      "name": {}
+    }
+  },
+  "pgRsCannotUndo": "This cannot be undone.",
+  "pgRsDeleted": "{name} deleted",
+  "@pgRsDeleted": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "pgRsCouldNotDelete": "Could not delete",
+  "pgRsCreated": "{name} created",
+  "@pgRsCreated": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "pgRsSaved": "{name} saved",
+  "@pgRsSaved": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "pgRsNothingMatches": "Nothing matches the filter",
+  "pgRsNoneYet": "No {what} yet",
+  "@pgRsNoneYet": {
+    "placeholders": {
+      "what": {}
+    }
+  },
+  "pgRsRefresh": "Refresh",
+  "pgRsSaving": "Saving…",
+  "pgRsCreate": "Create",
+  "pgRsSave": "Save",
+  "pgRsCopyOf": "{name} copy",
+  "@pgRsCopyOf": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "pgRsKeepEmpty": "Leave empty to keep the current value.",
+  "pgRsYes": "Yes",
+  "pgRsNo": "No",
+  "pgUsersCloudDesc": "People with access to this project.",
+  "pgUsersInviteNote": "Cloud accounts join by invitation.",
+  "pgUsersInviteLink": "Invite members",
+  "pgColUserName": "User name",
+  "pgColEmailShort": "Email",
+  "pgColDomain": "Domain",
+  "pgColAdministrator": "Administrator",
+  "pgAdmin": "Admin",
+  "pgActive": "Active",
+  "pgDisabled": "Disabled",
+  "pgGroupsDescLong": "Groups grant permissions to several users at once. Select a group to manage its members.",
+  "pgColGroup": "Group",
+  "pgColDirectoryGroup": "Directory group",
+  "pgFieldName": "Name",
+  "pgFieldActive": "Active",
+  "pgSingGroup": "group",
+  "pgSingField": "field",
+  "pgSingFormat": "format",
+  "pgSingPreset": "preset",
+  "pgSingUser": "user",
+  "pgMembersOf": "Members of {group}",
+  "@pgMembersOf": {
+    "placeholders": {
+      "group": {}
+    }
+  },
+  "pgAddMember": "Add a member",
+  "pgRemoveFromGroup": "Remove from the group",
+  "pgRemoveNMembers": "Remove {n} members",
+  "@pgRemoveNMembers": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgRemoveWho": "Remove {who} from the group",
+  "@pgRemoveWho": {
+    "placeholders": {
+      "who": {}
+    }
+  },
+  "pgNoMembersYet": "No members yet.",
+  "pgCouldNotAddMember": "Could not add the member",
+  "pgCouldNotRemoveMember": "Could not remove the member",
+  "pgPermProject": "Project permissions",
+  "pgPermProjectDesc": "Applies everywhere in the project unless a folder grants its own access.",
+  "pgPermGrantTo": "Grant access to",
+  "pgPermWho": "User or group",
+  "pgPermGroup": "Group",
+  "pgPermUser": "User",
+  "pgPermEverything": "Grant everything",
+  "pgPermViewOnly": "View only",
+  "pgPermViewDownload": "View and download",
+  "pgPermRevoke": "Revoke everything",
+  "pgPermNone": "No project permissions yet",
+  "pgPermNoneBody": "Grant access to a user or group to start.",
+  "pgPermWhat": "the permissions",
+  "pgPermCouldNotSave": "Could not save the permission",
+  "pgPermView": "View",
+  "pgPermAdd": "Add",
+  "pgPermEdit": "Edit",
+  "pgPermDelete": "Delete",
+  "pgPermDownload": "Download",
+  "pgPermDownloadProxy": "Download proxy",
+  "pgPermDownloadWm": "Download with watermark",
+  "pgPermRequest": "Request",
+  "pgPermArchive": "Archive",
+  "pgPermBroadcast": "Broadcast",
+  "pgPermManageAccess": "Manage access",
+  "pgMetaFields": "Metadata fields",
+  "pgMetaFieldsDesc": "Fields people fill in on assets. Select a list field to edit its choices.",
+  "pgMetaGroups": "Metadata groups",
+  "pgMetaGroupsDesc": "Tabs of fields on the asset page. Select a group to choose its fields.",
+  "pgMetaTabFields": "Fields",
+  "pgMetaTabGroups": "Groups",
+  "pgColField": "Field",
+  "pgFieldType": "Type",
+  "pgMetaOnlyList": "Only list fields have choices.",
+  "pgMetaChoicesOf": "Choices of {field}",
+  "@pgMetaChoicesOf": {
+    "placeholders": {
+      "field": {}
+    }
+  },
+  "pgMetaNewChoice": "New choice",
+  "pgMetaAddChoice": "Add choice",
+  "pgMetaChoice": "Choice",
+  "pgMetaRemoveChoice": "Remove choice",
+  "pgMetaRemoveNChoices": "Remove {n} choices",
+  "@pgMetaRemoveNChoices": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgMetaRemoveItem": "Remove {item}",
+  "@pgMetaRemoveItem": {
+    "placeholders": {
+      "item": {}
+    }
+  },
+  "pgMetaNoChoices": "No choices yet",
+  "pgMetaCouldNotChange": "Could not change the list",
+  "pgMetaFieldsIn": "Fields in {group}",
+  "@pgMetaFieldsIn": {
+    "placeholders": {
+      "group": {}
+    }
+  },
+  "pgMetaNoFieldsYet": "No fields in this group yet. Add some below.",
+  "pgMetaAddFields": "Add fields",
+  "pgMetaAddAll": "Add all {n}",
+  "@pgMetaAddAll": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgMetaFindField": "Find a field",
+  "pgMetaNoMatch": "No field matches “{q}”",
+  "@pgMetaNoMatch": {
+    "placeholders": {
+      "q": {}
+    }
+  },
+  "pgMetaEveryField": "Every field is in this group.",
+  "pgMetaAddTo": "Add to {group}",
+  "@pgMetaAddTo": {
+    "placeholders": {
+      "group": {}
+    }
+  },
+  "pgMetaAdd": "Add",
+  "pgMetaAddField": "Add {field}",
+  "@pgMetaAddField": {
+    "placeholders": {
+      "field": {}
+    }
+  },
+  "pgMetaRemoveField": "Remove {field} from the group",
+  "@pgMetaRemoveField": {
+    "placeholders": {
+      "field": {}
+    }
+  },
+  "pgMetaAddSelected": "Add {n} selected",
+  "@pgMetaAddSelected": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgMetaFieldsAdded": "{n} fields added to {group}",
+  "@pgMetaFieldsAdded": {
+    "placeholders": {
+      "n": {},
+      "group": {}
+    }
+  },
+  "pgMetaFieldsRemoved": "{n} fields removed",
+  "@pgMetaFieldsRemoved": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgMetaCouldNotChangeGroup": "Could not change the group",
+  "pgMetaText": "Text",
+  "pgMetaMultiline": "Multiline text",
+  "pgMetaInteger": "Integer number",
+  "pgMetaDecimal": "Decimal number",
+  "pgMetaCheck": "Check",
+  "pgMetaDate": "Date",
+  "pgMetaTime": "Time",
+  "pgMetaDateTime": "Date time",
+  "pgMetaList": "List",
+  "pgFmtTitle": "Supported formats",
+  "pgFmtDesc": "File extensions the server accepts and how it treats them.",
+  "pgColExtension": "Extension",
+  "pgColMediaType": "Media type",
+  "pgColDescription": "Description",
+  "pgPresetTitle": "Transcode presets",
+  "pgPresetDesc": "Output presets for transcoding and exports.",
+  "pgColPreset": "Preset",
+  "pgColUpdatedBy": "Updated by",
+  "pgColUpdated": "Updated",
+  "pgPresetXml": "Preset XML",
+  "pgOvAssets": "Assets",
+  "pgOvJobsRunning": "Jobs running",
+  "pgOvQueued": "{n} queued",
+  "@pgOvQueued": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgOvFailed24": "Failed (24 h)",
+  "pgOvDone": "{n} done",
+  "@pgOvDone": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgOvUsers": "Users",
+  "pgOvGroupsN": "{n} groups",
+  "@pgOvGroupsN": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgOvLibrary": "Library",
+  "pgOvByType": "{n} assets by media type",
+  "@pgOvByType": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgOvSearch": "Search",
+  "pgOvJobs": "Jobs",
+  "pgOvJobs24": "Processing in the last 24 hours",
+  "pgOvRunning": "Running",
+  "pgOvQueuedLabel": "Queued",
+  "pgOvDoneLabel": "Done",
+  "pgOvFailedLabel": "Failed",
+  "pgOvNoFailures": "No failed jobs in the last 24 hours.",
+  "pgOvSetup": "Project setup",
+  "pgOvSetupDesc": "What the project still needs",
+  "pgOvSetupMeta": "Metadata fields and groups",
+  "pgOvSetupMetaHint": "Lets people describe assets and filter searches by them.",
+  "pgOvSetupFormats": "Accepted file formats",
+  "pgOvSetupFormatsHint": "Which uploads are taken in and how they are processed.",
+  "pgOvSetupPresets": "Transcode presets",
+  "pgOvSetupPresetsHint": "Outputs for transcoding and exports.",
+  "pgOvSetupGroups": "User groups",
+  "pgOvSetupGroupsHint": "Grant access to teams rather than one person at a time.",
+  "pgOvSetUp": "Set up",
+  "pgOvContent": "Content",
+  "pgOvContentDesc": "Schema and outputs",
+  "pgOvMetaFields": "Metadata fields",
+  "pgOvMetaGroups": "Metadata groups",
+  "pgOvFormats": "Formats",
+  "pgOvPresets": "Transcode presets",
+  "pgOvActivity": "Activity",
+  "pgTypeAll": "All",
+  "pgTypeDocuments": "Documents",
+  "pgShTitle": "Share “{name}”",
+  "@pgShTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "pgShFolderDesc": "A public link to this folder and everything in it.",
+  "pgShItemDesc": "A public link to this item.",
+  "pgShAnyone": "Anyone with the link can view, without signing in. Playback works once a preview is ready.",
+  "pgShExpires": "Expires",
+  "pgShInDays": "In {n} days",
+  "@pgShInDays": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgShInOneDay": "In 1 day",
+  "pgShOnDate": "On a date",
+  "pgShExpiryDate": "Expiry date",
+  "pgShAllowDownload": "Allow downloading the original",
+  "pgShNoDownload": "Downloads are not allowed for you on this item",
+  "pgShPlayLimit": "Play limit",
+  "pgShDownloadLimit": "Download limit",
+  "pgShBlankNoLimit": "Blank for no limit",
+  "pgShNote": "Note (only you see it)",
+  "pgShCreate": "Create link",
+  "pgShSave": "Save",
+  "pgShEditLink": "Edit link",
+  "pgShNewLink": "New link",
+  "pgShInFuture": "Choose an expiry in the future.",
+  "pgShUpTo30": "Links can expire up to 30 days from now.",
+  "pgShWholeNumbers": "Usage limits must be whole numbers greater than zero, or left blank.",
+  "pgShActive": "Active",
+  "pgShExpired": "Expired",
+  "pgShRevoked": "Revoked",
+  "pgShExpiresOn": "Expires {date}",
+  "@pgShExpiresOn": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "pgShPlays": "Plays",
+  "pgShDownloads": "Downloads",
+  "pgShCopy": "Copy",
+  "pgShQr": "QR code",
+  "pgShQrLabel": "QR code of the link",
+  "pgShEdit": "Edit",
+  "pgShNewAddress": "New address",
+  "pgShNewAddressTip": "A new address; the current one stops working",
+  "pgShRevoke": "Revoke",
+  "pgShNoAddress": "The address of this link was created in another browser. Make a new address to copy it here.",
+  "pgShCopyLink": "Copy link",
+  "pgShOpenLink": "Open link",
+  "pgShShowQr": "Show QR code",
+  "pgShHideQr": "Hide QR code",
+  "pgShNoLonger": "This link no longer works",
+  "pgShRotateTitle": "Make a new address?",
+  "pgShRotateBody": "People with the current address lose access. Share the new one with them again.",
+  "pgShRotated": "New address ready",
+  "pgShRevokeTitle": "Revoke this link?",
+  "pgShRevokeBody": "It stops working at once. This cannot be undone.",
+  "pgShRevoked2": "Link revoked",
+  "pgShUpdated": "Link updated",
+  "pgShCouldNotUpdate": "Could not update the link",
+  "pgShCouldNotCreate": "Could not create the link",
+  "pgShCopied": "Link copied",
+  "pgShCreated": "Link created",
+  "pgShMakeAnother": "Make another",
+  "pgShExisting": "Existing links",
+  "pgShNoActive": "No active links yet.",
+  "pgShNothing": "Nothing here.",
+  "pgShLinksWhat": "the links",
+  "pgShNoLinks": "No links here",
+  "pgShNoLinksBody": "Share an asset or a folder from its menu to create a public link.",
+  "pgShPostTo": "Post to",
+  "pgShShareTo": "Share to {network}",
+  "@pgShShareTo": {
+    "placeholders": {
+      "network": {}
+    }
+  },
+  "pgShMoreApps": "More apps",
+  "pgShShare": "Share",
+  "pgShShareLink": "Share link",
+  "pgShPublish": "Publish to social media",
+  "pgShPublishTip": "YouTube, Instagram, Facebook, LinkedIn or TikTok",
+  "pgShNotReady": "This upload is still being checked and cannot be published yet",
+  "pgShNeedDownload": "You need download permission to publish this video",
+  "pgPubTitle": "Publish “{name}”",
+  "@pgPubTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "pgPubWhere": "Where to publish",
+  "pgPubFormat": "Format and audience",
+  "pgPubVideo": "Video",
+  "pgPubText": "Post text",
+  "pgPubWhen": "When",
+  "pgPubPostAs": "Post as",
+  "pgPubWhoCanSee": "Who can see it",
+  "pgPubAlwaysPublic": "{platform} posts from this app are always public.",
+  "@pgPubAlwaysPublic": {
+    "placeholders": {
+      "platform": {}
+    }
+  },
+  "pgPubWhole": "Whole video",
+  "pgPubATrim": "A trim",
+  "pgPubNoTrims": "This asset has no trims",
+  "pgPubChooseTrim": "Choose a trim",
+  "pgPubUntitled": "Untitled",
+  "pgPubTitleLabel": "Title",
+  "pgPubDescription": "Description",
+  "pgPubEmptyDesc": "Empty: the title is posted as the text.",
+  "pgPubPlatformText": "{platform} text",
+  "@pgPubPlatformText": {
+    "placeholders": {
+      "platform": {}
+    }
+  },
+  "pgPubNow": "Publish now",
+  "pgPubSchedule": "Schedule",
+  "pgPubLocalTime": "Your local time",
+  "pgPubMusic": "Music usage",
+  "pgPubMusicBody": "I confirm the music in this video may be used on TikTok, as TikTok's Music Usage Confirmation requires.",
+  "pgPubNoDestination": "No destination yet",
+  "pgPubUntitledPost": "Untitled post",
+  "pgPubChooseWhere": "Choose where to publish.",
+  "pgPubChooseTrimBlock": "Choose the trim to publish.",
+  "pgPubAddTitle": "Add a title.",
+  "pgPubTitleLong": "The title is too long.",
+  "pgPubDescLong": "The description is too long.",
+  "pgPubTextLong": "The post text is too long for {platform}.",
+  "@pgPubTextLong": {
+    "placeholders": {
+      "platform": {}
+    }
+  },
+  "pgPubTwoMinutes": "Schedule at least two minutes from now.",
+  "pgPubConfirmMusic": "Confirm the music can be used on TikTok.",
+  "pgPubReadySchedule": "Ready to schedule.",
+  "pgPubReady": "Ready to publish.",
+  "pgPubSchedulePost": "Schedule post",
+  "pgPubPublishTo": "Publish to {platform}",
+  "@pgPubPublishTo": {
+    "placeholders": {
+      "platform": {}
+    }
+  },
+  "pgPubPublish": "Publish",
+  "pgPubNoAccounts": "No social accounts are connected yet",
+  "pgPubNoAccountsAdmin": "Connect a YouTube channel, Instagram account, Facebook Page, LinkedIn profile or TikTok account. You come back here afterwards.",
+  "pgPubNoAccountsUser": "Ask a project administrator to connect the accounts you publish to.",
+  "pgPubConnectAccount": "Connect an account",
+  "pgPubConnect": "Connect",
+  "pgPubRefreshAccounts": "Refresh accounts",
+  "pgPubLoadingAccounts": "Loading accounts…",
+  "pgPubTryAgain": "Try again",
+  "pgSocIntro": "Videos can be published to these accounts from an asset's menu. Connecting opens the platform's own sign-in, where you choose what Easy MAM may post to.",
+  "pgSocRefreshed": "Accounts refreshed",
+  "pgSocRefreshFailed": "Could not refresh the accounts",
+  "pgSocConnectFailed": "Could not start connecting",
+  "pgSocConnectA": "Connect a {platform} account",
+  "@pgSocConnectA": {
+    "placeholders": {
+      "platform": {}
+    }
+  },
+  "pgSocRefreshThe": "Refresh the accounts",
+  "pgSocNone": "No account connected.",
+  "pgSocDisconnect": "To disconnect an account, remove Easy MAM's access in that platform's settings, then refresh the accounts here.",
+  "pgSocUnavailable": "Social publishing is not available",
+  "pgSocUnavailableBody": "This Easy MAM Cloud server does not publish to social networks.",
+  "pgSaved": "Saved",
+  "pgNewSearch": "New search",
+  "pgSavedSearches": "Saved searches",
+  "pgFavorites": "Favorites",
+  "pgRecentSearches": "Recent searches",
+  "pgColSearch": "Search",
+  "pgColSaved": "Saved",
+  "pgColMediaId": "Media ID",
+  "pgRunSearch": "Run search",
+  "pgCopySearch": "Copy search",
+  "pgRenameSaved": "Rename saved search",
+  "pgRename": "Rename",
+  "pgDeleteNamed": "Delete “{name}”?",
+  "@pgDeleteNamed": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "pgDeleteNSearches": "Delete {n} saved searches?",
+  "@pgDeleteNSearches": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgDeleteNSearchesItem": "Delete {n} saved searches",
+  "@pgDeleteNSearchesItem": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgNoSavedTitle": "No saved searches yet",
+  "pgNoSavedBody": "Run a search, then choose Save search above the results.",
+  "pgStartSearch": "Start a search",
+  "pgOpen": "Open",
+  "pgCopyMediaId": "Copy media ID",
+  "pgRemoveFav": "Remove from favorites",
+  "pgRemoveNFav": "Remove {n} from favorites",
+  "@pgRemoveNFav": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgNoFavTitle": "No favorites yet",
+  "pgNoFavBody": "Star assets with S, or Add to favorites in their menu, to find them here.",
+  "pgClearHistory": "Clear history",
+  "pgSaveSearch": "Save search",
+  "pgNoRecent": "No recent searches",
+  "pgThumbnail": "Thumbnail"
 }

@@ -4,7 +4,7 @@ import '../../app/theme.dart';
 
 /// One choice of a [MamSegmented]: a [label], an [icon], or both.
 class MamSegment<T> {
-  const MamSegment({required this.value, this.label, this.icon, this.tooltip, this.enabled = true})
+  const MamSegment({required this.value, this.label, this.icon, this.tooltip, this.enabled = true, this.count})
     : assert(label != null || icon != null);
 
   final T value;
@@ -12,6 +12,9 @@ class MamSegment<T> {
   final IconData? icon;
   final String? tooltip;
   final bool enabled;
+
+  /// A count after the label, in faint figures ("Failed 3").
+  final int? count;
 }
 
 /// The macOS / iOS segmented control: a grey track with the chosen segment raised.
@@ -76,6 +79,10 @@ class MamSegmented<T> extends StatelessWidget {
                   Flexible(
                     child: Text(s.label!, style: text, maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
+                if (s.count != null) ...[
+                  const SizedBox(width: 4),
+                  Text('${s.count}', style: MamType.mono(size: desktop ? 11 : 12, color: c.fgFaint)),
+                ],
               ],
             ),
           ),
