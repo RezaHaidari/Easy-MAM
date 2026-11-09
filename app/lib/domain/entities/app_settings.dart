@@ -89,7 +89,7 @@ class AppSettings {
       logLevel: j['log_level'] as String? ?? 'info',
       developerMode: asBoolOr(j['developer_mode'], false),
       libraryView: LibraryView.values.asNameMap()[j['library_view']] ?? LibraryView.all,
-      cloudServer: asStringOrNull(j['cloud_server']) ?? defaultCloudServer,
+      cloudServer: _cloudServerOf(j['cloud_server']),
       libraryLayout: FileLayout.values.asNameMap()[j['library_layout']] ?? FileLayout.large,
       cloudLayout: FileLayout.values.asNameMap()[j['cloud_layout']] ?? FileLayout.large,
       cloudUploadFolder: asStringOrNull(j['cloud_upload_folder']) ?? defaultUploadFolder,
@@ -170,8 +170,16 @@ class AppSettings {
 
   static const defaultUploadFolder = 'Uploads from Easy MAM AI';
 
-  /// Until the production address is known: the test server's.
-  static const defaultCloudServer = 'https://catherine-retail-happened-canberra.trycloudflare.com';
+  /// Easy MAM Cloud's API.
+  static const defaultCloudServer = 'https://mamapi.easymediasuitecloud.com';
+
+  /// The test server used before the API had its address: kept settings move to the API.
+  static const _retiredCloudServer = 'https://catherine-retail-happened-canberra.trycloudflare.com';
+
+  static String _cloudServerOf(Object? stored) {
+    final s = asStringOrNull(stored);
+    return s == null || s.isEmpty || s == _retiredCloudServer ? defaultCloudServer : s;
+  }
 
   /// Models were chosen by hand (developer mode): automatic setup leaves them alone.
   final bool manualModels;

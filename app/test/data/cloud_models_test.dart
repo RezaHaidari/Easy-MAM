@@ -1,3 +1,4 @@
+import 'package:easy_mam/domain/entities/app_settings.dart';
 import 'package:easy_mam/data/cloud/cloud_models.dart';
 import 'package:easy_mam/features/cloud/widgets/cloud_marks.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,5 +26,19 @@ void main() {
     })!;
     expect((trim.start, trim.end), (39.56, 78.64));
     expect(trim.end < asset.durationSec, isTrue);
+  });
+
+  test('the cloud is Easy MAM Cloud\'s API; settings kept with the old test server move to it', () {
+    expect(const AppSettings().cloudServer, 'https://mamapi.easymediasuitecloud.com');
+    expect(AppSettings.fromJson(const {}).cloudServer, 'https://mamapi.easymediasuitecloud.com');
+    expect(
+      AppSettings.fromJson(const {'cloud_server': 'https://catherine-retail-happened-canberra.trycloudflare.com'})
+          .cloudServer,
+      'https://mamapi.easymediasuitecloud.com',
+    );
+    expect(
+      AppSettings.fromJson(const {'cloud_server': 'https://mam.example.com'}).cloudServer,
+      'https://mam.example.com',
+    );
   });
 }

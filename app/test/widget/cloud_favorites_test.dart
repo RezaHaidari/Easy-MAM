@@ -51,7 +51,7 @@ void main() {
       expect(find.text('Your media library, everywhere.'), findsOneWidget);
       expect(find.textContaining('secure page'), findsNothing);
       expect(
-        find.textContaining('trycloudflare').evaluate().isEmpty && find.textContaining('127.0.0.1').evaluate().isEmpty,
+        find.textContaining('mamapi').evaluate().isEmpty && find.textContaining('127.0.0.1').evaluate().isEmpty,
         isTrue,
       );
       await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
