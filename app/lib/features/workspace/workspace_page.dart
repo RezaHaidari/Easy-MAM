@@ -98,6 +98,7 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
     super.initState();
     _player = ref.read(mediaPlayerFactoryProvider)();
     final video = ref.read(libraryProvider).byId(widget.videoId);
+    if (video != null) ref.read(libraryProvider).store.markOpened(video.id); // "Recently opened"
     _clock = PlaybackClock(_player, vsync: this, duration: video?.durationSec ?? 0);
     final start = widget.initialTime;
     // Open on the script when the video has one (or when arriving from a search hit).

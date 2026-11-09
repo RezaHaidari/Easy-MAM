@@ -404,3 +404,18 @@ class FileFlags extends StatelessWidget {
     ],
   );
 }
+
+/// The star of a favourite, as a media chip over a thumbnail.
+class FavoriteStar extends StatelessWidget {
+  const FavoriteStar({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(3),
+    decoration: BoxDecoration(
+      color: Colors.black.withValues(alpha: 0.78),
+      borderRadius: BorderRadius.circular(MamRadius.mediaChip),
+    ),
+    child: Icon(Icons.star_rounded, size: 13, color: context.mam.warn),
+  );
+}

@@ -19,6 +19,8 @@ import '../../../shared/widgets/native_menu.dart';
 
 enum ImageAction {
   open,
+  favorite,
+  unfavorite,
   reveal,
   analyzeQuick,
   analyzeStandard,
@@ -43,6 +45,7 @@ class ImageCard extends StatelessWidget {
     this.analysisProgress,
     this.error,
     this.inCloud = false,
+    this.favorite = false,
     this.layout = FileLayout.large,
   });
 
@@ -56,6 +59,9 @@ class ImageCard extends StatelessWidget {
 
   /// The file has a copy in Easy MAM Cloud (its menu offers to show it, not upload it).
   final bool inCloud;
+
+  /// Among the user's favourites (a star on the picture; the menu offers to remove it).
+  final bool favorite;
   final VoidCallback onOpen;
   final void Function(ImageAction) onAction;
 
@@ -78,7 +84,18 @@ class ImageCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   _ImagePoster(path: image.posterPath, original: image.path),
-                  Positioned(top: 8, right: 8, child: CloudBadge(itemId: image.id)),
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (favorite) const FavoriteStar(),
+                        if (favorite) const SizedBox(width: 4),
+                        CloudBadge(itemId: image.id),
+                      ],
+                    ),
+                  ),
                   Positioned(top: 8, left: 8, child: FileFlags(flags: _flags(context))),
                   if (image.format.isNotEmpty) Positioned(left: 8, bottom: 8, child: ThumbLabel(text: image.format)),
                   Positioned(
@@ -215,6 +232,10 @@ class ImageCard extends StatelessWidget {
       NativeMenuItem(value: ImageAction.openWith, icon: Icons.launch_rounded, label: l10n.openWithDefaultApp),
       NativeMenuItem(value: ImageAction.reveal, icon: Icons.folder_open_outlined, label: revealLabel(context)),
       NativeMenuItem(value: ImageAction.copyPath, icon: Icons.content_copy_rounded, label: l10n.copyPath),
+      if (favorite)
+        NativeMenuItem(value: ImageAction.unfavorite, icon: Icons.star_rounded, label: l10n.removeFromFavorites)
+      else
+        NativeMenuItem(value: ImageAction.favorite, icon: Icons.star_border_rounded, label: l10n.addToFavorites),
       NativeMenu.divider,
       if (inCloud)
         NativeMenuItem(value: ImageAction.showInCloud, icon: Icons.cloud_outlined, label: l10n.cloudShowInCloud)

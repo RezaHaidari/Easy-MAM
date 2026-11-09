@@ -69,6 +69,9 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
   @override
   void initState() {
     super.initState();
+    if (ref.read(libraryProvider).byId(widget.imageId) != null) {
+      ref.read(libraryProvider).store.markOpened(widget.imageId); // "Recently opened"
+    }
     _zoomAnim.addListener(() {
       final t = _zoomTween;
       if (t != null) _zoom.value = t.value;

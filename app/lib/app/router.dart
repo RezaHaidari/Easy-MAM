@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/cloud/cloud_models.dart';
+import '../data/db/item_store.dart' show LibraryCollection;
 import '../features/activity/activity_page.dart';
 import '../features/cloud/cloud_asset_page.dart';
 import '../features/cloud/cloud_page.dart';
@@ -49,6 +50,16 @@ GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
             state,
             ImagePage(imageId: state.pathParameters['id']!, select: state.uri.queryParameters['select']),
           ),
+        ),
+        GoRoute(
+          path: '/favorites',
+          pageBuilder: (context, state) =>
+              const NoTransitionPage(child: LibraryPage(collection: LibraryCollection.favorites)),
+        ),
+        GoRoute(
+          path: '/recent',
+          pageBuilder: (context, state) =>
+              const NoTransitionPage(child: LibraryPage(collection: LibraryCollection.recent)),
         ),
         GoRoute(
           path: '/search',

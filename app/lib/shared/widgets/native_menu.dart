@@ -173,7 +173,7 @@ class _MenuRowState extends State<_MenuRow> {
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
       child: Container(
-        height: NativeMenu.itemHeight,
+        constraints: BoxConstraints(minHeight: NativeMenu.itemHeight),
         padding: EdgeInsets.symmetric(horizontal: desktop ? 8 : 14),
         decoration: BoxDecoration(
           color: lit ? (widget.destructive ? c.danger : c.accent) : Colors.transparent,

@@ -5970,6 +5970,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 task running} other{{count} tasks running}}'**
   String statusRunning(int count);
+
+  /// No description provided for @selectionClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear selection'**
+  String get selectionClear;
+
+  /// No description provided for @selectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String selectedCount(int count);
+
+  /// No description provided for @selectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get selectAll;
+
+  /// No description provided for @selectItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get selectItems;
+
+  /// No description provided for @sortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get sortBy;
+
+  /// No description provided for @sortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get sortNewest;
+
+  /// No description provided for @sortOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest'**
+  String get sortOldest;
+
+  /// No description provided for @sortNameAz.
+  ///
+  /// In en, this message translates to:
+  /// **'Name A–Z'**
+  String get sortNameAz;
+
+  /// No description provided for @sortNameZa.
+  ///
+  /// In en, this message translates to:
+  /// **'Name Z–A'**
+  String get sortNameZa;
+
+  /// No description provided for @sortLongest.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest'**
+  String get sortLongest;
+
+  /// No description provided for @sortShortest.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortest'**
+  String get sortShortest;
+
+  /// No description provided for @sortLargest.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest'**
+  String get sortLargest;
+
+  /// No description provided for @navFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get navFavorites;
+
+  /// No description provided for @navRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently opened'**
+  String get navRecent;
+
+  /// No description provided for @favoritesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark videos and images as favorites to find them here.'**
+  String get favoritesEmpty;
+
+  /// No description provided for @recentEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos and images you open appear here.'**
+  String get recentEmpty;
+
+  /// No description provided for @addToFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Favorites'**
+  String get addToFavorites;
+
+  /// No description provided for @removeFromFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from Favorites'**
+  String get removeFromFavorites;
+
+  /// No description provided for @quickLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Look'**
+  String get quickLook;
+
+  /// No description provided for @showPreviewPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show preview'**
+  String get showPreviewPanel;
+
+  /// No description provided for @hidePreviewPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide preview'**
+  String get hidePreviewPanel;
+
+  /// No description provided for @removeItemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Remove 1 item from the library?} other{Remove {count} items from the library?}}'**
+  String removeItemsTitle(int count);
+
+  /// No description provided for @removeItemsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The files stay where they are; only their analysis is removed from the app.'**
+  String get removeItemsBody;
+
+  /// No description provided for @previewNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a video or image to see it here.'**
+  String get previewNothing;
+
+  /// No description provided for @infoPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get infoPath;
+
+  /// No description provided for @infoDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get infoDuration;
+
+  /// No description provided for @infoResolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolution'**
+  String get infoResolution;
+
+  /// No description provided for @infoSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get infoSize;
+
+  /// No description provided for @infoAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get infoAdded;
+
+  /// No description provided for @infoModified.
+  ///
+  /// In en, this message translates to:
+  /// **'Modified'**
+  String get infoModified;
+
+  /// No description provided for @infoFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get infoFormat;
+
+  /// No description provided for @infoScript.
+  ///
+  /// In en, this message translates to:
+  /// **'Script'**
+  String get infoScript;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

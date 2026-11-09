@@ -2206,5 +2206,51 @@
         "type": "int"
       }
     }
-  }
+  },
+  "selectionClear": "Clear selection",
+  "selectedCount": "{count} selected",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectAll": "Select all",
+  "selectItems": "Select",
+  "sortBy": "Sort",
+  "sortNewest": "Newest",
+  "sortOldest": "Oldest",
+  "sortNameAz": "Name A–Z",
+  "sortNameZa": "Name Z–A",
+  "sortLongest": "Longest",
+  "sortShortest": "Shortest",
+  "sortLargest": "Largest",
+  "navFavorites": "Favorites",
+  "navRecent": "Recently opened",
+  "favoritesEmpty": "Mark videos and images as favorites to find them here.",
+  "recentEmpty": "Videos and images you open appear here.",
+  "addToFavorites": "Add to Favorites",
+  "removeFromFavorites": "Remove from Favorites",
+  "quickLook": "Quick Look",
+  "showPreviewPanel": "Show preview",
+  "hidePreviewPanel": "Hide preview",
+  "removeItemsTitle": "{count, plural, =1{Remove 1 item from the library?} other{Remove {count} items from the library?}}",
+  "@removeItemsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "removeItemsBody": "The files stay where they are; only their analysis is removed from the app.",
+  "previewNothing": "Select a video or image to see it here.",
+  "infoPath": "Location",
+  "infoDuration": "Length",
+  "infoResolution": "Resolution",
+  "infoSize": "Size",
+  "infoAdded": "Added",
+  "infoModified": "Modified",
+  "infoFormat": "Format",
+  "infoScript": "Script"
 }

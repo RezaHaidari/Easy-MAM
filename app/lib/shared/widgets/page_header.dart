@@ -75,26 +75,23 @@ class PageHeader extends StatelessWidget {
         ),
       );
     }
-    // Tablets and narrow windows: the actions go under the title, so neither gets squeezed.
-    if (WindowSize.of(context) != WindowSize.expanded && actions.isNotEmpty) {
-      return Padding(
-        padding: EdgeInsets.fromLTRB(context.gutter, Gap.lg, context.gutter, Gap.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                if (leading != null) ...[leading!, const SizedBox(width: Gap.sm)],
-                Expanded(child: heading),
-              ],
-            ),
-            const SizedBox(height: Gap.md),
-            Wrap(spacing: Gap.sm, runSpacing: Gap.sm, children: actions),
-          ],
-        ),
-      );
-    }
-    return Padding(
+    final stacked = Padding(
+      padding: EdgeInsets.fromLTRB(context.gutter, Gap.lg, context.gutter, Gap.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              if (leading != null) ...[leading!, const SizedBox(width: Gap.sm)],
+              Expanded(child: heading),
+            ],
+          ),
+          const SizedBox(height: Gap.md),
+          Wrap(spacing: Gap.sm, runSpacing: Gap.sm, children: actions),
+        ],
+      ),
+    );
+    final row = Padding(
       padding: EdgeInsets.fromLTRB(context.gutter, compact ? Gap.lg : Gap.xl, context.gutter, Gap.lg),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -103,6 +100,34 @@ class PageHeader extends StatelessWidget {
           Expanded(child: heading),
           for (final a in actions) ...[const SizedBox(width: Gap.sm), a],
         ],
+      ),
+    );
+    if (actions.isEmpty) return row;
+    // Tablets, narrow windows and panes beside a sidebar: the actions go under the title
+    // when the page is too narrow for both on one line, so neither gets squeezed.
+    if (WindowSize.of(context) != WindowSize.expanded) return stacked;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(context.gutter, Gap.xl, context.gutter, Gap.lg),
+      child: LayoutBuilder(
+        builder: (context, box) => Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          runSpacing: Gap.md,
+          spacing: Gap.lg,
+          children: [
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: box.maxWidth),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (leading != null) ...[leading!, const SizedBox(width: Gap.sm)],
+                  Flexible(child: heading),
+                ],
+              ),
+            ),
+            Wrap(spacing: Gap.sm, runSpacing: Gap.sm, crossAxisAlignment: WrapCrossAlignment.center, children: actions),
+          ],
+        ),
       ),
     );
   }

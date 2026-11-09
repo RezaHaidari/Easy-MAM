@@ -3421,4 +3421,110 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get selectionClear => 'Clear selection';
+
+  @override
+  String selectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get selectAll => 'Select all';
+
+  @override
+  String get selectItems => 'Select';
+
+  @override
+  String get sortBy => 'Sort';
+
+  @override
+  String get sortNewest => 'Newest';
+
+  @override
+  String get sortOldest => 'Oldest';
+
+  @override
+  String get sortNameAz => 'Name A–Z';
+
+  @override
+  String get sortNameZa => 'Name Z–A';
+
+  @override
+  String get sortLongest => 'Longest';
+
+  @override
+  String get sortShortest => 'Shortest';
+
+  @override
+  String get sortLargest => 'Largest';
+
+  @override
+  String get navFavorites => 'Favorites';
+
+  @override
+  String get navRecent => 'Recently opened';
+
+  @override
+  String get favoritesEmpty => 'Mark videos and images as favorites to find them here.';
+
+  @override
+  String get recentEmpty => 'Videos and images you open appear here.';
+
+  @override
+  String get addToFavorites => 'Add to Favorites';
+
+  @override
+  String get removeFromFavorites => 'Remove from Favorites';
+
+  @override
+  String get quickLook => 'Quick Look';
+
+  @override
+  String get showPreviewPanel => 'Show preview';
+
+  @override
+  String get hidePreviewPanel => 'Hide preview';
+
+  @override
+  String removeItemsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Remove $count items from the library?',
+      one: 'Remove 1 item from the library?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removeItemsBody => 'The files stay where they are; only their analysis is removed from the app.';
+
+  @override
+  String get previewNothing => 'Select a video or image to see it here.';
+
+  @override
+  String get infoPath => 'Location';
+
+  @override
+  String get infoDuration => 'Length';
+
+  @override
+  String get infoResolution => 'Resolution';
+
+  @override
+  String get infoSize => 'Size';
+
+  @override
+  String get infoAdded => 'Added';
+
+  @override
+  String get infoModified => 'Modified';
+
+  @override
+  String get infoFormat => 'Format';
+
+  @override
+  String get infoScript => 'Script';
 }

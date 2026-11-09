@@ -46,6 +46,20 @@ List<NavDestination> appDestinations(BuildContext context, {required bool develo
     NavDestination(route: '/', icon: LucideIcons.library, label: l10n.navLibrary, section: NavSection.library),
     NavDestination(route: '/search', icon: LucideIcons.search, label: l10n.navSearch, section: NavSection.library),
     NavDestination(
+      route: '/favorites',
+      icon: LucideIcons.star,
+      label: l10n.navFavorites,
+      section: NavSection.library,
+      tab: false,
+    ),
+    NavDestination(
+      route: '/recent',
+      icon: LucideIcons.clock,
+      label: l10n.navRecent,
+      section: NavSection.library,
+      tab: false,
+    ),
+    NavDestination(
       route: '/cloud',
       icon: LucideIcons.cloud,
       label: l10n.navCloud,

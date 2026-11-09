@@ -19,6 +19,8 @@ import '../../../shared/widgets/native_menu.dart';
 
 enum VideoAction {
   open,
+  favorite,
+  unfavorite,
   reveal,
   indexNow,
   reindex,
@@ -47,6 +49,7 @@ class VideoCard extends StatelessWidget {
     required this.onAction,
     this.error,
     this.inCloud = false,
+    this.favorite = false,
     this.analysisState = AnalysisState.notAnalyzed,
     this.analysisProgress,
     this.layout = FileLayout.large,
@@ -62,6 +65,9 @@ class VideoCard extends StatelessWidget {
 
   /// The file has a copy in Easy MAM Cloud (its menu offers to show it, not upload it).
   final bool inCloud;
+
+  /// Among the user's favourites (a star on the picture; the menu offers to remove it).
+  final bool favorite;
   final VoidCallback onOpen;
   final void Function(VideoAction) onAction;
   final AnalysisState analysisState;
@@ -85,7 +91,18 @@ class VideoCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   _Poster(path: video.posterPath),
-                  Positioned(top: 8, right: 8, child: CloudBadge(itemId: video.id)),
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (favorite) const FavoriteStar(),
+                        if (favorite) const SizedBox(width: 4),
+                        CloudBadge(itemId: video.id),
+                      ],
+                    ),
+                  ),
                   Positioned(top: 8, left: 8, child: FileFlags(flags: _flags(context))),
                   if (video.format.isNotEmpty) Positioned(left: 8, bottom: 8, child: ThumbLabel(text: video.format)),
                   if (video.durationSec > 0)
@@ -256,6 +273,10 @@ class VideoCard extends StatelessWidget {
     NativeMenuItem(value: VideoAction.openWith, icon: Icons.launch_rounded, label: context.l10n.openWithDefaultApp),
     NativeMenuItem(value: VideoAction.reveal, icon: Icons.folder_open_outlined, label: revealLabel(context)),
     NativeMenuItem(value: VideoAction.copyPath, icon: Icons.content_copy_rounded, label: context.l10n.copyPath),
+    if (favorite)
+      NativeMenuItem(value: VideoAction.unfavorite, icon: Icons.star_rounded, label: context.l10n.removeFromFavorites)
+    else
+      NativeMenuItem(value: VideoAction.favorite, icon: Icons.star_border_rounded, label: context.l10n.addToFavorites),
     NativeMenu.divider,
     if (inCloud)
       NativeMenuItem(value: VideoAction.showInCloud, icon: Icons.cloud_outlined, label: context.l10n.cloudShowInCloud)

@@ -55,6 +55,43 @@ void main() {
     expect(store.get('v0'), isNull);
   });
 
+  test('lists sort by name, size and length; favourites and recently opened are collections', () {
+    store.putAll([
+      for (var i = 0; i < 5; i++)
+        VideoItem(
+          id: 'v$i',
+          path: '/m/clip$i.mp4',
+          name: 'clip ${'edcba'[i]}',
+          addedAt: DateTime.fromMillisecondsSinceEpoch(1000000 + i),
+          size: i * 10,
+          durationSec: (i * 7 % 5).toDouble(),
+        ),
+    ]);
+    List<String> order(LibrarySort s) => store.ids(LibraryQuery(sort: s), limit: 10);
+    expect(order(LibrarySort.newest), ['v4', 'v3', 'v2', 'v1', 'v0']);
+    expect(order(LibrarySort.oldest), ['v0', 'v1', 'v2', 'v3', 'v4']);
+    expect(order(LibrarySort.nameAz), ['v4', 'v3', 'v2', 'v1', 'v0']); // a, b, c, d, e
+    expect(order(LibrarySort.nameZa).first, 'v0');
+    expect(order(LibrarySort.largest).first, 'v4');
+    expect(order(LibrarySort.longest).first, 'v2'); // 14 % 5 = 4
+    expect(order(LibrarySort.shortest).first, 'v0');
+
+    const favorites = LibraryQuery(collection: LibraryCollection.favorites);
+    store.setFavorite(['v1', 'v3'], true);
+    expect(store.isFavorite('v1'), isTrue);
+    expect(store.count(favorites), 2);
+    expect(store.favoriteCount, 2);
+    store.setFavorite(['v1'], false);
+    expect(store.ids(favorites), ['v3']);
+
+    const recent = LibraryQuery(collection: LibraryCollection.recent);
+    store.markOpened('v0');
+    store.markOpened('v2');
+    store.markOpened('v0');
+    expect(store.ids(recent), ['v0', 'v2']);
+    expect(store.count(recent), 2);
+  });
+
   test('an older library.json moves into the database once', () {
     final json = File(p.join(dir.path, 'library.json'))
       ..writeAsStringSync(

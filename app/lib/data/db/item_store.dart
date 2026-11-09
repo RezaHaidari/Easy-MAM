@@ -13,10 +13,37 @@ import 'text_index.dart';
 enum KindFilter { all, videos, images }
 
 /// A view of the library: one kind, one folder (or Photos album), newest first.
+/// The order of a library list (the web's sort menu).
+enum LibrarySort {
+  newest('added DESC, id'),
+  oldest('added ASC, id'),
+  nameAz('name COLLATE NOCASE ASC, id'),
+  nameZa('name COLLATE NOCASE DESC, id'),
+  longest("json_extract(data, '\$.duration_sec') DESC, added DESC, id"),
+  shortest("json_extract(data, '\$.duration_sec') ASC, added DESC, id"),
+  largest('size DESC, added DESC, id');
+
+  const LibrarySort(this.orderBy);
+  final String orderBy;
+}
+
+/// A collection of the library besides folders: the user's favourites, or what was opened
+/// lately (most recent first).
+enum LibraryCollection { favorites, recent }
+
 class LibraryQuery {
-  const LibraryQuery({this.kind = KindFilter.all, this.dir, this.album, this.photos = false});
+  const LibraryQuery({
+    this.kind = KindFilter.all,
+    this.dir,
+    this.album,
+    this.photos = false,
+    this.sort = LibrarySort.newest,
+    this.collection,
+  });
 
   final KindFilter kind;
+  final LibrarySort sort;
+  final LibraryCollection? collection;
 
   /// Items directly in this folder (stored form of the path).
   final String? dir;
@@ -29,10 +56,24 @@ class LibraryQuery {
 
   @override
   bool operator ==(Object other) =>
-      other is LibraryQuery && other.kind == kind && other.dir == dir && other.album == album && other.photos == photos;
+      other is LibraryQuery &&
+      other.kind == kind &&
+      other.dir == dir &&
+      other.album == album &&
+      other.photos == photos &&
+      other.sort == sort &&
+      other.collection == collection;
 
   @override
-  int get hashCode => Object.hash(kind, dir, album, photos);
+  int get hashCode => Object.hash(kind, dir, album, photos, sort, collection);
+
+  LibraryQuery copyWith({LibrarySort? sort}) =>
+      LibraryQuery(kind: kind, dir: dir, album: album, photos: photos, sort: sort ?? this.sort, collection: collection);
+
+  /// The ORDER BY of this query: lately opened first in [LibraryCollection.recent].
+  String get orderBy => collection == LibraryCollection.recent
+      ? '(SELECT at FROM item_recent r WHERE r.id = items.id) DESC, id'
+      : sort.orderBy;
 
   (String, List<Object?>) where() {
     final parts = <String>[];
@@ -53,6 +94,14 @@ class LibraryQuery {
     if (album != null) {
       parts.add('id IN (SELECT id FROM item_albums WHERE album = ?)');
       args.add(album);
+    }
+    switch (collection) {
+      case LibraryCollection.favorites:
+        parts.add('id IN (SELECT id FROM item_favorites)');
+      case LibraryCollection.recent:
+        parts.add('id IN (SELECT id FROM item_recent)');
+      case null:
+        break;
     }
     return (parts.isEmpty ? '' : 'WHERE ${parts.join(' AND ')}', args);
   }
@@ -145,6 +194,9 @@ class ItemStore {
       'asset INTEGER NOT NULL, bin INTEGER, uploaded INTEGER NOT NULL)',
     );
     db.execute('CREATE INDEX IF NOT EXISTS cloud_links_asset ON cloud_links(server, project, asset)');
+    // The user's favourites, and the items opened lately (when).
+    db.execute('CREATE TABLE IF NOT EXISTS item_favorites(id TEXT PRIMARY KEY, at INTEGER NOT NULL)');
+    db.execute('CREATE TABLE IF NOT EXISTS item_recent(id TEXT PRIMARY KEY, at INTEGER NOT NULL)');
 
     // Counts kept by triggers (every connection's writes, scans included): reading them
     // costs nothing, where counting a million rows would hold up the UI each time.
@@ -308,7 +360,7 @@ class ItemStore {
   }
 
   int count([LibraryQuery q = const LibraryQuery()]) {
-    if (q.dir == null && q.album == null && !q.photos) {
+    if (q.dir == null && q.album == null && !q.photos && q.collection == null) {
       final (total, images, _) = stats();
       return switch (q.kind) {
         KindFilter.all => total,
@@ -320,11 +372,11 @@ class ItemStore {
     return (db.scalar('SELECT COUNT(*) FROM items $where', args) as int?) ?? 0;
   }
 
-  /// Ids of a page of [q], newest first.
+  /// Ids of a page of [q], in its order (newest first by default).
   List<String> ids(LibraryQuery q, {int offset = 0, int limit = 100}) {
     final (where, args) = q.where();
     return [
-      for (final r in db.prepare('SELECT id FROM items $where ORDER BY added DESC, id LIMIT ? OFFSET ?').rows([
+      for (final r in db.prepare('SELECT id FROM items $where ORDER BY ${q.orderBy} LIMIT ? OFFSET ?').rows([
         ...args,
         limit,
         offset,
@@ -338,7 +390,7 @@ class ItemStore {
     final (where, args) = q.where();
     final out = <VideoItem>[];
     for (final r
-        in db.prepare('SELECT id, data, pending FROM items $where ORDER BY added DESC, id LIMIT ? OFFSET ?').rows([
+        in db.prepare('SELECT id, data, pending FROM items $where ORDER BY ${q.orderBy} LIMIT ? OFFSET ?').rows([
           ...args,
           limit,
           offset,
@@ -480,6 +532,37 @@ class ItemStore {
     );
     _cloudLinks[id] = link;
     _touched(id);
+  }
+
+  // ---- favourites and recently opened ------------------------------------------------------
+
+  bool isFavorite(String id) => db.scalar('SELECT 1 FROM item_favorites WHERE id = ?', [id]) != null;
+
+  /// Marks [ids] as favourites (or not).
+  void setFavorite(Iterable<String> ids, bool favorite) {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    db.transaction(() {
+      for (final id in ids) {
+        if (favorite) {
+          db.execute('INSERT OR IGNORE INTO item_favorites(id, at) VALUES (?, ?)', [id, now]);
+        } else {
+          db.execute('DELETE FROM item_favorites WHERE id = ?', [id]);
+        }
+        _touched(id);
+      }
+    });
+    _structure++;
+  }
+
+  int get favoriteCount =>
+      (db.scalar('SELECT COUNT(*) FROM item_favorites WHERE id IN (SELECT id FROM items)') as int?) ?? 0;
+
+  /// Remembers that [id] was opened now (the newest 200 are kept).
+  void markOpened(String id) {
+    db.execute('INSERT OR REPLACE INTO item_recent(id, at) VALUES (?, ?)', [id, DateTime.now().millisecondsSinceEpoch]);
+    db.execute('DELETE FROM item_recent WHERE id NOT IN (SELECT id FROM item_recent ORDER BY at DESC LIMIT 200)');
+    _structure++;
+    _version++;
   }
 
   void removeCloudLink(String id) {
