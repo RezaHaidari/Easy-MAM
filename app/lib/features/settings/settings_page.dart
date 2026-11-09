@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:emai_engine/emai_engine.dart' show AnalysisDepth;
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -40,6 +41,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   final _search = TextEditingController();
   String _query = '';
   var _tab = SettingsTab.general;
+
+  /// iPhone: the section open (null: the list of sections).
+  SettingsTab? _phoneSection;
 
   @override
   void dispose() {
@@ -124,14 +128,26 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         if (t != SettingsTab.advanced || dev) t,
     ];
     final tab = tabs.contains(_tab) ? _tab : SettingsTab.general;
+    // iPhone: the sections as a grouped list; each opens on its own (Back returns to it).
+    final phone = isTouchPlatform(context) && WindowSize.of(context).isCompact;
+    final section = _phoneSection;
     final page = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PageHeader(
-          title: l10n.navSettings,
-          subtitle: l10n.settingsSubtitle,
-          actions: [TextButton(onPressed: () => unawaited(ctrl.resetToDefaults()), child: Text(l10n.resetDefaults))],
-        ),
+        if (phone && section != null && _query.isEmpty)
+          PageHeader(
+            leading: CupertinoNavigationBarBackButton(
+              previousPageTitle: l10n.navSettings,
+              onPressed: () => setState(() => _phoneSection = null),
+            ),
+            title: section.label(context),
+          )
+        else
+          PageHeader(
+            title: l10n.navSettings,
+            subtitle: phone ? null : l10n.settingsSubtitle,
+            actions: [TextButton(onPressed: () => unawaited(ctrl.resetToDefaults()), child: Text(l10n.resetDefaults))],
+          ),
         Padding(
           padding: EdgeInsets.fromLTRB(context.gutter, 0, context.gutter, Gap.lg),
           child: Align(
@@ -161,434 +177,457 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             ),
           ),
         ),
-        if (_query.isEmpty && !sidebar) _TabStrip(tabs: tabs, selected: tab, onSelect: _select),
-        Expanded(
-          child: LayoutBuilder(
-            builder: (context, c) {
-              final columns = MasonryColumns.columnsFor(c.maxWidth - 2 * context.gutter);
-              return SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(context.gutter, 0, context.gutter, Gap.xxl),
-                child: Align(
-                  alignment: Alignment.topLeft,
-                  child: ConstrainedBox(
-                    // One column reads best at a comfortable line length.
-                    constraints: BoxConstraints(maxWidth: columns == 1 ? 820 : double.infinity),
-                    child: SettingsQuery(
-                      query: _query,
-                      child: MasonryColumns(
-                        columns: columns,
-                        spacing: Gap.xl,
-                        runSpacing: Gap.xl,
-                        // One tab at a time; a search looks through all of them.
-                        children: _visible(_query.isEmpty ? tab : null, [
-                          SectionCard(
-                            key: const ValueKey((SettingsTab.general, 1)),
-                            title: l10n.sectionGeneral,
-                            children: [
-                              if (ref.watch(platformServicesProvider).isMobile)
-                                SettingRow(
-                                  title: l10n.cellularDownloads,
-                                  description: l10n.cellularDownloadsDescription,
-                                  control: MamSwitch(
-                                    value: settings.cellularDownloads,
-                                    onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(cellularDownloads: v))),
-                                  ),
-                                ),
-                              SettingRow(
-                                title: l10n.theme,
-                                control: MamSegmented<ThemeMode>(
-                                  segments: [
-                                    MamSegment(value: ThemeMode.system, label: l10n.themeSystem),
-                                    MamSegment(value: ThemeMode.light, label: l10n.themeLight),
-                                    MamSegment(value: ThemeMode.dark, label: l10n.themeDark),
-                                  ],
-                                  selected: settings.themeMode,
-                                  onChanged: (s) => unawaited(ctrl.update((x) => x.copyWith(themeMode: s))),
-                                ),
-                              ),
-                              SettingRow(
-                                title: l10n.defaultMode,
-                                description: l10n.defaultModeDescription,
-                                control: MamSegmented<SearchMode>(
-                                  segments: [
-                                    MamSegment(value: SearchMode.fast, label: l10n.modeFast),
-                                    MamSegment(value: SearchMode.accurate, label: l10n.modeAccurate),
-                                  ],
-                                  selected: settings.defaultMode,
-                                  onChanged: (s) => unawaited(ctrl.update((x) => x.copyWith(defaultMode: s))),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const CloudSettings(key: ValueKey((SettingsTab.cloud, 2))),
-                          if (cloud.signedIn) ...[
-                            const CloudUploadSettings(key: ValueKey((SettingsTab.cloud, 20))),
-                            const CloudLicenseSettings(key: ValueKey((SettingsTab.cloud, 21))),
-                            // Only owners and admins manage people, as on the web.
-                            if (const ['Owner', 'Admin'].contains(cloud.project?.role))
-                              const CloudTeamSettings(key: ValueKey((SettingsTab.cloud, 22))),
-                          ],
-                          const SourceSettings(key: ValueKey((SettingsTab.library, 3))),
-                          SectionCard(
-                            key: const ValueKey((SettingsTab.analysis, 4)),
-                            title: l10n.sectionAnalysis,
-                            description: l10n.sectionAnalysisDescription,
-                            children: [
-                              SettingRow(
-                                title: l10n.defaultDepth,
-                                description: l10n.defaultDepthDescription,
-                                control: MamSegmented<AnalysisDepth>(
-                                  segments: [
-                                    for (final d in AnalysisDepth.values)
-                                      MamSegment(value: d, label: depthLabel(context, d)),
-                                  ],
-                                  selected: settings.defaultDepth,
-                                  onChanged: (s) => unawaited(ctrl.update((x) => x.copyWith(defaultDepth: s))),
-                                ),
-                              ),
-                              SettingRow(
-                                title: l10n.speechLanguage,
-                                description: l10n.speechLanguageDescription,
-                                control: DropdownButton<String>(
-                                  value: _speechLanguages.containsKey(settings.speechLanguage)
-                                      ? settings.speechLanguage
-                                      : 'auto',
-                                  underline: const SizedBox.shrink(),
-                                  isDense: true,
-                                  style: Theme.of(context).textTheme.bodyMedium,
-                                  borderRadius: BorderRadius.circular(10),
-                                  items: [
-                                    for (final e in _speechLanguages.entries)
-                                      DropdownMenuItem(
-                                        value: e.key,
-                                        child: Text(e.key == 'auto' ? l10n.languageAuto : e.value),
-                                      ),
-                                  ],
-                                  onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(speechLanguage: v))),
-                                ),
-                              ),
-                              if (dev)
-                                SettingRow(
-                                  title: l10n.tagThreshold,
-                                  description: l10n.tagThresholdDescription,
-                                  control: slider(
-                                    'analysis.tag_threshold',
-                                    0.3,
-                                    0.95,
-                                    13,
-                                    (v) => v.toStringAsFixed(2),
-                                    0.6,
-                                  ),
-                                ),
-                            ],
-                          ),
-                          if (dev && SettingsQuery.matches(_query.trim().toLowerCase(), [l10n.sectionProxy, 'proxy']))
-                            const ProxySettings(key: ValueKey((SettingsTab.advanced, 5))),
-                          if (dev)
+        if (_query.isEmpty && !sidebar && !phone) _TabStrip(tabs: tabs, selected: tab, onSelect: _select),
+        if (phone && section == null && _query.isEmpty)
+          Expanded(
+            child: _SectionList(
+              tabs: tabs,
+              onSelect: (t) => setState(() {
+                _tab = t;
+                _phoneSection = t;
+              }),
+            ),
+          )
+        else
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, c) {
+                final columns = MasonryColumns.columnsFor(c.maxWidth - 2 * context.gutter);
+                return SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(context.gutter, 0, context.gutter, Gap.xxl),
+                  child: Align(
+                    alignment: Alignment.topLeft,
+                    child: ConstrainedBox(
+                      // One column reads best at a comfortable line length.
+                      constraints: BoxConstraints(maxWidth: columns == 1 ? 820 : double.infinity),
+                      child: SettingsQuery(
+                        query: _query,
+                        child: MasonryColumns(
+                          columns: columns,
+                          spacing: Gap.xl,
+                          runSpacing: Gap.xl,
+                          // One tab at a time; a search looks through all of them.
+                          children: _visible(_query.isEmpty ? tab : null, [
                             SectionCard(
-                              key: const ValueKey((SettingsTab.advanced, 6)),
-                              title: l10n.sectionMemory,
-                              description: l10n.sectionMemoryDescription,
+                              key: const ValueKey((SettingsTab.general, 1)),
+                              title: l10n.sectionGeneral,
+                              children: [
+                                if (ref.watch(platformServicesProvider).isMobile)
+                                  SettingRow(
+                                    title: l10n.cellularDownloads,
+                                    description: l10n.cellularDownloadsDescription,
+                                    control: MamSwitch(
+                                      value: settings.cellularDownloads,
+                                      onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(cellularDownloads: v))),
+                                    ),
+                                  ),
+                                SettingRow(
+                                  title: l10n.theme,
+                                  control: MamSegmented<ThemeMode>(
+                                    segments: [
+                                      MamSegment(value: ThemeMode.system, label: l10n.themeSystem),
+                                      MamSegment(value: ThemeMode.light, label: l10n.themeLight),
+                                      MamSegment(value: ThemeMode.dark, label: l10n.themeDark),
+                                    ],
+                                    selected: settings.themeMode,
+                                    onChanged: (s) => unawaited(ctrl.update((x) => x.copyWith(themeMode: s))),
+                                  ),
+                                ),
+                                SettingRow(
+                                  title: l10n.defaultMode,
+                                  description: l10n.defaultModeDescription,
+                                  control: MamSegmented<SearchMode>(
+                                    segments: [
+                                      MamSegment(value: SearchMode.fast, label: l10n.modeFast),
+                                      MamSegment(value: SearchMode.accurate, label: l10n.modeAccurate),
+                                    ],
+                                    selected: settings.defaultMode,
+                                    onChanged: (s) => unawaited(ctrl.update((x) => x.copyWith(defaultMode: s))),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const CloudSettings(key: ValueKey((SettingsTab.cloud, 2))),
+                            if (cloud.signedIn) ...[
+                              const CloudUploadSettings(key: ValueKey((SettingsTab.cloud, 20))),
+                              const CloudLicenseSettings(key: ValueKey((SettingsTab.cloud, 21))),
+                              // Only owners and admins manage people, as on the web.
+                              if (const ['Owner', 'Admin'].contains(cloud.project?.role))
+                                const CloudTeamSettings(key: ValueKey((SettingsTab.cloud, 22))),
+                            ],
+                            const SourceSettings(key: ValueKey((SettingsTab.library, 3))),
+                            SectionCard(
+                              key: const ValueKey((SettingsTab.analysis, 4)),
+                              title: l10n.sectionAnalysis,
+                              description: l10n.sectionAnalysisDescription,
                               children: [
                                 SettingRow(
-                                  title: l10n.keepModelsReady,
-                                  description: l10n.keepModelsReadyDescription,
-                                  control: DropdownButton<int>(
-                                    value: _keepChoices.contains(settings.keepModelsMinutes)
-                                        ? settings.keepModelsMinutes
-                                        : 15,
+                                  title: l10n.defaultDepth,
+                                  description: l10n.defaultDepthDescription,
+                                  control: MamSegmented<AnalysisDepth>(
+                                    segments: [
+                                      for (final d in AnalysisDepth.values)
+                                        MamSegment(value: d, label: depthLabel(context, d)),
+                                    ],
+                                    selected: settings.defaultDepth,
+                                    onChanged: (s) => unawaited(ctrl.update((x) => x.copyWith(defaultDepth: s))),
+                                  ),
+                                ),
+                                SettingRow(
+                                  title: l10n.speechLanguage,
+                                  description: l10n.speechLanguageDescription,
+                                  control: DropdownButton<String>(
+                                    value: _speechLanguages.containsKey(settings.speechLanguage)
+                                        ? settings.speechLanguage
+                                        : 'auto',
                                     underline: const SizedBox.shrink(),
                                     isDense: true,
                                     style: Theme.of(context).textTheme.bodyMedium,
                                     borderRadius: BorderRadius.circular(10),
                                     items: [
-                                      for (final m in _keepChoices)
+                                      for (final e in _speechLanguages.entries)
                                         DropdownMenuItem(
-                                          value: m,
-                                          child: Text(m == 0 ? l10n.keepAlways : l10n.keepMinutes(m)),
+                                          value: e.key,
+                                          child: Text(e.key == 'auto' ? l10n.languageAuto : e.value),
                                         ),
                                     ],
-                                    onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(keepModelsMinutes: v))),
+                                    onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(speechLanguage: v))),
                                   ),
                                 ),
-                                // Phones and tablets: the system sets each app's limit.
-                                if (!ref.watch(platformServicesProvider).isMobile)
+                                if (dev)
                                   SettingRow(
-                                    title: l10n.memoryLimit,
-                                    description: l10n.memoryLimitDescription,
+                                    title: l10n.tagThreshold,
+                                    description: l10n.tagThresholdDescription,
+                                    control: slider(
+                                      'analysis.tag_threshold',
+                                      0.3,
+                                      0.95,
+                                      13,
+                                      (v) => v.toStringAsFixed(2),
+                                      0.6,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            if (dev && SettingsQuery.matches(_query.trim().toLowerCase(), [l10n.sectionProxy, 'proxy']))
+                              const ProxySettings(key: ValueKey((SettingsTab.advanced, 5))),
+                            if (dev)
+                              SectionCard(
+                                key: const ValueKey((SettingsTab.advanced, 6)),
+                                title: l10n.sectionMemory,
+                                description: l10n.sectionMemoryDescription,
+                                children: [
+                                  SettingRow(
+                                    title: l10n.keepModelsReady,
+                                    description: l10n.keepModelsReadyDescription,
                                     control: DropdownButton<int>(
-                                      value: _limitChoices.contains(settings.memoryLimitGb)
-                                          ? settings.memoryLimitGb
-                                          : 0,
+                                      value: _keepChoices.contains(settings.keepModelsMinutes)
+                                          ? settings.keepModelsMinutes
+                                          : 15,
                                       underline: const SizedBox.shrink(),
                                       isDense: true,
                                       style: Theme.of(context).textTheme.bodyMedium,
                                       borderRadius: BorderRadius.circular(10),
                                       items: [
-                                        for (final g in _limitChoices)
+                                        for (final m in _keepChoices)
                                           DropdownMenuItem(
-                                            value: g,
-                                            child: Text(g == 0 ? l10n.memoryLimitAuto : '$g GB'),
+                                            value: m,
+                                            child: Text(m == 0 ? l10n.keepAlways : l10n.keepMinutes(m)),
                                           ),
                                       ],
-                                      onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(memoryLimitGb: v))),
+                                      onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(keepModelsMinutes: v))),
                                     ),
                                   ),
-                                const MemoryUsage(),
-                              ],
-                            ),
-                          if (dev)
-                            SectionCard(
-                              key: const ValueKey((SettingsTab.advanced, 7)),
-                              title: l10n.sectionPerformance,
-                              description: l10n.sectionPerformanceDescription,
-                              children: [
-                                SettingRow(
-                                  title: l10n.computeDevice,
-                                  description: l10n.computeDeviceDescription,
-                                  control: DropdownButton<String>(
-                                    value: settings.onnxProvider,
-                                    underline: const SizedBox.shrink(),
-                                    isDense: true,
-                                    style: Theme.of(context).textTheme.bodyMedium,
-                                    borderRadius: BorderRadius.circular(10),
-                                    items: [
-                                      DropdownMenuItem(value: 'auto', child: Text(l10n.deviceAuto)),
-                                      DropdownMenuItem(value: 'cpu', child: Text(l10n.deviceCpu)),
-                                      const DropdownMenuItem(value: 'cuda', child: Text('NVIDIA CUDA')),
-                                      const DropdownMenuItem(value: 'dml', child: Text('DirectML')),
-                                      const DropdownMenuItem(value: 'coreml', child: Text('Core ML')),
-                                      const DropdownMenuItem(value: 'openvino', child: Text('OpenVINO')),
-                                    ],
-                                    onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(onnxProvider: v))),
-                                  ),
-                                ),
-                                SettingRow(
-                                  title: l10n.threads,
-                                  control: DropdownButton<int>(
-                                    value: settings.threads,
-                                    underline: const SizedBox.shrink(),
-                                    isDense: true,
-                                    style: Theme.of(context).textTheme.bodyMedium,
-                                    borderRadius: BorderRadius.circular(10),
-                                    items: [
-                                      DropdownMenuItem(value: 0, child: Text(l10n.threadsAuto)),
-                                      for (final n in [2, 4, 8, 16]) DropdownMenuItem(value: n, child: Text('$n')),
-                                    ],
-                                    onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(threads: v))),
-                                  ),
-                                ),
-                                SettingRow(
-                                  title: l10n.verifierOnGpu,
-                                  description: l10n.verifierOnGpuDescription,
-                                  control: MamSwitch(
-                                    value: settings.gpuLayers != 0,
-                                    onChanged: (v) =>
-                                        unawaited(ctrl.update((x) => x.copyWith(gpuLayers: () => v ? null : 0))),
-                                  ),
-                                ),
-                                SettingRow(
-                                  title: l10n.exactResults,
-                                  description: l10n.exactResultsDescription,
-                                  control: MamSwitch(
-                                    value: settings.exactResults,
-                                    onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(exactResults: v))),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          if (dev)
-                            SectionCard(
-                              key: const ValueKey((SettingsTab.advanced, 8)),
-                              title: l10n.sectionIndexing,
-                              children: [
-                                SettingRow(
-                                  title: l10n.samplingRate,
-                                  description: l10n.samplingRateDescription,
-                                  control: slider(
-                                    'indexing.fps',
-                                    0.5,
-                                    4,
-                                    7,
-                                    (v) => l10n.fpsShort(v.toStringAsFixed(1)),
-                                    1,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          if (dev)
-                            SectionCard(
-                              key: const ValueKey((SettingsTab.advanced, 9)),
-                              title: l10n.sectionResults,
-                              description: l10n.sectionResultsDescription,
-                              children: [
-                                SettingRow(
-                                  title: l10n.smoothingMethod,
-                                  description: l10n.smoothingMethodDescription,
-                                  control: DropdownButton<String>(
-                                    value: ctrl.pipelineValue('smoothing.method') as String? ?? 'viterbi',
-                                    underline: const SizedBox.shrink(),
-                                    isDense: true,
-                                    style: Theme.of(context).textTheme.bodyMedium,
-                                    borderRadius: BorderRadius.circular(10),
-                                    items: [
-                                      DropdownMenuItem(value: 'viterbi', child: Text(l10n.methodViterbi)),
-                                      DropdownMenuItem(value: 'hysteresis', child: Text(l10n.methodHysteresis)),
-                                      DropdownMenuItem(value: 'threshold', child: Text(l10n.methodThreshold)),
-                                    ],
-                                    onChanged: (v) => unawaited(ctrl.setPipelineValue('smoothing.method', v)),
-                                  ),
-                                ),
-                                SettingRow(
-                                  title: l10n.smoothingWindow,
-                                  control: slider('smoothing.window_sec', 1, 9, 8, seconds, 3),
-                                ),
-                                SettingRow(
-                                  title: l10n.threshold,
-                                  description: l10n.thresholdDescription,
-                                  control: slider(
-                                    'smoothing.threshold',
-                                    0.3,
-                                    0.9,
-                                    12,
-                                    (v) => v.toStringAsFixed(2),
-                                    0.5,
-                                  ),
-                                ),
-                                SettingRow(
-                                  title: l10n.minDuration,
-                                  control: slider('segments.min_duration_sec', 0, 10, 20, seconds, 2),
-                                ),
-                                SettingRow(
-                                  title: l10n.mergeGap,
-                                  control: slider('segments.merge_gap_sec', 0, 10, 20, seconds, 3),
-                                ),
-                                SettingRow(
-                                  title: l10n.snapToShots,
-                                  description: l10n.snapToShotsDescription,
-                                  control: MamSwitch(
-                                    value: flag('segments.snap_to_shots', true),
-                                    onChanged: (v) => unawaited(ctrl.setPipelineValue('segments.snap_to_shots', v)),
-                                  ),
-                                ),
-                                SettingRow(
-                                  title: l10n.framesPerSegment,
-                                  description: l10n.framesPerSegmentDescription,
-                                  control: slider(
-                                    'verification.frames_per_segment',
-                                    2,
-                                    12,
-                                    10,
-                                    (v) => v.round().toString(),
-                                    6,
-                                  ),
-                                ),
-                                SettingRow(
-                                  title: l10n.maxVerified,
-                                  control: slider(
-                                    'verification.max_segments',
-                                    5,
-                                    100,
-                                    19,
-                                    (v) => v.round().toString(),
-                                    40,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          SectionCard(
-                            key: const ValueKey((SettingsTab.storage, 10)),
-                            title: l10n.sectionStorage,
-                            children: [
-                              SettingRow(
-                                title: l10n.storageUsed,
-                                description: l10n.storageUsedDescription,
-                                keywords: const ['space', 'disk', 'size'],
-                                control: Text(switch (ref.watch(storageUsageProvider)) {
-                                  AsyncData(:final value) => formatBytes(value),
-                                  _ => '…',
-                                }),
+                                  // Phones and tablets: the system sets each app's limit.
+                                  if (!ref.watch(platformServicesProvider).isMobile)
+                                    SettingRow(
+                                      title: l10n.memoryLimit,
+                                      description: l10n.memoryLimitDescription,
+                                      control: DropdownButton<int>(
+                                        value: _limitChoices.contains(settings.memoryLimitGb)
+                                            ? settings.memoryLimitGb
+                                            : 0,
+                                        underline: const SizedBox.shrink(),
+                                        isDense: true,
+                                        style: Theme.of(context).textTheme.bodyMedium,
+                                        borderRadius: BorderRadius.circular(10),
+                                        items: [
+                                          for (final g in _limitChoices)
+                                            DropdownMenuItem(
+                                              value: g,
+                                              child: Text(g == 0 ? l10n.memoryLimitAuto : '$g GB'),
+                                            ),
+                                        ],
+                                        onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(memoryLimitGb: v))),
+                                      ),
+                                    ),
+                                  const MemoryUsage(),
+                                ],
                               ),
-                              if (dev)
-                                SettingRow(
-                                  title: l10n.dataFolder,
-                                  description: paths.root.path,
-                                  control: TextButton(
-                                    onPressed: () => unawaited(launchUrl(Uri.directory(paths.root.path))),
-                                    child: Text(l10n.openFolder),
+                            if (dev)
+                              SectionCard(
+                                key: const ValueKey((SettingsTab.advanced, 7)),
+                                title: l10n.sectionPerformance,
+                                description: l10n.sectionPerformanceDescription,
+                                children: [
+                                  SettingRow(
+                                    title: l10n.computeDevice,
+                                    description: l10n.computeDeviceDescription,
+                                    control: DropdownButton<String>(
+                                      value: settings.onnxProvider,
+                                      underline: const SizedBox.shrink(),
+                                      isDense: true,
+                                      style: Theme.of(context).textTheme.bodyMedium,
+                                      borderRadius: BorderRadius.circular(10),
+                                      items: [
+                                        DropdownMenuItem(value: 'auto', child: Text(l10n.deviceAuto)),
+                                        DropdownMenuItem(value: 'cpu', child: Text(l10n.deviceCpu)),
+                                        const DropdownMenuItem(value: 'cuda', child: Text('NVIDIA CUDA')),
+                                        const DropdownMenuItem(value: 'dml', child: Text('DirectML')),
+                                        const DropdownMenuItem(value: 'coreml', child: Text('Core ML')),
+                                        const DropdownMenuItem(value: 'openvino', child: Text('OpenVINO')),
+                                      ],
+                                      onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(onnxProvider: v))),
+                                    ),
                                   ),
-                                ),
-                              if (dev)
-                                SettingRow(
-                                  title: l10n.settingsFile,
-                                  description: l10n.settingsFileDescription,
-                                  control: TextButton(
-                                    onPressed: () =>
-                                        unawaited(launchUrl(Uri.file(ref.read(settingsRepositoryProvider).location))),
-                                    child: Text(l10n.open),
+                                  SettingRow(
+                                    title: l10n.threads,
+                                    control: DropdownButton<int>(
+                                      value: settings.threads,
+                                      underline: const SizedBox.shrink(),
+                                      isDense: true,
+                                      style: Theme.of(context).textTheme.bodyMedium,
+                                      borderRadius: BorderRadius.circular(10),
+                                      items: [
+                                        DropdownMenuItem(value: 0, child: Text(l10n.threadsAuto)),
+                                        for (final n in [2, 4, 8, 16]) DropdownMenuItem(value: n, child: Text('$n')),
+                                      ],
+                                      onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(threads: v))),
+                                    ),
                                   ),
-                                ),
-                              SettingRow(
-                                title: l10n.clearCache,
-                                description: l10n.clearCacheDescription,
-                                control: OutlinedButton(
-                                  onPressed: () => _clearCache(context, ref),
-                                  child: Text(l10n.clear),
-                                ),
+                                  SettingRow(
+                                    title: l10n.verifierOnGpu,
+                                    description: l10n.verifierOnGpuDescription,
+                                    control: MamSwitch(
+                                      value: settings.gpuLayers != 0,
+                                      onChanged: (v) =>
+                                          unawaited(ctrl.update((x) => x.copyWith(gpuLayers: () => v ? null : 0))),
+                                    ),
+                                  ),
+                                  SettingRow(
+                                    title: l10n.exactResults,
+                                    description: l10n.exactResultsDescription,
+                                    control: MamSwitch(
+                                      value: settings.exactResults,
+                                      onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(exactResults: v))),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                          SectionCard(
-                            key: const ValueKey((SettingsTab.about, 11)),
-                            title: l10n.sectionAbout,
-                            children: [
-                              SettingRow(
-                                title: l10n.appTitle,
-                                description: l10n.aboutDescription,
-                                control: Text(version['emai']?.toString() ?? '—'),
+                            if (dev)
+                              SectionCard(
+                                key: const ValueKey((SettingsTab.advanced, 8)),
+                                title: l10n.sectionIndexing,
+                                children: [
+                                  SettingRow(
+                                    title: l10n.samplingRate,
+                                    description: l10n.samplingRateDescription,
+                                    control: slider(
+                                      'indexing.fps',
+                                      0.5,
+                                      4,
+                                      7,
+                                      (v) => l10n.fpsShort(v.toStringAsFixed(1)),
+                                      1,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              if (dev) ...[
-                                SettingRow(
-                                  title: 'ONNX Runtime',
-                                  description: (version['onnxruntime_providers'] as List?)?.join(', '),
-                                  control: Text(version['onnxruntime']?.toString() ?? '—'),
-                                ),
-                                SettingRow(title: 'llama.cpp', control: Text(version['llama_cpp']?.toString() ?? '—')),
-                                SettingRow(
-                                  title: l10n.platform,
-                                  control: Text('${Platform.operatingSystem} ${Platform.version.split(' ').first}'),
-                                ),
-                              ],
-                            ],
-                          ),
-                          if (dev)
+                            if (dev)
+                              SectionCard(
+                                key: const ValueKey((SettingsTab.advanced, 9)),
+                                title: l10n.sectionResults,
+                                description: l10n.sectionResultsDescription,
+                                children: [
+                                  SettingRow(
+                                    title: l10n.smoothingMethod,
+                                    description: l10n.smoothingMethodDescription,
+                                    control: DropdownButton<String>(
+                                      value: ctrl.pipelineValue('smoothing.method') as String? ?? 'viterbi',
+                                      underline: const SizedBox.shrink(),
+                                      isDense: true,
+                                      style: Theme.of(context).textTheme.bodyMedium,
+                                      borderRadius: BorderRadius.circular(10),
+                                      items: [
+                                        DropdownMenuItem(value: 'viterbi', child: Text(l10n.methodViterbi)),
+                                        DropdownMenuItem(value: 'hysteresis', child: Text(l10n.methodHysteresis)),
+                                        DropdownMenuItem(value: 'threshold', child: Text(l10n.methodThreshold)),
+                                      ],
+                                      onChanged: (v) => unawaited(ctrl.setPipelineValue('smoothing.method', v)),
+                                    ),
+                                  ),
+                                  SettingRow(
+                                    title: l10n.smoothingWindow,
+                                    control: slider('smoothing.window_sec', 1, 9, 8, seconds, 3),
+                                  ),
+                                  SettingRow(
+                                    title: l10n.threshold,
+                                    description: l10n.thresholdDescription,
+                                    control: slider(
+                                      'smoothing.threshold',
+                                      0.3,
+                                      0.9,
+                                      12,
+                                      (v) => v.toStringAsFixed(2),
+                                      0.5,
+                                    ),
+                                  ),
+                                  SettingRow(
+                                    title: l10n.minDuration,
+                                    control: slider('segments.min_duration_sec', 0, 10, 20, seconds, 2),
+                                  ),
+                                  SettingRow(
+                                    title: l10n.mergeGap,
+                                    control: slider('segments.merge_gap_sec', 0, 10, 20, seconds, 3),
+                                  ),
+                                  SettingRow(
+                                    title: l10n.snapToShots,
+                                    description: l10n.snapToShotsDescription,
+                                    control: MamSwitch(
+                                      value: flag('segments.snap_to_shots', true),
+                                      onChanged: (v) => unawaited(ctrl.setPipelineValue('segments.snap_to_shots', v)),
+                                    ),
+                                  ),
+                                  SettingRow(
+                                    title: l10n.framesPerSegment,
+                                    description: l10n.framesPerSegmentDescription,
+                                    control: slider(
+                                      'verification.frames_per_segment',
+                                      2,
+                                      12,
+                                      10,
+                                      (v) => v.round().toString(),
+                                      6,
+                                    ),
+                                  ),
+                                  SettingRow(
+                                    title: l10n.maxVerified,
+                                    control: slider(
+                                      'verification.max_segments',
+                                      5,
+                                      100,
+                                      19,
+                                      (v) => v.round().toString(),
+                                      40,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             SectionCard(
-                              key: const ValueKey((SettingsTab.advanced, 12)),
-                              title: l10n.sectionDeveloper,
-                              description: l10n.sectionDeveloperDescription,
+                              key: const ValueKey((SettingsTab.storage, 10)),
+                              title: l10n.sectionStorage,
                               children: [
                                 SettingRow(
-                                  title: l10n.developerMode,
-                                  description: l10n.developerModeDescription,
-                                  keywords: const ['developer', 'advanced', 'models', 'logs'],
-                                  control: MamSwitch(
-                                    value: true,
-                                    onChanged: (_) => unawaited(ctrl.update((x) => x.copyWith(developerMode: false))),
+                                  title: l10n.storageUsed,
+                                  description: l10n.storageUsedDescription,
+                                  keywords: const ['space', 'disk', 'size'],
+                                  control: Text(switch (ref.watch(storageUsageProvider)) {
+                                    AsyncData(:final value) => formatBytes(value),
+                                    _ => '…',
+                                  }),
+                                ),
+                                if (dev)
+                                  SettingRow(
+                                    title: l10n.dataFolder,
+                                    description: paths.root.path,
+                                    control: TextButton(
+                                      onPressed: () => unawaited(launchUrl(Uri.directory(paths.root.path))),
+                                      child: Text(l10n.openFolder),
+                                    ),
+                                  ),
+                                if (dev)
+                                  SettingRow(
+                                    title: l10n.settingsFile,
+                                    description: l10n.settingsFileDescription,
+                                    control: TextButton(
+                                      onPressed: () =>
+                                          unawaited(launchUrl(Uri.file(ref.read(settingsRepositoryProvider).location))),
+                                      child: Text(l10n.open),
+                                    ),
+                                  ),
+                                SettingRow(
+                                  title: l10n.clearCache,
+                                  description: l10n.clearCacheDescription,
+                                  control: OutlinedButton(
+                                    onPressed: () => _clearCache(context, ref),
+                                    child: Text(l10n.clear),
                                   ),
                                 ),
                               ],
                             ),
-                        ]),
+                            SectionCard(
+                              key: const ValueKey((SettingsTab.about, 11)),
+                              title: l10n.sectionAbout,
+                              children: [
+                                SettingRow(
+                                  title: l10n.appTitle,
+                                  description: l10n.aboutDescription,
+                                  control: Text(version['emai']?.toString() ?? '—'),
+                                ),
+                                if (dev) ...[
+                                  SettingRow(
+                                    title: 'ONNX Runtime',
+                                    description: (version['onnxruntime_providers'] as List?)?.join(', '),
+                                    control: Text(version['onnxruntime']?.toString() ?? '—'),
+                                  ),
+                                  SettingRow(
+                                    title: 'llama.cpp',
+                                    control: Text(version['llama_cpp']?.toString() ?? '—'),
+                                  ),
+                                  SettingRow(
+                                    title: l10n.platform,
+                                    control: Text('${Platform.operatingSystem} ${Platform.version.split(' ').first}'),
+                                  ),
+                                ],
+                              ],
+                            ),
+                            if (dev)
+                              SectionCard(
+                                key: const ValueKey((SettingsTab.advanced, 12)),
+                                title: l10n.sectionDeveloper,
+                                description: l10n.sectionDeveloperDescription,
+                                children: [
+                                  SettingRow(
+                                    title: l10n.developerMode,
+                                    description: l10n.developerModeDescription,
+                                    keywords: const ['developer', 'advanced', 'models', 'logs'],
+                                    control: MamSwitch(
+                                      value: true,
+                                      onChanged: (_) => unawaited(ctrl.update((x) => x.copyWith(developerMode: false))),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                          ]),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
-        ),
       ],
     );
+    if (phone && section != null) {
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) setState(() => _phoneSection = null);
+        },
+        child: page,
+      );
+    }
     if (!sidebar) return page;
     // Wide windows: the tabs as a sidebar, as in System Settings.
     return Row(
@@ -617,6 +656,53 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           (w.key! as ValueKey<(SettingsTab, int)>).value.$1 == tab)
         w,
   ];
+}
+
+/// iPhone: the sections of settings as an inset grouped list, as in the Settings app.
+class _SectionList extends StatelessWidget {
+  const _SectionList({required this.tabs, required this.onSelect});
+  final List<SettingsTab> tabs;
+  final ValueChanged<SettingsTab> onSelect;
+
+  static Color _tint(SettingsTab t) => switch (t) {
+    SettingsTab.general => const Color(0xFF8E8E93),
+    SettingsTab.library => const Color(0xFF007AFF),
+    SettingsTab.analysis => const Color(0xFFAF52DE),
+    SettingsTab.cloud => const Color(0xFF32ADE6),
+    SettingsTab.storage => const Color(0xFF34C759),
+    SettingsTab.advanced => const Color(0xFFFF9500),
+    SettingsTab.about => const Color(0xFF8E8E93),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mam;
+    return ListView(
+      padding: EdgeInsets.fromLTRB(context.gutter, Gap.sm, context.gutter, Gap.xxl),
+      children: [
+        CupertinoListSection.insetGrouped(
+          margin: EdgeInsets.zero,
+          backgroundColor: Colors.transparent,
+          decoration: BoxDecoration(color: c.surface1, borderRadius: BorderRadius.circular(MamRadius.card)),
+          separatorColor: c.line,
+          children: [
+            for (final t in tabs)
+              CupertinoListTile(
+                leading: Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(color: _tint(t), borderRadius: BorderRadius.circular(7)),
+                  child: Icon(t.icon, size: 18, color: Colors.white),
+                ),
+                title: Text(t.label(context), style: TextStyle(color: c.fg)),
+                trailing: const CupertinoListTileChevron(),
+                onTap: () => onSelect(t),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 /// The parts of settings, each a tab.
