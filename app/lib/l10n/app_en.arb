@@ -2830,5 +2830,541 @@
   "localProcessingTitle": "On-device processing",
   "localProcessingText": "Makes thumbnails and preview copies (proxies) of files on this device. Proxies are made while videos are indexed, so they also need on-device AI.",
   "cloudSignInTagline": "Your media library, everywhere.",
-  "cloudFavoritesEmpty": "Star files in the cloud to find them here."
+  "cloudFavoritesEmpty": "Star files in the cloud to find them here.",
+  "searchTabVideo": "Video",
+  "searchTabImages": "Images",
+  "searchTabAudio": "Audio",
+  "searchTabDocuments": "Documents",
+  "searchTabGraphics": "Graphics",
+  "searchTabCaptions": "Captions",
+  "searchDurUnder30s": "Under 30 s",
+  "searchDur30sTo2m": "30 s – 2 min",
+  "searchDur2mTo10m": "2 – 10 min",
+  "searchDur10mTo60m": "10 – 60 min",
+  "searchDurOver1h": "Over 1 hour",
+  "searchResSdHint": "below 720p",
+  "searchResUhdHint": "2160p and above",
+  "searchLast90Days": "Last 90 days",
+  "searchLast12Months": "Last 12 months",
+  "searchHasProxy": "Has proxy",
+  "searchNoProxy": "No proxy",
+  "searchHasThumbnail": "Has thumbnail",
+  "searchNoThumbnail": "No thumbnail",
+  "searchQcPassed": "QC passed",
+  "searchQcNotPassed": "QC not passed",
+  "searchCompleted": "Completed",
+  "searchNotCompleted": "Not completed",
+  "searchHours": "{n} h",
+  "@searchHours": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "searchMinutes": "{n} min",
+  "@searchMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "searchSeconds": "{n} s",
+  "@searchSeconds": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "searchOverDuration": "over {duration}",
+  "@searchOverDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "searchUnderDuration": "under {duration}",
+  "@searchUnderDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "searchFromDate": "from {date}",
+  "@searchFromDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "searchUntilDate": "until {date}",
+  "@searchUntilDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "searchChipInFolder": "In folder",
+  "searchChipWidth": "Width",
+  "searchFrameRate": "Frame rate",
+  "searchChipAspect": "Aspect",
+  "searchChipAudio": "Audio",
+  "searchChipCreated": "Created",
+  "searchChipUpdated": "Updated",
+  "searchCreatedBy": "Created by",
+  "searchChipName": "Name",
+  "searchChipMarker": "Marker",
+  "searchChipFormat": "Format",
+  "searchChipPerson": "Person",
+  "searchUnknownPerson": "Unknown person",
+  "searchTextInPicture": "Text in picture",
+  "searchSpokenWords": "Spoken words",
+  "searchChipState": "State",
+  "searchMetadata": "Metadata",
+  "searchEverything": "Everything",
+  "searchActive": "active",
+  "searchAddFilter": "Add filter",
+  "searchAddedToday": "{count} added today",
+  "@searchAddedToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchAddedTodayLabel": "Added today",
+  "searchAdvancedSearch": "Advanced search",
+  "searchAgainAt": "Search again at {percent}%",
+  "@searchAgainAt": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "searchAllFavorites": "All favorites",
+  "searchAnyone": "Anyone",
+  "searchApply": "Apply",
+  "searchAspectRatio": "Aspect ratio",
+  "searchAssetName": "Asset name",
+  "searchAssets": "Assets",
+  "searchAssetsContaining": "Assets containing “{name}”",
+  "@searchAssetsContaining": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "searchAudioChannels": "Audio channels",
+  "searchAverageMatch": "Average match",
+  "searchAverageSimilarity": "Average similarity",
+  "searchButton": "Search",
+  "searchByType": "Search by type",
+  "searchCheckSpelling": "Check the spelling, or try a shorter word.",
+  "searchClear": "Clear search",
+  "searchClearFilters": "Clear filters",
+  "searchClearHistory": "Clear history",
+  "searchClearRecent": "Clear recent searches",
+  "searchClickToCompare": "Click to compare · double-click to open",
+  "searchClipsWithAll": "Clips with all of them",
+  "searchCompareHelp": "Both pictures move together · Space play · ← → frame (Shift: 1 s) · [ ] previous / next match · O loop · Z zoom · click or drag a track to scrub",
+  "searchCompareTimeline": "Compare timeline",
+  "searchComparingPictures": "Comparing pictures across the library…",
+  "searchContinue": "Continue where you left off",
+  "searchCopyTimecodes": "Copy timecodes",
+  "searchCouldNotAddMarker": "Could not add the marker.",
+  "searchCouldNotLoad": "The search results could not be loaded",
+  "searchCsv": "CSV (spreadsheet)",
+  "searchCustomDuration": "Custom duration",
+  "searchCustomizeFilters": "Customize filters",
+  "searchCustomizeHint": "Drag a handle to reorder (or ⌥↑ / ⌥↓). The eye shows or hides a filter. Your layout is saved.",
+  "searchDaysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@searchDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchDescribeScene": "Describe a scene, e.g. “goal celebration at night”",
+  "searchDragOrAltArrows": "Drag, or ⌥↑ / ⌥↓",
+  "searchDropAClip": "Use the paperclip in the search box to search with a clip or picture.",
+  "searchDurAtLeast": "At least {duration}",
+  "@searchDurAtLeast": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "searchDurAtMost": "At most {duration}",
+  "@searchDurAtMost": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "searchDurBetween": "Between {min} and {max}",
+  "@searchDurBetween": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "searchDurMaxBeforeMin": "The maximum must be longer than the minimum",
+  "searchDurOwnRange": "Or set your own range",
+  "searchExport": "Export",
+  "searchFavoritesTab": "Favorites",
+  "searchFileFormat": "File format",
+  "searchFindByMedia": "Find by media",
+  "searchFindByMediaFingerprintTip": "Find by media: upload a clip to find assets that contain it",
+  "searchFindByMediaVisualTip": "Find by media: upload an image or short clip to find scenes that look like it",
+  "searchFindPerson": "Find a person",
+  "searchFingerprintMatch": "Audio/video fingerprint match",
+  "searchFolders": "Folders",
+  "searchGood": "Good",
+  "searchHaveAClip": "Have a clip? Use the paperclip in the search box to find where it is used.",
+  "searchHeroPlaceholder": "Search names, tags, markers and metadata",
+  "searchHiddenCount": "{count} hidden",
+  "@searchHiddenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchHiddenFilters": "Hidden filters",
+  "searchHideFilter": "Hide this filter",
+  "searchHideFilterNamed": "Hide {name}",
+  "@searchHideFilterNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "searchHomeAdvanced": "Advanced search",
+  "searchHomeAdvancedHint": "Opens straight on the search page: filters beside the results, everything listed newest first until you narrow it.",
+  "searchHomeClassic": "Classic",
+  "searchHomeClassicHint": "A large search box with advanced search, then your folders and saved searches, recent work and new arrivals.",
+  "searchHomeDesk": "Desk",
+  "searchHomeDeskHint": "Three panes like a desktop app: shortcuts and searches, the latest media, and your recent assets.",
+  "searchHomeFocus": "Focus",
+  "searchHomeFocusHint": "A large search box first, with recent and saved searches under it. Clean and quiet.",
+  "searchHomeNewsroom": "Newsroom",
+  "searchHomeNewsroomHint": "Today's numbers and a dense list of the latest ingest, like a rundown.",
+  "searchHoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "@searchHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchInFolder": "in {folder}",
+  "@searchInFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "searchInSync": "in sync",
+  "searchInTheLibrary": "In the library",
+  "searchJustNow": "just now",
+  "searchKeepWorking": "You can keep working; the results stay here.",
+  "searchLastUpdated": "Last updated",
+  "searchLatestInLibrary": "Latest in the library",
+  "searchLatestIngest": "Latest ingest · last 7 days",
+  "searchLibrary": "Library",
+  "searchLibraryEmpty": "The library is empty",
+  "searchLibraryEmptyText": "Upload video, photos, audio or documents, or drop files anywhere on this page.",
+  "searchLibraryInOut": "Library in → out",
+  "searchLibraryPosition": "Library position",
+  "searchListeningLooking": "Listening and looking across the library…",
+  "searchLoadingMetadata": "Loading metadata fields…",
+  "searchLoadingPeople": "Loading people…",
+  "searchLogMatch": "Log match",
+  "searchLogMatchTip": "Log the match as a trim on the asset",
+  "searchLoop": "Loop",
+  "searchLoopTip": "Loop the match (O)",
+  "searchLowerMinimum": "Lower the minimum match, or try a longer clip.",
+  "searchMarkerOrTrimName": "Marker / trim name",
+  "searchMatch": "Match",
+  "searchMatchIOfN": "Match {index} of {count}",
+  "@searchMatchIOfN": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchMatchLogged": "Match logged on “{name}”",
+  "@searchMatchLogged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "searchMatchMarkName": "Match: {source}",
+  "@searchMatchMarkName": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "searchMatchPercent": "{percent}% match",
+  "@searchMatchPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "searchMatchedTime": "Matched time",
+  "searchMatches": "Matches",
+  "searchMatchesInAsset": "Matches in this asset",
+  "searchMax": "Max",
+  "searchMediaSearchFailed": "The media search failed",
+  "searchMediaType": "Media type",
+  "searchMetadataFailed": "The metadata fields could not be loaded: {reason}",
+  "@searchMetadataFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "searchMin": "Min",
+  "searchMinimumMatch": "Minimum match",
+  "searchMinimumWidth": "Minimum width",
+  "searchMinutesAgo": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "@searchMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchMoveDown": "Move down",
+  "searchMoveToTop": "Move to top",
+  "searchMoveUp": "Move up",
+  "searchNAssets": "{count, plural, =1{1 asset} other{{count} assets}}",
+  "@searchNAssets": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchNMatches": "{count, plural, =1{1 match} other{{count} matches}}",
+  "@searchNMatches": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchNameDescriptionFormat": "Name, description & format",
+  "searchNeedsAttention": "Needs attention",
+  "searchNewArrivals": "New arrivals",
+  "searchNewSearch": "New search",
+  "searchNextFrameTip": "Next frame (→)",
+  "searchNextMatchTip": "Next match (])",
+  "searchNoMatches": "No matches in the library",
+  "searchNoMetadataYet": "This project has no metadata fields yet. When an administrator adds metadata groups (Manage → Metadata), each group appears here as a filter.",
+  "searchNoTypeYet": "No {type} yet.",
+  "@searchNoTypeYet": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "searchNobodyRecognised": "Nobody recognised yet. Analyse clips from their People tab.",
+  "searchNothingHereYet": "Nothing here yet.",
+  "searchNothingIngested": "Nothing was ingested in the last 7 days.",
+  "searchNothingMatches": "Nothing matches this search",
+  "searchNothingSearchedYet": "Nothing searched yet",
+  "searchOffset": "Offset",
+  "searchOmniboxPlaceholder": "Search video, photos, audio, markers",
+  "searchOpen": "Open",
+  "searchOpenAsSearch": "Open as search",
+  "searchOpenAtMoment": "Open the asset at this moment",
+  "searchOpenLibrary": "Open library",
+  "searchOpenedHint": "Assets you open appear here.",
+  "searchOpenedWhen": "Opened {when}",
+  "@searchOpenedWhen": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "searchPause": "Pause",
+  "searchPauseBothTip": "Pause both (Space)",
+  "searchPeopleOnScreen": "People on screen",
+  "searchPhotos": "Photos",
+  "searchPhotosToday": "Photos today",
+  "searchPinAFolder": "Pin a folder",
+  "searchPinFolder": "Pin folder",
+  "searchPinFolderTitle": "Pin a folder to the start page",
+  "searchPinFoldersHint": "Pin the folders you use most to keep them first: use the pin, or right-click any folder in the Library.",
+  "searchPinToStart": "Pin to the start page",
+  "searchPlayBoth": "Play both",
+  "searchPlayBothTip": "Play both from the match (Space)",
+  "searchPrevFrameTip": "Previous frame (←)",
+  "searchPrevMatchTip": "Previous match ([)",
+  "searchRecent": "Recent",
+  "searchRecentSearches": "Recent searches",
+  "searchRecentlyOpened": "Recently opened",
+  "searchRemoveAFilter": "Remove a filter or two — every filter must match.",
+  "searchRemoveFilterNamed": "Remove filter {name}",
+  "@searchRemoveFilterNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "searchRemoveRecent": "Remove “{search}” from recent searches",
+  "@searchRemoveRecent": {
+    "placeholders": {
+      "search": {
+        "type": "String"
+      }
+    }
+  },
+  "searchReorderFiltersTip": "Reorder, hide or show filters",
+  "searchResetLayout": "Reset layout",
+  "searchSaidInClip": "Said in the clip",
+  "searchSaidInClipExample": "e.g. welcome back, city hall",
+  "searchSaveFromResults": "Save a search from the results to keep it here.",
+  "searchSaveSearch": "Save search",
+  "searchSaveSearchExample": "e.g. UHD drone shots this month",
+  "searchSaved": "Search saved.",
+  "searchSavedHint": "Run a search and choose Save search above the results. It then waits here, one click away.",
+  "searchSavedSearches": "Saved searches",
+  "searchSavedText": "Find it on the start page and in the search box.",
+  "searchScenesLike": "Scenes that look like “{name}”",
+  "@searchScenesLike": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "searchScopeTip": "Searching this folder — click to search everywhere",
+  "searchSearchedWith": "Searched with",
+  "searchSearchingProject": "Searching {project}",
+  "@searchSearchingProject": {
+    "placeholders": {
+      "project": {
+        "type": "String"
+      }
+    }
+  },
+  "searchSectionOptions": "{name} options",
+  "@searchSectionOptions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "searchSeeAll": "See all",
+  "searchSeeAllType": "See all {type}",
+  "@searchSeeAllType": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "searchShowAllN": "Show all {count}",
+  "@searchShowAllN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchShowFewer": "Show fewer",
+  "searchShowFilter": "Show {name}",
+  "@searchShowFilter": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "searchShowInFolder": "Show in folder",
+  "searchSimilarity": "Similarity",
+  "searchSort": "Sort",
+  "searchSortBestMatch": "Best match",
+  "searchSortLargest": "Largest file first",
+  "searchSortLongest": "Longest first",
+  "searchSortNameAz": "Name A–Z",
+  "searchSortNameZa": "Name Z–A",
+  "searchSortNewest": "Newest first",
+  "searchSortOldest": "Oldest first",
+  "searchSortShortest": "Shortest first",
+  "searchSource": "Source",
+  "searchSourceIn": "Source in",
+  "searchSourcePosition": "Source position",
+  "searchSourceWord": "source",
+  "searchStarHint": "Star an asset (press S, or use its menu) to keep it here.",
+  "searchStarred": "Starred",
+  "searchStartPageLayout": "Start page layout",
+  "searchStartTyping": "Start typing",
+  "searchStartTypingText": "Type in the search box above, pick a media type, or add filters. Press / from anywhere to start typing.",
+  "searchStrong": "Strong",
+  "searchStrongMatches": "Strong matches",
+  "searchTagsAndMarkers": "Tags & markers",
+  "searchTextMatchesNamesTip": "With filters active, the search text is matched against asset names. Use tag:, marker: or desc: to search other fields, or remove the filters to search everything.",
+  "searchTheMediaLibrary": "Search the media library",
+  "searchThisFolder": "This folder",
+  "searchTimecodesCopied": "Timecodes copied",
+  "searchTodaysDesk": "Today's desk",
+  "searchTryAnotherPicture": "Try another picture or a clearer frame.",
+  "searchUnitH": "h",
+  "searchUnitHours": "hours",
+  "searchUnitMin": "min",
+  "searchUnitMinutes": "minutes",
+  "searchUnitS": "s",
+  "searchUnitSeconds": "seconds",
+  "searchUnpin": "Unpin",
+  "searchUploadFiles": "Upload files",
+  "searchUploadingClip": "Uploading the clip…",
+  "searchUserName": "User name",
+  "searchVideoToday": "Video today",
+  "searchVideoWithoutProxy": "Video without a proxy",
+  "searchVisualOnTip": "Visual search is on: describe what is in the picture",
+  "searchVisualSimilarity": "Visual similarity (vector search)",
+  "searchVisualTip": "Visual search: find scenes by describing them",
+  "searchWeak": "Weak",
+  "searchWhatLookingFor": "What are you looking for?",
+  "searchWordsOnScreen": "Words on screen",
+  "searchWordsOnScreenExample": "e.g. breaking, platform 9",
+  "searchYourSearchesHere": "Your searches appear here.",
+  "searchZoom": "Zoom",
+  "searchZoomOutTip": "Show the whole clip (Z)",
+  "searchZoomTip": "Zoom the library track to the match (Z)"
 }

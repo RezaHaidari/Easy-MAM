@@ -12,6 +12,7 @@ import '../../features/activity/activity_controller.dart';
 import '../../features/activity/notifications.dart';
 import '../../features/cloud/cloud_account.dart';
 import '../../features/cloud/cloud_search.dart';
+import '../../features/cloud/search/omnibox.dart';
 import '../../features/cloud/cloud_uploads.dart';
 import '../../features/library/library_controller.dart';
 import '../../features/search/search_controller.dart';
@@ -393,7 +394,13 @@ class _Toolbar extends ConsumerStatefulWidget {
 }
 
 class _ToolbarState extends ConsumerState<_Toolbar> {
-  late final _text = TextEditingController(text: ref.read(librarySearchProvider).query);
+  late final TextEditingController _text;
+
+  @override
+  void initState() {
+    super.initState();
+    _text = TextEditingController(text: ref.read(librarySearchProvider).query);
+  }
 
   @override
   void dispose() {
@@ -484,15 +491,21 @@ class _ToolbarState extends ConsumerState<_Toolbar> {
                         widget.search.unfocus();
                       },
                     },
-                    child: LibrarySearchField(
-                      controller: _text,
-                      focusNode: widget.search,
-                      onChanged: _typed,
-                      onSubmitted: _submit,
-                      height: isDesktopPlatform ? 30 : 36,
-                      typedFilters: local,
-                      hint: local ? null : l10n.cloudSearchHint,
-                    ),
+                    // Fully in the cloud: the web's omnibox (it steps aside for the start
+                    // page's large search box).
+                    child: local
+                        ? LibrarySearchField(
+                            controller: _text,
+                            focusNode: widget.search,
+                            onChanged: _typed,
+                            onSubmitted: _submit,
+                            height: isDesktopPlatform ? 30 : 36,
+                          )
+                        : Visibility(
+                            visible: !ref.watch(heroSearchShownProvider),
+                            maintainState: true,
+                            child: Omnibox(focusNode: widget.search, height: isDesktopPlatform ? 30 : 36),
+                          ),
                   ),
                 ),
               ),

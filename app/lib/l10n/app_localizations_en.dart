@@ -4580,4 +4580,927 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cloudFavoritesEmpty => 'Star files in the cloud to find them here.';
+
+  @override
+  String get searchTabVideo => 'Video';
+
+  @override
+  String get searchTabImages => 'Images';
+
+  @override
+  String get searchTabAudio => 'Audio';
+
+  @override
+  String get searchTabDocuments => 'Documents';
+
+  @override
+  String get searchTabGraphics => 'Graphics';
+
+  @override
+  String get searchTabCaptions => 'Captions';
+
+  @override
+  String get searchDurUnder30s => 'Under 30 s';
+
+  @override
+  String get searchDur30sTo2m => '30 s – 2 min';
+
+  @override
+  String get searchDur2mTo10m => '2 – 10 min';
+
+  @override
+  String get searchDur10mTo60m => '10 – 60 min';
+
+  @override
+  String get searchDurOver1h => 'Over 1 hour';
+
+  @override
+  String get searchResSdHint => 'below 720p';
+
+  @override
+  String get searchResUhdHint => '2160p and above';
+
+  @override
+  String get searchLast90Days => 'Last 90 days';
+
+  @override
+  String get searchLast12Months => 'Last 12 months';
+
+  @override
+  String get searchHasProxy => 'Has proxy';
+
+  @override
+  String get searchNoProxy => 'No proxy';
+
+  @override
+  String get searchHasThumbnail => 'Has thumbnail';
+
+  @override
+  String get searchNoThumbnail => 'No thumbnail';
+
+  @override
+  String get searchQcPassed => 'QC passed';
+
+  @override
+  String get searchQcNotPassed => 'QC not passed';
+
+  @override
+  String get searchCompleted => 'Completed';
+
+  @override
+  String get searchNotCompleted => 'Not completed';
+
+  @override
+  String searchHours(String n) {
+    return '$n h';
+  }
+
+  @override
+  String searchMinutes(String n) {
+    return '$n min';
+  }
+
+  @override
+  String searchSeconds(String n) {
+    return '$n s';
+  }
+
+  @override
+  String searchOverDuration(String duration) {
+    return 'over $duration';
+  }
+
+  @override
+  String searchUnderDuration(String duration) {
+    return 'under $duration';
+  }
+
+  @override
+  String searchFromDate(String date) {
+    return 'from $date';
+  }
+
+  @override
+  String searchUntilDate(String date) {
+    return 'until $date';
+  }
+
+  @override
+  String get searchChipInFolder => 'In folder';
+
+  @override
+  String get searchChipWidth => 'Width';
+
+  @override
+  String get searchFrameRate => 'Frame rate';
+
+  @override
+  String get searchChipAspect => 'Aspect';
+
+  @override
+  String get searchChipAudio => 'Audio';
+
+  @override
+  String get searchChipCreated => 'Created';
+
+  @override
+  String get searchChipUpdated => 'Updated';
+
+  @override
+  String get searchCreatedBy => 'Created by';
+
+  @override
+  String get searchChipName => 'Name';
+
+  @override
+  String get searchChipMarker => 'Marker';
+
+  @override
+  String get searchChipFormat => 'Format';
+
+  @override
+  String get searchChipPerson => 'Person';
+
+  @override
+  String get searchUnknownPerson => 'Unknown person';
+
+  @override
+  String get searchTextInPicture => 'Text in picture';
+
+  @override
+  String get searchSpokenWords => 'Spoken words';
+
+  @override
+  String get searchChipState => 'State';
+
+  @override
+  String get searchMetadata => 'Metadata';
+
+  @override
+  String get searchEverything => 'Everything';
+
+  @override
+  String get searchActive => 'active';
+
+  @override
+  String get searchAddFilter => 'Add filter';
+
+  @override
+  String searchAddedToday(int count) {
+    return '$count added today';
+  }
+
+  @override
+  String get searchAddedTodayLabel => 'Added today';
+
+  @override
+  String get searchAdvancedSearch => 'Advanced search';
+
+  @override
+  String searchAgainAt(int percent) {
+    return 'Search again at $percent%';
+  }
+
+  @override
+  String get searchAllFavorites => 'All favorites';
+
+  @override
+  String get searchAnyone => 'Anyone';
+
+  @override
+  String get searchApply => 'Apply';
+
+  @override
+  String get searchAspectRatio => 'Aspect ratio';
+
+  @override
+  String get searchAssetName => 'Asset name';
+
+  @override
+  String get searchAssets => 'Assets';
+
+  @override
+  String searchAssetsContaining(String name) {
+    return 'Assets containing “$name”';
+  }
+
+  @override
+  String get searchAudioChannels => 'Audio channels';
+
+  @override
+  String get searchAverageMatch => 'Average match';
+
+  @override
+  String get searchAverageSimilarity => 'Average similarity';
+
+  @override
+  String get searchButton => 'Search';
+
+  @override
+  String get searchByType => 'Search by type';
+
+  @override
+  String get searchCheckSpelling => 'Check the spelling, or try a shorter word.';
+
+  @override
+  String get searchClear => 'Clear search';
+
+  @override
+  String get searchClearFilters => 'Clear filters';
+
+  @override
+  String get searchClearHistory => 'Clear history';
+
+  @override
+  String get searchClearRecent => 'Clear recent searches';
+
+  @override
+  String get searchClickToCompare => 'Click to compare · double-click to open';
+
+  @override
+  String get searchClipsWithAll => 'Clips with all of them';
+
+  @override
+  String get searchCompareHelp =>
+      'Both pictures move together · Space play · ← → frame (Shift: 1 s) · [ ] previous / next match · O loop · Z zoom · click or drag a track to scrub';
+
+  @override
+  String get searchCompareTimeline => 'Compare timeline';
+
+  @override
+  String get searchComparingPictures => 'Comparing pictures across the library…';
+
+  @override
+  String get searchContinue => 'Continue where you left off';
+
+  @override
+  String get searchCopyTimecodes => 'Copy timecodes';
+
+  @override
+  String get searchCouldNotAddMarker => 'Could not add the marker.';
+
+  @override
+  String get searchCouldNotLoad => 'The search results could not be loaded';
+
+  @override
+  String get searchCsv => 'CSV (spreadsheet)';
+
+  @override
+  String get searchCustomDuration => 'Custom duration';
+
+  @override
+  String get searchCustomizeFilters => 'Customize filters';
+
+  @override
+  String get searchCustomizeHint =>
+      'Drag a handle to reorder (or ⌥↑ / ⌥↓). The eye shows or hides a filter. Your layout is saved.';
+
+  @override
+  String searchDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count days ago', one: '1 day ago');
+    return '$_temp0';
+  }
+
+  @override
+  String get searchDescribeScene => 'Describe a scene, e.g. “goal celebration at night”';
+
+  @override
+  String get searchDragOrAltArrows => 'Drag, or ⌥↑ / ⌥↓';
+
+  @override
+  String get searchDropAClip => 'Use the paperclip in the search box to search with a clip or picture.';
+
+  @override
+  String searchDurAtLeast(String duration) {
+    return 'At least $duration';
+  }
+
+  @override
+  String searchDurAtMost(String duration) {
+    return 'At most $duration';
+  }
+
+  @override
+  String searchDurBetween(String min, String max) {
+    return 'Between $min and $max';
+  }
+
+  @override
+  String get searchDurMaxBeforeMin => 'The maximum must be longer than the minimum';
+
+  @override
+  String get searchDurOwnRange => 'Or set your own range';
+
+  @override
+  String get searchExport => 'Export';
+
+  @override
+  String get searchFavoritesTab => 'Favorites';
+
+  @override
+  String get searchFileFormat => 'File format';
+
+  @override
+  String get searchFindByMedia => 'Find by media';
+
+  @override
+  String get searchFindByMediaFingerprintTip => 'Find by media: upload a clip to find assets that contain it';
+
+  @override
+  String get searchFindByMediaVisualTip =>
+      'Find by media: upload an image or short clip to find scenes that look like it';
+
+  @override
+  String get searchFindPerson => 'Find a person';
+
+  @override
+  String get searchFingerprintMatch => 'Audio/video fingerprint match';
+
+  @override
+  String get searchFolders => 'Folders';
+
+  @override
+  String get searchGood => 'Good';
+
+  @override
+  String get searchHaveAClip => 'Have a clip? Use the paperclip in the search box to find where it is used.';
+
+  @override
+  String get searchHeroPlaceholder => 'Search names, tags, markers and metadata';
+
+  @override
+  String searchHiddenCount(int count) {
+    return '$count hidden';
+  }
+
+  @override
+  String get searchHiddenFilters => 'Hidden filters';
+
+  @override
+  String get searchHideFilter => 'Hide this filter';
+
+  @override
+  String searchHideFilterNamed(String name) {
+    return 'Hide $name';
+  }
+
+  @override
+  String get searchHomeAdvanced => 'Advanced search';
+
+  @override
+  String get searchHomeAdvancedHint =>
+      'Opens straight on the search page: filters beside the results, everything listed newest first until you narrow it.';
+
+  @override
+  String get searchHomeClassic => 'Classic';
+
+  @override
+  String get searchHomeClassicHint =>
+      'A large search box with advanced search, then your folders and saved searches, recent work and new arrivals.';
+
+  @override
+  String get searchHomeDesk => 'Desk';
+
+  @override
+  String get searchHomeDeskHint =>
+      'Three panes like a desktop app: shortcuts and searches, the latest media, and your recent assets.';
+
+  @override
+  String get searchHomeFocus => 'Focus';
+
+  @override
+  String get searchHomeFocusHint =>
+      'A large search box first, with recent and saved searches under it. Clean and quiet.';
+
+  @override
+  String get searchHomeNewsroom => 'Newsroom';
+
+  @override
+  String get searchHomeNewsroomHint => 'Today\'s numbers and a dense list of the latest ingest, like a rundown.';
+
+  @override
+  String searchHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count hours ago', one: '1 hour ago');
+    return '$_temp0';
+  }
+
+  @override
+  String searchInFolder(String folder) {
+    return 'in $folder';
+  }
+
+  @override
+  String get searchInSync => 'in sync';
+
+  @override
+  String get searchInTheLibrary => 'In the library';
+
+  @override
+  String get searchJustNow => 'just now';
+
+  @override
+  String get searchKeepWorking => 'You can keep working; the results stay here.';
+
+  @override
+  String get searchLastUpdated => 'Last updated';
+
+  @override
+  String get searchLatestInLibrary => 'Latest in the library';
+
+  @override
+  String get searchLatestIngest => 'Latest ingest · last 7 days';
+
+  @override
+  String get searchLibrary => 'Library';
+
+  @override
+  String get searchLibraryEmpty => 'The library is empty';
+
+  @override
+  String get searchLibraryEmptyText => 'Upload video, photos, audio or documents, or drop files anywhere on this page.';
+
+  @override
+  String get searchLibraryInOut => 'Library in → out';
+
+  @override
+  String get searchLibraryPosition => 'Library position';
+
+  @override
+  String get searchListeningLooking => 'Listening and looking across the library…';
+
+  @override
+  String get searchLoadingMetadata => 'Loading metadata fields…';
+
+  @override
+  String get searchLoadingPeople => 'Loading people…';
+
+  @override
+  String get searchLogMatch => 'Log match';
+
+  @override
+  String get searchLogMatchTip => 'Log the match as a trim on the asset';
+
+  @override
+  String get searchLoop => 'Loop';
+
+  @override
+  String get searchLoopTip => 'Loop the match (O)';
+
+  @override
+  String get searchLowerMinimum => 'Lower the minimum match, or try a longer clip.';
+
+  @override
+  String get searchMarkerOrTrimName => 'Marker / trim name';
+
+  @override
+  String get searchMatch => 'Match';
+
+  @override
+  String searchMatchIOfN(int index, int count) {
+    return 'Match $index of $count';
+  }
+
+  @override
+  String searchMatchLogged(String name) {
+    return 'Match logged on “$name”';
+  }
+
+  @override
+  String searchMatchMarkName(String source) {
+    return 'Match: $source';
+  }
+
+  @override
+  String searchMatchPercent(int percent) {
+    return '$percent% match';
+  }
+
+  @override
+  String get searchMatchedTime => 'Matched time';
+
+  @override
+  String get searchMatches => 'Matches';
+
+  @override
+  String get searchMatchesInAsset => 'Matches in this asset';
+
+  @override
+  String get searchMax => 'Max';
+
+  @override
+  String get searchMediaSearchFailed => 'The media search failed';
+
+  @override
+  String get searchMediaType => 'Media type';
+
+  @override
+  String searchMetadataFailed(String reason) {
+    return 'The metadata fields could not be loaded: $reason';
+  }
+
+  @override
+  String get searchMin => 'Min';
+
+  @override
+  String get searchMinimumMatch => 'Minimum match';
+
+  @override
+  String get searchMinimumWidth => 'Minimum width';
+
+  @override
+  String searchMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count minutes ago', one: '1 minute ago');
+    return '$_temp0';
+  }
+
+  @override
+  String get searchMoveDown => 'Move down';
+
+  @override
+  String get searchMoveToTop => 'Move to top';
+
+  @override
+  String get searchMoveUp => 'Move up';
+
+  @override
+  String searchNAssets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count assets', one: '1 asset');
+    return '$_temp0';
+  }
+
+  @override
+  String searchNMatches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count matches', one: '1 match');
+    return '$_temp0';
+  }
+
+  @override
+  String get searchNameDescriptionFormat => 'Name, description & format';
+
+  @override
+  String get searchNeedsAttention => 'Needs attention';
+
+  @override
+  String get searchNewArrivals => 'New arrivals';
+
+  @override
+  String get searchNewSearch => 'New search';
+
+  @override
+  String get searchNextFrameTip => 'Next frame (→)';
+
+  @override
+  String get searchNextMatchTip => 'Next match (])';
+
+  @override
+  String get searchNoMatches => 'No matches in the library';
+
+  @override
+  String get searchNoMetadataYet =>
+      'This project has no metadata fields yet. When an administrator adds metadata groups (Manage → Metadata), each group appears here as a filter.';
+
+  @override
+  String searchNoTypeYet(String type) {
+    return 'No $type yet.';
+  }
+
+  @override
+  String get searchNobodyRecognised => 'Nobody recognised yet. Analyse clips from their People tab.';
+
+  @override
+  String get searchNothingHereYet => 'Nothing here yet.';
+
+  @override
+  String get searchNothingIngested => 'Nothing was ingested in the last 7 days.';
+
+  @override
+  String get searchNothingMatches => 'Nothing matches this search';
+
+  @override
+  String get searchNothingSearchedYet => 'Nothing searched yet';
+
+  @override
+  String get searchOffset => 'Offset';
+
+  @override
+  String get searchOmniboxPlaceholder => 'Search video, photos, audio, markers';
+
+  @override
+  String get searchOpen => 'Open';
+
+  @override
+  String get searchOpenAsSearch => 'Open as search';
+
+  @override
+  String get searchOpenAtMoment => 'Open the asset at this moment';
+
+  @override
+  String get searchOpenLibrary => 'Open library';
+
+  @override
+  String get searchOpenedHint => 'Assets you open appear here.';
+
+  @override
+  String searchOpenedWhen(String when) {
+    return 'Opened $when';
+  }
+
+  @override
+  String get searchPause => 'Pause';
+
+  @override
+  String get searchPauseBothTip => 'Pause both (Space)';
+
+  @override
+  String get searchPeopleOnScreen => 'People on screen';
+
+  @override
+  String get searchPhotos => 'Photos';
+
+  @override
+  String get searchPhotosToday => 'Photos today';
+
+  @override
+  String get searchPinAFolder => 'Pin a folder';
+
+  @override
+  String get searchPinFolder => 'Pin folder';
+
+  @override
+  String get searchPinFolderTitle => 'Pin a folder to the start page';
+
+  @override
+  String get searchPinFoldersHint =>
+      'Pin the folders you use most to keep them first: use the pin, or right-click any folder in the Library.';
+
+  @override
+  String get searchPinToStart => 'Pin to the start page';
+
+  @override
+  String get searchPlayBoth => 'Play both';
+
+  @override
+  String get searchPlayBothTip => 'Play both from the match (Space)';
+
+  @override
+  String get searchPrevFrameTip => 'Previous frame (←)';
+
+  @override
+  String get searchPrevMatchTip => 'Previous match ([)';
+
+  @override
+  String get searchRecent => 'Recent';
+
+  @override
+  String get searchRecentSearches => 'Recent searches';
+
+  @override
+  String get searchRecentlyOpened => 'Recently opened';
+
+  @override
+  String get searchRemoveAFilter => 'Remove a filter or two — every filter must match.';
+
+  @override
+  String searchRemoveFilterNamed(String name) {
+    return 'Remove filter $name';
+  }
+
+  @override
+  String searchRemoveRecent(String search) {
+    return 'Remove “$search” from recent searches';
+  }
+
+  @override
+  String get searchReorderFiltersTip => 'Reorder, hide or show filters';
+
+  @override
+  String get searchResetLayout => 'Reset layout';
+
+  @override
+  String get searchSaidInClip => 'Said in the clip';
+
+  @override
+  String get searchSaidInClipExample => 'e.g. welcome back, city hall';
+
+  @override
+  String get searchSaveFromResults => 'Save a search from the results to keep it here.';
+
+  @override
+  String get searchSaveSearch => 'Save search';
+
+  @override
+  String get searchSaveSearchExample => 'e.g. UHD drone shots this month';
+
+  @override
+  String get searchSaved => 'Search saved.';
+
+  @override
+  String get searchSavedHint =>
+      'Run a search and choose Save search above the results. It then waits here, one click away.';
+
+  @override
+  String get searchSavedSearches => 'Saved searches';
+
+  @override
+  String get searchSavedText => 'Find it on the start page and in the search box.';
+
+  @override
+  String searchScenesLike(String name) {
+    return 'Scenes that look like “$name”';
+  }
+
+  @override
+  String get searchScopeTip => 'Searching this folder — click to search everywhere';
+
+  @override
+  String get searchSearchedWith => 'Searched with';
+
+  @override
+  String searchSearchingProject(String project) {
+    return 'Searching $project';
+  }
+
+  @override
+  String searchSectionOptions(String name) {
+    return '$name options';
+  }
+
+  @override
+  String get searchSeeAll => 'See all';
+
+  @override
+  String searchSeeAllType(String type) {
+    return 'See all $type';
+  }
+
+  @override
+  String searchShowAllN(int count) {
+    return 'Show all $count';
+  }
+
+  @override
+  String get searchShowFewer => 'Show fewer';
+
+  @override
+  String searchShowFilter(String name) {
+    return 'Show $name';
+  }
+
+  @override
+  String get searchShowInFolder => 'Show in folder';
+
+  @override
+  String get searchSimilarity => 'Similarity';
+
+  @override
+  String get searchSort => 'Sort';
+
+  @override
+  String get searchSortBestMatch => 'Best match';
+
+  @override
+  String get searchSortLargest => 'Largest file first';
+
+  @override
+  String get searchSortLongest => 'Longest first';
+
+  @override
+  String get searchSortNameAz => 'Name A–Z';
+
+  @override
+  String get searchSortNameZa => 'Name Z–A';
+
+  @override
+  String get searchSortNewest => 'Newest first';
+
+  @override
+  String get searchSortOldest => 'Oldest first';
+
+  @override
+  String get searchSortShortest => 'Shortest first';
+
+  @override
+  String get searchSource => 'Source';
+
+  @override
+  String get searchSourceIn => 'Source in';
+
+  @override
+  String get searchSourcePosition => 'Source position';
+
+  @override
+  String get searchSourceWord => 'source';
+
+  @override
+  String get searchStarHint => 'Star an asset (press S, or use its menu) to keep it here.';
+
+  @override
+  String get searchStarred => 'Starred';
+
+  @override
+  String get searchStartPageLayout => 'Start page layout';
+
+  @override
+  String get searchStartTyping => 'Start typing';
+
+  @override
+  String get searchStartTypingText =>
+      'Type in the search box above, pick a media type, or add filters. Press / from anywhere to start typing.';
+
+  @override
+  String get searchStrong => 'Strong';
+
+  @override
+  String get searchStrongMatches => 'Strong matches';
+
+  @override
+  String get searchTagsAndMarkers => 'Tags & markers';
+
+  @override
+  String get searchTextMatchesNamesTip =>
+      'With filters active, the search text is matched against asset names. Use tag:, marker: or desc: to search other fields, or remove the filters to search everything.';
+
+  @override
+  String get searchTheMediaLibrary => 'Search the media library';
+
+  @override
+  String get searchThisFolder => 'This folder';
+
+  @override
+  String get searchTimecodesCopied => 'Timecodes copied';
+
+  @override
+  String get searchTodaysDesk => 'Today\'s desk';
+
+  @override
+  String get searchTryAnotherPicture => 'Try another picture or a clearer frame.';
+
+  @override
+  String get searchUnitH => 'h';
+
+  @override
+  String get searchUnitHours => 'hours';
+
+  @override
+  String get searchUnitMin => 'min';
+
+  @override
+  String get searchUnitMinutes => 'minutes';
+
+  @override
+  String get searchUnitS => 's';
+
+  @override
+  String get searchUnitSeconds => 'seconds';
+
+  @override
+  String get searchUnpin => 'Unpin';
+
+  @override
+  String get searchUploadFiles => 'Upload files';
+
+  @override
+  String get searchUploadingClip => 'Uploading the clip…';
+
+  @override
+  String get searchUserName => 'User name';
+
+  @override
+  String get searchVideoToday => 'Video today';
+
+  @override
+  String get searchVideoWithoutProxy => 'Video without a proxy';
+
+  @override
+  String get searchVisualOnTip => 'Visual search is on: describe what is in the picture';
+
+  @override
+  String get searchVisualSimilarity => 'Visual similarity (vector search)';
+
+  @override
+  String get searchVisualTip => 'Visual search: find scenes by describing them';
+
+  @override
+  String get searchWeak => 'Weak';
+
+  @override
+  String get searchWhatLookingFor => 'What are you looking for?';
+
+  @override
+  String get searchWordsOnScreen => 'Words on screen';
+
+  @override
+  String get searchWordsOnScreenExample => 'e.g. breaking, platform 9';
+
+  @override
+  String get searchYourSearchesHere => 'Your searches appear here.';
+
+  @override
+  String get searchZoom => 'Zoom';
+
+  @override
+  String get searchZoomOutTip => 'Show the whole clip (Z)';
+
+  @override
+  String get searchZoomTip => 'Zoom the library track to the match (Z)';
 }
