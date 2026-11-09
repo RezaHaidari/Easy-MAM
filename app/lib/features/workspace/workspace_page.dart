@@ -36,6 +36,7 @@ import 'widgets/phone_player.dart';
 import 'widgets/timeline.dart';
 import 'workspace_controller.dart';
 import '../../shared/ui/ui.dart';
+import '../script/widgets/insight_panels.dart';
 
 class WorkspacePage extends ConsumerStatefulWidget {
   const WorkspacePage({super.key, required this.videoId, this.initialTime});
@@ -49,7 +50,7 @@ class WorkspacePage extends ConsumerStatefulWidget {
 }
 
 /// Side panel tabs.
-enum _Tab { search, script, keywords }
+enum _Tab { search, script, transcript, keywords, onScreen, people }
 
 /// Script lanes drawn under the search lanes on the timeline.
 const _scriptLanes = ['scene', 'speech', 'safety'];
@@ -313,13 +314,23 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
     final side = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TabBar(
-          controller: _tabs,
-          tabs: [
-            Tab(text: l10n.tabSearch, height: 42),
-            Tab(text: l10n.tabScript, height: 42),
-            Tab(text: l10n.tabKeywords, height: 42),
-          ],
+        // The web's tab strip: equal pills, the ones that do not fit under "More".
+        ListenableBuilder(
+          listenable: _tabs,
+          builder: (context, _) => MamTabs(
+            tabs: [
+              MamTab(label: l10n.tabSearch),
+              MamTab(label: l10n.tabScript),
+              MamTab(label: l10n.tabTranscript),
+              MamTab(label: l10n.tabKeywords),
+              MamTab(label: l10n.tabOnScreen),
+              MamTab(label: l10n.tabPeople),
+            ],
+            selected: _tabs.index,
+            moreLabel: l10n.tabMore,
+            minTabWidth: 72,
+            onSelected: (i) => _tabs.animateTo(i),
+          ),
         ),
         Expanded(
           child: TabBarView(
@@ -345,7 +356,10 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
                 filterText: _scriptFilter,
                 onFilterTextChanged: (v) => _scriptFilter = v,
               ),
+              TranscriptPanel(videoId: widget.videoId, position: _position, onSeek: _seek),
               KeywordsPanel(videoId: widget.videoId, onKeyword: _showInScript),
+              OnScreenPanel(videoId: widget.videoId, onSeek: _seek),
+              PeoplePanel(videoId: widget.videoId, onSeek: _seek),
             ],
           ),
         ),

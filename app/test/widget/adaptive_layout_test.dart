@@ -1,6 +1,7 @@
 import 'package:easy_mam/app/app.dart';
 import 'package:flutter/foundation.dart';
 import 'package:easy_mam/shared/layout/desktop_shell.dart';
+import 'package:easy_mam/shared/ui/ui.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -98,13 +99,13 @@ void main() {
     await open('/video/v1');
     expect(find.byType(PhonePlayer), findsOneWidget);
     for (final tab in ['Search', 'Script', 'Keywords']) {
-      await tester.tap(find.widgetWithText(Tab, tab));
+      await tester.tap(find.text(tab).first);
       await settle(tester, steps: 5);
       expect(tester.takeException(), isNull, reason: tab);
     }
     // Typing a search with the keyboard up.
     tester.view.viewInsets = const FakeViewPadding(bottom: 300 * 3);
-    await tester.tap(find.widgetWithText(Tab, 'Search'));
+    await tester.tap(find.text('Search').first);
     await settle(tester, steps: 5);
     expect(tester.takeException(), isNull, reason: 'keyboard');
     tester.view.resetViewInsets();
@@ -113,10 +114,10 @@ void main() {
     // Full screen: only the player; the panels open from the side.
     await tester.tap(find.byTooltip('Full screen'));
     await settle(tester, steps: 5);
-    expect(find.byType(TabBar), findsNothing);
+    expect(find.byType(MamTabs), findsNothing);
     await tester.tap(find.byTooltip('Script'));
     await settle(tester, steps: 10);
-    expect(find.byType(TabBar), findsOneWidget);
+    expect(find.byType(MamTabs), findsOneWidget);
     expect(tester.takeException(), isNull, reason: 'full screen');
 
     await open('/image/i1');

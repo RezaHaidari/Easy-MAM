@@ -3816,4 +3816,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tabMore => 'More';
+
+  @override
+  String get tabTranscript => 'Transcript';
+
+  @override
+  String get tabOnScreen => 'On screen';
+
+  @override
+  String get tabPeople => 'People';
+
+  @override
+  String get transcriptEmpty => 'No speech has been transcribed yet. Analyse the video to write its transcript.';
+
+  @override
+  String get transcriptFind => 'Find in transcript';
+
+  @override
+  String transcriptMatches(int index, int count) {
+    return '$index of $count';
+  }
+
+  @override
+  String get transcriptFollow => 'Follow playback';
+
+  @override
+  String get transcriptCopyAll => 'Copy all';
+
+  @override
+  String transcriptExport(String format) {
+    return 'Export transcript as $format';
+  }
+
+  @override
+  String get onScreenEmpty =>
+      'No text was read on screen. Analysing at Standard or Deep depth reads the text in the picture.';
+
+  @override
+  String get onScreenSearch => 'Find in the library';
+
+  @override
+  String get peopleEmpty => 'No people were described yet. Analysing at Standard or Deep depth describes who appears.';
+
+  @override
+  String appearances(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count appearances', one: '1 appearance');
+    return '$_temp0';
+  }
 }

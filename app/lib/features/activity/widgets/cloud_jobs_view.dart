@@ -227,7 +227,9 @@ class _CloudHistoryViewState extends ConsumerState<CloudHistoryView> {
     final c = context.mam;
     final theme = Theme.of(context);
     if (_error != null && _entries.isEmpty) {
-      return Center(child: Text(_error!, style: TextStyle(color: c.danger)));
+      return Center(
+        child: Text(_error!, style: TextStyle(color: c.danger)),
+      );
     }
     if (_entries.isEmpty) {
       return Center(

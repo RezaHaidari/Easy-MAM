@@ -5,6 +5,7 @@ import 'package:easy_mam/app/app.dart';
 import 'package:emai_engine/emai_engine.dart' show AnalysisDepth;
 import 'package:easy_mam/domain/entities/model_descriptor.dart';
 import 'package:easy_mam/features/library/library_controller.dart';
+import 'package:easy_mam/features/script/widgets/insight_panels.dart';
 import 'package:easy_mam/features/script/widgets/keywords_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -120,6 +121,35 @@ void main() {
     await tester.tap(find.text('Two men drink beer at a crowded bar.').first);
     await settle(tester, steps: 25);
     expect(find.text('Script'), findsOneWidget); // workspace opened on the script tab
+  });
+
+  testWidgets('the Transcript, On screen and People tabs come from the video\'s own analysis', (tester) async {
+    final h = TestHarness(videos: [sampleVideo(indexedWith: 'fake')]);
+    await pumpApp(tester, h, location: '/video/v1');
+    await tester.tap(find.text('Script'));
+    await settle(tester, steps: 25);
+    await tester.tap(find.text('Analyze'));
+    await settle(tester, steps: 60);
+
+    await tester.tap(find.text('Transcript'));
+    await settle(tester, steps: 10);
+    expect(find.byType(TranscriptPanel), findsOneWidget);
+    expect(find.text('Find in transcript'), findsOneWidget);
+
+    // On screen and People are under "More" in the narrow side panel.
+    Future<void> openTab(String name) async {
+      if (find.text(name).evaluate().isEmpty) {
+        await tester.tap(find.text('More'));
+        await settle(tester, steps: 25);
+      }
+      await tester.tap(find.text(name).last);
+      await settle(tester, steps: 25);
+    }
+
+    await openTab('On screen');
+    expect(find.text('MUN 2-1 LIV'), findsOneWidget);
+    await openTab('People');
+    expect(find.text('referee in black'), findsOneWidget);
   });
 
   testWidgets('searching a video shows labels and moments', (tester) async {

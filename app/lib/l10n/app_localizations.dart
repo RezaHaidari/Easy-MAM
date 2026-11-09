@@ -6642,6 +6642,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More'**
   String get tabMore;
+
+  /// No description provided for @tabTranscript.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcript'**
+  String get tabTranscript;
+
+  /// No description provided for @tabOnScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'On screen'**
+  String get tabOnScreen;
+
+  /// No description provided for @tabPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get tabPeople;
+
+  /// No description provided for @transcriptEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No speech has been transcribed yet. Analyse the video to write its transcript.'**
+  String get transcriptEmpty;
+
+  /// No description provided for @transcriptFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find in transcript'**
+  String get transcriptFind;
+
+  /// No description provided for @transcriptMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'{index} of {count}'**
+  String transcriptMatches(int index, int count);
+
+  /// No description provided for @transcriptFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow playback'**
+  String get transcriptFollow;
+
+  /// No description provided for @transcriptCopyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy all'**
+  String get transcriptCopyAll;
+
+  /// No description provided for @transcriptExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export transcript as {format}'**
+  String transcriptExport(String format);
+
+  /// No description provided for @onScreenEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No text was read on screen. Analysing at Standard or Deep depth reads the text in the picture.'**
+  String get onScreenEmpty;
+
+  /// No description provided for @onScreenSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Find in the library'**
+  String get onScreenSearch;
+
+  /// No description provided for @peopleEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No people were described yet. Analysing at Standard or Deep depth describes who appears.'**
+  String get peopleEmpty;
+
+  /// No description provided for @appearances.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 appearance} other{{count} appearances}}'**
+  String appearances(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

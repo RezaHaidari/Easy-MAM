@@ -2402,5 +2402,42 @@
       }
     }
   },
-  "tabMore": "More"
+  "tabMore": "More",
+  "tabTranscript": "Transcript",
+  "tabOnScreen": "On screen",
+  "tabPeople": "People",
+  "transcriptEmpty": "No speech has been transcribed yet. Analyse the video to write its transcript.",
+  "transcriptFind": "Find in transcript",
+  "transcriptMatches": "{index} of {count}",
+  "@transcriptMatches": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transcriptFollow": "Follow playback",
+  "transcriptCopyAll": "Copy all",
+  "transcriptExport": "Export transcript as {format}",
+  "@transcriptExport": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "onScreenEmpty": "No text was read on screen. Analysing at Standard or Deep depth reads the text in the picture.",
+  "onScreenSearch": "Find in the library",
+  "peopleEmpty": "No people were described yet. Analysing at Standard or Deep depth describes who appears.",
+  "appearances": "{count, plural, =1{1 appearance} other{{count} appearances}}",
+  "@appearances": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
