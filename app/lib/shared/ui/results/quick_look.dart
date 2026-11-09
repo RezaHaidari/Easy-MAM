@@ -136,7 +136,7 @@ class _QuickLookState<T> extends State<QuickLook<T>> {
       child: Material(
         color: Colors.black.withValues(alpha: 0.95),
         child: SafeArea(
-          child: DefaultTextStyle(
+          child: DefaultTextStyle.merge(
             style: const TextStyle(color: Colors.white),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
