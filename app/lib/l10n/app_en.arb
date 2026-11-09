@@ -2439,5 +2439,70 @@
         "type": "int"
       }
     }
-  }
+  },
+  "notifications": "Notifications",
+  "notificationsEmpty": "Nothing new. Finished analyses and uploads appear here.",
+  "notificationsMarkRead": "Mark all as read",
+  "notificationsClear": "Clear",
+  "notifyAll": "All",
+  "notifyJobs": "Jobs",
+  "notifyUploads": "Uploads",
+  "notifyAnalysed": "{name} analysed",
+  "@notifyAnalysed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyIndexed": "{name} indexed",
+  "@notifyIndexed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyFailed": "{name} failed",
+  "@notifyFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyUploaded": "{name} uploaded",
+  "@notifyUploaded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyUploadFailed": "{name} did not upload",
+  "@notifyUploadFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyDownloaded": "{name} downloaded",
+  "@notifyDownloaded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planTrialLeft": "{days, plural, =0{Trial ends today} =1{1 day left} other{{days} days left}}",
+  "@planTrialLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "planExpired": "Plan expired",
+  "planUpgrade": "Upgrade"
 }

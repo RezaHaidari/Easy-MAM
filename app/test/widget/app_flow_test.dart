@@ -4,10 +4,12 @@ import 'dart:async';
 import 'package:easy_mam/app/app.dart';
 import 'package:emai_engine/emai_engine.dart' show AnalysisDepth;
 import 'package:easy_mam/domain/entities/model_descriptor.dart';
+import 'package:easy_mam/features/activity/notifications.dart';
 import 'package:easy_mam/features/library/library_controller.dart';
 import 'package:easy_mam/features/script/widgets/insight_panels.dart';
 import 'package:easy_mam/features/script/widgets/keywords_panel.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -150,6 +152,21 @@ void main() {
     expect(find.text('MUN 2-1 LIV'), findsOneWidget);
     await openTab('People');
     expect(find.text('referee in black'), findsOneWidget);
+  });
+
+  testWidgets('finished analyses are told in the notification centre', (tester) async {
+    final h = TestHarness(videos: [sampleVideo(indexedWith: 'fake')]);
+    await pumpApp(tester, h);
+    await settle(tester, steps: 5);
+    unawaited(containerOf(tester).read(libraryProvider.notifier).analyze('v1'));
+    await settle(tester, steps: 60);
+    expect(containerOf(tester).read(notificationsProvider).unread, greaterThan(0));
+    await tester.tap(find.byTooltip('Notifications'));
+    await settle(tester, steps: 25);
+    expect(find.text('Holiday trip v1.mp4 analysed'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle(tester, steps: 25);
+    expect(containerOf(tester).read(notificationsProvider).unread, 0);
   });
 
   testWidgets('searching a video shows labels and moments', (tester) async {

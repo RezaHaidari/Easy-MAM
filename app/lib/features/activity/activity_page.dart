@@ -19,6 +19,8 @@ import 'widgets/overview_view.dart';
 import '../../shared/ui/ui.dart';
 import '../cloud/cloud_account.dart';
 import 'widgets/cloud_jobs_view.dart';
+import 'notifications.dart';
+import '../../shared/layout/desktop_shell.dart' show ShellChrome;
 
 enum _Tab { overview, processes, engine, cloudJobs, cloudHistory }
 
@@ -106,6 +108,8 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
             title: l10n.navActivity,
             subtitle: l10n.historySubtitle,
             actions: [
+              // (Macs and iPads have the bell in the toolbar.)
+              if (!ShellChrome.hasToolbar(context)) const NotificationBell(),
               if (canClear && _tab != _Tab.overview)
                 WindowSize.of(context).isCompact
                     ? IconButton(

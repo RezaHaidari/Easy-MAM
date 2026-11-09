@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/cloud/cloud_auto_upload.dart';
+import '../features/activity/notifications.dart';
 import '../features/cloud/cloud_drive.dart';
 import '../features/library/library_controller.dart';
 import '../features/library/sources_controller.dart';
@@ -62,6 +63,8 @@ class _EasyMamAppState extends ConsumerState<EasyMamApp> with WidgetsBindingObse
     ref.read(cloudAutoUploadProvider);
     // "Easy MAM Cloud" in Finder and the Files app follows the account.
     ref.read(cloudDriveProvider);
+    // Finished analyses and uploads are collected for the notification centre.
+    ref.read(notificationsProvider);
     if (widget.openFiles.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => ref.read(libraryProvider.notifier).importPaths(widget.openFiles).ignore(),

@@ -6720,6 +6720,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 appearance} other{{count} appearances}}'**
   String appearances(int count);
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new. Finished analyses and uploads appear here.'**
+  String get notificationsEmpty;
+
+  /// No description provided for @notificationsMarkRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get notificationsMarkRead;
+
+  /// No description provided for @notificationsClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get notificationsClear;
+
+  /// No description provided for @notifyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get notifyAll;
+
+  /// No description provided for @notifyJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs'**
+  String get notifyJobs;
+
+  /// No description provided for @notifyUploads.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploads'**
+  String get notifyUploads;
+
+  /// No description provided for @notifyAnalysed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} analysed'**
+  String notifyAnalysed(String name);
+
+  /// No description provided for @notifyIndexed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} indexed'**
+  String notifyIndexed(String name);
+
+  /// No description provided for @notifyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} failed'**
+  String notifyFailed(String name);
+
+  /// No description provided for @notifyUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} uploaded'**
+  String notifyUploaded(String name);
+
+  /// No description provided for @notifyUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} did not upload'**
+  String notifyUploadFailed(String name);
+
+  /// No description provided for @notifyDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} downloaded'**
+  String notifyDownloaded(String name);
+
+  /// No description provided for @planTrialLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Trial ends today} =1{1 day left} other{{days} days left}}'**
+  String planTrialLeft(int days);
+
+  /// No description provided for @planExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan expired'**
+  String get planExpired;
+
+  /// No description provided for @planUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade'**
+  String get planUpgrade;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

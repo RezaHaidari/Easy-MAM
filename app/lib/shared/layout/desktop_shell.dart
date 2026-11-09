@@ -9,6 +9,8 @@ import 'package:go_router/go_router.dart';
 import '../../app/l10n.dart';
 import '../../app/theme.dart';
 import '../../features/activity/activity_controller.dart';
+import '../../features/activity/notifications.dart';
+import '../../features/cloud/cloud_account.dart';
 import '../../features/cloud/cloud_uploads.dart';
 import '../../features/library/library_controller.dart';
 import '../../features/search/search_controller.dart';
@@ -470,8 +472,61 @@ class _ToolbarState extends ConsumerState<_Toolbar> {
               ),
             ),
             const SizedBox(width: Gap.md),
+            const _PlanChip(),
+            const NotificationBell(),
+            const SizedBox(width: 2),
             MamButton.icon(icon: LucideIcons.plus, tooltip: l10n.addMedia, onPressed: widget.onImport),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The plan, when it needs attention (a trial, an expiry soon, an expired plan), as the
+/// web's plan chip; a click opens the cloud settings.
+class _PlanChip extends ConsumerWidget {
+  const _PlanChip();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.mam;
+    final l10n = context.l10n;
+    final plan = ref.watch(cloudAccountProvider.select((a) => a.signedIn ? a.plan : null));
+    if (plan == null) return const SizedBox.shrink();
+    final days = plan.expiresAt?.difference(DateTime.now()).inDays;
+    final expired = !plan.active || (days != null && days < 0);
+    final soon = days != null && days <= 14;
+    if (!expired && !plan.trial && !soon) return const SizedBox.shrink();
+    final color = expired ? c.danger : (days != null && days <= 3 ? c.warn : c.fgMuted);
+    return Padding(
+      padding: const EdgeInsets.only(right: 6),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(MamRadius.capsule),
+        onTap: () => context.go('/settings'),
+        child: Container(
+          height: 26,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(MamRadius.capsule),
+            border: Border.all(color: c.lineStrong),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(expired ? Icons.error_outline_rounded : Icons.hourglass_bottom_rounded, size: 13, color: color),
+              const SizedBox(width: 5),
+              Text(
+                expired ? l10n.planExpired : l10n.planTrialLeft(days?.clamp(0, 9999) ?? 0),
+                style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w500),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                l10n.planUpgrade,
+                style: TextStyle(fontSize: 11, color: c.accent, fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
         ),
       ),
     );

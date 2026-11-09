@@ -3863,4 +3863,73 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count appearances', one: '1 appearance');
     return '$_temp0';
   }
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get notificationsEmpty => 'Nothing new. Finished analyses and uploads appear here.';
+
+  @override
+  String get notificationsMarkRead => 'Mark all as read';
+
+  @override
+  String get notificationsClear => 'Clear';
+
+  @override
+  String get notifyAll => 'All';
+
+  @override
+  String get notifyJobs => 'Jobs';
+
+  @override
+  String get notifyUploads => 'Uploads';
+
+  @override
+  String notifyAnalysed(String name) {
+    return '$name analysed';
+  }
+
+  @override
+  String notifyIndexed(String name) {
+    return '$name indexed';
+  }
+
+  @override
+  String notifyFailed(String name) {
+    return '$name failed';
+  }
+
+  @override
+  String notifyUploaded(String name) {
+    return '$name uploaded';
+  }
+
+  @override
+  String notifyUploadFailed(String name) {
+    return '$name did not upload';
+  }
+
+  @override
+  String notifyDownloaded(String name) {
+    return '$name downloaded';
+  }
+
+  @override
+  String planTrialLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left',
+      one: '1 day left',
+      zero: 'Trial ends today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planExpired => 'Plan expired';
+
+  @override
+  String get planUpgrade => 'Upgrade';
 }
