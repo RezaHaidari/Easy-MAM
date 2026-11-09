@@ -49,7 +49,7 @@ void main() {
       expect(find.text('Getting ready'), findsNothing);
       // Opened on the cloud: the local pages are not in the sidebar.
       expect(GoRouter.of(tester.element(find.byType(Navigator).first)).state.uri.path, '/cloud');
-      expect(find.text('Favorites'), findsNothing);
+      expect(find.text('Favorites'), findsOneWidget); // the cloud's (starred files)
       expect(find.text('Recently opened'), findsNothing);
       expect(find.text('Library'), findsOneWidget);
       // Nothing made or analysed on this device.
@@ -60,7 +60,7 @@ void main() {
       // Turned on in Settings: the library of files here comes back, and its posters are made.
       await c.read(settingsProvider.notifier).update((s) => s.copyWith(localProcessing: true));
       await settle(tester, steps: 20);
-      expect(find.text('Favorites'), findsOneWidget);
+      expect(find.text('Recently opened'), findsOneWidget);
       expect(h.engine.posterRequests, isNotEmpty);
       expect(h.engine.indexRequests, isEmpty); // (indexing is for on-device AI)
       expect(c.read(setupProvider).showSplash, isFalse); // no full-screen setup later on

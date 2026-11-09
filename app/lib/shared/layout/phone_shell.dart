@@ -19,6 +19,7 @@ class PhoneShell extends ConsumerWidget {
   static IconData _cupertinoIcon(String route) => switch (route) {
     '/' => CupertinoIcons.square_stack_3d_up,
     '/search' => CupertinoIcons.search,
+    '/cloud/favorites' => CupertinoIcons.star,
     '/cloud' => CupertinoIcons.cloud,
     '/activity' => CupertinoIcons.waveform_path_ecg,
     '/models' => CupertinoIcons.cube_box,
@@ -28,6 +29,7 @@ class PhoneShell extends ConsumerWidget {
   static IconData _cupertinoIconOn(String route) => switch (route) {
     '/' => CupertinoIcons.square_stack_3d_up_fill,
     '/search' => CupertinoIcons.search,
+    '/cloud/favorites' => CupertinoIcons.star_fill,
     '/cloud' => CupertinoIcons.cloud_fill,
     '/activity' => CupertinoIcons.waveform_path_ecg,
     '/models' => CupertinoIcons.cube_box_fill,

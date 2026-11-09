@@ -56,6 +56,13 @@ List<NavDestination> appDestinations(
       NavDestination(route: '/cloud', icon: LucideIcons.library, label: l10n.navLibrary, section: NavSection.library),
       NavDestination(route: '/search', icon: LucideIcons.search, label: l10n.navSearch, section: NavSection.library),
       NavDestination(
+        route: '/cloud/favorites',
+        icon: LucideIcons.star,
+        label: l10n.navFavorites,
+        section: NavSection.library,
+        exact: true,
+      ),
+      NavDestination(
         route: '/cloud/uploads',
         icon: LucideIcons.uploadCloud,
         label: l10n.cloudUploadsTitle,

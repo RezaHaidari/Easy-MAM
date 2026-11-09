@@ -90,12 +90,14 @@ class CloudSignInView extends ConsumerWidget {
     return Center(
       child: SingleChildScrollView(
         padding: EdgeInsets.all(context.gutter),
-        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 420), child: body),
+        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 320), child: body),
       ),
     );
   }
 }
 
+/// Signed out: the logo, one line, Sign in and Create account (the server is changed in
+/// Settings).
 class _Welcome extends ConsumerWidget {
   const _Welcome({this.error, required this.busy});
   final String? error;
@@ -104,96 +106,38 @@ class _Welcome extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
+    final c = context.mam;
     final account = ref.read(cloudAccountProvider.notifier);
-    final server = ref.watch(settingsProvider.select((s) => s.cloudServer));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: Stack(
-            alignment: Alignment.bottomRight,
-            children: [
-              Image.asset('assets/brand/logo.png', width: 72, height: 72, filterQuality: FilterQuality.medium),
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(color: theme.colorScheme.primary, shape: BoxShape.circle),
-                child: Icon(Icons.cloud_rounded, size: 18, color: theme.colorScheme.onPrimary),
-              ),
-            ],
-          ),
-        ),
+        Center(child: Image.asset('assets/brand/logo.png', width: 64, height: 64, filterQuality: FilterQuality.medium)),
         const SizedBox(height: Gap.lg),
-        Text(l10n.cloudWelcomeTitle, textAlign: TextAlign.center, style: theme.textTheme.headlineSmall),
-        const SizedBox(height: Gap.sm),
         Text(
-          l10n.cloudWelcomeText,
+          l10n.cloudWelcomeTitle,
           textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          style: TextStyle(fontSize: MamType.xl, fontWeight: FontWeight.w600, color: c.fg),
+        ),
+        const SizedBox(height: Gap.xs),
+        Text(
+          l10n.cloudSignInTagline,
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontSize: MamType.base, color: c.fgMuted),
         ),
         const SizedBox(height: Gap.xl),
-        for (final (icon, text) in [
-          (Icons.cloud_upload_outlined, l10n.cloudBenefitUpload),
-          (Icons.devices_rounded, l10n.cloudBenefitAnywhere),
-          (Icons.group_outlined, l10n.cloudBenefitTeam),
-        ])
-          Padding(
-            padding: const EdgeInsets.only(bottom: Gap.sm),
-            child: Row(
-              children: [
-                Icon(icon, size: 20, color: theme.colorScheme.primary),
-                const SizedBox(width: Gap.md),
-                Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
-              ],
-            ),
-          ),
-        const SizedBox(height: Gap.lg),
         if (error != null) ...[NoticeBanner(tone: NoticeTone.error, message: error!), const SizedBox(height: Gap.md)],
-        FilledButton.icon(
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46)),
+        FilledButton(
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(40)),
           onPressed: busy ? null : () => unawaited(account.signIn()),
-          icon: const Icon(Icons.login_rounded),
-          label: Text(l10n.cloudSignIn),
-        ),
-        const SizedBox(height: Gap.md),
-        Row(
-          children: [
-            const Expanded(child: Divider()),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Gap.md),
-              child: Text(l10n.cloudNewHere, style: theme.textTheme.bodySmall),
-            ),
-            const Expanded(child: Divider()),
-          ],
-        ),
-        const SizedBox(height: Gap.md),
-        OutlinedButton(
-          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
-          onPressed: busy ? null : () => unawaited(account.signIn(register: true)),
-          child: Text(l10n.cloudCreateAccount),
-        ),
-        const SizedBox(height: Gap.lg),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.verified_user_outlined, size: 14, color: theme.colorScheme.onSurfaceVariant),
-            const SizedBox(width: Gap.xs),
-            Flexible(
-              child: Text(
-                l10n.cloudSecureNote,
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ],
+          child: Text(l10n.cloudSignIn),
         ),
         const SizedBox(height: Gap.sm),
-        Center(
-          child: TextButton.icon(
-            icon: const Icon(Icons.dns_outlined, size: 16),
-            label: Text(Uri.tryParse(server)?.host ?? server, overflow: TextOverflow.ellipsis),
-            onPressed: () => unawaited(editCloudServer(context, ref)),
-          ),
+        OutlinedButton(
+          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(40)),
+          onPressed: busy ? null : () => unawaited(account.signIn(register: true)),
+          child: Text(l10n.cloudCreateAccount),
         ),
       ],
     );

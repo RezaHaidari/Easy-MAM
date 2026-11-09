@@ -4574,4 +4574,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get localProcessingText =>
       'Makes thumbnails and preview copies (proxies) of files on this device. Proxies are made while videos are indexed, so they also need on-device AI.';
+
+  @override
+  String get cloudSignInTagline => 'Your media library, everywhere.';
+
+  @override
+  String get cloudFavoritesEmpty => 'Star files in the cloud to find them here.';
 }

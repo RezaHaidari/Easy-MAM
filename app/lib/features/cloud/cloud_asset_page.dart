@@ -19,6 +19,7 @@ import '../library/library_controller.dart';
 import 'cloud_account.dart';
 import 'cloud_asset_details.dart';
 import 'cloud_downloads.dart';
+import 'cloud_favorites.dart';
 import 'widgets/cloud_details_panels.dart';
 import 'widgets/cloud_marks.dart';
 import 'widgets/mark_owner.dart';
@@ -257,6 +258,17 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> {
         actions: [
           if (local)
             IconButton(tooltip: l10n.cloudShowLocal, icon: const Icon(Icons.laptop_mac_rounded), onPressed: _openLocal),
+          if (asset != null)
+            Consumer(
+              builder: (context, ref, _) {
+                final on = ref.watch(cloudFavoritesProvider.select((f) => f.any((a) => a.id == asset.id)));
+                return IconButton(
+                  tooltip: on ? l10n.removeFromFavorites : l10n.addToFavorites,
+                  icon: Icon(on ? Icons.star_rounded : Icons.star_border_rounded, color: on ? context.mam.warn : null),
+                  onPressed: () => ref.read(cloudFavoritesProvider.notifier).toggle(asset),
+                );
+              },
+            ),
           if (asset != null)
             IconButton(
               tooltip: l10n.shareLink,

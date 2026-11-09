@@ -108,6 +108,16 @@ void main() {
     expect(store.marks('v2'), hasLength(1));
   });
 
+  test('starred cloud files are kept per server and project, newest first', () {
+    store.setCloudFavorite('https://a', 7, 101, {'id_asset': 101, 'name': 'one.mp4'});
+    store.setCloudFavorite('https://a', 7, 102, {'id_asset': 102, 'name': 'two.mp4'});
+    store.setCloudFavorite('https://a', 8, 103, {'id_asset': 103, 'name': 'other project.mp4'});
+    expect(store.cloudFavorites('https://a', 7).map((j) => j['name']), ['two.mp4', 'one.mp4']);
+    store.setCloudFavorite('https://a', 7, 102, null);
+    expect(store.cloudFavorites('https://a', 7).map((j) => j['id_asset']), [101]);
+    expect(store.cloudFavorites('https://b', 7), isEmpty);
+  });
+
   test('an older library.json moves into the database once', () {
     final json = File(p.join(dir.path, 'library.json'))
       ..writeAsStringSync(

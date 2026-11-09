@@ -7962,6 +7962,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Makes thumbnails and preview copies (proxies) of files on this device. Proxies are made while videos are indexed, so they also need on-device AI.'**
   String get localProcessingText;
+
+  /// No description provided for @cloudSignInTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your media library, everywhere.'**
+  String get cloudSignInTagline;
+
+  /// No description provided for @cloudFavoritesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Star files in the cloud to find them here.'**
+  String get cloudFavoritesEmpty;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -207,6 +207,11 @@ class ItemStore {
       'marker INTEGER NOT NULL DEFAULT 0)',
     );
     db.execute('CREATE INDEX IF NOT EXISTS item_marks_item ON item_marks(item, start)');
+    // Cloud files the user starred (per server and project, as the web keeps them).
+    db.execute(
+      'CREATE TABLE IF NOT EXISTS cloud_favorites(server TEXT NOT NULL, project INTEGER NOT NULL, '
+      'asset INTEGER NOT NULL, data TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(server, project, asset))',
+    );
 
     // Counts kept by triggers (every connection's writes, scans included): reading them
     // costs nothing, where counting a million rows would hold up the UI each time.
@@ -573,6 +578,36 @@ class ItemStore {
     db.execute('DELETE FROM item_recent WHERE id NOT IN (SELECT id FROM item_recent ORDER BY at DESC LIMIT 200)');
     _structure++;
     _version++;
+  }
+
+  // ---- cloud favourites --------------------------------------------------------------------
+
+  /// The starred cloud files of [project] on [server], newest first: what was kept of each.
+  List<JsonMap> cloudFavorites(String server, int project) => [
+    for (final r in db.select(
+      'SELECT data FROM cloud_favorites WHERE server = ? AND project = ? ORDER BY at DESC, rowid DESC',
+      [server, project],
+    ))
+      asJsonMap(jsonDecode(r['data']! as String)),
+  ];
+
+  /// Stars [asset] (keeping [data] to show it by) or, with [data] null, un-stars it.
+  void setCloudFavorite(String server, int project, int asset, JsonMap? data) {
+    if (data == null) {
+      db.execute('DELETE FROM cloud_favorites WHERE server = ? AND project = ? AND asset = ?', [
+        server,
+        project,
+        asset,
+      ]);
+    } else {
+      db.execute('INSERT OR REPLACE INTO cloud_favorites(server, project, asset, data, at) VALUES (?, ?, ?, ?, ?)', [
+        server,
+        project,
+        asset,
+        jsonEncode(data),
+        DateTime.now().millisecondsSinceEpoch,
+      ]);
+    }
   }
 
   // ---- markers and trims ------------------------------------------------------------------

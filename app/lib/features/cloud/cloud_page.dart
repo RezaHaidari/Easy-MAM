@@ -27,6 +27,7 @@ import '../../data/cloud/cloud_api_more.dart';
 import '../../data/cloud/cloud_api_features.dart';
 import 'cloud_downloads.dart';
 import 'cloud_drag.dart';
+import 'cloud_favorites.dart';
 import 'cloud_drive.dart';
 import 'cloud_folder.dart';
 import '../settings/settings_controller.dart';
@@ -53,6 +54,7 @@ class CloudPage extends ConsumerStatefulWidget {
 
 enum _AssetAction {
   open,
+  favorite,
   quickLook,
   download,
   downloadPreview,
@@ -310,11 +312,18 @@ class _CloudPageState extends ConsumerState<CloudPage> {
     final l10n = context.l10n;
     final assets = _selectedAssets;
     final any = _selection.isNotEmpty;
+    final favorites = ref.read(cloudFavoritesProvider.notifier);
+    final allFavorite = assets.isNotEmpty && assets.every((a) => favorites.has(a.id));
     return [
       SelectionAction(
         icon: LucideIcons.download,
         label: l10n.download,
         onPressed: assets.isEmpty ? null : (_) => unawaited(_downloadSelected()),
+      ),
+      SelectionAction(
+        icon: LucideIcons.star,
+        label: allFavorite ? l10n.removeFromFavorites : l10n.addToFavorites,
+        onPressed: assets.isEmpty ? null : (_) => ref.read(cloudFavoritesProvider.notifier).set(assets, !allFavorite),
       ),
       SelectionAction(
         icon: LucideIcons.folderInput,
@@ -955,6 +964,8 @@ class _CloudPageState extends ConsumerState<CloudPage> {
         final id = _localItem(asset);
         final item = id == null ? null : ref.read(libraryProvider).store.get(id);
         if (item != null) unawaited(context.push(item.isImage ? '/image/${item.id}' : '/video/${item.id}'));
+      case _AssetAction.favorite:
+        ref.read(cloudFavoritesProvider.notifier).toggle(asset);
       case _AssetAction.copyName:
         await Clipboard.setData(ClipboardData(text: asset.name));
         if (mounted) _say(l10n.copied);
@@ -1039,6 +1050,7 @@ class _CloudPageState extends ConsumerState<CloudPage> {
 
   Widget _assetTile(CloudAsset asset, VoidCallback tap) {
     final l10n = context.l10n;
+    final favorite = ref.watch(cloudFavoritesProvider.select((f) => f.any((a) => a.id == asset.id)));
     final local = _localItem(asset) != null;
     final details = [
       if (asset.format.isNotEmpty) asset.format,
@@ -1050,6 +1062,11 @@ class _CloudPageState extends ConsumerState<CloudPage> {
       NativeMenuItem(value: _AssetAction.open, icon: Icons.open_in_new_rounded, label: l10n.open),
       if (asset.kind == CloudMediaKind.other)
         NativeMenuItem(value: _AssetAction.quickLook, icon: LucideIcons.eye, label: l10n.quickLook),
+      NativeMenuItem(
+        value: _AssetAction.favorite,
+        icon: favorite ? Icons.star_rounded : Icons.star_border_rounded,
+        label: favorite ? l10n.removeFromFavorites : l10n.addToFavorites,
+      ),
       NativeMenuItem(value: _AssetAction.share, icon: Icons.ios_share_rounded, label: l10n.shareLink),
       NativeMenu.divider,
       NativeMenuItem(value: _AssetAction.download, icon: Icons.download_rounded, label: l10n.downloadOriginal),
@@ -1149,6 +1166,7 @@ class _CloudPageState extends ConsumerState<CloudPage> {
         duration: asset.durationSec > 0 ? formatClock(asset.durationSec) : null,
         resolution: resolutionClass(asset.width, asset.height),
         badges: [
+          if (favorite) const FavoriteStar(),
           if (local)
             Tooltip(
               message: l10n.cloudOnThisDevice,

@@ -7,6 +7,7 @@ import '../data/cloud/cloud_models.dart';
 import '../data/db/item_store.dart' show LibraryCollection;
 import '../features/activity/activity_page.dart';
 import '../features/cloud/cloud_asset_page.dart';
+import '../features/cloud/cloud_favorites_page.dart';
 import '../features/cloud/cloud_page.dart';
 import '../features/cloud/cloud_search_page.dart';
 import '../features/cloud/cloud_recycle_page.dart';
@@ -89,6 +90,10 @@ GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
               initial: state.extra is CloudAsset ? state.extra! as CloudAsset : null,
             ),
           ),
+        ),
+        GoRoute(
+          path: '/cloud/favorites',
+          pageBuilder: (context, state) => const NoTransitionPage(child: CloudFavoritesPage()),
         ),
         GoRoute(path: '/cloud/uploads', pageBuilder: (context, state) => _detailPage(state, const CloudUploadsPage())),
         GoRoute(

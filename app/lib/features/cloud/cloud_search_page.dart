@@ -16,6 +16,7 @@ import '../../shared/ui/ui.dart';
 import '../../shared/widgets/file_layout.dart';
 import '../search/widgets/search_filters.dart';
 import 'cloud_account.dart';
+import 'cloud_favorites.dart';
 import 'cloud_search.dart';
 import 'widgets/cloud_sign_in_view.dart';
 import 'widgets/cloud_widgets.dart';
@@ -216,7 +217,7 @@ class _CloudSearchPageState extends ConsumerState<CloudSearchPage> {
                 sliver: SliverGrid.builder(
                   gridDelegate: grid.delegate,
                   itemCount: state.results.length,
-                  itemBuilder: (context, i) => _card(state.results[i]),
+                  itemBuilder: (context, i) => CloudAssetCard(asset: state.results[i]),
                 ),
               ),
               if (state.loadingMore)
@@ -232,10 +233,18 @@ class _CloudSearchPageState extends ConsumerState<CloudSearchPage> {
       },
     );
   }
+}
 
-  Widget _card(CloudAsset asset) {
+/// A cloud file as the web's card (search results, favourites); a tap opens it.
+class CloudAssetCard extends ConsumerWidget {
+  const CloudAssetCard({super.key, required this.asset});
+  final CloudAsset asset;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final c = context.mam;
+    final favorite = ref.watch(cloudFavoritesProvider.select((f) => f.any((a) => a.id == asset.id)));
     return AssetCard(
       picture: CloudThumbnail(asset: asset, fit: BoxFit.contain),
       name: asset.name,
@@ -259,6 +268,7 @@ class _CloudSearchPageState extends ConsumerState<CloudSearchPage> {
       toneLabel: asset.ready ? l10n.statusReady : l10n.cloudProcessing,
       duration: asset.durationSec > 0 ? formatClock(asset.durationSec) : null,
       resolution: resolutionClass(asset.width, asset.height),
+      badges: [if (favorite) const FavoriteStar()],
     );
   }
 }

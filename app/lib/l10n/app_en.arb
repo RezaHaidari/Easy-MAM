@@ -2828,5 +2828,7 @@
   "localAiTitle": "On-device AI",
   "localAiText": "Downloads AI models and describes, transcribes and indexes videos on this device, so they can be searched here. Adds the Library of files on this device.",
   "localProcessingTitle": "On-device processing",
-  "localProcessingText": "Makes thumbnails and preview copies (proxies) of files on this device. Proxies are made while videos are indexed, so they also need on-device AI."
+  "localProcessingText": "Makes thumbnails and preview copies (proxies) of files on this device. Proxies are made while videos are indexed, so they also need on-device AI.",
+  "cloudSignInTagline": "Your media library, everywhere.",
+  "cloudFavoritesEmpty": "Star files in the cloud to find them here."
 }
