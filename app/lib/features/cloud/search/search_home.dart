@@ -99,8 +99,13 @@ final _rootFoldersProvider = FutureProvider<List<CloudBin>>((ref) async {
 });
 
 /// A search of a few fields.
-SearchState quickSearch({MediaTab type = MediaTab.all, String? created, SortKey sort = SortKey.relevance, List<String> has = const [], ViewMode? view}) =>
-    SearchState(type: type, created: created, sort: sort, has: has, view: view);
+SearchState quickSearch({
+  MediaTab type = MediaTab.all,
+  String? created,
+  SortKey sort = SortKey.relevance,
+  List<String> has = const [],
+  ViewMode? view,
+}) => SearchState(type: type, created: created, sort: sort, has: has, view: view);
 
 /// How many a search finds (null: not known yet).
 int? _count(WidgetRef ref, SearchState s) => ref.watch(searchCountProvider(s.requestKey)).value;
@@ -333,7 +338,13 @@ class _HeroSearchState extends ConsumerState<HeroSearch> {
 }
 
 class _TypePill extends StatefulWidget {
-  const _TypePill({required this.label, required this.icon, required this.color, required this.on, required this.onTap});
+  const _TypePill({
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.on,
+    required this.onTap,
+  });
   final String label;
   final IconData? icon;
   final Color color;
@@ -451,7 +462,10 @@ class _RecentSearches extends ConsumerWidget {
               children: [
                 Icon(LucideIcons.history, size: 14, color: c.fgFaint),
                 const SizedBox(width: 4),
-                Text(l10n.searchRecent, style: TextStyle(fontSize: MamType.xs, color: c.fgFaint)),
+                Text(
+                  l10n.searchRecent,
+                  style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+                ),
               ],
             ),
           ),
@@ -564,22 +578,35 @@ class _Section extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 32),
-          child: Row(
-            children: [
-              if (title != null) ...[
-                Text(
-                  title!,
-                  style: TextStyle(fontSize: MamType.md, fontWeight: FontWeight.w600, color: c.fg),
-                ),
-                const SizedBox(width: 20),
-              ],
-              if (tabs != null) Flexible(child: tabs!),
-              const Spacer(),
-              ?action,
-            ],
-          ),
+        LayoutBuilder(
+          builder: (context, box) {
+            final heading = title == null
+                ? null
+                : Text(
+                    title!,
+                    style: TextStyle(fontSize: MamType.md, fontWeight: FontWeight.w600, color: c.fg),
+                  );
+            // Narrow: title, tabs and action wrap (the web's flex-wrap).
+            if (box.maxWidth < 600) {
+              return Wrap(
+                spacing: 20,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [?heading, ?tabs, ?action],
+              );
+            }
+            return ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 32),
+              child: Row(
+                children: [
+                  if (heading != null) ...[heading, const SizedBox(width: 20)],
+                  if (tabs != null) Flexible(child: tabs!),
+                  const Spacer(),
+                  ?action,
+                ],
+              ),
+            );
+          },
         ),
         const SizedBox(height: 12),
         child,
@@ -625,7 +652,10 @@ class _UnderTabs<T> extends StatelessWidget {
                           ),
                           if (count != null) ...[
                             const SizedBox(width: 6),
-                            Text(count, style: TextStyle(fontSize: MamType.xs, color: c.fgFaint)),
+                            Text(
+                              count,
+                              style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+                            ),
                           ],
                         ],
                       ),
@@ -655,7 +685,10 @@ class _MoreLink extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label, style: TextStyle(fontSize: MamType.sm, color: c.fgMuted)),
+          Text(
+            label,
+            style: TextStyle(fontSize: MamType.sm, color: c.fgMuted),
+          ),
           const SizedBox(width: 4),
           Icon(LucideIcons.arrowRight, size: 14, color: c.fgMuted),
         ],
@@ -681,7 +714,12 @@ class _Hint extends StatelessWidget {
           children: [
             Icon(icon, size: 16, color: c.fgFaint),
             const SizedBox(width: 10),
-            Expanded(child: Text(text, style: TextStyle(fontSize: MamType.sm, color: c.fgFaint))),
+            Expanded(
+              child: Text(
+                text,
+                style: TextStyle(fontSize: MamType.sm, color: c.fgFaint),
+              ),
+            ),
           ],
         ),
       ),
@@ -700,8 +738,7 @@ class _DashedBorder extends CustomPainter {
       ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
-    final path = Path()
-      ..addRRect(RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)).deflate(0.5));
+    final path = Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)).deflate(0.5));
     for (final metric in path.computeMetrics()) {
       for (var d = 0.0; d < metric.length; d += 7) {
         canvas.drawPath(metric.extractPath(d, d + 4), paint);
@@ -777,7 +814,10 @@ class _FoldersSection extends ConsumerWidget {
                             const SizedBox(width: 12),
                             Icon(LucideIcons.folderPlus, size: 16, color: c.fgMuted),
                             const SizedBox(width: 10),
-                            Text(l10n.searchPinAFolder, style: TextStyle(fontSize: MamType.sm, color: c.fgMuted)),
+                            Text(
+                              l10n.searchPinAFolder,
+                              style: TextStyle(fontSize: MamType.sm, color: c.fgMuted),
+                            ),
                           ],
                         ),
                       ),
@@ -786,7 +826,10 @@ class _FoldersSection extends ConsumerWidget {
                 ]),
                 if (pinned.isEmpty) ...[
                   const SizedBox(height: 12),
-                  Text(l10n.searchPinFoldersHint, style: TextStyle(fontSize: MamType.xs, color: c.fgFaint)),
+                  Text(
+                    l10n.searchPinFoldersHint,
+                    style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+                  ),
                 ],
               ],
             ),
@@ -971,7 +1014,9 @@ class _YourMediaSection extends ConsumerWidget {
     // Opens on the last tab used, unless that one is empty and the other is not.
     final last = ref.watch(_mediaTabProvider) ?? 'recent';
     final has = {'recent': recent.isNotEmpty, 'favorites': favorites.isNotEmpty};
-    final tab = has[last]! || !has[last == 'recent' ? 'favorites' : 'recent']! ? last : (last == 'recent' ? 'favorites' : 'recent');
+    final tab = has[last]! || !has[last == 'recent' ? 'favorites' : 'recent']!
+        ? last
+        : (last == 'recent' ? 'favorites' : 'recent');
     final list = tab == 'recent'
         ? [for (final r in recent) (r.asset, l10n.searchOpenedWhen(relativeAge(l10n, r.openedAt)))]
         : [for (final f in favorites) (f, l10n.searchStarred)];
@@ -987,7 +1032,10 @@ class _YourMediaSection extends ConsumerWidget {
       action: tab == 'recent'
           ? GestureDetector(
               onTap: ref.read(searchLibraryProvider.notifier).clearRecentAssets,
-              child: Text(l10n.searchClearHistory, style: TextStyle(fontSize: MamType.sm, color: context.mam.fgFaint)),
+              child: Text(
+                l10n.searchClearHistory,
+                style: TextStyle(fontSize: MamType.sm, color: context.mam.fgFaint),
+              ),
             )
           : _MoreLink(label: l10n.searchAllFavorites, onTap: () => context.go('/cloud/favorites')),
       child: list.isEmpty
@@ -1002,7 +1050,10 @@ class _YourMediaSection extends ConsumerWidget {
                   runSpacing: gap,
                   children: [
                     for (final (asset, age) in list.take(cols))
-                      SizedBox(width: w, child: _MediaTile(asset: asset, when: age)),
+                      SizedBox(
+                        width: w,
+                        child: _MediaTile(asset: asset, when: age),
+                      ),
                   ],
                 );
               },
@@ -1091,7 +1142,10 @@ class _MediaTileState extends ConsumerState<_MediaTile> {
                   ),
                 ],
               ),
-              Text(widget.when, style: TextStyle(fontSize: MamType.xs, color: c.fgFaint)),
+              Text(
+                widget.when,
+                style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+              ),
             ],
           ),
         ),
@@ -1106,7 +1160,8 @@ final _arrivalsTabProvider = NotifierProvider<_ArrivalsTab, MediaTab>(_ArrivalsT
 
 class _ArrivalsTab extends Notifier<MediaTab> {
   @override
-  MediaTab build() => MediaTab.byId(ref.read(libraryProvider).store.readPref('home.arrivals') as String?) ?? MediaTab.video;
+  MediaTab build() =>
+      MediaTab.byId(ref.read(libraryProvider).store.readPref('home.arrivals') as String?) ?? MediaTab.video;
 
   void set(MediaTab tab) {
     state = tab;
@@ -1142,7 +1197,10 @@ class _NewArrivalsSection extends ConsumerWidget {
                   style: TextStyle(fontSize: MamType.md, fontWeight: FontWeight.w500, color: c.fgMuted),
                 ),
                 const SizedBox(height: 12),
-                Text(l10n.searchLibraryEmptyText, style: TextStyle(fontSize: MamType.sm, color: c.fgFaint)),
+                Text(
+                  l10n.searchLibraryEmptyText,
+                  style: TextStyle(fontSize: MamType.sm, color: c.fgFaint),
+                ),
                 const SizedBox(height: 12),
                 MamButton.primary(
                   icon: LucideIcons.upload,
@@ -1189,7 +1247,11 @@ class _NewArrivalsSection extends ConsumerWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(width: 6, height: 6, decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle)),
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle),
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       l10n.searchAddedToday(today),
@@ -1219,7 +1281,11 @@ class _NewArrivalsSection extends ConsumerWidget {
                   runSpacing: gap,
                   children: [
                     for (final a in items.take(cols * 2))
-                      SizedBox(width: w, height: w * 9 / 16 + 62, child: CloudAssetCard(asset: a)),
+                      SizedBox(
+                        width: w,
+                        height: w * 9 / 16 + 62,
+                        child: CloudAssetCard(asset: a),
+                      ),
                   ],
                 );
               },
@@ -1248,7 +1314,8 @@ class HomeLayoutSwitch extends ConsumerWidget {
           height: 24,
           child: Text(l10n.searchStartPageLayout, style: MamType.label(context)),
         ),
-        for (final h in HomeLayout.values) NativeMenuItem(value: h, checked: h == current, label: homeLayoutLabel(l10n, h)),
+        for (final h in HomeLayout.values)
+          NativeMenuItem(value: h, checked: h == current, label: homeLayoutLabel(l10n, h)),
       ],
       child: Container(
         height: 28,
@@ -1259,7 +1326,10 @@ class HomeLayoutSwitch extends ConsumerWidget {
             Icon(LucideIcons.layoutTemplate, size: 14, color: c.fgFaint),
             if (MediaQuery.sizeOf(context).width >= 640) ...[
               const SizedBox(width: 6),
-              Text(homeLayoutLabel(l10n, current), style: TextStyle(fontSize: MamType.xs, color: c.fgFaint)),
+              Text(
+                homeLayoutLabel(l10n, current),
+                style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+              ),
             ],
           ],
         ),
@@ -1287,7 +1357,9 @@ class _PaneHeader extends StatelessWidget {
       child: Row(
         children: [
           if (icon != null) ...[Icon(icon, size: 14, color: c.fgFaint), const SizedBox(width: 8)],
-          Expanded(child: Text(title, style: MamType.label(context).copyWith(color: c.fgMuted))),
+          Expanded(
+            child: Text(title, style: MamType.label(context).copyWith(color: c.fgMuted)),
+          ),
         ],
       ),
     );
@@ -1336,7 +1408,10 @@ class _RecentSearchRows extends ConsumerWidget {
     if (recent.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Text(l10n.searchYourSearchesHere, style: TextStyle(fontSize: MamType.xs, color: c.fgFaint)),
+        child: Text(
+          l10n.searchYourSearchesHere,
+          style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+        ),
       );
     }
     return Column(
@@ -1375,7 +1450,10 @@ class _RecentSearchRows extends ConsumerWidget {
             onTap: ref.read(searchLibraryProvider.notifier).clearRecent,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              child: Text(l10n.searchClearRecent, style: TextStyle(fontSize: MamType.xs, color: c.fgFaint)),
+              child: Text(
+                l10n.searchClearRecent,
+                style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+              ),
             ),
           ),
         ),
@@ -1396,7 +1474,10 @@ class _SavedSearchRows extends ConsumerWidget {
     if (saved.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Text(l10n.searchSaveFromResults, style: TextStyle(fontSize: MamType.xs, color: c.fgFaint)),
+        child: Text(
+          l10n.searchSaveFromResults,
+          style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+        ),
       );
     }
     return Column(
@@ -1410,7 +1491,12 @@ class _SavedSearchRows extends ConsumerWidget {
                 Icon(LucideIcons.bookmark, size: 14, color: c.accent),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: MamType.sm, color: c.fg)),
+                  child: Text(
+                    s.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: MamType.sm, color: c.fg),
+                  ),
                 ),
               ],
             ),
@@ -1432,7 +1518,10 @@ class _ContinueRows extends ConsumerWidget {
     if (recent.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Text(l10n.searchOpenedHint, style: TextStyle(fontSize: MamType.xs, color: c.fgFaint)),
+        child: Text(
+          l10n.searchOpenedHint,
+          style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+        ),
       );
     }
     return Column(
@@ -1448,7 +1537,10 @@ class _ContinueRows extends ConsumerWidget {
                   width: 80,
                   child: AspectRatio(
                     aspectRatio: 16 / 9,
-                    child: ClipRRect(borderRadius: BorderRadius.circular(MamRadius.control), child: CloudThumbnail(asset: r.asset)),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(MamRadius.control),
+                      child: CloudThumbnail(asset: r.asset),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -1457,8 +1549,16 @@ class _ContinueRows extends ConsumerWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(r.asset.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: MamType.sm, color: c.fg)),
-                      Text(relativeAge(l10n, r.openedAt), style: TextStyle(fontSize: MamType.xs, color: c.fgFaint)),
+                      Text(
+                        r.asset.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: MamType.sm, color: c.fg),
+                      ),
+                      Text(
+                        relativeAge(l10n, r.openedAt),
+                        style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+                      ),
                     ],
                   ),
                 ),
@@ -1523,7 +1623,12 @@ class _DeskHomeState extends ConsumerState<_DeskHome> {
                       children: [
                         Icon(typeIcon(t), size: 16, color: typeColor(context, t)),
                         const SizedBox(width: 10),
-                        Expanded(child: Text(_photosLabel(l10n, t), style: TextStyle(fontSize: MamType.sm, color: c.fg))),
+                        Expanded(
+                          child: Text(
+                            _photosLabel(l10n, t),
+                            style: TextStyle(fontSize: MamType.sm, color: c.fg),
+                          ),
+                        ),
                         count(quickSearch(type: t)),
                       ],
                     ),
@@ -1542,7 +1647,12 @@ class _DeskHomeState extends ConsumerState<_DeskHome> {
                     children: [
                       Icon(LucideIcons.film, size: 16, color: c.warn),
                       const SizedBox(width: 10),
-                      Expanded(child: Text(l10n.searchVideoWithoutProxy, style: TextStyle(fontSize: MamType.sm, color: c.fg))),
+                      Expanded(
+                        child: Text(
+                          l10n.searchVideoWithoutProxy,
+                          style: TextStyle(fontSize: MamType.sm, color: c.fg),
+                        ),
+                      ),
                       count(noProxy, warn: true),
                     ],
                   ),
@@ -1554,7 +1664,12 @@ class _DeskHomeState extends ConsumerState<_DeskHome> {
                     children: [
                       Icon(LucideIcons.calendarClock, size: 16, color: c.fgFaint),
                       const SizedBox(width: 10),
-                      Expanded(child: Text(l10n.searchAddedTodayLabel, style: TextStyle(fontSize: MamType.sm, color: c.fg))),
+                      Expanded(
+                        child: Text(
+                          l10n.searchAddedTodayLabel,
+                          style: TextStyle(fontSize: MamType.sm, color: c.fg),
+                        ),
+                      ),
                       count(today),
                     ],
                   ),
@@ -1598,7 +1713,12 @@ class _DeskHomeState extends ConsumerState<_DeskHome> {
                 child: shelf.isLoading
                     ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
                     : (shelf.value ?? const []).isEmpty
-                    ? Center(child: Text(l10n.searchNothingHereYet, style: TextStyle(fontSize: MamType.sm, color: c.fgFaint)))
+                    ? Center(
+                        child: Text(
+                          l10n.searchNothingHereYet,
+                          style: TextStyle(fontSize: MamType.sm, color: c.fgFaint),
+                        ),
+                      )
                     : SingleChildScrollView(
                         padding: EdgeInsets.all(width >= 768 ? 16 : 12),
                         child: LayoutBuilder(
@@ -1611,7 +1731,11 @@ class _DeskHomeState extends ConsumerState<_DeskHome> {
                               runSpacing: gap,
                               children: [
                                 for (final a in shelf.value!.take(24))
-                                  SizedBox(width: w, height: w * 9 / 16 + 62, child: CloudAssetCard(asset: a)),
+                                  SizedBox(
+                                    width: w,
+                                    height: w * 9 / 16 + 62,
+                                    child: CloudAssetCard(asset: a),
+                                  ),
                               ],
                             );
                           },
@@ -1693,9 +1817,13 @@ class _FocusHome extends ConsumerWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(child: pane(l10n.searchRecentSearches, LucideIcons.clock, const _RecentSearchRows(limit: 6))),
+                      Expanded(
+                        child: pane(l10n.searchRecentSearches, LucideIcons.clock, const _RecentSearchRows(limit: 6)),
+                      ),
                       const SizedBox(width: 16),
-                      Expanded(child: pane(l10n.searchSavedSearches, LucideIcons.bookmark, const _SavedSearchRows(limit: 6))),
+                      Expanded(
+                        child: pane(l10n.searchSavedSearches, LucideIcons.bookmark, const _SavedSearchRows(limit: 6)),
+                      ),
                     ],
                   )
                 else ...[
@@ -1722,7 +1850,10 @@ class _FocusHome extends ConsumerWidget {
                         runSpacing: 12,
                         children: [
                           for (final r in recent.take(6))
-                            SizedBox(width: w, child: _MediaTile(asset: r.asset, when: '')),
+                            SizedBox(
+                              width: w,
+                              child: _MediaTile(asset: r.asset, when: ''),
+                            ),
                         ],
                       );
                     },
@@ -1784,7 +1915,12 @@ class _NewsroomHomeState extends ConsumerState<_NewsroomHome> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: MamType.xs, color: c.fgMuted)),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: MamType.xs, color: c.fgMuted),
+                    ),
                     Text(
                       !_countKnown(ref, s) ? '…' : (n == null ? '—' : '$n'),
                       style: MamType.mono(size: 20, weight: FontWeight.w600, color: hot ? c.warn : c.fg),
@@ -1800,9 +1936,22 @@ class _NewsroomHomeState extends ConsumerState<_NewsroomHome> {
 
     final tiles = [
       tile(l10n.searchAddedTodayLabel, LucideIcons.calendarClock, quickSearch(created: 'today', sort: SortKey.newest)),
-      tile(l10n.searchVideoToday, LucideIcons.film, quickSearch(type: MediaTab.video, created: 'today', sort: SortKey.newest)),
-      tile(l10n.searchPhotosToday, LucideIcons.image, quickSearch(type: MediaTab.image, created: 'today', sort: SortKey.newest)),
-      tile(l10n.searchVideoWithoutProxy, LucideIcons.film, quickSearch(type: MediaTab.video, has: const ['no-proxy']), warn: true),
+      tile(
+        l10n.searchVideoToday,
+        LucideIcons.film,
+        quickSearch(type: MediaTab.video, created: 'today', sort: SortKey.newest),
+      ),
+      tile(
+        l10n.searchPhotosToday,
+        LucideIcons.image,
+        quickSearch(type: MediaTab.image, created: 'today', sort: SortKey.newest),
+      ),
+      tile(
+        l10n.searchVideoWithoutProxy,
+        LucideIcons.film,
+        quickSearch(type: MediaTab.video, has: const ['no-proxy']),
+        warn: true,
+      ),
     ];
     final cols = width >= 1024 ? 4 : 2;
     return Column(
@@ -1819,7 +1968,10 @@ class _NewsroomHomeState extends ConsumerState<_NewsroomHome> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l10n.searchTodaysDesk, style: TextStyle(fontSize: MamType.md, fontWeight: FontWeight.w600, color: c.fg)),
+                    Text(
+                      l10n.searchTodaysDesk,
+                      style: TextStyle(fontSize: MamType.md, fontWeight: FontWeight.w600, color: c.fg),
+                    ),
                     Text(
                       MaterialLocalizations.of(context).formatFullDate(DateTime.now()),
                       style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
@@ -1839,7 +1991,11 @@ class _NewsroomHomeState extends ConsumerState<_NewsroomHome> {
           child: LayoutBuilder(
             builder: (context, box) {
               final w = (box.maxWidth - (cols - 1) * 8) / cols;
-              return Wrap(spacing: 8, runSpacing: 8, children: [for (final t in tiles) SizedBox(width: w, child: t)]);
+              return Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [for (final t in tiles) SizedBox(width: w, child: t)],
+              );
             },
           ),
         ),
@@ -1887,7 +2043,10 @@ class _NewsroomHomeState extends ConsumerState<_NewsroomHome> {
                           ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
                           : (latest.value ?? const []).isEmpty
                           ? Center(
-                              child: Text(l10n.searchNothingIngested, style: TextStyle(fontSize: MamType.sm, color: c.fgFaint)),
+                              child: Text(
+                                l10n.searchNothingIngested,
+                                style: TextStyle(fontSize: MamType.sm, color: c.fgFaint),
+                              ),
                             )
                           : ListView.builder(
                               itemCount: latest.value!.length,
@@ -1910,9 +2069,15 @@ class _NewsroomHomeState extends ConsumerState<_NewsroomHome> {
                                       ),
                                       const SizedBox(width: 10),
                                       Expanded(
-                                        child: Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: MamType.sm, color: c.fg)),
+                                        child: Text(
+                                          a.name,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(fontSize: MamType.sm, color: c.fg),
+                                        ),
                                       ),
-                                      if (a.durationSec > 0) Text(formatClock(a.durationSec), style: MamType.mono(color: c.fgMuted)),
+                                      if (a.durationSec > 0)
+                                        Text(formatClock(a.durationSec), style: MamType.mono(color: c.fgMuted)),
                                       const SizedBox(width: 16),
                                       SizedBox(
                                         width: 90,

@@ -21,7 +21,10 @@ class HeroSearchShown extends Notifier<bool> {
   @override
   bool build() => false;
 
-  void set(bool shown) => state = shown;
+  void set(bool shown) {
+    // (The app may be gone by the time a page that left says so.)
+    if (ref.mounted) state = shown;
+  }
 }
 
 enum _Icon { token, recent, saved }
@@ -159,8 +162,7 @@ class _OmniboxState extends ConsumerState<Omnibox> {
   }
 
   bool get _visual =>
-      ref.read(visualSearchProvider) &&
-      (_visualPick ?? (!widget.hero && ref.read(cloudSearchProvider).search.visual));
+      ref.read(visualSearchProvider) && (_visualPick ?? (!widget.hero && ref.read(cloudSearchProvider).search.visual));
 
   void _submit([String? text]) {
     final search = ref.read(cloudSearchProvider.notifier);
@@ -287,14 +289,8 @@ class _OmniboxState extends ConsumerState<Omnibox> {
     final focused = _focus.hasFocus;
     final open = _portal.isShowing;
 
-    Widget iconButton(IconData icon, String tip, VoidCallback onTap, {bool on = false, double? size}) => _BoxButton(
-      icon: icon,
-      tooltip: tip,
-      onTap: onTap,
-      on: on,
-      size: size ?? (hero ? 36 : 28),
-      hoverFill: true,
-    );
+    Widget iconButton(IconData icon, String tip, VoidCallback onTap, {bool on = false, double? size}) =>
+        _BoxButton(icon: icon, tooltip: tip, onTap: onTap, on: on, size: size ?? (hero ? 36 : 28), hoverFill: true);
 
     final field = Container(
       height: widget.height ?? (hero ? 56 : (desktop ? 36 : 40)),
@@ -344,9 +340,7 @@ class _OmniboxState extends ConsumerState<Omnibox> {
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-                  hintText: visual
-                      ? l10n.searchDescribeScene
-                      : (widget.placeholder ?? l10n.searchOmniboxPlaceholder),
+                  hintText: visual ? l10n.searchDescribeScene : (widget.placeholder ?? l10n.searchOmniboxPlaceholder),
                   hintStyle: TextStyle(fontSize: hero ? MamType.lg : MamType.md, color: c.fgFaint),
                 ),
                 onSubmitted: (_) => _submit(),
@@ -365,21 +359,19 @@ class _OmniboxState extends ConsumerState<Omnibox> {
                 _focus.requestFocus();
               },
             ),
-          if (!hero) Container(width: 1, height: 20, margin: const EdgeInsets.symmetric(horizontal: 2), color: c.lineStrong),
+          if (!hero)
+            Container(width: 1, height: 20, margin: const EdgeInsets.symmetric(horizontal: 2), color: c.lineStrong),
           if (canVisual)
-            iconButton(
-              LucideIcons.scanFace,
-              visual ? l10n.searchVisualOnTip : l10n.searchVisualTip,
-              () {
-                setState(() => _visualPick = !visual);
-                _focus.requestFocus();
-              },
-              on: visual,
-            ),
+            iconButton(LucideIcons.scanFace, visual ? l10n.searchVisualOnTip : l10n.searchVisualTip, () {
+              setState(() => _visualPick = !visual);
+              _focus.requestFocus();
+            }, on: visual),
           if (engine != null)
             iconButton(
               LucideIcons.paperclip,
-              engine == MediaEngine.fingerprint ? l10n.searchFindByMediaFingerprintTip : l10n.searchFindByMediaVisualTip,
+              engine == MediaEngine.fingerprint
+                  ? l10n.searchFindByMediaFingerprintTip
+                  : l10n.searchFindByMediaVisualTip,
               () => unawaited(findByMedia(context, ref)),
             ),
           if (hero) ...[
@@ -425,48 +417,57 @@ class _OmniboxState extends ConsumerState<Omnibox> {
         child: TapRegion(
           groupId: _focus,
           child: Material(
-            color: c.surface2,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(widget.hero ? 10 : MamRadius.menu),
-              side: BorderSide(color: c.lineStrong),
-            ),
-            shadowColor: Colors.black54,
-            elevation: 12,
-            clipBehavior: Clip.antiAlias,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.6),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final (i, s) in list.indexed) _row(context, s, i == _active, () => setState(() => _active = i)),
-                    if (value.isEmpty)
-                      Container(
-                        decoration: BoxDecoration(
-                          border: list.isEmpty ? null : Border(top: BorderSide(color: c.line)),
+            type: MaterialType.transparency,
+            child: Container(
+              decoration: BoxDecoration(
+                color: c.surface2,
+                borderRadius: BorderRadius.circular(widget.hero ? 10 : MamRadius.menu),
+                border: Border.all(color: c.lineStrong),
+                boxShadow: c.shadowPop,
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.6),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (i, s) in list.indexed)
+                        _row(context, s, i == _active, () => setState(() => _active = i)),
+                      if (value.isEmpty)
+                        Container(
+                          decoration: BoxDecoration(
+                            border: list.isEmpty ? null : Border(top: BorderSide(color: c.line)),
+                          ),
+                          padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(l10n.searchTips, style: MamType.label(context)),
+                              const SizedBox(height: 4),
+                              Wrap(
+                                spacing: 4,
+                                runSpacing: 4,
+                                children: [
+                                  for (final h in tokenHelp.take(9))
+                                    _TipChip(
+                                      help: h,
+                                      onTap: () {
+                                        _text
+                                          ..text = '${h.key}:'
+                                          ..selection = TextSelection.collapsed(offset: h.key.length + 1);
+                                        _focus.requestFocus();
+                                      },
+                                    ),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
-                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(l10n.searchTips, style: MamType.label(context)),
-                            const SizedBox(height: 4),
-                            Wrap(
-                              spacing: 4,
-                              runSpacing: 4,
-                              children: [for (final h in tokenHelp.take(9)) _TipChip(help: h, onTap: () {
-                                _text
-                                  ..text = '${h.key}:'
-                                  ..selection = TextSelection.collapsed(offset: h.key.length + 1);
-                                _focus.requestFocus();
-                              })],
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -497,7 +498,11 @@ class _OmniboxState extends ConsumerState<Omnibox> {
                   child: switch (s.icon) {
                     _Icon.saved => Icon(LucideIcons.bookmark, size: 14, color: fg),
                     _Icon.recent => Icon(LucideIcons.clock, size: 14, color: fg),
-                    _Icon.token => Text('⌁', textAlign: TextAlign.center, style: MamType.mono(size: 12, color: fg)),
+                    _Icon.token => Text(
+                      '⌁',
+                      textAlign: TextAlign.center,
+                      style: MamType.mono(size: 12, color: fg),
+                    ),
                   },
                 ),
               ),
@@ -513,9 +518,8 @@ class _OmniboxState extends ConsumerState<Omnibox> {
                 ),
               ),
               if (s.hint != null && s.hint!.isNotEmpty) ...[
-                const Spacer(),
                 const SizedBox(width: 12),
-                Flexible(
+                Expanded(
                   child: Text(
                     s.hint!,
                     maxLines: 1,
@@ -565,7 +569,10 @@ class _TipChipState extends State<_TipChip> {
               borderRadius: BorderRadius.circular(MamRadius.control),
               border: Border.all(color: _hover ? c.accent : c.lineStrong),
             ),
-            child: Text(widget.help.example, style: MamType.mono(size: MamType.xs, color: _hover ? c.fg : c.fgMuted)),
+            child: Text(
+              widget.help.example,
+              style: MamType.mono(size: MamType.xs, color: _hover ? c.fg : c.fgMuted),
+            ),
           ),
         ),
       ),
@@ -716,9 +723,7 @@ class _BoxButtonState extends State<_BoxButton> {
               width: widget.size,
               height: widget.size,
               decoration: BoxDecoration(
-                color: widget.on
-                    ? c.accent.withValues(alpha: 0.15)
-                    : (_hover && widget.hoverFill ? c.surface4 : null),
+                color: widget.on ? c.accent.withValues(alpha: 0.15) : (_hover && widget.hoverFill ? c.surface4 : null),
                 borderRadius: BorderRadius.circular(MamRadius.control),
               ),
               child: Icon(

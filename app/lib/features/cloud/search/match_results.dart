@@ -54,7 +54,10 @@ class _Score extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        Text('$value%', style: MamType.mono(size: MamType.xs, weight: FontWeight.w600, color: c.fg)),
+        Text(
+          '$value%',
+          style: MamType.mono(size: MamType.xs, weight: FontWeight.w600, color: c.fg),
+        ),
       ],
     );
   }
@@ -265,7 +268,10 @@ class _MatchResultsState extends ConsumerState<MatchResults> {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(l10n.searchMinimumMatch, style: TextStyle(fontSize: MamType.xs, color: c.fgMuted)),
+                      Text(
+                        l10n.searchMinimumMatch,
+                        style: TextStyle(fontSize: MamType.xs, color: c.fgMuted),
+                      ),
                       const SizedBox(width: 6),
                       MamMenuButton<int>(
                         tooltip: l10n.searchMinimumMatch,
@@ -289,7 +295,12 @@ class _MatchResultsState extends ConsumerState<MatchResults> {
                           ),
                           child: Row(
                             children: [
-                              Expanded(child: Text('${m.minimumMatch}%', style: TextStyle(fontSize: MamType.sm, color: c.fg))),
+                              Expanded(
+                                child: Text(
+                                  '${m.minimumMatch}%',
+                                  style: TextStyle(fontSize: MamType.sm, color: c.fg),
+                                ),
+                              ),
                               Icon(LucideIcons.chevronDown, size: 12, color: c.fgFaint),
                             ],
                           ),
@@ -329,7 +340,11 @@ class _MatchResultsState extends ConsumerState<MatchResults> {
                       ),
                     ),
                   ),
-                  MamButton(icon: LucideIcons.upload, label: l10n.searchNewSearch, onPressed: () => unawaited(_newSearch())),
+                  MamButton(
+                    icon: LucideIcons.upload,
+                    label: l10n.searchNewSearch,
+                    onPressed: () => unawaited(_newSearch()),
+                  ),
                 ],
                 MamButton(
                   icon: LucideIcons.arrowLeft,
@@ -353,7 +368,10 @@ class _MatchResultsState extends ConsumerState<MatchResults> {
                     (l10n.searchAssets, '${sum.assets}'),
                     (l10n.searchMatches, '${sum.segments}'),
                     (l10n.searchMatchedTime, _clock(sum.matchedTime)),
-                    (visual ? l10n.searchAverageSimilarity : l10n.searchAverageMatch, '${sum.average.toStringAsFixed(0)}%'),
+                    (
+                      visual ? l10n.searchAverageSimilarity : l10n.searchAverageMatch,
+                      '${sum.average.toStringAsFixed(0)}%',
+                    ),
                     (l10n.searchStrongMatches, '${sum.strong}'),
                   ];
                   final cols = box.maxWidth >= 640 ? 5 : 2;
@@ -371,7 +389,10 @@ class _MatchResultsState extends ConsumerState<MatchResults> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(label, style: MamType.label(context)),
-                              Text(value, style: MamType.mono(size: MamType.md, weight: FontWeight.w600, color: c.fg)),
+                              Text(
+                                value,
+                                style: MamType.mono(size: MamType.md, weight: FontWeight.w600, color: c.fg),
+                              ),
                             ],
                           ),
                         ),
@@ -384,7 +405,13 @@ class _MatchResultsState extends ConsumerState<MatchResults> {
       ),
     );
 
-    Widget page(Widget body) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [header, Expanded(child: body)]);
+    Widget page(Widget body) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        header,
+        Expanded(child: body),
+      ],
+    );
 
     if (m.busy) {
       return page(
@@ -438,7 +465,11 @@ class _MatchResultsState extends ConsumerState<MatchResults> {
                   style: TextStyle(fontSize: MamType.md, fontWeight: FontWeight.w600, color: c.fg),
                 ),
                 const SizedBox(height: 4),
-                Text(m.error ?? '', textAlign: TextAlign.center, style: TextStyle(fontSize: MamType.sm, color: c.fgFaint)),
+                Text(
+                  m.error ?? '',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: MamType.sm, color: c.fgFaint),
+                ),
               ],
             ),
           ),
@@ -488,7 +519,8 @@ class _MatchResultsState extends ConsumerState<MatchResults> {
     final phone = width < 768;
     final twoUp = origin != null && !phone;
     void select(MatchedAsset a, [MatchSegment? s]) => setState(() => _pick = (a.asset.id, (s ?? a.segments.first).key));
-    void open(double at) => unawaited(context.push('/cloud/asset/${current.asset.id}?t=${at.toStringAsFixed(3)}', extra: current.asset));
+    void open(double at) =>
+        unawaited(context.push('/cloud/asset/${current.asset.id}?t=${at.toStringAsFixed(3)}', extra: current.asset));
 
     final aside = Container(
       width: phone ? null : 320,
@@ -530,7 +562,10 @@ class _MatchResultsState extends ConsumerState<MatchResults> {
                               width: 80,
                               height: 44,
                               clipBehavior: Clip.antiAlias,
-                              decoration: BoxDecoration(color: c.surface3, borderRadius: BorderRadius.circular(MamRadius.control)),
+                              decoration: BoxDecoration(
+                                color: c.surface3,
+                                borderRadius: BorderRadius.circular(MamRadius.control),
+                              ),
                               child: CloudThumbnail(asset: x.asset),
                             ),
                             const SizedBox(width: 10),
@@ -578,7 +613,12 @@ class _MatchResultsState extends ConsumerState<MatchResults> {
         Row(
           children: [
             Expanded(
-              child: Text(caption, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: MamType.xs, color: c.fgMuted)),
+              child: Text(
+                caption,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: MamType.xs, color: c.fgMuted),
+              ),
             ),
             if (time != null) Text(time, style: tc),
           ],
@@ -596,10 +636,13 @@ class _MatchResultsState extends ConsumerState<MatchResults> {
     );
     final sourceMedia = switch (origin) {
       FileOrigin(:final file, :final isImage) when isImage => Image.file(file, fit: BoxFit.contain),
-      _ => _src == null ? const Center(child: CircularProgressIndicator(strokeWidth: 2)) : _src!.player.buildView(context),
+      _ =>
+        _src == null ? const Center(child: CircularProgressIndicator(strokeWidth: 2)) : _src!.player.buildView(context),
     };
     final libMedia = current.asset.isVideo || current.asset.kind == CloudMediaKind.audio
-        ? (_lib == null ? const Center(child: CircularProgressIndicator(strokeWidth: 2)) : _lib!.player.buildView(context))
+        ? (_lib == null
+              ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
+              : _lib!.player.buildView(context))
         : CloudThumbnail(asset: current.asset, fit: BoxFit.contain);
     final compare = ListView(
       children: [
@@ -612,11 +655,12 @@ class _MatchResultsState extends ConsumerState<MatchResults> {
           child: Row(
             children: [
               Pill(
-                label: '${segment.score}% · ${switch (q) {
-                  MatchQuality.strong => l10n.searchStrong,
-                  MatchQuality.good => l10n.searchGood,
-                  MatchQuality.weak => l10n.searchWeak,
-                }}',
+                label:
+                    '${segment.score}% · ${switch (q) {
+                      MatchQuality.strong => l10n.searchStrong,
+                      MatchQuality.good => l10n.searchGood,
+                      MatchQuality.weak => l10n.searchWeak,
+                    }}',
                 color: qualityColor(context, segment.score),
               ),
               const SizedBox(width: 8),
@@ -644,46 +688,50 @@ class _MatchResultsState extends ConsumerState<MatchResults> {
                   ],
                 ),
               ),
-              Wrap(
-                spacing: 4,
-                children: [
-                  MamButton(
-                    icon: LucideIcons.externalLink,
-                    label: l10n.searchOpen,
-                    size: MamButtonSize.sm,
-                    tooltip: l10n.searchOpenAtMoment,
-                    onPressed: () => open(segment.libStart),
-                  ),
-                  if ((current.asset.binId ?? 0) > 0)
+              Flexible(
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  runSpacing: 4,
+                  spacing: 4,
+                  children: [
                     MamButton(
-                      icon: LucideIcons.folderOpen,
-                      label: l10n.searchShowInFolder,
+                      icon: LucideIcons.externalLink,
+                      label: l10n.searchOpen,
+                      size: MamButtonSize.sm,
+                      tooltip: l10n.searchOpenAtMoment,
+                      onPressed: () => open(segment.libStart),
+                    ),
+                    if ((current.asset.binId ?? 0) > 0)
+                      MamButton(
+                        icon: LucideIcons.folderOpen,
+                        label: l10n.searchShowInFolder,
+                        size: MamButtonSize.sm,
+                        variant: MamButtonVariant.ghost,
+                        onPressed: () => context.go('/cloud?bin=${current.asset.binId}'),
+                      ),
+                    MamButton(
+                      icon: LucideIcons.bookmark,
+                      label: l10n.searchLogMatch,
                       size: MamButtonSize.sm,
                       variant: MamButtonVariant.ghost,
-                      onPressed: () => context.go('/cloud?bin=${current.asset.binId}'),
+                      tooltip: l10n.searchLogMatchTip,
+                      onPressed: () => unawaited(_logMatch(current, segment, m.source)),
                     ),
-                  MamButton(
-                    icon: LucideIcons.bookmark,
-                    label: l10n.searchLogMatch,
-                    size: MamButtonSize.sm,
-                    variant: MamButtonVariant.ghost,
-                    tooltip: l10n.searchLogMatchTip,
-                    onPressed: () => unawaited(_logMatch(current, segment, m.source)),
-                  ),
-                  MamButton.icon(
-                    icon: LucideIcons.copy,
-                    tooltip: l10n.searchCopyTimecodes,
-                    variant: MamButtonVariant.ghost,
-                    size: MamButtonSize.sm,
-                    onPressed: () {
-                      final text =
-                          '${current.asset.id}\t${timecode(segment.libStart, fps)} - ${timecode(segment.libEnd, fps)}'
-                          '${segment.srcStart != null ? '\t${l10n.searchSourceWord} ${timecode(srcAt, fps)}' : ''}';
-                      unawaited(Clipboard.setData(ClipboardData(text: text)));
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.searchTimecodesCopied)));
-                    },
-                  ),
-                ],
+                    MamButton.icon(
+                      icon: LucideIcons.copy,
+                      tooltip: l10n.searchCopyTimecodes,
+                      variant: MamButtonVariant.ghost,
+                      size: MamButtonSize.sm,
+                      onPressed: () {
+                        final text =
+                            '${current.asset.id}\t${timecode(segment.libStart, fps)} - ${timecode(segment.libEnd, fps)}'
+                            '${segment.srcStart != null ? '\t${l10n.searchSourceWord} ${timecode(srcAt, fps)}' : ''}';
+                        unawaited(Clipboard.setData(ClipboardData(text: text)));
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.searchTimecodesCopied)));
+                      },
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -757,7 +805,13 @@ class _MatchResultsState extends ConsumerState<MatchResults> {
               _matchRow(
                 context,
                 header: true,
-                cells: ['#', visual ? l10n.searchSimilarity : l10n.searchMatch, l10n.searchLibraryInOut, l10n.searchSourceIn, l10n.filterDuration],
+                cells: [
+                  '#',
+                  visual ? l10n.searchSimilarity : l10n.searchMatch,
+                  l10n.searchLibraryInOut,
+                  l10n.searchSourceIn,
+                  l10n.filterDuration,
+                ],
               ),
               for (final (i, s) in current.segments.indexed)
                 Material(
@@ -792,7 +846,10 @@ class _MatchResultsState extends ConsumerState<MatchResults> {
         key: const ValueKey('match-results'),
         direction: phone ? Axis.vertical : Axis.horizontal,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [aside, Expanded(child: compare)],
+        children: [
+          aside,
+          Expanded(child: compare),
+        ],
       ),
     );
   }
@@ -812,7 +869,9 @@ class _MatchResultsState extends ConsumerState<MatchResults> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: end ? TextAlign.end : TextAlign.start,
-              style: header ? head : MamType.mono(size: MamType.xs, color: i == 2 ? c.fg : (i == 0 ? c.fgFaint : c.fgMuted)),
+              style: header
+                  ? head
+                  : MamType.mono(size: MamType.xs, color: i == 2 ? c.fg : (i == 0 ? c.fgFaint : c.fgMuted)),
             );
       return expand ? Expanded(child: child) : SizedBox(width: width, child: child);
     }

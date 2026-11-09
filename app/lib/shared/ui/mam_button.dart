@@ -188,10 +188,13 @@ class _MamButtonState extends State<MamButton> {
       padding: padding,
       decoration: BoxDecoration(
         color: bg,
-        gradient: gloss,
         borderRadius: BorderRadius.circular(MamRadius.button),
         boxShadow: enabled ? shadow : const [],
       ),
+      // The gloss over the fill (a decoration's gradient would replace its colour).
+      foregroundDecoration: gloss == null
+          ? null
+          : BoxDecoration(gradient: gloss, borderRadius: BorderRadius.circular(MamRadius.button)),
       child: content,
     );
     button = Opacity(opacity: enabled ? 1 : 0.4, child: button);

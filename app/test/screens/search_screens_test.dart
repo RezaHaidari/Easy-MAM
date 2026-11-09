@@ -62,9 +62,11 @@ void main() {
     // Words and filters: the chips, the names tip, Save search.
     'search-filters': (tester, c, idle) async {
       go(tester, '/search');
-      await c
-          .read(cloudSearchProvider.notifier)
-          .go(const SearchState(q: 'clip', type: MediaTab.video, res: 'uhd', created: '7d', has: ['proxy'], dur: '60-600'));
+      unawaited(
+        c
+            .read(cloudSearchProvider.notifier)
+            .go(const SearchState(q: 'clip', type: MediaTab.video, res: 'uhd', created: '7d', has: ['proxy'], dur: '60-600')),
+      );
       await idle();
     },
     // The panel's customise mode with one section hidden.
@@ -78,7 +80,7 @@ void main() {
     },
     'search-noresults': (tester, c, idle) async {
       go(tester, '/search');
-      await c.read(cloudSearchProvider.notifier).go(const SearchState(q: 'zebra', type: MediaTab.video));
+      unawaited(c.read(cloudSearchProvider.notifier).go(const SearchState(q: 'zebra', type: MediaTab.video)));
       await idle();
     },
     // The search box's suggestions and tips.
@@ -154,12 +156,15 @@ void main() {
             }
           }
 
-          for (var i = 0; i < 100 && c.read(cloudAccountProvider).phase != CloudPhase.signedOut; i++) {
-            await idle(steps: 1);
+          final signIn = find.widgetWithText(FilledButton, 'Sign in');
+          for (var i = 0; i < 300 && signIn.evaluate().isEmpty; i++) {
+            await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+            await tester.pump(const Duration(milliseconds: 20));
           }
-          await tester.tap(find.widgetWithText(FilledButton, 'Sign in').first);
-          for (var i = 0; i < 100 && !c.read(cloudAccountProvider).signedIn; i++) {
-            await idle(steps: 1);
+          await tester.tap(signIn.first);
+          for (var i = 0; i < 300 && !c.read(cloudAccountProvider).signedIn; i++) {
+            await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+            await tester.pump(const Duration(milliseconds: 20));
           }
           await step(tester, c, idle);
           await idle();
