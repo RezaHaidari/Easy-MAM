@@ -22,6 +22,7 @@ import '../library/library_controller.dart';
 import '../library/media_import.dart';
 import 'cloud_account.dart';
 import 'cloud_actions.dart';
+import 'upload_dialog.dart';
 import 'cloud_clipboard.dart';
 import '../../data/cloud/cloud_api_more.dart';
 import '../../data/cloud/cloud_api_features.dart';
@@ -368,6 +369,11 @@ class _CloudPageState extends ConsumerState<CloudPage> {
 
   Future<void> _upload({CloudBin? into}) async {
     final target = into ?? _path.lastOrNull;
+    // Desktops: the upload dialog (files, folders, a destination), as on the web.
+    if (isDesktopPlatform) {
+      await showUploadDialog(context, folder: target == null ? null : (target.id, target.name));
+      return;
+    }
     final pick = await pickMedia(context);
     if (pick.isEmpty || !mounted) return;
     await uploadPickToCloud(

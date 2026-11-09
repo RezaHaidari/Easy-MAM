@@ -17,6 +17,8 @@ import 'dart:io';
 
 import 'cloud_account.dart';
 import 'cloud_uploads.dart';
+import 'upload_dialog.dart';
+import '../../app/theme.dart' show isDesktopPlatform;
 import 'widgets/cloud_widgets.dart';
 
 /// Sends library [items] to the cloud: into the default folder, or ([choose]) one the
@@ -98,6 +100,11 @@ Future<void> uploadPickToCloud(BuildContext context, ProviderContainer c, MediaP
   if (!c.read(cloudAccountProvider).signedIn) {
     router.go('/cloud');
     messenger.showSnackBar(SnackBar(content: Text(l10n.cloudSignInToUpload)));
+    return;
+  }
+  // Files and folders from disk: the upload dialog, as on the web (Photos items go below).
+  if (pick.assets.isEmpty && isDesktopPlatform) {
+    await showUploadDialog(context, paths: pick.paths, folder: into);
     return;
   }
   final destination = into ?? await chooseCloudFolder(context);

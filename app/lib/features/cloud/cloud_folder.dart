@@ -106,11 +106,13 @@ class CloudFolder extends Notifier<CloudFolderState> {
     final generation = ++_generation;
     state = state.copyWith(loading: true, error: () => null);
     try {
-      final bins = await _api.bins(parent: folder.id);
+      final api = _api;
+      final bins = await api.bins(parent: folder.id);
+      if (!ref.mounted) return;
       // The top holds folders; files live in folders (some servers list none there).
       final page = folder.id == null
-          ? await _api.assets(0).catchError((Object _) => const CloudPage(assets: [], total: 0, page: 0))
-          : await _api.assets(folder.id!, binName: folder.name);
+          ? await api.assets(0).catchError((Object _) => const CloudPage(assets: [], total: 0, page: 0))
+          : await api.assets(folder.id!, binName: folder.name);
       if (!ref.mounted || generation != _generation) return;
       _page = 0;
       bins.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
