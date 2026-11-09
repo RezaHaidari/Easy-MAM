@@ -50,6 +50,7 @@ class CloudFavorites extends Notifier<List<CloudAsset>> {
 
   /// [a] as the server describes it (what [CloudAsset.fromJson] reads back).
   static JsonMap snapshot(CloudAsset a) => {
+    ...a.raw,
     'id_asset': a.id,
     'name': a.name,
     'type': switch (a.kind) {

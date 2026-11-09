@@ -3139,5 +3139,803 @@
   "playerPreviousMoment": "Previous moment",
   "playerNextMoment": "Next moment",
   "timelineShowInScript": "Show in the script",
-  "playerPreviewSource": "Preview"
+  "playerPreviewSource": "Preview",
+  "libShowColumns": "Show columns",
+  "libResetColumns": "Reset columns",
+  "libSortAscending": "Sort ascending",
+  "libSortDescending": "Sort descending",
+  "libClearSort": "Clear sort",
+  "libMoveLeft": "Move left",
+  "libMoveRight": "Move right",
+  "libHideN": "Hide {cName}",
+  "@libHideN": {
+    "placeholders": {
+      "cName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libAtLeastOneColumnStaysVisible": "At least one column stays visible",
+  "libCopy": "Copy",
+  "libCopyCell": "Copy cell",
+  "libCopyNRows": "Copy {count} rows",
+  "@libCopyNRows": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCopyRow": "Copy row",
+  "libTable": "Table",
+  "libClickToSortRightClickFor": "Click to sort · right-click for columns",
+  "libRightClickForColumns": "Right-click for columns",
+  "libFolderName": "Folder name",
+  "libView": "View",
+  "libGrid": "Grid",
+  "libPhotoWall": "Photo wall",
+  "libList": "List",
+  "libSortBy": "Sort by",
+  "libThumbnailSize": "Thumbnail size",
+  "libShowNamesUnderThumbnails": "Show names under thumbnails",
+  "libSelectAll": "Select all",
+  "libClearSelection": "Clear selection",
+  "libHidePreviewPanel": "Hide preview panel",
+  "libShowPreviewPanel": "Show preview panel",
+  "libDownload": "Download",
+  "libFavorite": "Favorite",
+  "libMove": "Move",
+  "libCopyTo": "Copy to",
+  "libDelete": "Delete",
+  "libLoadingMore": "Loading more…",
+  "libLoadMore": "Load more",
+  "libAllNResultsShown": "All {loaded} results shown",
+  "@libAllNResultsShown": {
+    "placeholders": {
+      "loaded": {
+        "type": "Object"
+      }
+    }
+  },
+  "libThumbnail": "Thumbnail",
+  "libName": "Name",
+  "libMediaId": "Media ID",
+  "libType": "Type",
+  "libDuration": "Duration",
+  "libResolution": "Resolution",
+  "libFps": "FPS",
+  "libFormat": "Format",
+  "libSize": "Size",
+  "libCreated": "Created",
+  "libCreatedBy": "Created by",
+  "libBestMatch": "Best match",
+  "libDefaultOrder": "Default order",
+  "libNewestFirst": "Newest first",
+  "libOldestFirst": "Oldest first",
+  "libNameAZ": "Name A–Z",
+  "libNameZA": "Name Z–A",
+  "libLongestFirst": "Longest first",
+  "libShortestFirst": "Shortest first",
+  "libLargestFileFirst": "Largest file first",
+  "libSearching": "Searching…",
+  "libNResults": "{_thousandsTotal} results",
+  "@libNResults": {
+    "placeholders": {
+      "_thousandsTotal": {
+        "type": "Object"
+      }
+    }
+  },
+  "libNResults2": "{total} results",
+  "@libNResults2": {
+    "placeholders": {
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "libSort": "Sort",
+  "libTheServerRanksSearchResultsSorting": "The server ranks search results; sorting applies to the {loaded} results loaded so far.",
+  "@libTheServerRanksSearchResultsSorting": {
+    "placeholders": {
+      "loaded": {
+        "type": "Object"
+      }
+    }
+  },
+  "libGrid2": "Grid (1)",
+  "libPhotoWall2": "Photo wall (2)",
+  "libList2": "List (3)",
+  "libFilmstrip": "Filmstrip (4)",
+  "libHidePreviewI": "Hide preview (I)",
+  "libShowPreviewI": "Show preview (I)",
+  "libThumbnailSize2": "Thumbnail size (+ / −)",
+  "libNSelected": "{count} selected",
+  "@libNSelected": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "libQuickLook": "Quick look",
+  "libShare": "Share",
+  "libDeselect": "Deselect",
+  "libSelect": "Select",
+  "libPlayFromHere": "Play from here",
+  "libFolder": "Folder",
+  "libInfo": "Info",
+  "libPreview": "Preview",
+  "libNSelected2": "+{count1} selected",
+  "@libNSelected2": {
+    "placeholders": {
+      "count1": {
+        "type": "Object"
+      }
+    }
+  },
+  "libOpenEnter": "Open (Enter)",
+  "libFindAssetsContainingThisMedia": "Find assets containing this media",
+  "libQuickLookSpace": "Quick look (Space)",
+  "libClosePreviewI": "Close preview (I)",
+  "libFrame": "Frame",
+  "libFrameRate": "Frame rate",
+  "libAudio": "Audio",
+  "libBitrate": "Bitrate",
+  "libFileSize": "File size",
+  "libUpdated": "Updated",
+  "libArchived": "Archived",
+  "libDescription": "Description",
+  "libNoDescription": "No description",
+  "libTechnical": "Technical",
+  "libQuickLookN": "Quick look: {aName}",
+  "@libQuickLookN": {
+    "placeholders": {
+      "aName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libOpen": "Open",
+  "libClose": "Close",
+  "libPrevious": "Previous",
+  "libNext": "Next",
+  "libAltOrPageUpDownPrevious": "Alt+← / → or Page Up / Down: previous / next",
+  "libPreviousNext": "← / →: previous / next",
+  "libEnterOpen": "Enter: open",
+  "libEscClose": "Esc: close",
+  "libFolderN": "Folder {fName}",
+  "@libFolderN": {
+    "placeholders": {
+      "fName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libVideo": "Video",
+  "libImage": "Image",
+  "libDocument": "Document",
+  "libGraphics": "Graphics",
+  "libSubtitle": "Subtitle",
+  "libCaptions": "Captions",
+  "libFile": "File",
+  "libMediaError": "Media error",
+  "libProcessing": "Processing",
+  "libReady": "Ready",
+  "libProxy": "Proxy",
+  "libFingerprint": "Fingerprint",
+  "libPasteMetadataOntoNAssets": "Paste metadata onto {count} assets",
+  "@libPasteMetadataOntoNAssets": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "libPasteMetadata": "Paste metadata",
+  "libCopyMetadataFromAnAssetFirst": "Copy metadata from an asset first",
+  "libFromN": "From “{source}”",
+  "@libFromN": {
+    "placeholders": {
+      "source": {
+        "type": "Object"
+      }
+    }
+  },
+  "libAllMetadataNFields": "All metadata ({all} fields)",
+  "@libAllMetadataNFields": {
+    "placeholders": {
+      "all": {
+        "type": "Object"
+      }
+    }
+  },
+  "libNoProxyToDownloadProxiesAre": "No proxy to download — proxies are made after upload; this asset has none yet.",
+  "libDownloadFailedN": "Download failed: {aName}",
+  "@libDownloadFailedN": {
+    "placeholders": {
+      "aName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libNOriginals": "{itemsLength} originals",
+  "@libNOriginals": {
+    "placeholders": {
+      "itemsLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libOriginalFile": "Original file",
+  "libNProxies": "{itemsLength} proxies",
+  "@libNProxies": {
+    "placeholders": {
+      "itemsLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libProxyPreviewQuality": "Proxy (preview quality)",
+  "libNoProxyYet": "No proxy yet",
+  "libRemovedFromFavorites": "Removed from favorites",
+  "libAddedToFavorites": "Added to favorites",
+  "libNAssetsAddedToFavorites": "{itemsLength} assets added to favorites",
+  "@libNAssetsAddedToFavorites": {
+    "placeholders": {
+      "itemsLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libRenameAsset": "Rename asset",
+  "libRename": "Rename",
+  "libCouldNotRename": "Could not rename",
+  "libRenamed": "Renamed",
+  "libCutN": "Cut “{singleName}”",
+  "@libCutN": {
+    "placeholders": {
+      "singleName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCutNAssets": "Cut {itemsLength} assets",
+  "@libCutNAssets": {
+    "placeholders": {
+      "itemsLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCopiedN": "Copied “{singleName}”",
+  "@libCopiedN": {
+    "placeholders": {
+      "singleName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCopiedNAssets": "Copied {itemsLength} assets",
+  "@libCopiedNAssets": {
+    "placeholders": {
+      "itemsLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCopyNAssetsTo": "Copy {n} assets to",
+  "@libCopyNAssetsTo": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "libMoveNAssetsTo": "Move {n} assets to",
+  "@libMoveNAssetsTo": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCopyHere": "Copy here",
+  "libMoveHere": "Move here",
+  "libCouldNotCopy": "Could not copy",
+  "libCouldNotMove": "Could not move",
+  "libCouldNotStartTheTransfer": "Could not start the transfer",
+  "libSendingToN": "Sending to {targetName}",
+  "@libSendingToN": {
+    "placeholders": {
+      "targetName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCouldNotCreateTheJobs": "Could not create the jobs",
+  "libMetadataOfNCopied": "Metadata of “{aName}” copied",
+  "@libMetadataOfNCopied": {
+    "placeholders": {
+      "aName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCouldNotCopyTheMetadataN": "Could not copy the metadata: {eMessage}",
+  "@libCouldNotCopyTheMetadataN": {
+    "placeholders": {
+      "eMessage": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCouldNotPasteMetadata": "Could not paste metadata",
+  "libMetadataPasted": "Metadata pasted",
+  "libMetadataPastedOntoNAssets": "Metadata pasted onto {targetsLength} assets",
+  "@libMetadataPastedOntoNAssets": {
+    "placeholders": {
+      "targetsLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libMoveNToTheRecycleBin": "Move “{singleName}” to the recycle bin?",
+  "@libMoveNToTheRecycleBin": {
+    "placeholders": {
+      "singleName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libMoveNAssetsToTheRecycle": "Move {itemsLength} assets to the recycle bin?",
+  "@libMoveNAssetsToTheRecycle": {
+    "placeholders": {
+      "itemsLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libYouCanRestoreThemFromThe": "You can restore them from the recycle bin.",
+  "libMoveToRecycleBin": "Move to recycle bin",
+  "libCouldNotDelete": "Could not delete",
+  "libMovedToTheRecycleBin": "Moved to the recycle bin",
+  "libNAssetsMovedToTheRecycle": "{itemsLength} assets moved to the recycle bin",
+  "@libNAssetsMovedToTheRecycle": {
+    "placeholders": {
+      "itemsLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libShareLink": "Share link",
+  "libPublishToSocialMedia": "Publish to social media",
+  "libYoutubeInstagramFacebookLinkedinOrTiktok": "YouTube, Instagram, Facebook, LinkedIn or TikTok",
+  "libNAssetsSelected": "{listLength} assets selected",
+  "@libNAssetsSelected": {
+    "placeholders": {
+      "listLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libShowInFolder": "Show in folder",
+  "libCollectionCc": "Collection & CC",
+  "libRemoveFromFavorites": "Remove from favorites",
+  "libAddToFavorites": "Add to favorites",
+  "libNOriginals2": "{listLength} originals",
+  "@libNOriginals2": {
+    "placeholders": {
+      "listLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libNProxies2": "{listLength} proxies",
+  "@libNProxies2": {
+    "placeholders": {
+      "listLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libMediaIds": "Media IDs",
+  "libNMediaIdsCopied": "{listLength} media IDs copied",
+  "@libNMediaIdsCopied": {
+    "placeholders": {
+      "listLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libMediaIdCopied": "Media ID copied",
+  "libNames": "Names",
+  "libNamesCopied": "Names copied",
+  "libLink": "Link",
+  "libLinkCopied": "Link copied",
+  "libCopyMetadata": "Copy metadata",
+  "libCut": "Cut",
+  "libCopyForPasting": "Copy for pasting",
+  "libMoveTo": "Move to",
+  "libSendTo": "Send to",
+  "libProcess": "Process",
+  "libMetadata": "Metadata",
+  "libTrims": "Trims",
+  "libQuickLook2": "Quick Look",
+  "libAddMarker": "Add marker",
+  "libNameTheTrim": "Name the trim",
+  "libAdd": "Add",
+  "libMarker": "Marker",
+  "libTrim": "Trim",
+  "libCopyTimecode": "Copy timecode",
+  "libAddAMarkerAtThePlayhead": "Add a marker at the playhead (M)",
+  "libSetTheInPointHereI": "Set the in point here (I); then set the out point (O)",
+  "libSetTheOutPointHereAnd": "Set the out point here and name the trim (O)",
+  "libStartTrim": "Start trim",
+  "libEndTrim": "End trim",
+  "libNoMarkersOrTrimsYetUse": "No markers or trims yet. Use the buttons above or I, O and M in the player.",
+  "libCouldNotCreateTheFolder": "Could not create the folder",
+  "libCouldNotRenameTheFolder": "Could not rename the folder",
+  "libDeleteFolderN": "Delete folder “{bName}”?",
+  "@libDeleteFolderN": {
+    "placeholders": {
+      "bName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libTheFolderAndEverythingInIt": "The folder and everything in it move to the recycle bin.",
+  "libDeleteFolder": "Delete folder",
+  "libCouldNotDeleteTheFolder": "Could not delete the folder",
+  "libFolderMovedToTheRecycleBin": "Folder moved to the recycle bin",
+  "libDeleteNFolders": "Delete {binsLength} folders?",
+  "@libDeleteNFolders": {
+    "placeholders": {
+      "binsLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libTheFoldersAndEverythingInThem": "The folders and everything in them move to the recycle bin.",
+  "libDeleteFolders": "Delete folders",
+  "libCouldNotDeleteTheFolders": "Could not delete the folders",
+  "libNFoldersMovedToTheRecycle": "{binsLength} folders moved to the recycle bin",
+  "@libNFoldersMovedToTheRecycle": {
+    "placeholders": {
+      "binsLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCutFolderN": "Cut folder “{bName}”",
+  "@libCutFolderN": {
+    "placeholders": {
+      "bName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCopiedFolderN": "Copied folder “{bName}”",
+  "@libCopiedFolderN": {
+    "placeholders": {
+      "bName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCopyNTo": "Copy “{bName}” to",
+  "@libCopyNTo": {
+    "placeholders": {
+      "bName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libMoveNTo": "Move “{bName}” to",
+  "@libMoveNTo": {
+    "placeholders": {
+      "bName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCouldNotCopyTheFolder": "Could not copy the folder",
+  "libCouldNotMoveTheFolder": "Could not move the folder",
+  "libAFolderCannotBePastedInto": "A folder cannot be pasted into itself",
+  "libNHasNoAssets": "“{bName}” has no assets",
+  "@libNHasNoAssets": {
+    "placeholders": {
+      "bName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libPasteMetadataOntoNAssetsIn": "Paste metadata onto {targetsLength} assets in “{bName}”?",
+  "@libPasteMetadataOntoNAssetsIn": {
+    "placeholders": {
+      "targetsLength": {
+        "type": "Object"
+      },
+      "bName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libFieldsThatHaveAValueIn": "Fields that have a value in the copied metadata are filled in; other fields are kept. Subfolders are not changed.",
+  "libCouldNotPasteMetadataN": "Could not paste metadata: {eMessage}",
+  "@libCouldNotPasteMetadataN": {
+    "placeholders": {
+      "eMessage": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCouldNotChangeTheColour": "Could not change the colour",
+  "libNPinnedToTheStartPage": "“{bName}” pinned to the start page",
+  "@libNPinnedToTheStartPage": {
+    "placeholders": {
+      "bName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libNUnpinned": "“{bName}” unpinned",
+  "@libNUnpinned": {
+    "placeholders": {
+      "bName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libFolderLinkCopied": "Folder link copied",
+  "libPasteN": "Paste {cLabel}",
+  "@libPasteN": {
+    "placeholders": {
+      "cLabel": {
+        "type": "Object"
+      }
+    }
+  },
+  "libGeneralOptions": "General options",
+  "libFileProcessing": "File processing",
+  "libTranscode": "Transcode",
+  "libPermissions": "Permissions",
+  "libSearchInThisFolder": "Search in this folder",
+  "libUnpinFromStartPage": "Unpin from start page",
+  "libPinToStartPage": "Pin to start page",
+  "libNewFolderInside": "New folder inside",
+  "libUploadHere": "Upload here",
+  "libPasteMetadataOntoItsAssets": "Paste metadata onto its assets",
+  "libColour": "Colour",
+  "libFolderSettings": "Folder settings",
+  "libNewFolder": "New folder",
+  "libNewTopLevelFolder": "New top-level folder",
+  "libUploadFilesHere": "Upload files here",
+  "libRefresh": "Refresh",
+  "libCopyFolderLink": "Copy folder link",
+  "libFolders": "Folders",
+  "libFolderTree": "Folder tree",
+  "libLibrary": "Library",
+  "libDoubleClickToRename": "Double-click to rename",
+  "libMoveNHere": "Move {clipLabel} here",
+  "@libMoveNHere": {
+    "placeholders": {
+      "clipLabel": {
+        "type": "Object"
+      }
+    }
+  },
+  "libPasteN2": "Paste {clipLabel}",
+  "@libPasteN2": {
+    "placeholders": {
+      "clipLabel": {
+        "type": "Object"
+      }
+    }
+  },
+  "libClearTheClipboard": "Clear the clipboard",
+  "libSearchHere": "Search here",
+  "libFolderActions": "Folder actions",
+  "libUpload": "Upload",
+  "libCouldNotLoadTheFolders": "Could not load the folders",
+  "libRetry": "Retry",
+  "libTopLevelFolders": "Top-level folders",
+  "libNoFolders": "No folders",
+  "libCouldNotLoadFoldersRetry": "Could not load folders — retry",
+  "libLoading": "Loading…",
+  "libDefault": "Default",
+  "libRed": "Red",
+  "libAmber": "Amber",
+  "libGreen": "Green",
+  "libTeal": "Teal",
+  "libBlue": "Blue",
+  "libPurple": "Purple",
+  "libPink": "Pink",
+  "libGrey": "Grey",
+  "libSendFileTo": "Send 1 file to",
+  "libSendNFilesTo": "Send {count} files to",
+  "@libSendNFilesTo": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCancel": "Cancel",
+  "libStartTransfer": "Start transfer",
+  "libNoDestinationsConfigured": "No destinations configured",
+  "libAnAdministratorCanAddTargetLocations": "An administrator can add target locations and file servers in Manage.",
+  "libTargetLocations": "Target locations",
+  "libFileServers": "File servers",
+  "libFollowProgressUnderActivityTransfers": "Follow progress under Activity › Transfers.",
+  "libFolderSettingsN": "Folder settings · {widgetName}",
+  "@libFolderSettingsN": {
+    "placeholders": {
+      "widgetName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libFolderSettingsSaved": "Folder settings saved",
+  "libCouldNotSaveTheFolderSettings": "Could not save the folder settings: {eMessage}",
+  "@libCouldNotSaveTheFolderSettings": {
+    "placeholders": {
+      "eMessage": {
+        "type": "Object"
+      }
+    }
+  },
+  "libUnsavedChanges": "Unsaved changes",
+  "libRevert": "Revert",
+  "libSave": "Save",
+  "libPlayout": "Playout",
+  "libPlaylistFolder": "Playlist folder",
+  "libUseAsPlaylistCategory": "Use as playlist category",
+  "libBlockFileTransfers": "Block file transfers",
+  "libMediaInThisFolderCannotBe": "Media in this folder cannot be sent to target locations.",
+  "libAppearance": "Appearance",
+  "libFolderColour": "Folder colour",
+  "libWhenNewFilesArrive": "When new files arrive",
+  "libProcessImmediately": "Process immediately",
+  "libProcessInATimeWindow": "Process in a time window",
+  "libProcessManually": "Process manually",
+  "libTimeWindow": "Time window",
+  "libProxiesThumbnailsAndFingerprintsRunBetween": "Proxies, thumbnails and fingerprints run between these times.",
+  "libPriority": "Priority",
+  "libHigh": "High",
+  "libNormal": "Normal",
+  "libLow": "Low",
+  "libManual": "Manual",
+  "libSameFileAgain": "Same file again",
+  "libWhatHappensWhenAFileWith": "What happens when a file with the same name is uploaded.",
+  "libSkipTheNewFile": "Skip the new file",
+  "libOverwriteTheExistingAsset": "Overwrite the existing asset",
+  "libCreateANewVersion": "Create a new version",
+  "libQualityCheck": "Quality check",
+  "libRunAutomaticQc": "Run automatic QC",
+  "libTranscoding": "Transcoding",
+  "libTranscodePreset": "Transcode preset",
+  "libDoNotTranscode": "Do not transcode",
+  "libWhileUploading": "While uploading",
+  "libStartTranscodingBeforeTheUploadFinishes": "Start transcoding before the upload finishes",
+  "libEdit": "Edit",
+  "libDownloadProxy": "Download proxy",
+  "libArchive": "Archive",
+  "libBroadcast": "Broadcast",
+  "libCouldNotSaveThePermissionN": "Could not save the permission: {eMessage}",
+  "@libCouldNotSaveThePermissionN": {
+    "placeholders": {
+      "eMessage": {
+        "type": "Object"
+      }
+    }
+  },
+  "libGroupN": "Group: {gName}",
+  "@libGroupN": {
+    "placeholders": {
+      "gName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libUserN": "User: {displayName}",
+  "@libUserN": {
+    "placeholders": {
+      "displayName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libFolderPermissionsReplaceTheProjectPermissions": "Folder permissions replace the project permissions for this folder and the folders inside it.",
+  "libGrantAccessTo": "Grant access to",
+  "libThisFolderUsesTheProjectPermissions": "This folder uses the project permissions",
+  "libGrantAccessToAUserOr": "Grant access to a user or group to give this folder its own rules.",
+  "libUserOrGroup": "User or group",
+  "libUser": "User",
+  "libGrantEverything": "Grant everything",
+  "libViewOnly": "View only",
+  "libViewAndDownload": "View and download",
+  "libRevokeEverything": "Revoke everything",
+  "libYourLibraryIsEmpty": "Your library is empty",
+  "libThisFolderIsEmpty": "This folder is empty",
+  "libStartWithAFolderForA": "Start with a folder — for a show, a project or a source — then upload video, photos, audio and documents into it.",
+  "libUploadVideoPhotosAudioAndDocuments": "Upload video, photos, audio and documents here, or make sub-folders to organise them.",
+  "libCreateYourFirstFolder": "Create your first folder",
+  "libUploadFiles": "Upload files",
+  "libTipYouCanAlsoDragFiles": "Tip: you can also drag files anywhere onto this window.",
+  "libTipDropFilesOrWholeFolders": "Tip: drop files or whole folders anywhere on this window to upload them here.",
+  "libNoFavoritesYet": "No favorites yet",
+  "libFilmstripMenu": "Filmstrip",
+  "libAvailable": "Available",
+  "libGroup": "Group",
+  "libCopiedToN": "Copied to {folder}",
+  "@libCopiedToN": {
+    "placeholders": {
+      "folder": {
+        "type": "Object"
+      }
+    }
+  },
+  "libMovedToN": "Moved to {folder}",
+  "@libMovedToN": {
+    "placeholders": {
+      "folder": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCopiedWhatTo": "Copied {what} to {folder}",
+  "@libCopiedWhatTo": {
+    "placeholders": {
+      "what": {
+        "type": "Object"
+      },
+      "folder": {
+        "type": "Object"
+      }
+    }
+  },
+  "libMovedWhatTo": "Moved {what} to {folder}",
+  "@libMovedWhatTo": {
+    "placeholders": {
+      "what": {
+        "type": "Object"
+      },
+      "folder": {
+        "type": "Object"
+      }
+    }
+  },
+  "libGroupFields": "{group} ({n} fields)",
+  "@libGroupFields": {
+    "placeholders": {
+      "group": {
+        "type": "Object"
+      },
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "libPasteHereShortcut": "Paste here ({shortcut})",
+  "@libPasteHereShortcut": {
+    "placeholders": {
+      "shortcut": {
+        "type": "Object"
+      }
+    }
+  },
+  "libFlagState": "{label}: {state}",
+  "@libFlagState": {
+    "placeholders": {
+      "label": {
+        "type": "Object"
+      },
+      "state": {
+        "type": "Object"
+      }
+    }
+  },
+  "libFlagReady": "ready",
+  "libFlagMissing": "missing"
 }

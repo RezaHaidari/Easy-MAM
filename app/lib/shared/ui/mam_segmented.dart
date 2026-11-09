@@ -4,14 +4,17 @@ import '../../app/theme.dart';
 
 /// One choice of a [MamSegmented]: a [label], an [icon], or both.
 class MamSegment<T> {
-  const MamSegment({required this.value, this.label, this.icon, this.tooltip, this.enabled = true})
-    : assert(label != null || icon != null);
+  const MamSegment({required this.value, this.label, this.icon, this.tooltip, this.enabled = true, this.iconWidget})
+    : assert(label != null || icon != null || iconWidget != null);
 
   final T value;
   final String? label;
   final IconData? icon;
   final String? tooltip;
   final bool enabled;
+
+  /// Drawn instead of [icon] (in the icon theme's colour and size).
+  final Widget? iconWidget;
 }
 
 /// The macOS / iOS segmented control: a grey track with the chosen segment raised.
@@ -70,7 +73,13 @@ class MamSegmented<T> extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (s.icon != null) Icon(s.icon, size: desktop ? 14 : 17, color: on ? c.fg : c.fgMuted),
+                if (s.iconWidget != null)
+                  IconTheme(
+                    data: IconThemeData(size: desktop ? 14 : 17, color: on ? c.fg : c.fgMuted),
+                    child: s.iconWidget!,
+                  )
+                else if (s.icon != null)
+                  Icon(s.icon, size: desktop ? 14 : 17, color: on ? c.fg : c.fgMuted),
                 if (s.icon != null && s.label != null) const SizedBox(width: 5),
                 if (s.label != null)
                   Flexible(

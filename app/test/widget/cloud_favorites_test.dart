@@ -62,7 +62,7 @@ void main() {
       await wait(tester, () => find.text('clip1.mp4').evaluate().isNotEmpty);
       await tester.tap(find.text('clip1.mp4'), buttons: kSecondaryButton);
       await settle(tester, steps: 15);
-      await tester.tap(find.text('Add to Favorites'));
+      await tester.tap(find.text('Add to favorites'));
       await settle(tester, steps: 5);
       expect(c.read(cloudFavoritesProvider).map((a) => a.name), ['clip1.mp4']);
 
@@ -72,7 +72,7 @@ void main() {
       expect(find.text('clip1.mp4'), findsOneWidget);
       await tester.tap(find.text('clip1.mp4'), buttons: kSecondaryButton);
       await settle(tester, steps: 15);
-      await tester.tap(find.text('Remove from Favorites'));
+      await tester.tap(find.text('Remove from favorites'));
       await settle(tester, steps: 5);
       expect(find.text('Star files in the cloud to find them here.'), findsOneWidget);
       // The app goes, then its idle connections close.

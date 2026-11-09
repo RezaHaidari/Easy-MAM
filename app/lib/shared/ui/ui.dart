@@ -7,6 +7,7 @@ export 'mam_button.dart';
 export 'mam_segmented.dart';
 export 'mam_tabs.dart';
 export 'mam_dialog.dart';
+export 'mam_menu.dart';
 export 'mam_field.dart';
 export 'splitter.dart';
 export 'lucide_icons.dart';

@@ -1,0 +1,1640 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../shared/ui/strings.dart';
+
+import '../../../app/l10n.dart';
+import '../../../app/theme.dart';
+import '../../layout/breakpoints.dart';
+import '../data_grid.dart';
+import '../lucide_glyph.dart';
+import '../lucide_icons.dart';
+import '../mam_button.dart';
+import '../mam_menu.dart';
+import '../mam_segmented.dart';
+import 'asset_card.dart' show JustifiedLayout, JustifiedRow;
+import 'folder_items.dart';
+import 'preview_panel.dart';
+import 'quick_look.dart';
+import 'result_asset.dart';
+import 'result_cards.dart';
+import 'selection.dart';
+import 'workspace.dart';
+
+/// What can be done with the assets of a [ResultsView] (the web's `useAssetActions`): menus,
+/// the batch bar's buttons and the keyboard call these.
+abstract class ResultActions<T> {
+  void open(T item, {double? seconds});
+
+  /// The right-click menu of [item] (acting on [selection] when it is part of it).
+  /// [quickLook] adds Quick look.
+  List<MamMenuEntry> menu(T item, List<T> selection, {VoidCallback? quickLook});
+
+  /// Original file and proxy (the Download button's menu).
+  List<MamMenuEntry> downloadEntries(List<T> items);
+  Future<void> move(List<T> items);
+  Future<void> copyTo(List<T> items);
+  void toggleFavorite(List<T> items);
+  Future<void> remove(List<T> items);
+  void cut(List<T> items);
+  void copyToClipboard(List<T> items);
+  Future<void> rename(T item);
+
+  /// One asset shared from the batch bar (null: no Share button).
+  void Function(BuildContext button)? share(T item) => null;
+
+  /// Find similar media (null: not offered).
+  VoidCallback? findSimilar(T item) => null;
+
+  /// Wraps a card or row so it can be dragged (onto folders, out of the app).
+  Widget draggable(T item, List<T> selection, Widget child) => child;
+}
+
+/// The page's own content of the docked preview and quick look.
+abstract class ResultMedia<T> {
+  /// The player, picture viewer or document of [item] ([quickLook]: the full window).
+  Widget media(BuildContext context, T item, {required bool quickLook, double? startAt});
+
+  /// The preview's tabs after Info: (id, label, badge, content).
+  List<PreviewTab> tabs(BuildContext context, T item);
+}
+
+/// Everything below a page's own controls: the toolbar (or the batch bar while something is
+/// selected), the chosen view, selection with the rubber band, the keyboard, menus, the
+/// docked preview and quick look (the web's `results/results-view.tsx`). Shared by the
+/// library, favorites and search.
+class ResultsView<T> extends ConsumerStatefulWidget {
+  const ResultsView({
+    super.key,
+    required this.page,
+    required this.items,
+    required this.asset,
+    required this.actions,
+    required this.media,
+    required this.empty,
+    this.total,
+    this.loading = false,
+    this.fetchingMore = false,
+    this.hasMore = false,
+    this.loadMore,
+    this.heading,
+    this.before,
+    this.ranked = true,
+    this.initialFocus,
+    this.folderItems,
+    this.backgroundMenu,
+    this.onSelectionChange,
+    this.defaultSort = ResultsSort.relevance,
+  });
+
+  /// Where the view and sort are remembered (`library`, `favorites`, `search`).
+  final String page;
+  final List<T> items;
+  final ResultAsset Function(T item) asset;
+  final ResultActions<T> actions;
+  final ResultMedia<T> media;
+  final Widget empty;
+  final int? total;
+  final bool loading;
+  final bool fetchingMore;
+  final bool hasMore;
+  final VoidCallback? loadMore;
+
+  /// Left part of the toolbar.
+  final Widget? heading;
+
+  /// Above the results.
+  final Widget? before;
+
+  /// The server ranked the results (otherwise relevance reads "Default order").
+  final bool ranked;
+
+  /// Select and reveal this item's key once it is loaded ("Show in folder").
+  final String? initialFocus;
+
+  /// Folders shown before the assets (the library).
+  final FolderItems? folderItems;
+
+  /// Right-click on empty space: the page's commands around the view's own [entries].
+  final List<MamMenuEntry> Function(List<MamMenuEntry> entries)? backgroundMenu;
+  final ValueChanged<List<T>>? onSelectionChange;
+  final ResultsSort defaultSort;
+
+  @override
+  ConsumerState<ResultsView<T>> createState() => ResultsViewState<T>();
+}
+
+const _gap = 12.0;
+const _pad = 16.0;
+const _gapWall = 6.0;
+
+/// The keys of the views (`1` … `4`).
+final _viewKeys = {
+  LogicalKeyboardKey.digit1: ResultsMode.grid,
+  LogicalKeyboardKey.digit2: ResultsMode.justified,
+  LogicalKeyboardKey.digit3: ResultsMode.list,
+  LogicalKeyboardKey.digit4: ResultsMode.filmstrip,
+};
+
+class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
+  final _sel = SelectionController();
+  final _registry = TileRegistry();
+  final _scroll = ScrollController();
+  final _focus = FocusNode(debugLabel: 'results');
+  final _gridFocus = FocusNode(debugLabel: 'results-list');
+  String? _focusKey;
+  int? _anchor;
+  var _previewOpen = true;
+  String? _previewKey;
+  double? _startAt;
+  String? _revealed;
+
+  // The last click, to tell a double click.
+  String? _lastClick;
+  DateTime _lastClickAt = DateTime(0);
+
+  /// The current layout, for the keyboard (set while building).
+  _Nav? _nav;
+
+  ResultsMode get _mode => ref.read(workspaceProvider).mode(widget.page);
+  ResultsSort get _sortValue => ref.read(workspaceProvider).sort(widget.page, fallback: widget.defaultSort);
+
+  late List<T> _items;
+  late Map<String, int> _index;
+
+  String _key(T item) => widget.asset(item).key;
+
+  @override
+  void initState() {
+    super.initState();
+    _sel.addListener(_changed);
+  }
+
+  void _changed() {
+    if (!mounted) return;
+    setState(() {});
+    widget.onSelectionChange?.call(_selected);
+  }
+
+  @override
+  void dispose() {
+    _sel
+      ..removeListener(_changed)
+      ..dispose();
+    _scroll.dispose();
+    _focus.dispose();
+    _gridFocus.dispose();
+    super.dispose();
+  }
+
+  List<T> get _selected => [
+    for (final a in _items)
+      if (_sel.contains(_key(a))) a,
+  ];
+
+  List<FolderEntry> get _selectedFolders => [
+    for (final f in widget.folderItems?.folders ?? const <FolderEntry>[])
+      if (_sel.contains(folderKey(f.id))) f,
+  ];
+
+  T? get _focusItem => _focusKey == null ? null : _at(_index[_focusKey]);
+  T? _at(int? i) => i == null || i < 0 || i >= _items.length ? null : _items[i];
+  T? get _previewItem => _previewKey == null ? null : _at(_index[_previewKey]);
+
+  void _selectOnly(T a) {
+    final k = _key(a);
+    _sel.replace({k});
+    _focusKey = k;
+    _anchor = _index[k];
+  }
+
+  void _selectRange(int to) {
+    final from = _anchor ?? to;
+    final (a, b) = (math.min(from, to), math.max(from, to));
+    _sel.replace({for (var i = a; i <= b; i++) _key(_items[i])});
+    _focusKey = _key(_items[to]);
+  }
+
+  void _toggle(T a) {
+    final k = _key(a);
+    final next = {..._sel.ids};
+    next.contains(k) ? next.remove(k) : next.add(k);
+    _sel.replace(next);
+    _focusKey = k;
+    _anchor = _index[k];
+  }
+
+  /// A click on a card: selects it (⌘ adds, ⇧ a range) and shows it in the preview; a
+  /// double click opens it. Touch screens open with a tap unless selecting.
+  void _click(T a) {
+    final k = _key(a);
+    if (!isDesktopPlatform && !_sel.selecting) {
+      widget.actions.open(a);
+      return;
+    }
+    if (!isDesktopPlatform) {
+      _toggle(a);
+      return;
+    }
+    _focus.requestFocus();
+    final keys = HardwareKeyboard.instance;
+    final ctrl = keys.isMetaPressed || keys.isControlPressed;
+    final now = DateTime.now();
+    final double =
+        !ctrl &&
+        !keys.isShiftPressed &&
+        _lastClick == k &&
+        now.difference(_lastClickAt) < SelectionController.doubleClick;
+    _lastClick = k;
+    _lastClickAt = double ? DateTime(0) : now;
+    setState(() {
+      _previewKey = k;
+      _startAt = null;
+    });
+    if (keys.isShiftPressed) {
+      _selectRange(_index[k]!);
+    } else if (ctrl) {
+      _toggle(a);
+    } else {
+      _selectOnly(a);
+    }
+    if (double) widget.actions.open(a);
+  }
+
+  void _selectAll() => _sel.replace({for (final a in _items) _key(a)});
+
+  void _clear() {
+    _sel.replace(const {});
+    setState(() => _previewKey = null);
+  }
+
+  /// I / the toolbar button: hide the panel, or show it with the asset under the cursor.
+  void _togglePreview() {
+    final preview = _previewItem;
+    setState(() {
+      if (!_previewOpen || preview == null) {
+        final focus = _focusItem;
+        final pick = preview ?? (focus != null && _sel.contains(_key(focus)) ? focus : _selected.lastOrNull);
+        if (pick != null) _previewKey = _key(pick);
+        _previewOpen = true;
+      } else {
+        _previewOpen = false;
+      }
+    });
+  }
+
+  void _quickLook(T a) {
+    final i = _index[_key(a)];
+    if (i == null) return;
+    unawaited(
+      showQuickLook<T>(
+        context,
+        items: _items,
+        index: i,
+        asset: widget.asset,
+        media: widget.media,
+        onOpen: widget.actions.open,
+        onIndex: (j) {
+          _selectOnly(_items[j]);
+          _nav?.reveal(j);
+        },
+      ).then((_) => _focus.requestFocus()),
+    );
+  }
+
+  void _setMode(ResultsMode m) => unawaited(ref.setPagePref('${widget.page}.view', m.name));
+  void _setSort(ResultsSort s) => unawaited(ref.setPagePref('${widget.page}.sort', s.name));
+  void _setSize(CardSize s) => unawaited(ref.setWorkspace({'card_size': s.name}));
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent e) {
+    if (e is! KeyDownEvent && e is! KeyRepeatEvent) return KeyEventResult.ignored;
+    final keys = HardwareKeyboard.instance;
+    if (keys.isAltPressed) return KeyEventResult.ignored;
+    final ctrl = keys.isMetaPressed || keys.isControlPressed;
+    final k = e.logicalKey;
+    final at = _focusKey == null ? -1 : (_index[_focusKey] ?? -1);
+    final selected = _selected;
+    final focus = _focusItem;
+    final moves = {
+      LogicalKeyboardKey.arrowLeft,
+      LogicalKeyboardKey.arrowRight,
+      LogicalKeyboardKey.arrowUp,
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.pageUp,
+      LogicalKeyboardKey.pageDown,
+    };
+    if (moves.contains(k) && _nav != null && _items.isNotEmpty) {
+      final to = at < 0 ? 0 : _nav!.move(at, k);
+      if (keys.isShiftPressed) {
+        _anchor ??= math.max(0, at);
+        _selectRange(to);
+      } else {
+        _selectOnly(_items[to]);
+      }
+      if (_previewKey != null) setState(() => _previewKey = _key(_items[to]));
+      _nav!.reveal(to);
+    } else if (k == LogicalKeyboardKey.home && _items.isNotEmpty) {
+      _selectOnly(_items.first);
+      _nav?.reveal(0);
+    } else if (k == LogicalKeyboardKey.end && _items.isNotEmpty) {
+      _selectOnly(_items.last);
+      _nav?.reveal(_items.length - 1);
+    } else if (k == LogicalKeyboardKey.space && focus != null) {
+      _quickLook(focus);
+    } else if (k == LogicalKeyboardKey.enter && focus != null) {
+      widget.actions.open(focus);
+    } else if (ctrl && k == LogicalKeyboardKey.keyA) {
+      _selectAll();
+    } else if (ctrl && k == LogicalKeyboardKey.keyC && selected.isNotEmpty) {
+      widget.actions.copyToClipboard(selected);
+    } else if (ctrl && k == LogicalKeyboardKey.keyX && selected.isNotEmpty) {
+      widget.actions.cut(selected);
+    } else if (k == LogicalKeyboardKey.f2 && focus != null) {
+      unawaited(widget.actions.rename(focus));
+    } else if (k == LogicalKeyboardKey.keyS && !ctrl && selected.isNotEmpty) {
+      widget.actions.toggleFavorite(selected);
+    } else if ((k == LogicalKeyboardKey.delete || k == LogicalKeyboardKey.backspace) && selected.isNotEmpty) {
+      unawaited(widget.actions.remove(selected));
+    } else if ((k == LogicalKeyboardKey.delete || k == LogicalKeyboardKey.backspace) &&
+        _selectedFolders.isNotEmpty &&
+        widget.folderItems?.onDeleteSelected != null) {
+      widget.folderItems!.onDeleteSelected!(_selectedFolders);
+    } else if (k == LogicalKeyboardKey.escape && _sel.isNotEmpty) {
+      _clear();
+    } else if (k == LogicalKeyboardKey.keyI && !ctrl) {
+      _togglePreview();
+    } else if (_viewKeys[k] != null && !ctrl) {
+      _setMode(_viewKeys[k]!);
+    } else if ((k == LogicalKeyboardKey.equal || k == LogicalKeyboardKey.add || k == LogicalKeyboardKey.numpadAdd) &&
+        !ctrl) {
+      final s = ref.read(workspaceProvider).cardSize;
+      _setSize(CardSize.values[math.min(CardSize.values.length - 1, s.index + 1)]);
+    } else if ((k == LogicalKeyboardKey.minus || k == LogicalKeyboardKey.numpadSubtract) && !ctrl) {
+      final s = ref.read(workspaceProvider).cardSize;
+      _setSize(CardSize.values[math.max(0, s.index - 1)]);
+    } else {
+      return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
+  /// View commands for a right-click on empty space.
+  List<MamMenuEntry> _viewEntries() {
+    final ws = ref.read(workspaceProvider);
+    final mode = _mode;
+    final sort = _sortValue;
+    return [
+      MamSubmenu(
+        label: tr.libView,
+        icon: LucideIcons.layoutGrid,
+        items: [
+          for (final (m, label, key) in [
+            (ResultsMode.grid, tr.libGrid, '1'),
+            (ResultsMode.justified, tr.libPhotoWall, '2'),
+            (ResultsMode.list, tr.libList, '3'),
+            (ResultsMode.filmstrip, tr.libFilmstripMenu, '4'),
+          ])
+            MamMenuItem(label: label, shortcut: key, checked: mode == m, onSelect: () => _setMode(m)),
+        ],
+      ),
+      MamSubmenu(
+        label: tr.libSortBy,
+        icon: LucideIcons.rows,
+        items: [
+          for (final s in ResultsSort.values)
+            MamMenuItem(
+              label: sortLabel(s, ranked: widget.ranked),
+              checked: sort == s,
+              onSelect: () => _setSort(s),
+            ),
+        ],
+      ),
+      if (mode == ResultsMode.grid || mode == ResultsMode.justified)
+        MamSubmenu(
+          label: tr.libThumbnailSize,
+          icon: LucideIcons.image,
+          items: [
+            for (final z in CardSize.values)
+              MamMenuItem(label: z.name.toUpperCase(), checked: ws.cardSize == z, onSelect: () => _setSize(z)),
+          ],
+        ),
+      MamMenuItem(
+        label: tr.libShowNamesUnderThumbnails,
+        checked: ws.cardLabels,
+        onSelect: () => unawaited(ref.setWorkspace({'card_labels': !ws.cardLabels})),
+      ),
+      const MamMenuSeparator(),
+      MamMenuItem(label: tr.libSelectAll, shortcut: 'Ctrl+A', disabled: _items.isEmpty, onSelect: _selectAll),
+      if (_sel.isNotEmpty)
+        MamMenuItem(label: tr.libClearSelection, shortcut: 'Esc', onSelect: () => _sel.replace(const {})),
+      MamMenuItem(
+        label: _previewOpen ? tr.libHidePreviewPanel : tr.libShowPreviewPanel,
+        icon: LucideIcons.eye,
+        shortcut: 'I',
+        onSelect: _togglePreview,
+      ),
+    ];
+  }
+
+  List<MamMenuEntry> _backgroundEntries() {
+    final view = _viewEntries();
+    return widget.backgroundMenu?.call(view) ?? view;
+  }
+
+  /// A right-click on a card: it is selected first (unless already part of the selection).
+  List<MamMenuEntry> _assetMenu(T a) {
+    if (!_sel.contains(_key(a))) _selectOnly(a);
+    return widget.actions.menu(a, _selected, quickLook: () => _quickLook(a));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ws = ref.watch(workspaceProvider);
+    final mode = ws.mode(widget.page);
+    final sort = ws.sort(widget.page, fallback: widget.defaultSort);
+    _items = sortResults(widget.items, sort, widget.asset);
+    _index = {for (final (i, a) in _items.indexed) _key(a): i};
+
+    // Drop selected items that left the results (a new folder, a deletion).
+    final shown = {
+      ..._index.keys,
+      for (final f in widget.folderItems?.folders ?? const <FolderEntry>[]) folderKey(f.id),
+    };
+    if (_sel.ids.any((k) => !shown.contains(k))) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _sel.retain(shown.contains));
+    }
+    // "Show in folder": select the asset once its page of results has loaded.
+    final reveal = widget.initialFocus;
+    if (reveal != null && _revealed != reveal && _index.containsKey(reveal)) {
+      _revealed = reveal;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _selectOnly(_items[_index[reveal]!]);
+        _nav?.reveal(_index[reveal]!);
+      });
+    }
+
+    final bp = WindowSize.of(context);
+    final phone = bp.isCompact;
+    final preview = _previewItem;
+    final showPreview = _previewOpen && preview != null && !phone;
+    final selected = _selected;
+    final folders = widget.folderItems;
+    final hasFolders = (folders?.folders.isNotEmpty ?? false) || folders?.draft != null;
+
+    final Widget body;
+    if (widget.loading) {
+      body = const _SkeletonGrid();
+    } else if (_items.isEmpty && !hasFolders) {
+      body = MamContextMenu(items: _backgroundEntries, child: widget.empty);
+    } else {
+      body = switch (mode) {
+        ResultsMode.list => _list(ws),
+        ResultsMode.justified => _justified(ws),
+        ResultsMode.filmstrip => _filmstrip(),
+        ResultsMode.grid => _grid(ws),
+      };
+    }
+
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // A selection takes the toolbar's place, so it costs no extra row.
+        if (_sel.isNotEmpty && isDesktopPlatform)
+          _BatchBar(
+            count: _sel.count,
+            allSelected: _sel.count == _items.length + (folders?.folders.length ?? 0),
+            onClear: () => _sel.replace(const {}),
+            onSelectAll: _selectAll,
+            onQuickLook: () {
+              final pick = preview ?? _focusItem ?? selected.firstOrNull;
+              if (pick != null) _quickLook(pick);
+            },
+            assets: selected,
+            actions: widget.actions,
+          )
+        else
+          _Toolbar(
+            heading: widget.heading,
+            total: widget.total ?? _items.length,
+            loaded: _items.length,
+            loading: widget.loading,
+            sort: sort,
+            onSort: _setSort,
+            mode: mode,
+            onMode: _setMode,
+            ranked: widget.ranked,
+            previewOpen: _previewOpen,
+            onPreview: _togglePreview,
+            size: ws.cardSize,
+            onSize: _setSize,
+            selecting: !isDesktopPlatform && _sel.selecting,
+            onSelecting: isDesktopPlatform ? null : () => _sel.selecting = !_sel.selecting,
+          ),
+        ?widget.before,
+        Expanded(
+          child: Focus(
+            focusNode: _focus,
+            onKeyEvent: mode == ResultsMode.list ? null : _onKey,
+            child: MamContextMenu(
+              items: _backgroundEntries,
+              child: MarqueeSelector(
+                selection: _sel,
+                registry: _registry,
+                scroll: _scroll,
+                enabled: isDesktopPlatform && mode != ResultsMode.list && !widget.loading,
+                onEmptyClick: () {
+                  _focus.requestFocus();
+                  setState(() => _previewKey = null);
+                },
+                child: body,
+              ),
+            ),
+          ),
+        ),
+        if (!isDesktopPlatform && _sel.selecting) _phoneBar(selected),
+      ],
+    );
+
+    return showPreview
+        ? _PreviewSplit(
+            results: content,
+            preview: PreviewPanel<T>(
+              key: ValueKey(_key(preview)),
+              item: preview,
+              asset: widget.asset(preview),
+              count: _sel.count,
+              actions: widget.actions,
+              media: widget.media,
+              startAt: _startAt,
+              onClose: () => setState(() => _previewOpen = false),
+              onQuickLook: () => _quickLook(preview),
+            ),
+          )
+        : content;
+  }
+
+  Widget _phoneBar(List<T> selected) {
+    final c = context.mam;
+    final a = widget.actions;
+    Widget button(IconData icon, String label, VoidCallback? onTap, {bool danger = false}) =>
+        IconButton(tooltip: label, color: danger ? c.danger : c.accent, onPressed: onTap, icon: Icon(icon));
+    final any = selected.isNotEmpty;
+    return Container(
+      decoration: BoxDecoration(
+        color: c.material,
+        border: Border(top: BorderSide(color: c.hairline, width: 0.5)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 50,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Builder(
+                builder: (b) => button(
+                  LucideIcons.download,
+                  tr.libDownload,
+                  any ? () => unawaited(showMamMenuAt(b, entries: a.downloadEntries(selected))) : null,
+                ),
+              ),
+              button(LucideIcons.star, tr.libFavorite, any ? () => a.toggleFavorite(selected) : null),
+              button(LucideIcons.folderInput, tr.libMove, any ? () => unawaited(a.move(selected)) : null),
+              button(LucideIcons.files, tr.libCopyTo, any ? () => unawaited(a.copyTo(selected)) : null),
+              button(LucideIcons.trash2, tr.libDelete, any ? () => unawaited(a.remove(selected)) : null, danger: true),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ------------------------------------------------------------------ cards
+
+  /// A card known to the rubber band, with its menu, drag and clicks.
+  Widget _tile(T a, Widget card) {
+    final k = _key(a);
+    return SelectableTile(
+      key: ValueKey(k),
+      id: k,
+      registry: _registry,
+      selected: _sel.contains(k),
+      showSelection: false,
+      child: MamContextMenu(
+        items: () => _assetMenu(a),
+        title: widget.asset(a).name,
+        child: widget.actions.draggable(
+          a,
+          _sel.contains(k) ? _selected : [a],
+          GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => _click(a), child: card),
+        ),
+      ),
+    );
+  }
+
+  Widget _folderTile(FolderEntry f, {required bool compact}) {
+    final items = widget.folderItems!;
+    final k = folderKey(f.id);
+    return SelectableTile(
+      key: ValueKey(k),
+      id: k,
+      registry: _registry,
+      selected: _sel.contains(k),
+      showSelection: false,
+      child: FolderTile(
+        folder: f,
+        items: items,
+        compact: compact,
+        selected: _sel.contains(k),
+        onSelect: () {
+          if (!_sel.contains(k)) _sel.replace({k});
+        },
+      ),
+    );
+  }
+
+  /// The folder cards before the assets (or the draft of a new one).
+  List<Widget> _folderCards({required bool compact}) {
+    final items = widget.folderItems;
+    if (items == null) return const [];
+    return [
+      if (items.draft != null) FolderTile.draft(items: items, compact: compact),
+      for (final f in items.folders) _folderTile(f, compact: compact),
+    ];
+  }
+
+  Widget _footer() {
+    final c = context.mam;
+    final loaded = _items.length;
+    return SizedBox(
+      height: 56,
+      child: Center(
+        child: widget.fetchingMore
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox.square(dimension: 12, child: CircularProgressIndicator(strokeWidth: 1.5)),
+                  const SizedBox(width: 8),
+                  Text(
+                    tr.libLoadingMore,
+                    style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+                  ),
+                ],
+              )
+            : widget.hasMore
+            ? MamButton(label: tr.libLoadMore, size: MamButtonSize.sm, onPressed: widget.loadMore)
+            : loaded > 0
+            ? Text(
+                tr.libAllNResultsShown(loaded),
+                style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+              )
+            : null,
+      ),
+    );
+  }
+
+  /// Fetches the next page when the end comes into view.
+  Widget _paged(Widget scrollable) => NotificationListener<ScrollNotification>(
+    onNotification: (n) {
+      if (n.metrics.axis == Axis.vertical && n.metrics.extentAfter < 400 && widget.hasMore && !widget.fetchingMore) {
+        widget.loadMore?.call();
+      }
+      return false;
+    },
+    child: scrollable,
+  );
+
+  // ------------------------------------------------------------------ grid
+
+  Widget _grid(Workspace ws) => LayoutBuilder(
+    builder: (context, box) {
+      final width = box.maxWidth;
+      final inner = math.max(0.0, width - _pad * 2);
+      final min = width < 640 ? math.min(cardWidth[ws.cardSize]!, 140.0) : cardWidth[ws.cardSize]!;
+      final cols = math.max(1, ((inner + _gap) / (min + _gap)).floor());
+      final cardW = (inner - _gap * (cols - 1)) / cols;
+      final h = resultCardHeight(cardW, label: ws.cardLabels);
+      final folderH = folderCardHeight(cardW);
+      final folders = _folderCards(compact: false);
+      final foldersHeight = folders.isEmpty ? 0.0 : _pad + (folders.length / cols).ceil() * (folderH + _gap) - _gap;
+      final rowH = h + _gap;
+      _nav = _Nav(
+        move: (i, k) {
+          final page = math.max(1, (box.maxHeight / rowH).floor()) * cols;
+          final step = switch (k) {
+            LogicalKeyboardKey.arrowLeft => -1,
+            LogicalKeyboardKey.arrowRight => 1,
+            LogicalKeyboardKey.arrowUp => -cols,
+            LogicalKeyboardKey.arrowDown => cols,
+            LogicalKeyboardKey.pageUp => -page,
+            _ => page,
+          };
+          final rtl = Directionality.of(context) == TextDirection.rtl && step.abs() == 1 ? -1 : 1;
+          return (i + step * rtl).clamp(0, _items.length - 1);
+        },
+        reveal: (i) => _revealOffset(foldersHeight + _pad + (i ~/ cols) * rowH, h, box.maxHeight),
+      );
+      return _paged(
+        CustomScrollView(
+          controller: _scroll,
+          slivers: [
+            if (folders.isNotEmpty)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(_pad, _pad, _pad, 0),
+                sliver: SliverGrid(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: cols,
+                    mainAxisSpacing: _gap,
+                    crossAxisSpacing: _gap,
+                    mainAxisExtent: folderH,
+                  ),
+                  delegate: SliverChildListDelegate(folders),
+                ),
+              ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(_pad, _pad, _pad, _pad),
+              sliver: SliverGrid.builder(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: cols,
+                  mainAxisSpacing: _gap,
+                  crossAxisSpacing: _gap,
+                  mainAxisExtent: h,
+                ),
+                itemCount: _items.length,
+                itemBuilder: (context, i) {
+                  final a = _items[i];
+                  final k = _key(a);
+                  return _tile(
+                    a,
+                    ResultCard(
+                      asset: widget.asset(a),
+                      selected: _sel.contains(k),
+                      focused: _focusKey == k,
+                      showLabel: ws.cardLabels,
+                      onToggle: isDesktopPlatform ? () => _toggle(a) : null,
+                    ),
+                  );
+                },
+              ),
+            ),
+            SliverToBoxAdapter(child: _footer()),
+          ],
+        ),
+      );
+    },
+  );
+
+  void _revealOffset(double top, double height, double viewport) {
+    if (!_scroll.hasClients) return;
+    final p = _scroll.position;
+    if (top < p.pixels) {
+      _scroll.jumpTo(math.max(0, top - _pad));
+    } else if (top + height > p.pixels + viewport) {
+      _scroll.jumpTo(math.min(p.maxScrollExtent, top + height - viewport + _pad));
+    }
+  }
+
+  // ------------------------------------------------------------------ photo wall
+
+  Widget _justified(Workspace ws) => LayoutBuilder(
+    builder: (context, box) {
+      final inner = math.max(0.0, box.maxWidth - _pad * 2);
+      final layout = JustifiedLayout(
+        width: inner,
+        target: rowHeight[ws.cardSize]!,
+        gap: _gapWall,
+        ratioAt: (i) => i < _items.length ? widget.asset(_items[i]).ratio : null,
+      );
+      final rows = <JustifiedRow>[];
+      for (var r = layout.row(0); r != null; r = layout.row(rows.length)) {
+        rows.add(r);
+      }
+      final folders = _folderCards(compact: false);
+      final fcols = math.max(1, ((inner + _gap) / (200 + _gap)).floor());
+      final fw = (inner - _gap * (fcols - 1)) / fcols;
+      final folderH = folderCardHeight(fw);
+      final foldersHeight = folders.isEmpty ? 0.0 : _pad + (folders.length / fcols).ceil() * (folderH + _gap) - _gap;
+      int rowOf(int i) => rows.indexWhere((r) => i >= r.start && i < r.end);
+      double topOf(int r) => foldersHeight + _pad + rows.take(r).fold(0.0, (s, x) => s + x.height + _gapWall);
+      _nav = _Nav(
+        move: (i, k) {
+          if (k == LogicalKeyboardKey.arrowLeft) return math.max(0, i - 1);
+          if (k == LogicalKeyboardKey.arrowRight) return math.min(_items.length - 1, i + 1);
+          final r = rowOf(i);
+          if (r < 0) return i;
+          final delta = switch (k) {
+            LogicalKeyboardKey.arrowUp => -1,
+            LogicalKeyboardKey.arrowDown => 1,
+            LogicalKeyboardKey.pageUp => -4,
+            _ => 4,
+          };
+          final target = rows[(r + delta).clamp(0, rows.length - 1)];
+          final offset = rows[r].widths.take(i - rows[r].start).fold(0.0, (s, w) => s + w);
+          var acc = 0.0;
+          for (var j = 0; j < target.length; j++) {
+            acc += target.widths[j];
+            if (acc >= offset) return target.start + j;
+          }
+          return target.end - 1;
+        },
+        reveal: (i) {
+          final r = rowOf(i);
+          if (r >= 0) _revealOffset(topOf(r), rows[r].height, box.maxHeight);
+        },
+      );
+      return _paged(
+        CustomScrollView(
+          controller: _scroll,
+          slivers: [
+            if (folders.isNotEmpty)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(_pad, _pad, _pad, 0),
+                sliver: SliverGrid(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: fcols,
+                    mainAxisSpacing: _gap,
+                    crossAxisSpacing: _gap,
+                    mainAxisExtent: folderH,
+                  ),
+                  delegate: SliverChildListDelegate(folders),
+                ),
+              ),
+            SliverPadding(
+              padding: const EdgeInsets.all(_pad),
+              sliver: SliverList.builder(
+                itemCount: rows.length,
+                itemBuilder: (context, r) {
+                  final row = rows[r];
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: r == rows.length - 1 ? 0 : _gapWall),
+                    child: SizedBox(
+                      height: row.height,
+                      child: Row(
+                        children: [
+                          for (var j = 0; j < row.length; j++) ...[
+                            if (j > 0) const SizedBox(width: _gapWall),
+                            SizedBox(
+                              width: row.widths[j],
+                              child: Builder(
+                                builder: (context) {
+                                  final a = _items[row.start + j];
+                                  final k = _key(a);
+                                  return _tile(
+                                    a,
+                                    ResultPhoto(
+                                      asset: widget.asset(a),
+                                      selected: _sel.contains(k),
+                                      focused: _focusKey == k,
+                                      showLabel: ws.cardLabels,
+                                      onToggle: isDesktopPlatform ? () => _toggle(a) : null,
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            SliverToBoxAdapter(child: _footer()),
+          ],
+        ),
+      );
+    },
+  );
+
+  // ------------------------------------------------------------------ filmstrip
+
+  Widget _filmstrip() => LayoutBuilder(
+    builder: (context, box) {
+      final folders = _folderCards(compact: true);
+      final inner = math.max(0.0, box.maxWidth - 24);
+      final fcols = math.max(1, ((inner + 6) / (200 + 6)).floor());
+      final foldersHeight = folders.isEmpty ? 0.0 : 8 + (folders.length / fcols).ceil() * 42.0 - 6;
+      const row = ResultFilmRow.extent;
+      _nav = _Nav(
+        move: (i, k) =>
+            (i +
+                    switch (k) {
+                      LogicalKeyboardKey.arrowLeft || LogicalKeyboardKey.arrowUp => -1,
+                      LogicalKeyboardKey.arrowRight || LogicalKeyboardKey.arrowDown => 1,
+                      LogicalKeyboardKey.pageUp => -5,
+                      _ => 5,
+                    })
+                .clamp(0, _items.length - 1),
+        reveal: (i) => _revealOffset(foldersHeight + 8 + i * row, row - 8, box.maxHeight),
+      );
+      return _paged(
+        CustomScrollView(
+          controller: _scroll,
+          slivers: [
+            if (folders.isNotEmpty)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                sliver: SliverGrid(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: fcols,
+                    mainAxisSpacing: 6,
+                    crossAxisSpacing: 6,
+                    mainAxisExtent: 36,
+                  ),
+                  delegate: SliverChildListDelegate(folders),
+                ),
+              ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+              sliver: SliverFixedExtentList.builder(
+                itemExtent: row,
+                itemCount: _items.length,
+                itemBuilder: (context, i) {
+                  final a = _items[i];
+                  final k = _key(a);
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: _tile(
+                      a,
+                      ResultFilmRow(asset: widget.asset(a), selected: _sel.contains(k), focused: _focusKey == k),
+                    ),
+                  );
+                },
+              ),
+            ),
+            SliverToBoxAdapter(child: _footer()),
+          ],
+        ),
+      );
+    },
+  );
+
+  // ------------------------------------------------------------------ list
+
+  Widget _list(Workspace ws) {
+    final c = context.mam;
+    final folders = _folderCards(compact: true);
+    _nav = null;
+    final columns = <GridColumn<T>>[
+      GridColumn(
+        id: 'thumb',
+        header: '',
+        label: tr.libThumbnail,
+        width: 72,
+        sortable: false,
+        resizable: false,
+        cell: (context, a) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: SizedBox(
+              width: 60,
+              height: 34,
+              child: ColoredBox(color: c.mediaBg, child: widget.asset(a).picture(BoxFit.contain, 120)),
+            ),
+          ),
+        ),
+      ),
+      GridColumn(
+        id: 'name',
+        header: tr.libName,
+        width: 320,
+        text: (a) => widget.asset(a).name,
+        cell: (context, a) {
+          final v = widget.asset(a);
+          return Row(
+            children: [
+              Container(
+                width: 6,
+                height: 6,
+                decoration: BoxDecoration(color: toneColor(c, v.tone), shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  v.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w500),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+      GridColumn(id: 'id', header: tr.libMediaId, width: 130, mono: true, text: (a) => widget.asset(a).mediaId),
+      GridColumn(
+        id: 'type',
+        header: tr.libType,
+        width: 104,
+        text: (a) => kindMeta(widget.asset(a).kind).label,
+        cell: (context, a) {
+          final m = kindMeta(widget.asset(a).kind);
+          return Row(
+            children: [
+              Icon(m.icon, size: 14, color: m.color(c)),
+              const SizedBox(width: 6),
+              Flexible(child: Text(m.label, overflow: TextOverflow.ellipsis)),
+            ],
+          );
+        },
+      ),
+      GridColumn(
+        id: 'duration',
+        header: tr.libDuration,
+        width: 112,
+        mono: true,
+        align: TextAlign.end,
+        sortValue: (a) => widget.asset(a).durationSec,
+        text: (a) {
+          final v = widget.asset(a);
+          return v.playable ? smpte(v.durationSec, v.fps) : '';
+        },
+      ),
+      GridColumn(
+        id: 'res',
+        header: tr.libResolution,
+        width: 120,
+        sortValue: (a) => widget.asset(a).height,
+        text: (a) => '${widget.asset(a).dimensions} ${widget.asset(a).resolution}'.trim(),
+        cell: (context, a) {
+          final v = widget.asset(a);
+          return Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: '${v.dimensions} '),
+                TextSpan(
+                  text: v.resolution,
+                  style: TextStyle(color: c.fgFaint),
+                ),
+              ],
+            ),
+            style: MamType.mono(size: MamType.sm, color: c.fg),
+          );
+        },
+      ),
+      GridColumn(
+        id: 'fps',
+        header: tr.libFps,
+        width: 64,
+        mono: true,
+        align: TextAlign.end,
+        sortValue: (a) => widget.asset(a).fps,
+        text: (a) => widget.asset(a).playable ? fpsLabel(widget.asset(a).fps) : '',
+      ),
+      GridColumn(
+        id: 'format',
+        header: tr.libFormat,
+        width: 90,
+        text: (a) => widget.asset(a).format.isNotEmpty ? widget.asset(a).format : widget.asset(a).extension,
+      ),
+      GridColumn(
+        id: 'size',
+        header: tr.libSize,
+        width: 90,
+        mono: true,
+        align: TextAlign.end,
+        sortValue: (a) => widget.asset(a).size,
+        text: (a) => formatBytesWeb(widget.asset(a).size),
+      ),
+      GridColumn(
+        id: 'created',
+        header: tr.libCreated,
+        width: 150,
+        mono: true,
+        sortValue: (a) => widget.asset(a).created?.millisecondsSinceEpoch ?? 0,
+        text: (a) => formatDateTime(widget.asset(a).created),
+      ),
+      GridColumn(id: 'by', header: tr.libCreatedBy, width: 120, text: (a) => widget.asset(a).createdBy),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (folders.isNotEmpty)
+          Container(
+            constraints: const BoxConstraints(maxHeight: 176),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: c.line)),
+            ),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final inner = math.max(0.0, box.maxWidth - 24);
+                final cols = math.max(1, ((inner + 6) / (200 + 6)).floor());
+                return GridView(
+                  shrinkWrap: true,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: cols,
+                    mainAxisSpacing: 6,
+                    crossAxisSpacing: 6,
+                    mainAxisExtent: 36,
+                  ),
+                  children: folders,
+                );
+              },
+            ),
+          ),
+        Expanded(
+          child: MamDataGrid<T>(
+            rows: _items,
+            columns: columns,
+            rowId: _key,
+            storageKey: 'results',
+            rowHeight: 38,
+            focusNode: _gridFocus,
+            selection: _sel.ids.toSet(),
+            onSelectionChange: (ids) {
+              _sel.replace(ids.toSet());
+              _focusKey = ids.lastOrNull;
+            },
+            onRowClick: (a) => setState(() => _previewKey = _key(a)),
+            onActivate: widget.actions.open,
+            rowMenu: (a, sel) => widget.actions.menu(a, sel, quickLook: () => _quickLook(a)),
+            onEndReached: () {
+              if (widget.hasMore && !widget.fetchingMore) widget.loadMore?.call();
+            },
+            rowWrapper: (a, row) => widget.actions.draggable(a, _sel.contains(_key(a)) ? _selected : [a], row),
+            onExtraKey: (e, row) {
+              final keys = HardwareKeyboard.instance;
+              if (e.logicalKey == LogicalKeyboardKey.space && row != null) {
+                _quickLook(row);
+                return true;
+              }
+              if (e.logicalKey == LogicalKeyboardKey.keyI && !keys.isMetaPressed && !keys.isControlPressed) {
+                _togglePreview();
+                return true;
+              }
+              return false;
+            },
+          ),
+        ),
+        if (widget.hasMore || widget.fetchingMore)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: c.line)),
+            ),
+            child: _footer(),
+          ),
+      ],
+    );
+  }
+}
+
+/// How the keyboard cursor moves in the view on screen, and how an item is scrolled to.
+class _Nav {
+  _Nav({required this.move, required this.reveal});
+  final int Function(int index, LogicalKeyboardKey key) move;
+  final void Function(int index) reveal;
+}
+
+/// "Best match" (or "Default order" for unranked lists), "Newest first" …
+String sortLabel(ResultsSort s, {required bool ranked}) => switch (s) {
+  ResultsSort.relevance => ranked ? tr.libBestMatch : tr.libDefaultOrder,
+  ResultsSort.newest => tr.libNewestFirst,
+  ResultsSort.oldest => tr.libOldestFirst,
+  ResultsSort.name => tr.libNameAZ,
+  ResultsSort.nameDesc => tr.libNameZA,
+  ResultsSort.longest => tr.libLongestFirst,
+  ResultsSort.shortest => tr.libShortestFirst,
+  ResultsSort.largest => tr.libLargestFileFirst,
+};
+
+/// The results toolbar (`Toolbar`): heading, count, sort, view switch, size slider, preview.
+class _Toolbar extends StatelessWidget {
+  const _Toolbar({
+    required this.heading,
+    required this.total,
+    required this.loaded,
+    required this.loading,
+    required this.sort,
+    required this.onSort,
+    required this.mode,
+    required this.onMode,
+    required this.ranked,
+    required this.previewOpen,
+    required this.onPreview,
+    required this.size,
+    required this.onSize,
+    required this.selecting,
+    required this.onSelecting,
+  });
+
+  final Widget? heading;
+  final int total;
+  final int loaded;
+  final bool loading;
+  final ResultsSort sort;
+  final ValueChanged<ResultsSort> onSort;
+  final ResultsMode mode;
+  final ValueChanged<ResultsMode> onMode;
+  final bool ranked;
+  final bool previewOpen;
+  final VoidCallback onPreview;
+  final CardSize size;
+  final ValueChanged<CardSize> onSize;
+  final bool selecting;
+  final VoidCallback? onSelecting;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mam;
+    final width = MediaQuery.sizeOf(context).width;
+    final partial = sort != ResultsSort.relevance && loaded < total;
+    return Container(
+      height: isDesktopPlatform ? 40 : 44,
+      padding: EdgeInsets.symmetric(horizontal: width >= 768 ? 16 : 12),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.line)),
+      ),
+      child: Row(
+        children: [
+          if (heading != null) ...[heading!, const SizedBox(width: 8)],
+          loading
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const SizedBox.square(dimension: 12, child: CircularProgressIndicator(strokeWidth: 1.5)),
+                    const SizedBox(width: 6),
+                    Text(
+                      tr.libSearching,
+                      style: TextStyle(fontSize: MamType.sm, color: c.fgMuted),
+                    ),
+                  ],
+                )
+              : Text(
+                  tr.libNResults(_thousands(total)),
+                  style: MamType.mono(size: MamType.sm, color: c.fgMuted),
+                  semanticsLabel: tr.libNResults2(total),
+                ),
+          const SizedBox(width: 8),
+          // A narrow bar scrolls its controls, as the web's does.
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              reverse: true,
+              child: Row(
+                children: [
+                  if (onSelecting != null) ...[
+                    MamButton(
+                      label: selecting ? context.l10n.done : context.l10n.selectItems,
+                      variant: MamButtonVariant.toolbar,
+                      size: MamButtonSize.sm,
+                      onPressed: onSelecting,
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                  MamSelect<ResultsSort>(
+                    value: sort,
+                    width: 160,
+                    tooltip: tr.libSort,
+                    options: [for (final s in ResultsSort.values) (s, sortLabel(s, ranked: ranked))],
+                    onChanged: onSort,
+                  ),
+                  if (partial) ...[
+                    const SizedBox(width: 6),
+                    Tooltip(
+                      message: tr.libTheServerRanksSearchResultsSorting(loaded),
+                      child: Icon(LucideIcons.info, size: 14, color: c.fgFaint),
+                    ),
+                  ],
+                  const SizedBox(width: 6),
+                  MamSegmented<ResultsMode>(
+                    selected: mode,
+                    onChanged: onMode,
+                    segments: [
+                      MamSegment(
+                        value: ResultsMode.grid,
+                        iconWidget: const LucideIcon(LucideGlyph.grid2x2),
+                        tooltip: tr.libGrid2,
+                      ),
+                      MamSegment(
+                        value: ResultsMode.justified,
+                        iconWidget: const LucideIcon(LucideGlyph.images),
+                        tooltip: tr.libPhotoWall2,
+                      ),
+                      MamSegment(value: ResultsMode.list, icon: LucideIcons.layoutList, tooltip: tr.libList2),
+                      MamSegment(
+                        value: ResultsMode.filmstrip,
+                        iconWidget: const LucideIcon(LucideGlyph.rows3),
+                        tooltip: tr.libFilmstrip,
+                      ),
+                    ],
+                  ),
+                  if ((mode == ResultsMode.grid || mode == ResultsMode.justified) && width >= 1024) ...[
+                    const SizedBox(width: 6),
+                    _SizeSlider(value: size, onChanged: onSize),
+                  ],
+                  if (width >= 768 && isDesktopPlatform) ...[
+                    const SizedBox(width: 6),
+                    SizedBox.square(
+                      dimension: 28,
+                      child: MamButton.icon(
+                        icon: LucideIcons.eye,
+                        tooltip: previewOpen ? tr.libHidePreviewI : tr.libShowPreviewI,
+                        active: previewOpen,
+                        onPressed: onPreview,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _thousands(int n) => n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
+
+/// The thumbnail size: a slim range of four steps (`size-slider`, 80 pt).
+class _SizeSlider extends StatelessWidget {
+  const _SizeSlider({required this.value, required this.onChanged});
+  final CardSize value;
+  final ValueChanged<CardSize> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mam;
+    return Tooltip(
+      message: tr.libThumbnailSize2,
+      waitDuration: MamMotion.tooltip,
+      child: SizedBox(
+        width: 80,
+        height: 20,
+        child: SliderTheme(
+          data: SliderThemeData(
+            trackHeight: 4,
+            activeTrackColor: c.accent,
+            inactiveTrackColor: c.fg.withValues(alpha: 0.15),
+            thumbColor: Colors.white,
+            overlayShape: SliderComponentShape.noOverlay,
+            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7, elevation: 1.5),
+            tickMarkShape: SliderTickMarkShape.noTickMark,
+            padding: EdgeInsets.zero,
+          ),
+          child: Slider(
+            value: value.index.toDouble(),
+            max: 3,
+            divisions: 3,
+            semanticFormatterCallback: (v) => CardSize.values[v.round()].name.toUpperCase(),
+            onChanged: (v) => onChanged(CardSize.values[v.round()]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The batch bar (`BatchBar`): what can be done with the selection, in the toolbar's place.
+class _BatchBar<T> extends StatelessWidget {
+  const _BatchBar({
+    required this.count,
+    required this.allSelected,
+    required this.onClear,
+    required this.onSelectAll,
+    required this.onQuickLook,
+    required this.assets,
+    required this.actions,
+  });
+
+  final int count;
+  final bool allSelected;
+  final VoidCallback onClear;
+  final VoidCallback onSelectAll;
+  final VoidCallback onQuickLook;
+  final List<T> assets;
+  final ResultActions<T> actions;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) => _bar(context, box.maxWidth));
+
+  /// [width] is the bar's own: in a narrow results pane (beside the preview) the buttons
+  /// keep their icons and drop their labels, as the web's do on a narrow window.
+  Widget _bar(BuildContext context, double width) {
+    final c = context.mam;
+    final share = assets.length == 1 ? actions.share(assets.single) : null;
+    final sm = width >= (share != null ? 900 : 820);
+    final lg = width >= (share != null ? 1010 : 930);
+    Widget button(IconData icon, String label, VoidCallback? onTap, {bool show = true, bool danger = false}) =>
+        MamButton(
+          icon: icon,
+          label: show ? label : null,
+          tooltip: show ? null : label,
+          size: MamButtonSize.sm,
+          variant: danger ? MamButtonVariant.danger : MamButtonVariant.standard,
+          onPressed: onTap,
+        );
+    final none = assets.isEmpty;
+    return Container(
+      height: 40,
+      padding: EdgeInsets.symmetric(horizontal: width >= 768 ? 16 : 12),
+      decoration: BoxDecoration(
+        color: c.surfaceSel,
+        border: Border(bottom: BorderSide(color: c.accent.withValues(alpha: 0.4))),
+      ),
+      child: Row(
+        children: [
+          SizedBox.square(
+            dimension: 24,
+            child: MamButton.icon(
+              icon: LucideIcons.x,
+              tooltip: tr.libClearSelection,
+              size: MamButtonSize.sm,
+              onPressed: onClear,
+            ),
+          ),
+          const SizedBox(width: 4),
+          Text(
+            tr.libNSelected(count),
+            style: TextStyle(fontSize: MamType.sm, fontWeight: FontWeight.w600, color: c.fg),
+          ),
+          const SizedBox(width: 8),
+          if (!allSelected)
+            MamButton(
+              label: tr.libSelectAll,
+              variant: MamButtonVariant.ghost,
+              size: MamButtonSize.sm,
+              onPressed: onSelectAll,
+            ),
+          const Spacer(),
+          Flexible(
+            flex: 100,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              reverse: true,
+              child: Row(
+                children: [
+                  for (final w in [
+                    button(LucideIcons.eye, tr.libQuickLook, none ? null : onQuickLook, show: sm),
+                    Builder(
+                      builder: (b) => MamButton(
+                        icon: LucideIcons.download,
+                        label: sm ? tr.libDownload : null,
+                        tooltip: sm ? null : tr.libDownload,
+                        trailingIcon: sm ? LucideIcons.chevronDown : null,
+                        size: MamButtonSize.sm,
+                        onPressed: none
+                            ? null
+                            : () =>
+                                  unawaited(showMamMenuAt(b, entries: actions.downloadEntries(assets), alignEnd: true)),
+                      ),
+                    ),
+                    if (share != null)
+                      Builder(builder: (b) => button(LucideIcons.share2, tr.libShare, () => share(b), show: sm)),
+                    button(
+                      LucideIcons.folderInput,
+                      tr.libMove,
+                      none ? null : () => unawaited(actions.move(assets)),
+                      show: sm,
+                    ),
+                    button(
+                      LucideIcons.files,
+                      tr.libCopyTo,
+                      none ? null : () => unawaited(actions.copyTo(assets)),
+                      show: sm,
+                    ),
+                    button(
+                      LucideIcons.star,
+                      tr.libFavorite,
+                      none ? null : () => actions.toggleFavorite(assets),
+                      show: lg,
+                    ),
+                    button(
+                      LucideIcons.trash2,
+                      tr.libDelete,
+                      none ? null : () => unawaited(actions.remove(assets)),
+                      show: sm,
+                      danger: true,
+                    ),
+                  ]) ...[const SizedBox(width: 4), w],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The results and the docked preview side by side: the results keep at least 40 %, the
+/// preview starts at 30 % (300 pt at least, 55 % at most); the 4-pt divider lights up.
+class _PreviewSplit extends StatefulWidget {
+  const _PreviewSplit({required this.results, required this.preview});
+  final Widget results;
+  final Widget preview;
+
+  static double? _fraction;
+
+  @override
+  State<_PreviewSplit> createState() => _PreviewSplitState();
+}
+
+class _PreviewSplitState extends State<_PreviewSplit> {
+  var _hover = false;
+  var _drag = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mam;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final total = box.maxWidth;
+        final f = _PreviewSplit._fraction ?? 0.30;
+        final side = (total * f)
+            .clamp(math.min(300.0, total * 0.6), math.max(math.min(300.0, total * 0.6), total * 0.55))
+            .toDouble();
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: widget.results),
+            MouseRegion(
+              cursor: SystemMouseCursors.resizeColumn,
+              onEnter: (_) => setState(() => _hover = true),
+              onExit: (_) => setState(() => _hover = false),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onHorizontalDragStart: (_) => setState(() => _drag = true),
+                onHorizontalDragEnd: (_) => setState(() => _drag = false),
+                onHorizontalDragUpdate: (d) =>
+                    setState(() => _PreviewSplit._fraction = ((side - d.delta.dx) / total).clamp(0.05, 0.6)),
+                child: Container(
+                  width: 4,
+                  color: _drag ? c.accent : (_hover ? c.accent.withValues(alpha: 0.6) : c.surface0),
+                ),
+              ),
+            ),
+            SizedBox(width: side, child: widget.preview),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Placeholder cards while the first page loads.
+class _SkeletonGrid extends StatelessWidget {
+  const _SkeletonGrid();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mam;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final inner = box.maxWidth - 32;
+        final cols = math.max(1, ((inner + 12) / (220 + 12)).floor());
+        final w = (inner - 12 * (cols - 1)) / cols;
+        Widget bar(double width, double height) => Container(width: width, height: height, color: c.surface3);
+        return ExcludeSemantics(
+          child: GridView.builder(
+            physics: const NeverScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(16),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: cols,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              mainAxisExtent: w * 9 / 16 + 48,
+            ),
+            itemCount: 12,
+            itemBuilder: (context, i) => Container(
+              decoration: BoxDecoration(
+                color: c.cardBg,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: c.line),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AspectRatio(
+                    aspectRatio: 16 / 9,
+                    child: ColoredBox(color: c.surface3),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [bar(w * 0.75 - 16, 12), const SizedBox(height: 6), bar(w * 0.5 - 16, 10)],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Debug name of a mode, for tests.
+@visibleForTesting
+String modeName(ResultsMode m) => m.name;

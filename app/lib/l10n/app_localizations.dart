@@ -9414,6 +9414,2100 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Preview'**
   String get playerPreviewSource;
+
+  /// No description provided for @libShowColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Show columns'**
+  String get libShowColumns;
+
+  /// No description provided for @libResetColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset columns'**
+  String get libResetColumns;
+
+  /// No description provided for @libSortAscending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort ascending'**
+  String get libSortAscending;
+
+  /// No description provided for @libSortDescending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort descending'**
+  String get libSortDescending;
+
+  /// No description provided for @libClearSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear sort'**
+  String get libClearSort;
+
+  /// No description provided for @libMoveLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Move left'**
+  String get libMoveLeft;
+
+  /// No description provided for @libMoveRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Move right'**
+  String get libMoveRight;
+
+  /// No description provided for @libHideN.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide {cName}'**
+  String libHideN(Object cName);
+
+  /// No description provided for @libAtLeastOneColumnStaysVisible.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one column stays visible'**
+  String get libAtLeastOneColumnStaysVisible;
+
+  /// No description provided for @libCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get libCopy;
+
+  /// No description provided for @libCopyCell.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy cell'**
+  String get libCopyCell;
+
+  /// No description provided for @libCopyNRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy {count} rows'**
+  String libCopyNRows(Object count);
+
+  /// No description provided for @libCopyRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy row'**
+  String get libCopyRow;
+
+  /// No description provided for @libTable.
+  ///
+  /// In en, this message translates to:
+  /// **'Table'**
+  String get libTable;
+
+  /// No description provided for @libClickToSortRightClickFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Click to sort · right-click for columns'**
+  String get libClickToSortRightClickFor;
+
+  /// No description provided for @libRightClickForColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Right-click for columns'**
+  String get libRightClickForColumns;
+
+  /// No description provided for @libFolderName.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder name'**
+  String get libFolderName;
+
+  /// No description provided for @libView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get libView;
+
+  /// No description provided for @libGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid'**
+  String get libGrid;
+
+  /// No description provided for @libPhotoWall.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo wall'**
+  String get libPhotoWall;
+
+  /// No description provided for @libList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get libList;
+
+  /// No description provided for @libSortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get libSortBy;
+
+  /// No description provided for @libThumbnailSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Thumbnail size'**
+  String get libThumbnailSize;
+
+  /// No description provided for @libShowNamesUnderThumbnails.
+  ///
+  /// In en, this message translates to:
+  /// **'Show names under thumbnails'**
+  String get libShowNamesUnderThumbnails;
+
+  /// No description provided for @libSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get libSelectAll;
+
+  /// No description provided for @libClearSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear selection'**
+  String get libClearSelection;
+
+  /// No description provided for @libHidePreviewPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide preview panel'**
+  String get libHidePreviewPanel;
+
+  /// No description provided for @libShowPreviewPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show preview panel'**
+  String get libShowPreviewPanel;
+
+  /// No description provided for @libDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get libDownload;
+
+  /// No description provided for @libFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite'**
+  String get libFavorite;
+
+  /// No description provided for @libMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get libMove;
+
+  /// No description provided for @libCopyTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy to'**
+  String get libCopyTo;
+
+  /// No description provided for @libDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get libDelete;
+
+  /// No description provided for @libLoadingMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading more…'**
+  String get libLoadingMore;
+
+  /// No description provided for @libLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get libLoadMore;
+
+  /// No description provided for @libAllNResultsShown.
+  ///
+  /// In en, this message translates to:
+  /// **'All {loaded} results shown'**
+  String libAllNResultsShown(Object loaded);
+
+  /// No description provided for @libThumbnail.
+  ///
+  /// In en, this message translates to:
+  /// **'Thumbnail'**
+  String get libThumbnail;
+
+  /// No description provided for @libName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get libName;
+
+  /// No description provided for @libMediaId.
+  ///
+  /// In en, this message translates to:
+  /// **'Media ID'**
+  String get libMediaId;
+
+  /// No description provided for @libType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get libType;
+
+  /// No description provided for @libDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get libDuration;
+
+  /// No description provided for @libResolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolution'**
+  String get libResolution;
+
+  /// No description provided for @libFps.
+  ///
+  /// In en, this message translates to:
+  /// **'FPS'**
+  String get libFps;
+
+  /// No description provided for @libFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get libFormat;
+
+  /// No description provided for @libSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get libSize;
+
+  /// No description provided for @libCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get libCreated;
+
+  /// No description provided for @libCreatedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Created by'**
+  String get libCreatedBy;
+
+  /// No description provided for @libBestMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Best match'**
+  String get libBestMatch;
+
+  /// No description provided for @libDefaultOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Default order'**
+  String get libDefaultOrder;
+
+  /// No description provided for @libNewestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get libNewestFirst;
+
+  /// No description provided for @libOldestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get libOldestFirst;
+
+  /// No description provided for @libNameAZ.
+  ///
+  /// In en, this message translates to:
+  /// **'Name A–Z'**
+  String get libNameAZ;
+
+  /// No description provided for @libNameZA.
+  ///
+  /// In en, this message translates to:
+  /// **'Name Z–A'**
+  String get libNameZA;
+
+  /// No description provided for @libLongestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest first'**
+  String get libLongestFirst;
+
+  /// No description provided for @libShortestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortest first'**
+  String get libShortestFirst;
+
+  /// No description provided for @libLargestFileFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest file first'**
+  String get libLargestFileFirst;
+
+  /// No description provided for @libSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching…'**
+  String get libSearching;
+
+  /// No description provided for @libNResults.
+  ///
+  /// In en, this message translates to:
+  /// **'{_thousandsTotal} results'**
+  String libNResults(Object _thousandsTotal);
+
+  /// No description provided for @libNResults2.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} results'**
+  String libNResults2(Object total);
+
+  /// No description provided for @libSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get libSort;
+
+  /// No description provided for @libTheServerRanksSearchResultsSorting.
+  ///
+  /// In en, this message translates to:
+  /// **'The server ranks search results; sorting applies to the {loaded} results loaded so far.'**
+  String libTheServerRanksSearchResultsSorting(Object loaded);
+
+  /// No description provided for @libGrid2.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid (1)'**
+  String get libGrid2;
+
+  /// No description provided for @libPhotoWall2.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo wall (2)'**
+  String get libPhotoWall2;
+
+  /// No description provided for @libList2.
+  ///
+  /// In en, this message translates to:
+  /// **'List (3)'**
+  String get libList2;
+
+  /// No description provided for @libFilmstrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Filmstrip (4)'**
+  String get libFilmstrip;
+
+  /// No description provided for @libHidePreviewI.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide preview (I)'**
+  String get libHidePreviewI;
+
+  /// No description provided for @libShowPreviewI.
+  ///
+  /// In en, this message translates to:
+  /// **'Show preview (I)'**
+  String get libShowPreviewI;
+
+  /// No description provided for @libThumbnailSize2.
+  ///
+  /// In en, this message translates to:
+  /// **'Thumbnail size (+ / −)'**
+  String get libThumbnailSize2;
+
+  /// No description provided for @libNSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String libNSelected(Object count);
+
+  /// No description provided for @libQuickLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick look'**
+  String get libQuickLook;
+
+  /// No description provided for @libShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get libShare;
+
+  /// No description provided for @libDeselect.
+  ///
+  /// In en, this message translates to:
+  /// **'Deselect'**
+  String get libDeselect;
+
+  /// No description provided for @libSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get libSelect;
+
+  /// No description provided for @libPlayFromHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Play from here'**
+  String get libPlayFromHere;
+
+  /// No description provided for @libFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get libFolder;
+
+  /// No description provided for @libInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get libInfo;
+
+  /// No description provided for @libPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get libPreview;
+
+  /// No description provided for @libNSelected2.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count1} selected'**
+  String libNSelected2(Object count1);
+
+  /// No description provided for @libOpenEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Open (Enter)'**
+  String get libOpenEnter;
+
+  /// No description provided for @libFindAssetsContainingThisMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Find assets containing this media'**
+  String get libFindAssetsContainingThisMedia;
+
+  /// No description provided for @libQuickLookSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick look (Space)'**
+  String get libQuickLookSpace;
+
+  /// No description provided for @libClosePreviewI.
+  ///
+  /// In en, this message translates to:
+  /// **'Close preview (I)'**
+  String get libClosePreviewI;
+
+  /// No description provided for @libFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame'**
+  String get libFrame;
+
+  /// No description provided for @libFrameRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame rate'**
+  String get libFrameRate;
+
+  /// No description provided for @libAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get libAudio;
+
+  /// No description provided for @libBitrate.
+  ///
+  /// In en, this message translates to:
+  /// **'Bitrate'**
+  String get libBitrate;
+
+  /// No description provided for @libFileSize.
+  ///
+  /// In en, this message translates to:
+  /// **'File size'**
+  String get libFileSize;
+
+  /// No description provided for @libUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get libUpdated;
+
+  /// No description provided for @libArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get libArchived;
+
+  /// No description provided for @libDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get libDescription;
+
+  /// No description provided for @libNoDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'No description'**
+  String get libNoDescription;
+
+  /// No description provided for @libTechnical.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical'**
+  String get libTechnical;
+
+  /// No description provided for @libQuickLookN.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick look: {aName}'**
+  String libQuickLookN(Object aName);
+
+  /// No description provided for @libOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get libOpen;
+
+  /// No description provided for @libClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get libClose;
+
+  /// No description provided for @libPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get libPrevious;
+
+  /// No description provided for @libNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get libNext;
+
+  /// No description provided for @libAltOrPageUpDownPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Alt+← / → or Page Up / Down: previous / next'**
+  String get libAltOrPageUpDownPrevious;
+
+  /// No description provided for @libPreviousNext.
+  ///
+  /// In en, this message translates to:
+  /// **'← / →: previous / next'**
+  String get libPreviousNext;
+
+  /// No description provided for @libEnterOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter: open'**
+  String get libEnterOpen;
+
+  /// No description provided for @libEscClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Esc: close'**
+  String get libEscClose;
+
+  /// No description provided for @libFolderN.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder {fName}'**
+  String libFolderN(Object fName);
+
+  /// No description provided for @libVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get libVideo;
+
+  /// No description provided for @libImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get libImage;
+
+  /// No description provided for @libDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Document'**
+  String get libDocument;
+
+  /// No description provided for @libGraphics.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphics'**
+  String get libGraphics;
+
+  /// No description provided for @libSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle'**
+  String get libSubtitle;
+
+  /// No description provided for @libCaptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Captions'**
+  String get libCaptions;
+
+  /// No description provided for @libFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get libFile;
+
+  /// No description provided for @libMediaError.
+  ///
+  /// In en, this message translates to:
+  /// **'Media error'**
+  String get libMediaError;
+
+  /// No description provided for @libProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing'**
+  String get libProcessing;
+
+  /// No description provided for @libReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get libReady;
+
+  /// No description provided for @libProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy'**
+  String get libProxy;
+
+  /// No description provided for @libFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint'**
+  String get libFingerprint;
+
+  /// No description provided for @libPasteMetadataOntoNAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste metadata onto {count} assets'**
+  String libPasteMetadataOntoNAssets(Object count);
+
+  /// No description provided for @libPasteMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste metadata'**
+  String get libPasteMetadata;
+
+  /// No description provided for @libCopyMetadataFromAnAssetFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy metadata from an asset first'**
+  String get libCopyMetadataFromAnAssetFirst;
+
+  /// No description provided for @libFromN.
+  ///
+  /// In en, this message translates to:
+  /// **'From “{source}”'**
+  String libFromN(Object source);
+
+  /// No description provided for @libAllMetadataNFields.
+  ///
+  /// In en, this message translates to:
+  /// **'All metadata ({all} fields)'**
+  String libAllMetadataNFields(Object all);
+
+  /// No description provided for @libNoProxyToDownloadProxiesAre.
+  ///
+  /// In en, this message translates to:
+  /// **'No proxy to download — proxies are made after upload; this asset has none yet.'**
+  String get libNoProxyToDownloadProxiesAre;
+
+  /// No description provided for @libDownloadFailedN.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed: {aName}'**
+  String libDownloadFailedN(Object aName);
+
+  /// No description provided for @libNOriginals.
+  ///
+  /// In en, this message translates to:
+  /// **'{itemsLength} originals'**
+  String libNOriginals(Object itemsLength);
+
+  /// No description provided for @libOriginalFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Original file'**
+  String get libOriginalFile;
+
+  /// No description provided for @libNProxies.
+  ///
+  /// In en, this message translates to:
+  /// **'{itemsLength} proxies'**
+  String libNProxies(Object itemsLength);
+
+  /// No description provided for @libProxyPreviewQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy (preview quality)'**
+  String get libProxyPreviewQuality;
+
+  /// No description provided for @libNoProxyYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No proxy yet'**
+  String get libNoProxyYet;
+
+  /// No description provided for @libRemovedFromFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from favorites'**
+  String get libRemovedFromFavorites;
+
+  /// No description provided for @libAddedToFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to favorites'**
+  String get libAddedToFavorites;
+
+  /// No description provided for @libNAssetsAddedToFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'{itemsLength} assets added to favorites'**
+  String libNAssetsAddedToFavorites(Object itemsLength);
+
+  /// No description provided for @libRenameAsset.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename asset'**
+  String get libRenameAsset;
+
+  /// No description provided for @libRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get libRename;
+
+  /// No description provided for @libCouldNotRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not rename'**
+  String get libCouldNotRename;
+
+  /// No description provided for @libRenamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Renamed'**
+  String get libRenamed;
+
+  /// No description provided for @libCutN.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut “{singleName}”'**
+  String libCutN(Object singleName);
+
+  /// No description provided for @libCutNAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut {itemsLength} assets'**
+  String libCutNAssets(Object itemsLength);
+
+  /// No description provided for @libCopiedN.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied “{singleName}”'**
+  String libCopiedN(Object singleName);
+
+  /// No description provided for @libCopiedNAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied {itemsLength} assets'**
+  String libCopiedNAssets(Object itemsLength);
+
+  /// No description provided for @libCopyNAssetsTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy {n} assets to'**
+  String libCopyNAssetsTo(Object n);
+
+  /// No description provided for @libMoveNAssetsTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {n} assets to'**
+  String libMoveNAssetsTo(Object n);
+
+  /// No description provided for @libCopyHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy here'**
+  String get libCopyHere;
+
+  /// No description provided for @libMoveHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Move here'**
+  String get libMoveHere;
+
+  /// No description provided for @libCouldNotCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy'**
+  String get libCouldNotCopy;
+
+  /// No description provided for @libCouldNotMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not move'**
+  String get libCouldNotMove;
+
+  /// No description provided for @libCouldNotStartTheTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start the transfer'**
+  String get libCouldNotStartTheTransfer;
+
+  /// No description provided for @libSendingToN.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending to {targetName}'**
+  String libSendingToN(Object targetName);
+
+  /// No description provided for @libCouldNotCreateTheJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the jobs'**
+  String get libCouldNotCreateTheJobs;
+
+  /// No description provided for @libMetadataOfNCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Metadata of “{aName}” copied'**
+  String libMetadataOfNCopied(Object aName);
+
+  /// No description provided for @libCouldNotCopyTheMetadataN.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy the metadata: {eMessage}'**
+  String libCouldNotCopyTheMetadataN(Object eMessage);
+
+  /// No description provided for @libCouldNotPasteMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not paste metadata'**
+  String get libCouldNotPasteMetadata;
+
+  /// No description provided for @libMetadataPasted.
+  ///
+  /// In en, this message translates to:
+  /// **'Metadata pasted'**
+  String get libMetadataPasted;
+
+  /// No description provided for @libMetadataPastedOntoNAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'Metadata pasted onto {targetsLength} assets'**
+  String libMetadataPastedOntoNAssets(Object targetsLength);
+
+  /// No description provided for @libMoveNToTheRecycleBin.
+  ///
+  /// In en, this message translates to:
+  /// **'Move “{singleName}” to the recycle bin?'**
+  String libMoveNToTheRecycleBin(Object singleName);
+
+  /// No description provided for @libMoveNAssetsToTheRecycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {itemsLength} assets to the recycle bin?'**
+  String libMoveNAssetsToTheRecycle(Object itemsLength);
+
+  /// No description provided for @libYouCanRestoreThemFromThe.
+  ///
+  /// In en, this message translates to:
+  /// **'You can restore them from the recycle bin.'**
+  String get libYouCanRestoreThemFromThe;
+
+  /// No description provided for @libMoveToRecycleBin.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to recycle bin'**
+  String get libMoveToRecycleBin;
+
+  /// No description provided for @libCouldNotDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete'**
+  String get libCouldNotDelete;
+
+  /// No description provided for @libMovedToTheRecycleBin.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to the recycle bin'**
+  String get libMovedToTheRecycleBin;
+
+  /// No description provided for @libNAssetsMovedToTheRecycle.
+  ///
+  /// In en, this message translates to:
+  /// **'{itemsLength} assets moved to the recycle bin'**
+  String libNAssetsMovedToTheRecycle(Object itemsLength);
+
+  /// No description provided for @libShareLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Share link'**
+  String get libShareLink;
+
+  /// No description provided for @libPublishToSocialMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish to social media'**
+  String get libPublishToSocialMedia;
+
+  /// No description provided for @libYoutubeInstagramFacebookLinkedinOrTiktok.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube, Instagram, Facebook, LinkedIn or TikTok'**
+  String get libYoutubeInstagramFacebookLinkedinOrTiktok;
+
+  /// No description provided for @libNAssetsSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{listLength} assets selected'**
+  String libNAssetsSelected(Object listLength);
+
+  /// No description provided for @libShowInFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in folder'**
+  String get libShowInFolder;
+
+  /// No description provided for @libCollectionCc.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection & CC'**
+  String get libCollectionCc;
+
+  /// No description provided for @libRemoveFromFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
+  String get libRemoveFromFavorites;
+
+  /// No description provided for @libAddToFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favorites'**
+  String get libAddToFavorites;
+
+  /// No description provided for @libNOriginals2.
+  ///
+  /// In en, this message translates to:
+  /// **'{listLength} originals'**
+  String libNOriginals2(Object listLength);
+
+  /// No description provided for @libNProxies2.
+  ///
+  /// In en, this message translates to:
+  /// **'{listLength} proxies'**
+  String libNProxies2(Object listLength);
+
+  /// No description provided for @libMediaIds.
+  ///
+  /// In en, this message translates to:
+  /// **'Media IDs'**
+  String get libMediaIds;
+
+  /// No description provided for @libNMediaIdsCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'{listLength} media IDs copied'**
+  String libNMediaIdsCopied(Object listLength);
+
+  /// No description provided for @libMediaIdCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Media ID copied'**
+  String get libMediaIdCopied;
+
+  /// No description provided for @libNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Names'**
+  String get libNames;
+
+  /// No description provided for @libNamesCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Names copied'**
+  String get libNamesCopied;
+
+  /// No description provided for @libLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get libLink;
+
+  /// No description provided for @libLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get libLinkCopied;
+
+  /// No description provided for @libCopyMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy metadata'**
+  String get libCopyMetadata;
+
+  /// No description provided for @libCut.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut'**
+  String get libCut;
+
+  /// No description provided for @libCopyForPasting.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy for pasting'**
+  String get libCopyForPasting;
+
+  /// No description provided for @libMoveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to'**
+  String get libMoveTo;
+
+  /// No description provided for @libSendTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to'**
+  String get libSendTo;
+
+  /// No description provided for @libProcess.
+  ///
+  /// In en, this message translates to:
+  /// **'Process'**
+  String get libProcess;
+
+  /// No description provided for @libMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'Metadata'**
+  String get libMetadata;
+
+  /// No description provided for @libTrims.
+  ///
+  /// In en, this message translates to:
+  /// **'Trims'**
+  String get libTrims;
+
+  /// No description provided for @libQuickLook2.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Look'**
+  String get libQuickLook2;
+
+  /// No description provided for @libAddMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Add marker'**
+  String get libAddMarker;
+
+  /// No description provided for @libNameTheTrim.
+  ///
+  /// In en, this message translates to:
+  /// **'Name the trim'**
+  String get libNameTheTrim;
+
+  /// No description provided for @libAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get libAdd;
+
+  /// No description provided for @libMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Marker'**
+  String get libMarker;
+
+  /// No description provided for @libTrim.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim'**
+  String get libTrim;
+
+  /// No description provided for @libCopyTimecode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy timecode'**
+  String get libCopyTimecode;
+
+  /// No description provided for @libAddAMarkerAtThePlayhead.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a marker at the playhead (M)'**
+  String get libAddAMarkerAtThePlayhead;
+
+  /// No description provided for @libSetTheInPointHereI.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the in point here (I); then set the out point (O)'**
+  String get libSetTheInPointHereI;
+
+  /// No description provided for @libSetTheOutPointHereAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the out point here and name the trim (O)'**
+  String get libSetTheOutPointHereAnd;
+
+  /// No description provided for @libStartTrim.
+  ///
+  /// In en, this message translates to:
+  /// **'Start trim'**
+  String get libStartTrim;
+
+  /// No description provided for @libEndTrim.
+  ///
+  /// In en, this message translates to:
+  /// **'End trim'**
+  String get libEndTrim;
+
+  /// No description provided for @libNoMarkersOrTrimsYetUse.
+  ///
+  /// In en, this message translates to:
+  /// **'No markers or trims yet. Use the buttons above or I, O and M in the player.'**
+  String get libNoMarkersOrTrimsYetUse;
+
+  /// No description provided for @libCouldNotCreateTheFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the folder'**
+  String get libCouldNotCreateTheFolder;
+
+  /// No description provided for @libCouldNotRenameTheFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not rename the folder'**
+  String get libCouldNotRenameTheFolder;
+
+  /// No description provided for @libDeleteFolderN.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete folder “{bName}”?'**
+  String libDeleteFolderN(Object bName);
+
+  /// No description provided for @libTheFolderAndEverythingInIt.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder and everything in it move to the recycle bin.'**
+  String get libTheFolderAndEverythingInIt;
+
+  /// No description provided for @libDeleteFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete folder'**
+  String get libDeleteFolder;
+
+  /// No description provided for @libCouldNotDeleteTheFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete the folder'**
+  String get libCouldNotDeleteTheFolder;
+
+  /// No description provided for @libFolderMovedToTheRecycleBin.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder moved to the recycle bin'**
+  String get libFolderMovedToTheRecycleBin;
+
+  /// No description provided for @libDeleteNFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {binsLength} folders?'**
+  String libDeleteNFolders(Object binsLength);
+
+  /// No description provided for @libTheFoldersAndEverythingInThem.
+  ///
+  /// In en, this message translates to:
+  /// **'The folders and everything in them move to the recycle bin.'**
+  String get libTheFoldersAndEverythingInThem;
+
+  /// No description provided for @libDeleteFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete folders'**
+  String get libDeleteFolders;
+
+  /// No description provided for @libCouldNotDeleteTheFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete the folders'**
+  String get libCouldNotDeleteTheFolders;
+
+  /// No description provided for @libNFoldersMovedToTheRecycle.
+  ///
+  /// In en, this message translates to:
+  /// **'{binsLength} folders moved to the recycle bin'**
+  String libNFoldersMovedToTheRecycle(Object binsLength);
+
+  /// No description provided for @libCutFolderN.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut folder “{bName}”'**
+  String libCutFolderN(Object bName);
+
+  /// No description provided for @libCopiedFolderN.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied folder “{bName}”'**
+  String libCopiedFolderN(Object bName);
+
+  /// No description provided for @libCopyNTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy “{bName}” to'**
+  String libCopyNTo(Object bName);
+
+  /// No description provided for @libMoveNTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move “{bName}” to'**
+  String libMoveNTo(Object bName);
+
+  /// No description provided for @libCouldNotCopyTheFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy the folder'**
+  String get libCouldNotCopyTheFolder;
+
+  /// No description provided for @libCouldNotMoveTheFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not move the folder'**
+  String get libCouldNotMoveTheFolder;
+
+  /// No description provided for @libAFolderCannotBePastedInto.
+  ///
+  /// In en, this message translates to:
+  /// **'A folder cannot be pasted into itself'**
+  String get libAFolderCannotBePastedInto;
+
+  /// No description provided for @libNHasNoAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'“{bName}” has no assets'**
+  String libNHasNoAssets(Object bName);
+
+  /// No description provided for @libPasteMetadataOntoNAssetsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste metadata onto {targetsLength} assets in “{bName}”?'**
+  String libPasteMetadataOntoNAssetsIn(Object targetsLength, Object bName);
+
+  /// No description provided for @libFieldsThatHaveAValueIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Fields that have a value in the copied metadata are filled in; other fields are kept. Subfolders are not changed.'**
+  String get libFieldsThatHaveAValueIn;
+
+  /// No description provided for @libCouldNotPasteMetadataN.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not paste metadata: {eMessage}'**
+  String libCouldNotPasteMetadataN(Object eMessage);
+
+  /// No description provided for @libCouldNotChangeTheColour.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change the colour'**
+  String get libCouldNotChangeTheColour;
+
+  /// No description provided for @libNPinnedToTheStartPage.
+  ///
+  /// In en, this message translates to:
+  /// **'“{bName}” pinned to the start page'**
+  String libNPinnedToTheStartPage(Object bName);
+
+  /// No description provided for @libNUnpinned.
+  ///
+  /// In en, this message translates to:
+  /// **'“{bName}” unpinned'**
+  String libNUnpinned(Object bName);
+
+  /// No description provided for @libFolderLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder link copied'**
+  String get libFolderLinkCopied;
+
+  /// No description provided for @libPasteN.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste {cLabel}'**
+  String libPasteN(Object cLabel);
+
+  /// No description provided for @libGeneralOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'General options'**
+  String get libGeneralOptions;
+
+  /// No description provided for @libFileProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'File processing'**
+  String get libFileProcessing;
+
+  /// No description provided for @libTranscode.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcode'**
+  String get libTranscode;
+
+  /// No description provided for @libPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get libPermissions;
+
+  /// No description provided for @libSearchInThisFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in this folder'**
+  String get libSearchInThisFolder;
+
+  /// No description provided for @libUnpinFromStartPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin from start page'**
+  String get libUnpinFromStartPage;
+
+  /// No description provided for @libPinToStartPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to start page'**
+  String get libPinToStartPage;
+
+  /// No description provided for @libNewFolderInside.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder inside'**
+  String get libNewFolderInside;
+
+  /// No description provided for @libUploadHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload here'**
+  String get libUploadHere;
+
+  /// No description provided for @libPasteMetadataOntoItsAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste metadata onto its assets'**
+  String get libPasteMetadataOntoItsAssets;
+
+  /// No description provided for @libColour.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get libColour;
+
+  /// No description provided for @libFolderSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder settings'**
+  String get libFolderSettings;
+
+  /// No description provided for @libNewFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder'**
+  String get libNewFolder;
+
+  /// No description provided for @libNewTopLevelFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'New top-level folder'**
+  String get libNewTopLevelFolder;
+
+  /// No description provided for @libUploadFilesHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload files here'**
+  String get libUploadFilesHere;
+
+  /// No description provided for @libRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get libRefresh;
+
+  /// No description provided for @libCopyFolderLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy folder link'**
+  String get libCopyFolderLink;
+
+  /// No description provided for @libFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get libFolders;
+
+  /// No description provided for @libFolderTree.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder tree'**
+  String get libFolderTree;
+
+  /// No description provided for @libLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get libLibrary;
+
+  /// No description provided for @libDoubleClickToRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Double-click to rename'**
+  String get libDoubleClickToRename;
+
+  /// No description provided for @libMoveNHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {clipLabel} here'**
+  String libMoveNHere(Object clipLabel);
+
+  /// No description provided for @libPasteN2.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste {clipLabel}'**
+  String libPasteN2(Object clipLabel);
+
+  /// No description provided for @libClearTheClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the clipboard'**
+  String get libClearTheClipboard;
+
+  /// No description provided for @libSearchHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Search here'**
+  String get libSearchHere;
+
+  /// No description provided for @libFolderActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder actions'**
+  String get libFolderActions;
+
+  /// No description provided for @libUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get libUpload;
+
+  /// No description provided for @libCouldNotLoadTheFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the folders'**
+  String get libCouldNotLoadTheFolders;
+
+  /// No description provided for @libRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get libRetry;
+
+  /// No description provided for @libTopLevelFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-level folders'**
+  String get libTopLevelFolders;
+
+  /// No description provided for @libNoFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'No folders'**
+  String get libNoFolders;
+
+  /// No description provided for @libCouldNotLoadFoldersRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load folders — retry'**
+  String get libCouldNotLoadFoldersRetry;
+
+  /// No description provided for @libLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get libLoading;
+
+  /// No description provided for @libDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get libDefault;
+
+  /// No description provided for @libRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get libRed;
+
+  /// No description provided for @libAmber.
+  ///
+  /// In en, this message translates to:
+  /// **'Amber'**
+  String get libAmber;
+
+  /// No description provided for @libGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get libGreen;
+
+  /// No description provided for @libTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get libTeal;
+
+  /// No description provided for @libBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get libBlue;
+
+  /// No description provided for @libPurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get libPurple;
+
+  /// No description provided for @libPink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get libPink;
+
+  /// No description provided for @libGrey.
+  ///
+  /// In en, this message translates to:
+  /// **'Grey'**
+  String get libGrey;
+
+  /// No description provided for @libSendFileTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Send 1 file to'**
+  String get libSendFileTo;
+
+  /// No description provided for @libSendNFilesTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Send {count} files to'**
+  String libSendNFilesTo(Object count);
+
+  /// No description provided for @libCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get libCancel;
+
+  /// No description provided for @libStartTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Start transfer'**
+  String get libStartTransfer;
+
+  /// No description provided for @libNoDestinationsConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'No destinations configured'**
+  String get libNoDestinationsConfigured;
+
+  /// No description provided for @libAnAdministratorCanAddTargetLocations.
+  ///
+  /// In en, this message translates to:
+  /// **'An administrator can add target locations and file servers in Manage.'**
+  String get libAnAdministratorCanAddTargetLocations;
+
+  /// No description provided for @libTargetLocations.
+  ///
+  /// In en, this message translates to:
+  /// **'Target locations'**
+  String get libTargetLocations;
+
+  /// No description provided for @libFileServers.
+  ///
+  /// In en, this message translates to:
+  /// **'File servers'**
+  String get libFileServers;
+
+  /// No description provided for @libFollowProgressUnderActivityTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow progress under Activity › Transfers.'**
+  String get libFollowProgressUnderActivityTransfers;
+
+  /// No description provided for @libFolderSettingsN.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder settings · {widgetName}'**
+  String libFolderSettingsN(Object widgetName);
+
+  /// No description provided for @libFolderSettingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder settings saved'**
+  String get libFolderSettingsSaved;
+
+  /// No description provided for @libCouldNotSaveTheFolderSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the folder settings: {eMessage}'**
+  String libCouldNotSaveTheFolderSettings(Object eMessage);
+
+  /// No description provided for @libUnsavedChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get libUnsavedChanges;
+
+  /// No description provided for @libRevert.
+  ///
+  /// In en, this message translates to:
+  /// **'Revert'**
+  String get libRevert;
+
+  /// No description provided for @libSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get libSave;
+
+  /// No description provided for @libPlayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Playout'**
+  String get libPlayout;
+
+  /// No description provided for @libPlaylistFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist folder'**
+  String get libPlaylistFolder;
+
+  /// No description provided for @libUseAsPlaylistCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as playlist category'**
+  String get libUseAsPlaylistCategory;
+
+  /// No description provided for @libBlockFileTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Block file transfers'**
+  String get libBlockFileTransfers;
+
+  /// No description provided for @libMediaInThisFolderCannotBe.
+  ///
+  /// In en, this message translates to:
+  /// **'Media in this folder cannot be sent to target locations.'**
+  String get libMediaInThisFolderCannotBe;
+
+  /// No description provided for @libAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get libAppearance;
+
+  /// No description provided for @libFolderColour.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder colour'**
+  String get libFolderColour;
+
+  /// No description provided for @libWhenNewFilesArrive.
+  ///
+  /// In en, this message translates to:
+  /// **'When new files arrive'**
+  String get libWhenNewFilesArrive;
+
+  /// No description provided for @libProcessImmediately.
+  ///
+  /// In en, this message translates to:
+  /// **'Process immediately'**
+  String get libProcessImmediately;
+
+  /// No description provided for @libProcessInATimeWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Process in a time window'**
+  String get libProcessInATimeWindow;
+
+  /// No description provided for @libProcessManually.
+  ///
+  /// In en, this message translates to:
+  /// **'Process manually'**
+  String get libProcessManually;
+
+  /// No description provided for @libTimeWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Time window'**
+  String get libTimeWindow;
+
+  /// No description provided for @libProxiesThumbnailsAndFingerprintsRunBetween.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxies, thumbnails and fingerprints run between these times.'**
+  String get libProxiesThumbnailsAndFingerprintsRunBetween;
+
+  /// No description provided for @libPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get libPriority;
+
+  /// No description provided for @libHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get libHigh;
+
+  /// No description provided for @libNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get libNormal;
+
+  /// No description provided for @libLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get libLow;
+
+  /// No description provided for @libManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get libManual;
+
+  /// No description provided for @libSameFileAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Same file again'**
+  String get libSameFileAgain;
+
+  /// No description provided for @libWhatHappensWhenAFileWith.
+  ///
+  /// In en, this message translates to:
+  /// **'What happens when a file with the same name is uploaded.'**
+  String get libWhatHappensWhenAFileWith;
+
+  /// No description provided for @libSkipTheNewFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip the new file'**
+  String get libSkipTheNewFile;
+
+  /// No description provided for @libOverwriteTheExistingAsset.
+  ///
+  /// In en, this message translates to:
+  /// **'Overwrite the existing asset'**
+  String get libOverwriteTheExistingAsset;
+
+  /// No description provided for @libCreateANewVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new version'**
+  String get libCreateANewVersion;
+
+  /// No description provided for @libQualityCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality check'**
+  String get libQualityCheck;
+
+  /// No description provided for @libRunAutomaticQc.
+  ///
+  /// In en, this message translates to:
+  /// **'Run automatic QC'**
+  String get libRunAutomaticQc;
+
+  /// No description provided for @libTranscoding.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcoding'**
+  String get libTranscoding;
+
+  /// No description provided for @libTranscodePreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcode preset'**
+  String get libTranscodePreset;
+
+  /// No description provided for @libDoNotTranscode.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not transcode'**
+  String get libDoNotTranscode;
+
+  /// No description provided for @libWhileUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'While uploading'**
+  String get libWhileUploading;
+
+  /// No description provided for @libStartTranscodingBeforeTheUploadFinishes.
+  ///
+  /// In en, this message translates to:
+  /// **'Start transcoding before the upload finishes'**
+  String get libStartTranscodingBeforeTheUploadFinishes;
+
+  /// No description provided for @libEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get libEdit;
+
+  /// No description provided for @libDownloadProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Download proxy'**
+  String get libDownloadProxy;
+
+  /// No description provided for @libArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get libArchive;
+
+  /// No description provided for @libBroadcast.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcast'**
+  String get libBroadcast;
+
+  /// No description provided for @libCouldNotSaveThePermissionN.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the permission: {eMessage}'**
+  String libCouldNotSaveThePermissionN(Object eMessage);
+
+  /// No description provided for @libGroupN.
+  ///
+  /// In en, this message translates to:
+  /// **'Group: {gName}'**
+  String libGroupN(Object gName);
+
+  /// No description provided for @libUserN.
+  ///
+  /// In en, this message translates to:
+  /// **'User: {displayName}'**
+  String libUserN(Object displayName);
+
+  /// No description provided for @libFolderPermissionsReplaceTheProjectPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder permissions replace the project permissions for this folder and the folders inside it.'**
+  String get libFolderPermissionsReplaceTheProjectPermissions;
+
+  /// No description provided for @libGrantAccessTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant access to'**
+  String get libGrantAccessTo;
+
+  /// No description provided for @libThisFolderUsesTheProjectPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder uses the project permissions'**
+  String get libThisFolderUsesTheProjectPermissions;
+
+  /// No description provided for @libGrantAccessToAUserOr.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant access to a user or group to give this folder its own rules.'**
+  String get libGrantAccessToAUserOr;
+
+  /// No description provided for @libUserOrGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'User or group'**
+  String get libUserOrGroup;
+
+  /// No description provided for @libUser.
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get libUser;
+
+  /// No description provided for @libGrantEverything.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant everything'**
+  String get libGrantEverything;
+
+  /// No description provided for @libViewOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'View only'**
+  String get libViewOnly;
+
+  /// No description provided for @libViewAndDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'View and download'**
+  String get libViewAndDownload;
+
+  /// No description provided for @libRevokeEverything.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke everything'**
+  String get libRevokeEverything;
+
+  /// No description provided for @libYourLibraryIsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your library is empty'**
+  String get libYourLibraryIsEmpty;
+
+  /// No description provided for @libThisFolderIsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder is empty'**
+  String get libThisFolderIsEmpty;
+
+  /// No description provided for @libStartWithAFolderForA.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with a folder — for a show, a project or a source — then upload video, photos, audio and documents into it.'**
+  String get libStartWithAFolderForA;
+
+  /// No description provided for @libUploadVideoPhotosAudioAndDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload video, photos, audio and documents here, or make sub-folders to organise them.'**
+  String get libUploadVideoPhotosAudioAndDocuments;
+
+  /// No description provided for @libCreateYourFirstFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your first folder'**
+  String get libCreateYourFirstFolder;
+
+  /// No description provided for @libUploadFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload files'**
+  String get libUploadFiles;
+
+  /// No description provided for @libTipYouCanAlsoDragFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip: you can also drag files anywhere onto this window.'**
+  String get libTipYouCanAlsoDragFiles;
+
+  /// No description provided for @libTipDropFilesOrWholeFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip: drop files or whole folders anywhere on this window to upload them here.'**
+  String get libTipDropFilesOrWholeFolders;
+
+  /// No description provided for @libNoFavoritesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No favorites yet'**
+  String get libNoFavoritesYet;
+
+  /// No description provided for @libFilmstripMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Filmstrip'**
+  String get libFilmstripMenu;
+
+  /// No description provided for @libAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get libAvailable;
+
+  /// No description provided for @libGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get libGroup;
+
+  /// No description provided for @libCopiedToN.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to {folder}'**
+  String libCopiedToN(Object folder);
+
+  /// No description provided for @libMovedToN.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to {folder}'**
+  String libMovedToN(Object folder);
+
+  /// No description provided for @libCopiedWhatTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied {what} to {folder}'**
+  String libCopiedWhatTo(Object what, Object folder);
+
+  /// No description provided for @libMovedWhatTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved {what} to {folder}'**
+  String libMovedWhatTo(Object what, Object folder);
+
+  /// No description provided for @libGroupFields.
+  ///
+  /// In en, this message translates to:
+  /// **'{group} ({n} fields)'**
+  String libGroupFields(Object group, Object n);
+
+  /// No description provided for @libPasteHereShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste here ({shortcut})'**
+  String libPasteHereShortcut(Object shortcut);
+
+  /// No description provided for @libFlagState.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {state}'**
+  String libFlagState(Object label, Object state);
+
+  /// No description provided for @libFlagReady.
+  ///
+  /// In en, this message translates to:
+  /// **'ready'**
+  String get libFlagReady;
+
+  /// No description provided for @libFlagMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'missing'**
+  String get libFlagMissing;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

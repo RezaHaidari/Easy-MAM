@@ -241,6 +241,7 @@ class AppSettings {
     bool? localAi,
     bool? localProcessing,
     JsonMap? pipeline,
+    JsonMap? extra,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     activeModels: activeModels ?? this.activeModels,
@@ -271,7 +272,7 @@ class AppSettings {
     localAi: localAi ?? this.localAi,
     localProcessing: localProcessing ?? this.localProcessing,
     pipeline: pipeline ?? this.pipeline,
-    extra: extra,
+    extra: extra ?? this.extra,
   );
 
   AppSettings withActiveModel(ModelRole role, String? id) {

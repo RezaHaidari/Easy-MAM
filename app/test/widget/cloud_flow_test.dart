@@ -74,27 +74,25 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await wait(tester, () => c.read(cloudAccountProvider).signedIn);
     await wait(tester, () => find.text('Projects').evaluate().isNotEmpty);
-    // The folders in the sidebar (not repeated beside it).
-    expect(find.text('Projects'), findsOneWidget);
-    expect(find.text('Archive'), findsOneWidget);
-    expect(find.textContaining('Newsroom'), findsWidgets);
+    // The folders in the tree beside the files.
+    expect(find.text('Projects'), findsWidgets);
+    expect(find.text('Archive'), findsWidgets);
 
     // A folder opens with its files.
     await tester.tap(find.text('Projects').first);
     await wait(tester, () => find.text('clip1.mp4').evaluate().isNotEmpty);
     expect(find.text('clip1.mp4'), findsOneWidget);
 
-    // As a list, then small icons: the same files, with their menus in the list.
-    await tester.tap(find.byTooltip('List'));
+    // As a list, a filmstrip, then the grid again: the same files.
+    await tester.tap(find.byTooltip('List (3)'));
     await frames(tester);
     expect(tester.takeException(), isNull);
     expect(find.text('clip1.mp4'), findsOneWidget);
-    expect(find.byIcon(Icons.more_horiz), findsWidgets);
-    await tester.tap(find.byTooltip('Small icons'));
+    await tester.tap(find.byTooltip('Filmstrip (4)'));
     await frames(tester);
     expect(tester.takeException(), isNull);
     expect(find.text('clip1.mp4'), findsOneWidget);
-    await tester.tap(find.byTooltip('Large icons'));
+    await tester.tap(find.byTooltip('Grid (1)'));
     await frames(tester);
 
     // Library: right-click a card, upload it.

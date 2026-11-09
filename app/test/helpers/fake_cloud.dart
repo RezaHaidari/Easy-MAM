@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 /// An Easy MAM Cloud server for tests: the endpoints the app uses, answered from memory as
 /// the real one does (sign-in, rotation of the token pair with its cookie, bins and
@@ -130,6 +131,15 @@ class FakeCloud {
   final createdJobs = <Map<String, Object?>>[];
   final folderColors = <int, String?>{};
 
+  /// Transfer jobs asked for: the assets, and the target location (or `server:<id>`).
+  final transfers = <(List<int>, String)>[];
+
+  /// Folders' file processing options, by folder.
+  final processing = <int, Map<String, Object?>>{};
+
+  /// Folder permissions (`Bin/getBinAuthorizationList`).
+  final folderGrants = <Map<String, Object?>>[];
+
   /// Find by media: the multipart bodies received.
   final mediaSearches = <String>[];
 
@@ -162,6 +172,47 @@ class FakeCloud {
     };
   }
 
+  /// Serves thumbnails as pictures (the screenshots); off, they are missing.
+  bool pictures = false;
+
+  /// A 160×90 24-bit BMP whose colours follow [seed].
+  static List<int> _picture(int seed) {
+    const w = 160, h = 90;
+    const row = w * 3;
+    final size = 54 + row * h;
+    final out = BytesBuilder();
+    void u32(int v) => out.add([v & 255, v >> 8 & 255, v >> 16 & 255, v >> 24 & 255]);
+    void u16(int v) => out.add([v & 255, v >> 8 & 255]);
+    out.add('BM'.codeUnits);
+    u32(size);
+    u32(0);
+    u32(54);
+    u32(40);
+    u32(w);
+    u32(h);
+    u16(1);
+    u16(24);
+    u32(0);
+    u32(row * h);
+    u32(2835);
+    u32(2835);
+    u32(0);
+    u32(0);
+    final hue = (seed * 47) % 360;
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        final t = x / w, v = y / h;
+        final r = (128 + 100 * _wave(hue / 60 + t)).round().clamp(0, 255);
+        final g = (110 + 90 * _wave(hue / 90 + v + 2)).round().clamp(0, 255);
+        final b = (120 + 110 * _wave(hue / 120 + t * v + 4)).round().clamp(0, 255);
+        out.add([b, g, r]);
+      }
+    }
+    return out.takeBytes();
+  }
+
+  static double _wave(double x) => (x % 2 - 1).abs() * 2 - 1;
+
   Future<void> _handle(HttpRequest request) async {
     final path = request.uri.path;
     final q = request.uri.queryParameters;
@@ -188,6 +239,17 @@ class FakeCloud {
     if (down > 0) {
       unavailable[path] = down - 1;
       res.statusCode = 503;
+      await res.close();
+      return;
+    }
+
+    // Thumbnails (when [pictures] is on): a small gradient picture per asset.
+    if (pictures && request.method == 'GET' && (path.startsWith('/api/MediaAccess/thumb/') || path.startsWith('/api/MediaAccess/proxy/'))) {
+      final id = int.tryParse(path.split('/').last) ?? 0;
+      res
+        ..statusCode = 200
+        ..headers.contentType = ContentType('image', 'bmp')
+        ..add(_picture(id));
       await res.close();
       return;
     }
@@ -446,6 +508,43 @@ class FakeCloud {
       case ('PUT', '/api/Bin/updateBinGeneralOptions'):
         if (authorized()) {
           folderColors[int.parse(q['id_bin']!)] = (json()! as Map)['color'] as String?;
+          send(1);
+        }
+      case ('GET', '/api/Bin/getTargetLocationList'):
+        if (authorized()) {
+          send([
+            {'id_target_location': 5, 'name': 'Playout A'},
+          ]);
+        }
+      case ('GET', '/api/Bin/GetProjectFileServerList'):
+        if (authorized()) {
+          send([
+            {'id_fileServer': 9, 'name': 'Archive NAS'},
+          ]);
+        }
+      case ('POST', '/api/Asset/createFileTransferJobs'):
+        if (authorized()) {
+          transfers.add((
+            (json()! as List).cast<int>(),
+            q['id_target_location'] ?? 'server:${q['id_file_server']}',
+          ));
+          send(1);
+        }
+      case ('GET', '/api/Bin/getBinFileProcessingOptions'):
+        if (authorized()) send({'options': 0, 'priority': 2, 'overwrite_action': 0, 'qc': false, ...?processing[int.parse(q['id_bin']!)]});
+      case ('PUT', '/api/Bin/updateBinFileProcessingOptions'):
+        if (authorized()) {
+          processing[int.parse(q['id_bin']!)] = (json()! as Map).cast<String, Object?>();
+          send(1);
+        }
+      case ('GET', '/api/Bin/getBinAuthorizationList'):
+        if (authorized()) send([for (final g in folderGrants) if (g['id_bin'] == int.parse(q['id_bin']!)) g]);
+      case ('PUT', '/api/Bin/updateBinAuthorizationSettings'):
+        if (authorized()) {
+          for (final g in (json()! as List).cast<Map<String, Object?>>()) {
+            folderGrants.removeWhere((x) => x['id_bin'] == g['id_bin'] && x['id_user'] == g['id_user'] && x['id_group'] == g['id_group']);
+            folderGrants.add(g);
+          }
           send(1);
         }
       case ('GET', '/api/Asset/getAssetVersionList'):

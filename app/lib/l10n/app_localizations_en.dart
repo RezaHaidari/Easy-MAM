@@ -5365,4 +5365,1183 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playerPreviewSource => 'Preview';
+
+  @override
+  String get libShowColumns => 'Show columns';
+
+  @override
+  String get libResetColumns => 'Reset columns';
+
+  @override
+  String get libSortAscending => 'Sort ascending';
+
+  @override
+  String get libSortDescending => 'Sort descending';
+
+  @override
+  String get libClearSort => 'Clear sort';
+
+  @override
+  String get libMoveLeft => 'Move left';
+
+  @override
+  String get libMoveRight => 'Move right';
+
+  @override
+  String libHideN(Object cName) {
+    return 'Hide $cName';
+  }
+
+  @override
+  String get libAtLeastOneColumnStaysVisible => 'At least one column stays visible';
+
+  @override
+  String get libCopy => 'Copy';
+
+  @override
+  String get libCopyCell => 'Copy cell';
+
+  @override
+  String libCopyNRows(Object count) {
+    return 'Copy $count rows';
+  }
+
+  @override
+  String get libCopyRow => 'Copy row';
+
+  @override
+  String get libTable => 'Table';
+
+  @override
+  String get libClickToSortRightClickFor => 'Click to sort · right-click for columns';
+
+  @override
+  String get libRightClickForColumns => 'Right-click for columns';
+
+  @override
+  String get libFolderName => 'Folder name';
+
+  @override
+  String get libView => 'View';
+
+  @override
+  String get libGrid => 'Grid';
+
+  @override
+  String get libPhotoWall => 'Photo wall';
+
+  @override
+  String get libList => 'List';
+
+  @override
+  String get libSortBy => 'Sort by';
+
+  @override
+  String get libThumbnailSize => 'Thumbnail size';
+
+  @override
+  String get libShowNamesUnderThumbnails => 'Show names under thumbnails';
+
+  @override
+  String get libSelectAll => 'Select all';
+
+  @override
+  String get libClearSelection => 'Clear selection';
+
+  @override
+  String get libHidePreviewPanel => 'Hide preview panel';
+
+  @override
+  String get libShowPreviewPanel => 'Show preview panel';
+
+  @override
+  String get libDownload => 'Download';
+
+  @override
+  String get libFavorite => 'Favorite';
+
+  @override
+  String get libMove => 'Move';
+
+  @override
+  String get libCopyTo => 'Copy to';
+
+  @override
+  String get libDelete => 'Delete';
+
+  @override
+  String get libLoadingMore => 'Loading more…';
+
+  @override
+  String get libLoadMore => 'Load more';
+
+  @override
+  String libAllNResultsShown(Object loaded) {
+    return 'All $loaded results shown';
+  }
+
+  @override
+  String get libThumbnail => 'Thumbnail';
+
+  @override
+  String get libName => 'Name';
+
+  @override
+  String get libMediaId => 'Media ID';
+
+  @override
+  String get libType => 'Type';
+
+  @override
+  String get libDuration => 'Duration';
+
+  @override
+  String get libResolution => 'Resolution';
+
+  @override
+  String get libFps => 'FPS';
+
+  @override
+  String get libFormat => 'Format';
+
+  @override
+  String get libSize => 'Size';
+
+  @override
+  String get libCreated => 'Created';
+
+  @override
+  String get libCreatedBy => 'Created by';
+
+  @override
+  String get libBestMatch => 'Best match';
+
+  @override
+  String get libDefaultOrder => 'Default order';
+
+  @override
+  String get libNewestFirst => 'Newest first';
+
+  @override
+  String get libOldestFirst => 'Oldest first';
+
+  @override
+  String get libNameAZ => 'Name A–Z';
+
+  @override
+  String get libNameZA => 'Name Z–A';
+
+  @override
+  String get libLongestFirst => 'Longest first';
+
+  @override
+  String get libShortestFirst => 'Shortest first';
+
+  @override
+  String get libLargestFileFirst => 'Largest file first';
+
+  @override
+  String get libSearching => 'Searching…';
+
+  @override
+  String libNResults(Object _thousandsTotal) {
+    return '$_thousandsTotal results';
+  }
+
+  @override
+  String libNResults2(Object total) {
+    return '$total results';
+  }
+
+  @override
+  String get libSort => 'Sort';
+
+  @override
+  String libTheServerRanksSearchResultsSorting(Object loaded) {
+    return 'The server ranks search results; sorting applies to the $loaded results loaded so far.';
+  }
+
+  @override
+  String get libGrid2 => 'Grid (1)';
+
+  @override
+  String get libPhotoWall2 => 'Photo wall (2)';
+
+  @override
+  String get libList2 => 'List (3)';
+
+  @override
+  String get libFilmstrip => 'Filmstrip (4)';
+
+  @override
+  String get libHidePreviewI => 'Hide preview (I)';
+
+  @override
+  String get libShowPreviewI => 'Show preview (I)';
+
+  @override
+  String get libThumbnailSize2 => 'Thumbnail size (+ / −)';
+
+  @override
+  String libNSelected(Object count) {
+    return '$count selected';
+  }
+
+  @override
+  String get libQuickLook => 'Quick look';
+
+  @override
+  String get libShare => 'Share';
+
+  @override
+  String get libDeselect => 'Deselect';
+
+  @override
+  String get libSelect => 'Select';
+
+  @override
+  String get libPlayFromHere => 'Play from here';
+
+  @override
+  String get libFolder => 'Folder';
+
+  @override
+  String get libInfo => 'Info';
+
+  @override
+  String get libPreview => 'Preview';
+
+  @override
+  String libNSelected2(Object count1) {
+    return '+$count1 selected';
+  }
+
+  @override
+  String get libOpenEnter => 'Open (Enter)';
+
+  @override
+  String get libFindAssetsContainingThisMedia => 'Find assets containing this media';
+
+  @override
+  String get libQuickLookSpace => 'Quick look (Space)';
+
+  @override
+  String get libClosePreviewI => 'Close preview (I)';
+
+  @override
+  String get libFrame => 'Frame';
+
+  @override
+  String get libFrameRate => 'Frame rate';
+
+  @override
+  String get libAudio => 'Audio';
+
+  @override
+  String get libBitrate => 'Bitrate';
+
+  @override
+  String get libFileSize => 'File size';
+
+  @override
+  String get libUpdated => 'Updated';
+
+  @override
+  String get libArchived => 'Archived';
+
+  @override
+  String get libDescription => 'Description';
+
+  @override
+  String get libNoDescription => 'No description';
+
+  @override
+  String get libTechnical => 'Technical';
+
+  @override
+  String libQuickLookN(Object aName) {
+    return 'Quick look: $aName';
+  }
+
+  @override
+  String get libOpen => 'Open';
+
+  @override
+  String get libClose => 'Close';
+
+  @override
+  String get libPrevious => 'Previous';
+
+  @override
+  String get libNext => 'Next';
+
+  @override
+  String get libAltOrPageUpDownPrevious => 'Alt+← / → or Page Up / Down: previous / next';
+
+  @override
+  String get libPreviousNext => '← / →: previous / next';
+
+  @override
+  String get libEnterOpen => 'Enter: open';
+
+  @override
+  String get libEscClose => 'Esc: close';
+
+  @override
+  String libFolderN(Object fName) {
+    return 'Folder $fName';
+  }
+
+  @override
+  String get libVideo => 'Video';
+
+  @override
+  String get libImage => 'Image';
+
+  @override
+  String get libDocument => 'Document';
+
+  @override
+  String get libGraphics => 'Graphics';
+
+  @override
+  String get libSubtitle => 'Subtitle';
+
+  @override
+  String get libCaptions => 'Captions';
+
+  @override
+  String get libFile => 'File';
+
+  @override
+  String get libMediaError => 'Media error';
+
+  @override
+  String get libProcessing => 'Processing';
+
+  @override
+  String get libReady => 'Ready';
+
+  @override
+  String get libProxy => 'Proxy';
+
+  @override
+  String get libFingerprint => 'Fingerprint';
+
+  @override
+  String libPasteMetadataOntoNAssets(Object count) {
+    return 'Paste metadata onto $count assets';
+  }
+
+  @override
+  String get libPasteMetadata => 'Paste metadata';
+
+  @override
+  String get libCopyMetadataFromAnAssetFirst => 'Copy metadata from an asset first';
+
+  @override
+  String libFromN(Object source) {
+    return 'From “$source”';
+  }
+
+  @override
+  String libAllMetadataNFields(Object all) {
+    return 'All metadata ($all fields)';
+  }
+
+  @override
+  String get libNoProxyToDownloadProxiesAre =>
+      'No proxy to download — proxies are made after upload; this asset has none yet.';
+
+  @override
+  String libDownloadFailedN(Object aName) {
+    return 'Download failed: $aName';
+  }
+
+  @override
+  String libNOriginals(Object itemsLength) {
+    return '$itemsLength originals';
+  }
+
+  @override
+  String get libOriginalFile => 'Original file';
+
+  @override
+  String libNProxies(Object itemsLength) {
+    return '$itemsLength proxies';
+  }
+
+  @override
+  String get libProxyPreviewQuality => 'Proxy (preview quality)';
+
+  @override
+  String get libNoProxyYet => 'No proxy yet';
+
+  @override
+  String get libRemovedFromFavorites => 'Removed from favorites';
+
+  @override
+  String get libAddedToFavorites => 'Added to favorites';
+
+  @override
+  String libNAssetsAddedToFavorites(Object itemsLength) {
+    return '$itemsLength assets added to favorites';
+  }
+
+  @override
+  String get libRenameAsset => 'Rename asset';
+
+  @override
+  String get libRename => 'Rename';
+
+  @override
+  String get libCouldNotRename => 'Could not rename';
+
+  @override
+  String get libRenamed => 'Renamed';
+
+  @override
+  String libCutN(Object singleName) {
+    return 'Cut “$singleName”';
+  }
+
+  @override
+  String libCutNAssets(Object itemsLength) {
+    return 'Cut $itemsLength assets';
+  }
+
+  @override
+  String libCopiedN(Object singleName) {
+    return 'Copied “$singleName”';
+  }
+
+  @override
+  String libCopiedNAssets(Object itemsLength) {
+    return 'Copied $itemsLength assets';
+  }
+
+  @override
+  String libCopyNAssetsTo(Object n) {
+    return 'Copy $n assets to';
+  }
+
+  @override
+  String libMoveNAssetsTo(Object n) {
+    return 'Move $n assets to';
+  }
+
+  @override
+  String get libCopyHere => 'Copy here';
+
+  @override
+  String get libMoveHere => 'Move here';
+
+  @override
+  String get libCouldNotCopy => 'Could not copy';
+
+  @override
+  String get libCouldNotMove => 'Could not move';
+
+  @override
+  String get libCouldNotStartTheTransfer => 'Could not start the transfer';
+
+  @override
+  String libSendingToN(Object targetName) {
+    return 'Sending to $targetName';
+  }
+
+  @override
+  String get libCouldNotCreateTheJobs => 'Could not create the jobs';
+
+  @override
+  String libMetadataOfNCopied(Object aName) {
+    return 'Metadata of “$aName” copied';
+  }
+
+  @override
+  String libCouldNotCopyTheMetadataN(Object eMessage) {
+    return 'Could not copy the metadata: $eMessage';
+  }
+
+  @override
+  String get libCouldNotPasteMetadata => 'Could not paste metadata';
+
+  @override
+  String get libMetadataPasted => 'Metadata pasted';
+
+  @override
+  String libMetadataPastedOntoNAssets(Object targetsLength) {
+    return 'Metadata pasted onto $targetsLength assets';
+  }
+
+  @override
+  String libMoveNToTheRecycleBin(Object singleName) {
+    return 'Move “$singleName” to the recycle bin?';
+  }
+
+  @override
+  String libMoveNAssetsToTheRecycle(Object itemsLength) {
+    return 'Move $itemsLength assets to the recycle bin?';
+  }
+
+  @override
+  String get libYouCanRestoreThemFromThe => 'You can restore them from the recycle bin.';
+
+  @override
+  String get libMoveToRecycleBin => 'Move to recycle bin';
+
+  @override
+  String get libCouldNotDelete => 'Could not delete';
+
+  @override
+  String get libMovedToTheRecycleBin => 'Moved to the recycle bin';
+
+  @override
+  String libNAssetsMovedToTheRecycle(Object itemsLength) {
+    return '$itemsLength assets moved to the recycle bin';
+  }
+
+  @override
+  String get libShareLink => 'Share link';
+
+  @override
+  String get libPublishToSocialMedia => 'Publish to social media';
+
+  @override
+  String get libYoutubeInstagramFacebookLinkedinOrTiktok => 'YouTube, Instagram, Facebook, LinkedIn or TikTok';
+
+  @override
+  String libNAssetsSelected(Object listLength) {
+    return '$listLength assets selected';
+  }
+
+  @override
+  String get libShowInFolder => 'Show in folder';
+
+  @override
+  String get libCollectionCc => 'Collection & CC';
+
+  @override
+  String get libRemoveFromFavorites => 'Remove from favorites';
+
+  @override
+  String get libAddToFavorites => 'Add to favorites';
+
+  @override
+  String libNOriginals2(Object listLength) {
+    return '$listLength originals';
+  }
+
+  @override
+  String libNProxies2(Object listLength) {
+    return '$listLength proxies';
+  }
+
+  @override
+  String get libMediaIds => 'Media IDs';
+
+  @override
+  String libNMediaIdsCopied(Object listLength) {
+    return '$listLength media IDs copied';
+  }
+
+  @override
+  String get libMediaIdCopied => 'Media ID copied';
+
+  @override
+  String get libNames => 'Names';
+
+  @override
+  String get libNamesCopied => 'Names copied';
+
+  @override
+  String get libLink => 'Link';
+
+  @override
+  String get libLinkCopied => 'Link copied';
+
+  @override
+  String get libCopyMetadata => 'Copy metadata';
+
+  @override
+  String get libCut => 'Cut';
+
+  @override
+  String get libCopyForPasting => 'Copy for pasting';
+
+  @override
+  String get libMoveTo => 'Move to';
+
+  @override
+  String get libSendTo => 'Send to';
+
+  @override
+  String get libProcess => 'Process';
+
+  @override
+  String get libMetadata => 'Metadata';
+
+  @override
+  String get libTrims => 'Trims';
+
+  @override
+  String get libQuickLook2 => 'Quick Look';
+
+  @override
+  String get libAddMarker => 'Add marker';
+
+  @override
+  String get libNameTheTrim => 'Name the trim';
+
+  @override
+  String get libAdd => 'Add';
+
+  @override
+  String get libMarker => 'Marker';
+
+  @override
+  String get libTrim => 'Trim';
+
+  @override
+  String get libCopyTimecode => 'Copy timecode';
+
+  @override
+  String get libAddAMarkerAtThePlayhead => 'Add a marker at the playhead (M)';
+
+  @override
+  String get libSetTheInPointHereI => 'Set the in point here (I); then set the out point (O)';
+
+  @override
+  String get libSetTheOutPointHereAnd => 'Set the out point here and name the trim (O)';
+
+  @override
+  String get libStartTrim => 'Start trim';
+
+  @override
+  String get libEndTrim => 'End trim';
+
+  @override
+  String get libNoMarkersOrTrimsYetUse => 'No markers or trims yet. Use the buttons above or I, O and M in the player.';
+
+  @override
+  String get libCouldNotCreateTheFolder => 'Could not create the folder';
+
+  @override
+  String get libCouldNotRenameTheFolder => 'Could not rename the folder';
+
+  @override
+  String libDeleteFolderN(Object bName) {
+    return 'Delete folder “$bName”?';
+  }
+
+  @override
+  String get libTheFolderAndEverythingInIt => 'The folder and everything in it move to the recycle bin.';
+
+  @override
+  String get libDeleteFolder => 'Delete folder';
+
+  @override
+  String get libCouldNotDeleteTheFolder => 'Could not delete the folder';
+
+  @override
+  String get libFolderMovedToTheRecycleBin => 'Folder moved to the recycle bin';
+
+  @override
+  String libDeleteNFolders(Object binsLength) {
+    return 'Delete $binsLength folders?';
+  }
+
+  @override
+  String get libTheFoldersAndEverythingInThem => 'The folders and everything in them move to the recycle bin.';
+
+  @override
+  String get libDeleteFolders => 'Delete folders';
+
+  @override
+  String get libCouldNotDeleteTheFolders => 'Could not delete the folders';
+
+  @override
+  String libNFoldersMovedToTheRecycle(Object binsLength) {
+    return '$binsLength folders moved to the recycle bin';
+  }
+
+  @override
+  String libCutFolderN(Object bName) {
+    return 'Cut folder “$bName”';
+  }
+
+  @override
+  String libCopiedFolderN(Object bName) {
+    return 'Copied folder “$bName”';
+  }
+
+  @override
+  String libCopyNTo(Object bName) {
+    return 'Copy “$bName” to';
+  }
+
+  @override
+  String libMoveNTo(Object bName) {
+    return 'Move “$bName” to';
+  }
+
+  @override
+  String get libCouldNotCopyTheFolder => 'Could not copy the folder';
+
+  @override
+  String get libCouldNotMoveTheFolder => 'Could not move the folder';
+
+  @override
+  String get libAFolderCannotBePastedInto => 'A folder cannot be pasted into itself';
+
+  @override
+  String libNHasNoAssets(Object bName) {
+    return '“$bName” has no assets';
+  }
+
+  @override
+  String libPasteMetadataOntoNAssetsIn(Object targetsLength, Object bName) {
+    return 'Paste metadata onto $targetsLength assets in “$bName”?';
+  }
+
+  @override
+  String get libFieldsThatHaveAValueIn =>
+      'Fields that have a value in the copied metadata are filled in; other fields are kept. Subfolders are not changed.';
+
+  @override
+  String libCouldNotPasteMetadataN(Object eMessage) {
+    return 'Could not paste metadata: $eMessage';
+  }
+
+  @override
+  String get libCouldNotChangeTheColour => 'Could not change the colour';
+
+  @override
+  String libNPinnedToTheStartPage(Object bName) {
+    return '“$bName” pinned to the start page';
+  }
+
+  @override
+  String libNUnpinned(Object bName) {
+    return '“$bName” unpinned';
+  }
+
+  @override
+  String get libFolderLinkCopied => 'Folder link copied';
+
+  @override
+  String libPasteN(Object cLabel) {
+    return 'Paste $cLabel';
+  }
+
+  @override
+  String get libGeneralOptions => 'General options';
+
+  @override
+  String get libFileProcessing => 'File processing';
+
+  @override
+  String get libTranscode => 'Transcode';
+
+  @override
+  String get libPermissions => 'Permissions';
+
+  @override
+  String get libSearchInThisFolder => 'Search in this folder';
+
+  @override
+  String get libUnpinFromStartPage => 'Unpin from start page';
+
+  @override
+  String get libPinToStartPage => 'Pin to start page';
+
+  @override
+  String get libNewFolderInside => 'New folder inside';
+
+  @override
+  String get libUploadHere => 'Upload here';
+
+  @override
+  String get libPasteMetadataOntoItsAssets => 'Paste metadata onto its assets';
+
+  @override
+  String get libColour => 'Colour';
+
+  @override
+  String get libFolderSettings => 'Folder settings';
+
+  @override
+  String get libNewFolder => 'New folder';
+
+  @override
+  String get libNewTopLevelFolder => 'New top-level folder';
+
+  @override
+  String get libUploadFilesHere => 'Upload files here';
+
+  @override
+  String get libRefresh => 'Refresh';
+
+  @override
+  String get libCopyFolderLink => 'Copy folder link';
+
+  @override
+  String get libFolders => 'Folders';
+
+  @override
+  String get libFolderTree => 'Folder tree';
+
+  @override
+  String get libLibrary => 'Library';
+
+  @override
+  String get libDoubleClickToRename => 'Double-click to rename';
+
+  @override
+  String libMoveNHere(Object clipLabel) {
+    return 'Move $clipLabel here';
+  }
+
+  @override
+  String libPasteN2(Object clipLabel) {
+    return 'Paste $clipLabel';
+  }
+
+  @override
+  String get libClearTheClipboard => 'Clear the clipboard';
+
+  @override
+  String get libSearchHere => 'Search here';
+
+  @override
+  String get libFolderActions => 'Folder actions';
+
+  @override
+  String get libUpload => 'Upload';
+
+  @override
+  String get libCouldNotLoadTheFolders => 'Could not load the folders';
+
+  @override
+  String get libRetry => 'Retry';
+
+  @override
+  String get libTopLevelFolders => 'Top-level folders';
+
+  @override
+  String get libNoFolders => 'No folders';
+
+  @override
+  String get libCouldNotLoadFoldersRetry => 'Could not load folders — retry';
+
+  @override
+  String get libLoading => 'Loading…';
+
+  @override
+  String get libDefault => 'Default';
+
+  @override
+  String get libRed => 'Red';
+
+  @override
+  String get libAmber => 'Amber';
+
+  @override
+  String get libGreen => 'Green';
+
+  @override
+  String get libTeal => 'Teal';
+
+  @override
+  String get libBlue => 'Blue';
+
+  @override
+  String get libPurple => 'Purple';
+
+  @override
+  String get libPink => 'Pink';
+
+  @override
+  String get libGrey => 'Grey';
+
+  @override
+  String get libSendFileTo => 'Send 1 file to';
+
+  @override
+  String libSendNFilesTo(Object count) {
+    return 'Send $count files to';
+  }
+
+  @override
+  String get libCancel => 'Cancel';
+
+  @override
+  String get libStartTransfer => 'Start transfer';
+
+  @override
+  String get libNoDestinationsConfigured => 'No destinations configured';
+
+  @override
+  String get libAnAdministratorCanAddTargetLocations =>
+      'An administrator can add target locations and file servers in Manage.';
+
+  @override
+  String get libTargetLocations => 'Target locations';
+
+  @override
+  String get libFileServers => 'File servers';
+
+  @override
+  String get libFollowProgressUnderActivityTransfers => 'Follow progress under Activity › Transfers.';
+
+  @override
+  String libFolderSettingsN(Object widgetName) {
+    return 'Folder settings · $widgetName';
+  }
+
+  @override
+  String get libFolderSettingsSaved => 'Folder settings saved';
+
+  @override
+  String libCouldNotSaveTheFolderSettings(Object eMessage) {
+    return 'Could not save the folder settings: $eMessage';
+  }
+
+  @override
+  String get libUnsavedChanges => 'Unsaved changes';
+
+  @override
+  String get libRevert => 'Revert';
+
+  @override
+  String get libSave => 'Save';
+
+  @override
+  String get libPlayout => 'Playout';
+
+  @override
+  String get libPlaylistFolder => 'Playlist folder';
+
+  @override
+  String get libUseAsPlaylistCategory => 'Use as playlist category';
+
+  @override
+  String get libBlockFileTransfers => 'Block file transfers';
+
+  @override
+  String get libMediaInThisFolderCannotBe => 'Media in this folder cannot be sent to target locations.';
+
+  @override
+  String get libAppearance => 'Appearance';
+
+  @override
+  String get libFolderColour => 'Folder colour';
+
+  @override
+  String get libWhenNewFilesArrive => 'When new files arrive';
+
+  @override
+  String get libProcessImmediately => 'Process immediately';
+
+  @override
+  String get libProcessInATimeWindow => 'Process in a time window';
+
+  @override
+  String get libProcessManually => 'Process manually';
+
+  @override
+  String get libTimeWindow => 'Time window';
+
+  @override
+  String get libProxiesThumbnailsAndFingerprintsRunBetween =>
+      'Proxies, thumbnails and fingerprints run between these times.';
+
+  @override
+  String get libPriority => 'Priority';
+
+  @override
+  String get libHigh => 'High';
+
+  @override
+  String get libNormal => 'Normal';
+
+  @override
+  String get libLow => 'Low';
+
+  @override
+  String get libManual => 'Manual';
+
+  @override
+  String get libSameFileAgain => 'Same file again';
+
+  @override
+  String get libWhatHappensWhenAFileWith => 'What happens when a file with the same name is uploaded.';
+
+  @override
+  String get libSkipTheNewFile => 'Skip the new file';
+
+  @override
+  String get libOverwriteTheExistingAsset => 'Overwrite the existing asset';
+
+  @override
+  String get libCreateANewVersion => 'Create a new version';
+
+  @override
+  String get libQualityCheck => 'Quality check';
+
+  @override
+  String get libRunAutomaticQc => 'Run automatic QC';
+
+  @override
+  String get libTranscoding => 'Transcoding';
+
+  @override
+  String get libTranscodePreset => 'Transcode preset';
+
+  @override
+  String get libDoNotTranscode => 'Do not transcode';
+
+  @override
+  String get libWhileUploading => 'While uploading';
+
+  @override
+  String get libStartTranscodingBeforeTheUploadFinishes => 'Start transcoding before the upload finishes';
+
+  @override
+  String get libEdit => 'Edit';
+
+  @override
+  String get libDownloadProxy => 'Download proxy';
+
+  @override
+  String get libArchive => 'Archive';
+
+  @override
+  String get libBroadcast => 'Broadcast';
+
+  @override
+  String libCouldNotSaveThePermissionN(Object eMessage) {
+    return 'Could not save the permission: $eMessage';
+  }
+
+  @override
+  String libGroupN(Object gName) {
+    return 'Group: $gName';
+  }
+
+  @override
+  String libUserN(Object displayName) {
+    return 'User: $displayName';
+  }
+
+  @override
+  String get libFolderPermissionsReplaceTheProjectPermissions =>
+      'Folder permissions replace the project permissions for this folder and the folders inside it.';
+
+  @override
+  String get libGrantAccessTo => 'Grant access to';
+
+  @override
+  String get libThisFolderUsesTheProjectPermissions => 'This folder uses the project permissions';
+
+  @override
+  String get libGrantAccessToAUserOr => 'Grant access to a user or group to give this folder its own rules.';
+
+  @override
+  String get libUserOrGroup => 'User or group';
+
+  @override
+  String get libUser => 'User';
+
+  @override
+  String get libGrantEverything => 'Grant everything';
+
+  @override
+  String get libViewOnly => 'View only';
+
+  @override
+  String get libViewAndDownload => 'View and download';
+
+  @override
+  String get libRevokeEverything => 'Revoke everything';
+
+  @override
+  String get libYourLibraryIsEmpty => 'Your library is empty';
+
+  @override
+  String get libThisFolderIsEmpty => 'This folder is empty';
+
+  @override
+  String get libStartWithAFolderForA =>
+      'Start with a folder — for a show, a project or a source — then upload video, photos, audio and documents into it.';
+
+  @override
+  String get libUploadVideoPhotosAudioAndDocuments =>
+      'Upload video, photos, audio and documents here, or make sub-folders to organise them.';
+
+  @override
+  String get libCreateYourFirstFolder => 'Create your first folder';
+
+  @override
+  String get libUploadFiles => 'Upload files';
+
+  @override
+  String get libTipYouCanAlsoDragFiles => 'Tip: you can also drag files anywhere onto this window.';
+
+  @override
+  String get libTipDropFilesOrWholeFolders =>
+      'Tip: drop files or whole folders anywhere on this window to upload them here.';
+
+  @override
+  String get libNoFavoritesYet => 'No favorites yet';
+
+  @override
+  String get libFilmstripMenu => 'Filmstrip';
+
+  @override
+  String get libAvailable => 'Available';
+
+  @override
+  String get libGroup => 'Group';
+
+  @override
+  String libCopiedToN(Object folder) {
+    return 'Copied to $folder';
+  }
+
+  @override
+  String libMovedToN(Object folder) {
+    return 'Moved to $folder';
+  }
+
+  @override
+  String libCopiedWhatTo(Object what, Object folder) {
+    return 'Copied $what to $folder';
+  }
+
+  @override
+  String libMovedWhatTo(Object what, Object folder) {
+    return 'Moved $what to $folder';
+  }
+
+  @override
+  String libGroupFields(Object group, Object n) {
+    return '$group ($n fields)';
+  }
+
+  @override
+  String libPasteHereShortcut(Object shortcut) {
+    return 'Paste here ($shortcut)';
+  }
+
+  @override
+  String libFlagState(Object label, Object state) {
+    return '$label: $state';
+  }
+
+  @override
+  String get libFlagReady => 'ready';
+
+  @override
+  String get libFlagMissing => 'missing';
 }
