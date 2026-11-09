@@ -5,8 +5,8 @@ import '../layout/breakpoints.dart';
 import '../layout/desktop_shell.dart' show ShellChrome;
 
 /// Title row used at the top of every page. In Mac and iPad windows (with the toolbar and
-/// the sidebar, which already say where you are) only the page's buttons show, on a slim
-/// row, so the content gets the room.
+/// the sidebar) and on iPhones (with the tab bar), which already say where you are, only
+/// the page's buttons show, on a slim row, so the content gets the room.
 class PageHeader extends StatelessWidget {
   const PageHeader({super.key, required this.title, this.subtitle, this.actions = const [], this.leading});
 
@@ -58,46 +58,32 @@ class PageHeader extends StatelessWidget {
         ],
       ],
     );
-    // iPhone: the actions in the navigation bar at the top, a large title under them.
+    // iPhone: the page's buttons in the navigation bar at the top; no large title (the tab
+    // bar says where you are), as Macs and iPads show none.
     if (compact && isTouchPlatform(context)) {
+      final named = Semantics(header: true, label: title, child: const SizedBox.shrink());
+      if (actions.isEmpty && leading == null) return SizedBox(height: Gap.sm, child: named);
       return Padding(
-        padding: EdgeInsets.fromLTRB(context.gutter, 0, context.gutter, Gap.sm),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              height: 44,
-              child: Row(
-                children: [
-                  ?leading,
-                  Expanded(
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      reverse: true,
-                      child: Row(
-                        children: [
-                          for (final a in actions) ...[const SizedBox(width: Gap.sm), a],
-                        ],
-                      ),
-                    ),
+        padding: EdgeInsets.fromLTRB(context.gutter, 0, context.gutter, Gap.xs),
+        child: SizedBox(
+          height: 44,
+          child: Row(
+            children: [
+              named,
+              ?leading,
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  reverse: true,
+                  child: Row(
+                    children: [
+                      for (final a in actions) ...[const SizedBox(width: Gap.sm), a],
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
-            Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.headlineMedium?.copyWith(fontSize: 34, fontWeight: FontWeight.w700, height: 1.2),
-            ),
-            if (subtitle != null)
-              Text(
-                subtitle!,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
-          ],
+            ],
+          ),
         ),
       );
     }
