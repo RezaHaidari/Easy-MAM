@@ -6834,6 +6834,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share on {network}'**
   String shareOn(String network);
+
+  /// No description provided for @publishTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish to social media'**
+  String get publishTitle;
+
+  /// No description provided for @publishMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish to social media…'**
+  String get publishMenu;
+
+  /// No description provided for @publishAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get publishAccount;
+
+  /// No description provided for @publishNoAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'No social accounts are connected to this project yet.'**
+  String get publishNoAccounts;
+
+  /// No description provided for @publishConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect {network}'**
+  String publishConnect(String network);
+
+  /// No description provided for @publishConnectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish connecting in the browser, then refresh.'**
+  String get publishConnectHint;
+
+  /// No description provided for @publishType.
+  ///
+  /// In en, this message translates to:
+  /// **'Post as'**
+  String get publishType;
+
+  /// No description provided for @publishVisibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility'**
+  String get publishVisibility;
+
+  /// No description provided for @publishPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get publishPart;
+
+  /// No description provided for @publishWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole video'**
+  String get publishWhole;
+
+  /// No description provided for @publishTrim.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim · {name}'**
+  String publishTrim(String name);
+
+  /// No description provided for @publishCaptionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get publishCaptionTitle;
+
+  /// No description provided for @publishDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get publishDescription;
+
+  /// No description provided for @publishWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get publishWhen;
+
+  /// No description provided for @publishNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get publishNow;
+
+  /// No description provided for @publishLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get publishLater;
+
+  /// No description provided for @publishMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'I confirm the music in this video may be used on TikTok.'**
+  String get publishMusic;
+
+  /// No description provided for @publishButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish'**
+  String get publishButton;
+
+  /// No description provided for @publishStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Publishing to {network}…'**
+  String publishStarted(String network);
+
+  /// No description provided for @publishDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Published on {network}'**
+  String publishDone(String network);
+
+  /// No description provided for @publishScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled on {network}'**
+  String publishScheduled(String network);
+
+  /// No description provided for @publishFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Publishing failed: {error}'**
+  String publishFailed(String error);
+
+  /// No description provided for @publishedSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Published on social media'**
+  String get publishedSection;
+
+  /// No description provided for @publishOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open post'**
+  String get publishOpen;
+
+  /// No description provided for @privacyPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Public'**
+  String get privacyPublic;
+
+  /// No description provided for @privacyUnlisted.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlisted'**
+  String get privacyUnlisted;
+
+  /// No description provided for @privacyPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Private'**
+  String get privacyPrivate;
+
+  /// No description provided for @privacyFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get privacyFriends;
+
+  /// No description provided for @privacyFollowers.
+  ///
+  /// In en, this message translates to:
+  /// **'Followers'**
+  String get privacyFollowers;
+
+  /// No description provided for @typeVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get typeVideo;
+
+  /// No description provided for @typeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Short'**
+  String get typeShort;
+
+  /// No description provided for @typeReel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reel'**
+  String get typeReel;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

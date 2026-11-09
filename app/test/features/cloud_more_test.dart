@@ -80,6 +80,35 @@ void main() {
     expect(hits.single.segments.single, (1.0, 3.0));
   });
 
+  test('publishing to a connected social account', () async {
+    final api = c.read(cloudApiProvider);
+    final account = (await api.socialAccounts()).single;
+    expect(account.platform, 'youtube');
+    final id = await api.publish(
+      asset: 101,
+      account: account.id,
+      platform: account.platform,
+      type: 'short',
+      title: ' Goal ',
+      description: 'The winner',
+      privacy: 'unlisted',
+      start: 2,
+      end: 7.5,
+    );
+    expect(id, 41);
+    final sent = cloud.publications.single;
+    expect(sent['title'], 'Goal');
+    expect(sent['publicationType'], 'short');
+    expect(sent['segments'], [
+      {'startMilliseconds': 2000, 'durationMilliseconds': 5500},
+    ]);
+    expect(sent.containsKey('scheduledAtUtc'), isFalse);
+    final post = await api.publication(id);
+    expect(post.finished, isTrue);
+    expect(post.url, 'https://youtu.be/x');
+    expect((await api.publicationsOf(101)).single.title, 'Goal');
+  });
+
   test('processing jobs and the history', () async {
     final api = c.read(cloudApiProvider);
     final running = await api.jobs();

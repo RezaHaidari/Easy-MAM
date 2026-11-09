@@ -77,6 +77,9 @@ class FakeCloud {
   /// Find by media: the multipart bodies received.
   final mediaSearches = <String>[];
 
+  /// Social publishing: what was posted.
+  final publications = <Map<String, Object?>>[];
+
   /// Uploads: session -> received parts; storage -> bytes.
   final sessions = <String, Map<String, Object?>>{};
   final stored = <String, List<int>>{};
@@ -308,6 +311,34 @@ class FakeCloud {
               ],
             },
           });
+        }
+      case ('GET', '/api/Social/accounts'):
+        if (authorized()) {
+          send([
+            {'id_social_account': 5, 'platform': 'YouTube', 'display_name': 'Newsroom channel'},
+          ]);
+        }
+      case ('POST', '/api/Social/publications'):
+        if (authorized()) {
+          publications.add((json()! as Map).cast<String, Object?>());
+          send({'id_social_publication': 40 + publications.length, 'status': 'waiting'});
+        }
+      case ('GET', '/api/Social/publications/41'):
+        if (authorized()) {
+          send({
+            'id_social_publication': 41,
+            'platform': 'youtube',
+            'title': 'Goal',
+            'stage': 'published',
+            'external_url': 'https://youtu.be/x',
+          });
+        }
+      case ('GET', '/api/Social/assets/101/publications'):
+        if (authorized()) {
+          send([
+            for (final (i, p) in publications.indexed)
+              {'id_social_publication': 41 + i, 'platform': 'youtube', 'title': p['title'], 'stage': 'published'},
+          ]);
         }
       case ('GET', '/api/Asset/getFromRecycleBin'):
         if (authorized()) send(deleted);

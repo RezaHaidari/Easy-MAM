@@ -2514,5 +2514,79 @@
         "type": "String"
       }
     }
-  }
+  },
+  "publishTitle": "Publish to social media",
+  "publishMenu": "Publish to social media…",
+  "publishAccount": "Account",
+  "publishNoAccounts": "No social accounts are connected to this project yet.",
+  "publishConnect": "Connect {network}",
+  "@publishConnect": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "publishConnectHint": "Finish connecting in the browser, then refresh.",
+  "publishType": "Post as",
+  "publishVisibility": "Visibility",
+  "publishPart": "Video",
+  "publishWhole": "Whole video",
+  "publishTrim": "Trim · {name}",
+  "@publishTrim": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "publishCaptionTitle": "Title",
+  "publishDescription": "Description",
+  "publishWhen": "When",
+  "publishNow": "Now",
+  "publishLater": "Schedule",
+  "publishMusic": "I confirm the music in this video may be used on TikTok.",
+  "publishButton": "Publish",
+  "publishStarted": "Publishing to {network}…",
+  "@publishStarted": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "publishDone": "Published on {network}",
+  "@publishDone": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "publishScheduled": "Scheduled on {network}",
+  "@publishScheduled": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "publishFailed": "Publishing failed: {error}",
+  "@publishFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "publishedSection": "Published on social media",
+  "publishOpen": "Open post",
+  "privacyPublic": "Public",
+  "privacyUnlisted": "Unlisted",
+  "privacyPrivate": "Private",
+  "privacyFriends": "Friends",
+  "privacyFollowers": "Followers",
+  "typeVideo": "Video",
+  "typeShort": "Short",
+  "typeReel": "Reel"
 }

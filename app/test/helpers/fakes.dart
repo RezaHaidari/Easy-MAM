@@ -401,6 +401,7 @@ class FakePlatformServices implements PlatformServices {
     sharedText.add(text);
     return true;
   }
+
   @override
   Future<void> reveal(String path) async => shared.add([path]);
 

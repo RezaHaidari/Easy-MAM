@@ -410,3 +410,128 @@ class CloudExport {
   bool get finished => const {'Completed', 'Failed', 'Expired', 'Cleaned'}.contains(status);
   bool get completed => status == 'Completed';
 }
+
+/// Publishing to social networks (YouTube, Instagram, Facebook, LinkedIn, TikTok), as the
+/// web app does through the server.
+extension CloudSocial on CloudApi {
+  /// The project's connected accounts. A server without social publishing answers 403/503.
+  Future<List<SocialAccount>> socialAccounts() async => [
+    for (final a in asJsonList(await client.get('Social/accounts'))) SocialAccount.fromJson(asJsonMap(a)),
+  ];
+
+  /// Starts connecting an account on [platform]: the provider's sign-in page to open.
+  Future<String> connectSocial(String platform) async =>
+      '${asJsonMap(await client.post('Social/accounts/connect/$platform'))['url'] ?? ''}';
+
+  /// Reads the connected accounts again from the providers.
+  Future<void> syncSocial() => client.post('Social/accounts/sync');
+
+  /// Posts [asset] (or the part [start]…[end], seconds) to an account, now or at [scheduledAt].
+  Future<int> publish({
+    required int asset,
+    required int account,
+    required String platform,
+    required String type,
+    required String title,
+    required String description,
+    required String privacy,
+    double? start,
+    double? end,
+    DateTime? scheduledAt,
+    bool musicConfirmed = false,
+  }) async {
+    final body = <String, Object?>{
+      'idAsset': asset,
+      'idSocialAccount': account,
+      'publicationType': type,
+      'title': title.trim(),
+      'description': description.trim(),
+      'privacy': privacy,
+      'segments': [
+        if (start != null && end != null)
+          {'startMilliseconds': (start * 1000).round(), 'durationMilliseconds': ((end - start) * 1000).round()},
+      ],
+      'scheduledAtUtc': ?scheduledAt?.toUtc().toIso8601String(),
+      if (platform == 'tiktok') 'providerConsents': {'music_usage_confirmed': musicConfirmed},
+      'clientRequestId': '${DateTime.now().microsecondsSinceEpoch}-${math.Random().nextInt(1 << 30)}',
+    };
+    final j = asJsonMap(await client.post('Social/publications', body: body));
+    return (j['id_social_publication'] as num?)?.toInt() ?? 0;
+  }
+
+  Future<SocialPublication> publication(int id) async =>
+      SocialPublication.fromJson(asJsonMap(await client.get('Social/publications/$id')));
+
+  /// Where [asset] has been posted.
+  Future<List<SocialPublication>> publicationsOf(int asset) async => [
+    for (final p in asJsonList(await client.get('Social/assets/$asset/publications')))
+      SocialPublication.fromJson(asJsonMap(p)),
+  ];
+}
+
+/// A connected social account.
+class SocialAccount {
+  const SocialAccount({required this.id, required this.platform, required this.name});
+
+  factory SocialAccount.fromJson(JsonMap j) => SocialAccount(
+    id: (j['id_social_account'] as num?)?.toInt() ?? 0,
+    platform: '${j['platform'] ?? ''}'.toLowerCase(),
+    name: '${j['display_name'] ?? j['platform'] ?? ''}',
+  );
+
+  final int id;
+
+  /// youtube, instagram, facebook, linkedin, tiktok.
+  final String platform;
+  final String name;
+}
+
+/// A post (being) made to a social network.
+class SocialPublication {
+  const SocialPublication({
+    required this.id,
+    required this.platform,
+    required this.title,
+    required this.stage,
+    this.url,
+    this.error,
+    this.at,
+  });
+
+  factory SocialPublication.fromJson(JsonMap j) => SocialPublication(
+    id: (j['id_social_publication'] as num?)?.toInt() ?? 0,
+    platform: '${j['platform'] ?? ''}'.toLowerCase(),
+    title: '${j['title'] ?? ''}',
+    stage: '${j['stage'] ?? j['status'] ?? 'waiting'}'.toLowerCase(),
+    url: j['external_url'] as String?,
+    error: j['error_message'] as String?,
+    at: DateTime.tryParse('${j['published_at_utc'] ?? j['created_at_utc'] ?? ''}'),
+  );
+
+  final int id;
+  final String platform;
+  final String title;
+
+  /// waiting, exporting, transcoding, uploading…, scheduled, published, failed.
+  final String stage;
+  final String? url;
+  final String? error;
+  final DateTime? at;
+
+  bool get finished => stage == 'published' || stage == 'failed' || stage == 'scheduled';
+  bool get failed => stage == 'failed';
+}
+
+/// What each network takes: post types and visibility.
+const socialPlatforms = <String, ({String label, List<String> types, List<String> privacy, int textLimit})>{
+  'youtube': (label: 'YouTube', types: ['video', 'short'], privacy: ['public', 'unlisted', 'private'], textLimit: 5000),
+  'instagram': (label: 'Instagram', types: ['reel'], privacy: ['public'], textLimit: 2200),
+  'facebook': (label: 'Facebook', types: ['video', 'reel'], privacy: ['public'], textLimit: 5000),
+  'linkedin': (label: 'LinkedIn', types: ['video'], privacy: ['public'], textLimit: 3000),
+  'tiktok': (
+    label: 'TikTok',
+    types: ['video'],
+    privacy: ['public', 'friends', 'followers', 'private'],
+    textLimit: 2200,
+  ),
+};

@@ -26,6 +26,7 @@ import '../../shared/ui/ui.dart';
 import 'widgets/cloud_collection_panels.dart';
 import 'cloud_clipboard.dart' show refreshCloudFrom;
 import '../../data/cloud/cloud_api_features.dart';
+import 'widgets/cloud_publish.dart';
 
 enum _Download { original, preview, library }
 
@@ -236,6 +237,21 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> {
               icon: const Icon(Icons.ios_share_rounded),
               onPressed: () => unawaited(shareCloudItem(context, id: asset.id, folder: false, name: asset.name)),
             ),
+          if (asset != null && asset.isVideo)
+            IconButton(
+              tooltip: l10n.publishMenu,
+              icon: const Icon(LucideIcons.send),
+              onPressed: () => unawaited(
+                showPublishDialog(
+                  context,
+                  asset: asset,
+                  trims: [
+                    for (final m in ref.read(cloudAssetDetailsProvider(asset.id)).marks.value ?? const <CloudMark>[])
+                      if (!m.marker) m,
+                  ],
+                ),
+              ),
+            ),
           PopupMenuButton<_Download>(
             tooltip: l10n.cloudDownload,
             enabled: asset != null && !downloading,
@@ -341,6 +357,7 @@ class _Info extends ConsumerWidget {
           ),
         const SizedBox(height: Gap.md),
         _NameEditor(key: ValueKey(asset.id), asset: asset, onSaved: onSaved),
+        if (asset.isVideo) PublishedOn(key: ValueKey('posts ${asset.id}'), assetId: asset.id),
       ],
     );
   }

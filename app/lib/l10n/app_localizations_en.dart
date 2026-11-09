@@ -3943,4 +3943,112 @@ class AppLocalizationsEn extends AppLocalizations {
   String shareOn(String network) {
     return 'Share on $network';
   }
+
+  @override
+  String get publishTitle => 'Publish to social media';
+
+  @override
+  String get publishMenu => 'Publish to social media…';
+
+  @override
+  String get publishAccount => 'Account';
+
+  @override
+  String get publishNoAccounts => 'No social accounts are connected to this project yet.';
+
+  @override
+  String publishConnect(String network) {
+    return 'Connect $network';
+  }
+
+  @override
+  String get publishConnectHint => 'Finish connecting in the browser, then refresh.';
+
+  @override
+  String get publishType => 'Post as';
+
+  @override
+  String get publishVisibility => 'Visibility';
+
+  @override
+  String get publishPart => 'Video';
+
+  @override
+  String get publishWhole => 'Whole video';
+
+  @override
+  String publishTrim(String name) {
+    return 'Trim · $name';
+  }
+
+  @override
+  String get publishCaptionTitle => 'Title';
+
+  @override
+  String get publishDescription => 'Description';
+
+  @override
+  String get publishWhen => 'When';
+
+  @override
+  String get publishNow => 'Now';
+
+  @override
+  String get publishLater => 'Schedule';
+
+  @override
+  String get publishMusic => 'I confirm the music in this video may be used on TikTok.';
+
+  @override
+  String get publishButton => 'Publish';
+
+  @override
+  String publishStarted(String network) {
+    return 'Publishing to $network…';
+  }
+
+  @override
+  String publishDone(String network) {
+    return 'Published on $network';
+  }
+
+  @override
+  String publishScheduled(String network) {
+    return 'Scheduled on $network';
+  }
+
+  @override
+  String publishFailed(String error) {
+    return 'Publishing failed: $error';
+  }
+
+  @override
+  String get publishedSection => 'Published on social media';
+
+  @override
+  String get publishOpen => 'Open post';
+
+  @override
+  String get privacyPublic => 'Public';
+
+  @override
+  String get privacyUnlisted => 'Unlisted';
+
+  @override
+  String get privacyPrivate => 'Private';
+
+  @override
+  String get privacyFriends => 'Friends';
+
+  @override
+  String get privacyFollowers => 'Followers';
+
+  @override
+  String get typeVideo => 'Video';
+
+  @override
+  String get typeShort => 'Short';
+
+  @override
+  String get typeReel => 'Reel';
 }
