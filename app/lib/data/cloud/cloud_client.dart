@@ -8,6 +8,13 @@ import 'cloud_models.dart';
 import 'shared_session.dart';
 
 /// A failed cloud request, with a message fit to show.
+/// A request body sent as it is, with its own content type (multipart forms).
+class RawBody {
+  const RawBody(this.bytes, this.contentType);
+  final Uint8List bytes;
+  final String contentType;
+}
+
 class CloudException implements Exception {
   const CloudException(
     this.message, {
@@ -213,7 +220,10 @@ class CloudClient {
     final name = '$method ${uri.path.replaceFirst('/api/', '')}';
     // Reads (and calls that never reached the server) are tried again when the network or
     // the server fails for a moment; anything that may have changed something is not.
-    final safe = body is! Uint8List && (method == 'GET' || _safePosts.contains(uri.path.replaceFirst('/api/', '')));
+    final safe =
+        body is! Uint8List &&
+        body is! RawBody &&
+        (method == 'GET' || _safePosts.contains(uri.path.replaceFirst('/api/', '')));
     // [attempts]: tries in all (diagnostics ask for one, so a failure shows as it is).
     final retries = attempts == null ? _retryDelays.length : (attempts - 1).clamp(0, _retryDelays.length);
     HttpClientResponse response;
@@ -318,7 +328,11 @@ class CloudClient {
           session!.cookies.entries.map((e) => '${e.key}=${e.value}').join('; '),
         );
       }
-      if (body is Uint8List) {
+      if (body is RawBody) {
+        request.headers.set(HttpHeaders.contentTypeHeader, body.contentType);
+        request.contentLength = body.bytes.length;
+        await _write(request, body.bytes, onProgress);
+      } else if (body is Uint8List) {
         request.headers.contentType = ContentType('application', 'octet-stream');
         request.contentLength = body.length;
         await _write(request, body, onProgress);

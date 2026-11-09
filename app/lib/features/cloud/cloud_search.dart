@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -102,7 +103,18 @@ class CloudSearch extends Notifier<CloudSearchState> {
     if (state.active) unawaited(_run());
   }
 
+  /// The picture or clip searched with ("find by media"), while one is.
+  File? _media;
+
+  /// Files that look like [file] (an image or a short clip), as the web's find by media.
+  Future<void> searchByMedia(File file) async {
+    _media = file;
+    state = state.copyWith(mode: CloudSearchMode.visual, query: file.uri.pathSegments.last);
+    await _run();
+  }
+
   Future<void> search(String query, {CloudSearchMode? mode}) async {
+    _media = null;
     state = state.copyWith(
       query: query,
       mode: mode ?? (state.mode == CloudSearchMode.advanced ? CloudSearchMode.text : state.mode),
@@ -130,12 +142,14 @@ class CloudSearch extends Notifier<CloudSearchState> {
           if (generation != _generation || !ref.mounted) return;
           state = state.copyWith(results: items, total: total, moments: const {}, loading: false);
         case CloudSearchMode.visual:
-          final hits = await _api.searchVisual(
-            state.query,
-            onStatus: (s) {
-              if (generation == _generation && ref.mounted) state = state.copyWith(status: () => s);
-            },
-          );
+          void status(String s) {
+            if (generation == _generation && ref.mounted) state = state.copyWith(status: () => s);
+          }
+
+          final media = _media;
+          final hits = media != null
+              ? await _api.searchVisualByMedia(media, onStatus: status)
+              : await _api.searchVisual(state.query, onStatus: status);
           if (generation != _generation || !ref.mounted) return;
           state = state.copyWith(
             results: [for (final h in hits) h.asset],

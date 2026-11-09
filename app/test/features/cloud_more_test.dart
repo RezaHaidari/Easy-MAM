@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:easy_mam/data/cloud/cloud_api_features.dart';
 import 'package:easy_mam/data/cloud/cloud_api_more.dart';
 import 'package:easy_mam/data/cloud/cloud_client.dart';
 import 'package:easy_mam/domain/entities/app_settings.dart';
@@ -36,7 +39,9 @@ void main() {
     expect((await api.recycleBin()).map((a) => a.id), [102, 103]);
 
     // Approval: the first try is refused with the operation's scope.
-    final refused = await api.purge([102]).then<CloudException?>((_) => null, onError: (Object e) => e as CloudException);
+    final refused = await api
+        .purge([102])
+        .then<CloudException?>((_) => null, onError: (Object e) => e as CloudException);
     expect(refused?.mfaRequired, isTrue);
     expect(refused?.scope, 'recycle-delete');
     await expectLater(api.mfaVerify('000000', 'recycle-delete'), throwsA(isA<CloudException>()));
@@ -62,6 +67,17 @@ void main() {
     final track = (await api.captions(101)).single;
     expect(track.cues.map((c) => c.text), ['Hello there', 'General Kenobi']);
     expect(track.cues.last.start, 1.5);
+  });
+
+  test('find by media sends the file as a form and reads the matches', () async {
+    final api = c.read(cloudApiProvider);
+    final file = File('${Directory.systemTemp.createTempSync('media').path}/look.jpg')
+      ..writeAsStringSync('not really a jpeg');
+    final hits = await api.searchVisualByMedia(file);
+    expect(cloud.mediaSearches.single, contains('filename="look.jpg"'));
+    expect(cloud.mediaSearches.single, contains('not really a jpeg'));
+    expect(hits.single.asset.id, 101);
+    expect(hits.single.segments.single, (1.0, 3.0));
   });
 
   test('processing jobs and the history', () async {

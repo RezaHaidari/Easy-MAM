@@ -1,3 +1,6 @@
+import 'package:file_selector/file_selector.dart';
+
+import 'dart:io';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -75,6 +78,25 @@ class _CloudSearchFieldState extends ConsumerState<CloudSearchField> {
           ),
         ),
         const SizedBox(width: Gap.xs),
+        // The web's find by media: clips that look like a picture or a short video.
+        IconButton(
+          tooltip: l10n.cloudFindByMedia,
+          icon: const Icon(LucideIcons.paperclip),
+          onPressed: () async {
+            final file = await openFile(
+              acceptedTypeGroups: const [
+                XTypeGroup(
+                  label: 'Media',
+                  extensions: ['jpg', 'jpeg', 'png', 'heic', 'webp', 'mp4', 'mov', 'm4v'],
+                  uniformTypeIdentifiers: ['public.image', 'public.movie'],
+                ),
+              ],
+            );
+            if (file == null) return;
+            _text.text = file.name;
+            unawaited(controller.searchByMedia(File(file.path)));
+          },
+        ),
         IconButton(
           tooltip: l10n.cloudFilters,
           icon: Badge(isLabelVisible: filters > 0, label: Text('$filters'), child: const Icon(Icons.tune_rounded)),

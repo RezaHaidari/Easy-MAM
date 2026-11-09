@@ -6816,6 +6816,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upgrade'**
   String get planUpgrade;
+
+  /// No description provided for @cloudFindByMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Find by picture or clip…'**
+  String get cloudFindByMedia;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

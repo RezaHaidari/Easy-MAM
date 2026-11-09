@@ -3932,4 +3932,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planUpgrade => 'Upgrade';
+
+  @override
+  String get cloudFindByMedia => 'Find by picture or clip…';
 }

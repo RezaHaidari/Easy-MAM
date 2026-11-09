@@ -2504,5 +2504,6 @@
     }
   },
   "planExpired": "Plan expired",
-  "planUpgrade": "Upgrade"
+  "planUpgrade": "Upgrade",
+  "cloudFindByMedia": "Find by picture or clip…"
 }

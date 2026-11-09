@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+import 'dart:io';
+import 'dart:convert';
 import 'dart:async';
 
 import '../../core/json.dart';
@@ -185,6 +188,48 @@ extension CloudFeatures on CloudApi {
         timeout: const Duration(minutes: 2),
       ),
     );
+    return awaitVisualJob(accepted, onStatus: onStatus);
+  }
+
+  /// Files whose pictures look like [file] (an image or a short clip of 20 MB at most).
+  Future<List<VisualHit>> searchVisualByMedia(
+    File file, {
+    int limit = 60,
+    double maxDistance = 0.75,
+    void Function(String status)? onStatus,
+  }) async {
+    final size = await file.length();
+    if (size > 20 * 1024 * 1024) throw const CloudException('Choose an image or video of 20 MB or less.');
+    final boundary = 'easymam${DateTime.now().microsecondsSinceEpoch}';
+    final name = file.uri.pathSegments.last.replaceAll('"', '');
+    final head = utf8.encode(
+      '--$boundary\r\nContent-Disposition: form-data; name="inputFile"; filename="$name"\r\n'
+      'Content-Type: application/octet-stream\r\n\r\n',
+    );
+    final tail = utf8.encode('\r\n--$boundary--\r\n');
+    final bytes = Uint8List.fromList([...head, ...await file.readAsBytes(), ...tail]);
+    onStatus?.call('Uploading');
+    final accepted = asJsonMap(
+      await client.send(
+        'POST',
+        'Asset/vectorSearchByMedia',
+        query: {
+          'limit': limit,
+          'index': 0,
+          'maxDistance': maxDistance,
+          'segmentsPerAsset': 10,
+          'minMatchesPerAsset': 1,
+          'mergeGapSeconds': 5,
+        },
+        body: RawBody(bytes, 'multipart/form-data; boundary=$boundary'),
+        timeout: const Duration(minutes: 2),
+      ),
+    );
+    return awaitVisualJob(accepted, onStatus: onStatus);
+  }
+
+  /// Polls a visual search job (as [searchVisual] and [searchVisualByMedia] start one).
+  Future<List<VisualHit>> awaitVisualJob(JsonMap accepted, {void Function(String status)? onStatus}) async {
     final requestId = accepted['requestId'];
     if (requestId is! String || requestId.isEmpty) throw const CloudException('Visual search could not start.');
     onStatus?.call('Pending');

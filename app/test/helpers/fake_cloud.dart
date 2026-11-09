@@ -74,6 +74,9 @@ class FakeCloud {
   final createdJobs = <Map<String, Object?>>[];
   final folderColors = <int, String?>{};
 
+  /// Find by media: the multipart bodies received.
+  final mediaSearches = <String>[];
+
   /// Uploads: session -> received parts; storage -> bytes.
   final sessions = <String, Map<String, Object?>>{};
   final stored = <String, List<int>>{};
@@ -277,6 +280,34 @@ class FakeCloud {
           deleted.addAll(assets.where((a) => ids.contains(a['id_asset'])));
           assets.removeWhere((a) => ids.contains(a['id_asset']));
           send(ids.length);
+        }
+      case ('POST', '/api/Asset/vectorSearchByMedia'):
+        if (authorized()) {
+          if (!(request.headers.contentType?.mimeType == 'multipart/form-data')) {
+            send({'detail': 'Expected a form.'}, status: 415);
+          } else {
+            mediaSearches.add(body);
+            send({'requestId': 'media-1'});
+          }
+        }
+      case ('GET', '/api/Asset/vectorSearchJobs/media-1'):
+        if (authorized()) {
+          send({
+            'requestId': 'media-1',
+            'status': 'Completed',
+            'result': {
+              'totalItem': 1,
+              'items': [
+                {
+                  'asset': assets.first,
+                  'score': 0.9,
+                  'segments': [
+                    {'startTime': '00:00:01', 'endTime': '00:00:03', 'score': 0.9},
+                  ],
+                },
+              ],
+            },
+          });
         }
       case ('GET', '/api/Asset/getFromRecycleBin'):
         if (authorized()) send(deleted);
