@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:easy_mam/platform/platform_services.dart';
 import 'package:easy_mam/app/providers.dart';
@@ -118,7 +119,10 @@ class FakeMediaPlayer implements MediaPlayer {
   @override
   Future<void> openUrl(String url, {Map<String, String> headers = const {}}) async => opened = url;
   @override
-  Future<void> play() async => _playing.add(_isPlaying = true);
+  Future<void> play() async {
+    _playing.add(_isPlaying = true);
+    _levels.add(tone);
+  }
   @override
   Future<void> pause() async => _playing.add(_isPlaying = false);
   @override
@@ -148,11 +152,45 @@ class FakeMediaPlayer implements MediaPlayer {
   @override
   bool get isPlaying => _isPlaying;
   @override
+  Stream<Duration> get durationStream => const Stream.empty();
+  @override
+  Stream<bool> get bufferingStream => const Stream.empty();
+  @override
+  Stream<Duration> get bufferStream => const Stream.empty();
+  @override
+  Stream<String> get errorStream => _errors.stream;
+  final _errors = StreamController<String>.broadcast();
+
+  /// Fails the open media (the player's error state).
+  void fail(String message) => _errors.add(message);
+
+  /// Levels as the meter reads them: a steady tone while playing (−12 dBFS left, −20 right).
+  @override
+  Stream<AudioLevels> get levelsStream => _levels.stream;
+  final _levels = StreamController<AudioLevels>.broadcast();
+  void emitLevels(AudioLevels levels) => _levels.add(levels);
+  static const tone = AudioLevels(-12, -20);
+
+  /// Two audio tracks, as a programme with two languages has.
+  List<PlayerAudioTrack> tracks = const [PlayerAudioTrack('1', 'English'), PlayerAudioTrack('2', 'Deutsch')];
+  @override
+  Stream<List<PlayerAudioTrack>> get audioTracksStream => const Stream.empty();
+  @override
+  List<PlayerAudioTrack> get audioTracks => tracks;
+  @override
+  String? audioTrack = '1';
+  @override
+  Future<void> setAudioTrack(String id) async => audioTrack = id;
+  @override
+  Future<Uint8List?> screenshot() async => null;
+  @override
   Widget buildView(BuildContext context) => const ColoredBox(color: Colors.black);
   @override
   Future<void> dispose() async {
     await _position.close();
     await _playing.close();
+    await _errors.close();
+    await _levels.close();
   }
 }
 

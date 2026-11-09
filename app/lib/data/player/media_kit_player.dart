@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:math' as math;
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
@@ -12,14 +16,86 @@ class MediaKitPlayer implements MediaPlayer {
     if (native is NativePlayer) {
       // Keep recently played data so seeking backwards does not re-read the file,
       // and drop frames rather than stall when an exact seek lands mid-GOP.
-      for (final (name, value) in [('demuxer-max-back-bytes', '67108864'), ('hr-seek-framedrop', 'yes')]) {
+      // The meter: ffmpeg's astats puts each audio frame's peak per channel in the filter's
+      // metadata, read below (before mpv's volume, so it shows the signal like PFL).
+      for (final (name, value) in [
+        ('demuxer-max-back-bytes', '67108864'),
+        ('hr-seek-framedrop', 'yes'),
+        ('af', '@meter:lavfi=[astats=metadata=1:reset=1]'),
+      ]) {
         native.setProperty(name, value).ignore();
       }
     }
+    _subs = [
+      _player.stream.playing.listen((playing) {
+        _meterTimer?.cancel();
+        _meterTimer = playing ? Timer.periodic(const Duration(milliseconds: 33), (_) => unawaited(_readLevels())) : null;
+        if (!playing && !_levels.isClosed) _levels.add(AudioLevels.silence);
+      }),
+      _player.stream.tracks.listen((t) {
+        final tracks = _audioOf(t);
+        if (!_tracks.isClosed) _tracks.add(tracks);
+      }),
+      _player.stream.audioParams.listen((p) => _channels = p.channelCount ?? _channels),
+    ];
   }
 
   final Player _player;
   late final VideoController _controller;
+  late final List<StreamSubscription<Object?>> _subs;
+  final _levels = StreamController<AudioLevels>.broadcast();
+  final _tracks = StreamController<List<PlayerAudioTrack>>.broadcast();
+  Timer? _meterTimer;
+  int _channels = 2;
+  bool _reading = false;
+
+  /// Reads the last audio frame's peaks and folds them to L / R (centre and surrounds
+  /// count 3 dB down on both sides, as a downmix does; mono reads on both).
+  Future<void> _readLevels() async {
+    final native = _player.platform;
+    if (_reading || native is! NativePlayer || _levels.isClosed) return;
+    _reading = true;
+    try {
+      final n = _channels.clamp(1, 8);
+      final peaks = <double>[];
+      for (var i = 1; i <= n; i++) {
+        final raw = await native.getProperty('af-metadata/meter/by-key/lavfi.astats.$i.Peak_level');
+        peaks.add(double.tryParse(raw) ?? double.negativeInfinity);
+      }
+      if (peaks.isEmpty || _levels.isClosed) return;
+      double side(List<int> main, List<int> mixed) => [
+        for (final i in main)
+          if (i < peaks.length) peaks[i],
+        for (final i in mixed)
+          if (i < peaks.length) peaks[i] - 3,
+      ].fold(double.negativeInfinity, math.max);
+      // FL FR FC LFE BL BR (SL SR): the LFE stays out of the fold.
+      _levels.add(
+        n == 1 ? AudioLevels(peaks[0], peaks[0]) : AudioLevels(side([0], [2, 4, 6]), side([1], [2, 5, 7])),
+      );
+    } catch (_) {
+      // No metadata yet (opening, no audio): nothing to show.
+    } finally {
+      _reading = false;
+    }
+  }
+
+  static List<PlayerAudioTrack> _audioOf(Tracks t) {
+    final real = [
+      for (final a in t.audio)
+        if (a.id != 'auto' && a.id != 'no') a,
+    ];
+    return [
+      for (final (i, a) in real.indexed)
+        PlayerAudioTrack(
+          a.id,
+          [
+            if ((a.title ?? '').isNotEmpty) a.title! else 'Track ${i + 1}',
+            if ((a.language ?? '').isNotEmpty) a.language!,
+          ].join(' · '),
+        ),
+    ];
+  }
 
   @override
   Future<void> open(String path) => _player.open(Media(Uri.file(path).toString()), play: false);
@@ -75,6 +151,32 @@ class MediaKitPlayer implements MediaPlayer {
   bool get isPlaying => _player.state.playing;
 
   @override
+  Stream<Duration> get durationStream => _player.stream.duration;
+  @override
+  Stream<bool> get bufferingStream => _player.stream.buffering;
+  @override
+  Stream<Duration> get bufferStream => _player.stream.buffer;
+  @override
+  Stream<String> get errorStream => _player.stream.error;
+  @override
+  Stream<AudioLevels> get levelsStream => _levels.stream;
+
+  @override
+  Stream<List<PlayerAudioTrack>> get audioTracksStream => _tracks.stream;
+  @override
+  List<PlayerAudioTrack> get audioTracks => _audioOf(_player.state.tracks);
+  @override
+  String? get audioTrack => _player.state.track.audio.id;
+  @override
+  Future<void> setAudioTrack(String id) async {
+    final track = _player.state.tracks.audio.where((a) => a.id == id).firstOrNull;
+    if (track != null) await _player.setAudioTrack(track);
+  }
+
+  @override
+  Future<Uint8List?> screenshot() => _player.screenshot(format: 'image/png');
+
+  @override
   Widget buildView(BuildContext context) => Video(
     controller: _controller,
     controls: null, // the workspace provides its own minimal controls
@@ -82,5 +184,13 @@ class MediaKitPlayer implements MediaPlayer {
   );
 
   @override
-  Future<void> dispose() => _player.dispose();
+  Future<void> dispose() async {
+    _meterTimer?.cancel();
+    for (final s in _subs) {
+      await s.cancel();
+    }
+    await _levels.close();
+    await _tracks.close();
+    await _player.dispose();
+  }
 }

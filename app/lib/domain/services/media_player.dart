@@ -1,4 +1,30 @@
+import 'dart:typed_data';
+
 import 'package:flutter/widgets.dart';
+
+/// The peak level of each side of the decoded audio, in dBFS (−∞ … 0): taken before the
+/// volume and mute, like a desk's PFL, and folded to stereo (mono reads on both sides).
+@immutable
+class AudioLevels {
+  const AudioLevels(this.left, this.right);
+  final double left;
+  final double right;
+
+  static const silence = AudioLevels(double.negativeInfinity, double.negativeInfinity);
+}
+
+/// One of the media's audio tracks (a language, a mix).
+@immutable
+class PlayerAudioTrack {
+  const PlayerAudioTrack(this.id, this.label);
+  final String id;
+  final String label;
+
+  @override
+  bool operator ==(Object other) => other is PlayerAudioTrack && other.id == id && other.label == label;
+  @override
+  int get hashCode => Object.hash(id, label);
+}
 
 /// Minimal video player abstraction so the UI does not depend on a specific
 /// playback library (media_kit today) and widget tests can use a fake.
@@ -32,6 +58,30 @@ abstract interface class MediaPlayer {
   Duration get position;
   Duration get duration;
   bool get isPlaying;
+
+  /// The media's length once it is read (may differ slightly from what the server said).
+  Stream<Duration> get durationStream;
+
+  /// True while playback waits for data (opening, seeking, a slow network).
+  Stream<bool> get bufferingStream;
+
+  /// How far the media is read ahead.
+  Stream<Duration> get bufferStream;
+
+  /// Why the media cannot be played (a message for the log; the page words it for people).
+  Stream<String> get errorStream;
+
+  /// The audio's peak levels, about 30 times a second while it plays (the stereo meter).
+  Stream<AudioLevels> get levelsStream;
+
+  /// The media's audio tracks (empty or one: nothing to choose).
+  Stream<List<PlayerAudioTrack>> get audioTracksStream;
+  List<PlayerAudioTrack> get audioTracks;
+  String? get audioTrack;
+  Future<void> setAudioTrack(String id);
+
+  /// The frame on screen as a PNG (null when there is no picture yet).
+  Future<Uint8List?> screenshot();
 
   /// The widget that renders the video.
   Widget buildView(BuildContext context);

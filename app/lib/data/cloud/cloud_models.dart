@@ -270,6 +270,7 @@ class CloudAsset {
     this.securityStatus,
     this.description = '',
     this.fps = 25,
+    this.details = const CloudAssetFacts(),
   });
 
   factory CloudAsset.fromJson(JsonMap j) {
@@ -300,6 +301,7 @@ class CloudAsset {
       securityStatus: j['security_status'],
       description: _str(j['description']),
       fps: _fps(j['fps']),
+      details: CloudAssetFacts.fromJson(j),
     );
   }
 
@@ -327,6 +329,9 @@ class CloudAsset {
   final String description;
   final double fps;
 
+  /// What the asset page shows besides (media ID, audio, bitrate, who and when).
+  final CloudAssetFacts details;
+
   /// Its upload has passed the server's checks (a missing status: older assets).
   bool get ready {
     final state = uploadState(securityStatus);
@@ -346,6 +351,54 @@ class CloudAsset {
   /// A playable or viewable preview (HLS renditions for audio and video, an image proxy).
   bool get hasPreview => ready && (hlsUrls.isNotEmpty || proxyUrl != null);
   bool get isImage => kind == CloudMediaKind.image;
+}
+
+/// More of an asset's record, for its page: the media ID, audio channels, bitrate, wrapper,
+/// aspect, version, QC rate, and who created and last changed it, and when.
+class CloudAssetFacts {
+  const CloudAssetFacts({
+    this.mediaId = '',
+    this.audioChannels = 0,
+    this.bitrate = 0,
+    this.format = '',
+    this.aspect = '',
+    this.version = 0,
+    this.qcRate = '',
+    this.createdBy = '',
+    this.updated,
+    this.updatedBy = '',
+    this.completed = false,
+  });
+
+  factory CloudAssetFacts.fromJson(JsonMap j) => CloudAssetFacts(
+    mediaId: _str(j['id']),
+    audioChannels: _int(j['a_channels']),
+    bitrate: _int(j['bitrate']),
+    format: _str(j['format']),
+    aspect: _str(j['aspect']),
+    version: _int(j['version']),
+    qcRate: j['qc_rate'] == null || j['qc_rate'] == 0 ? '' : '${j['qc_rate']}',
+    createdBy: _str(j['createdby']),
+    updated: DateTime.tryParse(_str(j['lastupdate'])),
+    updatedBy: _str(j['updatedby']),
+    completed: j['complated'] == true || j['completed'] == true,
+  );
+
+  final String mediaId;
+  final int audioChannels;
+
+  /// Bits a second.
+  final int bitrate;
+  final String format;
+  final String aspect;
+  final int version;
+  final String qcRate;
+  final String createdBy;
+  final DateTime? updated;
+  final String updatedBy;
+
+  /// The server finished processing it (proxy, thumbnails).
+  final bool completed;
 }
 
 /// Server-side checks of an uploaded file, in order (`security_status`).

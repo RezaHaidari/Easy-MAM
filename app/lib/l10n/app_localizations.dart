@@ -7974,6 +7974,348 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Star files in the cloud to find them here.'**
   String get cloudFavoritesEmpty;
+
+  /// No description provided for @playerAudioLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio level'**
+  String get playerAudioLevel;
+
+  /// No description provided for @playerClip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clip'**
+  String get playerClip;
+
+  /// No description provided for @playerCouldNotPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'The preview could not be played.'**
+  String get playerCouldNotPlay;
+
+  /// No description provided for @playerNoPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'No picture to capture yet.'**
+  String get playerNoPicture;
+
+  /// No description provided for @playerFrameCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame copied as an image'**
+  String get playerFrameCopied;
+
+  /// No description provided for @playerCouldNotCopyFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy the frame'**
+  String get playerCouldNotCopyFrame;
+
+  /// No description provided for @playerCouldNotSaveFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the frame'**
+  String get playerCouldNotSaveFrame;
+
+  /// No description provided for @playerPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get playerPlay;
+
+  /// No description provided for @playerPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get playerPause;
+
+  /// No description provided for @playerMarkInHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark in here'**
+  String get playerMarkInHere;
+
+  /// No description provided for @playerMarkOutHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark out here'**
+  String get playerMarkOutHere;
+
+  /// No description provided for @playerAddMarkerHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Add marker here'**
+  String get playerAddMarkerHere;
+
+  /// No description provided for @playerMakeTrim.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a trim from in to out'**
+  String get playerMakeTrim;
+
+  /// No description provided for @playerClearInOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear in and out'**
+  String get playerClearInOut;
+
+  /// No description provided for @playerCopiedTimecode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied {tc}'**
+  String playerCopiedTimecode(String tc);
+
+  /// No description provided for @playerCopyFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy frame as image'**
+  String get playerCopyFrame;
+
+  /// No description provided for @playerSaveFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Save frame as PNG'**
+  String get playerSaveFrame;
+
+  /// No description provided for @playerSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get playerSpeed;
+
+  /// No description provided for @playerAudioTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio track'**
+  String get playerAudioTrack;
+
+  /// No description provided for @playerShowCaptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Show captions'**
+  String get playerShowCaptions;
+
+  /// No description provided for @playerHideCaptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide captions'**
+  String get playerHideCaptions;
+
+  /// No description provided for @playerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Media player'**
+  String get playerLabel;
+
+  /// No description provided for @playerPauseKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause (K)'**
+  String get playerPauseKey;
+
+  /// No description provided for @playerPlayKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Play (K)'**
+  String get playerPlayKey;
+
+  /// No description provided for @playerPreviousFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous frame (←)'**
+  String get playerPreviousFrame;
+
+  /// No description provided for @playerNextFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Next frame (→)'**
+  String get playerNextFrame;
+
+  /// No description provided for @playerAddTrimKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Add trim from in to out (T)'**
+  String get playerAddTrimKey;
+
+  /// No description provided for @playerTrim.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim'**
+  String get playerTrim;
+
+  /// No description provided for @playerAddMarkerKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Add marker here (M)'**
+  String get playerAddMarkerKey;
+
+  /// No description provided for @playerMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Marker'**
+  String get playerMarker;
+
+  /// No description provided for @playerClearInOutKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear in and out (X)'**
+  String get playerClearInOutKey;
+
+  /// No description provided for @playerFullScreenKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen (F)'**
+  String get playerFullScreenKey;
+
+  /// No description provided for @playerMarkInKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark in (I)'**
+  String get playerMarkInKey;
+
+  /// No description provided for @playerMarkOutKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark out (O)'**
+  String get playerMarkOutKey;
+
+  /// No description provided for @playerGoToIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to in (Shift+I)'**
+  String get playerGoToIn;
+
+  /// No description provided for @playerGoToOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to out (Shift+O)'**
+  String get playerGoToOut;
+
+  /// No description provided for @playerPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get playerPosition;
+
+  /// No description provided for @timelineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get timelineTitle;
+
+  /// No description provided for @timelineCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} markers · {m} trims'**
+  String timelineCounts(String n, String m);
+
+  /// No description provided for @timelinePlayFromHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Play from here'**
+  String get timelinePlayFromHere;
+
+  /// No description provided for @timelineZoomInHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in here'**
+  String get timelineZoomInHere;
+
+  /// No description provided for @timelineUseAsInOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as in / out (then name a trim)'**
+  String get timelineUseAsInOut;
+
+  /// No description provided for @timelineZoomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ctrl + wheel to zoom'**
+  String get timelineZoomHint;
+
+  /// No description provided for @timelineZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline zoom'**
+  String get timelineZoom;
+
+  /// No description provided for @timelineMarkers.
+  ///
+  /// In en, this message translates to:
+  /// **'Markers'**
+  String get timelineMarkers;
+
+  /// No description provided for @timelineTrims.
+  ///
+  /// In en, this message translates to:
+  /// **'Trims'**
+  String get timelineTrims;
+
+  /// No description provided for @timelineDragIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to move the in point'**
+  String get timelineDragIn;
+
+  /// No description provided for @timelineDragOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to move the out point'**
+  String get timelineDragOut;
+
+  /// No description provided for @timelineFitClip.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit the whole clip'**
+  String get timelineFitClip;
+
+  /// No description provided for @loggingOutAfterIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Out must be after in'**
+  String get loggingOutAfterIn;
+
+  /// No description provided for @loggingTrimN.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim {n}'**
+  String loggingTrimN(String n);
+
+  /// No description provided for @loggingMarkerN.
+  ///
+  /// In en, this message translates to:
+  /// **'Marker {n}'**
+  String loggingMarkerN(String n);
+
+  /// No description provided for @loggingTrimAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim “{name}” added'**
+  String loggingTrimAdded(String name);
+
+  /// No description provided for @loggingMarkerAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Marker “{name}” added'**
+  String loggingMarkerAdded(String name);
+
+  /// No description provided for @loggingNameTrim.
+  ///
+  /// In en, this message translates to:
+  /// **'Name this trim, then Enter'**
+  String get loggingNameTrim;
+
+  /// No description provided for @loggingNameMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Name this marker, then Enter'**
+  String get loggingNameMarker;
+
+  /// No description provided for @loggingCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel (Esc)'**
+  String get loggingCancel;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

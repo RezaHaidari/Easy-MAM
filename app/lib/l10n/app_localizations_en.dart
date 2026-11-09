@@ -4580,4 +4580,187 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cloudFavoritesEmpty => 'Star files in the cloud to find them here.';
+
+  @override
+  String get playerAudioLevel => 'Audio level';
+
+  @override
+  String get playerClip => 'Clip';
+
+  @override
+  String get playerCouldNotPlay => 'The preview could not be played.';
+
+  @override
+  String get playerNoPicture => 'No picture to capture yet.';
+
+  @override
+  String get playerFrameCopied => 'Frame copied as an image';
+
+  @override
+  String get playerCouldNotCopyFrame => 'Could not copy the frame';
+
+  @override
+  String get playerCouldNotSaveFrame => 'Could not save the frame';
+
+  @override
+  String get playerPlay => 'Play';
+
+  @override
+  String get playerPause => 'Pause';
+
+  @override
+  String get playerMarkInHere => 'Mark in here';
+
+  @override
+  String get playerMarkOutHere => 'Mark out here';
+
+  @override
+  String get playerAddMarkerHere => 'Add marker here';
+
+  @override
+  String get playerMakeTrim => 'Make a trim from in to out';
+
+  @override
+  String get playerClearInOut => 'Clear in and out';
+
+  @override
+  String playerCopiedTimecode(String tc) {
+    return 'Copied $tc';
+  }
+
+  @override
+  String get playerCopyFrame => 'Copy frame as image';
+
+  @override
+  String get playerSaveFrame => 'Save frame as PNG';
+
+  @override
+  String get playerSpeed => 'Speed';
+
+  @override
+  String get playerAudioTrack => 'Audio track';
+
+  @override
+  String get playerShowCaptions => 'Show captions';
+
+  @override
+  String get playerHideCaptions => 'Hide captions';
+
+  @override
+  String get playerLabel => 'Media player';
+
+  @override
+  String get playerPauseKey => 'Pause (K)';
+
+  @override
+  String get playerPlayKey => 'Play (K)';
+
+  @override
+  String get playerPreviousFrame => 'Previous frame (←)';
+
+  @override
+  String get playerNextFrame => 'Next frame (→)';
+
+  @override
+  String get playerAddTrimKey => 'Add trim from in to out (T)';
+
+  @override
+  String get playerTrim => 'Trim';
+
+  @override
+  String get playerAddMarkerKey => 'Add marker here (M)';
+
+  @override
+  String get playerMarker => 'Marker';
+
+  @override
+  String get playerClearInOutKey => 'Clear in and out (X)';
+
+  @override
+  String get playerFullScreenKey => 'Full screen (F)';
+
+  @override
+  String get playerMarkInKey => 'Mark in (I)';
+
+  @override
+  String get playerMarkOutKey => 'Mark out (O)';
+
+  @override
+  String get playerGoToIn => 'Go to in (Shift+I)';
+
+  @override
+  String get playerGoToOut => 'Go to out (Shift+O)';
+
+  @override
+  String get playerPosition => 'Position';
+
+  @override
+  String get timelineTitle => 'Timeline';
+
+  @override
+  String timelineCounts(String n, String m) {
+    return '$n markers · $m trims';
+  }
+
+  @override
+  String get timelinePlayFromHere => 'Play from here';
+
+  @override
+  String get timelineZoomInHere => 'Zoom in here';
+
+  @override
+  String get timelineUseAsInOut => 'Use as in / out (then name a trim)';
+
+  @override
+  String get timelineZoomHint => 'Ctrl + wheel to zoom';
+
+  @override
+  String get timelineZoom => 'Timeline zoom';
+
+  @override
+  String get timelineMarkers => 'Markers';
+
+  @override
+  String get timelineTrims => 'Trims';
+
+  @override
+  String get timelineDragIn => 'Drag to move the in point';
+
+  @override
+  String get timelineDragOut => 'Drag to move the out point';
+
+  @override
+  String get timelineFitClip => 'Fit the whole clip';
+
+  @override
+  String get loggingOutAfterIn => 'Out must be after in';
+
+  @override
+  String loggingTrimN(String n) {
+    return 'Trim $n';
+  }
+
+  @override
+  String loggingMarkerN(String n) {
+    return 'Marker $n';
+  }
+
+  @override
+  String loggingTrimAdded(String name) {
+    return 'Trim “$name” added';
+  }
+
+  @override
+  String loggingMarkerAdded(String name) {
+    return 'Marker “$name” added';
+  }
+
+  @override
+  String get loggingNameTrim => 'Name this trim, then Enter';
+
+  @override
+  String get loggingNameMarker => 'Name this marker, then Enter';
+
+  @override
+  String get loggingCancel => 'Cancel (Esc)';
 }

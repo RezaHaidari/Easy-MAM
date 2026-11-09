@@ -75,6 +75,17 @@ class MainFlutterWindow: NSWindow {
         result(nil)
       case "isFullScreen":
         result(self?.styleMask.contains(.fullScreen) ?? false)
+      case "toggleFullScreen":
+        // The player's full screen (F): the window fills the screen too.
+        self?.toggleFullScreen(nil)
+        result(nil)
+      case "copyImage":
+        // "Copy frame as image" in the player's menu.
+        guard let data = (args["png"] as? FlutterStandardTypedData)?.data, let image = NSImage(data: data) else {
+          return result(false)
+        }
+        NSPasteboard.general.clearContents()
+        result(NSPasteboard.general.writeObjects([image]))
       case "setBusy":
         (NSApp.delegate as? AppDelegate)?.busy = args["on"] as? Bool ?? false
         result(nil)
