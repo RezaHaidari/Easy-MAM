@@ -2624,5 +2624,27 @@
   "cloudMoveHere": "Move here",
   "cloudCopyHere": "Copy here",
   "layoutWall": "Photo wall",
-  "layoutFilmstrip": "Filmstrip"
+  "layoutFilmstrip": "Filmstrip",
+  "markMakeTrim": "Make trim",
+  "markClearInOut": "Clear In and Out",
+  "playerVolume": "Volume",
+  "playerMute": "Mute",
+  "playerUnmute": "Unmute",
+  "tabMarkers": "Markers",
+  "markInAt": "In {time}",
+  "@markInAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "markOutAt": "Out {time}",
+  "@markOutAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

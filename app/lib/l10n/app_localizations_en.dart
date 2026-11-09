@@ -4102,4 +4102,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get layoutFilmstrip => 'Filmstrip';
+
+  @override
+  String get markMakeTrim => 'Make trim';
+
+  @override
+  String get markClearInOut => 'Clear In and Out';
+
+  @override
+  String get playerVolume => 'Volume';
+
+  @override
+  String get playerMute => 'Mute';
+
+  @override
+  String get playerUnmute => 'Unmute';
+
+  @override
+  String get tabMarkers => 'Markers';
+
+  @override
+  String markInAt(String time) {
+    return 'In $time';
+  }
+
+  @override
+  String markOutAt(String time) {
+    return 'Out $time';
+  }
 }

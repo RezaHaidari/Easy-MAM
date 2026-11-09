@@ -7,11 +7,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/l10n.dart';
+import '../../../app/theme.dart';
 import '../../../core/formatters.dart';
 import '../../../data/cloud/cloud_models.dart';
 import '../../../domain/services/media_player.dart';
 import '../../../shared/widgets/native_menu.dart';
-import '../cloud_asset_details.dart';
+import 'mark_owner.dart';
 import 'cloud_marks.dart';
 
 /// The part of a mark under the pointer: a trim's body or one of its edges, or a marker.
@@ -34,7 +35,7 @@ enum _TimelineAction { goHere, markerHere, markInHere, markOutHere, copyTime }
 class MarkTimeline extends ConsumerStatefulWidget {
   const MarkTimeline({
     super.key,
-    required this.assetId,
+    required this.owner,
     required this.marks,
     required this.duration,
     required this.position,
@@ -42,12 +43,16 @@ class MarkTimeline extends ConsumerStatefulWidget {
     required this.onSeek,
     this.player,
     this.pendingIn,
+    this.outPoint,
+    this.viewStart = 0,
+    this.viewEnd,
+    this.showRuler = true,
     this.onMarkIn,
     this.onMarkOut,
     this.onMarker,
   });
 
-  final int assetId;
+  final MarkOwner owner;
   final List<CloudMark> marks;
   final double duration;
   final double position;
@@ -56,15 +61,32 @@ class MarkTimeline extends ConsumerStatefulWidget {
   final MediaPlayer? player;
   final double? pendingIn;
 
+  /// An Out point set before the trim is made (the cued range runs In → Out, else In →
+  /// playhead).
+  final double? outPoint;
+
+  /// The part of the video shown (a zoomed timeline around it); all of it by default.
+  final double viewStart;
+  final double? viewEnd;
+
+  /// Without its ruler when it sits in a timeline that has one.
+  final bool showRuler;
+
+  /// How far the lanes move up without the ruler.
+  double get _shift => showRuler ? 0 : markerTop - 2;
+
   /// From the menu: In at a time, the trim's Out at a time, a marker at a time.
   final ValueChanged<double>? onMarkIn;
   final ValueChanged<double>? onMarkOut;
   final ValueChanged<double>? onMarker;
 
-  static const rulerHeight = 16.0;
-  static const laneTop = 20.0;
-  static const laneHeight = 24.0;
-  static const height = laneTop + laneHeight + 4;
+  // The web's timeline: a ruler, a lane of marker diamonds, a lane of trim bars.
+  static const rulerHeight = 18.0;
+  static const markerTop = 20.0;
+  static const markerHeight = 12.0;
+  static const laneTop = 34.0;
+  static const laneHeight = 18.0;
+  static const height = laneTop + laneHeight + 2;
 
   @override
   ConsumerState<MarkTimeline> createState() => _MarkTimelineState();
@@ -87,8 +109,10 @@ class _MarkTimelineState extends ConsumerState<MarkTimeline> {
   final _saved = <int, CloudMark>{};
 
   double get _duration => math.max(widget.duration, 0.001);
-  double _x(double t) => (t / _duration).clamp(0.0, 1.0) * _width;
-  double _t(double x) => (x / _width).clamp(0.0, 1.0) * _duration;
+  double get _from => widget.viewStart.clamp(0.0, _duration);
+  double get _span => math.max((widget.viewEnd ?? _duration).clamp(0.0, _duration) - _from, 0.001);
+  double _x(double t) => ((t - _from) / _span) * _width;
+  double _t(double x) => (_from + (x / _width) * _span).clamp(0.0, _duration);
   double _snap(double t) => (t * widget.fps).round() / widget.fps;
   double get _frame => 1 / math.max(widget.fps, 1);
 
@@ -108,7 +132,7 @@ class _MarkTimelineState extends ConsumerState<MarkTimeline> {
   // ---- what is where ---------------------------------------------------------------------
 
   _Hit? _hitAt(Offset p) {
-    if (p.dy < MarkTimeline.rulerHeight) return null;
+    if (p.dy + widget._shift < MarkTimeline.rulerHeight) return null;
     final marks = _marks;
     for (final m in marks.reversed.where((m) => m.marker)) {
       if ((p.dx - _x(m.start)).abs() <= 6) return _Hit(m, _Part.marker);
@@ -211,7 +235,7 @@ class _MarkTimelineState extends ConsumerState<MarkTimeline> {
     widget.onSeek(hit.part == _Part.end ? moved.end : moved.start);
     setState(() => _saved[m.id] = moved);
     final messenger = ScaffoldMessenger.of(context);
-    final error = await ref.read(cloudAssetDetailsProvider(widget.assetId).notifier).saveMark(moved);
+    final error = await saveMarkOf(ref, widget.owner, moved);
     if (!mounted) return;
     if (error != null) {
       setState(() => _saved.remove(m.id));
@@ -253,7 +277,7 @@ class _MarkTimelineState extends ConsumerState<MarkTimeline> {
             NativeMenuItem(value: MarkAction.goOut, icon: Icons.last_page_rounded, label: l10n.markGoToOut),
           NativeMenuItem(value: MarkAction.edit, icon: Icons.edit_outlined, label: l10n.markEdit),
           NativeMenuItem(value: MarkAction.copy, icon: Icons.content_copy_rounded, label: l10n.copyTimecode),
-          if (!m.marker)
+          if (!m.marker && widget.owner.inCloud)
             NativeMenuItem(value: MarkAction.newAsset, icon: Icons.library_add_outlined, label: l10n.markNewAsset),
           NativeMenu.divider,
           NativeMenuItem(
@@ -268,7 +292,7 @@ class _MarkTimelineState extends ConsumerState<MarkTimeline> {
       await runMarkAction(
         context,
         ref,
-        assetId: widget.assetId,
+        owner: widget.owner,
         mark: m,
         action: action,
         fps: widget.fps,
@@ -414,8 +438,6 @@ class _MarkTimelineState extends ConsumerState<MarkTimeline> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final theme = Theme.of(context);
     return OverlayPortal(
       controller: _tip,
       overlayChildBuilder: _tooltip,
@@ -444,23 +466,19 @@ class _MarkTimelineState extends ConsumerState<MarkTimeline> {
                   label: context.l10n.markTimeline,
                   value: timecode(widget.position, widget.fps),
                   child: CustomPaint(
-                    size: Size(_width, MarkTimeline.height),
+                    size: Size(_width, MarkTimeline.height - widget._shift),
                     painter: _TimelinePainter(
                       marks: _marks,
+                      from: _from,
+                      span: _span,
                       duration: _duration,
                       position: widget.position,
                       pendingIn: widget.pendingIn,
+                      outPoint: widget.outPoint,
                       hoverX: _drag == null && _hoverHit == null ? _hover?.dx : null,
                       active: _drag?.mark.id ?? _hoverHit?.mark.id,
-                      track: scheme.surfaceContainerHighest,
-                      tick: scheme.outline,
-                      label: theme.textTheme.labelSmall!.copyWith(
-                        fontSize: 9.5,
-                        color: scheme.onSurfaceVariant,
-                        fontFeatures: _tabular,
-                      ),
-                      playhead: scheme.onSurface,
-                      textOnTrim: Colors.white,
+                      colors: context.mam,
+                      shift: widget._shift,
                     ),
                   ),
                 ),
@@ -476,126 +494,148 @@ class _MarkTimelineState extends ConsumerState<MarkTimeline> {
 class _TimelinePainter extends CustomPainter {
   _TimelinePainter({
     required this.marks,
+    required this.from,
+    required this.span,
     required this.duration,
     required this.position,
     required this.pendingIn,
+    required this.outPoint,
     required this.hoverX,
     required this.active,
-    required this.track,
-    required this.tick,
-    required this.label,
-    required this.playhead,
-    required this.textOnTrim,
+    required this.colors,
+    required this.shift,
   });
 
+  /// The lanes drawn this far up, without the ruler (0: with it).
+  final double shift;
   final List<CloudMark> marks;
+  final double from;
+  final double span;
   final double duration;
   final double position;
   final double? pendingIn;
+  final double? outPoint;
   final double? hoverX;
   final int? active;
-  final Color track;
-  final Color tick;
-  final TextStyle label;
-  final Color playhead;
-  final Color textOnTrim;
+  final MamColors colors;
 
-  static const _steps = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200];
+  static const _steps = [0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200];
 
   @override
   void paint(Canvas canvas, Size size) {
-    double x(double t) => (t / duration).clamp(0.0, 1.0) * size.width;
+    final c = colors;
+    double x(double t) => (t - from) / span * size.width;
+    const ruler = MarkTimeline.rulerHeight;
+    const mTop = MarkTimeline.markerTop, mH = MarkTimeline.markerHeight;
     const top = MarkTimeline.laneTop, lane = MarkTimeline.laneHeight;
+    canvas
+      ..save()
+      ..clipRect(Offset.zero & size)
+      ..translate(0, -shift);
 
     // The ruler: a labelled tick every [step] (about 80 px apart), small ones between.
-    final step = _steps.firstWhere((s) => s / duration * size.width >= 80, orElse: () => _steps.last);
+    final step = _steps.firstWhere((s) => s / span * size.width >= 80, orElse: () => _steps.last).toDouble();
     final minor = step >= 10 ? step / 5 : step / 2;
     final tickPaint = Paint()
-      ..color = tick.withValues(alpha: 0.45)
+      ..color = c.lineStrong
       ..strokeWidth = 1;
-    for (var t = 0.0; t <= duration + 1e-6; t += minor) {
+    final label = MamType.mono(size: 9.5, color: c.fgFaint);
+    for (var t = (from / minor).floor() * minor; shift == 0 && t <= from + span + 1e-6; t += minor) {
+      if (t < 0) continue;
       final dx = x(t).roundToDouble() + 0.5;
       final major = (t / step - (t / step).roundToDouble()).abs() < 1e-6;
-      canvas.drawLine(Offset(dx, major ? 8 : 12), Offset(dx, MarkTimeline.rulerHeight - 1), tickPaint);
+      canvas.drawLine(Offset(dx, major ? ruler - 7 : ruler - 4), Offset(dx, ruler), tickPaint);
       if (major && t > 0) {
         final text = TextPainter(
           text: TextSpan(text: formatClock(t), style: label),
           textDirection: TextDirection.ltr,
         )..layout();
-        if (dx + 3 + text.width < size.width) text.paint(canvas, Offset(dx + 3, -1));
+        if (dx + 3 + text.width < size.width) text.paint(canvas, Offset(dx + 3, 0));
+      }
+    }
+    if (shift == 0) {
+      canvas.drawLine(const Offset(0, ruler + 0.5), Offset(size.width, ruler + 0.5), Paint()..color = c.line);
+    }
+
+    // The lanes.
+    final laneBg = Paint()..color = c.mediaBg;
+    canvas
+      ..drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(0, mTop, size.width, mH), const Radius.circular(3)), laneBg)
+      ..drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(0, top, size.width, lane), const Radius.circular(3)), laneBg);
+
+    // The cued range: In to Out (or to the playhead while it is being chosen).
+    if (pendingIn != null) {
+      final a = x(pendingIn!), b = x(outPoint ?? position);
+      canvas.drawRect(
+        Rect.fromLTRB(math.min(a, b), mTop, math.max(a, b), top + lane),
+        Paint()..color = c.cued.withValues(alpha: 0.18),
+      );
+      final edge = Paint()
+        ..color = c.cued
+        ..strokeWidth = 2;
+      canvas
+        ..drawLine(Offset(a, mTop - 2), Offset(a, top + lane), edge)
+        ..drawRect(Rect.fromLTWH(a, mTop - 2, 5, 4), edge);
+      if (outPoint != null) {
+        canvas
+          ..drawLine(Offset(b, mTop - 2), Offset(b, top + lane), edge)
+          ..drawRect(Rect.fromLTWH(b - 5, mTop - 2, 5, 4), edge);
       }
     }
 
-    // The lane.
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(Rect.fromLTWH(0, top, size.width, lane), const Radius.circular(5)),
-      Paint()..color = track,
-    );
     for (final m in marks.where((m) => !m.marker)) {
       final a = x(m.start), b = math.max(x(m.end), a + 3);
-      final r = Rect.fromLTRB(a, top + 2, b, top + lane - 2);
       final on = m.id == active;
       canvas.drawRRect(
-        RRect.fromRectAndRadius(r, const Radius.circular(4)),
-        Paint()..color = trimColor.withValues(alpha: on ? 0.95 : 0.7),
+        RRect.fromRectAndRadius(Rect.fromLTRB(a, top + 2, b, top + lane - 2), const Radius.circular(3)),
+        Paint()..color = c.typeVideo.withValues(alpha: on ? 0.95 : 0.6),
       );
       if (on && b - a > 12) {
         // The edges that resize it.
         final grip = Paint()..color = Colors.white.withValues(alpha: 0.9);
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(Rect.fromLTWH(a + 2, top + 7, 2.5, lane - 14), const Radius.circular(1)),
-          grip,
-        );
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(Rect.fromLTWH(b - 4.5, top + 7, 2.5, lane - 14), const Radius.circular(1)),
-          grip,
-        );
+        for (final gx in [a + 2, b - 4.5]) {
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(Rect.fromLTWH(gx, top + 5, 2.5, lane - 10), const Radius.circular(1)),
+            grip,
+          );
+        }
       }
       if (b - a > 40) {
         final text = TextPainter(
           text: TextSpan(
             text: m.name,
-            style: label.copyWith(color: textOnTrim, fontSize: 10.5, fontWeight: FontWeight.w600),
+            style: TextStyle(color: c.isDark ? Colors.black : Colors.white, fontSize: 10, fontWeight: FontWeight.w600),
           ),
           maxLines: 1,
           ellipsis: '…',
           textDirection: TextDirection.ltr,
-        )..layout(maxWidth: b - a - 14);
-        text.paint(canvas, Offset(a + 7, top + (lane - text.height) / 2));
+        )..layout(maxWidth: b - a - 12);
+        text.paint(canvas, Offset(a + 6, top + (lane - text.height) / 2));
       }
     }
     for (final m in marks.where((m) => m.marker)) {
       final dx = x(m.start);
       final on = m.id == active;
-      canvas.drawLine(
-        Offset(dx, top),
-        Offset(dx, top + lane),
-        Paint()
-          ..color = markerColor
-          ..strokeWidth = on ? 2.5 : 2,
-      );
+      final r = on ? 6.0 : 5.0;
+      const cy = mTop + mH / 2;
       canvas.drawPath(
         Path()
-          ..moveTo(dx, top)
-          ..lineTo(dx + (on ? 10 : 8), top + 4.5)
-          ..lineTo(dx, top + 9)
+          ..moveTo(dx, cy - r)
+          ..lineTo(dx + r, cy)
+          ..lineTo(dx, cy + r)
+          ..lineTo(dx - r, cy)
           ..close(),
-        Paint()..color = markerColor,
+        Paint()..color = c.warn,
       );
-    }
-    if (pendingIn != null) {
-      final from = x(pendingIn!), to = x(position);
-      canvas.drawRect(
-        Rect.fromLTRB(math.min(from, to), top + 2, math.max(from, to), top + lane - 2),
-        Paint()..color = trimColor.withValues(alpha: 0.3),
-      );
-      canvas.drawLine(
-        Offset(from, top - 2),
-        Offset(from, top + lane + 2),
-        Paint()
-          ..color = trimColor
-          ..strokeWidth = 2,
-      );
+      if (on) {
+        canvas.drawLine(
+          Offset(dx, cy + r),
+          Offset(dx, top + lane),
+          Paint()
+            ..color = c.warn.withValues(alpha: 0.6)
+            ..strokeWidth = 1,
+        );
+      }
     }
 
     // Where the pointer is (seeking there on a click).
@@ -604,23 +644,25 @@ class _TimelinePainter extends CustomPainter {
         Offset(hoverX!, 0),
         Offset(hoverX!, top + lane),
         Paint()
-          ..color = playhead.withValues(alpha: 0.35)
+          ..color = c.fgFaint.withValues(alpha: 0.5)
           ..strokeWidth = 1,
       );
     }
 
-    // The playhead: a line with a small head on the ruler.
+    // The on-air playhead: a line with a small head on the ruler.
     final p = x(position);
-    final head = Paint()..color = playhead;
-    canvas.drawPath(
-      Path()
-        ..moveTo(p - 5, MarkTimeline.rulerHeight - 6)
-        ..lineTo(p + 5, MarkTimeline.rulerHeight - 6)
-        ..lineTo(p, MarkTimeline.rulerHeight)
-        ..close(),
-      head,
-    );
-    canvas.drawLine(Offset(p, MarkTimeline.rulerHeight), Offset(p, top + lane + 2), head..strokeWidth = 2);
+    final head = Paint()..color = c.onair;
+    canvas
+      ..drawPath(
+        Path()
+          ..moveTo(p - 5, ruler - 7)
+          ..lineTo(p + 5, ruler - 7)
+          ..lineTo(p, ruler)
+          ..close(),
+        head,
+      )
+      ..drawLine(Offset(p, ruler), Offset(p, top + lane + 2), head..strokeWidth = 1.5)
+      ..restore();
   }
 
   @override
@@ -628,8 +670,12 @@ class _TimelinePainter extends CustomPainter {
       old.position != position ||
       old.marks != marks ||
       old.pendingIn != pendingIn ||
+      old.outPoint != outPoint ||
       old.duration != duration ||
+      old.from != from ||
+      old.span != span ||
       old.hoverX != hoverX ||
       old.active != active ||
-      old.track != track;
+      old.colors != colors ||
+      old.shift != shift;
 }

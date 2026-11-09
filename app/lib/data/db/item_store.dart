@@ -9,6 +9,9 @@ import '../../domain/entities/video_item.dart';
 import 'sqlite.dart';
 import 'text_index.dart';
 
+/// A marker (a moment) or a trim (a range, [start] to [end]) on a library video, in seconds.
+typedef LocalMark = ({int id, String name, double start, double end, String note, bool marker});
+
 /// Which items a list shows.
 enum KindFilter { all, videos, images }
 
@@ -197,6 +200,13 @@ class ItemStore {
     // The user's favourites, and the items opened lately (when).
     db.execute('CREATE TABLE IF NOT EXISTS item_favorites(id TEXT PRIMARY KEY, at INTEGER NOT NULL)');
     db.execute('CREATE TABLE IF NOT EXISTS item_recent(id TEXT PRIMARY KEY, at INTEGER NOT NULL)');
+    // Markers and trims the user put on a video (as the cloud keeps them for its files).
+    db.execute(
+      'CREATE TABLE IF NOT EXISTS item_marks(id INTEGER PRIMARY KEY AUTOINCREMENT, item TEXT NOT NULL, '
+      "name TEXT NOT NULL, start REAL NOT NULL, end REAL NOT NULL DEFAULT 0, note TEXT NOT NULL DEFAULT '', "
+      'marker INTEGER NOT NULL DEFAULT 0)',
+    );
+    db.execute('CREATE INDEX IF NOT EXISTS item_marks_item ON item_marks(item, start)');
 
     // Counts kept by triggers (every connection's writes, scans included): reading them
     // costs nothing, where counting a million rows would hold up the UI each time.
@@ -565,6 +575,40 @@ class ItemStore {
     _version++;
   }
 
+  // ---- markers and trims ------------------------------------------------------------------
+
+  /// The markers and trims of [item], in time order.
+  List<LocalMark> marks(String item) => [
+    for (final r in db.select('SELECT * FROM item_marks WHERE item = ? ORDER BY start, id', [item]))
+      (
+        id: r['id']! as int,
+        name: r['name']! as String,
+        start: (r['start']! as num).toDouble(),
+        end: (r['end']! as num).toDouble(),
+        note: r['note']! as String,
+        marker: r['marker'] == 1,
+      ),
+  ];
+
+  /// Adds [mark] to [item] (an id of 0 or less) or changes it; returns its id.
+  int saveMark(String item, LocalMark mark) {
+    final values = [mark.name, mark.start, mark.marker ? 0.0 : mark.end, mark.note, mark.marker ? 1 : 0];
+    if (mark.id > 0) {
+      db.execute('UPDATE item_marks SET name = ?, start = ?, end = ?, note = ?, marker = ? WHERE id = ?', [
+        ...values,
+        mark.id,
+      ]);
+      return mark.id;
+    }
+    db.execute('INSERT INTO item_marks(item, name, start, end, note, marker) VALUES (?, ?, ?, ?, ?, ?)', [
+      item,
+      ...values,
+    ]);
+    return db.scalar('SELECT last_insert_rowid()')! as int;
+  }
+
+  void deleteMark(int id) => db.execute('DELETE FROM item_marks WHERE id = ?', [id]);
+
   void removeCloudLink(String id) {
     db.execute('DELETE FROM cloud_links WHERE item_id = ?', [id]);
     if (_cloudLinks.remove(id) != null) _touched(id);
@@ -611,12 +655,14 @@ class ItemStore {
       final del = db.prepare('DELETE FROM items WHERE id = ?');
       final albums = db.prepare('DELETE FROM item_albums WHERE id = ?');
       final links = db.prepare('DELETE FROM cloud_links WHERE item_id = ?');
+      final marks = db.prepare('DELETE FROM item_marks WHERE item = ?');
       for (final id in ids) {
         final v = get(id);
         if (v == null) continue;
         del.run([id]);
         albums.run([id]);
         links.run([id]);
+        marks.run([id]);
         _links?.remove(id);
         _cache.remove(id);
         _touched(id);

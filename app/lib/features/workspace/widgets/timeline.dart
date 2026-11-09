@@ -41,6 +41,8 @@ class TimelineView extends StatefulWidget {
     this.showRejected = false,
     this.emptyHint = '',
     this.compact = false,
+    this.marks,
+    this.marksTitle = '',
   });
 
   final double duration;
@@ -68,6 +70,11 @@ class TimelineView extends StatefulWidget {
   final List<Thumbnail> thumbnails;
   final bool showRejected;
   final String emptyHint;
+
+  /// The markers and trims row above the lanes, drawn for the part of the video shown
+  /// (it follows the zoom); its title goes in the gutter.
+  final Widget Function(double viewStart, double viewEnd)? marks;
+  final String marksTitle;
 
   /// Phones: slimmer lanes, colour dots instead of lane names and zoom buttons, and
   /// touch gestures (pinch to zoom, drag to scrub; two fingers pan a zoomed view).
@@ -328,7 +335,7 @@ class _TimelineViewState extends State<TimelineView> {
     final lanes = math.max(1, widget.labels.length);
     final height = _d.laneTop(lanes);
     final theme = Theme.of(context);
-    return SizedBox(
+    final lanesView = SizedBox(
       height: height,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -385,6 +392,7 @@ class _TimelineViewState extends State<TimelineView> {
                             child: RepaintBoundary(
                               child: CustomPaint(
                                 painter: _TimelinePainter(
+                                  colors: context.mam,
                                   dims: _d,
                                   geometry: g,
                                   labels: widget.labels,
@@ -406,8 +414,8 @@ class _TimelineViewState extends State<TimelineView> {
                                   position: widget.position,
                                   hoverX: _hoverX,
                                   geometry: g,
-                                  color: theme.colorScheme.primary,
-                                  hoverColor: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+                                  color: context.mam.onair,
+                                  hoverColor: context.mam.fgFaint.withValues(alpha: 0.5),
                                 ),
                               ),
                             ),
@@ -449,6 +457,34 @@ class _TimelineViewState extends State<TimelineView> {
           ),
         ],
       ),
+    );
+    final marks = widget.marks;
+    if (marks == null) return lanesView;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            SizedBox(
+              width: _d.gutter,
+              child: widget.compact
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsets.only(left: 4, right: 6),
+                      child: Text(
+                        widget.marksTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelSmall?.copyWith(color: context.mam.fgFaint),
+                      ),
+                    ),
+            ),
+            Expanded(child: marks(_viewStart, _viewEnd ?? widget.duration)),
+          ],
+        ),
+        lanesView,
+      ],
     );
   }
 }
@@ -618,8 +654,11 @@ class _TimelinePainter extends CustomPainter {
     required this.active,
     required this.showRejected,
     required this.theme,
+    required this.colors,
   });
 
+  /// The web timeline's colours (ruler, lanes), shared with the marks row above.
+  final MamColors colors;
   final TimelineDims dims;
   final TimelineGeometry geometry;
   final List<SearchLabel> labels;
@@ -638,14 +677,14 @@ class _TimelinePainter extends CustomPainter {
     final g = geometry;
 
     // Ruler
-    final tickPaint = Paint()..color = scheme.outline;
+    final tickPaint = Paint()..color = colors.lineStrong;
     for (final t in g.ticks()) {
       final x = g.timeToX(t);
       canvas.drawLine(Offset(x, dims.ruler - 6), Offset(x, dims.ruler), tickPaint);
       final tp = TextPainter(
         text: TextSpan(
           text: formatClock(t),
-          style: TextStyle(color: muted, fontSize: 10.5, fontFamily: MamType.family),
+          style: MamType.mono(size: 9.5, color: colors.fgFaint),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
@@ -656,7 +695,7 @@ class _TimelinePainter extends CustomPainter {
 
     // Lane backgrounds
     final lanes = math.max(1, labels.length);
-    final laneBg = Paint()..color = scheme.surfaceContainerHigh;
+    final laneBg = Paint()..color = colors.mediaBg;
     for (var i = 0; i < lanes; i++) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(Rect.fromLTWH(0, dims.laneTop(i), size.width, dims.lane), const Radius.circular(5)),

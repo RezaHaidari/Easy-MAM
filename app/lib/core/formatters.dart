@@ -1,6 +1,8 @@
 /// Formatting helpers shared by the UI and exporters.
 library;
 
+import 'dart:math' as math;
+
 /// `m:ss` for short videos, `h:mm:ss` beyond an hour.
 String formatClock(double seconds) {
   if (!seconds.isFinite || seconds < 0) seconds = 0;
@@ -53,4 +55,29 @@ String formatTimeOfDay(DateTime t, {bool millis = false}) {
   String two(int v) => v.toString().padLeft(2, '0');
   final base = '${two(t.hour)}:${two(t.minute)}:${two(t.second)}';
   return millis ? '$base.${t.millisecond.toString().padLeft(3, '0')}' : base;
+}
+
+/// Non-drop timecode (HH:MM:SS:FF) of [seconds] at [fps], as the web app shows it.
+String timecode(double seconds, double fps) {
+  final nominal = math.max(1, fps.round());
+  final frames = math.max(0, (seconds * fps).round());
+  final s = frames ~/ nominal;
+  return [s ~/ 3600, s ~/ 60 % 60, s % 60, frames % nominal].map((p) => '$p'.padLeft(2, '0')).join(':');
+}
+
+/// Seconds of "HH:MM:SS:FF", "HH:MM:SS(.mmm)" or plain seconds; null when unreadable.
+double? parseTimecode(String text, double fps) {
+  final t = text.trim();
+  final parts = t.split(':');
+  if (parts.length == 4) {
+    final n = parts.map(int.tryParse).toList();
+    if (n.contains(null) || n[3]! >= math.max(1, fps.round())) return null;
+    return ((n[0]! * 3600 + n[1]! * 60 + n[2]!) * fps.round() + n[3]!) / fps;
+  }
+  if (parts.length == 3) {
+    final n = parts.map(double.tryParse).toList();
+    if (n.contains(null)) return null;
+    return n[0]! * 3600 + n[1]! * 60 + n[2]!;
+  }
+  return double.tryParse(t);
 }

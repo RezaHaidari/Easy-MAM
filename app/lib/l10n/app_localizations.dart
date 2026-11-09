@@ -7074,6 +7074,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Filmstrip'**
   String get layoutFilmstrip;
+
+  /// No description provided for @markMakeTrim.
+  ///
+  /// In en, this message translates to:
+  /// **'Make trim'**
+  String get markMakeTrim;
+
+  /// No description provided for @markClearInOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear In and Out'**
+  String get markClearInOut;
+
+  /// No description provided for @playerVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get playerVolume;
+
+  /// No description provided for @playerMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get playerMute;
+
+  /// No description provided for @playerUnmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get playerUnmute;
+
+  /// No description provided for @tabMarkers.
+  ///
+  /// In en, this message translates to:
+  /// **'Markers'**
+  String get tabMarkers;
+
+  /// No description provided for @markInAt.
+  ///
+  /// In en, this message translates to:
+  /// **'In {time}'**
+  String markInAt(String time);
+
+  /// No description provided for @markOutAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Out {time}'**
+  String markOutAt(String time);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

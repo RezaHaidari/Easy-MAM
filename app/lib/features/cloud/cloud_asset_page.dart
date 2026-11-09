@@ -20,6 +20,7 @@ import 'cloud_asset_details.dart';
 import 'cloud_downloads.dart';
 import 'widgets/cloud_details_panels.dart';
 import 'widgets/cloud_marks.dart';
+import 'widgets/mark_owner.dart';
 import 'widgets/cloud_share.dart';
 import 'widgets/cloud_widgets.dart';
 import '../../shared/ui/ui.dart';
@@ -186,7 +187,7 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> {
       child: ColoredBox(color: Colors.black, child: preview),
     );
     final marks = asset != null && video && player != null
-        ? MarkBar(assetId: asset.id, player: player, fps: asset.fps, duration: duration)
+        ? MarkBar(owner: CloudMarkOwner(asset.id), player: player, fps: asset.fps, duration: duration)
         : null;
 
     // The web's tabs, in its order (Markers first for what plays); the rest goes into "More".
@@ -196,7 +197,7 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> {
             if (video)
               (
                 MamTab(label: l10n.cloudTabMarks),
-                MarksPanel(assetId: asset.id, fps: asset.fps, duration: duration, player: player),
+                MarksPanel(owner: CloudMarkOwner(asset.id), fps: asset.fps, duration: duration, player: player),
               ),
             (
               MamTab(label: l10n.cloudTabInfo),
@@ -440,84 +441,18 @@ class _NameEditorState extends ConsumerState<_NameEditor> {
   }
 }
 
-/// A cloud video streamed (HLS) with the account's token, with simple controls.
-class _CloudVideo extends StatefulWidget {
+/// A cloud video streamed (HLS) with the account's token; a click or Space plays and
+/// pauses (the control bar is under it, with the timeline).
+class _CloudVideo extends StatelessWidget {
   const _CloudVideo({required this.player});
   final MediaPlayer player;
 
   @override
-  State<_CloudVideo> createState() => _CloudVideoState();
-}
-
-class _CloudVideoState extends State<_CloudVideo> {
-  StreamSubscription<Duration>? _position;
-  StreamSubscription<bool>? _playing;
-
-  MediaPlayer get _player => widget.player;
-
-  @override
-  void initState() {
-    super.initState();
-    _position = _player.positionStream.listen((_) {
-      if (mounted) setState(() {});
-    });
-    _playing = _player.playingStream.listen((_) {
-      if (mounted) setState(() {});
-    });
-  }
-
-  @override
-  void dispose() {
-    unawaited(_position?.cancel());
-    unawaited(_playing?.cancel());
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final duration = _player.duration.inMilliseconds / 1000.0;
-    final position = _player.position.inMilliseconds / 1000.0;
-    return CallbackShortcuts(
-      bindings: {const SingleActivator(LogicalKeyboardKey.space): () => unawaited(_player.playOrPause())},
-      child: Focus(
-        autofocus: true,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: GestureDetector(onTap: () => unawaited(_player.playOrPause()), child: _player.buildView(context)),
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: Gap.sm),
-                color: Colors.black54,
-                child: Row(
-                  children: [
-                    IconButton(
-                      color: Colors.white,
-                      icon: Icon(_player.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded),
-                      onPressed: () => unawaited(_player.playOrPause()),
-                    ),
-                    Text(formatClock(position), style: const TextStyle(color: Colors.white, fontSize: 12)),
-                    Expanded(
-                      child: Slider(
-                        value: duration <= 0 ? 0 : position.clamp(0, duration),
-                        max: duration <= 0 ? 1 : duration,
-                        onChanged: duration <= 0
-                            ? null
-                            : (v) => unawaited(_player.seek(Duration(milliseconds: (v * 1000).round()), fast: true)),
-                      ),
-                    ),
-                    Text(formatClock(duration), style: const TextStyle(color: Colors.white, fontSize: 12)),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => CallbackShortcuts(
+    bindings: {const SingleActivator(LogicalKeyboardKey.space): () => unawaited(player.playOrPause())},
+    child: Focus(
+      autofocus: true,
+      child: GestureDetector(onTap: () => unawaited(player.playOrPause()), child: player.buildView(context)),
+    ),
+  );
 }

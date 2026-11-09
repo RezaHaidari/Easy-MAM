@@ -23,6 +23,10 @@ abstract interface class MediaPlayer {
   Future<void> setRate(double rate);
   double get rate;
 
+  /// Loudness from 0 (muted) to 1 (full).
+  Future<void> setVolume(double volume);
+  double get volume;
+
   Stream<Duration> get positionStream;
   Stream<bool> get playingStream;
   Duration get position;

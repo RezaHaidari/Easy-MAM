@@ -32,6 +32,9 @@ class PlaybackClock {
   final playing = ValueNotifier<bool>(false);
   final rate = ValueNotifier<double>(1);
 
+  /// Loudness, 0 (muted) to 1.
+  final volume = ValueNotifier<double>(1);
+
   /// True while the user drags the playhead.
   final scrubbing = ValueNotifier<bool>(false);
 
@@ -158,6 +161,11 @@ class PlaybackClock {
     await _player.setRate(value);
   }
 
+  Future<void> setVolume(double value) async {
+    volume.value = value.clamp(0, 1).toDouble();
+    await _player.setVolume(volume.value);
+  }
+
   void dispose() {
     for (final s in _subs) {
       unawaited(s.cancel());
@@ -166,6 +174,7 @@ class PlaybackClock {
     position.dispose();
     playing.dispose();
     rate.dispose();
+    volume.dispose();
     scrubbing.dispose();
   }
 }

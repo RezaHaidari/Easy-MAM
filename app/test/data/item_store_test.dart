@@ -92,6 +92,22 @@ void main() {
     expect(store.count(recent), 2);
   });
 
+  test('markers and trims are kept per item, in time order, and go with it', () {
+    store.putAll([item(1), item(2)]);
+    final trim = store.saveMark('v1', (id: 0, name: 'Opening', start: 4, end: 9.5, note: 'wide', marker: false));
+    store.saveMark('v1', (id: 0, name: 'Goal', start: 2, end: 7, note: '', marker: true));
+    store.saveMark('v2', (id: 0, name: 'Other', start: 1, end: 0, note: '', marker: true));
+    expect(store.marks('v1').map((m) => m.name), ['Goal', 'Opening']);
+    expect(store.marks('v1').first.end, 0); // a marker has no end
+    store.saveMark('v1', (id: trim, name: 'Opening titles', start: 3, end: 9.5, note: 'wide', marker: false));
+    expect(store.marks('v1').map((m) => (m.name, m.start)), [('Goal', 2.0), ('Opening titles', 3.0)]);
+    store.deleteMark(trim);
+    expect(store.marks('v1').map((m) => m.name), ['Goal']);
+    store.delete(['v1']);
+    expect(store.marks('v1'), isEmpty);
+    expect(store.marks('v2'), hasLength(1));
+  });
+
   test('an older library.json moves into the database once', () {
     final json = File(p.join(dir.path, 'library.json'))
       ..writeAsStringSync(

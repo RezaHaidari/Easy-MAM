@@ -131,6 +131,11 @@ class FakeMediaPlayer implements MediaPlayer {
   Future<void> setRate(double rate) async => _rate = rate;
   @override
   double get rate => _rate;
+  double _volume = 1;
+  @override
+  Future<void> setVolume(double volume) async => _volume = volume;
+  @override
+  double get volume => _volume;
   @override
   Stream<Duration> get positionStream => _position.stream;
   @override

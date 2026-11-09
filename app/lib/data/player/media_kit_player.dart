@@ -59,6 +59,11 @@ class MediaKitPlayer implements MediaPlayer {
   double get rate => _player.state.rate;
 
   @override
+  Future<void> setVolume(double volume) => _player.setVolume((volume.clamp(0, 1) * 100).toDouble());
+  @override
+  double get volume => _player.state.volume / 100;
+
+  @override
   Stream<Duration> get positionStream => _player.stream.position;
   @override
   Stream<bool> get playingStream => _player.stream.playing;

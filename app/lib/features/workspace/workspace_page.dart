@@ -3,7 +3,6 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:emai_engine/emai_engine.dart' show Annotation, SegmentResult, SegmentStatus, VideoAnalysis;
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,6 +32,10 @@ import '../settings/settings_controller.dart';
 import 'playback_clock.dart';
 import 'widgets/search_panel.dart';
 import 'widgets/phone_player.dart';
+import 'widgets/player_bar.dart';
+import '../cloud/widgets/cloud_marks.dart' show MarksPanel, newMarker, newTrim;
+import '../cloud/widgets/mark_owner.dart';
+import '../cloud/widgets/mark_timeline.dart';
 import 'widgets/timeline.dart';
 import 'workspace_controller.dart';
 import '../../shared/ui/ui.dart';
@@ -50,7 +53,7 @@ class WorkspacePage extends ConsumerStatefulWidget {
 }
 
 /// Side panel tabs.
-enum _Tab { search, script, transcript, keywords, onScreen, people }
+enum _Tab { search, script, transcript, keywords, onScreen, people, markers }
 
 /// Script lanes drawn under the search lanes on the timeline.
 const _scriptLanes = ['scene', 'speech', 'safety'];
@@ -60,6 +63,44 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
   late final PlaybackClock _clock;
   late final TabController _tabs;
   String _scriptFilter = '';
+
+  /// In and Out on the control bar (I / O), until a trim is made of them (T) or cleared (X).
+  double? _in;
+  double? _out;
+
+  /// Library videos do not record their frame rate: timecodes and frame snapping count
+  /// 25 frames a second (the player's own frame steps are exact).
+  static const _fps = 25.0;
+
+  MarkOwner get _owner => LocalMarkOwner(widget.videoId);
+
+  double get _now => (_position.value * _fps).round() / _fps;
+
+  double _durationOf(VideoItem v) => v.durationSec > 0 ? v.durationSec : _player.duration.inMilliseconds / 1000;
+
+  void _markIn() => setState(() => _in = _now);
+  void _markOut() => setState(() => _out = _now);
+  void _clearInOut() => setState(() => _in = _out = null);
+
+  Future<void> _marker(VideoItem v, [double? at]) =>
+      newMarker(context, ref, _owner, at: at ?? _now, fps: _fps, duration: _durationOf(v), player: _player);
+
+  Future<void> _trim(VideoItem v, [double? out]) async {
+    final start = _in;
+    if (start == null) return;
+    final made = await newTrim(
+      context,
+      ref,
+      _owner,
+      start: start,
+      end: out ?? _out ?? _now,
+      fps: _fps,
+      duration: _durationOf(v),
+      player: _player,
+    );
+    if (!mounted) return;
+    if (made) _clearInOut();
+  }
 
   /// Whether the player shows the proxy (lighter, smoother) or the original.
   bool _usingProxy = false;
@@ -239,6 +280,7 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
       _lanes = _annotationLanes(analysis.annotations);
     }
     if (video.durationSec > 0) _clock.duration = video.durationSec;
+    final localMarks = ref.watch(localMarksProvider(widget.videoId));
     final timelineLabels = [...ws.labels.where((l) => l.visible || l.id == ws.selectedLabelId), ..._lanes];
 
     Widget timeline({required bool compact}) => TimelineView(
@@ -259,6 +301,27 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
       emptyHint: l10n.timelineEmpty,
       onSeek: _seek,
       compact: compact,
+      marksTitle: l10n.tabMarkers,
+      marks: (from, to) => ValueListenableBuilder<double>(
+        valueListenable: _position,
+        builder: (context, position, _) => MarkTimeline(
+          owner: _owner,
+          marks: localMarks,
+          duration: video.durationSec > 0 ? video.durationSec : 1,
+          position: position,
+          fps: _fps,
+          player: _player,
+          pendingIn: _in,
+          outPoint: _out,
+          viewStart: from,
+          viewEnd: to,
+          showRuler: false,
+          onSeek: _seek,
+          onMarkIn: (t) => setState(() => _in = t),
+          onMarkOut: (t) => unawaited(_trim(video, t)),
+          onMarker: (t) => unawaited(_marker(video, t)),
+        ),
+      ),
       onSegmentTap: (label, segment) {
         if (label.id.startsWith('@')) {
           _tabs.animateTo(_Tab.script.index);
@@ -293,18 +356,35 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
           ),
         ),
         const SizedBox(height: Gap.md),
-        _PlayerControls(
+        PlayerBar(
           clock: _clock,
           duration: video.durationSec,
-          onPrev: () => _jumpSegment(-1),
-          onNext: () => _jumpSegment(1),
-          source: _proxyAvailable(video)
-              ? _PreviewSource(
-                  usingProxy: _usingProxy,
-                  proxyHeight: video.proxyHeight,
-                  onChanged: (proxy) => unawaited(_setPreviewSource(video, proxy)),
-                )
-              : null,
+          fps: _fps,
+          inPoint: _in,
+          outPoint: _out,
+          onIn: _markIn,
+          onOut: _markOut,
+          onTrim: () => unawaited(_trim(video)),
+          onMarker: () => unawaited(_marker(video)),
+          onClear: _clearInOut,
+          extras: [
+            if (_proxyAvailable(video))
+              _PreviewSource(
+                usingProxy: _usingProxy,
+                proxyHeight: video.proxyHeight,
+                onChanged: (proxy) => unawaited(_setPreviewSource(video, proxy)),
+              ),
+            IconButton(
+              tooltip: isTouchPlatform(context) ? l10n.previousMoment : '${l10n.previousMoment} (J)',
+              onPressed: () => _jumpSegment(-1),
+              icon: const Icon(LucideIcons.skipBack),
+            ),
+            IconButton(
+              tooltip: isTouchPlatform(context) ? l10n.nextMoment : '${l10n.nextMoment} (K)',
+              onPressed: () => _jumpSegment(1),
+              icon: const Icon(LucideIcons.skipForward),
+            ),
+          ],
         ),
         const SizedBox(height: Gap.sm),
         timeline(compact: false),
@@ -325,6 +405,7 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
               MamTab(label: l10n.tabKeywords),
               MamTab(label: l10n.tabOnScreen),
               MamTab(label: l10n.tabPeople),
+              MamTab(label: l10n.tabMarkers),
             ],
             selected: _tabs.index,
             moreLabel: l10n.tabMore,
@@ -360,6 +441,7 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
               KeywordsPanel(videoId: widget.videoId, onKeyword: _showInScript),
               OnScreenPanel(videoId: widget.videoId, onSeek: _seek),
               PeoplePanel(videoId: widget.videoId, onSeek: _seek),
+              MarksPanel(owner: _owner, fps: _fps, duration: _durationOf(video), player: _player),
             ],
           ),
         ),
@@ -495,6 +577,17 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
           const SingleActivator(LogicalKeyboardKey.end): () => _seek(video.durationSec),
           const SingleActivator(LogicalKeyboardKey.keyJ): () => _jumpSegment(-1),
           const SingleActivator(LogicalKeyboardKey.keyK): () => _jumpSegment(1),
+          const SingleActivator(LogicalKeyboardKey.keyI): _markIn,
+          const SingleActivator(LogicalKeyboardKey.keyO): _markOut,
+          const SingleActivator(LogicalKeyboardKey.keyI, shift: true): () {
+            if (_in != null) _seek(_in!);
+          },
+          const SingleActivator(LogicalKeyboardKey.keyO, shift: true): () {
+            if (_out != null) _seek(_out!);
+          },
+          const SingleActivator(LogicalKeyboardKey.keyT): () => unawaited(_trim(video)),
+          const SingleActivator(LogicalKeyboardKey.keyM): () => unawaited(_marker(video)),
+          const SingleActivator(LogicalKeyboardKey.keyX): _clearInOut,
           const SingleActivator(LogicalKeyboardKey.slash): () => _searchFocus.requestFocus(),
           const SingleActivator(LogicalKeyboardKey.keyF, control: true): () => _searchFocus.requestFocus(),
           const SingleActivator(LogicalKeyboardKey.keyF, meta: true): () => _searchFocus.requestFocus(),
@@ -666,129 +759,6 @@ class _Header extends StatelessWidget {
       ],
     );
   }
-}
-
-class _PlayerControls extends StatelessWidget {
-  const _PlayerControls({
-    required this.clock,
-    required this.duration,
-    required this.onPrev,
-    required this.onNext,
-    this.source,
-  });
-
-  final PlaybackClock clock;
-  final double duration;
-  final VoidCallback onPrev;
-  final VoidCallback onNext;
-
-  /// Proxy / original switch; null when the video has no proxy.
-  final Widget? source;
-
-  static const _rates = [0.25, 0.5, 1.0, 1.25, 1.5, 2.0];
-
-  static String _rateLabel(double r) => '${r == r.roundToDouble() ? r.toStringAsFixed(0) : r.toString()}×';
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    // Touch screens: no keyboard hints. Narrow screens: no frame stepping (the timeline
-    // scrubs precisely), so the essentials fit an iPhone SE.
-    final touch = isTouchPlatform(context);
-    String hint(String label, String key) => touch ? label : '$label ($key)';
-    return LayoutBuilder(
-      builder: (context, c) {
-        final narrow = c.maxWidth < 440;
-        return Row(
-          children: [
-            ValueListenableBuilder<bool>(
-              valueListenable: clock.playing,
-              builder: (context, playing, _) => IconButton.filledTonal(
-                tooltip: hint(l10n.playPause, 'Space'),
-                onPressed: () => unawaited(clock.togglePlay()),
-                icon: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded),
-              ),
-            ),
-            const SizedBox(width: Gap.xs),
-            if (!narrow) ...[
-              IconButton(
-                tooltip: hint(l10n.previousFrame, ','),
-                onPressed: () => unawaited(clock.stepFrame(forward: false)),
-                icon: const Icon(Icons.chevron_left_rounded),
-              ),
-              IconButton(
-                tooltip: hint(l10n.nextFrame, '.'),
-                onPressed: () => unawaited(clock.stepFrame()),
-                icon: const Icon(Icons.chevron_right_rounded),
-              ),
-              const SizedBox(width: Gap.xs),
-            ],
-            Expanded(
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: _Clock(position: clock.position, duration: duration, color: muted),
-                ),
-              ),
-            ),
-            if (source != null) ...[source!, const SizedBox(width: Gap.sm)],
-            ValueListenableBuilder<double>(
-              valueListenable: clock.rate,
-              builder: (context, rate, _) => PopupMenuButton<double>(
-                tooltip: l10n.playbackSpeed,
-                initialValue: rate,
-                onSelected: (r) => unawaited(clock.setRate(r)),
-                itemBuilder: (context) => [for (final r in _rates) NativeMenuItem(value: r, label: _rateLabel(r))],
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Gap.sm, vertical: Gap.xs),
-                  child: Text(
-                    _rateLabel(rate),
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: rate == 1 ? muted : Theme.of(context).colorScheme.primary,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            IconButton(
-              tooltip: hint(l10n.previousMoment, 'J'),
-              onPressed: onPrev,
-              icon: const Icon(Icons.skip_previous_rounded),
-            ),
-            IconButton(
-              tooltip: hint(l10n.nextMoment, 'K'),
-              onPressed: onNext,
-              icon: const Icon(Icons.skip_next_rounded),
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-/// "1:23.4 / 5:00": tenths of a second while paused or scrubbing, so frame steps are visible.
-class _Clock extends StatelessWidget {
-  const _Clock({required this.position, required this.duration, required this.color});
-  final ValueListenable<double> position;
-  final double duration;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder<double>(
-    valueListenable: position,
-    builder: (context, t, _) {
-      final tenths = ((t - t.floorToDouble()) * 10).floor().clamp(0, 9);
-      return Text(
-        '${formatClock(t)}.$tenths / ${formatClock(duration)}',
-        style: TextStyle(color: color, fontFeatures: const [FontFeature.tabularFigures()], fontSize: 13),
-      );
-    },
-  );
 }
 
 class _SidePanel extends ConsumerWidget {

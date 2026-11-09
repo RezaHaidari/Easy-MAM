@@ -1,5 +1,6 @@
 import 'package:easy_mam/data/cloud/cloud_models.dart';
 import 'package:easy_mam/features/cloud/cloud_asset_details.dart';
+import 'package:easy_mam/features/cloud/widgets/mark_owner.dart';
 import 'package:easy_mam/features/cloud/widgets/mark_timeline.dart';
 import 'package:easy_mam/l10n/app_localizations.dart';
 import 'package:flutter/gestures.dart';
@@ -46,7 +47,7 @@ void main() {
                 width: 1000,
                 // 200 s across 1000 px: 5 px a second.
                 child: MarkTimeline(
-                  assetId: 6,
+                  owner: const CloudMarkOwner(6),
                   marks: const [trim, marker],
                   duration: 200,
                   position: 10,
