@@ -286,4 +286,4 @@ enum LibraryView { all, folders }
 
 /// How a list of files is shown, as in the Files app: large icons (cards with their status),
 /// small icons, or a list.
-enum FileLayout { large, small, list }
+enum FileLayout { large, small, list, wall, filmstrip }

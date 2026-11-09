@@ -6,23 +6,35 @@ import '../../domain/entities/app_settings.dart' show FileLayout;
 import '../layout/breakpoints.dart';
 import '../ui/ui.dart';
 
-/// Large icons, small icons or a list (icons only; on phones a menu).
+/// Large icons, small icons, a list, a photo wall or a filmstrip (icons only; on phones a
+/// menu). [layouts] are the ones the page offers.
 class FileLayoutSwitch extends StatelessWidget {
-  const FileLayoutSwitch({super.key, required this.layout, required this.onChanged});
+  const FileLayoutSwitch({super.key, required this.layout, required this.onChanged, this.layouts = basic});
 
   final FileLayout layout;
   final ValueChanged<FileLayout> onChanged;
+  final List<FileLayout> layouts;
+
+  /// What every file view has.
+  static const basic = [FileLayout.large, FileLayout.small, FileLayout.list];
+
+  /// The library's views (the web's grid, photo wall, list and filmstrip).
+  static const all = [FileLayout.large, FileLayout.small, FileLayout.wall, FileLayout.list, FileLayout.filmstrip];
 
   static IconData iconOf(FileLayout l) => switch (l) {
-    FileLayout.large => Icons.grid_view_rounded,
-    FileLayout.small => Icons.apps_rounded,
-    FileLayout.list => Icons.view_list_rounded,
+    FileLayout.large => LucideIcons.layoutGrid,
+    FileLayout.small => LucideIcons.grid,
+    FileLayout.list => LucideIcons.list,
+    FileLayout.wall => LucideIcons.layoutDashboard,
+    FileLayout.filmstrip => LucideIcons.galleryVertical,
   };
 
   static String labelOf(BuildContext context, FileLayout l) => switch (l) {
     FileLayout.large => context.l10n.layoutLarge,
     FileLayout.small => context.l10n.layoutSmall,
     FileLayout.list => context.l10n.layoutList,
+    FileLayout.wall => context.l10n.layoutWall,
+    FileLayout.filmstrip => context.l10n.layoutFilmstrip,
   };
 
   @override
@@ -33,15 +45,13 @@ class FileLayoutSwitch extends StatelessWidget {
         icon: Icon(iconOf(layout)),
         onSelected: onChanged,
         itemBuilder: (context) => [
-          for (final l in FileLayout.values)
+          for (final l in layouts)
             NativeMenuItem(value: l, checked: l == layout, icon: iconOf(l), label: labelOf(context, l)),
         ],
       );
     }
     return MamSegmented<FileLayout>(
-      segments: [
-        for (final l in FileLayout.values) MamSegment(value: l, icon: iconOf(l), tooltip: labelOf(context, l)),
-      ],
+      segments: [for (final l in layouts) MamSegment(value: l, icon: iconOf(l), tooltip: labelOf(context, l))],
       selected: layout,
       onChanged: onChanged,
     );
@@ -50,22 +60,26 @@ class FileLayoutSwitch extends StatelessWidget {
 
 /// Grid measures for each layout: how many columns a width holds and how tall a tile is.
 class FileGridMetrics {
-  FileGridMetrics(this.layout, double width, {required bool compact, double largeInfo = 78})
+  FileGridMetrics(this.layout, double width, {required bool compact, double largeInfo = assetCardInfo})
     : spacing = layout == FileLayout.small ? Gap.sm : (compact ? Gap.md : Gap.lg) {
     final minTile = switch (layout) {
-      FileLayout.large => compact ? 150.0 : 300.0,
+      FileLayout.large || FileLayout.wall => compact ? 150.0 : 228.0,
       FileLayout.small => compact ? 96.0 : 128.0,
-      FileLayout.list => width,
+      FileLayout.list || FileLayout.filmstrip => width,
     };
     columns = ((width + spacing) / (minTile + spacing)).floor().clamp(1, 12);
     tileWidth = (width - (columns - 1) * spacing) / columns;
     extent = switch (layout) {
-      FileLayout.large => tileWidth * 9 / 16 + largeInfo,
+      FileLayout.large || FileLayout.wall => tileWidth * 9 / 16 + largeInfo,
       FileLayout.small => tileWidth + 40,
       // (Phones: the status goes under the details.)
       FileLayout.list => compact ? 84 : listRowHeight,
+      FileLayout.filmstrip => 128,
     };
   }
+
+  /// The height under the picture of an asset card (its label and border).
+  static const assetCardInfo = 56.0;
 
   final FileLayout layout;
   final double spacing;

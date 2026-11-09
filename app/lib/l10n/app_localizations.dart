@@ -7062,6 +7062,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy here'**
   String get cloudCopyHere;
+
+  /// No description provided for @layoutWall.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo wall'**
+  String get layoutWall;
+
+  /// No description provided for @layoutFilmstrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Filmstrip'**
+  String get layoutFilmstrip;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

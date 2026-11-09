@@ -4096,4 +4096,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cloudCopyHere => 'Copy here';
+
+  @override
+  String get layoutWall => 'Photo wall';
+
+  @override
+  String get layoutFilmstrip => 'Filmstrip';
 }

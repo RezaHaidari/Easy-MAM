@@ -38,6 +38,7 @@ import 'widgets/drop_zone.dart';
 import 'widgets/image_card.dart';
 import 'widgets/video_card.dart';
 import '../../shared/layout/desktop_shell.dart';
+import '../../shared/ui/results/asset_card.dart';
 import '../../shared/ui/results/selection.dart';
 import '../../shared/ui/results/selection_bar.dart';
 import '../../shared/ui/ui.dart';
@@ -339,6 +340,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
         if (total > 0)
           FileLayoutSwitch(
             layout: settings.libraryLayout,
+            layouts: FileLayoutSwitch.all,
             onChanged: (l) =>
                 unawaited(ref.read(settingsProvider.notifier).update((s) => s.copyWith(libraryLayout: l))),
           ),
@@ -645,8 +647,10 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
       final compact = WindowSize.of(context).isCompact;
       final pad = context.gutter;
       final files = FileGridMetrics(_layout, c.maxWidth - 2 * pad, compact: compact);
-      final folderGrid = _layout == FileLayout.large
-          ? FileGridMetrics(_layout, c.maxWidth - 2 * pad, compact: compact, largeInfo: 64)
+      // The photo wall and the filmstrip show folders as cards.
+      final folderLayout = _layout == FileLayout.wall || _layout == FileLayout.filmstrip ? FileLayout.large : _layout;
+      final folderGrid = folderLayout == FileLayout.large
+          ? FileGridMetrics(folderLayout, c.maxWidth - 2 * pad, compact: compact, largeInfo: 64)
           : files;
       final spacing = files.spacing;
       // The whole library by kind: the counts the state already has (no query per rebuild).
@@ -661,7 +665,12 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
       final pages = query == null ? null : _pagesFor(store, query, counts.layout, known);
       final count = pages?.count ?? 0;
       _shown = pages;
-      _columns = files.columns;
+      final wallHeight = compact ? 140.0 : 220.0;
+      _columns = switch (_layout) {
+        FileLayout.filmstrip => 1,
+        FileLayout.wall => math.max(1, (c.maxWidth - 2 * pad) ~/ (wallHeight * 1.4)),
+        _ => files.columns,
+      };
       if (count == 0 && folders.isEmpty && empty != null) {
         return Center(
           child: Padding(
@@ -691,7 +700,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                   itemCount: folders.length,
                   itemBuilder: (context, i) => FolderTile(
                     key: ValueKey(folders[i].id),
-                    layout: _layout,
+                    layout: folderLayout,
                     folder: folders[i],
                     onOpen: () => onFolder?.call(folders[i], FolderAction.open),
                     onAction: (a) => onFolder?.call(folders[i], a),
@@ -701,34 +710,99 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
             if (pages != null)
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(pad, folders.isEmpty ? Gap.xs : 0, pad, pad),
-                sliver: SliverGrid.builder(
-                  gridDelegate: files.delegate,
-                  itemCount: count,
-                  itemBuilder: (context, i) {
-                    final id = pages.idAt(i);
-                    if (id == null) return const SizedBox.shrink();
-                    return SelectableTile(
-                      key: ValueKey(id),
-                      id: id,
-                      registry: _registry,
-                      selected: _selection.contains(id),
-                      radius: _layout == FileLayout.large ? MamRadius.card : 8,
-                      child: _ItemTile(
-                        id: id,
-                        builder: (v, state) {
-                          if (v.posterPath == null) controller.wantPoster(v.id);
-                          return _tile(v, i, state, controller);
-                        },
-                      ),
-                    );
-                  },
-                ),
+                sliver: switch (_layout) {
+                  FileLayout.wall => _wall(pages, c.maxWidth - 2 * pad, wallHeight, store, controller),
+                  FileLayout.filmstrip => SliverFixedExtentList.builder(
+                    itemExtent: FilmstripRow.extent,
+                    itemCount: count,
+                    itemBuilder: (context, i) => Padding(
+                      padding: const EdgeInsets.only(bottom: FilmstripRow.extent - 120),
+                      child: _item(pages, i, controller),
+                    ),
+                  ),
+                  _ => SliverGrid.builder(
+                    gridDelegate: files.delegate,
+                    itemCount: count,
+                    itemBuilder: (context, i) => _item(pages, i, controller),
+                  ),
+                },
               ),
           ],
         ),
       );
     },
   );
+
+  /// The item at [i] of [pages], selectable and following its own changes.
+  Widget _item(_Pages pages, int i, LibraryController controller) {
+    final id = pages.idAt(i);
+    if (id == null) return const SizedBox.shrink();
+    return SelectableTile(
+      key: ValueKey(id),
+      id: id,
+      registry: _registry,
+      selected: _selection.contains(id),
+      radius: switch (_layout) {
+        FileLayout.large || FileLayout.filmstrip => MamRadius.card,
+        FileLayout.wall => MamRadius.mediaChip,
+        _ => 8,
+      },
+      child: _ItemTile(
+        id: id,
+        builder: (v, state) {
+          if (v.posterPath == null) controller.wantPoster(v.id);
+          return _tile(v, i, state, controller);
+        },
+      ),
+    );
+  }
+
+  /// The photo wall: rows of pictures at their own aspect ratios, laid out as they scroll in.
+  Widget _wall(_Pages pages, double width, double target, ItemStore store, LibraryController controller) {
+    const gap = 6.0;
+    var wall = _justified;
+    if (wall == null || wall.$1 != pages || wall.$2.width != width || wall.$2.target != target) {
+      wall = _justified = (
+        pages,
+        JustifiedLayout(
+          width: width,
+          target: target,
+          gap: gap,
+          ratioAt: (i) {
+            if (i >= pages.count) return null;
+            final id = pages.idAt(i);
+            final v = id == null ? null : store.get(id);
+            if (v == null) return 16 / 9;
+            return v.width > 0 && v.height > 0 ? v.aspectRatio : (v.isImage ? 3 / 2 : 16 / 9);
+          },
+        ),
+      );
+    }
+    final layout = wall.$2;
+    return SliverList.builder(
+      itemBuilder: (context, r) {
+        final row = layout.row(r);
+        if (row == null) return null;
+        return Padding(
+          padding: const EdgeInsets.only(bottom: gap),
+          child: SizedBox(
+            height: row.height,
+            child: Row(
+              children: [
+                for (var k = 0; k < row.length; k++) ...[
+                  if (k > 0) const SizedBox(width: gap),
+                  SizedBox(width: row.widths[k], child: _item(pages, row.start + k, controller)),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// The wall's rows, kept while the same items are shown at the same width.
+  (_Pages, JustifiedLayout)? _justified;
 
   /// Kept while the same items are shown (an item's own changes do not move any).
   _Pages? _pages;

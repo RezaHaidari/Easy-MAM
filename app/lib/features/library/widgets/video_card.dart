@@ -10,12 +10,13 @@ import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../core/formatters.dart';
 import '../../../domain/entities/video_item.dart';
-import '../../../shared/layout/breakpoints.dart';
 import '../../../shared/widgets/context_menu.dart';
 import '../../../shared/widgets/pill.dart';
 import '../library_controller.dart';
 import '../media_import.dart';
 import '../../../shared/widgets/native_menu.dart';
+import '../../../shared/ui/lucide_icons.dart';
+import '../../../shared/ui/results/asset_card.dart';
 
 enum VideoAction {
   open,
@@ -75,118 +76,125 @@ class VideoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    if (layout != FileLayout.large) return _compact(context);
-    final card = Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
+    final c = context.mam;
+    final working = state == IndexState.indexing || analysisState == AnalysisState.analyzing;
+    final fraction = working
+        ? (state == IndexState.indexing ? progress?.fraction : analysisProgress?.fraction) ?? double.nan
+        : null;
+    final duration = video.durationSec > 0 ? formatClock(video.durationSec) : null;
+    final frame = video.width > 0 ? '${video.width}×${video.height}' : '';
+    final badges = [if (favorite) const FavoriteStar(), CloudBadge(itemId: video.id)];
+    final status = _status(context);
+    final Widget tile = switch (layout) {
+      FileLayout.small || FileLayout.list => _compact(context),
+      FileLayout.large => AssetCard(
+        picture: _Poster(path: video.posterPath, fit: BoxFit.contain),
+        name: video.name,
         onTap: onOpen,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AspectRatio(
-              aspectRatio: 16 / 9,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  _Poster(path: video.posterPath),
-                  Positioned(
-                    top: 8,
-                    right: 8,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (favorite) const FavoriteStar(),
-                        if (favorite) const SizedBox(width: 4),
-                        CloudBadge(itemId: video.id),
-                      ],
-                    ),
-                  ),
-                  Positioned(top: 8, left: 8, child: FileFlags(flags: _flags(context))),
-                  if (video.format.isNotEmpty) Positioned(left: 8, bottom: 8, child: ThumbLabel(text: video.format)),
-                  if (video.durationSec > 0)
-                    Positioned(
-                      right: 8,
-                      bottom: 8,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.7),
-                          borderRadius: BorderRadius.circular(5),
-                        ),
-                        child: Text(
-                          formatClock(video.durationSec),
-                          style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                    ),
-                  // Only the file being worked on shows a bar; waiting ones just say "Queued".
-                  if (state == IndexState.indexing || analysisState == AnalysisState.analyzing)
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: LinearProgressIndicator(
-                        value: state == IndexState.indexing ? progress?.fraction : analysisProgress?.fraction,
-                        minHeight: 3,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Gap.md, Gap.md, Gap.xs, Gap.md),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          video.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-                        ),
-                        const SizedBox(height: 6),
-                        // Once indexed, the script status is the more useful one.
-                        switch ((state, _scriptPill(context))) {
-                          (IndexState.ready, final Widget script) => script,
-                          // Narrow cards (phones) have room for one: the step that runs now.
-                          (_, final Widget script) when WindowSize.of(context).isCompact =>
-                            state == IndexState.indexing || state == IndexState.queued || state == IndexState.failed
-                                ? _StatusPill(state: state, progress: progress, error: error ?? video.lastError)
-                                : script,
-                          // (Both shrink in a narrow card, so neither is squeezed to nothing.)
-                          (_, final Widget script) => Row(
-                            children: [
-                              Flexible(
-                                child: _StatusPill(state: state, progress: progress, error: error ?? video.lastError),
-                              ),
-                              const SizedBox(width: 6),
-                              Flexible(child: script),
-                            ],
-                          ),
-                          _ => _StatusPill(state: state, progress: progress, error: error ?? video.lastError),
-                        },
-                      ],
-                    ),
-                  ),
-                  PopupMenuButton<VideoAction>(
-                    tooltip: context.l10n.moreActions,
-                    icon: Icon(Icons.more_horiz, color: scheme.onSurfaceVariant),
-                    onSelected: onAction,
-                    itemBuilder: _menu,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+        typeIcon: LucideIcons.film,
+        typeColor: c.typeVideo,
+        facts: [frame, video.format].where((s) => s.isNotEmpty).join(' · '),
+        trailing: status.text == null
+            ? Text(MaterialLocalizations.of(context).formatShortMonthDay(video.addedAt))
+            : _withError(Text(status.text!, style: TextStyle(color: status.color))),
+        tone: status.tone,
+        toneLabel: status.text ?? context.l10n.statusReady,
+        flags: _flags(context),
+        duration: duration,
+        resolution: resolutionClass(video.width, video.height),
+        badges: badges,
+        progress: fraction,
+        menu: isDesktopPlatform ? null : _moreButton(context),
       ),
-    );
-    return ContextMenuRegion<VideoAction>(items: _menu, onSelected: onAction, child: card);
+      FileLayout.wall => PhotoWallTile(
+        picture: _Poster(path: video.posterPath, fit: BoxFit.cover),
+        name: video.name,
+        caption: frame,
+        onTap: onOpen,
+        badges: badges,
+        duration: duration,
+        progress: fraction,
+      ),
+      FileLayout.filmstrip => FilmstripRow(
+        picture: _Poster(path: video.posterPath, fit: BoxFit.contain),
+        name: video.name,
+        onTap: onOpen,
+        typeIcon: LucideIcons.film,
+        typeColor: c.typeVideo,
+        facts: [
+          if (frame.isNotEmpty) '$frame ${resolutionClass(video.width, video.height)}',
+          if (video.format.isNotEmpty) video.format,
+          if (video.size > 0) formatBytes(video.size),
+          MaterialLocalizations.of(context).formatMediumDate(video.addedAt),
+        ],
+        description: video.lastError,
+        chips: [
+          _StatusPill(state: state, progress: progress, error: error ?? video.lastError),
+          ?_scriptPill(context),
+        ],
+        duration: duration,
+        badges: badges,
+        progress: fraction,
+        menu: isDesktopPlatform ? null : _moreButton(context),
+      ),
+    };
+    if (layout == FileLayout.small || layout == FileLayout.list) return tile;
+    return ContextMenuRegion<VideoAction>(items: _menu, onSelected: onAction, child: tile);
+  }
+
+  Widget _moreButton(BuildContext context) => PopupMenuButton<VideoAction>(
+    tooltip: context.l10n.moreActions,
+    icon: Icon(Icons.more_horiz, size: 18, color: context.mam.fgMuted),
+    padding: EdgeInsets.zero,
+    style: IconButton.styleFrom(minimumSize: const Size(32, 32), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+    onSelected: onAction,
+    itemBuilder: _menu,
+  );
+
+  /// A failure explains itself on hover.
+  Widget _withError(Widget child) {
+    final message = error ?? video.lastError;
+    return message != null && (state == IndexState.failed || analysisState == AnalysisState.failed)
+        ? Tooltip(message: message, child: child)
+        : child;
+  }
+
+  /// What the app is doing with the file, or has found (null text: nothing to say).
+  ({String? text, AssetTone tone, Color? color}) _status(BuildContext context) {
+    final l10n = context.l10n;
+    final c = context.mam;
+    const script = AnnotationPalette.scene;
+    String pct(IndexProgress? p) => formatPercent(p?.fraction ?? 0);
+    return switch ((state, analysisState)) {
+      (IndexState.failed, _) => (text: l10n.statusFailed, tone: AssetTone.danger, color: c.danger),
+      (IndexState.indexing, _) => (
+        text: progress?.stage == 'proxy' ? l10n.statusCreatingProxy(pct(progress)) : l10n.statusIndexing(pct(progress)),
+        tone: AssetTone.cued,
+        color: c.accent,
+      ),
+      (IndexState.queued, _) => (text: l10n.statusQueued, tone: AssetTone.cued, color: c.accent),
+      (_, AnalysisState.analyzing) => (
+        text: l10n.statusAnalyzing(pct(analysisProgress)),
+        tone: AssetTone.cued,
+        color: script,
+      ),
+      (_, AnalysisState.queued) => (text: l10n.statusAnalysisQueued, tone: AssetTone.cued, color: script),
+      (_, AnalysisState.failed) => (text: l10n.statusAnalysisFailed, tone: AssetTone.danger, color: c.danger),
+      (IndexState.waitingForModel, _) => (text: l10n.statusWaitingForModel, tone: AssetTone.cued, color: c.warn),
+      (IndexState.outdated, _) => (text: l10n.statusOutdated, tone: AssetTone.info, color: c.warn),
+      (IndexState.ready, AnalysisState.analyzed) => (
+        text: l10n.statusScript(video.annotationCount),
+        tone: AssetTone.ready,
+        color: script,
+      ),
+      (IndexState.ready, _) => (text: null, tone: AssetTone.ready, color: null),
+      (IndexState.notIndexed, AnalysisState.analyzed) => (
+        text: l10n.statusScript(video.annotationCount),
+        tone: AssetTone.neutral,
+        color: script,
+      ),
+      (IndexState.notIndexed, _) => (text: l10n.statusNotIndexed, tone: AssetTone.neutral, color: null),
+    };
   }
 
   /// T thumbnail, P proxy, D described: green when ready, red when not.
@@ -371,20 +379,21 @@ extension on VideoCard {
 }
 
 class _Poster extends StatelessWidget {
-  const _Poster({required this.path});
+  const _Poster({required this.path, this.fit = BoxFit.cover});
   final String? path;
+  final BoxFit fit;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final c = context.mam;
     final placeholder = Container(
-      color: scheme.surfaceContainerHigh,
+      color: c.mediaBg,
       alignment: Alignment.center,
-      child: Icon(Icons.movie_outlined, color: scheme.onSurfaceVariant.withValues(alpha: 0.5), size: 32),
+      child: Icon(LucideIcons.film, color: c.fgFaint.withValues(alpha: 0.6), size: 28),
     );
     final p = path;
     if (p == null || !File(p).existsSync()) return placeholder;
-    return Image.file(File(p), fit: BoxFit.cover, errorBuilder: (_, _, _) => placeholder);
+    return Image.file(File(p), fit: fit, errorBuilder: (_, _, _) => placeholder);
   }
 }
 

@@ -37,6 +37,7 @@ import 'widgets/cloud_search_bar.dart';
 import 'widgets/cloud_share.dart';
 import 'widgets/cloud_sign_in_view.dart';
 import 'widgets/cloud_widgets.dart';
+import '../../shared/ui/results/asset_card.dart';
 import '../../shared/ui/results/selection.dart';
 import '../../shared/ui/results/selection_bar.dart';
 import '../../shared/ui/ui.dart';
@@ -704,14 +705,12 @@ class _CloudPageState extends ConsumerState<CloudPage> {
       }
       final compact = WindowSize.of(context).isCompact;
       final pad = context.gutter;
-      final files = FileGridMetrics(_layout, c.maxWidth - 2 * pad, compact: compact, largeInfo: 64);
+      final files = FileGridMetrics(_layout, c.maxWidth - 2 * pad, compact: compact);
       final spacing = files.spacing;
       // Large icons: folders as compact cards, files as cards of about 240 pt.
       final large = _layout == FileLayout.large;
       final columns = large ? ((c.maxWidth - 2 * pad + spacing) / (240 + spacing)).floor().clamp(1, 8) : files.columns;
-      final cards = large
-          ? FileGridMetrics(FileLayout.large, c.maxWidth - 2 * pad, compact: compact, largeInfo: 64)
-          : files;
+      final cards = files;
       return NotificationListener<ScrollNotification>(
         onNotification: (n) {
           if (n.metrics.extentAfter < 600) {
@@ -1043,7 +1042,6 @@ class _CloudPageState extends ConsumerState<CloudPage> {
 
   Widget _assetTile(CloudAsset asset, VoidCallback tap) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final local = _localItem(asset) != null;
     final details = [
       if (asset.format.isNotEmpty) asset.format,
@@ -1120,73 +1118,57 @@ class _CloudPageState extends ConsumerState<CloudPage> {
         ),
       );
     }
+    final c = context.mam;
     return ContextMenuRegion<_AssetAction>(
       items: menu,
       onSelected: (a) => unawaited(_assetAction(asset, a)),
-      child: Card(
-        margin: EdgeInsets.zero,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: tap,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AspectRatio(
-                aspectRatio: 16 / 9,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    CloudThumbnail(asset: asset),
-                    Positioned(top: 8, left: 8, child: FileFlags(flags: _flags(asset))),
-                    Positioned(
-                      left: 8,
-                      bottom: 8,
-                      child: asset.format.isNotEmpty
-                          ? ThumbLabel(text: asset.format)
-                          : ThumbLabel(icon: CloudThumbnail.iconFor(asset.kind)),
-                    ),
-                    if (asset.durationSec > 0)
-                      Positioned(right: 8, bottom: 8, child: ThumbLabel(text: formatClock(asset.durationSec))),
-                    if (local)
-                      Positioned(
-                        right: 8,
-                        top: 8,
-                        child: Tooltip(
-                          message: l10n.cloudOnThisDevice,
-                          child: Container(
-                            padding: const EdgeInsets.all(3),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.6),
-                              borderRadius: BorderRadius.circular(5),
-                            ),
-                            child: const Icon(Icons.download_done_rounded, size: 14, color: Colors.white),
-                          ),
-                        ),
-                      ),
-                  ],
+      child: AssetCard(
+        picture: CloudThumbnail(asset: asset, fit: BoxFit.contain),
+        name: asset.name,
+        onTap: tap,
+        typeIcon: switch (asset.kind) {
+          CloudMediaKind.video => LucideIcons.film,
+          CloudMediaKind.image => LucideIcons.image,
+          CloudMediaKind.audio => LucideIcons.music,
+          CloudMediaKind.other => LucideIcons.fileText,
+        },
+        typeColor: c.ofType(asset.kind == CloudMediaKind.other ? 'doc' : asset.kind.name),
+        facts: [
+          if (asset.width > 0) '${asset.width}×${asset.height}',
+          if (asset.fps > 0) '${asset.fps.toStringAsFixed(asset.fps == asset.fps.roundToDouble() ? 0 : 2)}p',
+          if (asset.format.isNotEmpty) asset.format,
+          if (asset.size > 0 && !asset.isVideo) formatBytes(asset.size),
+        ].join(' · '),
+        trailing: asset.ready
+            ? (asset.created == null
+                  ? null
+                  : Text(MaterialLocalizations.of(context).formatShortMonthDay(asset.created!.toLocal())))
+            : Text(l10n.cloudProcessing, style: TextStyle(color: c.cued)),
+        tone: asset.ready ? AssetTone.ready : AssetTone.cued,
+        toneLabel: asset.ready ? l10n.statusReady : l10n.cloudProcessing,
+        flags: _flags(asset),
+        duration: asset.durationSec > 0 ? formatClock(asset.durationSec) : null,
+        resolution: resolutionClass(asset.width, asset.height),
+        badges: [
+          if (local)
+            Tooltip(
+              message: l10n.cloudOnThisDevice,
+              child: const MediaChip(child: Icon(LucideIcons.laptop, size: 12)),
+            ),
+        ],
+        menu: _desktop
+            ? null
+            : PopupMenuButton<_AssetAction>(
+                tooltip: l10n.moreActions,
+                icon: Icon(Icons.more_horiz, size: 18, color: c.fgMuted),
+                padding: EdgeInsets.zero,
+                style: IconButton.styleFrom(
+                  minimumSize: const Size(32, 32),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
+                onSelected: (a) => unawaited(_assetAction(asset, a)),
+                itemBuilder: menu,
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(Gap.md, Gap.sm, Gap.md, 0),
-                child: Text(
-                  asset.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(Gap.md, 2, Gap.md, 0),
-                child: Text(
-                  asset.ready ? details : l10n.cloudProcessing,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

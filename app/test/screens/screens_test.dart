@@ -70,6 +70,15 @@ const _routes = {
   'settings': '/settings',
   'activity': '/activity',
   'cloud': '/cloud',
+  'library-wall': '/',
+  'library-filmstrip': '/',
+};
+
+/// The library's view in the screens named after one.
+FileLayout _layoutOf(String name) => switch (name) {
+  'library-wall' => FileLayout.wall,
+  'library-filmstrip' => FileLayout.filmstrip,
+  _ => FileLayout.large,
 };
 
 void main() {
@@ -91,7 +100,7 @@ void main() {
               sampleVideo(indexedWith: 'fake'),
               sampleVideo(id: 'v2', indexedWith: 'fake'),
             ],
-            settings: AppSettings(themeMode: mode),
+            settings: AppSettings(themeMode: mode, libraryLayout: _layoutOf(name)),
             mobile: device.platform == TargetPlatform.iOS,
           );
           final key = GlobalKey();
