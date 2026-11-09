@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:easy_mam/platform/platform_services.dart';
 import 'package:easy_mam/app/providers.dart';
+import 'package:easy_mam/features/cloud/cloud_account.dart' show signInRequiredProvider;
 import 'package:easy_mam/core/app_paths.dart';
 import 'package:easy_mam/core/json.dart';
 import 'package:easy_mam/data/engine/fake_analysis_engine.dart';
@@ -177,6 +178,7 @@ class TestHarness {
     FakeAnalysisEngine? engine,
     bool mobile = false,
     this.device,
+    this.signInRequired = false,
   }) : platform = FakePlatformServices(mobile: mobile),
        library = InMemoryLibraryRepository()..videos = [...videos],
        // (Tests are of a library in use unless they say: on-device AI and processing on, as
@@ -207,6 +209,9 @@ class TestHarness {
   /// The device models are chosen for; null keeps automatic setup off.
   final DeviceProfile? device;
 
+  /// The app's login gate (off for tests of the library on its own).
+  final bool signInRequired;
+
   List<Override> overrides() => [
     bootstrapProvider.overrideWithValue(
       BootstrapData(
@@ -227,6 +232,7 @@ class TestHarness {
     modelRepositoryProvider.overrideWithValue(models),
     mediaPlayerFactoryProvider.overrideWithValue(() => player),
     platformServicesProvider.overrideWithValue(platform),
+    signInRequiredProvider.overrideWithValue(signInRequired),
   ];
 }
 

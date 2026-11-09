@@ -13,6 +13,10 @@ import '../../data/cloud/shared_session.dart';
 import '../settings/settings_controller.dart';
 import 'cloud_sign_in.dart';
 
+/// Whether the app shows only its login page until the person is signed in (always in
+/// the app; tests of the library alone turn it off).
+final signInRequiredProvider = Provider<bool>((ref) => true);
+
 enum CloudPhase {
   /// Reading the saved session.
   starting,

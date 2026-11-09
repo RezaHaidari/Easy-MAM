@@ -64,8 +64,10 @@ class AppSettings {
       'cloud_upload_folder_id',
       'manual_models',
       'auto_installed',
-      'local_ai',
+      'local_ai', // retired: on-device work starts off for everyone (device_ai)
       'local_processing',
+      'device_ai',
+      'device_processing',
     };
     return AppSettings(
       themeMode: ThemeMode.values.asNameMap()[j['theme']] ?? ThemeMode.system,
@@ -100,8 +102,8 @@ class AppSettings {
         for (final id in asJsonList(j['auto_installed']))
           if (id is String) id,
       ],
-      localAi: j['local_ai'] is bool ? j['local_ai'] as bool : null,
-      localProcessing: j['local_processing'] is bool ? j['local_processing'] as bool : null,
+      localAi: j['device_ai'] is bool ? j['device_ai'] as bool : null,
+      localProcessing: j['device_processing'] is bool ? j['device_processing'] as bool : null,
       pipeline: asJsonMap(j['pipeline']),
       extra: Map.fromEntries(j.entries.where((e) => !known.contains(e.key))),
     );
@@ -183,8 +185,8 @@ class AppSettings {
   /// Searches the user saved.
   final List<String> savedSearches;
 
-  /// On-device AI: models downloaded, videos indexed and described, searched here (null:
-  /// not decided yet; the app decides once at start, see [bootstrap]).
+  /// On-device AI: models downloaded, videos indexed and described, searched here. Off
+  /// unless turned on in Settings (null: never chosen).
   final bool? localAi;
 
   /// On-device processing: thumbnails and proxies made on this device.
@@ -302,8 +304,8 @@ class AppSettings {
     'auto_installed': autoInstalled,
     if (recentSearches.isNotEmpty) 'recent_searches': recentSearches,
     if (savedSearches.isNotEmpty) 'saved_searches': savedSearches,
-    'local_ai': ?localAi,
-    'local_processing': ?localProcessing,
+    'device_ai': ?localAi,
+    'device_processing': ?localProcessing,
     'pipeline': pipeline,
   };
 }

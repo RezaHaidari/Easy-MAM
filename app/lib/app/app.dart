@@ -13,6 +13,7 @@ import '../features/library/sources_controller.dart';
 import '../platform/background_work.dart';
 import '../features/models/models_controller.dart';
 import '../features/settings/settings_controller.dart';
+import '../features/cloud/cloud_account.dart';
 import '../features/setup/setup_controller.dart';
 import '../l10n/app_localizations.dart';
 import 'providers.dart';
@@ -34,7 +35,11 @@ class _EasyMamAppState extends ConsumerState<EasyMamApp> with WidgetsBindingObse
   // The setup screen comes first while the app downloads its models.
   late final GoRouter _router = buildRouter(
     initialLocation: ref.read(setupProvider).showSplash ? '/setup' : widget.initialLocation,
+    refresh: _account,
   );
+
+  /// Signing in and out moves between the login page and the app.
+  final _account = ValueNotifier<bool>(false);
 
   // Minimized / hidden: models stay loaded (ready when the user comes back) but their
   // working buffers and caches are released. Memory pressure: unload idle models too.
@@ -76,12 +81,14 @@ class _EasyMamAppState extends ConsumerState<EasyMamApp> with WidgetsBindingObse
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _router.dispose();
+    _account.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     ref.watch(engineSyncProvider); // push configuration changes to the engine
+    ref.listen(cloudAccountProvider.select((s) => s.signedIn), (_, signedIn) => _account.value = signedIn);
     // Setup screen while models download (until the user continues), then the library.
     ref.listen(setupProvider.select((s) => (s.showSplash, s.active)), (previous, next) {
       final atSetup = _router.state.uri.path == '/setup';

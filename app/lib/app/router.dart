@@ -6,7 +6,9 @@ import 'package:go_router/go_router.dart';
 import '../data/cloud/cloud_models.dart';
 import '../data/db/item_store.dart' show LibraryCollection;
 import '../features/activity/activity_page.dart';
+import '../features/cloud/cloud_account.dart';
 import '../features/cloud/cloud_asset_page.dart';
+import '../features/cloud/login_page.dart';
 import '../features/cloud/cloud_favorites_page.dart';
 import '../features/cloud/cloud_page.dart';
 import '../features/cloud/cloud_search_page.dart';
@@ -28,9 +30,28 @@ import '../shared/widgets/app_shell.dart';
 String? _cloudFirst(BuildContext context, GoRouterState state) =>
     ProviderScope.containerOf(context).read(settingsProvider).localLibrary ? null : '/cloud';
 
-GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
+/// Signed out, every page gives way to the login page; signed in, the login page to the
+/// app (the setup screen is let be).
+String? _signInFirst(BuildContext context, GoRouterState state) {
+  final container = ProviderScope.containerOf(context);
+  if (!container.read(signInRequiredProvider)) return null;
+  final at = state.uri.path;
+  if (at == '/setup') return null;
+  final signedIn = container.read(cloudAccountProvider).signedIn;
+  if (!signedIn && at != '/login') return '/login';
+  if (signedIn && at == '/login') return '/';
+  return null;
+}
+
+GoRouter buildRouter({String initialLocation = '/', Listenable? refresh}) => GoRouter(
   initialLocation: initialLocation,
+  refreshListenable: refresh,
+  redirect: _signInFirst,
   routes: [
+    GoRoute(
+      path: '/login',
+      pageBuilder: (context, state) => const NoTransitionPage(child: LoginPage()),
+    ),
     // First-run setup: full screen, without navigation.
     GoRoute(
       path: '/setup',

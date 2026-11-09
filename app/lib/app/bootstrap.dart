@@ -35,12 +35,10 @@ Future<BootstrapData> bootstrap(Directory root, {Directory? documents, bool mobi
 
   // The database is brought up to date off the UI thread: a library from before it
   // (library.json) moved in once, new indexes and counts built (seconds for a large library).
-  final hadItems = await Isolate.run(() {
+  await Isolate.run(() {
     final store = ItemStore.open(paths.libraryDb.path, paths)..importJson(paths.libraryFile);
     store.text.available; // its search index
-    final items = store.count(const LibraryQuery()) > 0;
     store.close();
-    return items;
   });
 
   // Copy prompt files next to the engine cache; the user may edit them there.
@@ -56,23 +54,13 @@ Future<BootstrapData> bootstrap(Directory root, {Directory? documents, bool mobi
   if (mobile) pipelineDefaults = withJsonPath(pipelineDefaults, 'indexing.proxy.enabled', false);
   final bundledCatalog = await rootBundle.loadString('assets/config/models.catalog.json');
   final models = CatalogModelRepository(paths: paths, loadBundledCatalog: () async => bundledCatalog);
-  // Fully in the cloud by default, as the web is; a library already in use (items, watched
-  // folders or models from before) keeps its on-device AI and processing.
-  final settingsRepo = FileSettingsRepository(paths);
-  var settings = await settingsRepo.load();
+  // (Fully in the cloud by default, for everyone: on-device AI and processing are turned
+  // on in Settings.)
   final installed = await models.installed();
   final sources = await FileLibraryRepository(paths).loadSources();
-  if (settings.localAi == null || settings.localProcessing == null) {
-    final existing = hadItems || sources.isNotEmpty || installed.isNotEmpty;
-    settings = settings.copyWith(
-      localAi: settings.localAi ?? existing,
-      localProcessing: settings.localProcessing ?? existing,
-    );
-    await settingsRepo.save(settings);
-  }
   return BootstrapData(
     paths: paths,
-    settings: settings,
+    settings: await FileSettingsRepository(paths).load(),
     pipelineDefaults: pipelineDefaults,
     catalog: await models.catalog(),
     installedModels: installed,
