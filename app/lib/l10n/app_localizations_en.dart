@@ -3566,7 +3566,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scopeEverything => 'Everything';
 
   @override
-  String get navRecycleBin => 'Recycle Bin';
+  String get navRecycleBin => 'Recycle bin';
 
   @override
   String get recycleTitle => 'Recycle Bin';
@@ -4580,4 +4580,342 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cloudFavoritesEmpty => 'Star files in the cloud to find them here.';
+
+  @override
+  String get navSaved => 'Saved';
+
+  @override
+  String get navLocalFiles => 'Files';
+
+  @override
+  String get navSectionLocal => 'On this device';
+
+  @override
+  String get homeLabel => 'Easy MAM home';
+
+  @override
+  String get uploadFiles => 'Upload files';
+
+  @override
+  String get uploadFolder => 'Upload a folder';
+
+  @override
+  String get uploadToAnotherFolder => 'Upload to another folder';
+
+  @override
+  String get uploadMoreOptions => 'More upload options';
+
+  @override
+  String uploadFilesTo(Object folder) {
+    return 'Upload files to $folder';
+  }
+
+  @override
+  String get themeLightTip => 'Light theme';
+
+  @override
+  String get themeDarkTip => 'Dark theme';
+
+  @override
+  String get planTrialEnded => 'Trial ended';
+
+  @override
+  String get planExpiredShort => 'Expired';
+
+  @override
+  String get planTrial => 'Trial';
+
+  @override
+  String get planEndsToday => 'Ends today';
+
+  @override
+  String planDaysLeftShort(Object days) {
+    return '${days}d left';
+  }
+
+  @override
+  String planDaysLeft(num days) {
+    String _temp0 = intl.Intl.pluralLogic(days, locale: localeName, other: '$days days left', one: '1 day left');
+    return '$_temp0';
+  }
+
+  @override
+  String get planFreeTrial => 'Free trial';
+
+  @override
+  String get planProjectLicense => 'Project license';
+
+  @override
+  String planRenewsOrEnds(Object date) {
+    return 'Renews or ends $date';
+  }
+
+  @override
+  String planTrialEnds(Object date) {
+    return 'Trial ends $date';
+  }
+
+  @override
+  String get planActive => 'Active';
+
+  @override
+  String get planExpiring => 'Expiring soon';
+
+  @override
+  String get planInvalid => 'Invalid';
+
+  @override
+  String get planSuspended => 'Suspended';
+
+  @override
+  String get planRevoked => 'Revoked';
+
+  @override
+  String get planInactive => 'Inactive';
+
+  @override
+  String get planUnknown => 'Status unavailable';
+
+  @override
+  String get planLoading => 'Loading plan…';
+
+  @override
+  String get planAndBilling => 'Plan & billing';
+
+  @override
+  String get storageLabel => 'Storage';
+
+  @override
+  String get storageNoLimit => 'no limit';
+
+  @override
+  String get storageMeterLabel => 'Storage used';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get accountMembers => 'Members';
+
+  @override
+  String get deploymentCloud => 'Cloud';
+
+  @override
+  String get keyboardShortcuts => 'Keyboard shortcuts';
+
+  @override
+  String notificationsUnread(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread notifications',
+      one: '1 unread notification',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifyClearAll => 'Clear all';
+
+  @override
+  String get notifyClearThese => 'Clear these';
+
+  @override
+  String get notifyAssets => 'Assets';
+
+  @override
+  String get notifySystem => 'System';
+
+  @override
+  String get notificationsNone => 'No notifications';
+
+  @override
+  String get notificationsNoneText => 'Finished jobs, uploads and changes made by others appear here.';
+
+  @override
+  String get notificationUnread => 'Unread';
+
+  @override
+  String get notificationDismiss => 'Dismiss';
+
+  @override
+  String notifyUploadedTo(num count, Object folder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uploaded $count files to $folder',
+      one: 'Uploaded 1 file to $folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifyUploadedFiles(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uploaded $count files',
+      one: 'Uploaded 1 file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifyUploadsFailed(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uploads failed',
+      one: '1 upload failed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commandPalette => 'Command palette';
+
+  @override
+  String get paletteHint => 'Type a command or a saved search';
+
+  @override
+  String get paletteEmpty => 'No matching command.';
+
+  @override
+  String get paletteGoTo => 'Go to';
+
+  @override
+  String get paletteAsset => 'Asset';
+
+  @override
+  String get paletteView => 'View';
+
+  @override
+  String get paletteApplication => 'Application';
+
+  @override
+  String get paletteSavedSearches => 'Saved searches';
+
+  @override
+  String get paletteFocusSearch => 'Focus search';
+
+  @override
+  String get paletteNewSearch => 'New search';
+
+  @override
+  String get commandOn => 'On';
+
+  @override
+  String get shortcutsFilter => 'Filter shortcuts';
+
+  @override
+  String get shortcutsAnywhere => 'Anywhere';
+
+  @override
+  String get shortcutsGoTo => 'Search, Library, Saved, Uploads, Activity, Recycle bin';
+
+  @override
+  String get shortcutsResults => 'Results';
+
+  @override
+  String get shortcutsMove => 'Move between results';
+
+  @override
+  String get shortcutsExtend => 'Extend the selection';
+
+  @override
+  String get shortcutsSelectAll => 'Select all loaded results';
+
+  @override
+  String get shortcutsQuickLook => 'Quick look';
+
+  @override
+  String get shortcutsOpenAsset => 'Open asset';
+
+  @override
+  String get shortcutsPreview => 'Toggle the preview panel';
+
+  @override
+  String get shortcutsCopyIds => 'Copy asset IDs';
+
+  @override
+  String get shortcutsClearSelection => 'Clear the selection';
+
+  @override
+  String get shortcutsViews => 'Grid, photo, list, filmstrip view';
+
+  @override
+  String get shortcutsSizes => 'Bigger / smaller thumbnails';
+
+  @override
+  String get shortcutsPlayer => 'Player';
+
+  @override
+  String get shortcutsPlayPause => 'Play / pause';
+
+  @override
+  String get shortcutsShuttle => 'Play backwards / forwards (press again to go faster)';
+
+  @override
+  String get shortcutsFrame => 'Previous / next frame';
+
+  @override
+  String get shortcutsSecond => 'Back / forward 1 second';
+
+  @override
+  String get shortcutsStartEnd => 'Start / end';
+
+  @override
+  String get shortcutsInOut => 'Mark in / out';
+
+  @override
+  String get shortcutsMarker => 'Add marker at the playhead';
+
+  @override
+  String get shortcutsFullScreen => 'Full screen';
+
+  @override
+  String get shortcutsJump => 'Jump to 0% … 90%';
+
+  @override
+  String get shortcutsQuickLookGroup => 'Quick look';
+
+  @override
+  String get shortcutsPrevNext => 'Previous / next result';
+
+  @override
+  String get shortcutsClose => 'Close';
+
+  @override
+  String get statusLabel => 'Status';
+
+  @override
+  String get statusLinkTip => 'Live updates from the MAM server';
+
+  @override
+  String get statusNoLiveUpdates => 'No live updates';
+
+  @override
+  String get statusOffline => 'Offline';
+
+  @override
+  String statusUploadingCount(Object count) {
+    return 'Uploading $count';
+  }
+
+  @override
+  String statusFailedCount(Object count) {
+    return '$count failed';
+  }
+
+  @override
+  String get menuUploadFiles => 'Upload Files…';
+
+  @override
+  String get menuUploadFolder => 'Upload a Folder…';
+
+  @override
+  String get menuCommandPalette => 'Command Palette…';
+
+  @override
+  String get menuNotifications => 'Notifications';
 }

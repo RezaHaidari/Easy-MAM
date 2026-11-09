@@ -10,18 +10,20 @@ import '../../features/cloud/cloud_account.dart';
 import '../../features/cloud/cloud_uploads.dart';
 import '../../features/settings/settings_controller.dart';
 
-/// Where a destination is listed in the sidebar.
-enum NavSection { library, cloud, app, bottom }
+/// Where a destination is listed: the main list (the web's rail, in order, with ⌥⌘1…),
+/// the on-device extras (with on-device AI or processing on), or the bottom group.
+enum NavSection { main, local, cloud, bottom }
 
-/// One place of the app: a sidebar row on Macs and iPads, a tab on iPhones.
+/// One place of the app: a sidebar row on Macs and iPads, a tab on iPhones (the first four,
+/// the rest under More), as the web's rail and bottom tabs (`components/shell/nav.tsx`).
 class NavDestination {
   const NavDestination({
     required this.route,
     required this.icon,
     required this.label,
     required this.section,
-    this.tab = true,
     this.exact = false,
+    this.also = const [],
   });
 
   final String route;
@@ -29,19 +31,32 @@ class NavDestination {
   final String label;
   final NavSection section;
 
-  /// Shown in the iPhone tab bar.
-  final bool tab;
-
   /// Selected only on exactly [route] (not on the pages under it).
   final bool exact;
 
-  bool matches(String location) => exact
-      ? location == route
-      : (route == '/' ? location == '/' : location == route || location.startsWith('$route/'));
+  /// Other places that belong here (an asset page belongs to Search, as on the web).
+  final List<String> also;
+
+  bool matches(String location) => _length(location) > 0;
+
+  /// How specifically [location] matches (0: not at all).
+  int _length(String location) {
+    var best = 0;
+    final own = exact
+        ? location == route
+        : (route == '/' ? location == '/' : location == route || location.startsWith('$route/'));
+    if (own) best = route.length;
+    for (final a in also) {
+      if ((location == a || location.startsWith('$a/')) && a.length > best) best = a.length;
+    }
+    return best;
+  }
 }
 
-/// The app's destinations, in order. Models only appear in developer mode, Manage for the
-/// cloud project's owners and administrators ([manager]).
+/// The app's destinations, in the web's order: Search, Library, Saved, Uploads, Activity,
+/// Recycle bin, then Manage (the cloud project's owners and administrators, [manager]) and
+/// Settings at the bottom. With the library of files on this device shown ([local]), its
+/// pages come after them; Models only appear in developer mode.
 List<NavDestination> appDestinations(
   BuildContext context, {
   required bool developer,
@@ -49,145 +64,103 @@ List<NavDestination> appDestinations(
   bool local = true,
 }) {
   final l10n = context.l10n;
-  // Fully in the cloud (the default, as on the web): the library is the cloud's, Search
-  // searches it, and the pages of files on this device are not there.
-  if (!local) {
-    return [
-      NavDestination(route: '/cloud', icon: LucideIcons.library, label: l10n.navLibrary, section: NavSection.library),
-      NavDestination(route: '/search', icon: LucideIcons.search, label: l10n.navSearch, section: NavSection.library),
-      NavDestination(
-        route: '/cloud/favorites',
-        icon: LucideIcons.star,
-        label: l10n.navFavorites,
-        section: NavSection.library,
-        exact: true,
-      ),
-      NavDestination(
-        route: '/cloud/uploads',
-        icon: LucideIcons.uploadCloud,
-        label: l10n.cloudUploadsTitle,
-        section: NavSection.cloud,
-        tab: false,
-        exact: true,
-      ),
-      NavDestination(
-        route: '/cloud/recycle',
-        icon: LucideIcons.trash2,
-        label: l10n.navRecycleBin,
-        section: NavSection.cloud,
-        tab: false,
-        exact: true,
-      ),
-      if (manager)
-        NavDestination(
-          route: '/manage',
-          icon: LucideIcons.slidersHorizontal,
-          label: l10n.navManage,
-          section: NavSection.cloud,
-          tab: false,
-        ),
-      NavDestination(route: '/activity', icon: LucideIcons.activity, label: l10n.navActivity, section: NavSection.app),
-      if (developer)
-        NavDestination(route: '/models', icon: LucideIcons.cpu, label: l10n.navModels, section: NavSection.app),
-      NavDestination(
-        route: '/settings',
-        icon: LucideIcons.settings,
-        label: l10n.navSettings,
-        section: NavSection.bottom,
-      ),
-    ];
-  }
   return [
-    NavDestination(route: '/', icon: LucideIcons.library, label: l10n.navLibrary, section: NavSection.library),
-    NavDestination(route: '/search', icon: LucideIcons.search, label: l10n.navSearch, section: NavSection.library),
     NavDestination(
-      route: '/favorites',
-      icon: LucideIcons.star,
-      label: l10n.navFavorites,
-      section: NavSection.library,
-      tab: false,
+      route: '/search',
+      icon: LucideIcons.search,
+      label: l10n.navSearch,
+      section: NavSection.main,
+      also: const ['/cloud/asset'],
     ),
+    NavDestination(route: '/cloud', icon: LucideIcons.folderTree, label: l10n.navLibrary, section: NavSection.main),
     NavDestination(
-      route: '/recent',
-      icon: LucideIcons.clock,
-      label: l10n.navRecent,
-      section: NavSection.library,
-      tab: false,
-    ),
-    NavDestination(
-      route: '/cloud',
-      icon: LucideIcons.cloud,
-      label: l10n.navCloud,
-      section: NavSection.cloud,
-      exact: false,
+      route: '/cloud/favorites',
+      icon: LucideIcons.bookmark,
+      label: l10n.navSaved,
+      section: NavSection.main,
+      exact: true,
     ),
     NavDestination(
       route: '/cloud/uploads',
       icon: LucideIcons.uploadCloud,
       label: l10n.cloudUploadsTitle,
-      section: NavSection.cloud,
-      tab: false,
+      section: NavSection.main,
       exact: true,
     ),
+    NavDestination(route: '/activity', icon: LucideIcons.activity, label: l10n.navActivity, section: NavSection.main),
     NavDestination(
       route: '/cloud/recycle',
       icon: LucideIcons.trash2,
       label: l10n.navRecycleBin,
-      section: NavSection.cloud,
-      tab: false,
+      section: NavSection.main,
       exact: true,
     ),
+    if (local) ...[
+      NavDestination(
+        route: '/',
+        icon: LucideIcons.hardDrive,
+        label: l10n.navLocalFiles,
+        section: NavSection.local,
+        also: const ['/video', '/image'],
+      ),
+      NavDestination(route: '/favorites', icon: LucideIcons.star, label: l10n.navFavorites, section: NavSection.local),
+      NavDestination(route: '/recent', icon: LucideIcons.clock, label: l10n.navRecent, section: NavSection.local),
+    ],
+    if (developer)
+      NavDestination(route: '/models', icon: LucideIcons.cpu, label: l10n.navModels, section: NavSection.local),
     if (manager)
       NavDestination(
         route: '/manage',
-        icon: LucideIcons.slidersHorizontal,
+        icon: LucideIcons.shieldCheck,
         label: l10n.navManage,
-        section: NavSection.cloud,
-        tab: false,
+        section: NavSection.bottom,
       ),
-    NavDestination(route: '/activity', icon: LucideIcons.activity, label: l10n.navActivity, section: NavSection.app),
-    if (developer)
-      NavDestination(route: '/models', icon: LucideIcons.cpu, label: l10n.navModels, section: NavSection.app),
     NavDestination(route: '/settings', icon: LucideIcons.settings, label: l10n.navSettings, section: NavSection.bottom),
   ];
 }
 
-/// The destination [location] belongs to: the most specific match. Video and image pages
-/// belong to the library, cloud files to the cloud.
+/// The destination [location] belongs to: the most specific match.
 NavDestination? destinationOf(List<NavDestination> all, String location) {
   NavDestination? best;
+  var length = 0;
   for (final d in all) {
-    if (d.matches(location) && (best == null || d.route.length > best.route.length)) best = d;
+    final l = d._length(location);
+    if (l > length) {
+      best = d;
+      length = l;
+    }
   }
-  if (best != null) return best;
-  if (location.startsWith('/video/') || location.startsWith('/image/')) return all.first;
-  return null;
+  return best;
 }
 
-/// A count on a destination: running uploads on Cloud, running tasks (or a red dot after a
-/// failure) on Activity.
+/// A count on a destination: the web's badge on Uploads (failed uploads in red, else the
+/// ones running in the accent colour) and, with on-device processing, tasks on Activity.
 class NavBadge {
   const NavBadge({this.count = 0, this.alert = false});
   final int count;
+
+  /// Red (something failed).
   final bool alert;
   bool get visible => count > 0 || alert;
 }
 
 final navBadgesProvider = Provider<Map<String, NavBadge>>((ref) {
-  final uploading = ref.watch(cloudUploadsProvider.select((s) => s.activeCount));
-  final (running, failed) = ref.watch(
-    activityProvider.select((s) {
-      final cutoff = DateTime.now().subtract(const Duration(minutes: 10));
-      return (
-        s.records.where((r) => r.isRunning).length,
-        s.records.any((r) => r.status == ActivityStatus.failed && (r.endedAt?.isAfter(cutoff) ?? false)),
-      );
-    }),
-  );
+  final (active, failed) = ref.watch(cloudUploadsProvider.select((s) => (s.activeCount, s.failedCount)));
+  final local = ref.watch(localLibraryProvider);
+  final (running, failedTask) = !local
+      ? (0, false)
+      : ref.watch(
+          activityProvider.select((s) {
+            final cutoff = DateTime.now().subtract(const Duration(minutes: 10));
+            return (
+              s.records.where((r) => r.isRunning).length,
+              s.records.any((r) => r.status == ActivityStatus.failed && (r.endedAt?.isAfter(cutoff) ?? false)),
+            );
+          }),
+        );
   return {
-    '/cloud': NavBadge(count: uploading),
-    '/cloud/uploads': NavBadge(count: uploading),
-    '/activity': NavBadge(count: running, alert: failed),
+    '/cloud/uploads': NavBadge(count: failed > 0 ? failed : active, alert: failed > 0),
+    '/activity': NavBadge(count: running, alert: failedTask),
   };
 });
 
