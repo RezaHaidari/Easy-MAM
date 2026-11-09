@@ -328,7 +328,7 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
             ],
             selected: _tabs.index,
             moreLabel: l10n.tabMore,
-            minTabWidth: 72,
+            minTabWidth: 84,
             onSelected: (i) => _tabs.animateTo(i),
           ),
         ),
@@ -449,15 +449,16 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
             child: LayoutBuilder(
               builder: (context, c) {
                 if (c.maxWidth >= 980) {
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: Padding(padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.lg, Gap.xl), child: main),
-                      ),
-                      const VerticalDivider(width: 1),
-                      SizedBox(width: 360, child: side),
-                    ],
+                  // The panels beside the player, resizable as on the web.
+                  return Splitter(
+                    id: 'workspace-side',
+                    initial: 0.36,
+                    min: 0.28,
+                    max: 0.55,
+                    minSideWidth: 340,
+                    minMainWidth: 520,
+                    main: Padding(padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.lg, Gap.xl), child: main),
+                    side: side,
                   );
                 }
                 // Tablets upright: the player above, the panels below.

@@ -2505,5 +2505,14 @@
   },
   "planExpired": "Plan expired",
   "planUpgrade": "Upgrade",
-  "cloudFindByMedia": "Find by picture or clip…"
+  "cloudFindByMedia": "Find by picture or clip…",
+  "shareSystem": "Share…",
+  "shareOn": "Share on {network}",
+  "@shareOn": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  }
 }

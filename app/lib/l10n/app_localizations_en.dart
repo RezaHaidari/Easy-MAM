@@ -3935,4 +3935,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cloudFindByMedia => 'Find by picture or clip…';
+
+  @override
+  String get shareSystem => 'Share…';
+
+  @override
+  String shareOn(String network) {
+    return 'Share on $network';
+  }
 }

@@ -392,6 +392,15 @@ class FakePlatformServices implements PlatformServices {
   Stream<(int, int)> get importProgress => progress.stream;
   @override
   Future<void> share(List<String> paths, {Rect? origin}) async => shared.add(paths);
+
+  /// Links and text given to the share sheet.
+  final sharedText = <String>[];
+
+  @override
+  Future<bool> shareText(String text, {Rect? origin}) async {
+    sharedText.add(text);
+    return true;
+  }
   @override
   Future<void> reveal(String path) async => shared.add([path]);
 

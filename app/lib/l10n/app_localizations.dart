@@ -6822,6 +6822,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Find by picture or clip…'**
   String get cloudFindByMedia;
+
+  /// No description provided for @shareSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Share…'**
+  String get shareSystem;
+
+  /// No description provided for @shareOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Share on {network}'**
+  String shareOn(String network);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

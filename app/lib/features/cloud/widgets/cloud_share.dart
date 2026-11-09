@@ -12,6 +12,8 @@ import '../../../data/cloud/cloud_client.dart';
 import '../../../data/cloud/cloud_models.dart';
 import '../../../shared/layout/breakpoints.dart';
 import '../cloud_account.dart';
+import '../../../shared/ui/ui.dart';
+import '../../../app/providers.dart';
 
 /// Shares a cloud file or folder by a public link: view only (downloads optional), until
 /// it expires (at most 30 days), with an optional label and limits; then the link to copy.
@@ -145,9 +147,11 @@ class _ShareDialogState extends ConsumerState<_ShareDialog> {
               ],
             ),
             const SizedBox(height: Gap.md),
-            if (created.url != null)
-              _UrlField(url: created.url!)
-            else
+            if (created.url != null) ...[
+              _UrlField(url: created.url!),
+              const SizedBox(height: Gap.md),
+              _ShareRow(url: created.url!, name: widget.name),
+            ] else
               Text(l10n.shareNoUrl, style: theme.textTheme.bodySmall),
             const SizedBox(height: Gap.lg),
             Row(
@@ -469,6 +473,55 @@ class _LinksDialogState extends ConsumerState<_LinksDialog> {
               ],
             )
           : null,
+    );
+  }
+}
+
+/// The link to the system's share sheet, or straight to a social network or mail (the
+/// web's share row).
+class _ShareRow extends ConsumerWidget {
+  const _ShareRow({required this.url, required this.name});
+  final String url;
+  final String name;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final link = Uri.encodeComponent(url);
+    final text = Uri.encodeComponent(name);
+    final networks = <(String, IconData, String)>[
+      ('X', LucideIcons.twitter, 'https://twitter.com/intent/tweet?url=$link&text=$text'),
+      ('Facebook', LucideIcons.facebook, 'https://www.facebook.com/sharer/sharer.php?u=$link'),
+      ('LinkedIn', LucideIcons.linkedin, 'https://www.linkedin.com/sharing/share-offsite/?url=$link'),
+      ('WhatsApp', LucideIcons.messageCircle, 'https://wa.me/?text=$text%20$link'),
+      ('Telegram', LucideIcons.send, 'https://t.me/share/url?url=$link&text=$text'),
+      ('Email', LucideIcons.mail, 'mailto:?subject=$text&body=$link'),
+    ];
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Builder(
+          builder: (button) => MamButton(
+            icon: LucideIcons.share,
+            label: l10n.shareSystem,
+            onPressed: () async {
+              final box = button.findRenderObject() as RenderBox?;
+              final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+              final shared = await ref.read(platformServicesProvider).shareText(url, origin: origin);
+              if (!shared && button.mounted) await _copy(button, url);
+            },
+          ),
+        ),
+        for (final (network, icon, address) in networks)
+          MamButton.icon(
+            icon: icon,
+            tooltip: l10n.shareOn(network),
+            variant: MamButtonVariant.standard,
+            onPressed: () => unawaited(launchUrl(Uri.parse(address), mode: LaunchMode.externalApplication)),
+          ),
+      ],
     );
   }
 }

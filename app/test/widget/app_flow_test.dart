@@ -82,8 +82,13 @@ void main() {
     await tester.pump();
     expect(find.text('A brown horse gallops across an open field at sunset.'), findsNothing);
 
-    // A keyword leads back to the script, filtered to where it occurs.
-    await tester.tap(find.text('Keywords'));
+    // A keyword leads back to the script, filtered to where it occurs (Keywords may be
+    // under "More" in a narrow side panel).
+    if (find.text('Keywords').evaluate().isEmpty) {
+      await tester.tap(find.text('More'));
+      await settle(tester, steps: 25);
+    }
+    await tester.tap(find.text('Keywords').last);
     await settle(tester, steps: 25);
     final keywordList = find.descendant(of: find.byType(KeywordsPanel), matching: find.byType(ListView));
     await tester.dragUntilVisible(find.text('TEAMS'), keywordList, const Offset(0, -150));

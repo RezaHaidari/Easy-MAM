@@ -144,6 +144,11 @@ final class PlatformServices: NSObject, FlutterPlugin {
       ) { path in DispatchQueue.main.async { result(path) } }
     case "share":
       share(paths: args["paths"] as? [String] ?? [], origin: args["origin"] as? [Double], result: result)
+    case "shareText":
+      let text = args["text"] as? String ?? ""
+      let item: Any = URL(string: text).flatMap { $0.scheme == nil ? nil : $0 } ?? text
+      present(sheet: UIActivityViewController(activityItems: [item], applicationActivities: nil),
+              origin: args["origin"] as? [Double], result: result)
     case "excludeFromBackup":
       var url = URL(fileURLWithPath: args["path"] as? String ?? "")
       var values = URLResourceValues()
@@ -364,8 +369,13 @@ final class PlatformServices: NSObject, FlutterPlugin {
   // MARK: - Share
 
   private func share(paths: [String], origin: [Double]?, result: @escaping FlutterResult) {
+    present(sheet: UIActivityViewController(activityItems: paths.map { URL(fileURLWithPath: $0) }, applicationActivities: nil),
+            origin: origin, result: result)
+  }
+
+  /// The share sheet, anchored at [origin] on iPads.
+  private func present(sheet: UIActivityViewController, origin: [Double]?, result: @escaping FlutterResult) {
     guard let presenter else { return result(nil) }
-    let sheet = UIActivityViewController(activityItems: paths.map { URL(fileURLWithPath: $0) }, applicationActivities: nil)
     if let popover = sheet.popoverPresentationController {
       popover.sourceView = presenter.view
       if let o = origin, o.count == 4 {

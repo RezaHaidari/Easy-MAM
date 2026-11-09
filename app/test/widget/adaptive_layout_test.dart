@@ -97,9 +97,14 @@ void main() {
 
     await open('/video/v1');
     expect(find.byType(PhonePlayer), findsOneWidget);
-    for (final tab in ['Search', 'Script', 'Keywords']) {
-      await tester.tap(find.text(tab).first);
-      await settle(tester, steps: 5);
+    for (final tab in ['Search', 'Script', 'Transcript', 'Keywords', 'On screen', 'People']) {
+      // Tabs that do not fit are under "More".
+      if (find.text(tab).evaluate().isEmpty) {
+        await tester.tap(find.text('More'));
+        await settle(tester, steps: 25);
+      }
+      await tester.tap(find.text(tab).last);
+      await settle(tester, steps: 25);
       expect(tester.takeException(), isNull, reason: tab);
     }
     // Typing a search with the keyboard up.

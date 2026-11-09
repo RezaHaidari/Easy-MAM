@@ -51,6 +51,18 @@ class MainFlutterWindow: NSWindow {
         panel.allowsMultipleSelection = false
         panel.resolvesAliases = true
         self?.present(panel) { result($0 == .OK ? panel.url?.path : nil) }
+      case "shareText":
+        // The share menu (Mail, Messages, AirDrop, Notes …) under the pointer.
+        guard let view = self?.contentView else { return result(nil) }
+        let text = args["text"] as? String ?? ""
+        let item: Any = URL(string: text).flatMap { $0.scheme == nil ? nil : $0 } ?? text
+        var point = view.convert(self?.mouseLocationOutsideOfEventStream ?? .zero, from: nil)
+        if let o = args["origin"] as? [Double], o.count == 4 {
+          point = NSPoint(x: o[0] + o[2] / 2, y: view.bounds.height - (o[1] + o[3]))
+        }
+        NSSharingServicePicker(items: [item])
+          .show(relativeTo: NSRect(origin: point, size: NSSize(width: 1, height: 1)), of: view, preferredEdge: .minY)
+        result(nil)
       case "startWindowDrag":
         // The app's toolbar moves the window (the title bar is drawn by Flutter).
         if let window = self, let event = NSApp.currentEvent { window.performDrag(with: event) }

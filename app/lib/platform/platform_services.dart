@@ -207,6 +207,10 @@ abstract class PlatformServices {
   /// The share sheet (mobile) for [paths]; [origin] anchors it on tablets.
   Future<void> share(List<String> paths, {Rect? origin});
 
+  /// The system's share sheet (iOS) or share menu (macOS) for a link or text; false when
+  /// there is none (other systems).
+  Future<bool> shareText(String text, {Rect? origin});
+
   /// Shows [path] in the file manager (desktops).
   Future<void> reveal(String path);
 
@@ -486,6 +490,20 @@ class NativePlatformServices implements PlatformServices {
 
   @override
   Stream<(int, int)> get importProgress => _progress.stream;
+
+  @override
+  Future<bool> shareText(String text, {Rect? origin}) async {
+    if (!Platform.isIOS && !Platform.isMacOS) return false;
+    try {
+      await _channel.invokeMethod<void>('shareText', {
+        'text': text,
+        if (origin != null) 'origin': [origin.left, origin.top, origin.width, origin.height],
+      });
+      return true;
+    } on MissingPluginException {
+      return false;
+    }
+  }
 
   @override
   Future<void> share(List<String> paths, {Rect? origin}) async {
