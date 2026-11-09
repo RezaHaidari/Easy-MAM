@@ -7134,6 +7134,534 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Getting {name} ready…'**
   String cloudPreparingPreview(String name);
+
+  /// No description provided for @navManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get navManage;
+
+  /// No description provided for @manageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage project'**
+  String get manageTitle;
+
+  /// No description provided for @manageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Users, groups, permissions, metadata and outputs of {project}.'**
+  String manageSubtitle(String project);
+
+  /// No description provided for @manageUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Users'**
+  String get manageUsers;
+
+  /// No description provided for @manageUsersText.
+  ///
+  /// In en, this message translates to:
+  /// **'People with access to this project. Cloud accounts join by invitation.'**
+  String get manageUsersText;
+
+  /// No description provided for @manageInviteMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite members'**
+  String get manageInviteMembers;
+
+  /// No description provided for @manageGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get manageGroups;
+
+  /// No description provided for @manageGroupsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups grant permissions to several people at once.'**
+  String get manageGroupsText;
+
+  /// No description provided for @managePermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get managePermissions;
+
+  /// No description provided for @managePermissionsText.
+  ///
+  /// In en, this message translates to:
+  /// **'What each user or group may do across the project, unless a folder grants its own access.'**
+  String get managePermissionsText;
+
+  /// No description provided for @manageMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'Metadata'**
+  String get manageMetadata;
+
+  /// No description provided for @manageMetadataFieldsText.
+  ///
+  /// In en, this message translates to:
+  /// **'The fields people fill in to describe assets and filter searches by.'**
+  String get manageMetadataFieldsText;
+
+  /// No description provided for @manageMetadataGroupsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Fields are shown in groups, one page each on an asset\'s Metadata tab.'**
+  String get manageMetadataGroupsText;
+
+  /// No description provided for @manageFormats.
+  ///
+  /// In en, this message translates to:
+  /// **'Formats'**
+  String get manageFormats;
+
+  /// No description provided for @manageFormatsText.
+  ///
+  /// In en, this message translates to:
+  /// **'The file types the project takes in, and as what.'**
+  String get manageFormatsText;
+
+  /// No description provided for @managePresets.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcode presets'**
+  String get managePresets;
+
+  /// No description provided for @managePresetsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Outputs for transcoding and exports.'**
+  String get managePresetsText;
+
+  /// No description provided for @manageAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get manageAdmin;
+
+  /// No description provided for @manageDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get manageDisabled;
+
+  /// No description provided for @manageActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get manageActive;
+
+  /// No description provided for @manageNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get manageNew;
+
+  /// No description provided for @manageNewGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'New group'**
+  String get manageNewGroup;
+
+  /// No description provided for @manageNewField.
+  ///
+  /// In en, this message translates to:
+  /// **'New field'**
+  String get manageNewField;
+
+  /// No description provided for @manageNewMetadataGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'New metadata group'**
+  String get manageNewMetadataGroup;
+
+  /// No description provided for @manageNewFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'New format'**
+  String get manageNewFormat;
+
+  /// No description provided for @manageNewPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'New preset'**
+  String get manageNewPreset;
+
+  /// No description provided for @manageEditPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit preset'**
+  String get manageEditPreset;
+
+  /// No description provided for @manageName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get manageName;
+
+  /// No description provided for @manageType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get manageType;
+
+  /// No description provided for @manageExtension.
+  ///
+  /// In en, this message translates to:
+  /// **'Extension'**
+  String get manageExtension;
+
+  /// No description provided for @manageDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get manageDescription;
+
+  /// No description provided for @manageTitleField.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get manageTitleField;
+
+  /// No description provided for @managePresetXml.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset (XML)'**
+  String get managePresetXml;
+
+  /// No description provided for @manageRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get manageRename;
+
+  /// No description provided for @manageEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable'**
+  String get manageEnable;
+
+  /// No description provided for @manageDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable'**
+  String get manageDisable;
+
+  /// No description provided for @manageDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String manageDeleteTitle(String name);
+
+  /// No description provided for @manageDeleteText.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone.'**
+  String get manageDeleteText;
+
+  /// No description provided for @manageMembersOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Members of {group}'**
+  String manageMembersOf(String group);
+
+  /// No description provided for @manageAddMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a member'**
+  String get manageAddMember;
+
+  /// No description provided for @manageNoMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'No members yet.'**
+  String get manageNoMembers;
+
+  /// No description provided for @manageRemoveFromGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from the group'**
+  String get manageRemoveFromGroup;
+
+  /// No description provided for @manageGrantAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant access to'**
+  String get manageGrantAccess;
+
+  /// No description provided for @manageGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get manageGroup;
+
+  /// No description provided for @manageUser.
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get manageUser;
+
+  /// No description provided for @manageListItems.
+  ///
+  /// In en, this message translates to:
+  /// **'List items'**
+  String get manageListItems;
+
+  /// No description provided for @manageAddItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an item'**
+  String get manageAddItem;
+
+  /// No description provided for @manageAddField.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a field'**
+  String get manageAddField;
+
+  /// No description provided for @manageNoFields.
+  ///
+  /// In en, this message translates to:
+  /// **'No fields in this group.'**
+  String get manageNoFields;
+
+  /// No description provided for @manageEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet.'**
+  String get manageEmpty;
+
+  /// No description provided for @manageNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the project\'s owner and administrators can manage it.'**
+  String get manageNotAllowed;
+
+  /// No description provided for @manageSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get manageSaved;
+
+  /// No description provided for @manageOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Manage'**
+  String get manageOpen;
+
+  /// No description provided for @manageCardText.
+  ///
+  /// In en, this message translates to:
+  /// **'Users, groups and permissions, the metadata schema, formats and transcode presets.'**
+  String get manageCardText;
+
+  /// No description provided for @permRead.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get permRead;
+
+  /// No description provided for @permWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get permWrite;
+
+  /// No description provided for @permEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get permEdit;
+
+  /// No description provided for @permDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get permDelete;
+
+  /// No description provided for @permDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get permDownload;
+
+  /// No description provided for @permDownloadProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Download proxy'**
+  String get permDownloadProxy;
+
+  /// No description provided for @permDownloadWatermark.
+  ///
+  /// In en, this message translates to:
+  /// **'Download with watermark'**
+  String get permDownloadWatermark;
+
+  /// No description provided for @permRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Request'**
+  String get permRequest;
+
+  /// No description provided for @permArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get permArchive;
+
+  /// No description provided for @permBroadcast.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcast'**
+  String get permBroadcast;
+
+  /// No description provided for @permAuthorize.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage access'**
+  String get permAuthorize;
+
+  /// No description provided for @metaInteger.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole number'**
+  String get metaInteger;
+
+  /// No description provided for @metaDecimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Decimal number'**
+  String get metaDecimal;
+
+  /// No description provided for @metaCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check box'**
+  String get metaCheck;
+
+  /// No description provided for @metaText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get metaText;
+
+  /// No description provided for @metaDateTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Date and time'**
+  String get metaDateTime;
+
+  /// No description provided for @metaList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get metaList;
+
+  /// No description provided for @metaMultiline.
+  ///
+  /// In en, this message translates to:
+  /// **'Text (several lines)'**
+  String get metaMultiline;
+
+  /// No description provided for @metaDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get metaDate;
+
+  /// No description provided for @metaTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get metaTime;
+
+  /// No description provided for @cloudResendInvitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend invitation'**
+  String get cloudResendInvitation;
+
+  /// No description provided for @cloudInvitationResent.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation sent again to {email}.'**
+  String cloudInvitationResent(String email);
+
+  /// No description provided for @cloudMailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send invitations from your own mail server'**
+  String get cloudMailTitle;
+
+  /// No description provided for @cloudMailText.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Invitations are sent for you; set this only if they must come from your organisation\'s address.'**
+  String get cloudMailText;
+
+  /// No description provided for @cloudMailHost.
+  ///
+  /// In en, this message translates to:
+  /// **'SMTP host'**
+  String get cloudMailHost;
+
+  /// No description provided for @cloudMailPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Port'**
+  String get cloudMailPort;
+
+  /// No description provided for @cloudMailEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Sender email'**
+  String get cloudMailEmail;
+
+  /// No description provided for @cloudMailPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'SMTP password'**
+  String get cloudMailPassword;
+
+  /// No description provided for @cloudMailPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The stored password is never shown.'**
+  String get cloudMailPasswordHint;
+
+  /// No description provided for @cloudMailSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save mail settings'**
+  String get cloudMailSave;
+
+  /// No description provided for @cloudMailSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Mail settings saved'**
+  String get cloudMailSaved;
+
+  /// No description provided for @cloudMailStored.
+  ///
+  /// In en, this message translates to:
+  /// **'A password is stored.'**
+  String get cloudMailStored;
+
+  /// No description provided for @cloudMailNotStored.
+  ///
+  /// In en, this message translates to:
+  /// **'No password is stored.'**
+  String get cloudMailNotStored;
+
+  /// No description provided for @cloudMailSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a mail server'**
+  String get cloudMailSetUp;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

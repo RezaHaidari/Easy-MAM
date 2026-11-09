@@ -1,0 +1,330 @@
+import '../../core/json.dart';
+import 'cloud_api.dart';
+
+// The project's set-up, for its owners and administrators (the web's Manage): users, groups
+// and what they may do, the metadata schema, accepted formats and transcode presets.
+
+/// A user of the project (cloud accounts join by invitation; the list is read-only there).
+class ProjectUser {
+  const ProjectUser({
+    required this.id,
+    required this.username,
+    this.name = '',
+    this.lastName = '',
+    this.email = '',
+    this.admin = false,
+    this.active = true,
+  });
+
+  factory ProjectUser.fromJson(JsonMap j) => ProjectUser(
+    id: asIntOr(j['id_user'], 0),
+    username: _str(j['username'], ''),
+    name: _str(j['name'], ''),
+    lastName: _str(j['lastname'], ''),
+    email: _str(j['e_mail'], ''),
+    admin: j['admin'] == true,
+    active: j['active'] != false,
+  );
+
+  final int id;
+  final String username;
+  final String name;
+  final String lastName;
+  final String email;
+  final bool admin;
+  final bool active;
+
+  String get displayName => [name, lastName].where((s) => s.isNotEmpty).join(' ').ifEmpty(username);
+}
+
+/// A group of users, granted permissions together.
+class UserGroup {
+  const UserGroup({required this.id, required this.name, this.active = true, this.directory = false});
+
+  factory UserGroup.fromJson(JsonMap j) => UserGroup(
+    id: asIntOr(j['id_group'], 0),
+    name: _str(j['groupName'], ''),
+    active: j['active'] != false,
+    directory: j['ad_group'] == true,
+  );
+
+  final int id;
+  final String name;
+  final bool active;
+
+  /// Comes from a directory (Active Directory); its members are not edited here.
+  final bool directory;
+
+  JsonMap toJson() => {if (id > 0) 'id_group': id, 'groupName': name, 'active': active, 'ad_group': directory};
+}
+
+/// What a user or a group may do across the project (a folder can grant its own).
+class PermissionGrant {
+  const PermissionGrant({this.id, this.userId, this.groupId, this.allowed = const {}});
+
+  factory PermissionGrant.fromJson(JsonMap j) => PermissionGrant(
+    id: _intOrNull(j['id_authorization']),
+    userId: _intOrNull(j['id_user']),
+    groupId: _intOrNull(j['id_group']),
+    allowed: {
+      for (final p in permissions)
+        if (j[p] == true) p,
+    },
+  );
+
+  /// The web's order: view, add, edit, delete, download …
+  static const permissions = [
+    'canRead',
+    'canWrite',
+    'canEdit',
+    'canDelete',
+    'canDownload',
+    'canDownloadProxy',
+    'canDownload_W_P',
+    'canRequest',
+    'canArchive',
+    'canBroadcast',
+    'canAuthorize',
+  ];
+
+  final int? id;
+  final int? userId;
+  final int? groupId;
+  final Set<String> allowed;
+
+  bool get isGroup => groupId != null && groupId! > 0;
+
+  PermissionGrant withPermission(String p, bool on) => PermissionGrant(
+    id: id,
+    userId: userId,
+    groupId: groupId,
+    allowed: on ? {...allowed, p} : ({...allowed}..remove(p)),
+  );
+
+  JsonMap toJson() => {
+    'id_authorization': ?id,
+    'id_user': isGroup ? null : userId,
+    'id_group': isGroup ? groupId : null,
+    for (final p in permissions) p: allowed.contains(p),
+  };
+}
+
+/// A metadata field's kind (the server's numbers).
+enum MetaType {
+  integer(1),
+  decimal(2),
+  check(3),
+  text(4),
+  dateTime(5),
+  list(6),
+  multilineText(7),
+  date(8),
+  time(9);
+
+  const MetaType(this.code);
+  final int code;
+
+  static MetaType? of(int code) => values.where((t) => t.code == code).firstOrNull;
+}
+
+/// A metadata field of the schema.
+class MetadataFieldDef {
+  const MetadataFieldDef({required this.id, required this.name, required this.type});
+
+  factory MetadataFieldDef.fromJson(JsonMap j) =>
+      MetadataFieldDef(id: asIntOr(j['id_metadata'], 0), name: _str(j['name'], ''), type: asIntOr(j['metatype'], 4));
+
+  final int id;
+  final String name;
+
+  /// [MetaType] code (others are shown by number).
+  final int type;
+}
+
+/// A group of metadata fields (a page of the Metadata tab).
+class MetadataGroupDef {
+  const MetadataGroupDef({required this.id, required this.name, this.fields = const []});
+
+  final int id;
+  final String name;
+
+  /// Its fields' ids.
+  final List<int> fields;
+}
+
+/// A file extension the project takes in, and as what.
+class SupportedFormat {
+  const SupportedFormat({required this.id, required this.extension, required this.type, this.description = ''});
+
+  factory SupportedFormat.fromJson(JsonMap j) => SupportedFormat(
+    id: asIntOr(j['id_format'], 0),
+    extension: _str(j['format'], ''),
+    type: _str(j['type'], ''),
+    description: _str(j['description'], ''),
+  );
+
+  static const types = ['Video', 'Audio', 'Image', 'Document', 'Subtitle', 'Closed_Caption'];
+
+  final int id;
+  final String extension;
+  final String type;
+  final String description;
+}
+
+/// An output for transcoding and exports: a title and the preset's XML.
+class TranscodePreset {
+  const TranscodePreset({required this.id, required this.title, this.xml = '', this.updated});
+
+  factory TranscodePreset.fromJson(JsonMap j) => TranscodePreset(
+    id: asIntOr(j['id_transcode_preset'], 0),
+    title: _str(j['title'], ''),
+    xml: _str(j['preset_xml'], ''),
+    updated: DateTime.tryParse(_str(j['lastupdate'] ?? j['create_date'], '')),
+  );
+
+  final int id;
+  final String title;
+  final String xml;
+  final DateTime? updated;
+
+  JsonMap toJson() => {if (id > 0) 'id_transcode_preset': id, 'title': title, 'preset_xml': xml};
+}
+
+String _str(Object? v, String fallback) => v is String ? v : fallback;
+int? _intOrNull(Object? v) => v is num ? v.toInt() : null;
+
+extension on String {
+  String ifEmpty(String other) => isEmpty ? other : this;
+}
+
+extension CloudManage on CloudApi {
+  // ---- users and groups --------------------------------------------------------------------
+
+  Future<List<ProjectUser>> projectUsers() async => [
+    for (final u in asJsonList(await client.get('AdminPanel/getUserList'))) ProjectUser.fromJson(asJsonMap(u)),
+  ];
+
+  Future<List<UserGroup>> groups() async => [
+    for (final g in asJsonList(await client.get('AdminPanel/getGroupList'))) UserGroup.fromJson(asJsonMap(g)),
+  ];
+
+  Future<void> saveGroup(UserGroup g) =>
+      client.post(g.id > 0 ? 'AdminPanel/editGroup' : 'AdminPanel/createGroup', body: g.toJson());
+
+  Future<void> deleteGroup(int id) => client.post('AdminPanel/deleteGroup', query: {'id_group': id});
+
+  /// Who is in which group: (group, user) pairs.
+  Future<List<(int, int)>> groupMemberships() async => [
+    for (final m in asJsonList(await client.get('AdminPanel/getUserGroupList')))
+      (asIntOr(asJsonMap(m)['id_group'], 0), asIntOr(asJsonMap(m)['id_user'], 0)),
+  ];
+
+  Future<void> addToGroup(int group, int user) =>
+      client.post('AdminPanel/addUserToGroup', query: {'id_group': group, 'id_user': user});
+
+  Future<void> removeFromGroup(int group, int user) =>
+      client.post('AdminPanel/removeUserFromGroup', query: {'id_group': group, 'id_user': user});
+
+  // ---- permissions -------------------------------------------------------------------------
+
+  Future<List<PermissionGrant>> permissionGrants() async => [
+    for (final g in asJsonList(await client.get('AdminPanel/getGeneralAuthorizationList')))
+      PermissionGrant.fromJson(asJsonMap(g)),
+  ];
+
+  Future<void> savePermissionGrant(PermissionGrant g) =>
+      client.post('AdminPanel/updateGeneralAuthorizationSettings', body: [g.toJson()]);
+
+  // ---- metadata schema ---------------------------------------------------------------------
+
+  Future<List<MetadataFieldDef>> metadataFields() async => [
+    for (final f in asJsonList(await client.get('Metadata/getMetadataList'))) MetadataFieldDef.fromJson(asJsonMap(f)),
+  ];
+
+  Future<void> saveMetadataField(int id, String name, int type) => id > 0
+      ? client.post('Metadata/editMetadata', body: {'id_metadata': id, 'name': name, 'metatype': type})
+      : client.post('Metadata/addMetadata', body: {'name': name, 'metatype': type});
+
+  Future<void> deleteMetadataField(int id) => client.post('Metadata/deleteMetadata', query: {'id_metadata': id});
+
+  Future<void> addListItem(int field, String item) =>
+      client.post('Metadata/addMetadataListItem', query: {'id_metadata': field, 'item': item});
+
+  Future<void> removeListItem(int field, String item) =>
+      client.post('Metadata/removeMetadataListItem', query: {'id_metadata': field, 'item': item});
+
+  /// The groups with the ids of their fields.
+  Future<List<MetadataGroupDef>> metadataGroups() async {
+    final (groups, relations) = await (
+      client.get('Metadata/getMetadataGroupList'),
+      client.get('Metadata/getMetadataGroupRelations'),
+    ).wait;
+    final byGroup = <int, List<int>>{};
+    for (final r in asJsonList(relations)) {
+      final m = asJsonMap(r);
+      byGroup.putIfAbsent(asIntOr(m['id_metadata_group'], 0), () => []).add(asIntOr(m['id_metadata'], 0));
+    }
+    return [
+      for (final g in asJsonList(groups))
+        MetadataGroupDef(
+          id: asIntOr(asJsonMap(g)['id_metadata_group'], 0),
+          name: _str(asJsonMap(g)['name'], ''),
+          fields: byGroup[asIntOr(asJsonMap(g)['id_metadata_group'], 0)] ?? const [],
+        ),
+    ];
+  }
+
+  Future<void> saveMetadataGroup(int id, String name) => id > 0
+      ? client.post('Metadata/editMetadataGroup', body: {'id_metadata_group': id, 'name': name})
+      : client.post('Metadata/addMetadataGroup', body: {'name': name});
+
+  Future<void> deleteMetadataGroup(int id) =>
+      client.post('Metadata/deleteMetadataGroup', query: {'id_metadata_group': id});
+
+  Future<void> addFieldToGroup(int group, int field) =>
+      client.post('Metadata/addMetadataToGroup', query: {'id_metadata_group': group, 'id_metadata': field});
+
+  Future<void> removeFieldFromGroup(int group, int field) =>
+      client.post('Metadata/removeMetadataFromGroup', query: {'id_metadata_group': group, 'id_metadata': field});
+
+  // ---- formats and transcode presets ---------------------------------------------------------
+
+  Future<List<SupportedFormat>> supportedFormats() async => [
+    for (final f in asJsonList(await client.get('Metadata/getSupportedFormats')))
+      SupportedFormat.fromJson(asJsonMap(f)),
+  ];
+
+  Future<void> addSupportedFormat(String extension, String type, {String description = ''}) => client.post(
+    'Metadata/addSupportedFormat',
+    body: {'format': extension.startsWith('.') ? extension : '.$extension', 'type': type, 'description': description},
+  );
+
+  Future<void> deleteSupportedFormat(int id) => client.post('Metadata/deleteSupportedFormat', query: {'id_format': id});
+
+  Future<List<TranscodePreset>> transcodePresets() async => [
+    for (final p in asJsonList(await client.get('Transcode/getTranscodePresetList')))
+      TranscodePreset.fromJson(asJsonMap(p)),
+  ];
+
+  Future<void> saveTranscodePreset(TranscodePreset p) =>
+      client.post(p.id > 0 ? 'Transcode/editTranscodePreset' : 'Transcode/addTranscodePreset', body: p.toJson());
+
+  Future<void> deleteTranscodePreset(int id) =>
+      client.post('Transcode/deleteTranscodePreset', query: {'id_transcode_preset': id});
+
+  // ---- invitation mail ---------------------------------------------------------------------
+
+  /// The project's own SMTP server for invitation emails; whether a password is stored.
+  Future<bool> setInvitationMailSettings({
+    required String host,
+    required int port,
+    required String email,
+    required String password,
+  }) async {
+    final data = await client.post(
+      'AdminPanel/setInvitationMailSettings',
+      body: {'host': host.trim(), 'port': port, 'email': email.trim(), 'password': password},
+    );
+    return data is Map && data['passwordConfigured'] == true;
+  }
+}

@@ -5,6 +5,7 @@ import 'package:emai_engine/emai_engine.dart' show AnalysisDepth;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../shared/layout/breakpoints.dart';
@@ -252,8 +253,30 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                               const CloudUploadSettings(key: ValueKey((SettingsTab.cloud, 20))),
                               const CloudLicenseSettings(key: ValueKey((SettingsTab.cloud, 21))),
                               // Only owners and admins manage people, as on the web.
-                              if (const ['Owner', 'Admin'].contains(cloud.project?.role))
+                              if (const ['Owner', 'Admin'].contains(cloud.project?.role)) ...[
                                 const CloudTeamSettings(key: ValueKey((SettingsTab.cloud, 22))),
+                                // The invitation mail server: the owner's (as on the web).
+                                if (cloud.project?.role == 'Owner')
+                                  const CloudMailSettings(key: ValueKey((SettingsTab.cloud, 24))),
+                                SectionCard(
+                                  key: const ValueKey((SettingsTab.cloud, 23)),
+                                  title: l10n.manageTitle,
+                                  description: l10n.manageCardText,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.all(Gap.md),
+                                      child: Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: MamButton(
+                                          icon: LucideIcons.slidersHorizontal,
+                                          label: l10n.manageOpen,
+                                          onPressed: () => unawaited(GoRouter.of(context).push('/manage')),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ],
                             const SourceSettings(key: ValueKey((SettingsTab.library, 3))),
                             SectionCard(

@@ -2655,5 +2655,121 @@
         "type": "String"
       }
     }
-  }
+  },
+  "navManage": "Manage",
+  "manageTitle": "Manage project",
+  "manageSubtitle": "Users, groups, permissions, metadata and outputs of {project}.",
+  "@manageSubtitle": {
+    "placeholders": {
+      "project": {
+        "type": "String"
+      }
+    }
+  },
+  "manageUsers": "Users",
+  "manageUsersText": "People with access to this project. Cloud accounts join by invitation.",
+  "manageInviteMembers": "Invite members",
+  "manageGroups": "Groups",
+  "manageGroupsText": "Groups grant permissions to several people at once.",
+  "managePermissions": "Permissions",
+  "managePermissionsText": "What each user or group may do across the project, unless a folder grants its own access.",
+  "manageMetadata": "Metadata",
+  "manageMetadataFieldsText": "The fields people fill in to describe assets and filter searches by.",
+  "manageMetadataGroupsText": "Fields are shown in groups, one page each on an asset's Metadata tab.",
+  "manageFormats": "Formats",
+  "manageFormatsText": "The file types the project takes in, and as what.",
+  "managePresets": "Transcode presets",
+  "managePresetsText": "Outputs for transcoding and exports.",
+  "manageAdmin": "Admin",
+  "manageDisabled": "Disabled",
+  "manageActive": "Active",
+  "manageNew": "New",
+  "manageNewGroup": "New group",
+  "manageNewField": "New field",
+  "manageNewMetadataGroup": "New metadata group",
+  "manageNewFormat": "New format",
+  "manageNewPreset": "New preset",
+  "manageEditPreset": "Edit preset",
+  "manageName": "Name",
+  "manageType": "Type",
+  "manageExtension": "Extension",
+  "manageDescription": "Description",
+  "manageTitleField": "Title",
+  "managePresetXml": "Preset (XML)",
+  "manageRename": "Rename",
+  "manageEnable": "Enable",
+  "manageDisable": "Disable",
+  "manageDeleteTitle": "Delete {name}?",
+  "@manageDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "manageDeleteText": "This cannot be undone.",
+  "manageMembersOf": "Members of {group}",
+  "@manageMembersOf": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "manageAddMember": "Add a member",
+  "manageNoMembers": "No members yet.",
+  "manageRemoveFromGroup": "Remove from the group",
+  "manageGrantAccess": "Grant access to",
+  "manageGroup": "Group",
+  "manageUser": "User",
+  "manageListItems": "List items",
+  "manageAddItem": "Add an item",
+  "manageAddField": "Add a field",
+  "manageNoFields": "No fields in this group.",
+  "manageEmpty": "Nothing here yet.",
+  "manageNotAllowed": "Only the project's owner and administrators can manage it.",
+  "manageSaved": "Saved",
+  "manageOpen": "Open Manage",
+  "manageCardText": "Users, groups and permissions, the metadata schema, formats and transcode presets.",
+  "permRead": "View",
+  "permWrite": "Add",
+  "permEdit": "Edit",
+  "permDelete": "Delete",
+  "permDownload": "Download",
+  "permDownloadProxy": "Download proxy",
+  "permDownloadWatermark": "Download with watermark",
+  "permRequest": "Request",
+  "permArchive": "Archive",
+  "permBroadcast": "Broadcast",
+  "permAuthorize": "Manage access",
+  "metaInteger": "Whole number",
+  "metaDecimal": "Decimal number",
+  "metaCheck": "Check box",
+  "metaText": "Text",
+  "metaDateTime": "Date and time",
+  "metaList": "List",
+  "metaMultiline": "Text (several lines)",
+  "metaDate": "Date",
+  "metaTime": "Time",
+  "cloudResendInvitation": "Resend invitation",
+  "cloudInvitationResent": "Invitation sent again to {email}.",
+  "@cloudInvitationResent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudMailTitle": "Send invitations from your own mail server",
+  "cloudMailText": "Optional. Invitations are sent for you; set this only if they must come from your organisation's address.",
+  "cloudMailHost": "SMTP host",
+  "cloudMailPort": "Port",
+  "cloudMailEmail": "Sender email",
+  "cloudMailPassword": "SMTP password",
+  "cloudMailPasswordHint": "The stored password is never shown.",
+  "cloudMailSave": "Save mail settings",
+  "cloudMailSaved": "Mail settings saved",
+  "cloudMailStored": "A password is stored.",
+  "cloudMailNotStored": "No password is stored.",
+  "cloudMailSetUp": "Set up a mail server"
 }

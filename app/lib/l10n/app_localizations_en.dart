@@ -4138,4 +4138,278 @@ class AppLocalizationsEn extends AppLocalizations {
   String cloudPreparingPreview(String name) {
     return 'Getting $name ready…';
   }
+
+  @override
+  String get navManage => 'Manage';
+
+  @override
+  String get manageTitle => 'Manage project';
+
+  @override
+  String manageSubtitle(String project) {
+    return 'Users, groups, permissions, metadata and outputs of $project.';
+  }
+
+  @override
+  String get manageUsers => 'Users';
+
+  @override
+  String get manageUsersText => 'People with access to this project. Cloud accounts join by invitation.';
+
+  @override
+  String get manageInviteMembers => 'Invite members';
+
+  @override
+  String get manageGroups => 'Groups';
+
+  @override
+  String get manageGroupsText => 'Groups grant permissions to several people at once.';
+
+  @override
+  String get managePermissions => 'Permissions';
+
+  @override
+  String get managePermissionsText =>
+      'What each user or group may do across the project, unless a folder grants its own access.';
+
+  @override
+  String get manageMetadata => 'Metadata';
+
+  @override
+  String get manageMetadataFieldsText => 'The fields people fill in to describe assets and filter searches by.';
+
+  @override
+  String get manageMetadataGroupsText => 'Fields are shown in groups, one page each on an asset\'s Metadata tab.';
+
+  @override
+  String get manageFormats => 'Formats';
+
+  @override
+  String get manageFormatsText => 'The file types the project takes in, and as what.';
+
+  @override
+  String get managePresets => 'Transcode presets';
+
+  @override
+  String get managePresetsText => 'Outputs for transcoding and exports.';
+
+  @override
+  String get manageAdmin => 'Admin';
+
+  @override
+  String get manageDisabled => 'Disabled';
+
+  @override
+  String get manageActive => 'Active';
+
+  @override
+  String get manageNew => 'New';
+
+  @override
+  String get manageNewGroup => 'New group';
+
+  @override
+  String get manageNewField => 'New field';
+
+  @override
+  String get manageNewMetadataGroup => 'New metadata group';
+
+  @override
+  String get manageNewFormat => 'New format';
+
+  @override
+  String get manageNewPreset => 'New preset';
+
+  @override
+  String get manageEditPreset => 'Edit preset';
+
+  @override
+  String get manageName => 'Name';
+
+  @override
+  String get manageType => 'Type';
+
+  @override
+  String get manageExtension => 'Extension';
+
+  @override
+  String get manageDescription => 'Description';
+
+  @override
+  String get manageTitleField => 'Title';
+
+  @override
+  String get managePresetXml => 'Preset (XML)';
+
+  @override
+  String get manageRename => 'Rename';
+
+  @override
+  String get manageEnable => 'Enable';
+
+  @override
+  String get manageDisable => 'Disable';
+
+  @override
+  String manageDeleteTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get manageDeleteText => 'This cannot be undone.';
+
+  @override
+  String manageMembersOf(String group) {
+    return 'Members of $group';
+  }
+
+  @override
+  String get manageAddMember => 'Add a member';
+
+  @override
+  String get manageNoMembers => 'No members yet.';
+
+  @override
+  String get manageRemoveFromGroup => 'Remove from the group';
+
+  @override
+  String get manageGrantAccess => 'Grant access to';
+
+  @override
+  String get manageGroup => 'Group';
+
+  @override
+  String get manageUser => 'User';
+
+  @override
+  String get manageListItems => 'List items';
+
+  @override
+  String get manageAddItem => 'Add an item';
+
+  @override
+  String get manageAddField => 'Add a field';
+
+  @override
+  String get manageNoFields => 'No fields in this group.';
+
+  @override
+  String get manageEmpty => 'Nothing here yet.';
+
+  @override
+  String get manageNotAllowed => 'Only the project\'s owner and administrators can manage it.';
+
+  @override
+  String get manageSaved => 'Saved';
+
+  @override
+  String get manageOpen => 'Open Manage';
+
+  @override
+  String get manageCardText => 'Users, groups and permissions, the metadata schema, formats and transcode presets.';
+
+  @override
+  String get permRead => 'View';
+
+  @override
+  String get permWrite => 'Add';
+
+  @override
+  String get permEdit => 'Edit';
+
+  @override
+  String get permDelete => 'Delete';
+
+  @override
+  String get permDownload => 'Download';
+
+  @override
+  String get permDownloadProxy => 'Download proxy';
+
+  @override
+  String get permDownloadWatermark => 'Download with watermark';
+
+  @override
+  String get permRequest => 'Request';
+
+  @override
+  String get permArchive => 'Archive';
+
+  @override
+  String get permBroadcast => 'Broadcast';
+
+  @override
+  String get permAuthorize => 'Manage access';
+
+  @override
+  String get metaInteger => 'Whole number';
+
+  @override
+  String get metaDecimal => 'Decimal number';
+
+  @override
+  String get metaCheck => 'Check box';
+
+  @override
+  String get metaText => 'Text';
+
+  @override
+  String get metaDateTime => 'Date and time';
+
+  @override
+  String get metaList => 'List';
+
+  @override
+  String get metaMultiline => 'Text (several lines)';
+
+  @override
+  String get metaDate => 'Date';
+
+  @override
+  String get metaTime => 'Time';
+
+  @override
+  String get cloudResendInvitation => 'Resend invitation';
+
+  @override
+  String cloudInvitationResent(String email) {
+    return 'Invitation sent again to $email.';
+  }
+
+  @override
+  String get cloudMailTitle => 'Send invitations from your own mail server';
+
+  @override
+  String get cloudMailText =>
+      'Optional. Invitations are sent for you; set this only if they must come from your organisation\'s address.';
+
+  @override
+  String get cloudMailHost => 'SMTP host';
+
+  @override
+  String get cloudMailPort => 'Port';
+
+  @override
+  String get cloudMailEmail => 'Sender email';
+
+  @override
+  String get cloudMailPassword => 'SMTP password';
+
+  @override
+  String get cloudMailPasswordHint => 'The stored password is never shown.';
+
+  @override
+  String get cloudMailSave => 'Save mail settings';
+
+  @override
+  String get cloudMailSaved => 'Mail settings saved';
+
+  @override
+  String get cloudMailStored => 'A password is stored.';
+
+  @override
+  String get cloudMailNotStored => 'No password is stored.';
+
+  @override
+  String get cloudMailSetUp => 'Set up a mail server';
 }

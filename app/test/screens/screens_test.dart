@@ -30,7 +30,8 @@ Future<void> _font(String family, List<String> files) async {
   await loader.load();
 }
 
-Future<void> _loadFonts() async {
+/// The real fonts (San Francisco, Inter, the icon fonts), for pictures of the app.
+Future<void> loadScreenFonts() async {
   final flutterRoot =
       Platform.environment['FLUTTER_ROOT'] ?? File(Platform.resolvedExecutable).parent.parent.parent.parent.parent.path;
   const sf = ['/System/Library/Fonts/SFNS.ttf'];
@@ -83,7 +84,7 @@ FileLayout _layoutOf(String name) => switch (name) {
 
 void main() {
   setUpAll(() async {
-    if (_enabled) await _loadFonts();
+    if (_enabled) await loadScreenFonts();
     _out.createSync(recursive: true);
   });
 

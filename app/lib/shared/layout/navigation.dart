@@ -6,6 +6,7 @@ import '../ui/lucide_icons.dart';
 import '../../app/l10n.dart';
 import '../../domain/entities/activity.dart';
 import '../../features/activity/activity_controller.dart';
+import '../../features/cloud/cloud_account.dart';
 import '../../features/cloud/cloud_uploads.dart';
 import '../../features/settings/settings_controller.dart';
 
@@ -39,8 +40,9 @@ class NavDestination {
       : (route == '/' ? location == '/' : location == route || location.startsWith('$route/'));
 }
 
-/// The app's destinations, in order. Models only appear in developer mode.
-List<NavDestination> appDestinations(BuildContext context, {required bool developer}) {
+/// The app's destinations, in order. Models only appear in developer mode, Manage for the
+/// cloud project's owners and administrators ([manager]).
+List<NavDestination> appDestinations(BuildContext context, {required bool developer, bool manager = false}) {
   final l10n = context.l10n;
   return [
     NavDestination(route: '/', icon: LucideIcons.library, label: l10n.navLibrary, section: NavSection.library),
@@ -82,6 +84,14 @@ List<NavDestination> appDestinations(BuildContext context, {required bool develo
       tab: false,
       exact: true,
     ),
+    if (manager)
+      NavDestination(
+        route: '/manage',
+        icon: LucideIcons.slidersHorizontal,
+        label: l10n.navManage,
+        section: NavSection.cloud,
+        tab: false,
+      ),
     NavDestination(route: '/activity', icon: LucideIcons.activity, label: l10n.navActivity, section: NavSection.app),
     if (developer)
       NavDestination(route: '/models', icon: LucideIcons.cpu, label: l10n.navModels, section: NavSection.app),
@@ -127,6 +137,11 @@ final navBadgesProvider = Provider<Map<String, NavBadge>>((ref) {
     '/activity': NavBadge(count: running, alert: failed),
   };
 });
+
+/// Whether the signed-in person owns or administers the cloud project (Manage is theirs).
+final projectManagerProvider = Provider<bool>(
+  (ref) => const ['Owner', 'Admin'].contains(ref.watch(cloudAccountProvider.select((s) => s.project?.role))),
+);
 
 final developerModeProvider = Provider<bool>((ref) => ref.watch(settingsProvider.select((s) => s.developerMode)));
 

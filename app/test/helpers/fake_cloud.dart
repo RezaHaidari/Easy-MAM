@@ -60,6 +60,55 @@ class FakeCloud {
   ];
   final invitations = <Map<String, Object?>>[];
 
+  /// Manage (owners and admins): users, groups and their members, grants, the metadata
+  /// schema, formats, transcode presets, the invitation mail server.
+  final projectUsers = <Map<String, Object?>>[
+    {
+      'id_user': 1,
+      'username': 'reza',
+      'name': 'Reza',
+      'lastname': 'H',
+      'e_mail': 'reza@example.com',
+      'admin': true,
+      'active': true,
+    },
+    {
+      'id_user': 2,
+      'username': 'sam',
+      'name': 'Sam',
+      'lastname': '',
+      'e_mail': 'sam@example.com',
+      'admin': false,
+      'active': true,
+    },
+  ];
+  final groups = <Map<String, Object?>>[
+    {'id_group': 1, 'groupName': 'Editors', 'active': true, 'ad_group': false},
+  ];
+  final memberships = <(int, int)>[(1, 2)];
+  final grants = <Map<String, Object?>>[
+    {'id_authorization': 1, 'id_user': null, 'id_group': 1, 'canRead': true, 'canWrite': true},
+  ];
+  final metaFields = <Map<String, Object?>>[
+    {'id_metadata': 1, 'name': 'Reporter', 'metatype': 4},
+    {'id_metadata': 2, 'name': 'Desk', 'metatype': 6},
+  ];
+  final metaItems = <int, List<String>>{
+    2: ['News', 'Sport'],
+  };
+  final metaGroups = <Map<String, Object?>>[
+    {'id_metadata_group': 1, 'name': 'Story'},
+  ];
+  final metaRelations = <(int, int)>[(1, 1)];
+  final formats = <Map<String, Object?>>[
+    {'id_format': 1, 'format': '.mp4', 'type': 'Video', 'description': 'MPEG-4'},
+  ];
+  final presets = <Map<String, Object?>>[
+    {'id_transcode_preset': 1, 'title': 'H.264 1080p', 'preset_xml': '<preset container="mp4"/>'},
+  ];
+  Map<String, Object?>? mailSettings;
+  var _ids = 100;
+
   /// As the real server: the top's file list has every file of the project.
   bool topListsEverything = false;
 
@@ -516,6 +565,142 @@ class FakeCloud {
             'partCount': (size / partSize).ceil(),
             'expiresAtUtc': DateTime.now().toUtc().add(const Duration(hours: 1)).toIso8601String(),
           });
+        }
+      case ('GET', '/api/AdminPanel/getUserList'):
+        if (authorized()) send(projectUsers);
+      case ('GET', '/api/AdminPanel/getGroupList'):
+        if (authorized()) send(groups);
+      case ('POST', '/api/AdminPanel/createGroup' || '/api/AdminPanel/editGroup'):
+        if (authorized()) {
+          final b = (json()! as Map).cast<String, Object?>();
+          if (path.endsWith('createGroup')) {
+            groups.add({...b, 'id_group': ++_ids});
+          } else {
+            groups[groups.indexWhere((g) => g['id_group'] == b['id_group'])] = b;
+          }
+          send(1);
+        }
+      case ('POST', '/api/AdminPanel/deleteGroup'):
+        if (authorized()) {
+          groups.removeWhere((g) => '${g['id_group']}' == q['id_group']);
+          send(1);
+        }
+      case ('GET', '/api/AdminPanel/getUserGroupList'):
+        if (authorized()) {
+          send([
+            for (final (i, (g, u)) in memberships.indexed) {'id_user_group': i + 1, 'id_group': g, 'id_user': u},
+          ]);
+        }
+      case ('POST', '/api/AdminPanel/addUserToGroup' || '/api/AdminPanel/removeUserFromGroup'):
+        if (authorized()) {
+          final pair = (int.parse(q['id_group']!), int.parse(q['id_user']!));
+          path.endsWith('addUserToGroup') ? memberships.add(pair) : memberships.remove(pair);
+          send(1);
+        }
+      case ('GET', '/api/AdminPanel/getGeneralAuthorizationList'):
+        if (authorized()) send(grants);
+      case ('POST', '/api/AdminPanel/updateGeneralAuthorizationSettings'):
+        if (authorized()) {
+          for (final g in (json()! as List).cast<Map<String, Object?>>()) {
+            final at = grants.indexWhere(
+              (x) => g['id_group'] != null ? x['id_group'] == g['id_group'] : x['id_user'] == g['id_user'],
+            );
+            if (at < 0) {
+              grants.add({...g, 'id_authorization': ++_ids});
+            } else {
+              grants[at] = {...g, 'id_authorization': grants[at]['id_authorization']};
+            }
+          }
+          send(1);
+        }
+      case ('POST', '/api/AdminPanel/setInvitationMailSettings'):
+        if (authorized()) {
+          mailSettings = (json()! as Map).cast<String, Object?>();
+          send({'passwordConfigured': '${mailSettings!['password']}'.isNotEmpty});
+        }
+      case ('GET', '/api/Metadata/getMetadataList'):
+        if (authorized()) send(metaFields);
+      case ('POST', '/api/Metadata/addMetadata' || '/api/Metadata/editMetadata'):
+        if (authorized()) {
+          final b = (json()! as Map).cast<String, Object?>();
+          if (path.endsWith('addMetadata')) {
+            metaFields.add({...b, 'id_metadata': ++_ids});
+          } else {
+            metaFields[metaFields.indexWhere((f) => f['id_metadata'] == b['id_metadata'])] = b;
+          }
+          send(1);
+        }
+      case ('POST', '/api/Metadata/deleteMetadata'):
+        if (authorized()) {
+          metaFields.removeWhere((f) => '${f['id_metadata']}' == q['id_metadata']);
+          send(1);
+        }
+      case ('POST', '/api/Metadata/addMetadataListItem' || '/api/Metadata/removeMetadataListItem'):
+        if (authorized()) {
+          final items = metaItems.putIfAbsent(int.parse(q['id_metadata']!), () => []);
+          path.endsWith('addMetadataListItem') ? items.add(q['item']!) : items.remove(q['item']);
+          send(1);
+        }
+      case ('GET', '/api/Metadata/getMetadataItemList'):
+        if (authorized()) send(metaItems[int.tryParse(q['id_metadata'] ?? '')] ?? const <String>[]);
+      case ('GET', '/api/Metadata/getMetadataGroupList'):
+        if (authorized()) send(metaGroups);
+      case ('GET', '/api/Metadata/getMetadataGroupRelations'):
+        if (authorized()) {
+          send([
+            for (final (i, (g, f)) in metaRelations.indexed)
+              {'id_metadata_group_relation': i + 1, 'id_metadata_group': g, 'id_metadata': f},
+          ]);
+        }
+      case ('POST', '/api/Metadata/addMetadataGroup' || '/api/Metadata/editMetadataGroup'):
+        if (authorized()) {
+          final b = (json()! as Map).cast<String, Object?>();
+          if (path.endsWith('addMetadataGroup')) {
+            metaGroups.add({...b, 'id_metadata_group': ++_ids});
+          } else {
+            metaGroups[metaGroups.indexWhere((g) => g['id_metadata_group'] == b['id_metadata_group'])] = b;
+          }
+          send(1);
+        }
+      case ('POST', '/api/Metadata/deleteMetadataGroup'):
+        if (authorized()) {
+          metaGroups.removeWhere((g) => '${g['id_metadata_group']}' == q['id_metadata_group']);
+          send(1);
+        }
+      case ('POST', '/api/Metadata/addMetadataToGroup' || '/api/Metadata/removeMetadataFromGroup'):
+        if (authorized()) {
+          final pair = (int.parse(q['id_metadata_group']!), int.parse(q['id_metadata']!));
+          path.endsWith('addMetadataToGroup') ? metaRelations.add(pair) : metaRelations.remove(pair);
+          send(1);
+        }
+      case ('GET', '/api/Metadata/getSupportedFormats'):
+        if (authorized()) send(formats);
+      case ('POST', '/api/Metadata/addSupportedFormat'):
+        if (authorized()) {
+          formats.add({...(json()! as Map).cast<String, Object?>(), 'id_format': ++_ids});
+          send(1);
+        }
+      case ('POST', '/api/Metadata/deleteSupportedFormat'):
+        if (authorized()) {
+          formats.removeWhere((f) => '${f['id_format']}' == q['id_format']);
+          send(1);
+        }
+      case ('GET', '/api/Transcode/getTranscodePresetList'):
+        if (authorized()) send(presets);
+      case ('POST', '/api/Transcode/addTranscodePreset' || '/api/Transcode/editTranscodePreset'):
+        if (authorized()) {
+          final b = (json()! as Map).cast<String, Object?>();
+          if (path.endsWith('addTranscodePreset')) {
+            presets.add({...b, 'id_transcode_preset': ++_ids});
+          } else {
+            presets[presets.indexWhere((p) => p['id_transcode_preset'] == b['id_transcode_preset'])] = b;
+          }
+          send(1);
+        }
+      case ('POST', '/api/Transcode/deleteTranscodePreset'):
+        if (authorized()) {
+          presets.removeWhere((p) => '${p['id_transcode_preset']}' == q['id_transcode_preset']);
+          send(1);
         }
       case ('PUT', final p) when p.startsWith('/storage/'):
         stored[p] = utf8.encode(body);

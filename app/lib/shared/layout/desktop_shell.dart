@@ -94,7 +94,7 @@ class DesktopShellState extends ConsumerState<DesktopShell> {
   Widget build(BuildContext context) {
     final c = context.mam;
     final developer = ref.watch(developerModeProvider);
-    final destinations = appDestinations(context, developer: developer);
+    final destinations = appDestinations(context, developer: developer, manager: ref.watch(projectManagerProvider));
     final selected = destinationOf(destinations, widget.location);
     final width = MediaQuery.sizeOf(context).width;
     final showSidebar = _sidebarShown(width);

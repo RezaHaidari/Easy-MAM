@@ -16,6 +16,7 @@ import '../features/models/models_page.dart';
 import '../features/search/search_page.dart';
 import '../features/settings/settings_controller.dart';
 import '../features/setup/setup_page.dart';
+import '../features/manage/manage_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/workspace/workspace_page.dart';
 import '../shared/widgets/app_shell.dart';
@@ -85,6 +86,7 @@ GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
           path: '/cloud/recycle',
           pageBuilder: (context, state) => const NoTransitionPage(child: CloudRecyclePage()),
         ),
+        GoRoute(path: '/manage', pageBuilder: (context, state) => _detailPage(state, const ManagePage())),
         GoRoute(
           path: '/models',
           // Developer mode only.

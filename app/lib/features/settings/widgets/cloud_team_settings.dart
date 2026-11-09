@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../data/cloud/cloud_api_features.dart';
+import '../../../data/cloud/cloud_api_manage.dart';
 import '../../../data/cloud/cloud_client.dart';
 import '../../../data/cloud/cloud_models.dart';
 import '../../../domain/entities/app_settings.dart';
@@ -310,6 +311,27 @@ class _CloudTeamSettingsState extends ConsumerState<CloudTeamSettings> {
     await _load();
   }
 
+  /// Invites again (the server sends a fresh email for the same address and role).
+  Future<void> _resend(CloudInvitation i) async {
+    final l10n = context.l10n;
+    setState(() => _busy = true);
+    try {
+      final again = await ref.read(cloudApiProvider).invite(i.email, i.role);
+      if (mounted) {
+        _say(
+          context,
+          again.mailSent == false && again.url != null
+              ? l10n.cloudInviteNoMail(i.email)
+              : l10n.cloudInvitationResent(i.email),
+        );
+      }
+      if (again.mailSent == false && again.url != null) await Clipboard.setData(ClipboardData(text: again.url!));
+    } on CloudException catch (e) {
+      if (mounted) _say(context, e.message);
+    }
+    await _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -445,6 +467,7 @@ class _CloudTeamSettingsState extends ConsumerState<CloudTeamSettings> {
                     tooltip: l10n.cloudMemberManage,
                     icon: const Icon(Icons.more_horiz_rounded),
                     itemBuilder: (context) => [
+                      NativeMenuItem(value: 2, icon: LucideIcons.send, label: l10n.cloudResendInvitation),
                       if (i.url != null) NativeMenuItem(value: 0, icon: Icons.link_rounded, label: l10n.shareCopy),
                       NativeMenuItem(
                         value: 1,
@@ -454,6 +477,10 @@ class _CloudTeamSettingsState extends ConsumerState<CloudTeamSettings> {
                       ),
                     ],
                     onSelected: (v) {
+                      if (v == 2) {
+                        unawaited(_resend(i));
+                        return;
+                      }
                       if (v == 0) {
                         unawaited(Clipboard.setData(ClipboardData(text: i.url!)));
                         _say(context, l10n.shareCopied);
@@ -473,6 +500,124 @@ class _CloudTeamSettingsState extends ConsumerState<CloudTeamSettings> {
               ),
             ),
         const SizedBox(height: Gap.sm),
+      ],
+    );
+  }
+}
+
+/// Optional: the project's own SMTP server for invitation emails (the service sends them
+/// otherwise). Folded away, as most teams never need it; the stored password is never shown.
+class CloudMailSettings extends ConsumerStatefulWidget {
+  const CloudMailSettings({super.key});
+
+  @override
+  ConsumerState<CloudMailSettings> createState() => _CloudMailSettingsState();
+}
+
+class _CloudMailSettingsState extends ConsumerState<CloudMailSettings> {
+  final _host = TextEditingController();
+  final _port = TextEditingController(text: '587');
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  var _open = false;
+  var _busy = false;
+  bool? _stored;
+
+  @override
+  void dispose() {
+    for (final c in [_host, _port, _email, _password]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final l10n = context.l10n;
+    final port = int.tryParse(_port.text.trim());
+    if (_host.text.trim().isEmpty || port == null || _email.text.trim().isEmpty || _password.text.isEmpty) return;
+    setState(() => _busy = true);
+    try {
+      final stored = await ref
+          .read(cloudApiProvider)
+          .setInvitationMailSettings(host: _host.text, port: port, email: _email.text, password: _password.text);
+      if (mounted) {
+        setState(() => _stored = stored);
+        _say(context, l10n.cloudMailSaved);
+      }
+    } on CloudException catch (e) {
+      if (mounted) _say(context, e.message);
+    } finally {
+      _password.clear();
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final c = context.mam;
+    Widget field(TextEditingController controller, String label, {bool secret = false, TextInputType? type}) =>
+        TextField(
+          controller: controller,
+          obscureText: secret,
+          keyboardType: type,
+          autofillHints: secret ? const [AutofillHints.newPassword] : null,
+          decoration: InputDecoration(labelText: label, isDense: true, border: const OutlineInputBorder()),
+        );
+    return SectionCard(
+      title: l10n.cloudMailTitle,
+      description: l10n.cloudMailText,
+      children: [
+        if (!_open)
+          Padding(
+            padding: const EdgeInsets.all(Gap.md),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: MamButton(
+                icon: LucideIcons.mail,
+                label: l10n.cloudMailSetUp,
+                onPressed: () => setState(() => _open = true),
+              ),
+            ),
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.all(Gap.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(flex: 3, child: field(_host, l10n.cloudMailHost)),
+                    const SizedBox(width: Gap.md),
+                    Expanded(child: field(_port, l10n.cloudMailPort, type: TextInputType.number)),
+                  ],
+                ),
+                const SizedBox(height: Gap.md),
+                field(_email, l10n.cloudMailEmail, type: TextInputType.emailAddress),
+                const SizedBox(height: Gap.md),
+                field(_password, l10n.cloudMailPassword, secret: true),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.cloudMailPasswordHint,
+                  style: TextStyle(color: c.fgFaint, fontSize: MamType.xs),
+                ),
+                const SizedBox(height: Gap.md),
+                Row(
+                  children: [
+                    MamButton.primary(label: l10n.cloudMailSave, onPressed: _busy ? null : () => unawaited(_save())),
+                    if (_stored != null) ...[
+                      const SizedBox(width: Gap.md),
+                      Text(
+                        _stored! ? l10n.cloudMailStored : l10n.cloudMailNotStored,
+                        style: TextStyle(color: c.fgFaint, fontSize: MamType.xs),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
       ],
     );
   }
