@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
+import 'lucide_icons.dart';
 
 /// Looks of [MamButton], as on the web (`components/ui/button.tsx`).
 enum MamButtonVariant {
@@ -188,10 +189,13 @@ class _MamButtonState extends State<MamButton> {
       padding: padding,
       decoration: BoxDecoration(
         color: bg,
-        gradient: gloss,
         borderRadius: BorderRadius.circular(MamRadius.button),
         boxShadow: enabled ? shadow : const [],
       ),
+      // (Over the fill: a decoration's gradient would replace its colour.)
+      foregroundDecoration: gloss == null
+          ? null
+          : BoxDecoration(gradient: gloss, borderRadius: BorderRadius.circular(MamRadius.button)),
       child: content,
     );
     button = Opacity(opacity: enabled ? 1 : 0.4, child: button);
@@ -260,7 +264,7 @@ class MamSplitButton extends StatelessWidget {
                 onTap: onPressed == null ? null : () => onMenu(chevron),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: c.primaryFg),
+                  child: Icon(LucideIcons.chevronDown, size: 14, color: c.primaryFg),
                 ),
               ),
             ),
