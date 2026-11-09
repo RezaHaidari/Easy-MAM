@@ -13,6 +13,7 @@ import '../../../shared/layout/breakpoints.dart';
 import '../cloud_asset_details.dart';
 import 'mark_timeline.dart';
 import '../../../shared/ui/ui.dart';
+import '../cloud_exports.dart';
 
 /// Markers are amber flags, trims blue bars (as on the web).
 const markerColor = StatusPalette.warning;
@@ -245,6 +246,9 @@ Future<void> runMarkAction(
     case MarkAction.newAsset:
       final error = await details.assetFromTrim(m);
       messenger.showSnackBar(SnackBar(content: Text(error ?? l10n.markNewAssetStarted(m.name))));
+    case MarkAction.exportFile || MarkAction.exportAsset:
+      if (!context.mounted) return;
+      unawaited(exportTrim(context, ref, assetId: assetId, mark: m, asAsset: action == MarkAction.exportAsset));
     case MarkAction.delete:
       if (!context.mounted) return;
       final ok = await confirmAction(
@@ -262,7 +266,7 @@ Future<void> runMarkAction(
 enum _MarkFilter { all, markers, trims }
 
 /// What can be done with a marker or trim (the list's menu, the timeline's).
-enum MarkAction { go, goOut, edit, copy, newAsset, delete }
+enum MarkAction { go, goOut, edit, copy, newAsset, exportFile, exportAsset, delete }
 
 /// The markers and trims of a cloud video: found by name, note or timecode, filtered by kind;
 /// a tap goes there (a trim plays its range), the menu edits, copies or deletes.
@@ -398,6 +402,10 @@ class _MarksPanelState extends ConsumerState<MarksPanel> {
       NativeMenuItem(value: MarkAction.copy, icon: Icons.content_copy_rounded, label: l10n.copyTimecode),
       if (!m.marker)
         NativeMenuItem(value: MarkAction.newAsset, icon: Icons.library_add_outlined, label: l10n.markNewAsset),
+      if (!m.marker)
+        NativeMenuItem(value: MarkAction.exportFile, icon: Icons.file_download_outlined, label: l10n.exportAsFile),
+      if (!m.marker)
+        NativeMenuItem(value: MarkAction.exportAsset, icon: Icons.movie_creation_outlined, label: l10n.exportAsAsset),
       NativeMenu.divider,
       NativeMenuItem(
         value: MarkAction.delete,

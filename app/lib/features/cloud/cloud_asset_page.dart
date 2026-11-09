@@ -24,6 +24,8 @@ import 'widgets/cloud_share.dart';
 import 'widgets/cloud_widgets.dart';
 import '../../shared/ui/ui.dart';
 import 'widgets/cloud_collection_panels.dart';
+import 'cloud_clipboard.dart' show refreshCloudFrom;
+import '../../data/cloud/cloud_api_features.dart';
 
 enum _Download { original, preview, library }
 
@@ -195,7 +197,10 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> {
                 MamTab(label: l10n.cloudTabMarks),
                 MarksPanel(assetId: asset.id, fps: asset.fps, duration: duration, player: player),
               ),
-            (MamTab(label: l10n.cloudTabInfo), _Info(asset: asset, local: local, onOpenLocal: _openLocal)),
+            (
+              MamTab(label: l10n.cloudTabInfo),
+              _Info(asset: asset, local: local, onOpenLocal: _openLocal, onSaved: () => unawaited(_load())),
+            ),
             (MamTab(label: l10n.cloudTabMetadata), MetadataPanel(assetId: asset.id)),
             (MamTab(label: l10n.cloudTabTags), TagsPanel(assetId: asset.id)),
             (MamTab(label: l10n.collectionTab), CollectionPanel(assetId: asset.id, player: player)),
@@ -272,10 +277,13 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> {
 }
 
 class _Info extends ConsumerWidget {
-  const _Info({required this.asset, required this.local, required this.onOpenLocal});
+  const _Info({required this.asset, required this.local, required this.onOpenLocal, required this.onSaved});
   final CloudAsset asset;
   final bool local;
   final VoidCallback onOpenLocal;
+
+  /// The name or description was changed (the page reads the asset again).
+  final VoidCallback onSaved;
 
   static String _kind(BuildContext context, CloudMediaKind kind) => switch (kind) {
     CloudMediaKind.video => context.l10n.kindVideo,
@@ -331,11 +339,86 @@ class _Info extends ConsumerWidget {
               ],
             ),
           ),
-        if (asset.description.isNotEmpty) ...[
-          const SizedBox(height: Gap.sm),
-          Text(asset.description, style: theme.textTheme.bodyMedium),
-        ],
+        const SizedBox(height: Gap.md),
+        _NameEditor(key: ValueKey(asset.id), asset: asset, onSaved: onSaved),
       ],
+    );
+  }
+}
+
+/// The asset's name and description, edited in place and saved together.
+class _NameEditor extends ConsumerStatefulWidget {
+  const _NameEditor({super.key, required this.asset, required this.onSaved});
+  final CloudAsset asset;
+  final VoidCallback onSaved;
+
+  @override
+  ConsumerState<_NameEditor> createState() => _NameEditorState();
+}
+
+class _NameEditorState extends ConsumerState<_NameEditor> {
+  late final _name = TextEditingController(text: widget.asset.name);
+  late final _description = TextEditingController(text: widget.asset.description);
+  var _busy = false;
+
+  bool get _changed => _name.text.trim() != widget.asset.name || _description.text.trim() != widget.asset.description;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _description.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final l10n = context.l10n;
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(cloudApiProvider)
+          .renameAsset(widget.asset.id, _name.text.trim(), description: _description.text.trim());
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.cloudSaved)));
+        refreshCloudFrom(ref);
+        widget.onSaved();
+      }
+    } on CloudException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return ListenableBuilder(
+      listenable: Listenable.merge([_name, _description]),
+      builder: (context, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MamField(
+            label: l10n.cloudRename,
+            labelWidth: 110,
+            child: TextField(controller: _name),
+          ),
+          const SizedBox(height: Gap.sm),
+          MamField(
+            label: l10n.cloudDescription,
+            labelWidth: 110,
+            child: TextField(controller: _description, minLines: 2, maxLines: 6),
+          ),
+          const SizedBox(height: Gap.sm),
+          Align(
+            alignment: Alignment.centerRight,
+            child: MamButton.primary(
+              label: l10n.save,
+              size: MamButtonSize.sm,
+              onPressed: _busy || !_changed || _name.text.trim().isEmpty ? null : () => unawaited(_save()),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

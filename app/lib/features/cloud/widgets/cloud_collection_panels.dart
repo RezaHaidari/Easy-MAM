@@ -213,7 +213,9 @@ class _VersionsPanelState extends ConsumerState<VersionsPanel> {
     final c = context.mam;
     final versions = _versions;
     if (_error != null) {
-      return Center(child: Text(_error!, style: TextStyle(color: c.danger)));
+      return Center(
+        child: Text(_error!, style: TextStyle(color: c.danger)),
+      );
     }
     if (versions == null) return const Center(child: CircularProgressIndicator());
     if (versions.isEmpty) {

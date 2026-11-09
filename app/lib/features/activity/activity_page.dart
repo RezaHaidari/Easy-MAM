@@ -17,8 +17,10 @@ import 'widgets/engine_log_view.dart';
 import 'widgets/file_history_view.dart';
 import 'widgets/overview_view.dart';
 import '../../shared/ui/ui.dart';
+import '../cloud/cloud_account.dart';
+import 'widgets/cloud_jobs_view.dart';
 
-enum _Tab { overview, processes, engine }
+enum _Tab { overview, processes, engine, cloudJobs, cloudHistory }
 
 /// What was done to each file (everyone), or in developer mode every process the app
 /// ran, step by step, plus the raw engine log.
@@ -92,6 +94,8 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
     final records = state.records;
     final selected = _selectedId == null ? null : state.byId(_selectedId!);
     final canClear = records.any((r) => !r.isRunning);
+    // Signed in to Easy MAM Cloud: its processing jobs and history too.
+    final cloud = ref.watch(cloudAccountProvider.select((a) => a.signedIn));
 
     // Everyone but developers: what was done to each file, without logs or model names.
     if (!settings.developerMode) {
@@ -120,17 +124,24 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
                 segments: [
                   MamSegment(value: _Tab.overview, icon: Icons.insights_rounded, label: l10n.activityTabOverview),
                   MamSegment(value: _Tab.processes, icon: Icons.history_rounded, label: l10n.activityTabHistory),
+                  if (cloud) ...[
+                    MamSegment(value: _Tab.cloudJobs, icon: Icons.cloud_sync_outlined, label: l10n.jobsTab),
+                    MamSegment(value: _Tab.cloudHistory, icon: Icons.manage_history_rounded, label: l10n.historyTab),
+                  ],
                 ],
-                selected: _tab == _Tab.overview ? _Tab.overview : _Tab.processes,
+                selected: _tab == _Tab.engine || (!cloud && _tab.index > 2) ? _Tab.processes : _tab,
                 onChanged: (s) => setState(() => _tab = s),
               ),
             ),
           ),
           const Divider(height: 1),
           Expanded(
-            child: _tab == _Tab.overview
-                ? const OverviewView()
-                : FileHistoryList(records: records, now: _now, openPath: widget.videoPath),
+            child: switch (_tab) {
+              _Tab.overview => const OverviewView(),
+              _Tab.cloudJobs when cloud => const CloudJobsView(),
+              _Tab.cloudHistory when cloud => const CloudHistoryView(),
+              _ => FileHistoryList(records: records, now: _now, openPath: widget.videoPath),
+            },
           ),
         ],
       );
@@ -204,8 +215,16 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
                         label: l10n.activityTabProcesses,
                       ),
                       MamSegment(value: _Tab.engine, icon: Icons.terminal_rounded, label: l10n.activityTabEngineLog),
+                      if (cloud) ...[
+                        MamSegment(value: _Tab.cloudJobs, icon: Icons.cloud_sync_outlined, label: l10n.jobsTab),
+                        MamSegment(
+                          value: _Tab.cloudHistory,
+                          icon: Icons.manage_history_rounded,
+                          label: l10n.historyTab,
+                        ),
+                      ],
                     ],
-                    selected: _tab,
+                    selected: !cloud && _tab.index > 2 ? _Tab.processes : _tab,
                     onChanged: (s) => setState(() => _tab = s),
                   ),
                 ),
@@ -229,6 +248,8 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
         Expanded(
           child: switch (_tab) {
             _Tab.overview => const OverviewView(),
+            _Tab.cloudJobs when cloud => const CloudJobsView(),
+            _Tab.cloudHistory when cloud => const CloudHistoryView(),
             _Tab.engine => Padding(
               padding: const EdgeInsets.only(top: Gap.lg),
               child: EngineLogView(
@@ -236,7 +257,8 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
                 onClear: () => ref.read(activityProvider.notifier).clearEngineLog(),
               ),
             ),
-            _Tab.processes => LayoutBuilder(
+            // (The cloud's tabs, signed out: the processes.)
+            _Tab.processes || _Tab.cloudJobs || _Tab.cloudHistory => LayoutBuilder(
               builder: (context, c) {
                 final list = Padding(
                   padding: const EdgeInsets.only(top: Gap.lg),

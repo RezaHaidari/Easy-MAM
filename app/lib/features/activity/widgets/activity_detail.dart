@@ -6,7 +6,6 @@ import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../core/formatters.dart';
 import '../../../domain/entities/activity.dart';
-import '../../../shared/widgets/pill.dart';
 import '../activity_text.dart';
 import 'log_line.dart';
 import '../../../shared/ui/ui.dart';
