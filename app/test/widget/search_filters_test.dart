@@ -47,6 +47,8 @@ void main() {
         scrollable: find.descendant(of: panel, matching: find.byType(Scrollable)).first,
       );
       final script = find.ancestor(of: find.text('Script (described)'), matching: find.byType(Row)).first;
+    await tester.drag(find.descendant(of: panel, matching: find.byType(Scrollable)).first, const Offset(0, -150));
+    await settle(tester, steps: 30); // (past the bounce)
       await tester.tap(find.descendant(of: script, matching: find.text('Yes')));
       await settle(tester, steps: 5);
       expect(query(), 'res:4k dur:>600 has:script');

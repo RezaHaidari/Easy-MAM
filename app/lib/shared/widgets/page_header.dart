@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
 import '../layout/breakpoints.dart';
+import '../layout/desktop_shell.dart' show ShellChrome;
 
-/// Title row used at the top of every page.
+/// Title row used at the top of every page. In Mac and iPad windows (with the toolbar and
+/// the sidebar, which already say where you are) only the page's buttons show, on a slim
+/// row, so the content gets the room.
 class PageHeader extends StatelessWidget {
   const PageHeader({super.key, required this.title, this.subtitle, this.actions = const [], this.leading});
 
@@ -14,6 +17,29 @@ class PageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (ShellChrome.hasToolbar(context)) {
+      // (The title stays for screen readers.)
+      final named = Semantics(header: true, label: title, child: const SizedBox.shrink());
+      if (actions.isEmpty && leading == null) return SizedBox(height: Gap.sm, child: named);
+      return Padding(
+        padding: EdgeInsets.fromLTRB(context.gutter, Gap.sm, context.gutter, Gap.sm),
+        child: Row(
+          children: [
+            named,
+            if (leading != null) ...[leading!, const SizedBox(width: Gap.sm)],
+            Expanded(
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: Gap.sm,
+                runSpacing: Gap.sm,
+                children: actions,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     final theme = Theme.of(context);
     final compact = WindowSize.of(context).isCompact;
     final heading = Column(

@@ -5,6 +5,7 @@ import 'package:easy_mam/data/cloud/cloud_client.dart';
 import 'package:easy_mam/domain/entities/app_settings.dart';
 import 'package:easy_mam/features/cloud/cloud_account.dart';
 import 'package:easy_mam/features/cloud/cloud_sign_in.dart';
+import 'package:easy_mam/features/manage/manage_page.dart';
 import 'package:easy_mam/features/settings/settings_page.dart';
 import 'package:easy_mam/shared/ui/mam_dialog.dart';
 
@@ -72,7 +73,7 @@ void main() {
       await wait(tester, () => find.text('Manage').evaluate().isNotEmpty);
       await tester.tap(find.text('Manage'));
       await wait(tester, () => find.text('Sam').evaluate().isNotEmpty);
-      expect(find.text('Manage project'), findsOneWidget);
+      expect(find.byType(ManagePage), findsOneWidget);
       expect(find.text('Reza H'), findsOneWidget);
 
       // Groups: a new one, then a member added to Editors.
@@ -139,7 +140,7 @@ void main() {
         'status': 'Pending',
         'mailSent': true,
       });
-      GoRouter.of(tester.element(find.text('Manage project'))).go('/settings');
+      GoRouter.of(tester.element(find.byType(ManagePage))).go('/settings');
       await frames(tester);
       await tester.tap(find.descendant(of: find.byType(SettingsPage), matching: find.text('Cloud')).first);
       await wait(tester, () => find.text('Invitations (1)').evaluate().isNotEmpty);

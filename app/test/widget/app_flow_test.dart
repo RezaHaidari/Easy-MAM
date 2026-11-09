@@ -9,6 +9,7 @@ import 'package:easy_mam/features/library/library_controller.dart';
 import 'package:easy_mam/features/script/widgets/insight_panels.dart';
 import 'package:easy_mam/features/script/widgets/keywords_panel.dart';
 import 'package:easy_mam/features/search/widgets/search_field.dart';
+import 'package:easy_mam/features/search/widgets/search_filters.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -117,7 +118,7 @@ void main() {
     await settle(tester, steps: 60);
     await tester.tap(find.text('Search').first);
     await settle(tester, steps: 25);
-    expect(find.textContaining('analysed'), findsOneWidget);
+    expect(find.byType(SearchFilterPanel), findsOneWidget); // the search page (titles are in the sidebar)
 
     await tester.enterText(
       find.descendant(of: find.byType(LibrarySearchField), matching: find.byType(TextField)),
