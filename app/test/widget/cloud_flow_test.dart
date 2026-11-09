@@ -9,11 +9,13 @@ import 'package:easy_mam/features/cloud/cloud_account.dart';
 import 'package:easy_mam/features/cloud/cloud_sign_in.dart';
 import 'package:easy_mam/features/cloud/cloud_uploads.dart';
 import 'package:easy_mam/features/library/library_controller.dart';
+import 'package:easy_mam/shared/ui/mam_dialog.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+
 
 import '../helpers/fake_cloud.dart';
 import '../helpers/fakes.dart';
@@ -124,59 +126,62 @@ void main() {
     expect(find.byIcon(Icons.cloud_done_rounded), findsOneWidget); // the card's badge
 
     // Its menu now offers the cloud copy.
-    await tester.tap(find.text('beach.mp4'), buttons: kSecondaryButton);
+    // (The first: the card; the upload tray lists it too.)
+    await tester.tap(find.text('beach.mp4').first, buttons: kSecondaryButton);
     await frames(tester);
     expect(find.text('Show in Cloud'), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape); // closes the menu
     await frames(tester);
 
     // Uploads page: the finished upload and where it went.
-    unawaited(GoRouter.of(tester.element(find.text('beach.mp4'))).push('/cloud/uploads'));
+    unawaited(GoRouter.of(tester.element(find.text('beach.mp4').first)).push('/cloud/uploads'));
     await frames(tester);
     expect(find.text('Uploads'), findsWidgets);
-    expect(find.textContaining('In the cloud · ${CloudUploads.defaultBin}'), findsOneWidget);
+    expect(find.text('Done'), findsOneWidget);
+    expect(find.text(CloudUploads.defaultBin), findsWidgets);
 
     // Settings: the account, its project and storage.
     GoRouter.of(tester.element(find.text('Uploads').first)).go('/settings');
     await frames(tester);
     // ignore: avoid_print
-    await tester.tap(find.text('Cloud').last); // its settings tab
-    await frames(tester);
-    expect(find.text('Reza H'), findsOneWidget);
-    expect(find.textContaining('Newsroom · Owner'), findsOneWidget);
+    // Plan & billing first, as on the web: the plan, storage and seats, the license.
+    await wait(tester, () => find.text('Current plan').evaluate().isNotEmpty);
+    expect(find.text('LIC-2041'), findsOneWidget);
+    expect(find.textContaining(formatBytes(25 << 30)), findsWidgets);
     expect(c.read(cloudAccountProvider).quota?.capacityBytes, 100 << 30);
-    final storage = find.text('${formatBytes(25 << 30)} of ${formatBytes(100 << 30)} used');
-    await tester.scrollUntilVisible(storage, 200, scrollable: find.byType(Scrollable).first);
-    expect(storage, findsOneWidget);
 
-    // Uploads: the default folder; the plan and license; the members (an owner manages them).
+    // Preferences: the account, the default upload folder, the connection.
+    await tester.tap(find.text('Preferences').first);
+    await frames(tester);
+    expect(find.text('Reza H'), findsWidgets);
+    expect(find.textContaining('Newsroom · Owner'), findsOneWidget);
     expect(find.text('Default upload folder'), findsOneWidget);
-    expect(find.text(AppSettings.defaultUploadFolder), findsOneWidget);
-    await wait(tester, () => find.textContaining('Active · until').evaluate().isNotEmpty);
-    expect(find.textContaining('Active · until'), findsOneWidget);
+    expect(find.text(AppSettings.defaultUploadFolder), findsWidgets);
+
+    // Members (an owner manages them): a role changed, an invitation sent.
+    await tester.tap(find.text('Members').first);
     await wait(tester, () => find.text('Sam').evaluate().isNotEmpty);
-    await tester.scrollUntilVisible(find.text('Sam'), 200, scrollable: find.byType(Scrollable).first);
-    expect(find.text('Reza H (you)'), findsOneWidget);
-    await tester.tap(find.byTooltip('Manage').first);
+    await tester.tap(find.byTooltip('Manage sam@example.com'));
     await frames(tester);
     await tester.tap(find.text('Make Admin'));
     await frames(tester);
-    await tester.tap(find.text('Change').last);
+    await tester.tap(find.text('Change role').last);
     await wait(tester, () => cloud.members.last['role'] == 'Admin');
-    await wait(tester, () => find.text('Admin').evaluate().isNotEmpty);
-    expect(find.text('Admin'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Invite'));
+    await tester.pump(const Duration(seconds: 5)); // its toast goes
     await frames(tester);
-    await tester.enterText(find.widgetWithText(TextField, 'Email address'), 'new@example.com');
+    await tester.tap(find.text('Invite member'));
+    await frames(tester);
+    await tester.enterText(find.descendant(of: find.byType(MamDialog), matching: find.byType(TextField)).first, 'new@example.com');
     await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Send invitation'));
+    await tester.tap(find.text('Send invitation'));
     await wait(tester, () => cloud.invitations.isNotEmpty);
-    await wait(tester, () => find.text('Invitations (1)').evaluate().isNotEmpty);
+    await wait(tester, () => find.text('new@example.com').evaluate().isNotEmpty);
     await frames(tester); // the dialog closes
     expect(cloud.invitations.single['role'], 'User');
-    expect(find.text('new@example.com'), findsOneWidget);
-    expect(find.text('Invitations (1)'), findsOneWidget);
+    expect(find.text('Invitation sent.'), findsOneWidget);
 
+    await tester.tap(find.text('Preferences').first);
+    await frames(tester);
     // Check connection: each service with its request; a failing one is named.
     await tester.scrollUntilVisible(find.text('Check connection'), -200, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Check connection'));

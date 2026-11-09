@@ -457,9 +457,17 @@ class ProjectQuota {
     this.canUpload = true,
     this.licenseMode = '',
     this.licenseStatus = '',
+    this.reservedBytes = 0,
+    this.pendingInvitations = 0,
+    this.allocatedUsers = 0,
+    this.canInvite = true,
   });
 
   factory ProjectQuota.fromJson(JsonMap j) => ProjectQuota(
+    reservedBytes: _int(j['storageReservedBytes']),
+    pendingInvitations: _int(j['pendingInvitationCount']),
+    allocatedUsers: _int(j['allocatedUserCount']),
+    canInvite: j['canInviteUser'] != false,
     capacityBytes: (j['storageCapacityBytes'] as num?)?.toInt(),
     usedBytes: _int(j['storageUsedBytes']),
     remainingBytes: (j['storageRemainingBytes'] as num?)?.toInt(),
@@ -479,6 +487,14 @@ class ProjectQuota {
   final bool canUpload;
   final String licenseMode;
   final String licenseStatus;
+
+  /// Set aside for uploads in progress.
+  final int reservedBytes;
+  final int pendingInvitations;
+
+  /// Seats taken (members and pending invitations).
+  final int allocatedUsers;
+  final bool canInvite;
 }
 
 /// The person's EMS Store plan (from their licenses).
@@ -560,9 +576,19 @@ class CloudInvitation {
 
 /// The project's license as the server sees it.
 class CloudLicense {
-  const CloudLicense({required this.status, this.expiresAt, this.message, this.linked = false, this.lastError});
+  const CloudLicense({
+    required this.status,
+    this.expiresAt,
+    this.message,
+    this.linked = false,
+    this.lastError,
+    this.licenseId,
+    this.lastCheckedAt,
+  });
 
   factory CloudLicense.fromJson(JsonMap j) => CloudLicense(
+    licenseId: j['licenseId'] as String?,
+    lastCheckedAt: DateTime.tryParse(_str(j['lastCheckedAt'])),
     status: _str(j['status']),
     expiresAt: DateTime.tryParse(_str(j['expiresAt'])),
     message: j['message'] as String?,
@@ -575,6 +601,10 @@ class CloudLicense {
   final String? message;
   final bool linked;
   final String? lastError;
+
+  /// The License Manager's license (null for the default trial).
+  final String? licenseId;
+  final DateTime? lastCheckedAt;
 }
 
 // ---- an asset's details --------------------------------------------------------------------
