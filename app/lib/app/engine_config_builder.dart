@@ -70,7 +70,10 @@ class EngineConfigBuilder {
         transcriber: _modelRef(settings, ModelRole.transcriber),
         segmenter: _modelRef(settings, ModelRole.segmenter),
       ),
-      pipeline: deepMerge(pipelineDefaults, settings.pipeline),
+      // No proxies without on-device processing (they are made while indexing).
+      pipeline: settings.localProcessingOn
+          ? deepMerge(pipelineDefaults, settings.pipeline)
+          : withJsonPath(deepMerge(pipelineDefaults, settings.pipeline), 'indexing.proxy.enabled', false),
     );
   }
 }

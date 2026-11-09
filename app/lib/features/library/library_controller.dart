@@ -193,6 +193,12 @@ class LibraryController extends Notifier<LibraryState> {
       }
     });
     final store = ref.read(libraryRepositoryProvider).items;
+    // Turned on in Settings: the work waiting for it starts.
+    ref.listen(settingsProvider.select((s) => (s.localAiOn, s.localProcessingOn)), (_, _) {
+      ensurePosters();
+      unawaited(ensureProxies());
+      resumePending();
+    });
     Future.microtask(() {
       if (!ref.mounted) return;
       // Videos indexed before proxies existed (or while they were off) get one now.
@@ -286,7 +292,12 @@ class LibraryController extends Notifier<LibraryState> {
   }
 
   bool get proxiesEnabled =>
-      asBoolOr(ref.read(settingsProvider.notifier).pipelineValue('indexing.proxy.enabled'), true);
+      _processing && asBoolOr(ref.read(settingsProvider.notifier).pipelineValue('indexing.proxy.enabled'), true);
+
+  /// On-device AI (indexing, descriptions) and processing (thumbnails, proxies): off by
+  /// default, the app working fully in the cloud as the web does.
+  bool get _ai => ref.read(settingsProvider).localAiOn;
+  bool get _processing => ref.read(settingsProvider).localProcessingOn;
 
   /// Build proxies for indexed videos that have not been checked with proxies on.
   Future<void> ensureProxies() async {
@@ -382,7 +393,7 @@ class LibraryController extends Notifier<LibraryState> {
 
   /// New files wait to be analysed while the app is still downloading its models, and
   /// during a background task (the system woke the app; analysis needs it open).
-  bool get _waitingForSetup => ref.read(setupProvider).active || ref.read(backgroundTaskProvider) != null;
+  bool get _waitingForSetup => !_ai || ref.read(setupProvider).active || ref.read(backgroundTaskProvider) != null;
 
   String? get _activeEncoderId =>
       _engine.requiresFrameEncoder ? ref.read(activeModelProvider(ModelRole.frameEncoder))?.id : 'fake';
@@ -526,6 +537,7 @@ class LibraryController extends Notifier<LibraryState> {
 
   /// A tile shows [id] without a poster: make it soon.
   void wantPoster(String id) {
+    if (!_processing) return;
     if (_posterFailed.contains(id) || _posterBusy.contains(id)) return;
     _posterWanted.add(id);
     ensurePosters();
@@ -533,6 +545,7 @@ class LibraryController extends Notifier<LibraryState> {
 
   /// Items without a poster get one (in the background, a few at a time).
   void ensurePosters() {
+    if (!_processing) return;
     while (_posterRunning < _posterWorkers) {
       _posterRunning++;
       unawaited(_posterWorker().whenComplete(() => _posterRunning--));
@@ -713,7 +726,7 @@ class LibraryController extends Notifier<LibraryState> {
     if (running != null) return running.future;
     final item = state.byId(id);
     if (item != null && item.isImage) return analyze(id); // an image has no separate index step
-    if (item == null || _activeEncoderId == null) return Future.value(false);
+    if (item == null || _activeEncoderId == null || !_ai) return Future.value(false);
 
     final completer = Completer<bool>();
     _completers[id] = completer;
@@ -823,7 +836,7 @@ class LibraryController extends Notifier<LibraryState> {
   /// when needed. Completes with true on success.
   Future<bool> analyze(String id, {AnalysisDepth? depth}) {
     final item = _store.get(id);
-    if (item == null) return Future.value(false);
+    if (item == null || !_ai) return Future.value(false);
     if (depth != null) _requestedDepth[id] = depth;
     _skipped.remove(id);
     final completer = Completer<bool>();

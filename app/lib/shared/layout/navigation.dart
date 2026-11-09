@@ -42,8 +42,54 @@ class NavDestination {
 
 /// The app's destinations, in order. Models only appear in developer mode, Manage for the
 /// cloud project's owners and administrators ([manager]).
-List<NavDestination> appDestinations(BuildContext context, {required bool developer, bool manager = false}) {
+List<NavDestination> appDestinations(
+  BuildContext context, {
+  required bool developer,
+  bool manager = false,
+  bool local = true,
+}) {
   final l10n = context.l10n;
+  // Fully in the cloud (the default, as on the web): the library is the cloud's, Search
+  // searches it, and the pages of files on this device are not there.
+  if (!local) {
+    return [
+      NavDestination(route: '/cloud', icon: LucideIcons.library, label: l10n.navLibrary, section: NavSection.library),
+      NavDestination(route: '/search', icon: LucideIcons.search, label: l10n.navSearch, section: NavSection.library),
+      NavDestination(
+        route: '/cloud/uploads',
+        icon: LucideIcons.uploadCloud,
+        label: l10n.cloudUploadsTitle,
+        section: NavSection.cloud,
+        tab: false,
+        exact: true,
+      ),
+      NavDestination(
+        route: '/cloud/recycle',
+        icon: LucideIcons.trash2,
+        label: l10n.navRecycleBin,
+        section: NavSection.cloud,
+        tab: false,
+        exact: true,
+      ),
+      if (manager)
+        NavDestination(
+          route: '/manage',
+          icon: LucideIcons.slidersHorizontal,
+          label: l10n.navManage,
+          section: NavSection.cloud,
+          tab: false,
+        ),
+      NavDestination(route: '/activity', icon: LucideIcons.activity, label: l10n.navActivity, section: NavSection.app),
+      if (developer)
+        NavDestination(route: '/models', icon: LucideIcons.cpu, label: l10n.navModels, section: NavSection.app),
+      NavDestination(
+        route: '/settings',
+        icon: LucideIcons.settings,
+        label: l10n.navSettings,
+        section: NavSection.bottom,
+      ),
+    ];
+  }
   return [
     NavDestination(route: '/', icon: LucideIcons.library, label: l10n.navLibrary, section: NavSection.library),
     NavDestination(route: '/search', icon: LucideIcons.search, label: l10n.navSearch, section: NavSection.library),
@@ -142,6 +188,9 @@ final navBadgesProvider = Provider<Map<String, NavBadge>>((ref) {
 final projectManagerProvider = Provider<bool>(
   (ref) => const ['Owner', 'Admin'].contains(ref.watch(cloudAccountProvider.select((s) => s.project?.role))),
 );
+
+/// Whether the library of files on this device is shown (on-device AI or processing on).
+final localLibraryProvider = Provider<bool>((ref) => ref.watch(settingsProvider.select((s) => s.localLibrary)));
 
 final developerModeProvider = Provider<bool>((ref) => ref.watch(settingsProvider.select((s) => s.developerMode)));
 

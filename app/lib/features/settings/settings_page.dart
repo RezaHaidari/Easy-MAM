@@ -126,7 +126,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final sidebar = WindowSize.of(context) == WindowSize.expanded;
     final tabs = [
       for (final t in SettingsTab.values)
-        if (t != SettingsTab.advanced || dev) t,
+        // (Video script settings are for on-device AI.)
+        if ((t != SettingsTab.advanced || dev) && (t != SettingsTab.analysis || settings.localAiOn)) t,
     ];
     final tab = tabs.contains(_tab) ? _tab : SettingsTab.general;
     // iPhone: the sections as a grouped list; each opens on its own (Back returns to it).
@@ -209,6 +210,32 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           runSpacing: Gap.xl,
                           // One tab at a time; a search looks through all of them.
                           children: _visible(_query.isEmpty ? tab : null, [
+                            // Fully in the cloud by default; on-device work only when asked for.
+                            SectionCard(
+                              key: const ValueKey((SettingsTab.general, 0)),
+                              title: l10n.localSection,
+                              description: l10n.localSectionText,
+                              children: [
+                                SettingRow(
+                                  title: l10n.localAiTitle,
+                                  description: l10n.localAiText,
+                                  keywords: const ['ai', 'local', 'models', 'analysis', 'offline'],
+                                  control: MamSwitch(
+                                    value: settings.localAiOn,
+                                    onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(localAi: v))),
+                                  ),
+                                ),
+                                SettingRow(
+                                  title: l10n.localProcessingTitle,
+                                  description: l10n.localProcessingText,
+                                  keywords: const ['thumbnail', 'proxy', 'local', 'processing'],
+                                  control: MamSwitch(
+                                    value: settings.localProcessingOn,
+                                    onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(localProcessing: v))),
+                                  ),
+                                ),
+                              ],
+                            ),
                             SectionCard(
                               key: const ValueKey((SettingsTab.general, 1)),
                               title: l10n.sectionGeneral,
@@ -234,18 +261,20 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                                     onChanged: (s) => unawaited(ctrl.update((x) => x.copyWith(themeMode: s))),
                                   ),
                                 ),
-                                SettingRow(
-                                  title: l10n.defaultMode,
-                                  description: l10n.defaultModeDescription,
-                                  control: MamSegmented<SearchMode>(
-                                    segments: [
-                                      MamSegment(value: SearchMode.fast, label: l10n.modeFast),
-                                      MamSegment(value: SearchMode.accurate, label: l10n.modeAccurate),
-                                    ],
-                                    selected: settings.defaultMode,
-                                    onChanged: (s) => unawaited(ctrl.update((x) => x.copyWith(defaultMode: s))),
+                                // (The library's own search, with on-device AI.)
+                                if (settings.localAiOn)
+                                  SettingRow(
+                                    title: l10n.defaultMode,
+                                    description: l10n.defaultModeDescription,
+                                    control: MamSegmented<SearchMode>(
+                                      segments: [
+                                        MamSegment(value: SearchMode.fast, label: l10n.modeFast),
+                                        MamSegment(value: SearchMode.accurate, label: l10n.modeAccurate),
+                                      ],
+                                      selected: settings.defaultMode,
+                                      onChanged: (s) => unawaited(ctrl.update((x) => x.copyWith(defaultMode: s))),
+                                    ),
                                   ),
-                                ),
                               ],
                             ),
                             const CloudSettings(key: ValueKey((SettingsTab.cloud, 2))),

@@ -35,6 +35,8 @@ class AppSettings {
     this.autoInstalled = const [],
     this.recentSearches = const [],
     this.savedSearches = const [],
+    this.localAi,
+    this.localProcessing,
     this.pipeline = const {},
     this.extra = const {},
   });
@@ -62,6 +64,8 @@ class AppSettings {
       'cloud_upload_folder_id',
       'manual_models',
       'auto_installed',
+      'local_ai',
+      'local_processing',
     };
     return AppSettings(
       themeMode: ThemeMode.values.asNameMap()[j['theme']] ?? ThemeMode.system,
@@ -96,6 +100,8 @@ class AppSettings {
         for (final id in asJsonList(j['auto_installed']))
           if (id is String) id,
       ],
+      localAi: j['local_ai'] is bool ? j['local_ai'] as bool : null,
+      localProcessing: j['local_processing'] is bool ? j['local_processing'] as bool : null,
       pipeline: asJsonMap(j['pipeline']),
       extra: Map.fromEntries(j.entries.where((e) => !known.contains(e.key))),
     );
@@ -177,6 +183,20 @@ class AppSettings {
   /// Searches the user saved.
   final List<String> savedSearches;
 
+  /// On-device AI: models downloaded, videos indexed and described, searched here (null:
+  /// not decided yet; the app decides once at start, see [bootstrap]).
+  final bool? localAi;
+
+  /// On-device processing: thumbnails and proxies made on this device.
+  final bool? localProcessing;
+
+  /// The app works fully in the cloud, as the web does, unless one is turned on.
+  bool get localAiOn => localAi ?? false;
+  bool get localProcessingOn => localProcessing ?? false;
+
+  /// The library of files on this device is shown (with either local feature on).
+  bool get localLibrary => localAiOn || localProcessingOn;
+
   /// Overrides merged over config/pipeline.defaults.json.
   final JsonMap pipeline;
   final JsonMap extra;
@@ -208,6 +228,8 @@ class AppSettings {
     List<String>? autoInstalled,
     List<String>? recentSearches,
     List<String>? savedSearches,
+    bool? localAi,
+    bool? localProcessing,
     JsonMap? pipeline,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
@@ -236,6 +258,8 @@ class AppSettings {
     autoInstalled: autoInstalled ?? this.autoInstalled,
     recentSearches: recentSearches ?? this.recentSearches,
     savedSearches: savedSearches ?? this.savedSearches,
+    localAi: localAi ?? this.localAi,
+    localProcessing: localProcessing ?? this.localProcessing,
     pipeline: pipeline ?? this.pipeline,
     extra: extra,
   );
@@ -278,6 +302,8 @@ class AppSettings {
     'auto_installed': autoInstalled,
     if (recentSearches.isNotEmpty) 'recent_searches': recentSearches,
     if (savedSearches.isNotEmpty) 'saved_searches': savedSearches,
+    'local_ai': ?localAi,
+    'local_processing': ?localProcessing,
     'pipeline': pipeline,
   };
 }

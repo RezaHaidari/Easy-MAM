@@ -12,8 +12,8 @@ import '../../app/theme.dart';
 import '../../core/formatters.dart';
 import '../../data/cloud/cloud_client.dart';
 import '../../data/cloud/cloud_models.dart';
-import '../../domain/entities/video_item.dart';
 import '../../shared/layout/breakpoints.dart';
+import '../../shared/layout/navigation.dart' show localLibraryProvider;
 import '../../domain/entities/app_settings.dart' show FileLayout;
 import '../../shared/widgets/file_layout.dart';
 import '../../shared/widgets/notice_banner.dart';
@@ -21,6 +21,7 @@ import '../../shared/widgets/page_header.dart';
 import '../library/library_controller.dart';
 import '../library/media_import.dart';
 import 'cloud_account.dart';
+import 'cloud_actions.dart';
 import 'cloud_clipboard.dart';
 import '../../data/cloud/cloud_api_more.dart';
 import '../../data/cloud/cloud_api_features.dart';
@@ -28,7 +29,6 @@ import 'cloud_downloads.dart';
 import 'cloud_drag.dart';
 import 'cloud_drive.dart';
 import 'cloud_folder.dart';
-import 'cloud_uploads.dart';
 import '../settings/settings_controller.dart';
 import 'cloud_search.dart';
 import 'widgets/cloud_diagnostics.dart';
@@ -358,42 +358,14 @@ class _CloudPageState extends ConsumerState<CloudPage> {
   };
 
   Future<void> _upload({CloudBin? into}) async {
-    final l10n = context.l10n;
-    final router = GoRouter.of(context);
     final target = into ?? _path.lastOrNull;
     final pick = await pickMedia(context);
     if (pick.isEmpty || !mounted) return;
-    var destination = target == null ? null : (target.id, target.name);
-    destination ??= await pickCloudFolder(context, ref);
-    if (destination == null || !mounted) return;
-    final uploads = ref.read(cloudUploadsProvider.notifier);
-    // Folders chosen: the photos and videos in them.
-    final paths = <String>[];
-    for (final path in pick.paths) {
-      if (FileSystemEntity.isDirectorySync(path)) {
-        paths.addAll(await LibraryController.mediaInFolder(path));
-      } else {
-        paths.add(path);
-      }
-    }
-    await uploads.uploadFiles(paths, binId: destination.$1, binName: destination.$2);
-    // Photos (phones and tablets): added to the library, then uploaded from there.
-    if (pick.assets.isNotEmpty) {
-      final library = ref.read(libraryProvider.notifier);
-      await library.addAssets(pick.assets);
-      final store = ref.read(libraryProvider).store;
-      final items = [for (final a in pick.assets) ?store.byPath('${VideoItem.photosScheme}${a.id}')];
-      await uploads.uploadItems(items, binId: destination.$1, binName: destination.$2);
-    }
-    final count = paths.length + pick.assets.length;
-    if (!mounted || count == 0) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(l10n.cloudUploadStarted(count, destination.$2)),
-        persist: false,
-        duration: const Duration(seconds: 6),
-        action: SnackBarAction(label: l10n.cloudShowUploads, onPressed: () => unawaited(router.push('/cloud/uploads'))),
-      ),
+    await uploadPickToCloud(
+      context,
+      ProviderScope.containerOf(context),
+      pick,
+      into: target == null ? null : (target.id, target.name),
     );
   }
 
@@ -432,7 +404,7 @@ class _CloudPageState extends ConsumerState<CloudPage> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PageHeader(title: l10n.navCloud),
+          PageHeader(title: ref.watch(localLibraryProvider) ? l10n.navCloud : l10n.navLibrary),
           const Expanded(child: CloudSignInView()),
         ],
       );
@@ -482,14 +454,16 @@ class _CloudPageState extends ConsumerState<CloudPage> {
             const SizedBox(height: Gap.sm),
           ] else
             PageHeader(
-              title: l10n.navCloud,
+              // (Fully in the cloud, it is the Library.)
+              title: ref.watch(localLibraryProvider) ? l10n.navCloud : l10n.navLibrary,
               subtitle: [
                 account.project?.name ?? '',
                 if (quota != null && quota.capacityBytes != null)
                   l10n.cloudStorageUsed(formatBytes(quota.usedBytes), formatBytes(quota.capacityBytes!)),
               ].where((s) => s.isNotEmpty).join(' · '),
               actions: [
-                const CloudSearchField(),
+                // (Fully in the cloud, searching has its own page, as on the web.)
+                if (ref.watch(localLibraryProvider)) const CloudSearchField(),
                 const UploadProgressChip(),
                 if (!_desktop)
                   MamButton(
@@ -611,7 +585,7 @@ class _CloudPageState extends ConsumerState<CloudPage> {
   Widget _content(CloudFolderState folder) {
     final l10n = context.l10n;
     final search = ref.watch(cloudSearchProvider);
-    if (search.active) return _results(search);
+    if (search.active && ref.watch(localLibraryProvider)) return _results(search);
     return folder.error != null && folder.bins.isEmpty && folder.assets.isEmpty
         ? _Message(
             icon: Icons.cloud_off_rounded,
@@ -1085,7 +1059,7 @@ class _CloudPageState extends ConsumerState<CloudPage> {
           icon: Icons.movie_filter_outlined,
           label: l10n.downloadPreview,
         ),
-      if (!local)
+      if (!local && ref.read(localLibraryProvider))
         NativeMenuItem(
           value: _AssetAction.downloadToLibrary,
           icon: Icons.library_add_outlined,

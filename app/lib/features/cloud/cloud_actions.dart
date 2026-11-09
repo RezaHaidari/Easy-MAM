@@ -11,6 +11,10 @@ import '../../data/cloud/cloud_client.dart';
 import '../../domain/entities/video_item.dart';
 import '../library/library_controller.dart';
 import '../library/media_files.dart';
+import '../library/media_import.dart';
+
+import 'dart:io';
+
 import 'cloud_account.dart';
 import 'cloud_uploads.dart';
 import 'widgets/cloud_widgets.dart';
@@ -80,4 +84,54 @@ Future<void> copyText(BuildContext context, String text) async {
   final copied = context.l10n.copied;
   await Clipboard.setData(ClipboardData(text: text));
   messenger.showSnackBar(SnackBar(content: Text(copied), duration: const Duration(seconds: 1)));
+}
+
+/// Files and folders chosen or dropped, sent to the cloud: into [into], else a folder the
+/// person picks (the default upload folder first). Folders send the photos and videos in
+/// them; Photos items (phones) go through the library, as an upload from there does. The
+/// way in when the app works fully in the cloud.
+Future<void> uploadPickToCloud(BuildContext context, ProviderContainer c, MediaPick pick, {(int, String)? into}) async {
+  final l10n = context.l10n;
+  final messenger = ScaffoldMessenger.of(context);
+  final router = GoRouter.of(context);
+  if (pick.isEmpty) return;
+  if (!c.read(cloudAccountProvider).signedIn) {
+    router.go('/cloud');
+    messenger.showSnackBar(SnackBar(content: Text(l10n.cloudSignInToUpload)));
+    return;
+  }
+  final destination = into ?? await chooseCloudFolder(context);
+  if (destination == null) return;
+  final uploads = c.read(cloudUploadsProvider.notifier);
+  final paths = <String>[];
+  for (final path in pick.paths) {
+    if (FileSystemEntity.isDirectorySync(path)) {
+      paths.addAll(await LibraryController.mediaInFolder(path));
+    } else {
+      paths.add(path);
+    }
+  }
+  try {
+    await uploads.uploadFiles(paths, binId: destination.$1, binName: destination.$2);
+    if (pick.assets.isNotEmpty) {
+      final library = c.read(libraryProvider.notifier);
+      await library.addAssets(pick.assets);
+      final store = c.read(libraryProvider).store;
+      final items = [for (final a in pick.assets) ?store.byPath('${VideoItem.photosScheme}${a.id}')];
+      await uploads.uploadItems(items, binId: destination.$1, binName: destination.$2);
+    }
+  } on CloudException catch (e) {
+    messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    return;
+  }
+  final count = paths.length + pick.assets.length;
+  if (count == 0) return;
+  messenger.showSnackBar(
+    SnackBar(
+      content: Text(l10n.cloudUploadStarted(count, destination.$2)),
+      persist: false,
+      duration: const Duration(seconds: 6),
+      action: SnackBarAction(label: l10n.cloudShowUploads, onPressed: () => unawaited(router.push('/cloud/uploads'))),
+    ),
+  );
 }

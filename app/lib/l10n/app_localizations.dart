@@ -7854,6 +7854,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Type'**
   String get filterLabelType;
+
+  /// No description provided for @filterDateCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Date created'**
+  String get filterDateCreated;
+
+  /// No description provided for @filterLast7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get filterLast7Days;
+
+  /// No description provided for @filterLast30Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get filterLast30Days;
+
+  /// No description provided for @filterThisYearShort.
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get filterThisYearShort;
+
+  /// No description provided for @searchTypeAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get searchTypeAudio;
+
+  /// No description provided for @searchTypeDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get searchTypeDocuments;
+
+  /// No description provided for @cloudSearchStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you looking for?'**
+  String get cloudSearchStartTitle;
+
+  /// No description provided for @cloudSearchStartText.
+  ///
+  /// In en, this message translates to:
+  /// **'Type in the search box, pick a media type, or add filters.'**
+  String get cloudSearchStartText;
+
+  /// No description provided for @cloudSearchTextNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Text matches names'**
+  String get cloudSearchTextNames;
+
+  /// No description provided for @cloudSearchTextNamesTip.
+  ///
+  /// In en, this message translates to:
+  /// **'With filters active, the search text is matched against file names. Remove the filters to search everything.'**
+  String get cloudSearchTextNamesTip;
+
+  /// No description provided for @cloudSearchSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Easy MAM Cloud to search it.'**
+  String get cloudSearchSignIn;
+
+  /// No description provided for @filterMinWidthLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum width'**
+  String get filterMinWidthLabel;
+
+  /// No description provided for @localSection.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device'**
+  String get localSection;
+
+  /// No description provided for @localSectionText.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy MAM works fully in the cloud, as the web app does. Turn these on to also work with files on this device.'**
+  String get localSectionText;
+
+  /// No description provided for @localAiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device AI'**
+  String get localAiTitle;
+
+  /// No description provided for @localAiText.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads AI models and describes, transcribes and indexes videos on this device, so they can be searched here. Adds the Library of files on this device.'**
+  String get localAiText;
+
+  /// No description provided for @localProcessingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device processing'**
+  String get localProcessingTitle;
+
+  /// No description provided for @localProcessingText.
+  ///
+  /// In en, this message translates to:
+  /// **'Makes thumbnails and preview copies (proxies) of files on this device. Proxies are made while videos are indexed, so they also need on-device AI.'**
+  String get localProcessingText;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

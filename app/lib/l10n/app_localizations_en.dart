@@ -4516,4 +4516,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filterLabelType => 'Type';
+
+  @override
+  String get filterDateCreated => 'Date created';
+
+  @override
+  String get filterLast7Days => 'Last 7 days';
+
+  @override
+  String get filterLast30Days => 'Last 30 days';
+
+  @override
+  String get filterThisYearShort => 'This year';
+
+  @override
+  String get searchTypeAudio => 'Audio';
+
+  @override
+  String get searchTypeDocuments => 'Documents';
+
+  @override
+  String get cloudSearchStartTitle => 'What are you looking for?';
+
+  @override
+  String get cloudSearchStartText => 'Type in the search box, pick a media type, or add filters.';
+
+  @override
+  String get cloudSearchTextNames => 'Text matches names';
+
+  @override
+  String get cloudSearchTextNamesTip =>
+      'With filters active, the search text is matched against file names. Remove the filters to search everything.';
+
+  @override
+  String get cloudSearchSignIn => 'Sign in to Easy MAM Cloud to search it.';
+
+  @override
+  String get filterMinWidthLabel => 'Minimum width';
+
+  @override
+  String get localSection => 'On this device';
+
+  @override
+  String get localSectionText =>
+      'Easy MAM works fully in the cloud, as the web app does. Turn these on to also work with files on this device.';
+
+  @override
+  String get localAiTitle => 'On-device AI';
+
+  @override
+  String get localAiText =>
+      'Downloads AI models and describes, transcribes and indexes videos on this device, so they can be searched here. Adds the Library of files on this device.';
+
+  @override
+  String get localProcessingTitle => 'On-device processing';
+
+  @override
+  String get localProcessingText =>
+      'Makes thumbnails and preview copies (proxies) of files on this device. Proxies are made while videos are indexed, so they also need on-device AI.';
 }

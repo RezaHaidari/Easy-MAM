@@ -50,10 +50,15 @@ class FakeAnalysisEngine implements AnalysisEngine {
   Future<VideoInfo> probe(String videoPath) async =>
       VideoInfo(path: videoPath, durationSec: durationSec, fps: 25, width: 1920, height: 1080, videoCodec: 'h264');
 
+  /// The videos posters were asked for.
+  final posterRequests = <String>[];
+
   @override
-  Future<ThumbnailResult> extractPoster(String videoPath, String outputPath) async =>
-      // No image is written: the UI shows its placeholder poster.
-      ThumbnailResult('', 0, 0, 0, await probe(videoPath));
+  Future<ThumbnailResult> extractPoster(String videoPath, String outputPath) async {
+    posterRequests.add(videoPath);
+    // No image is written: the UI shows its placeholder poster.
+    return ThumbnailResult('', 0, 0, 0, await probe(videoPath));
+  }
 
   _FakeJob<R> _run<R>(Future<R> Function(void Function(EngineEvent) emit, bool Function() cancelled) body) {
     final controller = StreamController<EngineEvent>();

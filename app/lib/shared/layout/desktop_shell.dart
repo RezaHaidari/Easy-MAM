@@ -11,6 +11,7 @@ import '../../app/theme.dart';
 import '../../features/activity/activity_controller.dart';
 import '../../features/activity/notifications.dart';
 import '../../features/cloud/cloud_account.dart';
+import '../../features/cloud/cloud_search.dart';
 import '../../features/cloud/cloud_uploads.dart';
 import '../../features/library/library_controller.dart';
 import '../../features/search/search_controller.dart';
@@ -94,7 +95,12 @@ class DesktopShellState extends ConsumerState<DesktopShell> {
   Widget build(BuildContext context) {
     final c = context.mam;
     final developer = ref.watch(developerModeProvider);
-    final destinations = appDestinations(context, developer: developer, manager: ref.watch(projectManagerProvider));
+    final destinations = appDestinations(
+      context,
+      developer: developer,
+      manager: ref.watch(projectManagerProvider),
+      local: ref.watch(localLibraryProvider),
+    );
     final selected = destinationOf(destinations, widget.location);
     final width = MediaQuery.sizeOf(context).width;
     final showSidebar = _sidebarShown(width);
@@ -395,13 +401,26 @@ class _ToolbarState extends ConsumerState<_Toolbar> {
     super.dispose();
   }
 
+  /// Fully in the cloud: the toolbar searches it (on Enter, as the web does).
+  bool get _cloud => !ref.read(localLibraryProvider);
+
   void _typed(String q) {
+    if (_cloud) {
+      if (q.trim().isEmpty) unawaited(ref.read(cloudSearchProvider.notifier).run(text: ''));
+      return;
+    }
     ref.read(librarySearchProvider.notifier).type(q);
     final at = GoRouterState.of(context).uri.path;
     if (q.trim().isNotEmpty && at != '/search') context.go('/search');
   }
 
   void _submit(String q) {
+    if (_cloud) {
+      ref.read(librarySearchProvider.notifier).remember(q);
+      unawaited(ref.read(cloudSearchProvider.notifier).run(text: q));
+      if (GoRouterState.of(context).uri.path != '/search') context.go('/search');
+      return;
+    }
     final search = ref.read(librarySearchProvider.notifier)..remember(q);
     unawaited(search.search(q));
     if (GoRouterState.of(context).uri.path != '/search') context.go('/search');
@@ -412,8 +431,13 @@ class _ToolbarState extends ConsumerState<_Toolbar> {
     final c = context.mam;
     final l10n = context.l10n;
     // Follow searches started elsewhere (a suggestion, a keyword on a video page).
+    final local = ref.watch(localLibraryProvider);
     ref.listen(librarySearchProvider.select((s) => s.query), (_, q) {
-      if (q != _text.text) _text.text = q;
+      if (local && q != _text.text) _text.text = q;
+    });
+    ref.listen(cloudSearchProvider, (_, _) {
+      final w = ref.read(cloudSearchProvider.notifier).words;
+      if (!local && w != _text.text) _text.text = w;
     });
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
@@ -466,6 +490,8 @@ class _ToolbarState extends ConsumerState<_Toolbar> {
                       onChanged: _typed,
                       onSubmitted: _submit,
                       height: isDesktopPlatform ? 30 : 36,
+                      typedFilters: local,
+                      hint: local ? null : l10n.cloudSearchHint,
                     ),
                   ),
                 ),
@@ -565,7 +591,8 @@ class _StatusStrip extends ConsumerWidget {
         style: style,
         child: Row(
           children: [
-            cell(Text(l10n.statusItems(total))),
+            // (Files on this device: only with its library shown.)
+            if (ref.watch(localLibraryProvider)) cell(Text(l10n.statusItems(total))),
             if (running > 0)
               cell(
                 Row(

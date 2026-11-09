@@ -138,6 +138,10 @@ class UploadProgressChip extends ConsumerWidget {
 
 /// Asks where uploads go: a cloud folder (the default one first). Null when dismissed.
 Future<(int, String)?> pickCloudFolder(BuildContext context, WidgetRef ref, {String? title, String? confirmLabel}) =>
+    chooseCloudFolder(context, title: title, confirmLabel: confirmLabel);
+
+/// [pickCloudFolder] where no [WidgetRef] is at hand.
+Future<(int, String)?> chooseCloudFolder(BuildContext context, {String? title, String? confirmLabel}) =>
     showDialog<(int, String)>(
       context: context,
       builder: (_) => _FolderPicker(title: title, confirmLabel: confirmLabel),

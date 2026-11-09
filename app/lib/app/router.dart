@@ -8,6 +8,7 @@ import '../data/db/item_store.dart' show LibraryCollection;
 import '../features/activity/activity_page.dart';
 import '../features/cloud/cloud_asset_page.dart';
 import '../features/cloud/cloud_page.dart';
+import '../features/cloud/cloud_search_page.dart';
 import '../features/cloud/cloud_recycle_page.dart';
 import '../features/cloud/cloud_uploads_page.dart';
 import '../features/image_viewer/image_page.dart';
@@ -20,6 +21,11 @@ import '../features/manage/manage_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/workspace/workspace_page.dart';
 import '../shared/widgets/app_shell.dart';
+
+/// Fully in the cloud (the default, see [AppSettings.localLibrary]), the pages of files on
+/// this device give way to the cloud's.
+String? _cloudFirst(BuildContext context, GoRouterState state) =>
+    ProviderScope.containerOf(context).read(settingsProvider).localLibrary ? null : '/cloud';
 
 GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
   initialLocation: initialLocation,
@@ -34,6 +40,7 @@ GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
       routes: [
         GoRoute(
           path: '/',
+          redirect: _cloudFirst,
           pageBuilder: (context, state) => const NoTransitionPage(child: LibraryPage()),
         ),
         GoRoute(
@@ -55,17 +62,19 @@ GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
         ),
         GoRoute(
           path: '/favorites',
+          redirect: _cloudFirst,
           pageBuilder: (context, state) =>
               const NoTransitionPage(child: LibraryPage(collection: LibraryCollection.favorites)),
         ),
         GoRoute(
           path: '/recent',
+          redirect: _cloudFirst,
           pageBuilder: (context, state) =>
               const NoTransitionPage(child: LibraryPage(collection: LibraryCollection.recent)),
         ),
         GoRoute(
           path: '/search',
-          pageBuilder: (context, state) => const NoTransitionPage(child: SearchPage()),
+          pageBuilder: (context, state) => const NoTransitionPage(child: _SearchPages()),
         ),
         GoRoute(
           path: '/cloud',
@@ -115,3 +124,12 @@ GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
 Page<void> _detailPage(GoRouterState state, Widget child) => defaultTargetPlatform == TargetPlatform.iOS
     ? CupertinoPage<void>(key: state.pageKey, child: child)
     : NoTransitionPage<void>(key: state.pageKey, child: child);
+
+/// The local library's search with on-device AI or processing on; the cloud's otherwise.
+class _SearchPages extends ConsumerWidget {
+  const _SearchPages();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      ref.watch(settingsProvider.select((s) => s.localLibrary)) ? const SearchPage() : const CloudSearchPage();
+}

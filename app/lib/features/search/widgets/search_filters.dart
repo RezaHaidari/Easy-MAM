@@ -30,15 +30,13 @@ class SearchFilterPanel extends StatefulWidget {
   /// Under the sections (the sheet's "Show results" on phones).
   final Widget? footer;
 
-  /// Which sections the user folded or opened, kept while the app runs.
-  static final _open = <String, bool>{};
-
   @override
   State<SearchFilterPanel> createState() => _SearchFilterPanelState();
 }
 
-class _Section {
-  const _Section(this.id, this.title, this.active, this.body, {this.collapsed = false});
+/// One section of a filter panel: what it is called, whether it filters now, its controls.
+class FilterSection {
+  const FilterSection(this.id, this.title, this.active, this.body, {this.collapsed = false});
   final String id;
   final String title;
   final bool active;
@@ -63,7 +61,7 @@ class _SearchFilterPanelState extends State<SearchFilterPanel> {
     widget.onScope(SearchScope.everything);
   }
 
-  List<_Section> _sections(BuildContext context) {
+  List<FilterSection> _sections(BuildContext context) {
     final l10n = context.l10n;
     final type = tokenValue(q, const {'type', 'kind'})?.toLowerCase();
     final images = type != null && (type.startsWith('im') || type.startsWith('photo'));
@@ -91,11 +89,11 @@ class _SearchFilterPanelState extends State<SearchFilterPanel> {
       SearchScope.visual => l10n.kindVisual,
     };
     return [
-      _Section(
+      FilterSection(
         'scope',
         l10n.filterSearchIn,
         scope != SearchScope.everything,
-        _Options<SearchScope>(
+        FilterOptions<SearchScope>(
           value: scope,
           options: [for (final s in SearchScope.values) (s, scopeLabel(s))],
           onChanged: (s) {
@@ -105,11 +103,11 @@ class _SearchFilterPanelState extends State<SearchFilterPanel> {
           },
         ),
       ),
-      _Section(
+      FilterSection(
         'added',
         l10n.filterDateAdded,
         added != null,
-        _Options<String>(
+        FilterOptions<String>(
           value: added,
           options: [
             ('today', l10n.filterToday),
@@ -121,14 +119,14 @@ class _SearchFilterPanelState extends State<SearchFilterPanel> {
         ),
       ),
       if (!images)
-        _Section(
+        FilterSection(
           'duration',
           l10n.filterDuration,
           dur != null,
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Options<String>(
+              FilterOptions<String>(
                 value: dur,
                 options: [
                   ('<30', l10n.filterUnder30s),
@@ -139,7 +137,7 @@ class _SearchFilterPanelState extends State<SearchFilterPanel> {
                 onChanged: (v) => _set(const {'dur', 'duration', 'length'}, 'dur', v),
               ),
               const SizedBox(height: Gap.sm),
-              _DurationRange(
+              FilterDurationRange(
                 key: ValueKey(dur),
                 value: dur,
                 onChanged: (v) => _set(const {'dur', 'duration', 'length'}, 'dur', v),
@@ -147,11 +145,11 @@ class _SearchFilterPanelState extends State<SearchFilterPanel> {
             ],
           ),
         ),
-      _Section(
+      FilterSection(
         'resolution',
         l10n.filterResolution,
         res != null,
-        _Chips(
+        FilterChoices(
           value: res,
           options: const [
             ('8k', '8K'),
@@ -164,11 +162,11 @@ class _SearchFilterPanelState extends State<SearchFilterPanel> {
           onChanged: (v) => _set(const {'res', 'resolution'}, 'res', v),
         ),
       ),
-      _Section(
+      FilterSection(
         'aspect',
         l10n.filterAspect,
         aspect != null,
-        _Chips(
+        FilterChoices(
           value: aspect,
           options: [
             ('landscape', l10n.filterLandscape),
@@ -181,14 +179,14 @@ class _SearchFilterPanelState extends State<SearchFilterPanel> {
         ),
         collapsed: !videos && !images,
       ),
-      _Section(
+      FilterSection(
         'state',
         l10n.filterMediaState,
         flags.any((f) => hasFlag(q, f.$1) != null),
         Column(
           children: [
             for (final (flag, label) in flags)
-              _TriState(
+              FilterTriState(
                 label: label,
                 value: hasFlag(q, flag),
                 onChanged: (v) => widget.onQuery(withHasFlag(q, flag, v)),
@@ -196,7 +194,7 @@ class _SearchFilterPanelState extends State<SearchFilterPanel> {
           ],
         ),
       ),
-      _Section(
+      FilterSection(
         'collection',
         l10n.filterCollection,
         favorite,
@@ -209,20 +207,20 @@ class _SearchFilterPanelState extends State<SearchFilterPanel> {
           ],
         ),
       ),
-      _Section(
+      FilterSection(
         'words',
         l10n.filterWords,
         name != null || said != null || tag != null,
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _TextFilter(label: l10n.filterFileName, value: name, onChanged: (v) => _set(const {'name'}, 'name', v)),
+            FilterTextField(label: l10n.filterFileName, value: name, onChanged: (v) => _set(const {'name'}, 'name', v)),
             const SizedBox(height: Gap.sm),
             if (!images) ...[
-              _TextFilter(label: l10n.filterSpoken, value: said, onChanged: (v) => _set(const {'said'}, 'said', v)),
+              FilterTextField(label: l10n.filterSpoken, value: said, onChanged: (v) => _set(const {'said'}, 'said', v)),
               const SizedBox(height: Gap.sm),
             ],
-            _TextFilter(label: l10n.filterTag, value: tag, onChanged: (v) => _set(const {'tag'}, 'tag', v)),
+            FilterTextField(label: l10n.filterTag, value: tag, onChanged: (v) => _set(const {'tag'}, 'tag', v)),
             const SizedBox(height: 4),
             Text(
               l10n.filterWordsHint,
@@ -236,10 +234,27 @@ class _SearchFilterPanelState extends State<SearchFilterPanel> {
   }
 
   @override
+  Widget build(BuildContext context) =>
+      FilterPanelFrame(sections: _sections(context), onReset: _reset, footer: widget.footer);
+}
+
+/// A filter panel: its heading with Reset (while something filters), then its sections.
+class FilterPanelFrame extends StatefulWidget {
+  const FilterPanelFrame({super.key, required this.sections, required this.onReset, this.footer});
+  final List<FilterSection> sections;
+  final VoidCallback onReset;
+  final Widget? footer;
+
+  @override
+  State<FilterPanelFrame> createState() => _FilterPanelFrameState();
+}
+
+class _FilterPanelFrameState extends State<FilterPanelFrame> {
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final c = context.mam;
-    final sections = _sections(context);
+    final sections = widget.sections;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -257,7 +272,7 @@ class _SearchFilterPanelState extends State<SearchFilterPanel> {
                 label: l10n.searchFiltersReset,
                 variant: MamButtonVariant.ghost,
                 size: MamButtonSize.sm,
-                onPressed: sections.any((s) => s.active) ? _reset : null,
+                onPressed: sections.any((s) => s.active) ? widget.onReset : null,
               ),
             ],
           ),
@@ -265,7 +280,7 @@ class _SearchFilterPanelState extends State<SearchFilterPanel> {
         Expanded(
           child: ListView(
             padding: EdgeInsets.zero,
-            children: [for (final s in sections) _SectionView(section: s, onToggle: () => setState(() {}))],
+            children: [for (final s in sections) FilterSectionView(section: s, onToggle: () => setState(() {}))],
           ),
         ),
         ?widget.footer,
@@ -275,16 +290,19 @@ class _SearchFilterPanelState extends State<SearchFilterPanel> {
 }
 
 /// A foldable section: its title, a dot while it filters, its controls.
-class _SectionView extends StatelessWidget {
-  const _SectionView({required this.section, required this.onToggle});
-  final _Section section;
+class FilterSectionView extends StatelessWidget {
+  const FilterSectionView({super.key, required this.section, required this.onToggle});
+
+  /// Which sections the user folded or opened (by id), kept while the app runs.
+  static final open = <String, bool>{};
+  final FilterSection section;
   final VoidCallback onToggle;
 
   @override
   Widget build(BuildContext context) {
     final c = context.mam;
     final s = section;
-    final open = s.active || (SearchFilterPanel._open[s.id] ?? !s.collapsed);
+    final open = s.active || (FilterSectionView.open[s.id] ?? !s.collapsed);
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: c.line)),
@@ -296,7 +314,7 @@ class _SectionView extends StatelessWidget {
             type: MaterialType.transparency,
             child: InkWell(
               onTap: () {
-                SearchFilterPanel._open[s.id] = !open;
+                FilterSectionView.open[s.id] = !open;
                 onToggle();
               },
               child: SizedBox(
@@ -337,8 +355,8 @@ class _SectionView extends StatelessWidget {
 }
 
 /// A single choice where picking the chosen one again clears it (radio rows).
-class _Options<T> extends StatelessWidget {
-  const _Options({required this.value, required this.options, required this.onChanged});
+class FilterOptions<T> extends StatelessWidget {
+  const FilterOptions({super.key, required this.value, required this.options, required this.onChanged});
   final T? value;
   final List<(T, String)> options;
   final ValueChanged<T?> onChanged;
@@ -397,8 +415,8 @@ class _Options<T> extends StatelessWidget {
 }
 
 /// A single choice as small buttons; the chosen one is filled with the accent.
-class _Chips extends StatelessWidget {
-  const _Chips({required this.value, required this.options, required this.onChanged});
+class FilterChoices extends StatelessWidget {
+  const FilterChoices({super.key, required this.value, required this.options, required this.onChanged});
   final String? value;
   final List<(String, String)> options;
   final ValueChanged<String?> onChanged;
@@ -439,8 +457,8 @@ class _Chips extends StatelessWidget {
 }
 
 /// Any / Yes / No for one property of the media.
-class _TriState extends StatelessWidget {
-  const _TriState({required this.label, required this.value, required this.onChanged});
+class FilterTriState extends StatelessWidget {
+  const FilterTriState({super.key, required this.label, required this.value, required this.onChanged});
   final String label;
   final bool? value;
   final ValueChanged<bool?> onChanged;
@@ -479,21 +497,21 @@ class _TriState extends StatelessWidget {
 }
 
 /// A word filter: applied on Enter (not while typing), cleared with its ×.
-class _TextFilter extends StatefulWidget {
-  const _TextFilter({required this.label, required this.value, required this.onChanged});
+class FilterTextField extends StatefulWidget {
+  const FilterTextField({super.key, required this.label, required this.value, required this.onChanged});
   final String label;
   final String? value;
   final ValueChanged<String?> onChanged;
 
   @override
-  State<_TextFilter> createState() => _TextFilterState();
+  State<FilterTextField> createState() => _FilterTextFieldState();
 }
 
-class _TextFilterState extends State<_TextFilter> {
+class _FilterTextFieldState extends State<FilterTextField> {
   late final _text = TextEditingController(text: widget.value ?? '');
 
   @override
-  void didUpdateWidget(_TextFilter old) {
+  void didUpdateWidget(FilterTextField old) {
     super.didUpdateWidget(old);
     if (widget.value != old.value && (widget.value ?? '') != _text.text) _text.text = widget.value ?? '';
   }
@@ -525,16 +543,16 @@ class _TextFilterState extends State<_TextFilter> {
 }
 
 /// A length range of its own: from and to, in seconds or m:ss, applied on Enter.
-class _DurationRange extends StatefulWidget {
-  const _DurationRange({super.key, required this.value, required this.onChanged});
+class FilterDurationRange extends StatefulWidget {
+  const FilterDurationRange({super.key, required this.value, required this.onChanged});
   final String? value;
   final ValueChanged<String?> onChanged;
 
   @override
-  State<_DurationRange> createState() => _DurationRangeState();
+  State<FilterDurationRange> createState() => _FilterDurationRangeState();
 }
 
-class _DurationRangeState extends State<_DurationRange> {
+class _FilterDurationRangeState extends State<FilterDurationRange> {
   static const _buckets = {'<30', '30-120', '120-600', '>600'};
   late final TextEditingController _from;
   late final TextEditingController _to;

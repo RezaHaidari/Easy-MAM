@@ -179,7 +179,13 @@ class TestHarness {
     this.device,
   }) : platform = FakePlatformServices(mobile: mobile),
        library = InMemoryLibraryRepository()..videos = [...videos],
-       settingsRepo = InMemorySettingsRepository()..settings = settings,
+       // (Tests are of a library in use unless they say: on-device AI and processing on, as
+       // the app keeps them for a library that has items.)
+       settingsRepo = InMemorySettingsRepository()
+         ..settings = settings.copyWith(
+           localAi: settings.localAi ?? true,
+           localProcessing: settings.localProcessing ?? true,
+         ),
        models = InMemoryModelRepository(bundledCatalog()),
        player = FakeMediaPlayer(),
        engine = engine ?? FakeAnalysisEngine(step: const Duration(milliseconds: 10)) {

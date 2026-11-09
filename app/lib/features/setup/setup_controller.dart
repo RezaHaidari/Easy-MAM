@@ -110,6 +110,9 @@ class SetupController extends Notifier<SetupState> {
   static const _order = [ModelRole.frameEncoder, ModelRole.verifier, ModelRole.transcriber, ModelRole.segmenter];
 
   bool _running = false;
+
+  /// Built before (the app was already running when on-device AI was turned on).
+  var _built = false;
   Timer? _retry;
   final _samples = <(DateTime, int)>[];
 
@@ -117,7 +120,13 @@ class SetupController extends Notifier<SetupState> {
   SetupState build() {
     ref.onDispose(() => _retry?.cancel());
     final device = ref.watch(deviceProfileProvider);
-    if (device == null || ref.read(settingsProvider).manualModels) return const SetupState();
+    // Models are only for on-device AI (off by default: the cloud does the work).
+    final ai = ref.watch(settingsProvider.select((s) => s.localAiOn));
+    if (device == null || !ai || ref.read(settingsProvider).manualModels) {
+      // (Started without it: turning it on later must not bring the full-screen setup.)
+      if (device != null) _built = true;
+      return const SetupState();
+    }
     final models = ref.read(modelsProvider);
     final plan = autoModelPlan(ref.read(bootstrapProvider).autoTiers, models.catalog, device);
     final byId = {for (final m in models.catalog) m.id: m};
@@ -140,7 +149,11 @@ class SetupController extends Notifier<SetupState> {
         unawaited(_finish());
       }
     });
-    return SetupState(plan: plan, items: items, receivedBytes: _doneBytes(items));
+    // The full-screen setup is for the first start; turned on later in Settings, the
+    // downloads show in the progress chip.
+    final later = _built;
+    _built = true;
+    return SetupState(plan: plan, items: items, receivedBytes: _doneBytes(items), dismissed: later);
   }
 
   static int _doneBytes(List<SetupItem> items) =>

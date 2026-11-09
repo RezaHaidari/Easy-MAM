@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/l10n.dart';
 import '../../app/theme.dart';
 import 'navigation.dart';
 
@@ -37,13 +38,19 @@ class PhoneShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.mam;
     final developer = ref.watch(developerModeProvider);
-    final tabs = appDestinations(context, developer: developer).where((d) => d.tab).toList();
+    final tabs = appDestinations(
+      context,
+      developer: developer,
+      local: ref.watch(localLibraryProvider),
+    ).where((d) => d.tab).toList();
     final current = destinationOf(tabs, location);
     final index = current == null ? 0 : tabs.indexWhere((t) => t.route == current.route).clamp(0, tabs.length - 1);
     final badges = ref.watch(navBadgesProvider);
 
     Widget icon(NavDestination d, {required bool on}) {
-      final glyph = Icon(on ? _cupertinoIconOn(d.route) : _cupertinoIcon(d.route));
+      // (Fully in the cloud, the cloud is the Library tab.)
+      final route = d.route == '/cloud' && d.label == context.l10n.navLibrary ? '/' : d.route;
+      final glyph = Icon(on ? _cupertinoIconOn(route) : _cupertinoIcon(route));
       final b = badges[d.route];
       if (b == null || !b.visible) return glyph;
       return Badge(

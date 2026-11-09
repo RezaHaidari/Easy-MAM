@@ -33,7 +33,11 @@ class LibrarySearchField extends ConsumerStatefulWidget {
     this.height,
     this.autofocus = false,
     this.trailing,
+    this.typedFilters = true,
   });
+
+  /// Offers the library's typed filters (`type:`, `dur:` …); off for the cloud's search.
+  final bool typedFilters;
 
   final TextEditingController controller;
   final FocusNode focusNode;
@@ -85,7 +89,7 @@ class _LibrarySearchFieldState extends ConsumerState<LibrarySearchField> {
   List<_Suggestion> _build(String text) {
     final settings = ref.read(settingsProvider);
     final q = text.trim().toLowerCase();
-    final tokens = tokenSuggestions(text);
+    final tokens = widget.typedFilters ? tokenSuggestions(text) : const <TokenSuggestion>[];
     if (tokens.isNotEmpty) {
       return [
         for (final t in tokens.take(8))

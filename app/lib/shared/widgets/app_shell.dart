@@ -7,7 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/l10n.dart';
+import '../../features/cloud/cloud_actions.dart';
 import '../../features/library/library_controller.dart';
+import '../../features/settings/settings_controller.dart';
 import '../../features/library/media_import.dart';
 import '../../features/library/widgets/drop_zone.dart';
 import '../../app/providers.dart';
@@ -110,8 +112,14 @@ class _ImportDropTarget extends ConsumerStatefulWidget {
   }
 
   static Future<void> _import(BuildContext context, MediaPick pick) async {
+    final container = ProviderScope.containerOf(context);
+    // Fully in the cloud (the default): what comes in goes up to the cloud.
+    if (!container.read(settingsProvider).localLibrary) {
+      await uploadPickToCloud(context, container, pick);
+      return;
+    }
     context.go('/');
-    await importMedia(context, ProviderScope.containerOf(context).read(libraryProvider.notifier), pick);
+    await importMedia(context, container.read(libraryProvider.notifier), pick);
   }
 
   @override

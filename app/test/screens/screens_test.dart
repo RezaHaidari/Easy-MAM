@@ -75,6 +75,7 @@ const _routes = {
   'library-wall': '/',
   'library-filmstrip': '/',
   'search-filters': '/search',
+  'cloud-mode': '/',
 };
 
 /// The library's view in the screens named after one.
@@ -103,7 +104,13 @@ void main() {
               sampleVideo(indexedWith: 'fake'),
               sampleVideo(id: 'v2', indexedWith: 'fake'),
             ],
-            settings: AppSettings(themeMode: mode, libraryLayout: _layoutOf(name)),
+            settings: AppSettings(
+              themeMode: mode,
+              libraryLayout: _layoutOf(name),
+              // The default for new installs: fully in the cloud.
+              localAi: name == 'cloud-mode' ? false : null,
+              localProcessing: name == 'cloud-mode' ? false : null,
+            ),
             mobile: device.platform == TargetPlatform.iOS,
           );
           final key = GlobalKey();

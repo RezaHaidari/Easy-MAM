@@ -107,6 +107,9 @@ class FakeCloud {
     {'id_transcode_preset': 1, 'title': 'H.264 1080p', 'preset_xml': '<preset container="mp4"/>'},
   ];
   Map<String, Object?>? mailSettings;
+
+  /// Filtered searches (getAssetList3): their filters.
+  final searches = <Map<String, Object?>>[];
   var _ids = 100;
 
   /// As the real server: the top's file list has every file of the project.
@@ -522,6 +525,28 @@ class FakeCloud {
           final existing = bins.where((b) => b['name'] == q['name'] && b['id_parent_bin'] == parent).firstOrNull;
           if (existing == null) bins.add({'id_bin': 50 + bins.length, 'name': q['name'], 'id_parent_bin': parent});
           send((existing ?? bins.last)['id_bin']);
+        }
+      case ('POST', '/api/Asset/search'):
+        if (authorized()) {
+          final words = '${(json()! as Map)['searchText']}'.toLowerCase();
+          final found = [
+            for (final a in assets)
+              if ('${a['name']}'.toLowerCase().contains(words)) a,
+          ];
+          send({'items': found.take(40).toList(), 'totalItem': found.length});
+        }
+      case ('POST', '/api/Asset/getAssetList3'):
+        if (authorized()) {
+          final f = (json()! as Map).cast<String, Object?>();
+          searches.add(f);
+          final found = [
+            for (final a in assets)
+              if ((f['type'] == null || a['type'] == f['type']) &&
+                  (f['asset_name'] == null ||
+                      '${a['name']}'.toLowerCase().contains('${f['asset_name']}'.toLowerCase())))
+                a,
+          ];
+          send({'assetList': found.take(40).toList(), 'totalCount': found.length});
         }
       case ('POST', '/api/Asset/getAssetList'):
         if (authorized()) {

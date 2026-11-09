@@ -122,6 +122,29 @@ class CloudSearch extends Notifier<CloudSearchState> {
     await _run();
   }
 
+  /// The words searched: the text, or (with filters) the name filter they became.
+  String get words => state.mode == CloudSearchMode.advanced ? state.filters['asset_name'] ?? '' : state.query;
+
+  /// The filters chosen besides the words.
+  Map<String, String> get chosenFilters =>
+      state.mode == CloudSearchMode.advanced ? ({...state.filters}..remove('asset_name')) : const {};
+
+  /// Words and filters together, as the web searches: without filters the words search
+  /// everything (names, tags, descriptions, what is seen); with filters, they are matched
+  /// against names. [text] or [filters] left out keep their current value.
+  Future<void> run({String? text, Map<String, String>? filters}) {
+    final w = (text ?? words).trim();
+    final f = {...(filters ?? chosenFilters)}..remove('asset_name');
+    if (f.isEmpty) {
+      if (w.isEmpty) {
+        clear();
+        return Future.value();
+      }
+      return search(w, mode: state.mode == CloudSearchMode.visual ? CloudSearchMode.visual : CloudSearchMode.text);
+    }
+    return filter({...f, if (w.isNotEmpty) 'asset_name': w});
+  }
+
   /// Searches with [filters] (empty: back to browsing).
   Future<void> filter(Map<String, String> filters) async {
     state = state.copyWith(mode: CloudSearchMode.advanced, filters: filters, query: '');
