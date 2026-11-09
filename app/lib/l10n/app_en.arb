@@ -2588,5 +2588,39 @@
   "privacyFollowers": "Followers",
   "typeVideo": "Video",
   "typeShort": "Short",
-  "typeReel": "Reel"
+  "typeReel": "Reel",
+  "cloudDragCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@cloudDragCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudDeleteItemsTitle": "{count, plural, =1{Delete 1 item from the cloud?} other{Delete {count} items from the cloud?}}",
+  "@cloudDeleteItemsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudDownloadingCount": "{count, plural, =1{Downloading 1 file…} other{Downloading {count} files…}}",
+  "@cloudDownloadingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudDownloadedCount": "{count, plural, =1{1 file downloaded} other{{count} files downloaded}}",
+  "@cloudDownloadedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudMoveHere": "Move here",
+  "cloudCopyHere": "Copy here"
 }

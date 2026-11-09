@@ -137,15 +137,18 @@ class UploadProgressChip extends ConsumerWidget {
 }
 
 /// Asks where uploads go: a cloud folder (the default one first). Null when dismissed.
-Future<(int, String)?> pickCloudFolder(BuildContext context, WidgetRef ref, {String? title}) =>
+Future<(int, String)?> pickCloudFolder(BuildContext context, WidgetRef ref, {String? title, String? confirmLabel}) =>
     showDialog<(int, String)>(
       context: context,
-      builder: (_) => _FolderPicker(title: title),
+      builder: (_) => _FolderPicker(title: title, confirmLabel: confirmLabel),
     );
 
 class _FolderPicker extends ConsumerStatefulWidget {
-  const _FolderPicker({this.title});
+  const _FolderPicker({this.title, this.confirmLabel});
   final String? title;
+
+  /// The button that picks the open folder ("Upload here" when null).
+  final String? confirmLabel;
 
   @override
   ConsumerState<_FolderPicker> createState() => _FolderPickerState();
@@ -259,7 +262,7 @@ class _FolderPickerState extends ConsumerState<_FolderPicker> {
         if (current != null)
           FilledButton(
             onPressed: current.canWrite ? () => Navigator.pop(context, (current.id, current.name)) : null,
-            child: Text(l10n.cloudUploadHere),
+            child: Text(widget.confirmLabel ?? l10n.cloudUploadHere),
           ),
       ],
     );

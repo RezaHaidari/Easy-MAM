@@ -7026,6 +7026,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reel'**
   String get typeReel;
+
+  /// No description provided for @cloudDragCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String cloudDragCount(int count);
+
+  /// No description provided for @cloudDeleteItemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete 1 item from the cloud?} other{Delete {count} items from the cloud?}}'**
+  String cloudDeleteItemsTitle(int count);
+
+  /// No description provided for @cloudDownloadingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Downloading 1 file…} other{Downloading {count} files…}}'**
+  String cloudDownloadingCount(int count);
+
+  /// No description provided for @cloudDownloadedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file downloaded} other{{count} files downloaded}}'**
+  String cloudDownloadedCount(int count);
+
+  /// No description provided for @cloudMoveHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Move here'**
+  String get cloudMoveHere;
+
+  /// No description provided for @cloudCopyHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy here'**
+  String get cloudCopyHere;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

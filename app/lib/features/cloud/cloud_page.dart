@@ -25,6 +25,7 @@ import 'cloud_clipboard.dart';
 import '../../data/cloud/cloud_api_more.dart';
 import '../../data/cloud/cloud_api_features.dart';
 import 'cloud_downloads.dart';
+import 'cloud_drag.dart';
 import 'cloud_drive.dart';
 import 'cloud_folder.dart';
 import 'cloud_uploads.dart';
@@ -36,6 +37,8 @@ import 'widgets/cloud_search_bar.dart';
 import 'widgets/cloud_share.dart';
 import 'widgets/cloud_sign_in_view.dart';
 import 'widgets/cloud_widgets.dart';
+import '../../shared/ui/results/selection.dart';
+import '../../shared/ui/results/selection_bar.dart';
 import '../../shared/ui/ui.dart';
 
 /// Easy MAM Cloud: sign in, then browse the project's folders and files, upload, preview
@@ -80,9 +83,257 @@ class _CloudPageState extends ConsumerState<CloudPage> {
 
   CloudFolderKey get _key => _path.isEmpty ? (id: null, name: '') : (id: _path.last.id, name: _path.last.name);
 
-  void _open(CloudBin bin) => setState(() => _path.add(bin));
+  void _open(CloudBin bin) {
+    _selection.clear();
+    setState(() => _path.add(bin));
+  }
 
-  void _up(int depth) => setState(() => _path.removeRange(depth, _path.length));
+  void _up(int depth) {
+    _selection.clear();
+    setState(() => _path.removeRange(depth, _path.length));
+  }
+
+  /// Opens the folder at the end of [path] (from the sidebar).
+  void _goTo(List<CloudBin> path) {
+    _selection.clear();
+    setState(
+      () => _path
+        ..clear()
+        ..addAll(path),
+    );
+  }
+
+  // Selection: folders are `b<id>`, files `a<id>`, in the order the grid shows them.
+  final _selection = SelectionController();
+  final _registry = TileRegistry();
+  final _scroll = ScrollController();
+  final _focus = FocusNode(debugLabel: 'cloud');
+  List<CloudBin> _shownBins = const [];
+  List<CloudAsset> _shownAssets = const [];
+
+  bool get _desktop => isDesktopPlatform;
+
+  static String _binKey(CloudBin b) => 'b${b.id}';
+  static String _assetKey(CloudAsset a) => 'a${a.id}';
+
+  String? _idAt(int i) {
+    if (i < 0) return null;
+    if (i < _shownBins.length) return _binKey(_shownBins[i]);
+    final j = i - _shownBins.length;
+    return j < _shownAssets.length ? _assetKey(_shownAssets[j]) : null;
+  }
+
+  List<CloudBin> get _selectedBins => [
+    for (final b in _shownBins)
+      if (_selection.contains(_binKey(b))) b,
+  ];
+  List<CloudAsset> get _selectedAssets => [
+    for (final a in _shownAssets)
+      if (_selection.contains(_assetKey(a))) a,
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _selection.addListener(_selectionChanged);
+  }
+
+  void _selectionChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _selection
+      ..removeListener(_selectionChanged)
+      ..dispose();
+    _scroll.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  /// A click or tap on the tile at [index]: selects on desktops (a double click opens),
+  /// opens on touch screens unless the user is selecting.
+  void _tap(String id, int index, VoidCallback open) {
+    if (_desktop) {
+      if (_selection.click(id, index, idAt: _idAt)) open();
+      _focus.requestFocus();
+    } else if (_selection.selecting) {
+      _selection.toggle(id, index);
+    } else {
+      open();
+    }
+  }
+
+  void _selectAll() => _selection.select([for (var i = 0; i < _shownBins.length + _shownAssets.length; i++) ?_idAt(i)]);
+
+  /// What a drag from the tile [id] carries: the selection when the tile is in it.
+  CloudDragItems _dragItems(String id) {
+    if (!_selection.contains(id)) {
+      final n = int.parse(id.substring(1));
+      return id.startsWith('b') ? CloudDragItems(bins: [n]) : CloudDragItems(assets: [n]);
+    }
+    return CloudDragItems(assets: [for (final a in _selectedAssets) a.id], bins: [for (final b in _selectedBins) b.id]);
+  }
+
+  /// Whether [items] may be dropped into the folder [target].
+  bool _accepts(CloudDragItems items, int target, {bool canWrite = true}) =>
+      canWrite && !items.bins.contains(target) && (target != (_path.lastOrNull?.id ?? 0) || items.bins.isEmpty);
+
+  /// Moves (or copies) [items] into the folder [target] (0: the top).
+  Future<void> _transfer(CloudDragItems items, int target, {required bool copy}) async {
+    if (items.count == 0) return;
+    final l10n = context.l10n;
+    final api = ref.read(cloudApiProvider);
+    final ok = await _guard(() async {
+      if (copy) {
+        if (items.assets.isNotEmpty) await api.copyAssets(items.assets, target);
+        if (items.bins.isNotEmpty) await api.copyBins(items.bins, target);
+      } else {
+        if (items.assets.isNotEmpty) await api.moveAssets(items.assets, target);
+        if (items.bins.isNotEmpty) await api.moveBins(items.bins, target);
+      }
+    });
+    if (!ok || !mounted) return;
+    if (!copy) _selection.clear();
+    _say(copy ? l10n.cloudCopied(items.count) : l10n.cloudMoved(items.count));
+  }
+
+  CloudDragItems get _selected =>
+      CloudDragItems(assets: [for (final a in _selectedAssets) a.id], bins: [for (final b in _selectedBins) b.id]);
+
+  Future<void> _transferSelected({required bool copy}) async {
+    final l10n = context.l10n;
+    final items = _selected;
+    final target = await pickCloudFolder(
+      context,
+      ref,
+      title: copy ? l10n.cloudCopyTo : l10n.cloudMoveTo,
+      confirmLabel: copy ? l10n.cloudCopyHere : l10n.cloudMoveHere,
+    );
+    if (target == null || !mounted) return;
+    await _transfer(items, target.$1, copy: copy);
+  }
+
+  Future<void> _downloadSelected() async {
+    final assets = _selectedAssets;
+    if (assets.isEmpty) return;
+    final l10n = context.l10n;
+    _say(l10n.cloudDownloadingCount(assets.length));
+    final downloads = ref.read(cloudDownloadsProvider.notifier);
+    var done = 0;
+    for (final a in assets) {
+      if (await downloads.download(a) != null) done++;
+    }
+    if (!mounted) return;
+    _say(done == assets.length ? l10n.cloudDownloadedCount(done) : l10n.cloudDownloadFailed);
+  }
+
+  Future<void> _processSelected() async {
+    final assets = _selectedAssets;
+    if (assets.isEmpty) return;
+    final l10n = context.l10n;
+    final job = await pickCloudJob(context);
+    if (job == null || !mounted) return;
+    final ok = await _guard(() => ref.read(cloudApiProvider).createJobs([for (final a in assets) a.id], job));
+    if (ok && mounted) _say(l10n.jobsQueued(assets.length));
+  }
+
+  Future<void> _deleteSelected() async {
+    final assets = _selectedAssets;
+    final bins = _selectedBins.where((b) => b.canWrite).toList();
+    final count = assets.length + bins.length;
+    if (count == 0) return;
+    final l10n = context.l10n;
+    final ok = await confirmAction(
+      context,
+      title: count == 1 && assets.length == 1
+          ? l10n.cloudDeleteTitle(assets.single.name)
+          : count == 1
+          ? l10n.cloudDeleteTitle(bins.single.name)
+          : l10n.cloudDeleteItemsTitle(count),
+      message: l10n.cloudDeleteText,
+      confirmLabel: l10n.delete,
+      destructive: true,
+    );
+    if (!ok || !mounted) return;
+    final api = ref.read(cloudApiProvider);
+    final done = await _guard(() async {
+      if (assets.isNotEmpty) await api.deleteAssets([for (final a in assets) a.id]);
+      for (final b in bins) {
+        await api.deleteBin(b.id);
+      }
+    });
+    if (!done || !mounted) return;
+    final store = ref.read(libraryProvider).store;
+    var unlinked = false;
+    for (final a in assets) {
+      final id = _localItem(a);
+      if (id != null) {
+        store.removeCloudLink(id);
+        unlinked = true;
+      }
+    }
+    if (unlinked) ref.read(libraryProvider.notifier).notifyItemChanged();
+    _selection.clear();
+  }
+
+  /// ⌘C / ⌘X: the selection to the cloud clipboard.
+  void _clipSelected({required bool cut}) {
+    final items = _selected;
+    if (items.count == 0) return;
+    ref.read(cloudClipboardProvider.notifier).put(assets: items.assets, bins: items.bins, cut: cut);
+  }
+
+  List<SelectionAction> _selectionActions() {
+    final l10n = context.l10n;
+    final assets = _selectedAssets;
+    final any = _selection.isNotEmpty;
+    return [
+      SelectionAction(
+        icon: LucideIcons.download,
+        label: l10n.download,
+        onPressed: assets.isEmpty ? null : (_) => unawaited(_downloadSelected()),
+      ),
+      SelectionAction(
+        icon: LucideIcons.folderInput,
+        label: l10n.cloudMoveTo,
+        onPressed: any ? (_) => unawaited(_transferSelected(copy: false)) : null,
+      ),
+      SelectionAction(
+        icon: LucideIcons.copy,
+        label: l10n.cloudCopyTo,
+        onPressed: any ? (_) => unawaited(_transferSelected(copy: true)) : null,
+      ),
+      SelectionAction(
+        icon: LucideIcons.cpu,
+        label: l10n.jobsProcess,
+        onPressed: assets.isEmpty ? null : (_) => unawaited(_processSelected()),
+      ),
+      SelectionAction(
+        icon: LucideIcons.trash2,
+        label: l10n.cloudDeleteFromCloud,
+        danger: true,
+        onPressed: any ? (_) => unawaited(_deleteSelected()) : null,
+      ),
+    ];
+  }
+
+  Map<ShortcutActivator, VoidCallback> _shortcuts() => {
+    primaryShortcut(LogicalKeyboardKey.keyA): _selectAll,
+    const SingleActivator(LogicalKeyboardKey.escape): _selection.clear,
+    const SingleActivator(LogicalKeyboardKey.enter): () {
+      final bins = _selectedBins;
+      final assets = _selectedAssets;
+      if (bins.length + assets.length != 1) return;
+      bins.isNotEmpty ? _open(bins.single) : _openAsset(assets.single);
+    },
+    primaryShortcut(LogicalKeyboardKey.backspace): () => unawaited(_deleteSelected()),
+    const SingleActivator(LogicalKeyboardKey.delete): () => unawaited(_deleteSelected()),
+    primaryShortcut(LogicalKeyboardKey.keyC): () => _clipSelected(cut: false),
+    primaryShortcut(LogicalKeyboardKey.keyX): () => _clipSelected(cut: true),
+    primaryShortcut(LogicalKeyboardKey.keyV): () => unawaited(_paste(_path.lastOrNull?.id ?? 0)),
+  };
 
   Future<void> _upload({CloudBin? into}) async {
     final l10n = context.l10n;
@@ -199,56 +450,71 @@ class _CloudPageState extends ConsumerState<CloudPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PageHeader(
-            title: l10n.navCloud,
-            subtitle: [
-              account.project?.name ?? '',
-              if (quota != null && quota.capacityBytes != null)
-                l10n.cloudStorageUsed(formatBytes(quota.usedBytes), formatBytes(quota.capacityBytes!)),
-            ].where((s) => s.isNotEmpty).join(' · '),
-            actions: [
-              const CloudSearchField(),
-              const UploadProgressChip(),
-              FileLayoutSwitch(
-                layout: _layout,
-                onChanged: (l) =>
-                    unawaited(ref.read(settingsProvider.notifier).update((s) => s.copyWith(cloudLayout: l))),
-              ),
-              if (ref.watch(cloudDriveProvider.select((d) => d.shown)))
-                IconButton(
-                  tooltip: ref.watch(platformServicesProvider).isMobile
-                      ? l10n.cloudDriveShowFiles
-                      : l10n.cloudDriveShowFinder,
-                  icon: const Icon(Icons.folder_open_rounded),
-                  onPressed: () => unawaited(ref.read(cloudDriveProvider.notifier).open()),
+          if (_desktop && _selection.isNotEmpty) ...[
+            SelectionBar(
+              count: _selection.count,
+              onClear: _selection.clear,
+              onSelectAll: _selectAll,
+              actions: _selectionActions(),
+            ),
+            const SizedBox(height: Gap.sm),
+          ] else
+            PageHeader(
+              title: l10n.navCloud,
+              subtitle: [
+                account.project?.name ?? '',
+                if (quota != null && quota.capacityBytes != null)
+                  l10n.cloudStorageUsed(formatBytes(quota.usedBytes), formatBytes(quota.capacityBytes!)),
+              ].where((s) => s.isNotEmpty).join(' · '),
+              actions: [
+                const CloudSearchField(),
+                const UploadProgressChip(),
+                if (!_desktop)
+                  MamButton(
+                    label: _selection.selecting ? l10n.done : l10n.selectItems,
+                    variant: MamButtonVariant.toolbar,
+                    onPressed: () => _selection.selecting = !_selection.selecting,
+                  ),
+                FileLayoutSwitch(
+                  layout: _layout,
+                  onChanged: (l) =>
+                      unawaited(ref.read(settingsProvider.notifier).update((s) => s.copyWith(cloudLayout: l))),
                 ),
-              IconButton(
-                tooltip: l10n.shareManage,
-                icon: const Icon(Icons.link_rounded),
-                onPressed: () => unawaited(showSharedLinks(context)),
-              ),
-              IconButton(
-                tooltip: l10n.cloudUploadsTitle,
-                icon: const Icon(Icons.swap_vert_rounded),
-                onPressed: () => context.push('/cloud/uploads'),
-              ),
-              IconButton(
-                tooltip: l10n.refresh,
-                icon: const Icon(Icons.refresh_rounded),
-                onPressed: () => unawaited(ref.read(cloudFolderProvider(_key).notifier).refresh()),
-              ),
-              OutlinedButton.icon(
-                onPressed: () => unawaited(_newFolder()),
-                icon: const Icon(Icons.create_new_folder_outlined, size: 18),
-                label: Text(l10n.cloudNewFolder),
-              ),
-              FilledButton.icon(
-                onPressed: () => unawaited(_upload()),
-                icon: const Icon(Icons.cloud_upload_outlined, size: 18),
-                label: Text(l10n.cloudUpload),
-              ),
-            ],
-          ),
+                if (ref.watch(cloudDriveProvider.select((d) => d.shown)))
+                  IconButton(
+                    tooltip: ref.watch(platformServicesProvider).isMobile
+                        ? l10n.cloudDriveShowFiles
+                        : l10n.cloudDriveShowFinder,
+                    icon: const Icon(Icons.folder_open_rounded),
+                    onPressed: () => unawaited(ref.read(cloudDriveProvider.notifier).open()),
+                  ),
+                IconButton(
+                  tooltip: l10n.shareManage,
+                  icon: const Icon(Icons.link_rounded),
+                  onPressed: () => unawaited(showSharedLinks(context)),
+                ),
+                IconButton(
+                  tooltip: l10n.cloudUploadsTitle,
+                  icon: const Icon(Icons.swap_vert_rounded),
+                  onPressed: () => context.push('/cloud/uploads'),
+                ),
+                IconButton(
+                  tooltip: l10n.refresh,
+                  icon: const Icon(Icons.refresh_rounded),
+                  onPressed: () => unawaited(ref.read(cloudFolderProvider(_key).notifier).refresh()),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => unawaited(_newFolder()),
+                  icon: const Icon(Icons.create_new_folder_outlined, size: 18),
+                  label: Text(l10n.cloudNewFolder),
+                ),
+                FilledButton.icon(
+                  onPressed: () => unawaited(_upload()),
+                  icon: const Icon(Icons.cloud_upload_outlined, size: 18),
+                  label: Text(l10n.cloudUpload),
+                ),
+              ],
+            ),
           if (quota != null && !quota.canUpload)
             Padding(
               padding: EdgeInsets.fromLTRB(context.gutter, 0, context.gutter, Gap.md),
@@ -264,17 +530,13 @@ class _CloudPageState extends ConsumerState<CloudPage> {
                         child: CloudFolderTree(
                           rootName: account.project?.name ?? l10n.navCloud,
                           selected: _path,
-                          onSelect: (path) => setState(
-                            () => _path
-                              ..clear()
-                              ..addAll(path),
-                          ),
+                          onSelect: _goTo,
+                          accepts: (path, items) =>
+                              _accepts(items, path.lastOrNull?.id ?? 0, canWrite: path.lastOrNull?.canWrite ?? true),
+                          onDrop: (path, items, copy) =>
+                              unawaited(_transfer(items, path.lastOrNull?.id ?? 0, copy: copy)),
                           onAction: (path, action) => switch (action) {
-                            CloudTreeAction.open => setState(
-                              () => _path
-                                ..clear()
-                                ..addAll(path),
-                            ),
+                            CloudTreeAction.open => _goTo(path),
                             CloudTreeAction.uploadHere => unawaited(_upload(into: path.lastOrNull)),
                             CloudTreeAction.newFolder => unawaited(_newFolder(inside: path)),
                             CloudTreeAction.share => unawaited(
@@ -290,8 +552,8 @@ class _CloudPageState extends ConsumerState<CloudPage> {
                           children: [
                             const SizedBox(height: Gap.sm),
                             const _DriveOffNotice(),
-                            _Breadcrumbs(path: _path, onOpen: _up),
-                            Expanded(child: _content(folder)),
+                            _Breadcrumbs(path: _path, onOpen: _up, onDrop: _dropOnCrumb),
+                            Expanded(child: _keys(_content(folder))),
                           ],
                         ),
                       ),
@@ -301,15 +563,27 @@ class _CloudPageState extends ConsumerState<CloudPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const _DriveOffNotice(),
-                      _Breadcrumbs(path: _path, onOpen: _up),
-                      Expanded(child: _content(folder)),
+                      _Breadcrumbs(path: _path, onOpen: _up, onDrop: _dropOnCrumb),
+                      Expanded(child: _keys(_content(folder))),
                     ],
                   ),
           ),
+          if (!_desktop && _selection.selecting)
+            SelectionBar(count: _selection.count, onClear: _selection.clear, actions: _selectionActions()),
         ],
       ),
     );
   }
+
+  /// The keyboard on desktops: ⌘A, Esc, Enter, ⌘⌫, ⌘C / ⌘X / ⌘V for the selection.
+  Widget _keys(Widget child) => CallbackShortcuts(
+    bindings: _desktop ? _shortcuts() : const {},
+    child: Focus(focusNode: _focus, child: child),
+  );
+
+  /// A drop on the breadcrumb of the folder at [depth] (0: the top).
+  void _dropOnCrumb(int depth, CloudDragItems items, bool copy) =>
+      unawaited(_transfer(items, depth == 0 ? 0 : _path[depth - 1].id, copy: copy));
 
   /// The open folder's folders and files (or why there are none).
   Widget _content(CloudFolderState folder) {
@@ -418,6 +692,16 @@ class _CloudPageState extends ConsumerState<CloudPage> {
 
   Widget _grid(CloudFolderState folder, {VoidCallback? onMore, bool showFolders = true}) => LayoutBuilder(
     builder: (context, c) {
+      final bins = showFolders && !_sidebar ? folder.bins : const <CloudBin>[];
+      _shownBins = bins;
+      _shownAssets = folder.assets;
+      // Items gone from the folder (deleted, moved elsewhere) leave the selection.
+      if (_selection.isNotEmpty) {
+        final shown = {for (final b in bins) _binKey(b), for (final a in folder.assets) _assetKey(a)};
+        if (_selection.ids.any((id) => !shown.contains(id))) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => _selection.retain(shown.contains));
+        }
+      }
       final compact = WindowSize.of(context).isCompact;
       final pad = context.gutter;
       final files = FileGridMetrics(_layout, c.maxWidth - 2 * pad, compact: compact, largeInfo: 64);
@@ -435,50 +719,59 @@ class _CloudPageState extends ConsumerState<CloudPage> {
           }
           return false;
         },
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            if (showFolders && folder.bins.isNotEmpty && !_sidebar)
+        child: MarqueeSelector(
+          selection: _selection,
+          registry: _registry,
+          scroll: _scroll,
+          enabled: _desktop,
+          child: CustomScrollView(
+            controller: _scroll,
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              if (bins.isNotEmpty)
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(pad, Gap.xs, pad, spacing),
+                  sliver: SliverGrid.builder(
+                    gridDelegate: large
+                        ? SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: columns,
+                            mainAxisSpacing: Gap.sm,
+                            crossAxisSpacing: spacing,
+                            mainAxisExtent: 56,
+                          )
+                        : files.delegate,
+                    itemCount: bins.length,
+                    itemBuilder: (context, i) => _folderTile(bins[i], i),
+                  ),
+                ),
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(pad, Gap.xs, pad, spacing),
+                padding: EdgeInsets.fromLTRB(pad, 0, pad, pad),
                 sliver: SliverGrid.builder(
-                  gridDelegate: large
-                      ? SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: columns,
-                          mainAxisSpacing: Gap.sm,
-                          crossAxisSpacing: spacing,
-                          mainAxisExtent: 56,
-                        )
-                      : files.delegate,
-                  itemCount: folder.bins.length,
-                  itemBuilder: (context, i) => _folderTile(folder.bins[i]),
+                  gridDelegate: cards.delegate,
+                  itemCount: folder.assets.length,
+                  itemBuilder: (context, i) => _assetCard(folder.assets[i], bins.length + i),
                 ),
               ),
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(pad, 0, pad, pad),
-              sliver: SliverGrid.builder(
-                gridDelegate: cards.delegate,
-                itemCount: folder.assets.length,
-                itemBuilder: (context, i) => _assetCard(folder.assets[i]),
-              ),
-            ),
-            if (folder.loadingMore)
-              const SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.all(Gap.lg),
-                  child: Center(child: CircularProgressIndicator()),
+              if (folder.loadingMore)
+                const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.all(Gap.lg),
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       );
     },
   );
 
-  Widget _folderTile(CloudBin bin) {
+  Widget _folderTile(CloudBin bin, int index) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    return ContextMenuRegion<_FolderAction>(
+    final id = _binKey(bin);
+    void tap() => _tap(id, index, () => _open(bin));
+    final tile = ContextMenuRegion<_FolderAction>(
       items: (context) => [
         NativeMenuItem(value: _FolderAction.open, icon: Icons.open_in_new_rounded, label: l10n.open),
         if (bin.canWrite)
@@ -527,7 +820,7 @@ class _CloudPageState extends ConsumerState<CloudPage> {
           ? CompactFolderTile(
               layout: _layout,
               name: bin.name,
-              onOpen: () => _open(bin),
+              onOpen: tap,
               trailing: bin.canWrite
                   ? null
                   : Icon(Icons.lock_outline_rounded, size: 16, color: theme.colorScheme.onSurfaceVariant),
@@ -536,7 +829,7 @@ class _CloudPageState extends ConsumerState<CloudPage> {
               margin: EdgeInsets.zero,
               clipBehavior: Clip.antiAlias,
               child: InkWell(
-                onTap: () => _open(bin),
+                onTap: tap,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: Gap.md),
                   child: Row(
@@ -559,6 +852,19 @@ class _CloudPageState extends ConsumerState<CloudPage> {
               ),
             ),
     );
+    return SelectableTile(
+      key: ValueKey(id),
+      id: id,
+      registry: _registry,
+      selected: _selection.contains(id),
+      radius: _layout == FileLayout.large ? MamRadius.card : 8,
+      child: CloudDropTarget(
+        accepts: (items) => _accepts(items, bin.id, canWrite: bin.canWrite),
+        onDrop: (items, copy) => unawaited(_transfer(items, bin.id, copy: copy)),
+        radius: _layout == FileLayout.large ? MamRadius.card : 8,
+        child: CloudDraggable(enabled: _desktop, items: _dragItems(id), child: tile),
+      ),
+    );
   }
 
   /// The library item this cloud file came from (or went to), if any.
@@ -572,13 +878,16 @@ class _CloudPageState extends ConsumerState<CloudPage> {
   void _openAsset(CloudAsset asset) => context.push('/cloud/asset/${asset.id}', extra: asset);
 
   /// Runs a change on the server, says what went wrong, and reads the folders again.
-  Future<void> _guard(Future<void> Function() change) async {
+  Future<bool> _guard(Future<void> Function() change) async {
+    var ok = true;
     try {
       await change();
     } on CloudException catch (e) {
+      ok = false;
       if (mounted) _say(e.message);
     }
     if (mounted) refreshCloudFrom(ref);
+    return ok;
   }
 
   Future<void> _paste(int target) async {
@@ -666,7 +975,12 @@ class _CloudPageState extends ConsumerState<CloudPage> {
         ref.read(cloudClipboardProvider.notifier).put(assets: [asset.id], cut: action == _AssetAction.cut);
       case _AssetAction.moveTo || _AssetAction.copyTo:
         final move = action == _AssetAction.moveTo;
-        final target = await pickCloudFolder(context, ref, title: move ? l10n.cloudMoveTo : l10n.cloudCopyTo);
+        final target = await pickCloudFolder(
+          context,
+          ref,
+          title: move ? l10n.cloudMoveTo : l10n.cloudCopyTo,
+          confirmLabel: move ? l10n.cloudMoveHere : l10n.cloudCopyHere,
+        );
         if (target == null || !mounted) return;
         final api = ref.read(cloudApiProvider);
         await _guard(() => move ? api.moveAssets([asset.id], target.$1) : api.copyAssets([asset.id], target.$1));
@@ -711,7 +1025,23 @@ class _CloudPageState extends ConsumerState<CloudPage> {
     ];
   }
 
-  Widget _assetCard(CloudAsset asset) {
+  Widget _assetCard(CloudAsset asset, int index) {
+    final id = _assetKey(asset);
+    return SelectableTile(
+      key: ValueKey(id),
+      id: id,
+      registry: _registry,
+      selected: _selection.contains(id),
+      radius: _layout == FileLayout.large ? MamRadius.card : 8,
+      child: CloudDraggable(
+        enabled: _desktop,
+        items: _dragItems(id),
+        child: _assetTile(asset, () => _tap(id, index, () => _openAsset(asset))),
+      ),
+    );
+  }
+
+  Widget _assetTile(CloudAsset asset, VoidCallback tap) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final local = _localItem(asset) != null;
@@ -778,7 +1108,7 @@ class _CloudPageState extends ConsumerState<CloudPage> {
           corner: asset.durationSec > 0
               ? ThumbLabel(text: formatClock(asset.durationSec))
               : ThumbLabel(icon: CloudThumbnail.iconFor(asset.kind)),
-          onOpen: () => _openAsset(asset),
+          onOpen: tap,
           menu: list
               ? PopupMenuButton<_AssetAction>(
                   tooltip: l10n.moreActions,
@@ -797,7 +1127,7 @@ class _CloudPageState extends ConsumerState<CloudPage> {
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => _openAsset(asset),
+          onTap: tap,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -863,10 +1193,22 @@ class _CloudPageState extends ConsumerState<CloudPage> {
 }
 
 class _Breadcrumbs extends StatelessWidget {
-  const _Breadcrumbs({required this.path, required this.onOpen});
+  const _Breadcrumbs({required this.path, required this.onOpen, this.onDrop});
 
   final List<CloudBin> path;
   final ValueChanged<int> onOpen;
+
+  /// Items dropped on the crumb of the folder at a depth (0: the top; not the open one).
+  final void Function(int depth, CloudDragItems items, bool copy)? onDrop;
+
+  Widget _target(int depth, Widget crumb) => onDrop == null || depth == path.length
+      ? crumb
+      : CloudDropTarget(
+          radius: 6,
+          accepts: (items) => depth == 0 || (path[depth - 1].canWrite && !items.bins.contains(path[depth - 1].id)),
+          onDrop: (items, copy) => onDrop!(depth, items, copy),
+          child: crumb,
+        );
 
   @override
   Widget build(BuildContext context) {
@@ -878,14 +1220,20 @@ class _Breadcrumbs extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            TextButton.icon(
-              onPressed: () => onOpen(0),
-              icon: const Icon(Icons.cloud_rounded, size: 18),
-              label: Text(context.l10n.navCloud),
+            _target(
+              0,
+              TextButton.icon(
+                onPressed: () => onOpen(0),
+                icon: const Icon(Icons.cloud_rounded, size: 18),
+                label: Text(context.l10n.navCloud),
+              ),
             ),
             for (final (i, bin) in path.indexed) ...[
               Icon(Icons.chevron_right_rounded, size: 18, color: theme.colorScheme.onSurfaceVariant),
-              TextButton(onPressed: i == path.length - 1 ? null : () => onOpen(i + 1), child: Text(bin.name)),
+              _target(
+                i + 1,
+                TextButton(onPressed: i == path.length - 1 ? null : () => onOpen(i + 1), child: Text(bin.name)),
+              ),
             ],
           ],
         ),

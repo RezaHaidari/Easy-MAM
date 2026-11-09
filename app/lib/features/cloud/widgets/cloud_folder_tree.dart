@@ -5,6 +5,7 @@ import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../data/cloud/cloud_models.dart';
 import '../../../shared/widgets/context_menu.dart';
+import '../cloud_drag.dart';
 import '../cloud_folder.dart';
 import '../../../shared/widgets/native_menu.dart';
 
@@ -19,6 +20,8 @@ class CloudFolderTree extends ConsumerStatefulWidget {
     required this.selected,
     required this.onSelect,
     this.onAction,
+    this.onDrop,
+    this.accepts,
   });
 
   final String rootName;
@@ -27,6 +30,19 @@ class CloudFolderTree extends ConsumerStatefulWidget {
   final List<CloudBin> selected;
   final ValueChanged<List<CloudBin>> onSelect;
   final void Function(List<CloudBin> path, CloudTreeAction action)? onAction;
+
+  /// Cloud items dragged onto a folder (⌥ held: [copy]); [accepts] says whether they may go.
+  final void Function(List<CloudBin> path, CloudDragItems items, bool copy)? onDrop;
+  final bool Function(List<CloudBin> path, CloudDragItems items)? accepts;
+
+  Widget _dropOn(List<CloudBin> path, Widget row) => onDrop == null
+      ? row
+      : CloudDropTarget(
+          radius: 8,
+          accepts: (items) => accepts?.call(path, items) ?? true,
+          onDrop: (items, copy) => onDrop!(path, items, copy),
+          child: row,
+        );
 
   @override
   ConsumerState<CloudFolderTree> createState() => _CloudFolderTreeState();
@@ -53,14 +69,17 @@ class _CloudFolderTreeState extends ConsumerState<CloudFolderTree> {
   @override
   Widget build(BuildContext context) {
     final rows = <Widget>[
-      _Row(
-        depth: 0,
-        icon: Icons.cloud_rounded,
-        name: widget.rootName,
-        selected: widget.selected.isEmpty,
-        expanded: null,
-        onTap: () => widget.onSelect(const []),
-        onAction: widget.onAction == null ? null : (a) => widget.onAction!(const [], a),
+      widget._dropOn(
+        const [],
+        _Row(
+          depth: 0,
+          icon: Icons.cloud_rounded,
+          name: widget.rootName,
+          selected: widget.selected.isEmpty,
+          expanded: null,
+          onTap: () => widget.onSelect(const []),
+          onAction: widget.onAction == null ? null : (a) => widget.onAction!(const [], a),
+        ),
       ),
     ];
     _addChildren(rows, null, const [], 1);
@@ -79,19 +98,22 @@ class _CloudFolderTreeState extends ConsumerState<CloudFolderTree> {
           final here = [...path, bin];
           final open = _expanded.contains(bin.id);
           rows.add(
-            _Row(
-              depth: depth,
-              icon: open ? Icons.folder_open_rounded : Icons.folder_rounded,
-              name: bin.name,
-              locked: !bin.canWrite,
-              selected: widget.selected.isNotEmpty && widget.selected.last.id == bin.id,
-              expanded: open,
-              onToggle: () => setState(() => open ? _expanded.remove(bin.id) : _expanded.add(bin.id)),
-              onTap: () {
-                setState(() => _expanded.add(bin.id));
-                widget.onSelect(here);
-              },
-              onAction: widget.onAction == null ? null : (a) => widget.onAction!(here, a),
+            widget._dropOn(
+              here,
+              _Row(
+                depth: depth,
+                icon: open ? Icons.folder_open_rounded : Icons.folder_rounded,
+                name: bin.name,
+                locked: !bin.canWrite,
+                selected: widget.selected.isNotEmpty && widget.selected.last.id == bin.id,
+                expanded: open,
+                onToggle: () => setState(() => open ? _expanded.remove(bin.id) : _expanded.add(bin.id)),
+                onTap: () {
+                  setState(() => _expanded.add(bin.id));
+                  widget.onSelect(here);
+                },
+                onAction: widget.onAction == null ? null : (a) => widget.onAction!(here, a),
+              ),
             ),
           );
           if (open) _addChildren(rows, bin.id, here, depth + 1);

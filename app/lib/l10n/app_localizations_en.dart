@@ -4051,4 +4051,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get typeReel => 'Reel';
+
+  @override
+  String cloudDragCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count items', one: '1 item');
+    return '$_temp0';
+  }
+
+  @override
+  String cloudDeleteItemsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count items from the cloud?',
+      one: 'Delete 1 item from the cloud?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cloudDownloadingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Downloading $count files…',
+      one: 'Downloading 1 file…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cloudDownloadedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files downloaded',
+      one: '1 file downloaded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cloudMoveHere => 'Move here';
+
+  @override
+  String get cloudCopyHere => 'Copy here';
 }
