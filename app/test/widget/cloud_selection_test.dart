@@ -3,9 +3,11 @@ import 'dart:io';
 
 import 'package:easy_mam/data/cloud/cloud_client.dart';
 import 'package:easy_mam/domain/entities/app_settings.dart';
+import 'package:easy_mam/data/cloud/cloud_models.dart';
 import 'package:easy_mam/features/cloud/cloud_account.dart';
 import 'package:easy_mam/features/cloud/cloud_sign_in.dart';
-import 'package:easy_mam/shared/ui/results/selection_bar.dart';
+import 'package:easy_mam/shared/ui/lucide_icons.dart';
+import 'package:easy_mam/shared/ui/results/quick_look.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -64,7 +66,12 @@ void main() {
     variant: TargetPlatformVariant.only(TargetPlatform.macOS),
     (tester) async {
       await tester.runAsync(() async => cloud = await FakeCloud.start());
-      addTearDown(() => tester.runAsync(cloud.close));
+      addTearDown(
+        () => tester.runAsync(() async {
+          await Future<void>.delayed(const Duration(seconds: 1)); // requests in flight end
+          await cloud.close();
+        }),
+      );
       final h = TestHarness(settings: AppSettings(cloudServer: cloud.url));
       h.platform.onAuthenticate = (_) async => '${CloudSignIn.appCallback}?code=good-code';
       await pumpApp(tester, h, location: '/cloud');
@@ -80,15 +87,15 @@ void main() {
       await tester.tap(find.text('clip1.mp4'));
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('1 selected'), findsOneWidget);
-      expect(find.text('clip1.mp4'), findsOneWidget); // still the folder
+      expect(find.text('clip1.mp4'), findsWidgets); // still the folder (and the preview)
       await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
-      await tester.tap(find.text('clip3.mp4'));
+      await tester.tap(find.text('clip3.mp4').first);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('2 selected'), findsOneWidget);
 
       // Move to… from the bar: both go to Archive.
-      await tester.tap(find.descendant(of: find.byType(SelectionBar), matching: find.text('Move to…')));
+      await tester.tap(find.byIcon(LucideIcons.folderInput).first);
       await frames(tester);
       final archive = find.descendant(of: find.byType(AlertDialog), matching: find.text('Archive'));
       await wait(tester, () => archive.evaluate().isNotEmpty);
@@ -100,12 +107,12 @@ void main() {
       expect(parentOf('clip1.mp4'), 11);
       expect(parentOf('clip3.mp4'), 11);
       await wait(tester, () => find.text('clip1.mp4').evaluate().isEmpty);
-      expect(find.byType(SelectionBar), findsNothing);
+      expect(find.textContaining(' selected'), findsNothing);
 
       // Drag a file onto Archive in the sidebar: moved.
       await wait(tester, () => find.text('clip5.mp4').evaluate().isNotEmpty);
       expect(find.byType(AlertDialog), findsNothing);
-      await drag(tester, find.text('clip5.mp4'), find.text('Archive').last);
+      await drag(tester, find.text('clip5.mp4').first, find.text('Archive').first);
       await wait(tester, () => parentOf('clip5.mp4') == 11);
       expect(parentOf('clip5.mp4'), 11);
 
@@ -113,7 +120,7 @@ void main() {
       await wait(tester, () => find.text('clip5.mp4').evaluate().isEmpty);
       await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
       await wait(tester, () => find.text('clip7.mp4').evaluate().isNotEmpty);
-      await drag(tester, find.text('clip7.mp4'), find.text('Archive').last);
+      await drag(tester, find.text('clip7.mp4').first, find.text('Archive').first);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
       await wait(tester, () => cloud.copies.isNotEmpty);
       expect(cloud.copies, [(107, 11)]);
@@ -121,17 +128,20 @@ void main() {
 
       // ⌘A selects every file shown; Esc clears.
       await wait(tester, () => find.text('clip7.mp4').evaluate().isNotEmpty);
-      await tester.tap(find.text('clip7.mp4'));
+      await tester.tap(find.text('clip7.mp4').first);
       await tester.pump(const Duration(milliseconds: 500));
       await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
       await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
       await tester.pump();
-      expect(find.textContaining(' selected'), findsOneWidget);
+      expect(find.textContaining(' selected'), findsWidgets); // the bar (and the preview's "+n selected")
       expect(find.text('1 selected'), findsNothing);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pump();
-      expect(find.byType(SelectionBar), findsNothing);
+      expect(find.textContaining(' selected'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
+      await tester.pump(const Duration(seconds: 20));
     },
   );
 
@@ -140,7 +150,12 @@ void main() {
     variant: TargetPlatformVariant.only(TargetPlatform.macOS),
     (tester) async {
       await tester.runAsync(() async => cloud = await FakeCloud.start());
-      addTearDown(() => tester.runAsync(cloud.close));
+      addTearDown(
+        () => tester.runAsync(() async {
+          await Future<void>.delayed(const Duration(seconds: 1)); // requests in flight end
+          await cloud.close();
+        }),
+      );
       cloud.assets.insert(0, {
         'id_asset': 900,
         'name': 'Brief.docx',
@@ -163,21 +178,33 @@ void main() {
       await tester.tap(find.text('Projects').last);
       await wait(tester, () => find.text('Brief.docx').evaluate().isNotEmpty);
 
-      await tester.tap(find.text('Brief.docx'));
+      // Space opens Quick Look over the window; a document shows in the system's Quick
+      // Look from there, read once into a cache.
+      await tester.tap(find.text('Brief.docx').first);
       await tester.pump(const Duration(milliseconds: 500));
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await frames(tester);
+      expect(find.byType(QuickLook<CloudAsset>), findsOneWidget);
+      expect(find.textContaining('1 / '), findsOneWidget);
+      await tester.tap(find.text('Quick Look').last);
       await wait(tester, () => h.platform.quickLooks.isNotEmpty);
       final path = h.platform.quickLooks.single.single;
       expect(path, endsWith('Brief.docx'));
       expect(File(path).readAsBytesSync(), [1, 2, 3, 4]);
-
-      // Its menu offers it too; the second time it comes from the cache.
-      await tester.tap(find.text('Brief.docx'), buttons: kSecondaryButton);
-      await frames(tester);
-      await tester.tap(find.text('Quick Look'));
+      await tester.tap(find.text('Quick Look').last);
       await wait(tester, () => h.platform.quickLooks.length == 2);
       expect(h.platform.quickLooks.last.single, path);
       expect(cloud.requests.where((r) => r.startsWith('GET /files/900')), hasLength(1));
+
+      // → steps to the next result; Esc closes, the selection follows.
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await frames(tester);
+      expect(find.textContaining('2 / '), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await frames(tester);
+      expect(find.byType(QuickLook<CloudAsset>), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
       await tester.pump(const Duration(seconds: 20)); // the toasts and idle connections go
     },
   );

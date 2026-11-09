@@ -231,7 +231,7 @@ class IdentityResult {
 
 /// A folder of the cloud library.
 class CloudBin {
-  const CloudBin({required this.id, required this.name, this.parentId, this.canWrite = true});
+  const CloudBin({required this.id, required this.name, this.parentId, this.canWrite = true, this.raw = const {}});
 
   factory CloudBin.fromJson(JsonMap j) {
     final auth = j['auth'] is Map ? asJsonMap(j['auth']) : const <String, dynamic>{};
@@ -240,6 +240,7 @@ class CloudBin {
       name: _str(j['name']),
       parentId: j['id_parent_bin'] is num ? (j['id_parent_bin'] as num).toInt() : null,
       canWrite: auth['canWrite'] != false && j['locked'] != true,
+      raw: j,
     );
   }
 
@@ -247,6 +248,17 @@ class CloudBin {
   final String name;
   final int? parentId;
   final bool canWrite;
+
+  /// The server's description of the folder (its colour, locked, watched …).
+  final JsonMap raw;
+
+  /// `#rrggbb`, or null for the default folder colour.
+  String? get color => switch (raw['color']) {
+    final String c when c.isNotEmpty => c,
+    _ => null,
+  };
+  bool get locked => raw['locked'] == true;
+  bool get watching => raw['watching'] == true;
 }
 
 enum CloudMediaKind { video, image, audio, other }
@@ -270,6 +282,7 @@ class CloudAsset {
     this.securityStatus,
     this.description = '',
     this.fps = 25,
+    this.raw = const {},
   });
 
   factory CloudAsset.fromJson(JsonMap j) {
@@ -300,6 +313,7 @@ class CloudAsset {
       securityStatus: j['security_status'],
       description: _str(j['description']),
       fps: _fps(j['fps']),
+      raw: j,
     );
   }
 
@@ -326,6 +340,9 @@ class CloudAsset {
   final Object? securityStatus;
   final String description;
   final double fps;
+
+  /// The server's description of the asset, as it came (media ID, channels, who made it …).
+  final JsonMap raw;
 
   /// Its upload has passed the server's checks (a missing status: older assets).
   bool get ready {

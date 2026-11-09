@@ -12,11 +12,17 @@ import 'cloud_folder.dart';
 
 /// Files and folders cut or copied in the cloud browser, waiting to be pasted.
 class CloudClipboardState {
-  const CloudClipboardState({this.assets = const [], this.bins = const [], this.cut = false});
+  const CloudClipboardState({this.assets = const [], this.bins = const [], this.cut = false, this.names = const []});
 
   final List<int> assets;
   final List<int> bins;
   final bool cut;
+
+  /// The names of what is held (for "Paste “clip.mp4”").
+  final List<String> names;
+
+  /// What is held, as the web says it: the name of one item, or "3 items".
+  String get label => count == 1 ? (names.firstOrNull ?? '1 item') : '$count items';
 
   int get count => assets.length + bins.length;
   bool get isEmpty => count == 0;
@@ -28,8 +34,8 @@ class CloudClipboard extends Notifier<CloudClipboardState> {
   @override
   CloudClipboardState build() => const CloudClipboardState();
 
-  void put({List<int> assets = const [], List<int> bins = const [], required bool cut}) =>
-      state = CloudClipboardState(assets: assets, bins: bins, cut: cut);
+  void put({List<int> assets = const [], List<int> bins = const [], required bool cut, List<String> names = const []}) =>
+      state = CloudClipboardState(assets: assets, bins: bins, cut: cut, names: names);
 
   void clear() => state = const CloudClipboardState();
 
