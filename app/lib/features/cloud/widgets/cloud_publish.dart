@@ -12,6 +12,7 @@ import '../../../data/cloud/cloud_client.dart';
 import '../../../data/cloud/cloud_models.dart';
 import '../../../shared/ui/ui.dart';
 import '../cloud_account.dart';
+import 'cloud_widgets.dart' show CloudThumbnail;
 
 /// Publishes a cloud video to a connected social account (the web's publish dialog): the
 /// account, how to post it, its visibility, the whole video or a trim, title and
@@ -43,6 +44,7 @@ class _PublishDialogState extends ConsumerState<_PublishDialog> {
   DateTime? _when;
   bool _music = false;
   bool _busy = false;
+  var _trimMode = false;
 
   @override
   void initState() {
@@ -188,177 +190,869 @@ class _PublishDialogState extends ConsumerState<_PublishDialog> {
     };
   }
 
+  /// What still keeps the post from going out (the first is shown in the footer).
+  List<String> _blockers() {
+    final l10n = context.l10n;
+    final account = _account;
+    final info = account == null ? null : socialPlatforms[account.platform];
+    final title = _title.text, description = _description.text;
+    final text = description.trim().isEmpty ? title : description;
+    return [
+      if (account == null) l10n.pgPubChooseWhere,
+      if (title.trim().isEmpty) l10n.pgPubAddTitle,
+      if (title.length > 256) l10n.pgPubTitleLong,
+      if (description.length > 5000) l10n.pgPubDescLong,
+      if (info != null && text.length > info.textLimit) l10n.pgPubTextLong(info.label),
+      if (_when != null && !_when!.isAfter(DateTime.now().add(const Duration(minutes: 2)))) l10n.pgPubTwoMinutes,
+      if (account?.platform == 'tiktok' && !_music) l10n.pgPubConfirmMusic,
+    ];
+  }
+
+  Widget _step(int n, String title, Widget child, {Widget? aside}) {
+    final c = context.mam;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 20,
+              height: 20,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: c.accent.withValues(alpha: 0.15), shape: BoxShape.circle),
+              child: Text('$n', style: TextStyle(fontSize: 10, color: c.accent)),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              title,
+              style: TextStyle(fontSize: MamType.sm, fontWeight: FontWeight.w600, color: c.fg),
+            ),
+            const Spacer(),
+            ?aside,
+          ],
+        ),
+        const SizedBox(height: 10),
+        Padding(padding: const EdgeInsets.only(left: 28), child: child),
+      ],
+    );
+  }
+
+  Widget _counter(int value, int max, {String? label}) {
+    final c = context.mam;
+    return Text(
+      '${label == null ? '' : '$label '}$value / $max',
+      style: MamType.mono(
+        size: 10,
+        color: value > max ? c.danger : (value > max * 0.9 ? c.warn : c.fgFaint),
+        weight: value > max ? FontWeight.w600 : null,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final c = context.mam;
-    final theme = Theme.of(context);
     final accounts = _accounts;
     final account = _account;
     final info = account == null ? null : socialPlatforms[account.platform];
-    final limit = info?.textLimit ?? 5000;
-    Widget body;
-    if (accounts == null && _error == null) {
-      body = const Padding(
-        padding: EdgeInsets.all(Gap.xl),
-        child: Center(child: CircularProgressIndicator()),
-      );
-    } else if (accounts == null || accounts.isEmpty) {
-      body = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (_error != null) Text(_error!, style: TextStyle(color: c.danger)),
-          if (accounts != null) Text(l10n.publishNoAccounts),
-          const SizedBox(height: Gap.md),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
+    final admin = const ['Owner', 'Admin'].contains(ref.watch(cloudAccountProvider.select((a) => a.project?.role)));
+
+    Widget connectMenu(String label) => Builder(
+      builder: (anchor) => MamButton(
+        label: label,
+        icon: LucideIcons.plus,
+        size: MamButtonSize.sm,
+        onPressed: () => unawaited(
+          showMamMenuAt(
+            anchor,
+            entries: [
               for (final MapEntry(key: platform, value: p) in socialPlatforms.entries)
-                MamButton(label: l10n.publishConnect(p.label), onPressed: () => unawaited(_connect(platform))),
+                MamMenuItem(label: p.label, onSelect: () => unawaited(_connect(platform))),
             ],
           ),
-          const SizedBox(height: Gap.sm),
-          Text(l10n.publishConnectHint, style: theme.textTheme.bodySmall?.copyWith(color: c.fgFaint)),
+        ),
+      ),
+    );
+
+    final Widget where;
+    if (accounts == null && _error == null) {
+      where = Row(
+        children: [
+          const MamSpinner(size: 16),
+          const SizedBox(width: 8),
+          Text(
+            l10n.pgPubLoadingAccounts,
+            style: TextStyle(fontSize: MamType.sm, color: c.fgMuted),
+          ),
         ],
       );
+    } else if (accounts == null) {
+      where = MamBanner(
+        text: _error!,
+        tone: Tone.danger,
+        rounded: true,
+        action: MamButton(label: l10n.pgPubTryAgain, size: MamButtonSize.xs, onPressed: () => unawaited(_load())),
+      );
+    } else if (accounts.isEmpty) {
+      where = Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(MamRadius.card),
+          border: Border.all(color: c.lineStrong),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.pgPubNoAccounts,
+              style: TextStyle(fontSize: MamType.sm, fontWeight: FontWeight.w500, color: c.fg),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              admin ? l10n.pgPubNoAccountsAdmin : l10n.pgPubNoAccountsUser,
+              style: TextStyle(fontSize: MamType.xs, color: c.fgMuted),
+            ),
+            if (admin) ...[const SizedBox(height: 8), connectMenu(l10n.pgPubConnectAccount)],
+          ],
+        ),
+      );
     } else {
-      body = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (_error != null) ...[Text(_error!, style: TextStyle(color: c.danger)), const SizedBox(height: Gap.sm)],
-          MamField(
-            label: l10n.publishAccount,
-            child: Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final a in accounts)
-                  ChoiceChip(
-                    label: Text('${socialPlatforms[a.platform]?.label ?? a.platform} · ${a.name}'),
-                    selected: a.id == account?.id,
-                    onSelected: (_) => setState(() => _pick(a)),
+      where = LayoutBuilder(
+        builder: (context, box) {
+          final w = box.maxWidth >= 400 ? (box.maxWidth - 8) / 2 : box.maxWidth;
+          return Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final a in accounts)
+                SizedBox(
+                  width: w,
+                  child: GestureDetector(
+                    onTap: () => setState(() => _pick(a)),
+                    child: Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: a.id == account?.id ? c.accent.withValues(alpha: 0.1) : c.surface2,
+                        borderRadius: BorderRadius.circular(MamRadius.card),
+                        border: Border.all(color: a.id == account?.id ? c.accent : c.line),
+                      ),
+                      child: Row(
+                        children: [
+                          PlatformBadge(platform: a.platform, size: 28),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  a.name.isEmpty ? socialPlatforms[a.platform]?.label ?? a.platform : a.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(fontSize: MamType.sm, fontWeight: FontWeight.w500, color: c.fg),
+                                ),
+                                Text(
+                                  socialPlatforms[a.platform]?.label ?? a.platform,
+                                  style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (a.id == account?.id) Icon(LucideIcons.check, size: 16, color: c.accent),
+                        ],
+                      ),
+                    ),
                   ),
+                ),
+            ],
+          );
+        },
+      );
+    }
+
+    final hint = TextStyle(fontSize: MamType.xs, color: c.fgFaint);
+    final steps = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _step(
+          1,
+          l10n.pgPubWhere,
+          where,
+          aside: admin && (accounts?.isNotEmpty ?? false)
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    MamButton.icon(
+                      icon: LucideIcons.refreshCw,
+                      tooltip: l10n.pgPubRefreshAccounts,
+                      variant: MamButtonVariant.ghost,
+                      size: MamButtonSize.xs,
+                      onPressed: () => unawaited(_load(sync: true)),
+                    ),
+                    connectMenu(l10n.pgPubConnect),
+                  ],
+                )
+              : null,
+        ),
+        if (info != null) ...[
+          const SizedBox(height: 20),
+          _step(
+            2,
+            l10n.pgPubFormat,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                MamField(
+                  label: l10n.pgPubPostAs,
+                  stacked: true,
+                  child: MamSegmented<String>(
+                    segments: [for (final t in info.types) MamSegment(value: t, label: _typeLabel(t))],
+                    selected: _type,
+                    onChanged: (t) => setState(() => _type = t),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                MamField(
+                  label: l10n.pgPubWhoCanSee,
+                  stacked: true,
+                  child: MamSegmented<String>(
+                    segments: [for (final p in info.privacy) MamSegment(value: p, label: _privacyLabel(p))],
+                    selected: _privacy,
+                    onChanged: info.privacy.length == 1 ? null : (p) => setState(() => _privacy = p),
+                  ),
+                ),
+                if (info.privacy.length == 1) ...[
+                  const SizedBox(height: 12),
+                  Text(l10n.pgPubAlwaysPublic(info.label), style: hint),
+                ],
               ],
             ),
           ),
-          if (info != null && info.types.length > 1) ...[
-            const SizedBox(height: Gap.md),
-            MamField(
-              label: l10n.publishType,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: MamSegmented<String>(
-                  segments: [for (final t in info.types) MamSegment(value: t, label: _typeLabel(t))],
-                  selected: _type,
-                  onChanged: (t) => setState(() => _type = t),
-                ),
-              ),
-            ),
-          ],
-          if (info != null && info.privacy.length > 1) ...[
-            const SizedBox(height: Gap.md),
-            MamField(
-              label: l10n.publishVisibility,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: MamSegmented<String>(
-                  segments: [for (final p in info.privacy) MamSegment(value: p, label: _privacyLabel(p))],
-                  selected: _privacy,
-                  onChanged: (p) => setState(() => _privacy = p),
-                ),
-              ),
-            ),
-          ],
-          if (widget.trims.isNotEmpty) ...[
-            const SizedBox(height: Gap.md),
-            MamField(
-              label: l10n.publishPart,
-              child: DropdownButton<CloudMark?>(
-                value: _trim,
-                isExpanded: true,
-                items: [
-                  DropdownMenuItem(value: null, child: Text(l10n.publishWhole)),
-                  for (final t in widget.trims)
-                    DropdownMenuItem(
-                      value: t,
-                      child: Text('${l10n.publishTrim(t.name)} (${formatClock(t.start)}–${formatClock(t.end)})'),
-                    ),
-                ],
-                onChanged: (t) => setState(() => _trim = t),
-              ),
-            ),
-          ],
-          const SizedBox(height: Gap.md),
-          MamField(
-            label: l10n.publishCaptionTitle,
-            child: TextField(controller: _title, maxLength: 256),
-          ),
-          const SizedBox(height: Gap.sm),
-          MamField(
-            label: l10n.publishDescription,
-            child: TextField(controller: _description, maxLength: limit, minLines: 3, maxLines: 8),
-          ),
-          const SizedBox(height: Gap.sm),
-          MamField(
-            label: l10n.publishWhen,
-            child: Row(
+          const SizedBox(height: 20),
+          _step(
+            3,
+            l10n.pgPubVideo,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 MamSegmented<bool>(
                   segments: [
-                    MamSegment(value: false, label: l10n.publishNow),
-                    MamSegment(value: true, label: l10n.publishLater),
+                    MamSegment(value: false, label: l10n.pgPubWhole),
+                    MamSegment(
+                      value: true,
+                      label: l10n.pgPubATrim,
+                      enabled: widget.trims.isNotEmpty,
+                      tooltip: widget.trims.isEmpty ? l10n.pgPubNoTrims : null,
+                    ),
+                  ],
+                  selected: _trim != null || _trimMode,
+                  onChanged: (v) => setState(() {
+                    _trimMode = v;
+                    if (!v) _trim = null;
+                  }),
+                ),
+                if (_trimMode || _trim != null) ...[
+                  const SizedBox(height: 12),
+                  MamFormSelect<int>(
+                    value: _trim?.id,
+                    placeholder: l10n.pgPubChooseTrim,
+                    semanticLabel: l10n.pgPubChooseTrim,
+                    options: [
+                      for (final t in widget.trims)
+                        MamOption(
+                          t.id,
+                          '${t.name.isEmpty ? l10n.pgPubUntitled : t.name} · ${formatClock(t.start)} – ${formatClock(t.end)}',
+                        ),
+                    ],
+                    onChanged: (id) => setState(() => _trim = widget.trims.firstWhere((t) => t.id == id)),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          _step(
+            4,
+            l10n.pgPubText,
+            ListenableBuilder(
+              listenable: Listenable.merge([_title, _description]),
+              builder: (context, _) {
+                final text = _description.text.trim().isEmpty ? _title.text : _description.text;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    MamField(
+                      label: l10n.pgPubTitleLabel,
+                      stacked: true,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          MamInput(
+                            controller: _title,
+                            invalid: _title.text.trim().isEmpty || _title.text.length > 256,
+                            semanticLabel: l10n.pgPubTitleLabel,
+                          ),
+                          const SizedBox(height: 2),
+                          _counter(_title.text.length, 256),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    MamField(
+                      label: l10n.pgPubDescription,
+                      stacked: true,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          MamInput(
+                            controller: _description,
+                            maxLines: 6,
+                            minLines: 4,
+                            invalid: _description.text.length > 5000 || text.length > info.textLimit,
+                            semanticLabel: l10n.pgPubDescription,
+                          ),
+                          const SizedBox(height: 2),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(_description.text.trim().isEmpty ? l10n.pgPubEmptyDesc : '', style: hint),
+                              ),
+                              if (info.textLimit < 5000) ...[
+                                _counter(text.length, info.textLimit, label: l10n.pgPubPlatformText(info.label)),
+                                const SizedBox(width: 12),
+                              ],
+                              _counter(_description.text.length, 5000),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 20),
+          _step(
+            5,
+            l10n.pgPubWhen,
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                MamSegmented<bool>(
+                  segments: [
+                    MamSegment(value: false, label: l10n.pgPubNow),
+                    MamSegment(value: true, label: l10n.pgPubSchedule),
                   ],
                   selected: _when != null,
                   onChanged: (later) => later ? unawaited(_schedule()) : setState(() => _when = null),
                 ),
                 if (_when != null) ...[
-                  const SizedBox(width: Gap.sm),
-                  TextButton(
-                    onPressed: () => unawaited(_schedule()),
-                    child: Text(
-                      '${MaterialLocalizations.of(context).formatMediumDate(_when!)} '
-                      '${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(_when!))}',
+                  GestureDetector(
+                    onTap: () => unawaited(_schedule()),
+                    child: Container(
+                      width: 224,
+                      height: MamSize.control,
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      decoration: mamControlDecoration(c),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              formatDateTime(_when, seconds: false),
+                              style: MamType.mono(size: MamType.sm, color: c.fg),
+                            ),
+                          ),
+                          Icon(LucideIcons.calendar, size: 12, color: c.fgFaint),
+                        ],
+                      ),
                     ),
                   ),
+                  Text('${l10n.pgPubLocalTime} (${_when!.timeZoneName})', style: hint),
                 ],
               ],
             ),
           ),
-          if (account?.platform == 'tiktok')
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              value: _music,
-              onChanged: (v) => setState(() => _music = v ?? false),
-              title: Text(l10n.publishMusic, style: theme.textTheme.bodySmall),
+          if (account?.platform == 'tiktok') ...[
+            const SizedBox(height: 20),
+            Padding(
+              padding: const EdgeInsets.only(left: 28),
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: c.surface2,
+                  borderRadius: BorderRadius.circular(MamRadius.card),
+                  border: Border.all(color: c.line),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    MamCheckbox(value: _music, onChanged: (v) => setState(() => _music = v)),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(LucideIcons.music, size: 14, color: c.fg),
+                              const SizedBox(width: 6),
+                              Text(
+                                l10n.pgPubMusic,
+                                style: TextStyle(fontSize: MamType.sm, fontWeight: FontWeight.w500, color: c.fg),
+                              ),
+                            ],
+                          ),
+                          Text(
+                            l10n.pgPubMusicBody,
+                            style: TextStyle(fontSize: MamType.xs, color: c.fgMuted),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
+          ],
         ],
-      );
-    }
-    final ready =
-        !_busy &&
-        account != null &&
-        _title.text.trim().isNotEmpty &&
-        (account.platform != 'tiktok' || _music) &&
-        (_when == null || _when!.isAfter(DateTime.now().add(const Duration(minutes: 2))));
-    return MamDialog(
-      title: l10n.publishTitle,
-      icon: LucideIcons.send,
-      size: MamDialogSize.md,
-      body: body,
-      actions: [
-        if (accounts != null)
-          MamButton(label: l10n.refresh, icon: LucideIcons.refreshCw, onPressed: () => unawaited(_load(sync: true))),
-        MamButton(label: MaterialLocalizations.of(context).cancelButtonLabel, onPressed: () => Navigator.pop(context)),
-        ListenableBuilder(
-          listenable: _title,
-          builder: (context, _) =>
-              MamButton.primary(label: l10n.publishButton, onPressed: ready ? () => unawaited(_publish()) : null),
-        ),
       ],
     );
+
+    final vertical = _type == 'reel' || _type == 'short';
+    final preview = Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: c.surface2,
+        borderRadius: BorderRadius.circular(MamRadius.card),
+        border: Border.all(color: c.line),
+      ),
+      child: ListenableBuilder(
+        listenable: Listenable.merge([_title, _description]),
+        builder: (context, _) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ColoredBox(
+              color: Colors.black,
+              child: Center(
+                child: SizedBox(
+                  height: vertical ? 256 : null,
+                  child: AspectRatio(
+                    aspectRatio: vertical ? 9 / 16 : 16 / 9,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        CloudThumbnail(asset: widget.asset, width: 480),
+                        if (account != null)
+                          Positioned(left: 8, top: 8, child: PlatformBadge(platform: account.platform, size: 24)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    account == null
+                        ? l10n.pgPubNoDestination
+                        : (account.name.isEmpty ? info?.label ?? '' : account.name),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _title.text.isEmpty ? l10n.pgPubUntitledPost : _title.text,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: MamType.sm, fontWeight: FontWeight.w600, color: c.fg),
+                  ),
+                  if (_description.text.trim().isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      _description.text,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: MamType.xs, color: c.fgMuted),
+                    ),
+                  ],
+                  if (info != null) ...[
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 4,
+                      runSpacing: 4,
+                      children: [
+                        for (final t in [
+                          _typeLabel(_type),
+                          _privacyLabel(_privacy),
+                          if (_when != null) formatDateTime(_when, seconds: false),
+                        ])
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: c.surface3,
+                              borderRadius: BorderRadius.circular(MamRadius.button),
+                            ),
+                            child: Text(t, style: TextStyle(fontSize: 10, color: c.fg)),
+                          ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    return MamDialog(
+      title: l10n.pgPubTitle(widget.asset.name),
+      icon: LucideIcons.megaphone,
+      iconColor: c.accent,
+      size: MamDialogSize.lg,
+      footerLeading: ListenableBuilder(
+        listenable: Listenable.merge([_title, _description]),
+        builder: (context, _) {
+          final blockers = _blockers();
+          return Text(
+            blockers.isNotEmpty ? blockers.first : (_when != null ? l10n.pgPubReadySchedule : l10n.pgPubReady),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: MamType.xs, color: c.fgMuted),
+          );
+        },
+      ),
+      actions: [
+        MamButton(label: l10n.cancel, onPressed: _busy ? null : () => Navigator.pop(context)),
+        ListenableBuilder(
+          listenable: Listenable.merge([_title, _description]),
+          builder: (context, _) => MamButton.primary(
+            label: _when != null
+                ? l10n.pgPubSchedulePost
+                : (info != null ? l10n.pgPubPublishTo(info.label) : l10n.pgPubPublish),
+            icon: _when != null ? LucideIcons.calendarClock : LucideIcons.send,
+            onPressed: _busy || _blockers().isNotEmpty ? null : () => unawaited(_publish()),
+          ),
+        ),
+      ],
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LayoutBuilder(
+            builder: (context, box) => box.maxWidth >= 640
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: steps),
+                      const SizedBox(width: 24),
+                      SizedBox(width: 300, child: preview),
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [steps, const SizedBox(height: 20), preview],
+                  ),
+          ),
+          if (_error != null && accounts != null) ...[
+            const SizedBox(height: 16),
+            MamBanner(text: _error!, tone: Tone.danger, rounded: true),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A platform's mark: its first letter on its brand colour, rounded (the web's
+/// `PlatformIcon` draws the logos).
+class PlatformBadge extends StatelessWidget {
+  const PlatformBadge({super.key, required this.platform, this.size = 28});
+
+  final String platform;
+  final double size;
+
+  static Color colorOf(String platform) => switch (platform) {
+    'youtube' => const Color(0xFFFF0000),
+    'instagram' => const Color(0xFFE1306C),
+    'facebook' => const Color(0xFF1877F2),
+    'linkedin' => const Color(0xFF0A66C2),
+    'tiktok' => const Color(0xFF111111),
+    _ => const Color(0xFF8E8E93),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = switch (platform) {
+      'youtube' => LucideIcons.youtube,
+      'instagram' => LucideIcons.instagram,
+      'facebook' => LucideIcons.facebook,
+      'linkedin' => LucideIcons.linkedin,
+      _ => null,
+    };
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: colorOf(platform), borderRadius: BorderRadius.circular(size * 0.25)),
+      child: icon != null
+          ? Icon(icon, size: size * 0.6, color: Colors.white)
+          : Text(
+              (socialPlatforms[platform]?.label ?? platform).characters.first,
+              style: TextStyle(fontSize: size * 0.5, fontWeight: FontWeight.w700, color: Colors.white),
+            ),
+    );
+  }
+}
+
+/// Manage → Social accounts (the web's `SocialAccountsSection`): the accounts videos can be
+/// published to, and connecting more.
+class SocialAccountsSection extends ConsumerStatefulWidget {
+  const SocialAccountsSection({super.key});
+
+  @override
+  ConsumerState<SocialAccountsSection> createState() => _SocialAccountsSectionState();
+}
+
+class _SocialAccountsSectionState extends ConsumerState<SocialAccountsSection> {
+  List<SocialAccount>? _accounts;
+  String? _error;
+  var _unavailable = false;
+  var _syncing = false;
+  String? _leaving;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    try {
+      final accounts = await ref.read(cloudApiProvider).socialAccounts();
+      if (mounted) {
+        setState(() {
+          _accounts = accounts;
+          _error = null;
+        });
+      }
+    } on CloudException catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = e.message;
+          _unavailable = e.status == 403 || e.status == 404 || e.status == 503;
+        });
+      }
+    }
+  }
+
+  Future<void> _sync() async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _syncing = true);
+    try {
+      await ref.read(cloudApiProvider).syncSocial();
+      await _load();
+      messenger.showSnackBar(SnackBar(content: Text(l10n.pgSocRefreshed)));
+    } on CloudException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('${l10n.pgSocRefreshFailed}: ${e.message}')));
+    } finally {
+      if (mounted) setState(() => _syncing = false);
+    }
+  }
+
+  Future<void> _connect(String platform) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _leaving = platform);
+    try {
+      final url = await ref.read(cloudApiProvider).connectSocial(platform);
+      if (url.isNotEmpty) await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    } on CloudException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('${l10n.pgSocConnectFailed}: ${e.message}')));
+    } finally {
+      if (mounted) setState(() => _leaving = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final c = context.mam;
+    if (_unavailable && _accounts == null) {
+      return PaneMessage(icon: LucideIcons.megaphone, title: l10n.pgSocUnavailable, body: l10n.pgSocUnavailableBody);
+    }
+    final list = _accounts ?? const <SocialAccount>[];
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.pgSocIntro,
+                  style: TextStyle(fontSize: MamType.sm, color: c.fgMuted),
+                ),
+              ),
+              const SizedBox(width: 8),
+              MamButton(
+                label: l10n.pgPubRefreshAccounts,
+                icon: LucideIcons.refreshCw,
+                onPressed: _syncing ? null : () => unawaited(_sync()),
+              ),
+            ],
+          ),
+          if (_error != null && _accounts != null) ...[
+            const SizedBox(height: 16),
+            MamBanner(text: _error!, tone: Tone.danger, rounded: true),
+          ],
+          const SizedBox(height: 16),
+          if (_accounts == null && _error == null)
+            SizedBox(height: 160, child: MamLoading(label: l10n.pgPubLoadingAccounts))
+          else
+            LayoutBuilder(
+              builder: (context, box) {
+                final cols = (box.maxWidth / 292).floor().clamp(1, 6);
+                final w = (box.maxWidth - (cols - 1) * 12) / cols;
+                return Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    for (final MapEntry(key: p, value: info) in socialPlatforms.entries)
+                      SizedBox(
+                        width: w,
+                        child: MamContextMenu(
+                          items: () => [
+                            MamMenuItem(
+                              label: l10n.pgSocConnectA(info.label),
+                              icon: LucideIcons.plus,
+                              onSelect: _leaving != null ? null : () => unawaited(_connect(p)),
+                            ),
+                            MamMenuItem(
+                              label: l10n.pgSocRefreshThe,
+                              icon: LucideIcons.refreshCw,
+                              onSelect: _syncing ? null : () => unawaited(_sync()),
+                            ),
+                          ],
+                          child: Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: c.surface1,
+                              borderRadius: BorderRadius.circular(MamRadius.card),
+                              border: Border.all(color: c.line),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Row(
+                                  children: [
+                                    PlatformBadge(platform: p, size: 32),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            info.label,
+                                            style: TextStyle(
+                                              fontSize: MamType.sm,
+                                              fontWeight: FontWeight.w600,
+                                              color: c.fg,
+                                            ),
+                                          ),
+                                          Text(
+                                            info.types.map(_typeName).join(' · '),
+                                            style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    MamButton(
+                                      label: l10n.pgPubConnect,
+                                      icon: LucideIcons.plus,
+                                      size: MamButtonSize.sm,
+                                      tooltip: l10n.pgSocConnectA(info.label),
+                                      onPressed: _leaving != null ? null : () => unawaited(_connect(p)),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                if (list.any((a) => a.platform == p))
+                                  for (final a in list.where((a) => a.platform == p))
+                                    Container(
+                                      margin: const EdgeInsets.only(bottom: 6),
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                                      decoration: BoxDecoration(
+                                        color: c.surface2,
+                                        borderRadius: BorderRadius.circular(MamRadius.button),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Container(
+                                            width: 6,
+                                            height: 6,
+                                            decoration: BoxDecoration(color: c.ready, shape: BoxShape.circle),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Text(
+                                              a.name.isEmpty ? info.label : a.name,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(fontSize: MamType.sm, color: c.fg),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    )
+                                else
+                                  Text(
+                                    l10n.pgSocNone,
+                                    style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          const SizedBox(height: 16),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(LucideIcons.info, size: 14, color: c.fgFaint),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  l10n.pgSocDisconnect,
+                  style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _typeName(String t) {
+    final l10n = context.l10n;
+    return switch (t) {
+      'short' => l10n.typeShort,
+      'reel' => l10n.typeReel,
+      _ => l10n.typeVideo,
+    };
   }
 }
 

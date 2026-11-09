@@ -22,7 +22,10 @@ void main() {
         sort: SortKey.newest,
       );
       final qs = s.serialize();
-      expect(qs, 'q=flood&type=video&dur=2m-10m&res=uhd&created=7d&has=no-qc%2Cproxy&m.12=News&m.501=Final&sort=newest');
+      expect(
+        qs,
+        'q=flood&type=video&dur=2m-10m&res=uhd&created=7d&has=no-qc%2Cproxy&m.12=News&m.501=Final&sort=newest',
+      );
       expect(SearchState.parse(qs), s);
       expect(SearchState.empty.serialize(), '');
       // Sort and view do not change the request.
@@ -30,7 +33,9 @@ void main() {
     });
 
     test('drops what it does not know', () {
-      final s = SearchState.parse('type=films&dur=abc&res=8k&fps=x&ach=-2&has=proxy,nope&created=..&sort=up&view=wall&face=4,1,4,x');
+      final s = SearchState.parse(
+        'type=films&dur=abc&res=8k&fps=x&ach=-2&has=proxy,nope&created=..&sort=up&view=wall&face=4,1,4,x',
+      );
       expect(s.type, MediaTab.all);
       expect([s.dur, s.res, s.fps, s.ach, s.created], everyElement(isNull));
       expect(s.has, ['proxy']);
@@ -49,7 +54,10 @@ void main() {
 
   group('typed filters in the search box', () {
     test('become filters; the rest is the text', () {
-      final s = applyTokens(SearchState.empty, 'flood type:clips dur:>2m res:4k created:7d tag:"breaking news" has:proxy no:qc');
+      final s = applyTokens(
+        SearchState.empty,
+        'flood type:clips dur:>2m res:4k created:7d tag:"breaking news" has:proxy no:qc',
+      );
       expect(s.q, 'flood');
       expect(s.type, MediaTab.video);
       expect(s.dur, '120-');
@@ -141,10 +149,10 @@ void main() {
       expect(withFormat.bodies.length, 3);
       const s = SearchState(ocr: 'exit', faces: [3]);
       expect(planSearch(s), isA<StructuredPlan>().having((p) => p.body, 'body', isEmpty));
-      expect(
-        (planSearch(s, labs: (faces: true, ocr: true, speech: true)) as StructuredPlan).body,
-        {'ocr_text': 'exit', 'faces': [3]},
-      );
+      expect((planSearch(s, labs: (faces: true, ocr: true, speech: true)) as StructuredPlan).body, {
+        'ocr_text': 'exit',
+        'faces': [3],
+      });
     });
   });
 
@@ -160,19 +168,25 @@ void main() {
         bin: 10,
       );
       final chips = activeChips(l, s, metaNames: {'1': 'Reporter'}, folderName: 'Projects');
-      expect([for (final c in chips) '${c.label}: ${c.value}'], [
-        'In folder: Projects',
-        'Duration: over 30 s',
-        'Created: 2026-01-01 → 2026-01-31',
-        'State: No proxy',
-        'Reporter: Ana',
-      ]);
+      expect(
+        [for (final c in chips) '${c.label}: ${c.value}'],
+        [
+          'In folder: Projects',
+          'Duration: over 30 s',
+          'Created: 2026-01-01 → 2026-01-31',
+          'State: No proxy',
+          'Reporter: Ana',
+        ],
+      );
       expect(chips.first.remove(s).bin, isNull);
       expect(chips.last.remove(s).meta, isEmpty);
       expect(s.clearFilters(), const SearchState(q: 'flood', type: MediaTab.video));
       expect(durationLabel(l, '60-600'), '1 min – 10 min');
       expect(dateLabel(l, '7d'), 'last 7 days');
-      expect(summarizeSearch(l, const SearchState(q: 'flood', type: MediaTab.video, dur: 'gt1h')), '“flood” · Video · Duration Over 1 hour');
+      expect(
+        summarizeSearch(l, const SearchState(q: 'flood', type: MediaTab.video, dur: 'gt1h')),
+        '“flood” · Video · Duration Over 1 hour',
+      );
       expect(summarizeSearch(l, SearchState.empty), 'Everything');
     });
   });
@@ -185,13 +199,25 @@ void main() {
         'hidden': ['fps'],
       });
       // Each missing section goes after its nearest default predecessor that is there.
-      expect(layout.order.take(9), ['state', 'metadata', 'created', 'people', 'updated', 'text', 'faces', 'ocr', 'speech']);
+      expect(layout.order.take(9), [
+        'state',
+        'metadata',
+        'created',
+        'people',
+        'updated',
+        'text',
+        'faces',
+        'ocr',
+        'speech',
+      ]);
       expect(layout.order.toSet(), FilterLayout.defaultOrder.toSet());
       expect(layout.hidden, ['fps']);
-      expect(
-        arrangeSections(['created', 'meta:Story', 'text', 'state'], FilterLayout.defaultOrder),
-        ['text', 'state', 'meta:Story', 'created'],
-      );
+      expect(arrangeSections(['created', 'meta:Story', 'text', 'state'], FilterLayout.defaultOrder), [
+        'text',
+        'state',
+        'meta:Story',
+        'created',
+      ]);
       expect(FilterLayout.fromJson(null).order, FilterLayout.defaultOrder);
     });
   });
@@ -218,7 +244,9 @@ void main() {
   test('results sort by name with numbers in order', () {
     CloudAsset a(int id, String name) => CloudAsset(id: id, name: name, kind: CloudMediaKind.video);
     expect(
-      [for (final x in sortResults([a(1, 'clip10'), a(2, 'Clip2'), a(3, 'clip1')], SortKey.name)) x.id],
+      [
+        for (final x in sortResults([a(1, 'clip10'), a(2, 'Clip2'), a(3, 'clip1')], SortKey.name)) x.id,
+      ],
       [3, 2, 1],
     );
   });

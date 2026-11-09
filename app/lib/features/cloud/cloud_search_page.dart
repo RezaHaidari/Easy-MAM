@@ -69,9 +69,8 @@ class CloudTextSearch extends ConsumerWidget {
     );
     if (name == null || name.isEmpty || !context.mounted) return;
     ref.read(searchLibraryProvider.notifier).save(name, s.copyWith(view: null).serialize());
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      SnackBar(content: Text('${l10n.searchSaved} ${l10n.searchSavedText}')),
-    );
+    ScaffoldMessenger.maybeOf(context)
+        ?.showSnackBar(SnackBar(content: Text('${l10n.searchSaved} ${l10n.searchSavedText}')));
   }
 
   void _sheet(BuildContext context) {
@@ -147,7 +146,11 @@ class CloudTextSearch extends ConsumerWidget {
         // On Macs and iPads the search box is in the window's toolbar.
         if (!ShellChrome.hasToolbar(context))
           Padding(padding: EdgeInsets.fromLTRB(gutter, 8, gutter, 8), child: const Omnibox()),
-        _MediaTabs(value: s.type, onChanged: (type) => change((x) => x.copyWith(type: type)), gutter: gutter),
+        _MediaTabs(
+          value: s.type,
+          onChanged: (type) => change((x) => x.copyWith(type: type)),
+          gutter: gutter,
+        ),
         Container(
           constraints: const BoxConstraints(minHeight: 40),
           padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 6),
@@ -159,41 +162,40 @@ class CloudTextSearch extends ConsumerWidget {
             children: [
               Expanded(
                 child: Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              _FiltersButton(
-                count: chips.length,
-                filled: docked || chips.isNotEmpty,
-                onTap: () => desktop
-                    ? ref.read(searchFiltersOpenProvider.notifier).set(!panelOpen)
-                    : _sheet(context),
-              ),
-              for (final chip in chips) _Chip(chip: chip, onRemove: () => unawaited(search.go(chip.remove(s)))),
-              if (chips.isNotEmpty)
-                MamButton(
-                  label: l10n.clearFilters,
-                  variant: MamButtonVariant.ghost,
-                  size: MamButtonSize.sm,
-                  onPressed: () => unawaited(search.go(s.clearFilters())),
-                ),
-              if (s.q.trim().isNotEmpty && s.hasFilters)
-                Tooltip(
-                  message: l10n.searchTextMatchesNamesTip,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(LucideIcons.info, size: 14, color: c.fgFaint),
-                      const SizedBox(width: 4),
-                      Text(
-                        l10n.cloudSearchTextNames,
-                        style: TextStyle(color: c.fgFaint, fontSize: MamType.xs),
+                  spacing: 6,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    _FiltersButton(
+                      count: chips.length,
+                      filled: docked || chips.isNotEmpty,
+                      onTap: () =>
+                          desktop ? ref.read(searchFiltersOpenProvider.notifier).set(!panelOpen) : _sheet(context),
+                    ),
+                    for (final chip in chips) _Chip(chip: chip, onRemove: () => unawaited(search.go(chip.remove(s)))),
+                    if (chips.isNotEmpty)
+                      MamButton(
+                        label: l10n.clearFilters,
+                        variant: MamButtonVariant.ghost,
+                        size: MamButtonSize.sm,
+                        onPressed: () => unawaited(search.go(s.clearFilters())),
                       ),
-                    ],
-                  ),
-                ),
-            ],
+                    if (s.q.trim().isNotEmpty && s.hasFilters)
+                      Tooltip(
+                        message: l10n.searchTextMatchesNamesTip,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(LucideIcons.info, size: 14, color: c.fgFaint),
+                            const SizedBox(width: 4),
+                            Text(
+                              l10n.cloudSearchTextNames,
+                              style: TextStyle(color: c.fgFaint, fontSize: MamType.xs),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
                 ),
               ),
               if (!s.isEmpty) ...[
@@ -251,7 +253,9 @@ class CloudTextSearch extends ConsumerWidget {
       sort: s.sort,
       onSort: (sort) => unawaited(search.update((x) => x.copyWith(sort: sort), replace: true)),
       ranked: state.plan is TextPlan,
-      empty: s.isEmpty ? const _StartSearching() : _NoResults(search: s, onClear: () => unawaited(search.go(s.clearFilters()))),
+      empty: s.isEmpty
+          ? const _StartSearching()
+          : _NoResults(search: s, onClear: () => unawaited(search.go(s.clearFilters()))),
     );
   }
 }
@@ -391,13 +395,20 @@ class _FiltersButtonState extends State<_FiltersButton> {
                   const SizedBox(width: 6),
                   Text(
                     l10n.searchFilters,
-                    style: TextStyle(fontSize: isDesktopPlatform ? 12 : MamType.base, fontWeight: FontWeight.w500, color: fg),
+                    style: TextStyle(
+                      fontSize: isDesktopPlatform ? 12 : MamType.base,
+                      fontWeight: FontWeight.w500,
+                      color: fg,
+                    ),
                   ),
                   if (widget.count > 0) ...[
                     const SizedBox(width: 6),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6),
-                      decoration: BoxDecoration(color: c.accent, borderRadius: BorderRadius.circular(MamRadius.capsule)),
+                      decoration: BoxDecoration(
+                        color: c.accent,
+                        borderRadius: BorderRadius.circular(MamRadius.capsule),
+                      ),
                       child: Text('${widget.count}', style: MamType.mono(size: 10, color: Colors.white)),
                     ),
                   ],
@@ -440,7 +451,10 @@ class _ChipState extends State<_Chip> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(widget.chip.label, style: TextStyle(color: c.fgFaint, fontSize: MamType.sm)),
+          Text(
+            widget.chip.label,
+            style: TextStyle(color: c.fgFaint, fontSize: MamType.sm),
+          ),
           const SizedBox(width: 4),
           Flexible(
             child: Text(
@@ -648,7 +662,11 @@ class SearchResultsView extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final pad = box.maxWidth >= 768 ? 16.0 : 12.0;
-        final grid = FileGridMetrics(FileLayout.large, box.maxWidth - 2 * pad, compact: WindowSize.of(context).isCompact);
+        final grid = FileGridMetrics(
+          FileLayout.large,
+          box.maxWidth - 2 * pad,
+          compact: WindowSize.of(context).isCompact,
+        );
         return NotificationListener<ScrollNotification>(
           onNotification: (n) {
             if (n.metrics.extentAfter < 600 && !fetchingMore && hasMore) loadMore();
@@ -662,7 +680,10 @@ class SearchResultsView extends StatelessWidget {
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text(l10n.cloudResultCount(total), style: TextStyle(color: c.fgFaint, fontSize: MamType.sm)),
+                        child: Text(
+                          l10n.cloudResultCount(total),
+                          style: TextStyle(color: c.fgFaint, fontSize: MamType.sm),
+                        ),
                       ),
                       MamMenuButton<SortKey>(
                         tooltip: l10n.searchSort,

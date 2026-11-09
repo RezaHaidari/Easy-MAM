@@ -303,7 +303,13 @@ class _ClippedFlex extends RenderFlex {
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    _clip.layer = context.pushClipRect(needsCompositing, offset, Offset.zero & size, defaultPaint, oldLayer: _clip.layer);
+    _clip.layer = context.pushClipRect(
+      needsCompositing,
+      offset,
+      Offset.zero & size,
+      defaultPaint,
+      oldLayer: _clip.layer,
+    );
   }
 
   @override

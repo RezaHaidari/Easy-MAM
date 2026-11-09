@@ -136,11 +136,19 @@ class FakeCloud {
   final files = <int, List<int>>{};
   final deleted = <Map<String, Object?>>[];
 
+  /// Whether the user's authenticator is on (Mfa/status, Mfa/disable).
+  bool mfaOn = true;
+
   /// Permanent deletion asks for an authenticator approval first (428 mfa_required).
   bool purgeNeedsApproval = true;
   final purged = <int>[];
   final copies = <(int, int)>[];
   final createdJobs = <Map<String, Object?>>[];
+
+  /// Task-list requests (completed, minCreateTime …); jobs paused or resumed; jobs retried.
+  final taskQueries = <Map<String, Object?>>[];
+  final jobActive = <bool, List<int>>{};
+  final retried = <int>[];
   final folderColors = <int, String?>{};
 
   /// Transfer jobs asked for: the assets, and the target location (or `server:<id>`).
@@ -256,7 +264,9 @@ class FakeCloud {
     }
 
     // Thumbnails (when [pictures] is on): a small gradient picture per asset.
-    if (pictures && request.method == 'GET' && (path.startsWith('/api/MediaAccess/thumb/') || path.startsWith('/api/MediaAccess/proxy/'))) {
+    if (pictures &&
+        request.method == 'GET' &&
+        (path.startsWith('/api/MediaAccess/thumb/') || path.startsWith('/api/MediaAccess/proxy/'))) {
       final id = int.tryParse(path.split('/').last) ?? 0;
       res
         ..statusCode = 200
@@ -373,7 +383,16 @@ class FakeCloud {
           send(null);
         }
       case ('GET', '/api/Login/ProjectLicense'):
-        if (authorized()) send({'status': 'Active', 'expiresAt': '2027-01-31T00:00:00Z', 'lmIdentityLinked': true});
+        if (authorized()) {
+          send({
+            'idProject': 1,
+            'licenseId': 'LIC-2041',
+            'status': 'Active',
+            'expiresAt': '2027-01-31T00:00:00Z',
+            'lastCheckedAt': '2026-11-01T08:00:00Z',
+            'lmIdentityLinked': true,
+          });
+        }
       case ('POST', '/api/Asset/Download'):
         if (authorized()) send({'url': '/files/${q['id_asset']}', 'fileName': 'download'});
       case ('GET', final p) when p.startsWith('/files/'):
@@ -494,7 +513,16 @@ class FakeCloud {
           }
         }
       case ('GET', '/api/Mfa/status'):
-        if (authorized()) send({'enabled': true});
+        if (authorized()) send({'enabled': mfaOn, 'confirmedAtUtc': mfaOn ? '2026-03-01T10:00:00Z' : null});
+      case ('POST', '/api/Mfa/disable'):
+        if (authorized()) {
+          if ((json()! as Map)['code'] != '123456') {
+            send({'code': 'mfa_invalid_code', 'detail': 'That code is not right.'}, status: 400);
+          } else {
+            mfaOn = false;
+            send(null);
+          }
+        }
       case ('POST', '/api/Mfa/verify'):
         if (authorized()) {
           final body = json()! as Map;
@@ -539,25 +567,37 @@ class FakeCloud {
         }
       case ('POST', '/api/Asset/createFileTransferJobs'):
         if (authorized()) {
-          transfers.add((
-            (json()! as List).cast<int>(),
-            q['id_target_location'] ?? 'server:${q['id_file_server']}',
-          ));
+          transfers.add(((json()! as List).cast<int>(), q['id_target_location'] ?? 'server:${q['id_file_server']}'));
           send(1);
         }
       case ('GET', '/api/Bin/getBinFileProcessingOptions'):
-        if (authorized()) send({'options': 0, 'priority': 2, 'overwrite_action': 0, 'qc': false, ...?processing[int.parse(q['id_bin']!)]});
+        if (authorized()) {
+          send({
+            'options': 0,
+            'priority': 2,
+            'overwrite_action': 0,
+            'qc': false,
+            ...?processing[int.parse(q['id_bin']!)],
+          });
+        }
       case ('PUT', '/api/Bin/updateBinFileProcessingOptions'):
         if (authorized()) {
           processing[int.parse(q['id_bin']!)] = (json()! as Map).cast<String, Object?>();
           send(1);
         }
       case ('GET', '/api/Bin/getBinAuthorizationList'):
-        if (authorized()) send([for (final g in folderGrants) if (g['id_bin'] == int.parse(q['id_bin']!)) g]);
+        if (authorized()) {
+          send([
+            for (final g in folderGrants)
+              if (g['id_bin'] == int.parse(q['id_bin']!)) g,
+          ]);
+        }
       case ('PUT', '/api/Bin/updateBinAuthorizationSettings'):
         if (authorized()) {
           for (final g in (json()! as List).cast<Map<String, Object?>>()) {
-            folderGrants.removeWhere((x) => x['id_bin'] == g['id_bin'] && x['id_user'] == g['id_user'] && x['id_group'] == g['id_group']);
+            folderGrants.removeWhere(
+              (x) => x['id_bin'] == g['id_bin'] && x['id_user'] == g['id_user'] && x['id_group'] == g['id_group'],
+            );
             folderGrants.add(g);
           }
           send(1);
@@ -589,23 +629,71 @@ class FakeCloud {
         }
       case ('POST', '/api/ProcessServerJob/getTaskList'):
         if (authorized()) {
-          final finished = (json()! as Map)['completed'] == true;
-          send({
-            'pageIndex': 0,
-            'totalItem': 1,
-            'items': [
-              {
-                'id_archive_job': finished ? 2 : 1,
-                'filename': 'clip1.mp4',
-                'job_type': 2,
-                'progress': finished ? 100 : 40,
-                'result': finished ? 'Succeeded' : '',
-                'active': true,
-                'createTime': '2026-11-01T10:00:00Z',
-                if (finished) 'complateTime': '2026-11-01T10:05:00Z',
-              },
-            ],
-          });
+          final body = (json()! as Map).cast<String, Object?>();
+          taskQueries.add(body);
+          final finished = body['completed'] == true;
+          final items = finished
+              ? [
+                  {
+                    'id_archive_job': 2,
+                    'filename': 'clip1.mp4',
+                    'job_type': 2,
+                    'progress': 100,
+                    'result': 'Succeeded',
+                    'active': true,
+                    'archive_server': 'proc-1',
+                    'createTime': '2026-11-01T10:00:00Z',
+                    'startTime': '2026-11-01T10:00:10Z',
+                    'complateTime': '2026-11-01T10:05:00Z',
+                    'priority': 2,
+                  },
+                ]
+              : [
+                  {
+                    'id_archive_job': 1,
+                    'filename': 'clip1.mp4',
+                    'job_type': 2,
+                    'progress': 40,
+                    'result': '',
+                    'active': true,
+                    'archive_server': 'proc-1',
+                    'createTime': '2026-11-01T10:00:00Z',
+                    'startTime': '2026-11-01T10:00:10Z',
+                    'priority': 2,
+                  },
+                  {
+                    'id_archive_job': 3,
+                    'filename': 'clip3.mp4',
+                    'job_type': 1,
+                    'progress': 0,
+                    'result': '',
+                    'active': true,
+                    'createTime': '2026-11-01T10:01:00Z',
+                    'priority': 2,
+                  },
+                  {
+                    'id_archive_job': 5,
+                    'filename': 'clip5.mp4',
+                    'job_type': 7,
+                    'progress': 60,
+                    'result': 'Failed: unsupported codec',
+                    'active': true,
+                    'archive_server': 'proc-2',
+                    'createTime': '2026-11-01T10:02:00Z',
+                    'priority': 1,
+                  },
+                ];
+          send({'pageIndex': 0, 'totalItem': items.length, 'items': items});
+        }
+      case ('POST', '/api/ProcessServerJob/updateActiveStatus'):
+        if (authorized()) {
+          jobActive[q['active'] == 'true'] = (json()! as List).cast<int>();
+          send(1);
+        }
+      case ('POST', '/api/ProcessServerJob/retryArchiveJob'):
+        if (authorized()) {
+          retried.add(int.parse(q['id_archiveJob']!));
+          send(null);
         }
       case ('POST', '/api/ProcessServerJob/Create'):
         if (authorized()) {
@@ -616,14 +704,32 @@ class FakeCloud {
         if (authorized()) {
           send({
             'pageIndex': 0,
-            'totalItem': 1,
+            'totalItem': 3,
             'items': [
               {
                 'id_log': 1,
                 'action': 'Rename_Asset',
                 'result': true,
                 'description': 'clip1.mp4',
+                'object_id': 'id_asset: 101',
                 'date': '2026-11-01T10:00:00Z',
+                'eM_User': {'name': 'Reza', 'lastname': 'H'},
+              },
+              {
+                'id_log': 2,
+                'action': 'Create_Trimpoint',
+                'result': true,
+                'description': 'L*AssetL*: clip3.mp4 L*TrimPointL*: Goal',
+                'object_id': 'id_asset: 103',
+                'date': '2026-11-01T11:00:00Z',
+                'eM_User': {'username': 'sam'},
+              },
+              {
+                'id_log': 3,
+                'action': 'Delete_Asset',
+                'result': false,
+                'description': 'clip9.mp4',
+                'date': '2026-11-01T12:00:00Z',
                 'eM_User': {'name': 'Reza', 'lastname': 'H'},
               },
             ],
@@ -815,10 +921,12 @@ class FakeCloud {
               if (ids.contains(b['id_bin'])) b,
           ]);
         }
-      case ('POST',
-          '/api/Asset/fingerprintSearchByMedia' ||
-              '/api/Asset/fingerprintSearchByAsset' ||
-              '/api/Asset/fingerprintSearchByTrimpoint'):
+      case (
+        'POST',
+        '/api/Asset/fingerprintSearchByMedia' ||
+            '/api/Asset/fingerprintSearchByAsset' ||
+            '/api/Asset/fingerprintSearchByTrimpoint',
+      ):
         if (authorized()) {
           fingerprintSearches.add((path.split('/').last, q));
           final min = int.tryParse(q['minimumMatchPercent'] ?? '') ?? 0;

@@ -120,7 +120,12 @@ Future<void> showMamMenu(
 }
 
 /// Shows [entries] under [anchor] (a button's context).
-Future<void> showMamMenuAt(BuildContext anchor, {required List<MamMenuEntry> entries, String? title, bool alignEnd = false}) {
+Future<void> showMamMenuAt(
+  BuildContext anchor, {
+  required List<MamMenuEntry> entries,
+  String? title,
+  bool alignEnd = false,
+}) {
   final box = anchor.findRenderObject()! as RenderBox;
   final corner = box.localToGlobal(Offset(alignEnd ? box.size.width : 0, box.size.height + 2));
   return showMamMenu(anchor, position: corner, entries: entries, title: title);
@@ -235,7 +240,11 @@ List<Widget> buildMamMenuChildren(BuildContext context, List<MamMenuEntry> entri
   return [
     for (final e in tidyMenu(entries))
       switch (e) {
-        MamMenuSeparator() => Container(height: 1, margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8), color: c.hairline),
+        MamMenuSeparator() => Container(
+          height: 1,
+          margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+          color: c.hairline,
+        ),
         MamMenuLabel(:final label) => Padding(
           padding: const EdgeInsets.fromLTRB(8, 6, 8, 2),
           child: Text(label, style: MamType.label(context)),
@@ -303,10 +312,7 @@ class _ItemLabel extends StatelessWidget {
             ? null
             : Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 6),
-                  child: Icon(icon, size: 14),
-                ),
+                child: Padding(padding: const EdgeInsetsDirectional.only(start: 6), child: Icon(icon, size: 14)),
               ),
       ),
       if (swatch != null) ...[
@@ -403,7 +409,14 @@ class _SheetRow extends StatelessWidget {
 /// tablets). [items] is built when the menu opens, so it reflects the state at that moment;
 /// [onOpen] runs first (a right-click also selects the item). The innermost region wins.
 class MamContextMenu extends StatelessWidget {
-  const MamContextMenu({super.key, required this.items, required this.child, this.onOpen, this.title, this.enabled = true});
+  const MamContextMenu({
+    super.key,
+    required this.items,
+    required this.child,
+    this.onOpen,
+    this.title,
+    this.enabled = true,
+  });
 
   final List<MamMenuEntry> Function() items;
   final Widget child;

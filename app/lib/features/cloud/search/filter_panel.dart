@@ -17,7 +17,19 @@ import 'filter_layout.dart';
 /// Which built-in filters make sense for each media tab (photos have no duration …).
 /// Metadata applies everywhere.
 const filterSectionsByTab = <MediaTab, List<String>>{
-  MediaTab.all: ['faces', 'ocr', 'speech', 'created', 'people', 'updated', 'duration', 'resolution', 'tags', 'state', 'text'],
+  MediaTab.all: [
+    'faces',
+    'ocr',
+    'speech',
+    'created',
+    'people',
+    'updated',
+    'duration',
+    'resolution',
+    'tags',
+    'state',
+    'text',
+  ],
   MediaTab.video: [
     'faces',
     'ocr',
@@ -34,7 +46,19 @@ const filterSectionsByTab = <MediaTab, List<String>>{
     'state',
     'text',
   ],
-  MediaTab.image: ['faces', 'ocr', 'created', 'people', 'updated', 'resolution', 'minw', 'tags', 'aspect', 'state', 'text'],
+  MediaTab.image: [
+    'faces',
+    'ocr',
+    'created',
+    'people',
+    'updated',
+    'resolution',
+    'minw',
+    'tags',
+    'aspect',
+    'state',
+    'text',
+  ],
   MediaTab.audio: ['speech', 'created', 'people', 'updated', 'duration', 'audio', 'tags', 'state', 'text'],
   MediaTab.document: ['created', 'people', 'updated', 'tags', 'state', 'text'],
   MediaTab.graphics: ['created', 'people', 'updated', 'resolution', 'tags', 'state', 'text'],
@@ -272,7 +296,8 @@ class _CloudFilterPanelState extends ConsumerState<CloudFilterPanel> {
                       height: 24,
                       child: Text(l10n.searchHiddenFilters, style: MamType.label(context)),
                     ),
-                    for (final id in hiddenIds) NativeMenuItem(value: id, icon: LucideIcons.eye, label: byId[id]!.title),
+                    for (final id in hiddenIds)
+                      NativeMenuItem(value: id, icon: LucideIcons.eye, label: byId[id]!.title),
                   ],
                 );
                 if (pick != null) _layout.setHidden(pick, false);
@@ -372,7 +397,10 @@ class _CloudFilterPanelState extends ConsumerState<CloudFilterPanel> {
           'faces',
           l10n.searchPeopleOnScreen,
           s.faces?.isNotEmpty ?? false,
-          _PeopleOnScreen(value: s.faces, onChanged: (faces) => _set((x) => x.copyWith(faces: faces))),
+          _PeopleOnScreen(
+            value: s.faces,
+            onChanged: (faces) => _set((x) => x.copyWith(faces: faces)),
+          ),
         ),
       if (labs.ocr)
         FilterSection(
@@ -402,20 +430,29 @@ class _CloudFilterPanelState extends ConsumerState<CloudFilterPanel> {
         'created',
         l10n.filterDateCreated,
         s.created != null,
-        _DateFilter(value: s.created, onChanged: (v) => _set((x) => x.copyWith(created: v))),
+        _DateFilter(
+          value: s.created,
+          onChanged: (v) => _set((x) => x.copyWith(created: v)),
+        ),
       ),
       FilterSection(
         'people',
         l10n.searchCreatedBy,
         s.by != null,
-        _CreatedBy(value: s.by, onChanged: (v) => _set((x) => x.copyWith(by: v))),
+        _CreatedBy(
+          value: s.by,
+          onChanged: (v) => _set((x) => x.copyWith(by: v)),
+        ),
         collapsed: true,
       ),
       FilterSection(
         'updated',
         l10n.searchLastUpdated,
         s.updated != null,
-        _DateFilter(value: s.updated, onChanged: (v) => _set((x) => x.copyWith(updated: v))),
+        _DateFilter(
+          value: s.updated,
+          onChanged: (v) => _set((x) => x.copyWith(updated: v)),
+        ),
         collapsed: true,
       ),
       FilterSection(
@@ -484,7 +521,11 @@ class _CloudFilterPanelState extends ConsumerState<CloudFilterPanel> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            FilterTextField(label: l10n.filterTag, value: s.tag, onChanged: (v) => _set((x) => x.copyWith(tag: v))),
+            FilterTextField(
+              label: l10n.filterTag,
+              value: s.tag,
+              onChanged: (v) => _set((x) => x.copyWith(tag: v)),
+            ),
             const SizedBox(height: 8),
             FilterTextField(
               label: l10n.searchMarkerOrTrimName,
@@ -549,9 +590,17 @@ class _CloudFilterPanelState extends ConsumerState<CloudFilterPanel> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            FilterTextField(label: l10n.searchAssetName, value: s.name, onChanged: (v) => _set((x) => x.copyWith(name: v))),
+            FilterTextField(
+              label: l10n.searchAssetName,
+              value: s.name,
+              onChanged: (v) => _set((x) => x.copyWith(name: v)),
+            ),
             const SizedBox(height: 8),
-            FilterTextField(label: l10n.filterDescription, value: s.desc, onChanged: (v) => _set((x) => x.copyWith(desc: v))),
+            FilterTextField(
+              label: l10n.filterDescription,
+              value: s.desc,
+              onChanged: (v) => _set((x) => x.copyWith(desc: v)),
+            ),
             const SizedBox(height: 8),
             FilterTextField(
               label: l10n.searchFileFormat,
@@ -573,7 +622,11 @@ class _CloudFilterPanelState extends ConsumerState<CloudFilterPanel> {
               children: [
                 for (final (i, f) in fields.indexed) ...[
                   if (i > 0) const SizedBox(height: 8),
-                  _MetadataFilter(field: f, value: s.meta['${f.relationId}'], onChanged: (v) => setMeta('${f.relationId}', v)),
+                  _MetadataFilter(
+                    field: f,
+                    value: s.meta['${f.relationId}'],
+                    onChanged: (v) => setMeta('${f.relationId}', v),
+                  ),
                 ],
               ],
             ),
@@ -726,10 +779,7 @@ class _AddFilterButtonState extends State<_AddFilterButton> {
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: _hover ? c.fg : c.fgMuted),
                 ),
                 const Spacer(),
-                Text(
-                  l10n.searchHiddenCount(widget.hidden),
-                  style: TextStyle(fontSize: 12, color: c.fgFaint),
-                ),
+                Text(l10n.searchHiddenCount(widget.hidden), style: TextStyle(fontSize: 12, color: c.fgFaint)),
               ],
             ),
           ),
@@ -853,7 +903,10 @@ class _MetadataFilterState extends ConsumerState<_MetadataFilter> {
       return Row(
         children: [
           Expanded(
-            child: Text(f.name, style: TextStyle(fontSize: MamType.xs, color: context.mam.fgFaint)),
+            child: Text(
+              f.name,
+              style: TextStyle(fontSize: MamType.xs, color: context.mam.fgFaint),
+            ),
           ),
           FilterSelect(
             label: f.name,

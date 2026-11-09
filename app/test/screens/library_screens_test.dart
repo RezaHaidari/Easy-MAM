@@ -41,19 +41,25 @@ Future<void> _frames(WidgetTester tester, [int n = 20]) async {
   }
 }
 
-Future<void> _view(ProviderContainer c, String view) => c.read(settingsProvider.notifier).update(
-  (s) => s.copyWith(
-    extra: {
-      ...s.extra,
-      'workspace': {
-        'pages': {'library.view': view},
-      },
-    },
-  ),
-);
+Future<void> _view(ProviderContainer c, String view) => c
+    .read(settingsProvider.notifier)
+    .update(
+      (s) => s.copyWith(
+        extra: {
+          ...s.extra,
+          'workspace': {
+            'pages': {'library.view': view},
+          },
+        },
+      ),
+    );
 
 Future<void> _rightClick(WidgetTester tester, Finder f) async {
-  final g = await tester.startGesture(tester.getCenter(f), kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
+  final g = await tester.startGesture(
+    tester.getCenter(f),
+    kind: PointerDeviceKind.mouse,
+    buttons: kSecondaryMouseButton,
+  );
   await g.up();
   await _frames(tester, 10);
 }
@@ -95,7 +101,11 @@ final _scenes = <String, _Scene>{
   'background-menu': (t, c) async {
     final grid = find.byType(CustomScrollView).first;
     final box = t.getRect(grid);
-    final g = await t.startGesture(box.bottomRight - const Offset(40, 40), kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
+    final g = await t.startGesture(
+      box.bottomRight - const Offset(40, 40),
+      kind: PointerDeviceKind.mouse,
+      buttons: kSecondaryMouseButton,
+    );
     await g.up();
     await _frames(t, 10);
   },
@@ -138,7 +148,10 @@ void main() {
     HttpOverrides.global = overrides;
   });
 
-  const devices = [('mac', TargetPlatform.macOS, Size(1280, 800), 2.0), ('iphone', TargetPlatform.iOS, Size(393, 852), 3.0)];
+  const devices = [
+    ('mac', TargetPlatform.macOS, Size(1280, 800), 2.0),
+    ('iphone', TargetPlatform.iOS, Size(393, 852), 3.0),
+  ];
   for (final (device, platform, size, ratio) in devices) {
     for (final mode in [ThemeMode.dark, ThemeMode.light]) {
       for (final MapEntry(key: scene, value: run) in _scenes.entries) {
@@ -178,7 +191,10 @@ void main() {
           await tester.pumpWidget(
             RepaintBoundary(
               key: key,
-              child: ProviderScope(overrides: h.overrides(), child: const EasyMamApp(initialLocation: '/cloud')),
+              child: ProviderScope(
+                overrides: h.overrides(),
+                child: const EasyMamApp(initialLocation: '/cloud'),
+              ),
             ),
           );
           final c = ProviderScope.containerOf(tester.element(find.byType(EasyMamApp)));

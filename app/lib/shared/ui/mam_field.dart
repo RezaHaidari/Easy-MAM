@@ -4,44 +4,62 @@ import 'package:flutter/services.dart';
 
 import '../../app/theme.dart';
 
-/// A labelled form row: the label in a right-aligned column beside the control on wide
-/// desktops (as on the web), above it on phones and in narrow panes.
+/// A labelled form row (the web's `Field`): the label in a 150-pt right-aligned column beside
+/// the control on wide desktops, above it when [stacked], on phones and in narrow panes; a
+/// hint or an error under the control.
 class MamField extends StatelessWidget {
-  const MamField({super.key, required this.label, required this.child, this.hint, this.error, this.labelWidth = 150});
+  const MamField({
+    super.key,
+    required this.label,
+    required this.child,
+    this.hint,
+    this.error,
+    this.labelWidth = 150,
+    this.stacked = false,
+    this.required = false,
+  });
 
   final String label;
   final Widget child;
   final String? hint;
   final String? error;
   final double labelWidth;
+  final bool stacked;
+
+  /// A red asterisk after the label.
+  final bool required;
 
   @override
   Widget build(BuildContext context) {
     final c = context.mam;
-    final theme = Theme.of(context);
-    final labelText = Text(label, style: theme.textTheme.bodyMedium?.copyWith(color: c.fgMuted));
+    final size = isDesktopPlatform ? MamType.sm : 14.0;
+    final labelText = Text.rich(
+      TextSpan(
+        text: label,
+        children: [
+          if (required)
+            TextSpan(
+              text: ' *',
+              style: TextStyle(color: c.danger),
+            ),
+        ],
+      ),
+      style: TextStyle(fontSize: size, color: c.fgMuted),
+    );
+    final note = error ?? hint;
     final below = [
-      if (hint != null && error == null)
+      if (note != null)
         Padding(
-          padding: const EdgeInsets.only(top: 3),
+          padding: const EdgeInsets.only(top: 2),
           child: Text(
-            hint!,
-            style: theme.textTheme.bodySmall?.copyWith(color: c.fgFaint, fontSize: MamType.xs),
-          ),
-        ),
-      if (error != null)
-        Padding(
-          padding: const EdgeInsets.only(top: 3),
-          child: Text(
-            error!,
-            style: theme.textTheme.bodySmall?.copyWith(color: c.danger, fontSize: MamType.xs),
+            note,
+            style: TextStyle(fontSize: MamType.xs, color: error != null ? c.danger : c.fgFaint, height: 1.35),
           ),
         ),
     ];
     return LayoutBuilder(
       builder: (context, box) {
-        final stacked = !isDesktopPlatform || box.maxWidth < labelWidth + 220;
-        if (stacked) {
+        if (stacked || !isDesktopPlatform || box.maxWidth < labelWidth + 220) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -54,13 +72,14 @@ class MamField extends StatelessWidget {
             SizedBox(
               width: labelWidth,
               child: Padding(
-                padding: const EdgeInsets.only(top: 4, right: Gap.md),
+                padding: const EdgeInsets.only(top: 4),
                 child: Align(alignment: Alignment.centerRight, child: labelText),
               ),
             ),
+            const SizedBox(width: Gap.md),
             Expanded(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [child, ...below],
               ),

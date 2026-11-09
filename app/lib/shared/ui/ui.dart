@@ -13,3 +13,8 @@ export 'splitter.dart';
 export 'lucide_icons.dart';
 export '../widgets/pill.dart';
 export 'mam_popover.dart';
+export 'feedback.dart';
+export 'mam_form.dart';
+export 'qr_code.dart';
+export 'page_bar.dart';
+export 'page_data_grid.dart';

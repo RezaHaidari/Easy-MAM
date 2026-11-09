@@ -140,9 +140,10 @@ class SearchLibrary extends Notifier<SearchLibraryState> {
   /// [asset] was opened now.
   void opened(CloudAsset asset) {
     final now = DateTime.now();
-    final list = [RecentAsset(asset, now), ...state.recentAssets.where((a) => a.asset.id != asset.id)]
-        .take(maxRecentAssets)
-        .toList();
+    final list = [
+      RecentAsset(asset, now),
+      ...state.recentAssets.where((a) => a.asset.id != asset.id),
+    ].take(maxRecentAssets).toList();
     _write('assets.recent', [
       for (final a in list) {'asset': CloudFavorites.snapshot(a.asset), 'openedAt': a.openedAt.toIso8601String()},
     ]);

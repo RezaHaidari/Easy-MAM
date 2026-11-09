@@ -14,6 +14,7 @@ import '../features/cloud/cloud_page.dart';
 import '../features/cloud/cloud_search_page.dart';
 import '../features/cloud/cloud_recycle_page.dart';
 import '../features/cloud/cloud_uploads_page.dart';
+import '../features/cloud/saved_page.dart';
 import '../features/image_viewer/image_page.dart';
 import '../features/library/library_page.dart';
 import '../features/models/models_page.dart';
@@ -122,6 +123,18 @@ GoRouter buildRouter({String initialLocation = '/', Listenable? refresh}) => GoR
           pageBuilder: (context, state) => const NoTransitionPage(child: CloudRecyclePage()),
         ),
         GoRoute(path: '/manage', pageBuilder: (context, state) => _detailPage(state, const ManagePage())),
+        GoRoute(
+          path: '/saved',
+          pageBuilder: (context, state) => NoTransitionPage(
+            child: SavedPage(
+              tab: switch (state.uri.queryParameters['tab']) {
+                'favorites' => 1,
+                'history' => 2,
+                _ => 0,
+              },
+            ),
+          ),
+        ),
         GoRoute(
           path: '/models',
           // Developer mode only.

@@ -66,7 +66,8 @@ extension CloudSearchApi on CloudApi {
 
   /// The project's metadata groups and fields (the schema the filters offer).
   Future<List<MetadataPage>> metadataSchema() async => [
-    for (final p in asJsonList(await client.get('AssetMetadata/getMetadataPageList'))) MetadataPage.fromJson(asJsonMap(p)),
+    for (final p in asJsonList(await client.get('AssetMetadata/getMetadataPageList')))
+      MetadataPage.fromJson(asJsonMap(p)),
   ];
 
   /// Scenes described in words, paged (the vector search runs as a job, followed until done).

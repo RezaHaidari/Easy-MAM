@@ -304,6 +304,18 @@ class CloudUploads extends Notifier<CloudUploadsState> {
     }
   }
 
+  /// Takes [id] off the list (stopping it first when it is on its way).
+  void remove(String id) {
+    final u = _find(id);
+    if (u == null) return;
+    if (!u.finished && u.stage != UploadStage.failed) cancel(id);
+    _uploads = [
+      for (final x in _uploads)
+        if (x.id != id) x,
+    ];
+    _emit(now: true);
+  }
+
   /// Takes finished uploads off the list.
   void clearFinished() {
     _uploads = [

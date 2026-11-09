@@ -307,7 +307,10 @@ class _CompareTimelineState extends State<CompareTimeline> with SingleTickerProv
             children: [
               Icon(icon, size: 16, color: on ? c.accent : c.fgMuted),
               const SizedBox(width: 4),
-              Text(label, style: TextStyle(fontSize: MamType.xs, color: on ? c.accent : c.fgMuted)),
+              Text(
+                label,
+                style: TextStyle(fontSize: MamType.xs, color: on ? c.accent : c.fgMuted),
+              ),
             ],
           ),
         ),
@@ -352,7 +355,11 @@ class _CompareTimelineState extends State<CompareTimeline> with SingleTickerProv
                   runSpacing: 4,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    btn(LucideIcons.chevronFirst, l10n.searchPrevMatchTip, segs.length < 2 ? null : () => _go(_index - 1)),
+                    btn(
+                      LucideIcons.chevronFirst,
+                      l10n.searchPrevMatchTip,
+                      segs.length < 2 ? null : () => _go(_index - 1),
+                    ),
                     btn(LucideIcons.stepBack, l10n.searchPrevFrameTip, () => _step(-1)),
                     Tooltip(
                       message: _playing ? l10n.searchPauseBothTip : l10n.searchPlayBothTip,
@@ -361,7 +368,10 @@ class _CompareTimelineState extends State<CompareTimeline> with SingleTickerProv
                         child: Container(
                           height: 28,
                           padding: const EdgeInsets.symmetric(horizontal: 12),
-                          decoration: BoxDecoration(color: c.accent, borderRadius: BorderRadius.circular(MamRadius.control)),
+                          decoration: BoxDecoration(
+                            color: c.accent,
+                            borderRadius: BorderRadius.circular(MamRadius.control),
+                          ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -369,7 +379,11 @@ class _CompareTimelineState extends State<CompareTimeline> with SingleTickerProv
                               const SizedBox(width: 6),
                               Text(
                                 _playing ? l10n.searchPause : l10n.searchPlayBoth,
-                                style: TextStyle(fontSize: MamType.xs, fontWeight: FontWeight.w600, color: Colors.white),
+                                style: TextStyle(
+                                  fontSize: MamType.xs,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                ),
                               ),
                             ],
                           ),
@@ -377,9 +391,19 @@ class _CompareTimelineState extends State<CompareTimeline> with SingleTickerProv
                       ),
                     ),
                     btn(LucideIcons.stepForward, l10n.searchNextFrameTip, () => _step(1)),
-                    btn(LucideIcons.chevronLast, l10n.searchNextMatchTip, segs.length < 2 ? null : () => _go(_index + 1)),
+                    btn(
+                      LucideIcons.chevronLast,
+                      l10n.searchNextMatchTip,
+                      segs.length < 2 ? null : () => _go(_index + 1),
+                    ),
                     Container(width: 1, height: 20, margin: const EdgeInsets.symmetric(horizontal: 4), color: c.line),
-                    toggle(LucideIcons.repeat, l10n.searchLoop, l10n.searchLoopTip, _loop, () => setState(() => _loop = !_loop)),
+                    toggle(
+                      LucideIcons.repeat,
+                      l10n.searchLoop,
+                      l10n.searchLoopTip,
+                      _loop,
+                      () => setState(() => _loop = !_loop),
+                    ),
                     toggle(
                       LucideIcons.zoomIn,
                       l10n.searchZoom,
@@ -448,7 +472,10 @@ class _CompareTimelineState extends State<CompareTimeline> with SingleTickerProv
                         const SizedBox(height: 4),
                         Row(
                           children: [
-                            SizedBox(width: 72, child: Text(l10n.searchLibrary, style: label, overflow: TextOverflow.ellipsis)),
+                            SizedBox(
+                              width: 72,
+                              child: Text(l10n.searchLibrary, style: label, overflow: TextOverflow.ellipsis),
+                            ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: _track(
@@ -464,7 +491,8 @@ class _CompareTimelineState extends State<CompareTimeline> with SingleTickerProv
                                       top: s.key == _seg.key ? 2 : 4,
                                       bottom: s.key == _seg.key ? 2 : 4,
                                       child: Tooltip(
-                                        message: '${s.score}% · ${timecode(s.libStart, fps)} – ${timecode(s.libEnd, fps)}',
+                                        message:
+                                            '${s.score}% · ${timecode(s.libStart, fps)} – ${timecode(s.libEnd, fps)}',
                                         child: GestureDetector(
                                           onTap: () => widget.onSelect(s),
                                           child: Container(
@@ -475,7 +503,12 @@ class _CompareTimelineState extends State<CompareTimeline> with SingleTickerProv
                                               borderRadius: BorderRadius.circular(3),
                                               border: Border.all(color: qualityColor(context, s.score)),
                                               boxShadow: s.key == _seg.key
-                                                  ? [BoxShadow(color: Colors.white.withValues(alpha: 0.8), spreadRadius: 2)]
+                                                  ? [
+                                                      BoxShadow(
+                                                        color: Colors.white.withValues(alpha: 0.8),
+                                                        spreadRadius: 2,
+                                                      ),
+                                                    ]
                                                   : null,
                                             ),
                                             child: s.key == _seg.key
@@ -500,7 +533,10 @@ class _CompareTimelineState extends State<CompareTimeline> with SingleTickerProv
                           const SizedBox(height: 4),
                           Row(
                             children: [
-                              SizedBox(width: 72, child: Text(l10n.searchSource, style: label, overflow: TextOverflow.ellipsis)),
+                              SizedBox(
+                                width: 72,
+                                child: Text(l10n.searchSource, style: label, overflow: TextOverflow.ellipsis),
+                              ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: _track(
@@ -512,8 +548,13 @@ class _CompareTimelineState extends State<CompareTimeline> with SingleTickerProv
                                     if (_srcTotal case final total? when total > 0) ...[
                                       Positioned(
                                         left: widget.srcAt / total * w,
-                                        width: ((_seg.duration < total - widget.srcAt ? _seg.duration : total - widget.srcAt) / total * w)
-                                            .clamp(6, double.infinity),
+                                        width:
+                                            ((_seg.duration < total - widget.srcAt
+                                                        ? _seg.duration
+                                                        : total - widget.srcAt) /
+                                                    total *
+                                                    w)
+                                                .clamp(6, double.infinity),
                                         top: 4,
                                         bottom: 4,
                                         child: IgnorePointer(

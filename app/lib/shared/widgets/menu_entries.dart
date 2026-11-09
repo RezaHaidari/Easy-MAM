@@ -117,7 +117,12 @@ Future<void> showMenuEntries(BuildContext context, Offset position, List<MenuEnt
 }
 
 /// Shows [entries] under the widget of [anchor] (a menu button).
-Future<void> showMenuEntriesAt(BuildContext anchor, List<MenuEntry> entries, {bool above = false, bool alignEnd = false}) {
+Future<void> showMenuEntriesAt(
+  BuildContext anchor,
+  List<MenuEntry> entries, {
+  bool above = false,
+  bool alignEnd = false,
+}) {
   final box = anchor.findRenderObject()! as RenderBox;
   final at = box.localToGlobal(Offset(alignEnd ? box.size.width : 0, above ? 0 : box.size.height + 2));
   return showMenuEntries(anchor, at, entries);
@@ -139,12 +144,7 @@ class _HeadingState extends State<_Heading> {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(8, 6, 8, 2),
-    child: Text(
-      widget.label,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: MamType.label(context),
-    ),
+    child: Text(widget.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: MamType.label(context)),
   );
 }
 

@@ -26,8 +26,17 @@ class FileOrigin extends MediaOrigin {
   const FileOrigin(this.file);
   final File file;
   String get name => file.uri.pathSegments.last;
-  bool get isImage =>
-      const {'jpg', 'jpeg', 'png', 'heic', 'webp', 'gif', 'tif', 'tiff', 'bmp'}.contains(name.split('.').last.toLowerCase());
+  bool get isImage => const {
+    'jpg',
+    'jpeg',
+    'png',
+    'heic',
+    'webp',
+    'gif',
+    'tif',
+    'tiff',
+    'bmp',
+  }.contains(name.split('.').last.toLowerCase());
 }
 
 class AssetOrigin extends MediaOrigin {
@@ -93,8 +102,9 @@ MatchedAsset matchedAsset(CloudAsset asset, List<MatchSegment> segments) {
 }
 
 /// Best first.
-List<MatchedAsset> sortMatched(List<MatchedAsset> list) => [...list]
-  ..sort((a, b) => a.best != b.best ? b.best.compareTo(a.best) : b.segments.length.compareTo(a.segments.length));
+List<MatchedAsset> sortMatched(List<MatchedAsset> list) =>
+    [...list]
+      ..sort((a, b) => a.best != b.best ? b.best.compareTo(a.best) : b.segments.length.compareTo(a.segments.length));
 
 /// Plain-language strength of a match.
 enum MatchQuality { strong, good, weak }
@@ -239,20 +249,16 @@ class MediaSearch extends Notifier<MediaSearchState> {
     Future<List<MatchedAsset>> Function() job,
   ) async {
     final generation = ++_generation;
-    state = MediaSearchState(
-      stage: stage,
-      origin: origin,
-      minimumMatch: minimumMatch,
-      source: source,
-      engine: engine,
-    );
+    state = MediaSearchState(stage: stage, origin: origin, minimumMatch: minimumMatch, source: source, engine: engine);
     try {
       final items = await job();
       if (generation == _generation && ref.mounted) {
         state = state.copyWith(stage: MediaStage.done, items: sortMatched(items));
       }
     } on CloudException catch (e) {
-      if (generation == _generation && ref.mounted) state = state.copyWith(stage: MediaStage.failed, error: () => e.message);
+      if (generation == _generation && ref.mounted) {
+        state = state.copyWith(stage: MediaStage.failed, error: () => e.message);
+      }
     }
   }
 
@@ -287,7 +293,9 @@ class MediaSearch extends Notifier<MediaSearchState> {
           file,
           maxDistance: (1 - min / 100).clamp(0.01, 1),
           onStatus: (s) {
-            if (s == 'Pending' && state.stage == MediaStage.uploading) state = state.copyWith(stage: MediaStage.matching);
+            if (s == 'Pending' && state.stage == MediaStage.uploading) {
+              state = state.copyWith(stage: MediaStage.matching);
+            }
           },
         );
         return [
@@ -315,9 +323,16 @@ class MediaSearch extends Notifier<MediaSearchState> {
   Future<void> byAsset(CloudAsset asset, {int? minimumMatch}) {
     final min = minimumMatch ?? state.minimumMatch;
     _again = (m) => byAsset(asset, minimumMatch: m);
-    return _run(asset.name, AssetOrigin(asset.id, asset.name), min, MediaEngine.fingerprint, MediaStage.matching, () async {
-      return _fingerprinted(await _api.fingerprintByAsset(asset.id, min));
-    });
+    return _run(
+      asset.name,
+      AssetOrigin(asset.id, asset.name),
+      min,
+      MediaEngine.fingerprint,
+      MediaStage.matching,
+      () async {
+        return _fingerprinted(await _api.fingerprintByAsset(asset.id, min));
+      },
+    );
   }
 
   /// A marker's range; [from] is its asset and in point, to show the source beside the matches.

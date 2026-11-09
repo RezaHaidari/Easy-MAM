@@ -39,7 +39,16 @@ class FolderGrant {
 }
 
 /// The rights a folder grant has, in the web's order.
-const folderPermissions = ['canRead', 'canWrite', 'canEdit', 'canDelete', 'canDownload', 'canDownloadProxy', 'canArchive', 'canBroadcast'];
+const folderPermissions = [
+  'canRead',
+  'canWrite',
+  'canEdit',
+  'canDelete',
+  'canDownload',
+  'canDownloadProxy',
+  'canArchive',
+  'canBroadcast',
+];
 
 /// The library's folder and transfer calls the web makes (`lib/api/endpoints.ts`).
 extension CloudLibrary on CloudApi {
@@ -57,7 +66,11 @@ extension CloudLibrary on CloudApi {
     final servers = await get('Bin/GetProjectFileServerList');
     return [
       for (final l in locations.map(asJsonMap))
-        TransferTarget(kind: 'location', id: (l['id_target_location'] as num?)?.toInt() ?? 0, name: '${l['name'] ?? ''}'),
+        TransferTarget(
+          kind: 'location',
+          id: (l['id_target_location'] as num?)?.toInt() ?? 0,
+          name: '${l['name'] ?? ''}',
+        ),
       for (final s in servers.map(asJsonMap))
         TransferTarget(
           kind: 'server',

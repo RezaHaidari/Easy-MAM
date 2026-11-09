@@ -34,8 +34,12 @@ class CloudClipboard extends Notifier<CloudClipboardState> {
   @override
   CloudClipboardState build() => const CloudClipboardState();
 
-  void put({List<int> assets = const [], List<int> bins = const [], required bool cut, List<String> names = const []}) =>
-      state = CloudClipboardState(assets: assets, bins: bins, cut: cut, names: names);
+  void put({
+    List<int> assets = const [],
+    List<int> bins = const [],
+    required bool cut,
+    List<String> names = const [],
+  }) => state = CloudClipboardState(assets: assets, bins: bins, cut: cut, names: names);
 
   void clear() => state = const CloudClipboardState();
 

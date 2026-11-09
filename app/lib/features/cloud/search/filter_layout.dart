@@ -40,7 +40,12 @@ class FilterLayout {
   factory FilterLayout.fromJson(Object? raw) {
     final j = raw is Map ? asJsonMap(raw) : const <String, Object?>{};
     final custom = j['custom'] == true;
-    final order = custom ? [for (final x in asJsonList(j['order'])) if (x is String) x] : [...defaultOrder];
+    final order = custom
+        ? [
+            for (final x in asJsonList(j['order']))
+              if (x is String) x,
+          ]
+        : [...defaultOrder];
     for (final (i, id) in defaultOrder.indexed) {
       if (order.contains(id)) continue;
       final prev = defaultOrder.take(i).toList().reversed.where(order.contains).firstOrNull;
@@ -49,7 +54,10 @@ class FilterLayout {
     return FilterLayout(
       order: order,
       custom: custom,
-      hidden: [for (final x in asJsonList(j['hidden'])) if (x is String) x],
+      hidden: [
+        for (final x in asJsonList(j['hidden']))
+          if (x is String) x,
+      ],
       open: {
         if (j['open'] is Map)
           for (final MapEntry(:key, :value) in asJsonMap(j['open']).entries)

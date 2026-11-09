@@ -394,7 +394,9 @@ class SearchState {
     final dur = params['dur'];
     final fps = params['fps'];
     final aspect = params['aspect'];
-    final hasValues = {for (final f in hasFlags) ...[f, 'no-$f']};
+    final hasValues = {
+      for (final f in hasFlags) ...[f, 'no-$f'],
+    };
     final faceIds = {
       for (final x in (params['face'] ?? '').split(','))
         if (int.tryParse(x) case final n? when n > 0) n,
@@ -538,8 +540,12 @@ List<FilterChipData> activeChips(
   if (s.fps != null) add('fps', l.searchFrameRate, '${s.fps} fps', (x) => x.copyWith(fps: null));
   if (s.aspect != null) add('aspect', l.searchChipAspect, s.aspect!, (x) => x.copyWith(aspect: null));
   if (s.ach != null) add('ach', l.searchChipAudio, '≥ ${s.ach} ch', (x) => x.copyWith(ach: null));
-  if (s.created != null) add('created', l.searchChipCreated, dateLabel(l, s.created!), (x) => x.copyWith(created: null));
-  if (s.updated != null) add('updated', l.searchChipUpdated, dateLabel(l, s.updated!), (x) => x.copyWith(updated: null));
+  if (s.created != null) {
+    add('created', l.searchChipCreated, dateLabel(l, s.created!), (x) => x.copyWith(created: null));
+  }
+  if (s.updated != null) {
+    add('updated', l.searchChipUpdated, dateLabel(l, s.updated!), (x) => x.copyWith(updated: null));
+  }
   if (s.by != null) add('by', l.searchCreatedBy, s.by!, (x) => x.copyWith(by: null));
   if (s.name != null) add('name', l.searchChipName, s.name!, (x) => x.copyWith(name: null));
   if (s.desc != null) add('desc', l.filterDescription, s.desc!, (x) => x.copyWith(desc: null));
@@ -810,7 +816,10 @@ List<({String insert, String label, String hint})> tokenSuggestions(String input
     if (key.isEmpty) return const [];
     return [
       for (final t in tokenHelp)
-        if (t.key.startsWith(key) && t.key != key && (t.key != 'ontext' || labs.ocr) && (t.key != 'said' || labs.speech))
+        if (t.key.startsWith(key) &&
+            t.key != key &&
+            (t.key != 'ontext' || labs.ocr) &&
+            (t.key != 'said' || labs.speech))
           (insert: '${t.key}:', label: t.example, hint: t.hint),
     ];
   }
@@ -950,20 +959,33 @@ Map<String, Object?> structuredBody(SearchState s, {Map<String, int?> metaTypes 
           // List values match as text; numeric fields as numbers.
           final number = num.tryParse(value.trim());
           final numeric = metatype != 6 && value.trim().isNotEmpty && number != null;
-          return {'id_metadata_group_relation': int.parse(id), 'metatype': metatype, 'value1': numeric ? number : value};
+          return {
+            'id_metadata_group_relation': int.parse(id),
+            'metatype': metatype,
+            'value1': numeric ? number : value,
+          };
         }(),
     ];
   }
   return body;
 }
 
-SearchPlan planSearch(SearchState search, {Map<String, int?> metaTypes = const {}, DateTime? now, SearchLabs labs = labsOff}) {
+SearchPlan planSearch(
+  SearchState search, {
+  Map<String, int?> metaTypes = const {},
+  DateTime? now,
+  SearchLabs labs = labsOff,
+}) {
   final s = search.withLabs(labs);
   final text = s.q.trim();
   // Filters do not apply to a visual search (the page hides them while it is on).
   if (s.visual) return text.isEmpty ? const NoPlan() : VectorPlan(text);
   if (s.type == MediaTab.graphics) {
-    final base = structuredBody(s.copyWith(type: MediaTab.all), metaTypes: metaTypes, now: now);
+    final base = structuredBody(
+      s.copyWith(type: MediaTab.all),
+      metaTypes: metaTypes,
+      now: now,
+    );
     // A format chosen narrows every variant, so the "format: vmy" one is then redundant.
     return UnionPlan([
       for (final v in graphicsVariants)
@@ -972,5 +994,8 @@ SearchPlan planSearch(SearchState search, {Map<String, int?> metaTypes = const {
   }
   // Nothing typed and no filter: everything, newest first from the server.
   if (!s.hasFilters) return text.isEmpty ? const StructuredPlan({}) : TextPlan(text);
-  return StructuredPlan(structuredBody(s, metaTypes: metaTypes, now: now), parentBin: s.bin);
+  return StructuredPlan(
+    structuredBody(s, metaTypes: metaTypes, now: now),
+    parentBin: s.bin,
+  );
 }

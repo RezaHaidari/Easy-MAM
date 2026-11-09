@@ -51,7 +51,12 @@ final workspaceProvider = Provider<Workspace>(
 extension WorkspaceWrite on WidgetRef {
   Future<void> setWorkspace(JsonMap patch) => read(settingsProvider.notifier).update((s) {
     final cur = asJsonMap(s.extra['workspace']);
-    return s.copyWith(extra: {...s.extra, 'workspace': {...cur, ...patch}});
+    return s.copyWith(
+      extra: {
+        ...s.extra,
+        'workspace': {...cur, ...patch},
+      },
+    );
   });
 
   Future<void> setPagePref(String key, Object value) => read(settingsProvider.notifier).update((s) {

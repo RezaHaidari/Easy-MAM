@@ -21,6 +21,8 @@ import 'cloud_actions.dart';
 import 'cloud_clipboard.dart';
 import 'cloud_folder.dart';
 import 'cloud_results.dart';
+import 'upload_dialog.dart';
+import '../../app/theme/mam_metrics.dart';
 import 'widgets/cloud_share.dart';
 import 'widgets/cloud_widgets.dart';
 import 'widgets/library_dialogs.dart';
@@ -113,6 +115,11 @@ class CloudFolderActions {
   }
 
   Future<void> upload(CloudBin? into) async {
+    // Desktops: the upload dialog (files, folders, a destination), as on the web.
+    if (isDesktopPlatform) {
+      await showUploadDialog(context, folder: into == null ? null : (into.id, into.name));
+      return;
+    }
     final pick = await pickMedia(context);
     if (pick.isEmpty || !context.mounted) return;
     await uploadPickToCloud(

@@ -324,7 +324,8 @@ class _SectionState extends ConsumerState<_Section> {
       refreshCloudFrom(ref);
     } on CloudException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr.libCouldNotSaveTheFolderSettings(e.message))));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(tr.libCouldNotSaveTheFolderSettings(e.message))));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -663,7 +664,8 @@ class _PermissionsTabState extends ConsumerState<_PermissionsTab> {
       await _load();
     } on CloudException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr.libCouldNotSaveThePermissionN(e.message))));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(tr.libCouldNotSaveThePermissionN(e.message))));
       }
     }
   }
@@ -675,7 +677,9 @@ class _PermissionsTabState extends ConsumerState<_PermissionsTab> {
   Widget build(BuildContext context) {
     final c = context.mam;
     if (_error != null) {
-      return Center(child: Text(_error!, style: TextStyle(color: c.danger)));
+      return Center(
+        child: Text(_error!, style: TextStyle(color: c.danger)),
+      );
     }
     final grants = _grants;
     final rows = [...?grants, ..._pending.where((p) => !(grants ?? const []).any((g) => g.key == p.key))];

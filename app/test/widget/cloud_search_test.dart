@@ -194,7 +194,9 @@ void main() {
       await wait(tester, () => c.read(mediaEngineProvider) != null);
       expect(c.read(mediaEngineProvider), MediaEngine.fingerprint);
       unawaited(
-        c.read(mediaSearchProvider.notifier).byAsset(const CloudAsset(id: 101, name: 'clip1.mp4', kind: CloudMediaKind.video)),
+        c
+            .read(mediaSearchProvider.notifier)
+            .byAsset(const CloudAsset(id: 101, name: 'clip1.mp4', kind: CloudMediaKind.video)),
       );
       go(tester, '/search?fp=1');
       await wait(tester, () => c.read(mediaSearchProvider).stage == MediaStage.done);

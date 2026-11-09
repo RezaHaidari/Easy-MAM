@@ -7467,4 +7467,2519 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchZoomTip => 'Zoom the library track to the match (Z)';
+
+  @override
+  String get pgLoading => 'Loading…';
+
+  @override
+  String get pgNotPermitted => 'Not permitted';
+
+  @override
+  String pgNotPermittedBody(Object what) {
+    return 'Your account cannot view $what. Ask an administrator for the required permission.';
+  }
+
+  @override
+  String pgCouldNotLoad(Object what) {
+    return 'Could not load $what';
+  }
+
+  @override
+  String get pgGridFilterRows => 'Filter rows';
+
+  @override
+  String pgGridRowCount(Object n) {
+    return '$n rows';
+  }
+
+  @override
+  String pgGridRowsOf(Object shown, Object total) {
+    return '$shown of $total';
+  }
+
+  @override
+  String pgGridSelected(Object n) {
+    return '$n selected';
+  }
+
+  @override
+  String get pgGridColumns => 'Columns';
+
+  @override
+  String get pgGridColumnsTip => 'Show, hide and order columns';
+
+  @override
+  String get pgGridCsv => 'CSV';
+
+  @override
+  String get pgGridCsvTip => 'Export the visible columns as CSV';
+
+  @override
+  String get pgGridNothing => 'Nothing to show';
+
+  @override
+  String get pgGridSortAsc => 'Sort ascending';
+
+  @override
+  String get pgGridSortDesc => 'Sort descending';
+
+  @override
+  String get pgGridClearSort => 'Clear sort';
+
+  @override
+  String get pgGridMoveLeft => 'Move left';
+
+  @override
+  String get pgGridMoveRight => 'Move right';
+
+  @override
+  String pgGridHide(Object column) {
+    return 'Hide $column';
+  }
+
+  @override
+  String get pgGridShowColumns => 'Show columns';
+
+  @override
+  String get pgGridArrange => 'Arrange columns';
+
+  @override
+  String get pgGridReset => 'Reset columns';
+
+  @override
+  String get pgGridExport => 'Export CSV';
+
+  @override
+  String get pgGridCopy => 'Copy';
+
+  @override
+  String get pgGridCopyCell => 'Copy cell';
+
+  @override
+  String get pgGridCopyRow => 'Copy row';
+
+  @override
+  String pgGridCopyRows(Object n) {
+    return 'Copy $n rows';
+  }
+
+  @override
+  String get pgGridTable => 'Table';
+
+  @override
+  String get pgGridResetDefault => 'Reset to default';
+
+  @override
+  String get pgGridDone => 'Done';
+
+  @override
+  String get pgGridHeaderTip => 'Click to sort · right-click for columns';
+
+  @override
+  String pgTypeToConfirm(Object word) {
+    return 'Type $word to confirm';
+  }
+
+  @override
+  String get pgUploadTitle => 'Upload files';
+
+  @override
+  String get pgUploadDestination => 'Destination';
+
+  @override
+  String get pgUploadDrop => 'Drop files or folders here';
+
+  @override
+  String get pgUploadReading => 'Reading folder…';
+
+  @override
+  String get pgUploadChooseFiles => 'Choose files';
+
+  @override
+  String get pgUploadChooseFolder => 'Choose folder';
+
+  @override
+  String get pgUploadHint => 'Video, photos, audio, documents and caption files · resumable 10 MB chunks';
+
+  @override
+  String pgUploadKeepStructure(Object m) {
+    return 'Keep the folder structure ($m folders)';
+  }
+
+  @override
+  String get pgUploadReused => 'Existing folders with the same name are reused';
+
+  @override
+  String pgUploadAllInto(Object folder) {
+    return 'All files go into $folder';
+  }
+
+  @override
+  String get pgUploadTheDestination => 'the destination';
+
+  @override
+  String pgUploadFilesCount(Object n) {
+    return '$n files';
+  }
+
+  @override
+  String pgUploadRemoveFolder(Object name) {
+    return 'Remove folder $name';
+  }
+
+  @override
+  String pgUploadRemove(Object name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String pgUploadMore(Object n) {
+    return '… and $n more files';
+  }
+
+  @override
+  String pgUploadSummaryFolders(Object n, Object m, Object size) {
+    return '$n files in $m folders · $size';
+  }
+
+  @override
+  String pgUploadSummary(Object n, Object size) {
+    return '$n files · $size';
+  }
+
+  @override
+  String get pgUploadNoFiles => 'No files chosen';
+
+  @override
+  String get pgUploadTo => 'to';
+
+  @override
+  String get pgUploadStart => 'Start upload';
+
+  @override
+  String get pgUploadChooseDestination => 'Choose a destination folder';
+
+  @override
+  String get pgUploadAddFirst => 'Add files first';
+
+  @override
+  String get pgUploadCreatingFolders => 'Creating folders…';
+
+  @override
+  String pgUploadCreatingFoldersN(Object done, Object all) {
+    return 'Creating folders $done / $all';
+  }
+
+  @override
+  String pgUploadStarted(Object n) {
+    return 'Uploading $n files';
+  }
+
+  @override
+  String pgUploadStartedTo(Object folder) {
+    return 'to $folder';
+  }
+
+  @override
+  String pgUploadStartedToFolders(Object folder, Object m) {
+    return 'to $folder, in $m folders';
+  }
+
+  @override
+  String get pgUploadShow => 'Show';
+
+  @override
+  String get pgUploadNotStarted => 'Upload not started';
+
+  @override
+  String get pgUpWaiting => 'Waiting…';
+
+  @override
+  String get pgUpPreparing => 'Checking for duplicates…';
+
+  @override
+  String pgUpPercentLeft(Object p, Object left) {
+    return '$p% · $left left';
+  }
+
+  @override
+  String pgUpPausedAt(Object p) {
+    return 'Paused at $p%';
+  }
+
+  @override
+  String get pgUpUploaded => 'Uploaded';
+
+  @override
+  String get pgUpFailed => 'Failed';
+
+  @override
+  String get pgUpCancelled => 'Cancelled';
+
+  @override
+  String get pgUpCheckingFile => 'Checking file…';
+
+  @override
+  String get pgUpUploadingOne => 'Uploading 1 file';
+
+  @override
+  String pgUpUploadingN(Object n) {
+    return 'Uploading $n files';
+  }
+
+  @override
+  String get pgUpFailedOne => '1 upload failed';
+
+  @override
+  String pgUpFailedN(Object n) {
+    return '$n uploads failed';
+  }
+
+  @override
+  String get pgUpCompleteOne => '1 upload complete';
+
+  @override
+  String pgUpCompleteN(Object n) {
+    return '$n uploads complete';
+  }
+
+  @override
+  String get pgUpShowList => 'Show the uploads';
+
+  @override
+  String get pgUpHideList => 'Hide the list';
+
+  @override
+  String get pgUpHideContinue => 'Hide (uploads continue)';
+
+  @override
+  String get pgUpClose => 'Close';
+
+  @override
+  String get pgUpViewAll => 'View all uploads';
+
+  @override
+  String get pgUpClearFinished => 'Clear finished';
+
+  @override
+  String get pgUpPause => 'Pause';
+
+  @override
+  String get pgUpResume => 'Resume';
+
+  @override
+  String get pgUpRetry => 'Retry';
+
+  @override
+  String get pgUpCancel => 'Cancel';
+
+  @override
+  String get pgUpRemoveFromList => 'Remove from the list';
+
+  @override
+  String pgUpOpenFolder(Object folder) {
+    return 'Open $folder';
+  }
+
+  @override
+  String get pgUpHereOne => 'Uploading 1 file here';
+
+  @override
+  String pgUpHereN(Object n) {
+    return 'Uploading $n files here';
+  }
+
+  @override
+  String get pgUpAll => 'All uploads';
+
+  @override
+  String get pgUpShowFewer => 'Show fewer';
+
+  @override
+  String pgUpShowAll(Object n) {
+    return 'Show all $n';
+  }
+
+  @override
+  String pgUpSeconds(Object n) {
+    return '$n s';
+  }
+
+  @override
+  String pgUpMinutes(Object n) {
+    return '$n min';
+  }
+
+  @override
+  String pgUpHours(Object h, Object m) {
+    return '$h h $m min';
+  }
+
+  @override
+  String get pgUploadsTitle => 'Uploads';
+
+  @override
+  String pgUploadsUploadingN(Object n) {
+    return 'Uploading $n';
+  }
+
+  @override
+  String get pgUploadsKeepOpen =>
+      'Keep the app open until uploads finish. Paused and failed uploads resume from the last completed part.';
+
+  @override
+  String get pgUploadsEmptyTitle => 'No uploads in this session';
+
+  @override
+  String get pgUploadsEmptyBody => 'Drop files anywhere in the app, or use the Upload button.';
+
+  @override
+  String get pgColFile => 'File';
+
+  @override
+  String get pgColStatus => 'Status';
+
+  @override
+  String get pgColProgress => 'Progress';
+
+  @override
+  String get pgColSize => 'Size';
+
+  @override
+  String get pgColSpeed => 'Speed';
+
+  @override
+  String get pgColDestination => 'Destination';
+
+  @override
+  String get pgColStarted => 'Started';
+
+  @override
+  String get pgColDetails => 'Details';
+
+  @override
+  String get pgStQueued => 'Queued';
+
+  @override
+  String get pgStChecking => 'Checking';
+
+  @override
+  String get pgStUploading => 'Uploading';
+
+  @override
+  String get pgStPaused => 'Paused';
+
+  @override
+  String get pgStCheckingFile => 'Checking file';
+
+  @override
+  String get pgStDone => 'Done';
+
+  @override
+  String get pgStFailed => 'Failed';
+
+  @override
+  String get pgStCancelled => 'Cancelled';
+
+  @override
+  String get pgUpResumeRetry => 'Resume / retry';
+
+  @override
+  String get pgUpAnyway => 'Upload anyway';
+
+  @override
+  String get pgUpRemoveList => 'Remove from list';
+
+  @override
+  String get pgDownloadsTitle => 'Downloads';
+
+  @override
+  String get pgMfaSetupTitle => 'Set up an authenticator';
+
+  @override
+  String get pgMfaApproveTitle => 'Approve permanent deletion';
+
+  @override
+  String pgMfaDescription(Object n) {
+    return 'Permanently deleting $n items cannot be undone. Approve it with a code from your authenticator app.';
+  }
+
+  @override
+  String get pgMfaConfirmSetup => 'Confirm setup';
+
+  @override
+  String get pgMfaDeletePermanently => 'Delete permanently';
+
+  @override
+  String get pgMfaTryAgain => 'Try again';
+
+  @override
+  String get pgMfaChecking => 'Checking your authenticator…';
+
+  @override
+  String get pgMfaScan =>
+      'Scan this code in your authenticator app, or enter the setup key, then type the six-digit code it shows.';
+
+  @override
+  String get pgMfaQrLabel => 'Authenticator setup QR code';
+
+  @override
+  String get pgMfaCopyKey => 'Copy setup key';
+
+  @override
+  String get pgMfaCode => 'Authenticator code';
+
+  @override
+  String pgMfaNextCode(Object s) {
+    return 'Next code in $s s';
+  }
+
+  @override
+  String get pgMfaWaitNext => 'Wait for the next authenticator code. The previous code has already been used.';
+
+  @override
+  String get pgMfaSixDigits => 'Enter the six-digit authenticator code.';
+
+  @override
+  String get pgRecycleTitle => 'Recycle bin';
+
+  @override
+  String get pgRecycleRestore => 'Restore';
+
+  @override
+  String get pgRecycleDeletePermanently => 'Delete permanently';
+
+  @override
+  String get pgRecycleWhat => 'the recycle bin';
+
+  @override
+  String get pgRecycleEmpty => 'The recycle bin is empty';
+
+  @override
+  String pgRecycleRestored(Object n) {
+    return '$n items restored';
+  }
+
+  @override
+  String pgRecycleDeleted(Object n) {
+    return '$n items deleted permanently';
+  }
+
+  @override
+  String get pgRecycleCouldNotRestore => 'Could not restore';
+
+  @override
+  String get pgRecycleCouldNotDelete => 'Could not delete';
+
+  @override
+  String pgRecycleAskTitle(Object n) {
+    return 'Delete $n items permanently?';
+  }
+
+  @override
+  String get pgRecycleAskBody => 'This cannot be undone. The files are removed from storage.';
+
+  @override
+  String get pgColName => 'Name';
+
+  @override
+  String get pgColType => 'Type';
+
+  @override
+  String get pgColDeleted => 'Deleted';
+
+  @override
+  String get pgColBy => 'By';
+
+  @override
+  String get pgTypeVideo => 'Video';
+
+  @override
+  String get pgTypeImage => 'Image';
+
+  @override
+  String get pgTypeAudio => 'Audio';
+
+  @override
+  String get pgTypeDocument => 'Document';
+
+  @override
+  String get pgTypeGraphics => 'Graphics';
+
+  @override
+  String get pgTypeSubtitle => 'Subtitle';
+
+  @override
+  String get pgTypeCaptions => 'Captions';
+
+  @override
+  String get pgTypeFile => 'File';
+
+  @override
+  String get pgTypeFolder => 'Folder';
+
+  @override
+  String get pgFrom => 'From';
+
+  @override
+  String get pgTo => 'To';
+
+  @override
+  String pgLastSpan(Object span) {
+    return 'Last $span';
+  }
+
+  @override
+  String get pgSpan1h => '1 h';
+
+  @override
+  String get pgSpan24h => '24 h';
+
+  @override
+  String get pgSpan7d => '7 days';
+
+  @override
+  String get pgSpan30d => '30 days';
+
+  @override
+  String pgUpdatedAt(Object time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String get pgAll => 'All';
+
+  @override
+  String pgPageRange(Object from, Object to, Object total) {
+    return '$from–$to of $total';
+  }
+
+  @override
+  String pgPageOf(Object page, Object pages) {
+    return '· page $page/$pages';
+  }
+
+  @override
+  String get pgFirstPage => 'First page';
+
+  @override
+  String get pgPrevPage => 'Previous page';
+
+  @override
+  String get pgNextPage => 'Next page';
+
+  @override
+  String get pgLastPage => 'Last page';
+
+  @override
+  String get pgActivityTitle => 'Activity';
+
+  @override
+  String get pgTabProcessing => 'Processing';
+
+  @override
+  String get pgTabExports => 'Exports';
+
+  @override
+  String get pgTabHistory => 'History';
+
+  @override
+  String get pgTabDevice => 'On this device';
+
+  @override
+  String get pgJobsInProgress => 'In progress';
+
+  @override
+  String get pgJobsCompleted => 'Completed';
+
+  @override
+  String get pgJobRunning => 'Running';
+
+  @override
+  String get pgJobQueued => 'Queued';
+
+  @override
+  String get pgJobDone => 'Done';
+
+  @override
+  String get pgJobFailed => 'Failed';
+
+  @override
+  String get pgJobPaused => 'Paused';
+
+  @override
+  String get pgJobFilter => 'File, job or server';
+
+  @override
+  String pgJobsSelected(Object n) {
+    return '$n selected';
+  }
+
+  @override
+  String get pgSelectJobsFirst => 'Select jobs first';
+
+  @override
+  String get pgSelectFailedFirst => 'Select failed jobs first';
+
+  @override
+  String get pgJobPause => 'Pause';
+
+  @override
+  String get pgJobResume => 'Resume';
+
+  @override
+  String get pgJobRetry => 'Retry';
+
+  @override
+  String get pgJobRunAgain => 'Run again';
+
+  @override
+  String get pgJobCopyFile => 'Copy file name';
+
+  @override
+  String pgJobsResumed(Object n) {
+    return '$n jobs resumed';
+  }
+
+  @override
+  String pgJobsPaused(Object n) {
+    return '$n jobs paused';
+  }
+
+  @override
+  String get pgJobsChangeFailed => 'Could not change the jobs';
+
+  @override
+  String pgJobsQueuedAgain(Object n) {
+    return '$n jobs queued again';
+  }
+
+  @override
+  String pgJobsRetryFailed(Object n) {
+    return '$n jobs could not be retried';
+  }
+
+  @override
+  String get pgJobsNoMatch => 'No jobs match these filters';
+
+  @override
+  String get pgJobsNothingRunning => 'Nothing is processing right now';
+
+  @override
+  String get pgJobsNoneCompleted => 'No completed jobs in this period';
+
+  @override
+  String pgJobsCount(Object n) {
+    return '$n jobs';
+  }
+
+  @override
+  String get pgJobsWhat => 'the job list';
+
+  @override
+  String get pgColJob => 'Job';
+
+  @override
+  String get pgColServer => 'Server';
+
+  @override
+  String get pgColCreated => 'Created';
+
+  @override
+  String get pgColElapsed => 'Elapsed';
+
+  @override
+  String get pgColResult => 'Result';
+
+  @override
+  String get pgColPriority => 'Priority';
+
+  @override
+  String get pgColActivity => 'Activity';
+
+  @override
+  String get pgColUser => 'User';
+
+  @override
+  String get pgColReference => 'Reference';
+
+  @override
+  String get pgColTime => 'Time';
+
+  @override
+  String get pgColExport => 'Export';
+
+  @override
+  String get pgHistAllActions => 'All actions';
+
+  @override
+  String get pgHistAllResults => 'All results';
+
+  @override
+  String get pgHistSucceeded => 'Succeeded';
+
+  @override
+  String get pgHistFailed => 'Failed';
+
+  @override
+  String get pgHistFilter => 'User, object or details';
+
+  @override
+  String get pgHistOpenAsset => 'Open asset';
+
+  @override
+  String get pgHistCopyDetails => 'Copy details';
+
+  @override
+  String get pgHistEmpty => 'No activity in this period';
+
+  @override
+  String get pgHistEmptyBody => 'Widen the date range or clear the filters.';
+
+  @override
+  String get pgHistWhat => 'the activity log';
+
+  @override
+  String get pgExpQueued => 'Queued';
+
+  @override
+  String get pgExpReading => 'Reading source';
+
+  @override
+  String get pgExpRendering => 'Rendering';
+
+  @override
+  String get pgExpSaving => 'Saving';
+
+  @override
+  String get pgExpReady => 'Ready';
+
+  @override
+  String get pgExpFailed => 'Failed';
+
+  @override
+  String get pgExpExpired => 'Expired';
+
+  @override
+  String get pgExpNewAsset => 'New asset';
+
+  @override
+  String get pgExpFile => 'File download';
+
+  @override
+  String get pgExpDownload => 'Download';
+
+  @override
+  String get pgExpOpenAsset => 'Open the new asset';
+
+  @override
+  String get pgExpRefresh => 'Refresh status';
+
+  @override
+  String get pgExpRemove => 'Remove from list';
+
+  @override
+  String get pgExpEmpty => 'No exports in this session';
+
+  @override
+  String get pgExpEmptyBody => 'Exports of trims and markers appear here while they render.';
+
+  @override
+  String get pgPriorityHigh => 'High';
+
+  @override
+  String get pgPriorityNormal => 'Normal';
+
+  @override
+  String get pgPriorityLow => 'Low';
+
+  @override
+  String get pgPriorityManual => 'Manual';
+
+  @override
+  String get pgLicInvalid => 'Invalid';
+
+  @override
+  String get pgLicInvalidSummary => 'We couldn’t validate this license.';
+
+  @override
+  String get pgLicSuspended => 'Suspended';
+
+  @override
+  String get pgLicRevoked => 'Revoked';
+
+  @override
+  String get pgLicSuspendedSummary => 'Your project license is suspended.';
+
+  @override
+  String get pgLicRevokedSummary => 'Your project license is revoked.';
+
+  @override
+  String get pgLicInactive => 'Inactive';
+
+  @override
+  String get pgLicInactiveSummary => 'No active project license.';
+
+  @override
+  String get pgLicExpired => 'Expired';
+
+  @override
+  String get pgLicTrialEnded => 'Your free trial has ended.';
+
+  @override
+  String get pgLicExpiredSummary => 'Your project license has expired.';
+
+  @override
+  String get pgLicUnknown => 'Status unavailable';
+
+  @override
+  String get pgLicUnknownSummary => 'License status needs to be checked.';
+
+  @override
+  String get pgLicExpiring => 'Expiring soon';
+
+  @override
+  String pgLicTrialEndsIn(Object when) {
+    return 'Your free trial ends $when.';
+  }
+
+  @override
+  String pgLicExpiresIn(Object when) {
+    return 'Your project license expires $when.';
+  }
+
+  @override
+  String get pgLicLessThanDay => 'in less than a day';
+
+  @override
+  String pgLicInDays(Object n) {
+    return 'in $n days';
+  }
+
+  @override
+  String get pgLicActive => 'Active';
+
+  @override
+  String get pgLicTrialActive => 'Your free trial is active.';
+
+  @override
+  String get pgLicActiveSummary => 'Your project license is active.';
+
+  @override
+  String get pgLicGuideOwnerActive => 'Your project owner manages this license.';
+
+  @override
+  String get pgLicGuideContactOwner => 'Contact your project owner for help.';
+
+  @override
+  String get pgLicGuidePurchase => 'Purchase a license in EMS Store, then check for updates below.';
+
+  @override
+  String get pgLicGuideRenew => 'Renew in EMS Store, then check for your renewed license below.';
+
+  @override
+  String get pgLicGuideSync => 'Synchronize to check the latest license status.';
+
+  @override
+  String get pgLicGuideReview => 'Review your license in EMS Store or contact your administrator.';
+
+  @override
+  String get pgLicGuideAfter => 'After purchasing or renewing, check for updates to apply your license.';
+
+  @override
+  String get pgLicFreeTrial => 'Free trial';
+
+  @override
+  String get pgLicProjectLicense => 'Project license';
+
+  @override
+  String get pgLicCurrentPlan => 'Current plan';
+
+  @override
+  String get pgLicDayLeft => 'day left';
+
+  @override
+  String get pgLicDaysLeft => 'days left';
+
+  @override
+  String pgLicTrialEnds(Object date) {
+    return 'Trial ends $date';
+  }
+
+  @override
+  String pgLicValidUntil(Object date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String get pgLicNoEndDate => 'No end date';
+
+  @override
+  String get pgLicChoosePlan => 'Choose a plan';
+
+  @override
+  String get pgLicUpgrade => 'Upgrade';
+
+  @override
+  String get pgLicManageSubscription => 'Manage subscription';
+
+  @override
+  String get pgLicSyncFailedBanner =>
+      'The last synchronization was unsuccessful. Your current license information is shown above.';
+
+  @override
+  String get pgLicDetails => 'License details';
+
+  @override
+  String get pgLicTrialEndsLabel => 'Trial ends';
+
+  @override
+  String get pgLicExpires => 'Expires';
+
+  @override
+  String get pgLicLastSynced => 'Last synchronized';
+
+  @override
+  String get pgLicAccount => 'License account';
+
+  @override
+  String get pgLicConnected => 'Connected';
+
+  @override
+  String get pgLicNotConnected => 'Not connected';
+
+  @override
+  String get pgLicLicense => 'License';
+
+  @override
+  String get pgLicAfterPurchase =>
+      'After purchasing or renewing a license, check for updates to apply it to this project.';
+
+  @override
+  String get pgLicCheckRenewed => 'Check for renewed license';
+
+  @override
+  String get pgLicSynchronize => 'Synchronize';
+
+  @override
+  String get pgLicReconnect => 'Reconnect EMS Store / License Manager';
+
+  @override
+  String get pgLicConnect => 'Connect EMS Store / License Manager';
+
+  @override
+  String get pgLicOwnerOnly => 'Only the project owner can renew or synchronize the license.';
+
+  @override
+  String get pgLicLoading => 'Loading your plan…';
+
+  @override
+  String get pgLicWhat => 'the project license';
+
+  @override
+  String get pgLicChecked => 'Checked for a renewed license';
+
+  @override
+  String get pgLicSynced => 'License synchronized';
+
+  @override
+  String get pgLicUpdateFailed => 'Could not update the license';
+
+  @override
+  String get pgUsageLoading => 'Loading usage…';
+
+  @override
+  String get pgUsageWhat => 'the project usage';
+
+  @override
+  String get pgUsageStorage => 'Storage';
+
+  @override
+  String pgUsageOf(Object total) {
+    return 'of $total';
+  }
+
+  @override
+  String get pgUsageNoLimit => '· no limit';
+
+  @override
+  String get pgUsageUnlimited => 'Unlimited storage';
+
+  @override
+  String pgUsageAvailable(Object size) {
+    return '$size available';
+  }
+
+  @override
+  String pgUsageReserved(Object size) {
+    return '$size reserved for uploads in progress';
+  }
+
+  @override
+  String get pgUsageUploadsPaused => 'Uploads are paused: storage or license limit reached.';
+
+  @override
+  String get pgUsageMembers => 'Members';
+
+  @override
+  String pgUsageOfSeats(Object total) {
+    return 'of $total seats';
+  }
+
+  @override
+  String get pgUsageUnlimitedSeats => '· unlimited seats';
+
+  @override
+  String pgUsageActivePending(Object a, Object p) {
+    return '$a active · $p pending invitations';
+  }
+
+  @override
+  String get pgUsageSeatLimit => 'Seat limit reached: new invitations are paused.';
+
+  @override
+  String get pgMemInvite => 'Invite member';
+
+  @override
+  String get pgMemChangeFailed => 'The change was not saved';
+
+  @override
+  String get pgMemMailFailed =>
+      'Invitation created, but the email could not be delivered. Copy the invitation link or check your mail settings.';
+
+  @override
+  String get pgMemUpdatedResent => 'Invitation updated and resent.';
+
+  @override
+  String get pgMemSent => 'Invitation sent.';
+
+  @override
+  String get pgMemLinkCopied => 'Invitation link copied';
+
+  @override
+  String get pgMemOwnerFixed => 'The owner cannot be changed';
+
+  @override
+  String get pgMemMakeUser => 'Make User';
+
+  @override
+  String get pgMemMakeAdmin => 'Make Admin';
+
+  @override
+  String get pgMemChangeRoleTitle => 'Change member role?';
+
+  @override
+  String pgMemChangeRoleBody(Object who, Object role) {
+    return '$who will become $role in this project.';
+  }
+
+  @override
+  String get pgMemChangeRole => 'Change role';
+
+  @override
+  String get pgMemRoleChanged => 'Role changed';
+
+  @override
+  String get pgMemRemove => 'Remove member';
+
+  @override
+  String get pgMemRemoveTitle => 'Remove member?';
+
+  @override
+  String pgMemRemoveBody(Object who) {
+    return '$who will lose access to this project.';
+  }
+
+  @override
+  String get pgMemRemoveConfirm => 'Remove';
+
+  @override
+  String get pgMemRemoved => 'Member removed';
+
+  @override
+  String get pgMemResend => 'Resend invitation';
+
+  @override
+  String get pgMemCopyLink => 'Copy invitation link';
+
+  @override
+  String get pgMemCancelInvite => 'Cancel invitation';
+
+  @override
+  String get pgMemCancelTitle => 'Cancel invitation?';
+
+  @override
+  String pgMemCancelBody(Object who) {
+    return '$who will no longer be able to use this invitation.';
+  }
+
+  @override
+  String get pgMemCancelled => 'Invitation cancelled';
+
+  @override
+  String pgMemManage(Object who) {
+    return 'Manage $who';
+  }
+
+  @override
+  String pgMemManageInvite(Object who) {
+    return 'Manage invitation for $who';
+  }
+
+  @override
+  String get pgMemColMember => 'Member';
+
+  @override
+  String get pgMemColRole => 'Role';
+
+  @override
+  String get pgMemColAccount => 'Account';
+
+  @override
+  String get pgMemColEmail => 'Email';
+
+  @override
+  String get pgMemColExpires => 'Expires';
+
+  @override
+  String get pgMemMembers => 'Members';
+
+  @override
+  String get pgMemInvitations => 'Invitations';
+
+  @override
+  String get pgMemSearch => 'Search by name or email';
+
+  @override
+  String get pgMemRefresh => 'Refresh members';
+
+  @override
+  String get pgMemWhat => 'the project members';
+
+  @override
+  String get pgMemNoMatch => 'No matching results';
+
+  @override
+  String get pgMemNoMatchBody => 'Try a different name or email.';
+
+  @override
+  String get pgMemNoMatchEmail => 'Try a different email.';
+
+  @override
+  String get pgMemNone => 'No members to show';
+
+  @override
+  String get pgMemStart => 'Invite someone to start collaborating.';
+
+  @override
+  String get pgMemNoInvites => 'No invitations yet';
+
+  @override
+  String get pgMemDismiss => 'Dismiss';
+
+  @override
+  String get pgMemInviteTitle => 'Invite a member';
+
+  @override
+  String get pgMemInviteDesc => 'They’ll receive a secure link to join this project. Invitations expire after 7 days.';
+
+  @override
+  String get pgMemSending => 'Sending…';
+
+  @override
+  String get pgMemSend => 'Send invitation';
+
+  @override
+  String get pgMemEmailAddress => 'Email address';
+
+  @override
+  String get pgMemProjectRole => 'Project role';
+
+  @override
+  String get pgMemAdminHint => 'Administrators can manage project members and settings.';
+
+  @override
+  String get pgMemUserHint => 'Members work with media according to their project permissions.';
+
+  @override
+  String get pgMemRoleUser => 'User';
+
+  @override
+  String get pgMemRoleAdmin => 'Admin';
+
+  @override
+  String get pgMemRoleOwner => 'Owner';
+
+  @override
+  String get pgMemPending => 'Pending';
+
+  @override
+  String get pgMemExpired => 'Expired';
+
+  @override
+  String get pgMailTitle => 'Send invitations from your own mail server';
+
+  @override
+  String get pgMailBody =>
+      'Optional. Invitations are sent for you; set this only if they must come from your organisation\'s address.';
+
+  @override
+  String get pgMailHost => 'SMTP host';
+
+  @override
+  String get pgMailPort => 'Port';
+
+  @override
+  String get pgMailSender => 'Sender email';
+
+  @override
+  String get pgMailPassword => 'SMTP password';
+
+  @override
+  String get pgMailPasswordHint => 'The stored password is never displayed.';
+
+  @override
+  String get pgMailSaving => 'Saving…';
+
+  @override
+  String get pgMailSave => 'Save mail settings';
+
+  @override
+  String get pgMailStored => 'A password is stored.';
+
+  @override
+  String get pgMailNotStored => 'No password is stored.';
+
+  @override
+  String get pgMailSaved => 'Mail settings saved';
+
+  @override
+  String get pgMailFailed => 'Could not save the mail settings';
+
+  @override
+  String get pgMemOnlyAdmins => 'Only project owners and administrators can manage members';
+
+  @override
+  String get pgSettings => 'Settings';
+
+  @override
+  String get pgSettingsSections => 'Settings sections';
+
+  @override
+  String get pgSecPlan => 'Plan & billing';
+
+  @override
+  String get pgSecPlanDesc => 'Your plan, what it includes, and how much of it is in use.';
+
+  @override
+  String get pgSecPreferences => 'Preferences';
+
+  @override
+  String get pgSecPreferencesDesc => 'How Easy MAM looks and behaves on this device.';
+
+  @override
+  String get pgSecMembers => 'Members';
+
+  @override
+  String get pgSecMembersDesc => 'Invite your team and manage access to this project.';
+
+  @override
+  String get pgSecLibraryDesc => 'Folders and Photos the library on this device watches.';
+
+  @override
+  String get pgSecAnalysisDesc => 'How videos are described and searched on this device.';
+
+  @override
+  String get pgSecStorageDesc => 'Space the app uses on this device.';
+
+  @override
+  String get pgSecAdvancedDesc => 'Options for developers.';
+
+  @override
+  String get pgSecAboutDesc => 'Version and platform.';
+
+  @override
+  String get pgManageProject => 'Manage project';
+
+  @override
+  String get pgAppearance => 'Appearance';
+
+  @override
+  String get pgTheme => 'Theme';
+
+  @override
+  String get pgSecurityTitle => 'Authenticator approval';
+
+  @override
+  String get pgSecurityBody =>
+      'Permanently deleting from the Recycle Bin is approved with a six-digit code from an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password …).';
+
+  @override
+  String get pgSecurityChecking => 'Checking…';
+
+  @override
+  String get pgSecurityOn => 'On';
+
+  @override
+  String get pgSecurityOff => 'Off';
+
+  @override
+  String pgSecuritySetUpOn(Object date) {
+    return 'Set up $date';
+  }
+
+  @override
+  String get pgSecuritySetUp => 'Set up';
+
+  @override
+  String get pgSecurityFirstTime => 'You set it up the first time you permanently delete something.';
+
+  @override
+  String get pgSecurityTurnOff => 'Turn off';
+
+  @override
+  String get pgSecurityCurrentCode => 'Current authenticator code';
+
+  @override
+  String get pgSecurityTurnedOff => 'Authenticator turned off';
+
+  @override
+  String get pgConnection => 'Connection';
+
+  @override
+  String get pgConnDeployment => 'Deployment';
+
+  @override
+  String get pgConnApi => 'API';
+
+  @override
+  String get pgConnProject => 'Project';
+
+  @override
+  String get pgConnSignedInAs => 'Signed in as';
+
+  @override
+  String get pgConnRole => 'Role';
+
+  @override
+  String get pgConnVersion => 'Version';
+
+  @override
+  String get pgSearchSettings => 'Search settings';
+
+  @override
+  String get pgMgOnlyAdmins => 'Only project administrators can manage the project';
+
+  @override
+  String get pgMgBack => 'Back to search';
+
+  @override
+  String get pgMgOverview => 'Overview';
+
+  @override
+  String get pgMgOverviewDesc => 'Library, jobs, servers and storage at a glance.';
+
+  @override
+  String get pgMgPeople => 'People & access';
+
+  @override
+  String get pgMgUsers => 'Users';
+
+  @override
+  String get pgMgUsersDesc => 'Who can sign in to this project.';
+
+  @override
+  String get pgMgGroups => 'Groups';
+
+  @override
+  String get pgMgGroupsDesc => 'Teams that share the same access.';
+
+  @override
+  String get pgMgPermissions => 'Permissions';
+
+  @override
+  String get pgMgPermissionsDesc => 'What users and groups may do across the project.';
+
+  @override
+  String get pgMgContent => 'Content';
+
+  @override
+  String get pgMgMetadata => 'Metadata';
+
+  @override
+  String get pgMgMetadataDesc => 'Fields people fill in on assets, and the groups that show them.';
+
+  @override
+  String get pgMgFormats => 'Formats';
+
+  @override
+  String get pgMgFormatsDesc => 'File types the project accepts and how each is processed.';
+
+  @override
+  String get pgMgTranscode => 'Transcode presets';
+
+  @override
+  String get pgMgTranscodeDesc => 'Output formats for transcoding and exports.';
+
+  @override
+  String get pgMgSocial => 'Social accounts';
+
+  @override
+  String get pgMgSocialDesc => 'YouTube, Instagram, Facebook, LinkedIn and TikTok accounts videos are published to.';
+
+  @override
+  String get pgMgShares => 'Shared links';
+
+  @override
+  String get pgMgSharesDesc => 'Public links to assets and folders: who can open them, and until when.';
+
+  @override
+  String get pgRsFilter => 'Filter';
+
+  @override
+  String pgRsFilterWhat(Object what) {
+    return 'Filter $what';
+  }
+
+  @override
+  String pgRsNew(Object what) {
+    return 'New $what';
+  }
+
+  @override
+  String get pgRsEdit => 'Edit';
+
+  @override
+  String pgRsEditName(Object name) {
+    return 'Edit $name';
+  }
+
+  @override
+  String get pgRsDuplicate => 'Duplicate';
+
+  @override
+  String get pgRsCopyName => 'Copy name';
+
+  @override
+  String get pgRsCopied => 'Copied';
+
+  @override
+  String get pgRsDelete => 'Delete';
+
+  @override
+  String pgRsDeleteTitle(Object what, Object name) {
+    return 'Delete $what “$name”?';
+  }
+
+  @override
+  String get pgRsCannotUndo => 'This cannot be undone.';
+
+  @override
+  String pgRsDeleted(Object name) {
+    return '$name deleted';
+  }
+
+  @override
+  String get pgRsCouldNotDelete => 'Could not delete';
+
+  @override
+  String pgRsCreated(Object name) {
+    return '$name created';
+  }
+
+  @override
+  String pgRsSaved(Object name) {
+    return '$name saved';
+  }
+
+  @override
+  String get pgRsNothingMatches => 'Nothing matches the filter';
+
+  @override
+  String pgRsNoneYet(Object what) {
+    return 'No $what yet';
+  }
+
+  @override
+  String get pgRsRefresh => 'Refresh';
+
+  @override
+  String get pgRsSaving => 'Saving…';
+
+  @override
+  String get pgRsCreate => 'Create';
+
+  @override
+  String get pgRsSave => 'Save';
+
+  @override
+  String pgRsCopyOf(Object name) {
+    return '$name copy';
+  }
+
+  @override
+  String get pgRsKeepEmpty => 'Leave empty to keep the current value.';
+
+  @override
+  String get pgRsYes => 'Yes';
+
+  @override
+  String get pgRsNo => 'No';
+
+  @override
+  String get pgUsersCloudDesc => 'People with access to this project.';
+
+  @override
+  String get pgUsersInviteNote => 'Cloud accounts join by invitation.';
+
+  @override
+  String get pgUsersInviteLink => 'Invite members';
+
+  @override
+  String get pgColUserName => 'User name';
+
+  @override
+  String get pgColEmailShort => 'Email';
+
+  @override
+  String get pgColDomain => 'Domain';
+
+  @override
+  String get pgColAdministrator => 'Administrator';
+
+  @override
+  String get pgAdmin => 'Admin';
+
+  @override
+  String get pgActive => 'Active';
+
+  @override
+  String get pgDisabled => 'Disabled';
+
+  @override
+  String get pgGroupsDescLong =>
+      'Groups grant permissions to several users at once. Select a group to manage its members.';
+
+  @override
+  String get pgColGroup => 'Group';
+
+  @override
+  String get pgColDirectoryGroup => 'Directory group';
+
+  @override
+  String get pgFieldName => 'Name';
+
+  @override
+  String get pgFieldActive => 'Active';
+
+  @override
+  String get pgSingGroup => 'group';
+
+  @override
+  String get pgSingField => 'field';
+
+  @override
+  String get pgSingFormat => 'format';
+
+  @override
+  String get pgSingPreset => 'preset';
+
+  @override
+  String get pgSingUser => 'user';
+
+  @override
+  String pgMembersOf(Object group) {
+    return 'Members of $group';
+  }
+
+  @override
+  String get pgAddMember => 'Add a member';
+
+  @override
+  String get pgRemoveFromGroup => 'Remove from the group';
+
+  @override
+  String pgRemoveNMembers(Object n) {
+    return 'Remove $n members';
+  }
+
+  @override
+  String pgRemoveWho(Object who) {
+    return 'Remove $who from the group';
+  }
+
+  @override
+  String get pgNoMembersYet => 'No members yet.';
+
+  @override
+  String get pgCouldNotAddMember => 'Could not add the member';
+
+  @override
+  String get pgCouldNotRemoveMember => 'Could not remove the member';
+
+  @override
+  String get pgPermProject => 'Project permissions';
+
+  @override
+  String get pgPermProjectDesc => 'Applies everywhere in the project unless a folder grants its own access.';
+
+  @override
+  String get pgPermGrantTo => 'Grant access to';
+
+  @override
+  String get pgPermWho => 'User or group';
+
+  @override
+  String get pgPermGroup => 'Group';
+
+  @override
+  String get pgPermUser => 'User';
+
+  @override
+  String get pgPermEverything => 'Grant everything';
+
+  @override
+  String get pgPermViewOnly => 'View only';
+
+  @override
+  String get pgPermViewDownload => 'View and download';
+
+  @override
+  String get pgPermRevoke => 'Revoke everything';
+
+  @override
+  String get pgPermNone => 'No project permissions yet';
+
+  @override
+  String get pgPermNoneBody => 'Grant access to a user or group to start.';
+
+  @override
+  String get pgPermWhat => 'the permissions';
+
+  @override
+  String get pgPermCouldNotSave => 'Could not save the permission';
+
+  @override
+  String get pgPermView => 'View';
+
+  @override
+  String get pgPermAdd => 'Add';
+
+  @override
+  String get pgPermEdit => 'Edit';
+
+  @override
+  String get pgPermDelete => 'Delete';
+
+  @override
+  String get pgPermDownload => 'Download';
+
+  @override
+  String get pgPermDownloadProxy => 'Download proxy';
+
+  @override
+  String get pgPermDownloadWm => 'Download with watermark';
+
+  @override
+  String get pgPermRequest => 'Request';
+
+  @override
+  String get pgPermArchive => 'Archive';
+
+  @override
+  String get pgPermBroadcast => 'Broadcast';
+
+  @override
+  String get pgPermManageAccess => 'Manage access';
+
+  @override
+  String get pgMetaFields => 'Metadata fields';
+
+  @override
+  String get pgMetaFieldsDesc => 'Fields people fill in on assets. Select a list field to edit its choices.';
+
+  @override
+  String get pgMetaGroups => 'Metadata groups';
+
+  @override
+  String get pgMetaGroupsDesc => 'Tabs of fields on the asset page. Select a group to choose its fields.';
+
+  @override
+  String get pgMetaTabFields => 'Fields';
+
+  @override
+  String get pgMetaTabGroups => 'Groups';
+
+  @override
+  String get pgColField => 'Field';
+
+  @override
+  String get pgFieldType => 'Type';
+
+  @override
+  String get pgMetaOnlyList => 'Only list fields have choices.';
+
+  @override
+  String pgMetaChoicesOf(Object field) {
+    return 'Choices of $field';
+  }
+
+  @override
+  String get pgMetaNewChoice => 'New choice';
+
+  @override
+  String get pgMetaAddChoice => 'Add choice';
+
+  @override
+  String get pgMetaChoice => 'Choice';
+
+  @override
+  String get pgMetaRemoveChoice => 'Remove choice';
+
+  @override
+  String pgMetaRemoveNChoices(Object n) {
+    return 'Remove $n choices';
+  }
+
+  @override
+  String pgMetaRemoveItem(Object item) {
+    return 'Remove $item';
+  }
+
+  @override
+  String get pgMetaNoChoices => 'No choices yet';
+
+  @override
+  String get pgMetaCouldNotChange => 'Could not change the list';
+
+  @override
+  String pgMetaFieldsIn(Object group) {
+    return 'Fields in $group';
+  }
+
+  @override
+  String get pgMetaNoFieldsYet => 'No fields in this group yet. Add some below.';
+
+  @override
+  String get pgMetaAddFields => 'Add fields';
+
+  @override
+  String pgMetaAddAll(Object n) {
+    return 'Add all $n';
+  }
+
+  @override
+  String get pgMetaFindField => 'Find a field';
+
+  @override
+  String pgMetaNoMatch(Object q) {
+    return 'No field matches “$q”';
+  }
+
+  @override
+  String get pgMetaEveryField => 'Every field is in this group.';
+
+  @override
+  String pgMetaAddTo(Object group) {
+    return 'Add to $group';
+  }
+
+  @override
+  String get pgMetaAdd => 'Add';
+
+  @override
+  String pgMetaAddField(Object field) {
+    return 'Add $field';
+  }
+
+  @override
+  String pgMetaRemoveField(Object field) {
+    return 'Remove $field from the group';
+  }
+
+  @override
+  String pgMetaAddSelected(Object n) {
+    return 'Add $n selected';
+  }
+
+  @override
+  String pgMetaFieldsAdded(Object n, Object group) {
+    return '$n fields added to $group';
+  }
+
+  @override
+  String pgMetaFieldsRemoved(Object n) {
+    return '$n fields removed';
+  }
+
+  @override
+  String get pgMetaCouldNotChangeGroup => 'Could not change the group';
+
+  @override
+  String get pgMetaText => 'Text';
+
+  @override
+  String get pgMetaMultiline => 'Multiline text';
+
+  @override
+  String get pgMetaInteger => 'Integer number';
+
+  @override
+  String get pgMetaDecimal => 'Decimal number';
+
+  @override
+  String get pgMetaCheck => 'Check';
+
+  @override
+  String get pgMetaDate => 'Date';
+
+  @override
+  String get pgMetaTime => 'Time';
+
+  @override
+  String get pgMetaDateTime => 'Date time';
+
+  @override
+  String get pgMetaList => 'List';
+
+  @override
+  String get pgFmtTitle => 'Supported formats';
+
+  @override
+  String get pgFmtDesc => 'File extensions the server accepts and how it treats them.';
+
+  @override
+  String get pgColExtension => 'Extension';
+
+  @override
+  String get pgColMediaType => 'Media type';
+
+  @override
+  String get pgColDescription => 'Description';
+
+  @override
+  String get pgPresetTitle => 'Transcode presets';
+
+  @override
+  String get pgPresetDesc => 'Output presets for transcoding and exports.';
+
+  @override
+  String get pgColPreset => 'Preset';
+
+  @override
+  String get pgColUpdatedBy => 'Updated by';
+
+  @override
+  String get pgColUpdated => 'Updated';
+
+  @override
+  String get pgPresetXml => 'Preset XML';
+
+  @override
+  String get pgOvAssets => 'Assets';
+
+  @override
+  String get pgOvJobsRunning => 'Jobs running';
+
+  @override
+  String pgOvQueued(Object n) {
+    return '$n queued';
+  }
+
+  @override
+  String get pgOvFailed24 => 'Failed (24 h)';
+
+  @override
+  String pgOvDone(Object n) {
+    return '$n done';
+  }
+
+  @override
+  String get pgOvUsers => 'Users';
+
+  @override
+  String pgOvGroupsN(Object n) {
+    return '$n groups';
+  }
+
+  @override
+  String get pgOvLibrary => 'Library';
+
+  @override
+  String pgOvByType(Object n) {
+    return '$n assets by media type';
+  }
+
+  @override
+  String get pgOvSearch => 'Search';
+
+  @override
+  String get pgOvJobs => 'Jobs';
+
+  @override
+  String get pgOvJobs24 => 'Processing in the last 24 hours';
+
+  @override
+  String get pgOvRunning => 'Running';
+
+  @override
+  String get pgOvQueuedLabel => 'Queued';
+
+  @override
+  String get pgOvDoneLabel => 'Done';
+
+  @override
+  String get pgOvFailedLabel => 'Failed';
+
+  @override
+  String get pgOvNoFailures => 'No failed jobs in the last 24 hours.';
+
+  @override
+  String get pgOvSetup => 'Project setup';
+
+  @override
+  String get pgOvSetupDesc => 'What the project still needs';
+
+  @override
+  String get pgOvSetupMeta => 'Metadata fields and groups';
+
+  @override
+  String get pgOvSetupMetaHint => 'Lets people describe assets and filter searches by them.';
+
+  @override
+  String get pgOvSetupFormats => 'Accepted file formats';
+
+  @override
+  String get pgOvSetupFormatsHint => 'Which uploads are taken in and how they are processed.';
+
+  @override
+  String get pgOvSetupPresets => 'Transcode presets';
+
+  @override
+  String get pgOvSetupPresetsHint => 'Outputs for transcoding and exports.';
+
+  @override
+  String get pgOvSetupGroups => 'User groups';
+
+  @override
+  String get pgOvSetupGroupsHint => 'Grant access to teams rather than one person at a time.';
+
+  @override
+  String get pgOvSetUp => 'Set up';
+
+  @override
+  String get pgOvContent => 'Content';
+
+  @override
+  String get pgOvContentDesc => 'Schema and outputs';
+
+  @override
+  String get pgOvMetaFields => 'Metadata fields';
+
+  @override
+  String get pgOvMetaGroups => 'Metadata groups';
+
+  @override
+  String get pgOvFormats => 'Formats';
+
+  @override
+  String get pgOvPresets => 'Transcode presets';
+
+  @override
+  String get pgOvActivity => 'Activity';
+
+  @override
+  String get pgTypeAll => 'All';
+
+  @override
+  String get pgTypeDocuments => 'Documents';
+
+  @override
+  String pgShTitle(Object name) {
+    return 'Share “$name”';
+  }
+
+  @override
+  String get pgShFolderDesc => 'A public link to this folder and everything in it.';
+
+  @override
+  String get pgShItemDesc => 'A public link to this item.';
+
+  @override
+  String get pgShAnyone => 'Anyone with the link can view, without signing in. Playback works once a preview is ready.';
+
+  @override
+  String get pgShExpires => 'Expires';
+
+  @override
+  String pgShInDays(Object n) {
+    return 'In $n days';
+  }
+
+  @override
+  String get pgShInOneDay => 'In 1 day';
+
+  @override
+  String get pgShOnDate => 'On a date';
+
+  @override
+  String get pgShExpiryDate => 'Expiry date';
+
+  @override
+  String get pgShAllowDownload => 'Allow downloading the original';
+
+  @override
+  String get pgShNoDownload => 'Downloads are not allowed for you on this item';
+
+  @override
+  String get pgShPlayLimit => 'Play limit';
+
+  @override
+  String get pgShDownloadLimit => 'Download limit';
+
+  @override
+  String get pgShBlankNoLimit => 'Blank for no limit';
+
+  @override
+  String get pgShNote => 'Note (only you see it)';
+
+  @override
+  String get pgShCreate => 'Create link';
+
+  @override
+  String get pgShSave => 'Save';
+
+  @override
+  String get pgShEditLink => 'Edit link';
+
+  @override
+  String get pgShNewLink => 'New link';
+
+  @override
+  String get pgShInFuture => 'Choose an expiry in the future.';
+
+  @override
+  String get pgShUpTo30 => 'Links can expire up to 30 days from now.';
+
+  @override
+  String get pgShWholeNumbers => 'Usage limits must be whole numbers greater than zero, or left blank.';
+
+  @override
+  String get pgShActive => 'Active';
+
+  @override
+  String get pgShExpired => 'Expired';
+
+  @override
+  String get pgShRevoked => 'Revoked';
+
+  @override
+  String pgShExpiresOn(Object date) {
+    return 'Expires $date';
+  }
+
+  @override
+  String get pgShPlays => 'Plays';
+
+  @override
+  String get pgShDownloads => 'Downloads';
+
+  @override
+  String get pgShCopy => 'Copy';
+
+  @override
+  String get pgShQr => 'QR code';
+
+  @override
+  String get pgShQrLabel => 'QR code of the link';
+
+  @override
+  String get pgShEdit => 'Edit';
+
+  @override
+  String get pgShNewAddress => 'New address';
+
+  @override
+  String get pgShNewAddressTip => 'A new address; the current one stops working';
+
+  @override
+  String get pgShRevoke => 'Revoke';
+
+  @override
+  String get pgShNoAddress =>
+      'The address of this link was created in another browser. Make a new address to copy it here.';
+
+  @override
+  String get pgShCopyLink => 'Copy link';
+
+  @override
+  String get pgShOpenLink => 'Open link';
+
+  @override
+  String get pgShShowQr => 'Show QR code';
+
+  @override
+  String get pgShHideQr => 'Hide QR code';
+
+  @override
+  String get pgShNoLonger => 'This link no longer works';
+
+  @override
+  String get pgShRotateTitle => 'Make a new address?';
+
+  @override
+  String get pgShRotateBody => 'People with the current address lose access. Share the new one with them again.';
+
+  @override
+  String get pgShRotated => 'New address ready';
+
+  @override
+  String get pgShRevokeTitle => 'Revoke this link?';
+
+  @override
+  String get pgShRevokeBody => 'It stops working at once. This cannot be undone.';
+
+  @override
+  String get pgShRevoked2 => 'Link revoked';
+
+  @override
+  String get pgShUpdated => 'Link updated';
+
+  @override
+  String get pgShCouldNotUpdate => 'Could not update the link';
+
+  @override
+  String get pgShCouldNotCreate => 'Could not create the link';
+
+  @override
+  String get pgShCopied => 'Link copied';
+
+  @override
+  String get pgShCreated => 'Link created';
+
+  @override
+  String get pgShMakeAnother => 'Make another';
+
+  @override
+  String get pgShExisting => 'Existing links';
+
+  @override
+  String get pgShNoActive => 'No active links yet.';
+
+  @override
+  String get pgShNothing => 'Nothing here.';
+
+  @override
+  String get pgShLinksWhat => 'the links';
+
+  @override
+  String get pgShNoLinks => 'No links here';
+
+  @override
+  String get pgShNoLinksBody => 'Share an asset or a folder from its menu to create a public link.';
+
+  @override
+  String get pgShPostTo => 'Post to';
+
+  @override
+  String pgShShareTo(Object network) {
+    return 'Share to $network';
+  }
+
+  @override
+  String get pgShMoreApps => 'More apps';
+
+  @override
+  String get pgShShare => 'Share';
+
+  @override
+  String get pgShShareLink => 'Share link';
+
+  @override
+  String get pgShPublish => 'Publish to social media';
+
+  @override
+  String get pgShPublishTip => 'YouTube, Instagram, Facebook, LinkedIn or TikTok';
+
+  @override
+  String get pgShNotReady => 'This upload is still being checked and cannot be published yet';
+
+  @override
+  String get pgShNeedDownload => 'You need download permission to publish this video';
+
+  @override
+  String pgPubTitle(Object name) {
+    return 'Publish “$name”';
+  }
+
+  @override
+  String get pgPubWhere => 'Where to publish';
+
+  @override
+  String get pgPubFormat => 'Format and audience';
+
+  @override
+  String get pgPubVideo => 'Video';
+
+  @override
+  String get pgPubText => 'Post text';
+
+  @override
+  String get pgPubWhen => 'When';
+
+  @override
+  String get pgPubPostAs => 'Post as';
+
+  @override
+  String get pgPubWhoCanSee => 'Who can see it';
+
+  @override
+  String pgPubAlwaysPublic(Object platform) {
+    return '$platform posts from this app are always public.';
+  }
+
+  @override
+  String get pgPubWhole => 'Whole video';
+
+  @override
+  String get pgPubATrim => 'A trim';
+
+  @override
+  String get pgPubNoTrims => 'This asset has no trims';
+
+  @override
+  String get pgPubChooseTrim => 'Choose a trim';
+
+  @override
+  String get pgPubUntitled => 'Untitled';
+
+  @override
+  String get pgPubTitleLabel => 'Title';
+
+  @override
+  String get pgPubDescription => 'Description';
+
+  @override
+  String get pgPubEmptyDesc => 'Empty: the title is posted as the text.';
+
+  @override
+  String pgPubPlatformText(Object platform) {
+    return '$platform text';
+  }
+
+  @override
+  String get pgPubNow => 'Publish now';
+
+  @override
+  String get pgPubSchedule => 'Schedule';
+
+  @override
+  String get pgPubLocalTime => 'Your local time';
+
+  @override
+  String get pgPubMusic => 'Music usage';
+
+  @override
+  String get pgPubMusicBody =>
+      'I confirm the music in this video may be used on TikTok, as TikTok\'s Music Usage Confirmation requires.';
+
+  @override
+  String get pgPubNoDestination => 'No destination yet';
+
+  @override
+  String get pgPubUntitledPost => 'Untitled post';
+
+  @override
+  String get pgPubChooseWhere => 'Choose where to publish.';
+
+  @override
+  String get pgPubChooseTrimBlock => 'Choose the trim to publish.';
+
+  @override
+  String get pgPubAddTitle => 'Add a title.';
+
+  @override
+  String get pgPubTitleLong => 'The title is too long.';
+
+  @override
+  String get pgPubDescLong => 'The description is too long.';
+
+  @override
+  String pgPubTextLong(Object platform) {
+    return 'The post text is too long for $platform.';
+  }
+
+  @override
+  String get pgPubTwoMinutes => 'Schedule at least two minutes from now.';
+
+  @override
+  String get pgPubConfirmMusic => 'Confirm the music can be used on TikTok.';
+
+  @override
+  String get pgPubReadySchedule => 'Ready to schedule.';
+
+  @override
+  String get pgPubReady => 'Ready to publish.';
+
+  @override
+  String get pgPubSchedulePost => 'Schedule post';
+
+  @override
+  String pgPubPublishTo(Object platform) {
+    return 'Publish to $platform';
+  }
+
+  @override
+  String get pgPubPublish => 'Publish';
+
+  @override
+  String get pgPubNoAccounts => 'No social accounts are connected yet';
+
+  @override
+  String get pgPubNoAccountsAdmin =>
+      'Connect a YouTube channel, Instagram account, Facebook Page, LinkedIn profile or TikTok account. You come back here afterwards.';
+
+  @override
+  String get pgPubNoAccountsUser => 'Ask a project administrator to connect the accounts you publish to.';
+
+  @override
+  String get pgPubConnectAccount => 'Connect an account';
+
+  @override
+  String get pgPubConnect => 'Connect';
+
+  @override
+  String get pgPubRefreshAccounts => 'Refresh accounts';
+
+  @override
+  String get pgPubLoadingAccounts => 'Loading accounts…';
+
+  @override
+  String get pgPubTryAgain => 'Try again';
+
+  @override
+  String get pgSocIntro =>
+      'Videos can be published to these accounts from an asset\'s menu. Connecting opens the platform\'s own sign-in, where you choose what Easy MAM may post to.';
+
+  @override
+  String get pgSocRefreshed => 'Accounts refreshed';
+
+  @override
+  String get pgSocRefreshFailed => 'Could not refresh the accounts';
+
+  @override
+  String get pgSocConnectFailed => 'Could not start connecting';
+
+  @override
+  String pgSocConnectA(Object platform) {
+    return 'Connect a $platform account';
+  }
+
+  @override
+  String get pgSocRefreshThe => 'Refresh the accounts';
+
+  @override
+  String get pgSocNone => 'No account connected.';
+
+  @override
+  String get pgSocDisconnect =>
+      'To disconnect an account, remove Easy MAM\'s access in that platform\'s settings, then refresh the accounts here.';
+
+  @override
+  String get pgSocUnavailable => 'Social publishing is not available';
+
+  @override
+  String get pgSocUnavailableBody => 'This Easy MAM Cloud server does not publish to social networks.';
+
+  @override
+  String get pgSaved => 'Saved';
+
+  @override
+  String get pgNewSearch => 'New search';
+
+  @override
+  String get pgSavedSearches => 'Saved searches';
+
+  @override
+  String get pgFavorites => 'Favorites';
+
+  @override
+  String get pgRecentSearches => 'Recent searches';
+
+  @override
+  String get pgColSearch => 'Search';
+
+  @override
+  String get pgColSaved => 'Saved';
+
+  @override
+  String get pgColMediaId => 'Media ID';
+
+  @override
+  String get pgRunSearch => 'Run search';
+
+  @override
+  String get pgCopySearch => 'Copy search';
+
+  @override
+  String get pgRenameSaved => 'Rename saved search';
+
+  @override
+  String get pgRename => 'Rename';
+
+  @override
+  String pgDeleteNamed(Object name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String pgDeleteNSearches(Object n) {
+    return 'Delete $n saved searches?';
+  }
+
+  @override
+  String pgDeleteNSearchesItem(Object n) {
+    return 'Delete $n saved searches';
+  }
+
+  @override
+  String get pgNoSavedTitle => 'No saved searches yet';
+
+  @override
+  String get pgNoSavedBody => 'Run a search, then choose Save search above the results.';
+
+  @override
+  String get pgStartSearch => 'Start a search';
+
+  @override
+  String get pgOpen => 'Open';
+
+  @override
+  String get pgCopyMediaId => 'Copy media ID';
+
+  @override
+  String get pgRemoveFav => 'Remove from favorites';
+
+  @override
+  String pgRemoveNFav(Object n) {
+    return 'Remove $n from favorites';
+  }
+
+  @override
+  String get pgNoFavTitle => 'No favorites yet';
+
+  @override
+  String get pgNoFavBody => 'Star assets with S, or Add to favorites in their menu, to find them here.';
+
+  @override
+  String get pgClearHistory => 'Clear history';
+
+  @override
+  String get pgSaveSearch => 'Save search';
+
+  @override
+  String get pgNoRecent => 'No recent searches';
+
+  @override
+  String get pgThumbnail => 'Thumbnail';
 }

@@ -47,6 +47,12 @@ extension CloudMore on CloudApi {
     for (final a in asJsonList(await client.get('Asset/getFromRecycleBin'))) CloudAsset.fromJson(asJsonMap(a)),
   ];
 
+  /// The recycle bin with what the list shows: the type ("Bin" for folders), when it was
+  /// deleted and by whom.
+  Future<List<RecycleItem>> recycleItems() async => [
+    for (final a in asJsonList(await client.get('Asset/getFromRecycleBin'))) RecycleItem.fromJson(asJsonMap(a)),
+  ];
+
   Future<void> restore(List<int> assets, {List<int> bins = const []}) =>
       client.post('Asset/restoreFromRecycleBin', body: {'asset_list': assets, 'bin_list': bins});
 
@@ -61,6 +67,15 @@ extension CloudMore on CloudApi {
   // ---- authenticator approval (MFA) --------------------------------------------------------
 
   Future<bool> mfaEnabled() async => asJsonMap(await client.get('Mfa/status'))['enabled'] == true;
+
+  /// The signed-in user's authenticator: on (since when) or off.
+  Future<({bool enabled, DateTime? since})> mfaStatus() async {
+    final j = asJsonMap(await client.get('Mfa/status'));
+    return (enabled: j['enabled'] == true, since: DateTime.tryParse('${j['confirmedAtUtc'] ?? ''}'));
+  }
+
+  /// Turns the authenticator off; the server asks for a current [code].
+  Future<void> mfaDisable(String code) => client.post('Mfa/disable', body: {'code': code.trim()});
 
   /// Starts enrolling an authenticator app: the key to type and the otpauth:// link (QR).
   Future<({String key, String uri})> mfaSetup() async {
@@ -109,13 +124,20 @@ extension CloudMore on CloudApi {
   // ---- processing jobs and history --------------------------------------------------------
 
   /// The project's processing jobs: waiting and running, or [finished] ones (newest window).
-  Future<List<CloudJob>> jobs({bool finished = false}) async {
+  /// Up to 1000 jobs, created between [from] and [to] when given.
+  Future<List<CloudJob>> jobs({bool finished = false, DateTime? from, DateTime? to}) async {
     final out = <CloudJob>[];
     for (var page = 0; page < 5; page++) {
       final data = asJsonMap(
         await client.post(
           'ProcessServerJob/getTaskList',
-          body: {'pageSize': 200, 'pageIndex': page, 'completed': finished},
+          body: {
+            'pageSize': 200,
+            'pageIndex': page,
+            'completed': finished,
+            if (from != null) 'minCreateTime': from.toUtc().toIso8601String(),
+            if (to != null) 'maxCreateTime': to.toUtc().toIso8601String(),
+          },
         ),
       );
       final items = asJsonList(data['items']);
@@ -148,15 +170,35 @@ extension CloudMore on CloudApi {
 
   /// The project's activity log, a page at a time (newest first).
   Future<(List<CloudHistoryEntry>, bool more)> history({int page = 0, int size = 50, String? action}) async {
+    final (items, total, more) = await historyPage(page: page, size: size, action: action);
+    return (items, more);
+  }
+
+  /// A page of the activity log between [from] and [to]: the entries, how many there are in
+  /// all, and whether more follow.
+  Future<(List<CloudHistoryEntry>, int total, bool more)> historyPage({
+    int page = 0,
+    int size = 50,
+    String? action,
+    DateTime? from,
+    DateTime? to,
+  }) async {
     final data = asJsonMap(
       await client.post(
         'AdminPanel/getHistoryList',
-        body: {'type': 1, 'pageIndex': page, 'pageSize': size, 'action': ?action},
+        body: {
+          'type': 1,
+          'pageIndex': page,
+          'pageSize': size,
+          'date_min': ?from?.toUtc().toIso8601String(),
+          'date_max': ?to?.toUtc().toIso8601String(),
+          'action': ?action,
+        },
       ),
     );
     final items = [for (final e in asJsonList(data['items'])) CloudHistoryEntry.fromJson(asJsonMap(e))];
     final total = (data['totalItem'] as num?)?.toInt() ?? 0;
-    return (items, data['hasNextPage'] == true || (page + 1) * size < total);
+    return (items, total, data['hasNextPage'] == true || (page + 1) * size < total);
   }
 
   // ---- exports of trims ------------------------------------------------------------------
@@ -210,6 +252,28 @@ extension CloudMore on CloudApi {
 }
 
 /// One caption file of an asset and its lines.
+/// A deleted asset or folder in the recycle bin.
+class RecycleItem {
+  const RecycleItem({required this.asset, required this.type, this.deletedAt, this.deletedBy = ''});
+
+  factory RecycleItem.fromJson(JsonMap j) => RecycleItem(
+    asset: CloudAsset.fromJson(j),
+    type: '${j['type'] ?? ''}',
+    deletedAt: DateTime.tryParse('${j['lastupdate'] ?? ''}'),
+    deletedBy: '${j['updatedby'] ?? ''}',
+  );
+
+  final CloudAsset asset;
+
+  /// The server's type: Video, Image, Audio, Document … or Bin (a folder).
+  final String type;
+  final DateTime? deletedAt;
+  final String deletedBy;
+
+  int get id => asset.id;
+  bool get isFolder => type == 'Bin';
+}
+
 class CaptionTrack {
   const CaptionTrack({required this.asset, required this.cues});
 
@@ -242,6 +306,17 @@ enum CloudJobType {
   const CloudJobType(this.value);
   final int value;
 
+  /// The server's name of the type (the job list shows it as "Proxy Generation").
+  String get serverName => const [
+    'Thumbnail_Generation',
+    'Proxy_Generation',
+    'Transcoding',
+    'Quality_Check',
+    'Vector_Generation',
+    'Speech_To_Text_Generation',
+    'Fingerprint_Generation',
+  ][value - 1];
+
   static CloudJobType? of(Object? v) {
     final n = v is num ? v.toInt() : int.tryParse('$v');
     if (n != null) return values.where((t) => t.value == n).firstOrNull;
@@ -269,7 +344,9 @@ class CloudJob {
     required this.active,
     this.created,
     this.finished,
+    this.started,
     this.priority,
+    this.server = '',
   });
 
   factory CloudJob.fromJson(JsonMap j) => CloudJob(
@@ -282,7 +359,9 @@ class CloudJob {
     active: j['active'] != false,
     created: DateTime.tryParse('${j['createTime'] ?? ''}'),
     finished: DateTime.tryParse('${j['complateTime'] ?? ''}'),
+    started: DateTime.tryParse('${j['startTime'] ?? ''}'),
     priority: (j['priority'] as num?)?.toInt(),
+    server: '${j['archive_server'] ?? ''}',
   );
 
   final int id;
@@ -296,11 +375,51 @@ class CloudJob {
   final bool active;
   final DateTime? created;
   final DateTime? finished;
+  final DateTime? started;
   final int? priority;
+
+  /// The process server it runs on.
+  final String server;
+
+  /// The type's name as the server spells it ("Job_9" for an unknown number).
+  String get typeToken => type?.serverName ?? (int.tryParse(typeName) != null ? 'Job_$typeName' : typeName);
 
   bool get failed => result.toLowerCase().contains('fail') || result.toLowerCase().contains('error');
   bool get done => finished != null && finished!.year > 2000;
+
+  static DateTime? _real(DateTime? t) => t != null && t.millisecondsSinceEpoch > 86400000 ? t : null;
+
+  /// Where it stands (the web's `jobState`).
+  CloudJobState get state {
+    final r = result.toLowerCase();
+    if (r.contains('fail') || r.contains('cancel') || r.contains('error')) return CloudJobState.failed;
+    if (r.contains('success') || r.contains('finish') || r.contains('complete')) return CloudJobState.completed;
+    if (active && _real(finished) == null) return progress > 0 ? CloudJobState.active : CloudJobState.pending;
+    if (_real(finished) != null) return CloudJobState.completed;
+    return CloudJobState.pending;
+  }
+
+  /// Inactive without having finished.
+  bool get paused => !active && _real(finished) == null && result.isEmpty;
+
+  /// hh:mm:ss from start to completion (or [now] while running).
+  String elapsed(DateTime now) {
+    final start = _real(started);
+    if (start == null) return '—';
+    final s = ((_real(finished) ?? now).difference(start).inSeconds).clamp(0, 1 << 31);
+    return [s ~/ 3600, (s % 3600) ~/ 60, s % 60].map((n) => n.toString().padLeft(2, '0')).join(':');
+  }
 }
+
+enum CloudJobState { active, pending, failed, completed }
+
+/// "Proxy_Genaration" → "Proxy Generation" (the web's `formatToken`).
+String formatToken(String? value) => (value == null || value.isEmpty ? 'Unknown' : value)
+    .replaceAll('Genaration', 'Generation')
+    .split('_')
+    .where((w) => w.isNotEmpty)
+    .map((w) => w[0].toUpperCase() + w.substring(1).toLowerCase())
+    .join(' ');
 
 /// One line of the project's activity log.
 class CloudHistoryEntry {
@@ -311,6 +430,7 @@ class CloudHistoryEntry {
     required this.description,
     required this.user,
     this.date,
+    this.objectId,
   });
 
   factory CloudHistoryEntry.fromJson(JsonMap j) {
@@ -321,8 +441,11 @@ class CloudHistoryEntry {
       action: '${j['action'] ?? ''}',
       ok: j['result'] != false,
       description: '${j['description'] ?? ''}',
-      user: name.isNotEmpty ? name : '${u['username'] ?? ''}',
+      user: name.isNotEmpty
+          ? name
+          : (u['username'] != null ? '${u['username']}' : (j['id_user'] != null ? '#${j['id_user']}' : '—')),
       date: DateTime.tryParse('${j['date'] ?? ''}'),
+      objectId: j['object_id'] == null ? null : '${j['object_id']}',
     );
   }
 
@@ -332,6 +455,53 @@ class CloudHistoryEntry {
   final String description;
   final String user;
   final DateTime? date;
+
+  /// What it was done to ("id_asset: 101").
+  final String? objectId;
+
+  static String _clean(String v) =>
+      v.replaceAllMapped(RegExp(r'L\*([^*]+)L\*'), (m) => m[1]!).replaceAll(RegExp(r'\s+'), ' ').trim();
+
+  /// The description as the web shows it: the object's kind, its name, and a detail.
+  ({String? kind, String subject, String? detail}) get parsed {
+    final markers = RegExp(r'L\*([^*]+)L\*\s*:?\s*').allMatches(description).toList();
+    if (markers.isEmpty) {
+      final subject = _clean(description.replaceFirst(RegExp(r'^Asset\s*:\s*', caseSensitive: false), ''));
+      return (kind: null, subject: subject.isEmpty ? '—' : subject, detail: null);
+    }
+    final first = markers.first;
+    final kind = formatToken(first[1]);
+    if (markers.length > 1) {
+      final second = markers[1];
+      final subject = _clean(description.substring(first.end, second.start));
+      return (
+        kind: kind,
+        subject: subject.isEmpty ? kind : subject,
+        detail: '${formatToken(second[1])}: ${_clean(description.substring(second.end))}',
+      );
+    }
+    final subject = _clean(description.substring(first.end));
+    return (kind: kind, subject: subject.isEmpty ? kind : subject, detail: null);
+  }
+
+  /// The object as "Asset 101" (null when there is none).
+  ({String label, String value})? get reference {
+    final cleaned = _clean(objectId ?? '');
+    if (cleaned.isEmpty) return null;
+    final m = RegExp(r'^(.+?)\s*:\s*(.+)$').firstMatch(cleaned);
+    return m == null
+        ? (label: 'Object', value: cleaned)
+        : (label: formatToken(m[1]!.replaceFirst(RegExp(r'^id_?', caseSensitive: false), '')), value: m[2]!.trim());
+  }
+
+  /// The asset this entry points at (not a deletion), to open it.
+  int? get assetId {
+    final ref = reference;
+    if (ref == null || !ref.label.toLowerCase().contains('asset') || action.toLowerCase().contains('delete')) {
+      return null;
+    }
+    return int.tryParse(ref.value);
+  }
 
   /// "Rename_Asset" → "Rename asset".
   String get actionLabel {

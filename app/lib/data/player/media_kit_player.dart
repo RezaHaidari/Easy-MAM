@@ -29,7 +29,9 @@ class MediaKitPlayer implements MediaPlayer {
     _subs = [
       _player.stream.playing.listen((playing) {
         _meterTimer?.cancel();
-        _meterTimer = playing ? Timer.periodic(const Duration(milliseconds: 33), (_) => unawaited(_readLevels())) : null;
+        _meterTimer = playing
+            ? Timer.periodic(const Duration(milliseconds: 33), (_) => unawaited(_readLevels()))
+            : null;
         if (!playing && !_levels.isClosed) _levels.add(AudioLevels.silence);
       }),
       _player.stream.tracks.listen((t) {
@@ -70,9 +72,7 @@ class MediaKitPlayer implements MediaPlayer {
           if (i < peaks.length) peaks[i] - 3,
       ].fold(double.negativeInfinity, math.max);
       // FL FR FC LFE BL BR (SL SR): the LFE stays out of the fold.
-      _levels.add(
-        n == 1 ? AudioLevels(peaks[0], peaks[0]) : AudioLevels(side([0], [2, 4, 6]), side([1], [2, 5, 7])),
-      );
+      _levels.add(n == 1 ? AudioLevels(peaks[0], peaks[0]) : AudioLevels(side([0], [2, 4, 6]), side([1], [2, 5, 7])));
     } catch (_) {
       // No metadata yet (opening, no audio): nothing to show.
     } finally {

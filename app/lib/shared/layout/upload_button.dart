@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/l10n.dart';
 import '../../app/providers.dart';
 import '../../features/cloud/cloud_actions.dart';
+import '../../features/cloud/upload_dialog.dart';
+import '../../app/theme/mam_metrics.dart';
 import '../../features/library/media_import.dart';
 import '../ui/ui.dart';
 
@@ -60,6 +62,8 @@ class _UploadScopeState extends ConsumerState<UploadScope> {
 
 /// Files chosen in the system's panel, uploaded into [into] (or a folder asked for).
 Future<void> uploadFiles(BuildContext context, {(int, String)? into}) async {
+  // Desktops: the upload dialog (files, folders, a destination), as on the web.
+  if (isDesktopPlatform) return showUploadDialog(context, folder: into);
   final pick = await pickMedia(context);
   if (pick.isEmpty || !context.mounted) return;
   await uploadPickToCloud(context, ProviderScope.containerOf(context), pick, into: into);

@@ -154,12 +154,16 @@ class _SearchFilterPanelState extends State<SearchFilterPanel> {
                 key: ValueKey(dur),
                 min: buckets.contains(dur) ? null : range(dur).$1,
                 max: buckets.contains(dur) ? null : range(dur).$2,
-                onChanged: (min, max) => _set(const {'dur', 'duration', 'length'}, 'dur', switch ((min, max)) {
-                  (null, null) => null,
-                  (final a?, null) => '>${a.round()}',
-                  (null, final b?) => '<${b.round()}',
-                  (final a?, final b?) => '${a.round()}-${b.round()}',
-                }),
+                onChanged: (min, max) => _set(
+                  const {'dur', 'duration', 'length'},
+                  'dur',
+                  switch ((min, max)) {
+                    (null, null) => null,
+                    (final a?, null) => '>${a.round()}',
+                    (null, final b?) => '<${b.round()}',
+                    (final a?, final b?) => '${a.round()}-${b.round()}',
+                  },
+                ),
               ),
             ],
           ),
@@ -378,7 +382,12 @@ class _FilterSectionViewState extends State<FilterSectionView> {
   Future<void> _menu(Offset at) async {
     final items = widget.menu?.call();
     if (items == null) return;
-    final pick = await NativeMenu.show<VoidCallback>(context, position: at, entries: items, title: widget.section.title);
+    final pick = await NativeMenu.show<VoidCallback>(
+      context,
+      position: at,
+      entries: items,
+      title: widget.section.title,
+    );
     pick?.call();
   }
 
@@ -489,7 +498,10 @@ class _FilterSectionViewState extends State<FilterSectionView> {
             if (widget.open)
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                child: DefaultTextStyle.merge(style: TextStyle(fontSize: MamType.sm), child: s.body),
+                child: DefaultTextStyle.merge(
+                  style: TextStyle(fontSize: MamType.sm),
+                  child: s.body,
+                ),
               ),
           ],
         ),
@@ -541,7 +553,14 @@ class _IconBoxState extends State<_IconBox> {
 
 /// A small square icon button (the panel's grip, eye and ⋯ buttons).
 class FilterIconButton extends StatelessWidget {
-  const FilterIconButton({super.key, required this.icon, required this.onTap, this.tooltip, this.color, this.size = 16});
+  const FilterIconButton({
+    super.key,
+    required this.icon,
+    required this.onTap,
+    this.tooltip,
+    this.color,
+    this.size = 16,
+  });
   final IconData icon;
   final VoidCallback onTap;
   final String? tooltip;
@@ -741,7 +760,10 @@ class FilterTriState extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(label, style: TextStyle(color: context.mam.fgMuted, fontSize: MamType.sm)),
+          child: Text(
+            label,
+            style: TextStyle(color: context.mam.fgMuted, fontSize: MamType.sm),
+          ),
         ),
         const SizedBox(width: 8),
         _TriSegments(
@@ -946,7 +968,10 @@ class FilterLabelled extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Text(label, style: TextStyle(fontSize: MamType.xs, color: context.mam.fgFaint)),
+      Text(
+        label,
+        style: TextStyle(fontSize: MamType.xs, color: context.mam.fgFaint),
+      ),
       const SizedBox(height: 2),
       child,
     ],
@@ -955,7 +980,13 @@ class FilterLabelled extends StatelessWidget {
 
 /// A word filter: applied on Enter or when the field is left (each change is a new search).
 class FilterTextField extends StatefulWidget {
-  const FilterTextField({super.key, required this.label, required this.value, required this.onChanged, this.placeholder});
+  const FilterTextField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    this.placeholder,
+  });
   final String label;
   final String? value;
   final ValueChanged<String?> onChanged;
@@ -1043,7 +1074,10 @@ class FilterSelect extends StatelessWidget {
                             children: [
                               Expanded(child: Text(o.label, overflow: TextOverflow.ellipsis)),
                               const SizedBox(width: 12),
-                              Opacity(opacity: 0.6, child: Text(o.hint!, style: TextStyle(fontSize: MamType.xs))),
+                              Opacity(
+                                opacity: 0.6,
+                                child: Text(o.hint!, style: TextStyle(fontSize: MamType.xs)),
+                              ),
                             ],
                           ),
                   ),
@@ -1328,7 +1362,10 @@ class _HmsRow extends StatelessWidget {
         onSubmitted: (_) => onSubmit(),
         suffix: Padding(
           padding: const EdgeInsets.only(left: 4),
-          child: Text(suffix, style: TextStyle(fontSize: MamType.xs, color: c.fgFaint)),
+          child: Text(
+            suffix,
+            style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+          ),
         ),
       ),
     );
@@ -1336,7 +1373,10 @@ class _HmsRow extends StatelessWidget {
       children: [
         SizedBox(
           width: 32,
-          child: Text(label, style: TextStyle(fontSize: MamType.xs, color: c.fgFaint)),
+          child: Text(
+            label,
+            style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+          ),
         ),
         const SizedBox(width: 6),
         unit(value.h, l10n.searchUnitH, l10n.searchUnitHours, null),

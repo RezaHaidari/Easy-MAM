@@ -25,7 +25,13 @@ class ShellSearch extends ConsumerStatefulWidget {
 }
 
 class ShellSearchState extends ConsumerState<ShellSearch> {
-  late final _text = TextEditingController(text: ref.read(librarySearchProvider).query);
+  late final TextEditingController _text;
+
+  @override
+  void initState() {
+    super.initState();
+    _text = TextEditingController(text: ref.read(librarySearchProvider).query);
+  }
 
   @override
   void dispose() {

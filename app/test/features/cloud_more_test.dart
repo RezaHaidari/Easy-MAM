@@ -111,19 +111,39 @@ void main() {
 
   test('processing jobs and the history', () async {
     final api = c.read(cloudApiProvider);
-    final running = await api.jobs();
-    expect(running.single.type, CloudJobType.proxy);
-    expect(running.single.progress, 40);
+    final running = await api.jobs(from: DateTime.utc(2026, 11, 1));
+    expect(running.first.type, CloudJobType.proxy);
+    expect(running.first.progress, 40);
+    expect(running.first.typeToken, 'Proxy_Generation');
+    expect(running.first.server, 'proc-1');
+    expect(running.map((j) => j.state), [CloudJobState.active, CloudJobState.pending, CloudJobState.failed]);
+    expect(running.first.elapsed(DateTime.utc(2026, 11, 1, 10, 1, 10)), '00:01:00');
+    expect(cloud.taskQueries.first['minCreateTime'], '2026-11-01T00:00:00.000Z');
+    expect(cloud.taskQueries.first.containsKey('maxCreateTime'), isFalse);
     final finished = await api.jobs(finished: true);
     expect(finished.single.done, isTrue);
+    expect(finished.single.state, CloudJobState.completed);
+    expect(formatToken('Proxy_Genaration'), 'Proxy Generation');
+
+    await api.setJobsActive([1], false);
+    expect(cloud.jobActive[false], [1]);
+    await api.retryJob(5);
+    expect(cloud.retried, [5]);
 
     await api.createJobs([101, 103], CloudJobType.speechToText, priority: 1);
     expect(cloud.createdJobs.single['job_type'], 6);
     expect(cloud.createdJobs.single['id_file_list'], [101, 103]);
 
     final (entries, more) = await api.history();
-    expect(entries.single.actionLabel, 'Rename asset');
-    expect(entries.single.user, 'Reza H');
+    expect(entries.first.actionLabel, 'Rename asset');
+    expect(entries.first.user, 'Reza H');
+    expect(entries.first.assetId, 101);
+    expect(entries[1].user, 'sam');
+    final parsed = entries[1].parsed;
+    expect((parsed.kind, parsed.subject, parsed.detail), ('Asset', 'clip3.mp4', 'Trimpoint: Goal'));
+    expect(entries[1].reference, (label: 'Asset', value: '103'));
+    expect(entries[2].ok, isFalse);
+    expect(entries[2].assetId, isNull);
     expect(more, isFalse);
   });
 }

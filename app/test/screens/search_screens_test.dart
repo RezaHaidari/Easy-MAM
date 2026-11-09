@@ -65,7 +65,16 @@ void main() {
       unawaited(
         c
             .read(cloudSearchProvider.notifier)
-            .go(const SearchState(q: 'clip', type: MediaTab.video, res: 'uhd', created: '7d', has: ['proxy'], dur: '60-600')),
+            .go(
+              const SearchState(
+                q: 'clip',
+                type: MediaTab.video,
+                res: 'uhd',
+                created: '7d',
+                has: ['proxy'],
+                dur: '60-600',
+              ),
+            ),
       );
       await idle();
     },
@@ -106,14 +115,19 @@ void main() {
     // Find by media: the matches and the compare view.
     'search-matches': (tester, c, idle) async {
       unawaited(
-        c.read(mediaSearchProvider.notifier).byAsset(const CloudAsset(id: 101, name: 'clip1.mp4', kind: CloudMediaKind.video)),
+        c
+            .read(mediaSearchProvider.notifier)
+            .byAsset(const CloudAsset(id: 101, name: 'clip1.mp4', kind: CloudMediaKind.video)),
       );
       go(tester, '/search?fp=1');
       await idle();
     },
   };
 
-  const devices = [('mac', TargetPlatform.macOS, Size(1280, 800), 2.0), ('iphone', TargetPlatform.iOS, Size(393, 852), 3.0)];
+  const devices = [
+    ('mac', TargetPlatform.macOS, Size(1280, 800), 2.0),
+    ('iphone', TargetPlatform.iOS, Size(393, 852), 3.0),
+  ];
 
   for (final (device, platform, size, ratio) in devices) {
     for (final mode in [ThemeMode.dark, ThemeMode.light]) {
@@ -145,7 +159,10 @@ void main() {
           await tester.pumpWidget(
             RepaintBoundary(
               key: key,
-              child: ProviderScope(overrides: h.overrides(), child: const EasyMamApp(initialLocation: '/cloud')),
+              child: ProviderScope(
+                overrides: h.overrides(),
+                child: const EasyMamApp(initialLocation: '/cloud'),
+              ),
             ),
           );
           final c = ProviderScope.containerOf(tester.element(find.byType(EasyMamApp)));

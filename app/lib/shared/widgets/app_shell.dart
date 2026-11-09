@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/l10n.dart';
 import '../../features/cloud/cloud_actions.dart';
+import '../../features/cloud/upload_progress.dart';
 import '../../features/library/library_controller.dart';
 import '../../features/settings/settings_controller.dart';
 import '../../features/library/media_import.dart';
@@ -93,7 +94,13 @@ class _AppShellState extends ConsumerState<AppShell> {
         ): () =>
             unawaited(_ImportDropTarget.pickAndImport(context)),
       },
-      child: shell,
+      // Upload progress at the bottom right, over every page (the web's upload tray).
+      child: Stack(
+        children: [
+          shell,
+          UploadTray(location: widget.location),
+        ],
+      ),
     );
   }
 }

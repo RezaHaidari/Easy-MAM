@@ -123,6 +123,7 @@ class FakeMediaPlayer implements MediaPlayer {
     _playing.add(_isPlaying = true);
     _levels.add(tone);
   }
+
   @override
   Future<void> pause() async => _playing.add(_isPlaying = false);
   @override
