@@ -112,15 +112,22 @@ void main() {
         expect(find.text('clip75.mp4'), findsOneWidget);
 
         // A media type: filtered on the server, the words matched against names.
-        await tester.tap(find.text('Videos'));
+        await tester.tap(find.text('Video'));
         await wait(tester, () => cloud.searches.isNotEmpty && find.text('clip75.mp4').evaluate().isNotEmpty);
         expect(cloud.searches.last, {'type': 'Video', 'asset_name': 'clip7'});
         expect(find.text('Text matches names'), findsOneWidget);
 
         // A filter from the panel shows as a chip; its × removes it.
-        await tester.tap(find.descendant(of: find.byType(CloudFilterPanel), matching: find.text('Last 7 days')));
+        final week = find.descendant(of: find.byType(CloudFilterPanel), matching: find.text('Last 7 days'));
+        await tester.scrollUntilVisible(
+          week,
+          200,
+          scrollable: find.descendant(of: find.byType(CloudFilterPanel), matching: find.byType(Scrollable)).first,
+        );
+        await tester.tap(week);
         await wait(tester, () => cloud.searches.last.containsKey('create_date_min'));
-        expect(find.text('Date created'), findsNWidgets(2)); // the section and the chip
+        expect(find.text('Date created'), findsOneWidget); // the section
+        expect(find.text('Created'), findsOneWidget); // the chip
         await tester.tap(find.byTooltip('Remove filter').first);
         await wait(tester, () => !cloud.searches.last.containsKey('create_date_min'));
         expect(cloud.searches.last['type'], 'Video');

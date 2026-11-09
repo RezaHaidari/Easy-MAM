@@ -89,12 +89,16 @@ void main() {
       );
       await tester.tap(find.descendant(of: panel, matching: find.text('Words')));
       await settle(tester, steps: 5);
+      final fileName = find.descendant(
+        of: find.ancestor(of: find.text('File name'), matching: find.byType(FilterTextField)),
+        matching: find.byType(EditableText),
+      );
       await tester.scrollUntilVisible(
-        find.widgetWithText(TextField, 'File name'),
+        fileName,
         200,
         scrollable: find.descendant(of: panel, matching: find.byType(Scrollable)).first,
       );
-      await tester.enterText(find.widgetWithText(TextField, 'File name'), 'Holiday');
+      await tester.enterText(fileName, 'Holiday');
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await settle(tester, steps: 5);
       expect(query(), 'name:Holiday');

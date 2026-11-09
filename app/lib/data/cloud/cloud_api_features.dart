@@ -266,6 +266,10 @@ extension CloudFeatures on CloudApi {
             for (final s in asJsonList(asJsonMap(raw)['segments']))
               (_seconds(asJsonMap(s)['startTime']), _seconds(asJsonMap(s)['endTime'])),
           ],
+          scores: [
+            for (final s in asJsonList(asJsonMap(raw)['segments']))
+              (asJsonMap(s)['score'] as num?)?.toDouble() ?? (asJsonMap(raw)['score'] as num?)?.toDouble() ?? 0,
+          ],
         ),
   ];
 

@@ -14,6 +14,9 @@ class CloudCapabilities {
     this.registerEndpoint,
     this.exchangeCodeEndpoint,
     this.uploadDeliveryMode,
+    this.searchEnabled,
+    this.vectorSearchEnabled,
+    this.fingerprintEnabled,
   });
 
   factory CloudCapabilities.fromJson(JsonMap j) => CloudCapabilities(
@@ -28,6 +31,9 @@ class CloudCapabilities {
     registerEndpoint: j['registerEndpoint'] as String?,
     exchangeCodeEndpoint: j['exchangeCodeEndpoint'] as String?,
     uploadDeliveryMode: j['uploadDeliveryMode'] as String?,
+    searchEnabled: j['searchEnabled'] as bool?,
+    vectorSearchEnabled: j['vectorSearchEnabled'] as bool?,
+    fingerprintEnabled: j['fingerprintEnabled'] as bool?,
   );
 
   final String deploymentMode;
@@ -41,6 +47,15 @@ class CloudCapabilities {
   final String? registerEndpoint;
   final String? exchangeCodeEndpoint;
   final String? uploadDeliveryMode;
+
+  /// Search, visual (vector) search and fingerprint matching, where the server says.
+  final bool? searchEnabled;
+  final bool? vectorSearchEnabled;
+  final bool? fingerprintEnabled;
+
+  /// A scene can be described in words (and found by a picture): as the web's
+  /// `vectorSearchAvailable`.
+  bool get visualSearch => (vectorSearchEnabled ?? searchEnabled) == true;
 
   /// Signs in through the identity provider's web page (Cloud), not a password form.
   bool get browserSignIn => authenticationMode == 'BrowserRedirect' && loginEndpoint != null;
@@ -855,10 +870,13 @@ class SharePolicy {
 
 /// A cloud file that looks like a visual query, with its best moments.
 class VisualHit {
-  const VisualHit({required this.asset, required this.score, this.segments = const []});
+  const VisualHit({required this.asset, required this.score, this.segments = const [], this.scores = const []});
   final CloudAsset asset;
   final double score;
 
   /// Matching moments (start, end) in seconds.
   final List<(double, double)> segments;
+
+  /// Each segment's similarity (0–1), where the server gives one.
+  final List<double> scores;
 }

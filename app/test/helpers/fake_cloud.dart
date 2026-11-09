@@ -109,8 +109,20 @@ class FakeCloud {
   ];
   Map<String, Object?>? mailSettings;
 
-  /// Filtered searches (getAssetList3): their filters.
+  /// Filtered searches (getAssetList3): their filters, and their query (paging, folder).
   final searches = <Map<String, Object?>>[];
+  final searchQueries = <Map<String, String>>[];
+
+  /// Words searched (Asset/search).
+  final textSearches = <String>[];
+
+  /// What the server offers: the visual search, fingerprint matching (SharedPath projects).
+  bool visualSearch = true;
+  bool fingerprinting = false;
+  String storageMode = 'ObjectStorage';
+
+  /// Find by media with fingerprints: the requests (endpoint and its query).
+  final fingerprintSearches = <(String, Map<String, String>)>[];
   var _ids = 100;
 
   /// As the real server: the top's file list has every file of the project.
@@ -167,7 +179,7 @@ class FakeCloud {
         'projectName': project == 7 ? 'Newsroom' : 'Studio',
         'idUser': 3,
         'role': 'Owner',
-        'storageMode': 'ObjectStorage',
+        'storageMode': storageMode,
       },
     };
   }
@@ -265,6 +277,9 @@ class FakeCloud {
           'forceLoginEndpoint': '/api/Login/ForceLogin',
           'registerEndpoint': '/api/Login/Register',
           'exchangeCodeEndpoint': '/api/Login/ExchangeCode',
+          'searchEnabled': true,
+          'vectorSearchEnabled': visualSearch,
+          'fingerprintEnabled': fingerprinting,
         });
       case ('GET', '/api/Login/Login' || '/api/Login/Register' || '/api/Login/ForceLogin'):
         final callback = q['callbackUrl'] ?? '';
@@ -632,6 +647,7 @@ class FakeCloud {
       case ('POST', '/api/Asset/search'):
         if (authorized()) {
           final words = '${(json()! as Map)['searchText']}'.toLowerCase();
+          textSearches.add(words);
           final found = [
             for (final a in assets)
               if ('${a['name']}'.toLowerCase().contains(words)) a,
@@ -642,6 +658,7 @@ class FakeCloud {
         if (authorized()) {
           final f = (json()! as Map).cast<String, Object?>();
           searches.add(f);
+          searchQueries.add(q);
           final found = [
             for (final a in assets)
               if ((f['type'] == null || a['type'] == f['type']) &&
@@ -765,6 +782,67 @@ class FakeCloud {
         if (authorized()) {
           mailSettings = (json()! as Map).cast<String, Object?>();
           send({'passwordConfigured': '${mailSettings!['password']}'.isNotEmpty});
+        }
+      case ('GET', '/api/AssetMetadata/getMetadataPageList'):
+        // The schema (no asset): each group with its fields.
+        if (authorized()) {
+          send([
+            for (final g in metaGroups)
+              {
+                'id_metadata_group': g['id_metadata_group'],
+                'title': g['name'],
+                'canEdit': true,
+                'metaFieldList': [
+                  for (final (i, (group, field)) in metaRelations.indexed)
+                    if (group == g['id_metadata_group'])
+                      for (final f in metaFields.where((f) => f['id_metadata'] == field))
+                        {
+                          'id_metadata_group_relation': i + 1,
+                          'id_metadata': f['id_metadata'],
+                          'name': f['name'],
+                          'metatype': f['metatype'],
+                          'value': null,
+                        },
+                ],
+              },
+          ]);
+        }
+      case ('POST', '/api/Bin/getBinListById'):
+        if (authorized()) {
+          final ids = (json()! as List).toSet();
+          send([
+            for (final b in bins)
+              if (ids.contains(b['id_bin'])) b,
+          ]);
+        }
+      case ('POST',
+          '/api/Asset/fingerprintSearchByMedia' ||
+              '/api/Asset/fingerprintSearchByAsset' ||
+              '/api/Asset/fingerprintSearchByTrimpoint'):
+        if (authorized()) {
+          fingerprintSearches.add((path.split('/').last, q));
+          final min = int.tryParse(q['minimumMatchPercent'] ?? '') ?? 0;
+          send({
+            'totalCount': 2,
+            'pageIndex': 0,
+            'assetList': [
+              for (final (i, a) in assets.take(2).indexed)
+                {
+                  ...a,
+                  'fingerprintMatches': [
+                    for (final (j, percent) in [92, 74].indexed)
+                      if (percent - i * 10 >= min)
+                        {
+                          'fingerprintId': 'fp$i$j',
+                          'startPosition': '00:00:${(10 + j * 20).toString().padLeft(2, '0')}',
+                          'sourceStartsTime': '00:00:0$j',
+                          'sourceDurationFormatted': '00:00:05',
+                          'matchPercent': percent - i * 10,
+                        },
+                  ],
+                },
+            ],
+          });
         }
       case ('GET', '/api/Metadata/getMetadataList'):
         if (authorized()) send(metaFields);

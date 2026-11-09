@@ -11508,6 +11508,1674 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'missing'**
   String get libFlagMissing;
+
+  /// No description provided for @searchTabVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get searchTabVideo;
+
+  /// No description provided for @searchTabImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Images'**
+  String get searchTabImages;
+
+  /// No description provided for @searchTabAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get searchTabAudio;
+
+  /// No description provided for @searchTabDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get searchTabDocuments;
+
+  /// No description provided for @searchTabGraphics.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphics'**
+  String get searchTabGraphics;
+
+  /// No description provided for @searchTabCaptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Captions'**
+  String get searchTabCaptions;
+
+  /// No description provided for @searchDurUnder30s.
+  ///
+  /// In en, this message translates to:
+  /// **'Under 30 s'**
+  String get searchDurUnder30s;
+
+  /// No description provided for @searchDur30sTo2m.
+  ///
+  /// In en, this message translates to:
+  /// **'30 s – 2 min'**
+  String get searchDur30sTo2m;
+
+  /// No description provided for @searchDur2mTo10m.
+  ///
+  /// In en, this message translates to:
+  /// **'2 – 10 min'**
+  String get searchDur2mTo10m;
+
+  /// No description provided for @searchDur10mTo60m.
+  ///
+  /// In en, this message translates to:
+  /// **'10 – 60 min'**
+  String get searchDur10mTo60m;
+
+  /// No description provided for @searchDurOver1h.
+  ///
+  /// In en, this message translates to:
+  /// **'Over 1 hour'**
+  String get searchDurOver1h;
+
+  /// No description provided for @searchResSdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'below 720p'**
+  String get searchResSdHint;
+
+  /// No description provided for @searchResUhdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'2160p and above'**
+  String get searchResUhdHint;
+
+  /// No description provided for @searchLast90Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 90 days'**
+  String get searchLast90Days;
+
+  /// No description provided for @searchLast12Months.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 12 months'**
+  String get searchLast12Months;
+
+  /// No description provided for @searchHasProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Has proxy'**
+  String get searchHasProxy;
+
+  /// No description provided for @searchNoProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'No proxy'**
+  String get searchNoProxy;
+
+  /// No description provided for @searchHasThumbnail.
+  ///
+  /// In en, this message translates to:
+  /// **'Has thumbnail'**
+  String get searchHasThumbnail;
+
+  /// No description provided for @searchNoThumbnail.
+  ///
+  /// In en, this message translates to:
+  /// **'No thumbnail'**
+  String get searchNoThumbnail;
+
+  /// No description provided for @searchQcPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'QC passed'**
+  String get searchQcPassed;
+
+  /// No description provided for @searchQcNotPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'QC not passed'**
+  String get searchQcNotPassed;
+
+  /// No description provided for @searchCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get searchCompleted;
+
+  /// No description provided for @searchNotCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not completed'**
+  String get searchNotCompleted;
+
+  /// No description provided for @searchHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} h'**
+  String searchHours(String n);
+
+  /// No description provided for @searchMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min'**
+  String searchMinutes(String n);
+
+  /// No description provided for @searchSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} s'**
+  String searchSeconds(String n);
+
+  /// No description provided for @searchOverDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'over {duration}'**
+  String searchOverDuration(String duration);
+
+  /// No description provided for @searchUnderDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'under {duration}'**
+  String searchUnderDuration(String duration);
+
+  /// No description provided for @searchFromDate.
+  ///
+  /// In en, this message translates to:
+  /// **'from {date}'**
+  String searchFromDate(String date);
+
+  /// No description provided for @searchUntilDate.
+  ///
+  /// In en, this message translates to:
+  /// **'until {date}'**
+  String searchUntilDate(String date);
+
+  /// No description provided for @searchChipInFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'In folder'**
+  String get searchChipInFolder;
+
+  /// No description provided for @searchChipWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Width'**
+  String get searchChipWidth;
+
+  /// No description provided for @searchFrameRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame rate'**
+  String get searchFrameRate;
+
+  /// No description provided for @searchChipAspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Aspect'**
+  String get searchChipAspect;
+
+  /// No description provided for @searchChipAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get searchChipAudio;
+
+  /// No description provided for @searchChipCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get searchChipCreated;
+
+  /// No description provided for @searchChipUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get searchChipUpdated;
+
+  /// No description provided for @searchCreatedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Created by'**
+  String get searchCreatedBy;
+
+  /// No description provided for @searchChipName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get searchChipName;
+
+  /// No description provided for @searchChipMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Marker'**
+  String get searchChipMarker;
+
+  /// No description provided for @searchChipFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get searchChipFormat;
+
+  /// No description provided for @searchChipPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get searchChipPerson;
+
+  /// No description provided for @searchUnknownPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown person'**
+  String get searchUnknownPerson;
+
+  /// No description provided for @searchTextInPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Text in picture'**
+  String get searchTextInPicture;
+
+  /// No description provided for @searchSpokenWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoken words'**
+  String get searchSpokenWords;
+
+  /// No description provided for @searchChipState.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get searchChipState;
+
+  /// No description provided for @searchMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'Metadata'**
+  String get searchMetadata;
+
+  /// No description provided for @searchEverything.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything'**
+  String get searchEverything;
+
+  /// No description provided for @searchActive.
+  ///
+  /// In en, this message translates to:
+  /// **'active'**
+  String get searchActive;
+
+  /// No description provided for @searchAddFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Add filter'**
+  String get searchAddFilter;
+
+  /// No description provided for @searchAddedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} added today'**
+  String searchAddedToday(int count);
+
+  /// No description provided for @searchAddedTodayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Added today'**
+  String get searchAddedTodayLabel;
+
+  /// No description provided for @searchAdvancedSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced search'**
+  String get searchAdvancedSearch;
+
+  /// No description provided for @searchAgainAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Search again at {percent}%'**
+  String searchAgainAt(int percent);
+
+  /// No description provided for @searchAllFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'All favorites'**
+  String get searchAllFavorites;
+
+  /// No description provided for @searchAnyone.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone'**
+  String get searchAnyone;
+
+  /// No description provided for @searchApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get searchApply;
+
+  /// No description provided for @searchAspectRatio.
+  ///
+  /// In en, this message translates to:
+  /// **'Aspect ratio'**
+  String get searchAspectRatio;
+
+  /// No description provided for @searchAssetName.
+  ///
+  /// In en, this message translates to:
+  /// **'Asset name'**
+  String get searchAssetName;
+
+  /// No description provided for @searchAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get searchAssets;
+
+  /// No description provided for @searchAssetsContaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets containing “{name}”'**
+  String searchAssetsContaining(String name);
+
+  /// No description provided for @searchAudioChannels.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio channels'**
+  String get searchAudioChannels;
+
+  /// No description provided for @searchAverageMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Average match'**
+  String get searchAverageMatch;
+
+  /// No description provided for @searchAverageSimilarity.
+  ///
+  /// In en, this message translates to:
+  /// **'Average similarity'**
+  String get searchAverageSimilarity;
+
+  /// No description provided for @searchButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchButton;
+
+  /// No description provided for @searchByType.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by type'**
+  String get searchByType;
+
+  /// No description provided for @searchCheckSpelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the spelling, or try a shorter word.'**
+  String get searchCheckSpelling;
+
+  /// No description provided for @searchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get searchClear;
+
+  /// No description provided for @searchClearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get searchClearFilters;
+
+  /// No description provided for @searchClearHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get searchClearHistory;
+
+  /// No description provided for @searchClearRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear recent searches'**
+  String get searchClearRecent;
+
+  /// No description provided for @searchClickToCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Click to compare · double-click to open'**
+  String get searchClickToCompare;
+
+  /// No description provided for @searchClipsWithAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clips with all of them'**
+  String get searchClipsWithAll;
+
+  /// No description provided for @searchCompareHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Both pictures move together · Space play · ← → frame (Shift: 1 s) · [ ] previous / next match · O loop · Z zoom · click or drag a track to scrub'**
+  String get searchCompareHelp;
+
+  /// No description provided for @searchCompareTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare timeline'**
+  String get searchCompareTimeline;
+
+  /// No description provided for @searchComparingPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Comparing pictures across the library…'**
+  String get searchComparingPictures;
+
+  /// No description provided for @searchContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue where you left off'**
+  String get searchContinue;
+
+  /// No description provided for @searchCopyTimecodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy timecodes'**
+  String get searchCopyTimecodes;
+
+  /// No description provided for @searchCouldNotAddMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add the marker.'**
+  String get searchCouldNotAddMarker;
+
+  /// No description provided for @searchCouldNotLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'The search results could not be loaded'**
+  String get searchCouldNotLoad;
+
+  /// No description provided for @searchCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV (spreadsheet)'**
+  String get searchCsv;
+
+  /// No description provided for @searchCustomDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom duration'**
+  String get searchCustomDuration;
+
+  /// No description provided for @searchCustomizeFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize filters'**
+  String get searchCustomizeFilters;
+
+  /// No description provided for @searchCustomizeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a handle to reorder (or ⌥↑ / ⌥↓). The eye shows or hides a filter. Your layout is saved.'**
+  String get searchCustomizeHint;
+
+  /// No description provided for @searchDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day ago} other{{count} days ago}}'**
+  String searchDaysAgo(int count);
+
+  /// No description provided for @searchDescribeScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe a scene, e.g. “goal celebration at night”'**
+  String get searchDescribeScene;
+
+  /// No description provided for @searchDragOrAltArrows.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag, or ⌥↑ / ⌥↓'**
+  String get searchDragOrAltArrows;
+
+  /// No description provided for @searchDropAClip.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the paperclip in the search box to search with a clip or picture.'**
+  String get searchDropAClip;
+
+  /// No description provided for @searchDurAtLeast.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {duration}'**
+  String searchDurAtLeast(String duration);
+
+  /// No description provided for @searchDurAtMost.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {duration}'**
+  String searchDurAtMost(String duration);
+
+  /// No description provided for @searchDurBetween.
+  ///
+  /// In en, this message translates to:
+  /// **'Between {min} and {max}'**
+  String searchDurBetween(String min, String max);
+
+  /// No description provided for @searchDurMaxBeforeMin.
+  ///
+  /// In en, this message translates to:
+  /// **'The maximum must be longer than the minimum'**
+  String get searchDurMaxBeforeMin;
+
+  /// No description provided for @searchDurOwnRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Or set your own range'**
+  String get searchDurOwnRange;
+
+  /// No description provided for @searchExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get searchExport;
+
+  /// No description provided for @searchFavoritesTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get searchFavoritesTab;
+
+  /// No description provided for @searchFileFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'File format'**
+  String get searchFileFormat;
+
+  /// No description provided for @searchFindByMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Find by media'**
+  String get searchFindByMedia;
+
+  /// No description provided for @searchFindByMediaFingerprintTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Find by media: upload a clip to find assets that contain it'**
+  String get searchFindByMediaFingerprintTip;
+
+  /// No description provided for @searchFindByMediaVisualTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Find by media: upload an image or short clip to find scenes that look like it'**
+  String get searchFindByMediaVisualTip;
+
+  /// No description provided for @searchFindPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a person'**
+  String get searchFindPerson;
+
+  /// No description provided for @searchFingerprintMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio/video fingerprint match'**
+  String get searchFingerprintMatch;
+
+  /// No description provided for @searchFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get searchFolders;
+
+  /// No description provided for @searchGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get searchGood;
+
+  /// No description provided for @searchHaveAClip.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a clip? Use the paperclip in the search box to find where it is used.'**
+  String get searchHaveAClip;
+
+  /// No description provided for @searchHeroPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search names, tags, markers and metadata'**
+  String get searchHeroPlaceholder;
+
+  /// No description provided for @searchHiddenCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} hidden'**
+  String searchHiddenCount(int count);
+
+  /// No description provided for @searchHiddenFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden filters'**
+  String get searchHiddenFilters;
+
+  /// No description provided for @searchHideFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide this filter'**
+  String get searchHideFilter;
+
+  /// No description provided for @searchHideFilterNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide {name}'**
+  String searchHideFilterNamed(String name);
+
+  /// No description provided for @searchHomeAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced search'**
+  String get searchHomeAdvanced;
+
+  /// No description provided for @searchHomeAdvancedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens straight on the search page: filters beside the results, everything listed newest first until you narrow it.'**
+  String get searchHomeAdvancedHint;
+
+  /// No description provided for @searchHomeClassic.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get searchHomeClassic;
+
+  /// No description provided for @searchHomeClassicHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A large search box with advanced search, then your folders and saved searches, recent work and new arrivals.'**
+  String get searchHomeClassicHint;
+
+  /// No description provided for @searchHomeDesk.
+  ///
+  /// In en, this message translates to:
+  /// **'Desk'**
+  String get searchHomeDesk;
+
+  /// No description provided for @searchHomeDeskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Three panes like a desktop app: shortcuts and searches, the latest media, and your recent assets.'**
+  String get searchHomeDeskHint;
+
+  /// No description provided for @searchHomeFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get searchHomeFocus;
+
+  /// No description provided for @searchHomeFocusHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A large search box first, with recent and saved searches under it. Clean and quiet.'**
+  String get searchHomeFocusHint;
+
+  /// No description provided for @searchHomeNewsroom.
+  ///
+  /// In en, this message translates to:
+  /// **'Newsroom'**
+  String get searchHomeNewsroom;
+
+  /// No description provided for @searchHomeNewsroomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s numbers and a dense list of the latest ingest, like a rundown.'**
+  String get searchHomeNewsroomHint;
+
+  /// No description provided for @searchHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour ago} other{{count} hours ago}}'**
+  String searchHoursAgo(int count);
+
+  /// No description provided for @searchInFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'in {folder}'**
+  String searchInFolder(String folder);
+
+  /// No description provided for @searchInSync.
+  ///
+  /// In en, this message translates to:
+  /// **'in sync'**
+  String get searchInSync;
+
+  /// No description provided for @searchInTheLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'In the library'**
+  String get searchInTheLibrary;
+
+  /// No description provided for @searchJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get searchJustNow;
+
+  /// No description provided for @searchKeepWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'You can keep working; the results stay here.'**
+  String get searchKeepWorking;
+
+  /// No description provided for @searchLastUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated'**
+  String get searchLastUpdated;
+
+  /// No description provided for @searchLatestInLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest in the library'**
+  String get searchLatestInLibrary;
+
+  /// No description provided for @searchLatestIngest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest ingest · last 7 days'**
+  String get searchLatestIngest;
+
+  /// No description provided for @searchLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get searchLibrary;
+
+  /// No description provided for @searchLibraryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The library is empty'**
+  String get searchLibraryEmpty;
+
+  /// No description provided for @searchLibraryEmptyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload video, photos, audio or documents, or drop files anywhere on this page.'**
+  String get searchLibraryEmptyText;
+
+  /// No description provided for @searchLibraryInOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Library in → out'**
+  String get searchLibraryInOut;
+
+  /// No description provided for @searchLibraryPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Library position'**
+  String get searchLibraryPosition;
+
+  /// No description provided for @searchListeningLooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening and looking across the library…'**
+  String get searchListeningLooking;
+
+  /// No description provided for @searchLoadingMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading metadata fields…'**
+  String get searchLoadingMetadata;
+
+  /// No description provided for @searchLoadingPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading people…'**
+  String get searchLoadingPeople;
+
+  /// No description provided for @searchLogMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Log match'**
+  String get searchLogMatch;
+
+  /// No description provided for @searchLogMatchTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Log the match as a trim on the asset'**
+  String get searchLogMatchTip;
+
+  /// No description provided for @searchLoop.
+  ///
+  /// In en, this message translates to:
+  /// **'Loop'**
+  String get searchLoop;
+
+  /// No description provided for @searchLoopTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Loop the match (O)'**
+  String get searchLoopTip;
+
+  /// No description provided for @searchLowerMinimum.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower the minimum match, or try a longer clip.'**
+  String get searchLowerMinimum;
+
+  /// No description provided for @searchMarkerOrTrimName.
+  ///
+  /// In en, this message translates to:
+  /// **'Marker / trim name'**
+  String get searchMarkerOrTrimName;
+
+  /// No description provided for @searchMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Match'**
+  String get searchMatch;
+
+  /// No description provided for @searchMatchIOfN.
+  ///
+  /// In en, this message translates to:
+  /// **'Match {index} of {count}'**
+  String searchMatchIOfN(int index, int count);
+
+  /// No description provided for @searchMatchLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'Match logged on “{name}”'**
+  String searchMatchLogged(String name);
+
+  /// No description provided for @searchMatchMarkName.
+  ///
+  /// In en, this message translates to:
+  /// **'Match: {source}'**
+  String searchMatchMarkName(String source);
+
+  /// No description provided for @searchMatchPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% match'**
+  String searchMatchPercent(int percent);
+
+  /// No description provided for @searchMatchedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Matched time'**
+  String get searchMatchedTime;
+
+  /// No description provided for @searchMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches'**
+  String get searchMatches;
+
+  /// No description provided for @searchMatchesInAsset.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches in this asset'**
+  String get searchMatchesInAsset;
+
+  /// No description provided for @searchMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Max'**
+  String get searchMax;
+
+  /// No description provided for @searchMediaSearchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The media search failed'**
+  String get searchMediaSearchFailed;
+
+  /// No description provided for @searchMediaType.
+  ///
+  /// In en, this message translates to:
+  /// **'Media type'**
+  String get searchMediaType;
+
+  /// No description provided for @searchMetadataFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The metadata fields could not be loaded: {reason}'**
+  String searchMetadataFailed(String reason);
+
+  /// No description provided for @searchMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Min'**
+  String get searchMin;
+
+  /// No description provided for @searchMinimumMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum match'**
+  String get searchMinimumMatch;
+
+  /// No description provided for @searchMinimumWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum width'**
+  String get searchMinimumWidth;
+
+  /// No description provided for @searchMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute ago} other{{count} minutes ago}}'**
+  String searchMinutesAgo(int count);
+
+  /// No description provided for @searchMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get searchMoveDown;
+
+  /// No description provided for @searchMoveToTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to top'**
+  String get searchMoveToTop;
+
+  /// No description provided for @searchMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get searchMoveUp;
+
+  /// No description provided for @searchNAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 asset} other{{count} assets}}'**
+  String searchNAssets(int count);
+
+  /// No description provided for @searchNMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 match} other{{count} matches}}'**
+  String searchNMatches(int count);
+
+  /// No description provided for @searchNameDescriptionFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, description & format'**
+  String get searchNameDescriptionFormat;
+
+  /// No description provided for @searchNeedsAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get searchNeedsAttention;
+
+  /// No description provided for @searchNewArrivals.
+  ///
+  /// In en, this message translates to:
+  /// **'New arrivals'**
+  String get searchNewArrivals;
+
+  /// No description provided for @searchNewSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'New search'**
+  String get searchNewSearch;
+
+  /// No description provided for @searchNextFrameTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Next frame (→)'**
+  String get searchNextFrameTip;
+
+  /// No description provided for @searchNextMatchTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Next match (])'**
+  String get searchNextMatchTip;
+
+  /// No description provided for @searchNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches in the library'**
+  String get searchNoMatches;
+
+  /// No description provided for @searchNoMetadataYet.
+  ///
+  /// In en, this message translates to:
+  /// **'This project has no metadata fields yet. When an administrator adds metadata groups (Manage → Metadata), each group appears here as a filter.'**
+  String get searchNoMetadataYet;
+
+  /// No description provided for @searchNoTypeYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No {type} yet.'**
+  String searchNoTypeYet(String type);
+
+  /// No description provided for @searchNobodyRecognised.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody recognised yet. Analyse clips from their People tab.'**
+  String get searchNobodyRecognised;
+
+  /// No description provided for @searchNothingHereYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet.'**
+  String get searchNothingHereYet;
+
+  /// No description provided for @searchNothingIngested.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was ingested in the last 7 days.'**
+  String get searchNothingIngested;
+
+  /// No description provided for @searchNothingMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches this search'**
+  String get searchNothingMatches;
+
+  /// No description provided for @searchNothingSearchedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing searched yet'**
+  String get searchNothingSearchedYet;
+
+  /// No description provided for @searchOffset.
+  ///
+  /// In en, this message translates to:
+  /// **'Offset'**
+  String get searchOffset;
+
+  /// No description provided for @searchOmniboxPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search video, photos, audio, markers'**
+  String get searchOmniboxPlaceholder;
+
+  /// No description provided for @searchOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get searchOpen;
+
+  /// No description provided for @searchOpenAsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Open as search'**
+  String get searchOpenAsSearch;
+
+  /// No description provided for @searchOpenAtMoment.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the asset at this moment'**
+  String get searchOpenAtMoment;
+
+  /// No description provided for @searchOpenLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Open library'**
+  String get searchOpenLibrary;
+
+  /// No description provided for @searchOpenedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets you open appear here.'**
+  String get searchOpenedHint;
+
+  /// No description provided for @searchOpenedWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened {when}'**
+  String searchOpenedWhen(String when);
+
+  /// No description provided for @searchPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get searchPause;
+
+  /// No description provided for @searchPauseBothTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause both (Space)'**
+  String get searchPauseBothTip;
+
+  /// No description provided for @searchPeopleOnScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'People on screen'**
+  String get searchPeopleOnScreen;
+
+  /// No description provided for @searchPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get searchPhotos;
+
+  /// No description provided for @searchPhotosToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos today'**
+  String get searchPhotosToday;
+
+  /// No description provided for @searchPinAFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin a folder'**
+  String get searchPinAFolder;
+
+  /// No description provided for @searchPinFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin folder'**
+  String get searchPinFolder;
+
+  /// No description provided for @searchPinFolderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin a folder to the start page'**
+  String get searchPinFolderTitle;
+
+  /// No description provided for @searchPinFoldersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin the folders you use most to keep them first: use the pin, or right-click any folder in the Library.'**
+  String get searchPinFoldersHint;
+
+  /// No description provided for @searchPinToStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to the start page'**
+  String get searchPinToStart;
+
+  /// No description provided for @searchPlayBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Play both'**
+  String get searchPlayBoth;
+
+  /// No description provided for @searchPlayBothTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Play both from the match (Space)'**
+  String get searchPlayBothTip;
+
+  /// No description provided for @searchPrevFrameTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous frame (←)'**
+  String get searchPrevFrameTip;
+
+  /// No description provided for @searchPrevMatchTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous match ([)'**
+  String get searchPrevMatchTip;
+
+  /// No description provided for @searchRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get searchRecent;
+
+  /// No description provided for @searchRecentSearches.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent searches'**
+  String get searchRecentSearches;
+
+  /// No description provided for @searchRecentlyOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently opened'**
+  String get searchRecentlyOpened;
+
+  /// No description provided for @searchRemoveAFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove a filter or two — every filter must match.'**
+  String get searchRemoveAFilter;
+
+  /// No description provided for @searchRemoveFilterNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove filter {name}'**
+  String searchRemoveFilterNamed(String name);
+
+  /// No description provided for @searchRemoveRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove “{search}” from recent searches'**
+  String searchRemoveRecent(String search);
+
+  /// No description provided for @searchReorderFiltersTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder, hide or show filters'**
+  String get searchReorderFiltersTip;
+
+  /// No description provided for @searchResetLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset layout'**
+  String get searchResetLayout;
+
+  /// No description provided for @searchSaidInClip.
+  ///
+  /// In en, this message translates to:
+  /// **'Said in the clip'**
+  String get searchSaidInClip;
+
+  /// No description provided for @searchSaidInClipExample.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. welcome back, city hall'**
+  String get searchSaidInClipExample;
+
+  /// No description provided for @searchSaveFromResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a search from the results to keep it here.'**
+  String get searchSaveFromResults;
+
+  /// No description provided for @searchSaveSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Save search'**
+  String get searchSaveSearch;
+
+  /// No description provided for @searchSaveSearchExample.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. UHD drone shots this month'**
+  String get searchSaveSearchExample;
+
+  /// No description provided for @searchSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Search saved.'**
+  String get searchSaved;
+
+  /// No description provided for @searchSavedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Run a search and choose Save search above the results. It then waits here, one click away.'**
+  String get searchSavedHint;
+
+  /// No description provided for @searchSavedSearches.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved searches'**
+  String get searchSavedSearches;
+
+  /// No description provided for @searchSavedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Find it on the start page and in the search box.'**
+  String get searchSavedText;
+
+  /// No description provided for @searchScenesLike.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenes that look like “{name}”'**
+  String searchScenesLike(String name);
+
+  /// No description provided for @searchScopeTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching this folder — click to search everywhere'**
+  String get searchScopeTip;
+
+  /// No description provided for @searchSearchedWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Searched with'**
+  String get searchSearchedWith;
+
+  /// No description provided for @searchSearchingProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching {project}'**
+  String searchSearchingProject(String project);
+
+  /// No description provided for @searchSectionOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} options'**
+  String searchSectionOptions(String name);
+
+  /// No description provided for @searchSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get searchSeeAll;
+
+  /// No description provided for @searchSeeAllType.
+  ///
+  /// In en, this message translates to:
+  /// **'See all {type}'**
+  String searchSeeAllType(String type);
+
+  /// No description provided for @searchShowAllN.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count}'**
+  String searchShowAllN(int count);
+
+  /// No description provided for @searchShowFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer'**
+  String get searchShowFewer;
+
+  /// No description provided for @searchShowFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {name}'**
+  String searchShowFilter(String name);
+
+  /// No description provided for @searchShowInFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in folder'**
+  String get searchShowInFolder;
+
+  /// No description provided for @searchSimilarity.
+  ///
+  /// In en, this message translates to:
+  /// **'Similarity'**
+  String get searchSimilarity;
+
+  /// No description provided for @searchSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get searchSort;
+
+  /// No description provided for @searchSortBestMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Best match'**
+  String get searchSortBestMatch;
+
+  /// No description provided for @searchSortLargest.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest file first'**
+  String get searchSortLargest;
+
+  /// No description provided for @searchSortLongest.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest first'**
+  String get searchSortLongest;
+
+  /// No description provided for @searchSortNameAz.
+  ///
+  /// In en, this message translates to:
+  /// **'Name A–Z'**
+  String get searchSortNameAz;
+
+  /// No description provided for @searchSortNameZa.
+  ///
+  /// In en, this message translates to:
+  /// **'Name Z–A'**
+  String get searchSortNameZa;
+
+  /// No description provided for @searchSortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get searchSortNewest;
+
+  /// No description provided for @searchSortOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get searchSortOldest;
+
+  /// No description provided for @searchSortShortest.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortest first'**
+  String get searchSortShortest;
+
+  /// No description provided for @searchSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get searchSource;
+
+  /// No description provided for @searchSourceIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Source in'**
+  String get searchSourceIn;
+
+  /// No description provided for @searchSourcePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Source position'**
+  String get searchSourcePosition;
+
+  /// No description provided for @searchSourceWord.
+  ///
+  /// In en, this message translates to:
+  /// **'source'**
+  String get searchSourceWord;
+
+  /// No description provided for @searchStarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Star an asset (press S, or use its menu) to keep it here.'**
+  String get searchStarHint;
+
+  /// No description provided for @searchStarred.
+  ///
+  /// In en, this message translates to:
+  /// **'Starred'**
+  String get searchStarred;
+
+  /// No description provided for @searchStartPageLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Start page layout'**
+  String get searchStartPageLayout;
+
+  /// No description provided for @searchStartTyping.
+  ///
+  /// In en, this message translates to:
+  /// **'Start typing'**
+  String get searchStartTyping;
+
+  /// No description provided for @searchStartTypingText.
+  ///
+  /// In en, this message translates to:
+  /// **'Type in the search box above, pick a media type, or add filters. Press / from anywhere to start typing.'**
+  String get searchStartTypingText;
+
+  /// No description provided for @searchStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong'**
+  String get searchStrong;
+
+  /// No description provided for @searchStrongMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong matches'**
+  String get searchStrongMatches;
+
+  /// No description provided for @searchTagsAndMarkers.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags & markers'**
+  String get searchTagsAndMarkers;
+
+  /// No description provided for @searchTextMatchesNamesTip.
+  ///
+  /// In en, this message translates to:
+  /// **'With filters active, the search text is matched against asset names. Use tag:, marker: or desc: to search other fields, or remove the filters to search everything.'**
+  String get searchTextMatchesNamesTip;
+
+  /// No description provided for @searchTheMediaLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the media library'**
+  String get searchTheMediaLibrary;
+
+  /// No description provided for @searchThisFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder'**
+  String get searchThisFolder;
+
+  /// No description provided for @searchTimecodesCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Timecodes copied'**
+  String get searchTimecodesCopied;
+
+  /// No description provided for @searchTodaysDesk.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s desk'**
+  String get searchTodaysDesk;
+
+  /// No description provided for @searchTryAnotherPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another picture or a clearer frame.'**
+  String get searchTryAnotherPicture;
+
+  /// No description provided for @searchUnitH.
+  ///
+  /// In en, this message translates to:
+  /// **'h'**
+  String get searchUnitH;
+
+  /// No description provided for @searchUnitHours.
+  ///
+  /// In en, this message translates to:
+  /// **'hours'**
+  String get searchUnitHours;
+
+  /// No description provided for @searchUnitMin.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get searchUnitMin;
+
+  /// No description provided for @searchUnitMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'minutes'**
+  String get searchUnitMinutes;
+
+  /// No description provided for @searchUnitS.
+  ///
+  /// In en, this message translates to:
+  /// **'s'**
+  String get searchUnitS;
+
+  /// No description provided for @searchUnitSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'seconds'**
+  String get searchUnitSeconds;
+
+  /// No description provided for @searchUnpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get searchUnpin;
+
+  /// No description provided for @searchUploadFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload files'**
+  String get searchUploadFiles;
+
+  /// No description provided for @searchUploadingClip.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading the clip…'**
+  String get searchUploadingClip;
+
+  /// No description provided for @searchUserName.
+  ///
+  /// In en, this message translates to:
+  /// **'User name'**
+  String get searchUserName;
+
+  /// No description provided for @searchVideoToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Video today'**
+  String get searchVideoToday;
+
+  /// No description provided for @searchVideoWithoutProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Video without a proxy'**
+  String get searchVideoWithoutProxy;
+
+  /// No description provided for @searchVisualOnTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual search is on: describe what is in the picture'**
+  String get searchVisualOnTip;
+
+  /// No description provided for @searchVisualSimilarity.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual similarity (vector search)'**
+  String get searchVisualSimilarity;
+
+  /// No description provided for @searchVisualTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual search: find scenes by describing them'**
+  String get searchVisualTip;
+
+  /// No description provided for @searchWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak'**
+  String get searchWeak;
+
+  /// No description provided for @searchWhatLookingFor.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you looking for?'**
+  String get searchWhatLookingFor;
+
+  /// No description provided for @searchWordsOnScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Words on screen'**
+  String get searchWordsOnScreen;
+
+  /// No description provided for @searchWordsOnScreenExample.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. breaking, platform 9'**
+  String get searchWordsOnScreenExample;
+
+  /// No description provided for @searchYourSearchesHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Your searches appear here.'**
+  String get searchYourSearchesHere;
+
+  /// No description provided for @searchZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom'**
+  String get searchZoom;
+
+  /// No description provided for @searchZoomOutTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the whole clip (Z)'**
+  String get searchZoomOutTip;
+
+  /// No description provided for @searchZoomTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom the library track to the match (Z)'**
+  String get searchZoomTip;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

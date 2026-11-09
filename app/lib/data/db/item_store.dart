@@ -212,6 +212,8 @@ class ItemStore {
       'CREATE TABLE IF NOT EXISTS cloud_favorites(server TEXT NOT NULL, project INTEGER NOT NULL, '
       'asset INTEGER NOT NULL, data TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(server, project, asset))',
     );
+    // Small preferences kept as JSON by key (saved and recent searches, the filter layout).
+    db.execute('CREATE TABLE IF NOT EXISTS prefs(key TEXT PRIMARY KEY, data TEXT NOT NULL)');
 
     // Counts kept by triggers (every connection's writes, scans included): reading them
     // costs nothing, where counting a million rows would hold up the UI each time.
@@ -609,6 +611,19 @@ class ItemStore {
       ]);
     }
   }
+
+  // ---- preferences --------------------------------------------------------------------------
+
+  /// The JSON kept under [key], or null.
+  Object? readPref(String key) {
+    final rows = db.select('SELECT data FROM prefs WHERE key = ?', [key]);
+    return rows.isEmpty ? null : jsonDecode(rows.first['data']! as String);
+  }
+
+  /// Keeps [value] (JSON) under [key]; null removes it.
+  void writePref(String key, Object? value) => value == null
+      ? db.execute('DELETE FROM prefs WHERE key = ?', [key])
+      : db.execute('INSERT OR REPLACE INTO prefs(key, data) VALUES (?, ?)', [key, jsonEncode(value)]);
 
   // ---- markers and trims ------------------------------------------------------------------
 

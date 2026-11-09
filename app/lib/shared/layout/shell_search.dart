@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/l10n.dart';
 import '../../app/theme.dart';
 import '../../features/cloud/cloud_search.dart';
+import '../../features/cloud/search/omnibox.dart';
 import '../../features/search/search_controller.dart';
 import '../../features/search/widgets/search_field.dart';
 import 'navigation.dart';
@@ -70,6 +71,15 @@ class ShellSearchState extends ConsumerState<ShellSearch> {
       final w = ref.read(cloudSearchProvider.notifier).words;
       if (!local && w != _text.text) _text.text = w;
     });
+    // Fully in the cloud: the web's omnibox (it steps aside for the start page's large search
+    // box).
+    if (!local) {
+      return Visibility(
+        visible: !ref.watch(heroSearchShownProvider),
+        maintainState: true,
+        child: Omnibox(focusNode: widget.focusNode, height: isDesktopPlatform ? 30 : 36),
+      );
+    }
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.escape): () {
