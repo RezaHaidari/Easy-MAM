@@ -18,11 +18,13 @@ import 'widgets/file_history_view.dart';
 import 'widgets/overview_view.dart';
 import '../../shared/ui/ui.dart';
 import '../cloud/cloud_account.dart';
-import 'widgets/cloud_jobs_view.dart';
+import 'widgets/export_jobs_view.dart';
+import 'widgets/history_log_view.dart';
+import 'widgets/process_jobs_view.dart';
 import 'notifications.dart';
 import '../../shared/layout/desktop_shell.dart' show ShellChrome;
 
-enum _Tab { overview, processes, engine, cloudJobs, cloudHistory }
+enum _Tab { overview, processes, engine, cloudJobs, cloudHistory, cloudExports }
 
 /// What was done to each file (everyone), or in developer mode every process the app
 /// ran, step by step, plus the raw engine log.
@@ -41,9 +43,11 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
   static const _listWidth = 380.0;
 
   // Opened for one file's history: that; developers see the running jobs; others the overview.
-  late var _tab = widget.videoPath == null && !ref.read(settingsProvider).developerMode
-      ? _Tab.overview
-      : _Tab.processes;
+  late var _tab = widget.videoPath != null
+      ? _Tab.processes
+      : (ref.read(settingsProvider).developerMode
+            ? _Tab.processes
+            : (ref.read(cloudAccountProvider).signedIn ? _Tab.cloudJobs : _Tab.overview));
   var _filter = ActivityFilter.all;
   String? _selectedId;
   bool _appliedVideo = false;
@@ -99,55 +103,53 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
     // Signed in to Easy MAM Cloud: its processing jobs and history too.
     final cloud = ref.watch(cloudAccountProvider.select((a) => a.signedIn));
 
-    // Everyone but developers: what was done to each file, without logs or model names.
+    // Everyone but developers: the web's Activity page (processing jobs, exports and the
+    // project's history), with what was done on this device when on-device work is on.
     if (!settings.developerMode) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PageHeader(
-            title: l10n.navActivity,
-            subtitle: l10n.historySubtitle,
-            actions: [
-              // (Macs and iPads have the bell in the toolbar.)
-              if (!ShellChrome.hasToolbar(context)) const NotificationBell(),
-              if (canClear && _tab != _Tab.overview)
-                WindowSize.of(context).isCompact
-                    ? IconButton(
-                        tooltip: l10n.activityClearHistory,
-                        icon: const Icon(Icons.delete_sweep_outlined),
-                        onPressed: _clearHistory,
-                      )
-                    : TextButton(onPressed: _clearHistory, child: Text(l10n.activityClearHistory)),
-            ],
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(context.gutter, 0, context.gutter, Gap.md),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: MamSegmented<_Tab>(
-                segments: [
-                  MamSegment(value: _Tab.overview, icon: Icons.insights_rounded, label: l10n.activityTabOverview),
-                  MamSegment(value: _Tab.processes, icon: Icons.history_rounded, label: l10n.activityTabHistory),
-                  if (cloud) ...[
-                    MamSegment(value: _Tab.cloudJobs, icon: Icons.cloud_sync_outlined, label: l10n.jobsTab),
-                    MamSegment(value: _Tab.cloudHistory, icon: Icons.manage_history_rounded, label: l10n.historyTab),
-                  ],
-                ],
-                selected: _tab == _Tab.engine || (!cloud && _tab.index > 2) ? _Tab.processes : _tab,
-                onChanged: (s) => setState(() => _tab = s),
-              ),
+      final tabs = [
+        if (cloud) ...[_Tab.cloudJobs, _Tab.cloudExports, _Tab.cloudHistory],
+        // What was done on this device (the overview first when there is no cloud).
+        if (settings.localLibrary || !cloud) ...[_Tab.overview, _Tab.processes],
+      ];
+      final tab = tabs.contains(_tab) ? _tab : tabs.first;
+      String label(_Tab t) => switch (t) {
+        _Tab.cloudJobs => l10n.pgTabProcessing,
+        _Tab.cloudExports => l10n.pgTabExports,
+        _Tab.cloudHistory => l10n.pgTabHistory,
+        _Tab.processes => cloud ? l10n.pgTabDevice : l10n.activityTabHistory,
+        _ => l10n.activityTabOverview,
+      };
+      return ColoredBox(
+        color: context.mam.surface0,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            MamPageBar(
+              title: l10n.pgActivityTitle,
+              icon: LucideIcons.activity,
+              actions: [
+                // (Macs and iPads have the bell in the toolbar.)
+                if (!ShellChrome.hasToolbar(context)) const NotificationBell(),
+                if (canClear && tab == _Tab.processes)
+                  MamButton(label: l10n.activityClearHistory, onPressed: _clearHistory),
+              ],
             ),
-          ),
-          const Divider(height: 1),
-          Expanded(
-            child: switch (_tab) {
-              _Tab.overview => const OverviewView(),
-              _Tab.cloudJobs when cloud => const CloudJobsView(),
-              _Tab.cloudHistory when cloud => const CloudHistoryView(),
-              _ => FileHistoryList(records: records, now: _now, openPath: widget.videoPath),
-            },
-          ),
-        ],
+            MamTabStrip(
+              labels: [for (final t in tabs) label(t)],
+              selected: tabs.indexOf(tab),
+              onSelected: (i) => setState(() => _tab = tabs[i]),
+            ),
+            Expanded(
+              child: switch (tab) {
+                _Tab.cloudJobs => const ProcessJobsView(),
+                _Tab.cloudExports => const ExportJobsView(),
+                _Tab.cloudHistory => const HistoryLogView(),
+                _Tab.overview => const OverviewView(),
+                _ => FileHistoryList(records: records, now: _now, openPath: widget.videoPath),
+              },
+            ),
+          ],
+        ),
       );
     }
 
@@ -252,8 +254,9 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
         Expanded(
           child: switch (_tab) {
             _Tab.overview => const OverviewView(),
-            _Tab.cloudJobs when cloud => const CloudJobsView(),
-            _Tab.cloudHistory when cloud => const CloudHistoryView(),
+            _Tab.cloudJobs when cloud => const ProcessJobsView(),
+            _Tab.cloudHistory when cloud => const HistoryLogView(),
+            _Tab.cloudExports when cloud => const ExportJobsView(),
             _Tab.engine => Padding(
               padding: const EdgeInsets.only(top: Gap.lg),
               child: EngineLogView(
@@ -262,7 +265,7 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
               ),
             ),
             // (The cloud's tabs, signed out: the processes.)
-            _Tab.processes || _Tab.cloudJobs || _Tab.cloudHistory => LayoutBuilder(
+            _Tab.processes || _Tab.cloudJobs || _Tab.cloudHistory || _Tab.cloudExports => LayoutBuilder(
               builder: (context, c) {
                 final list = Padding(
                   padding: const EdgeInsets.only(top: Gap.lg),
