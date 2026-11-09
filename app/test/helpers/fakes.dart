@@ -277,6 +277,14 @@ class FakePlatformServices implements PlatformServices {
   @override
   Future<void> openFile(String path) async => launched.add(path);
 
+  /// What Quick Look was asked to show.
+  final quickLooks = <List<String>>[];
+  @override
+  Future<bool> quickLook(List<String> paths, {int index = 0}) async {
+    quickLooks.add(paths);
+    return true;
+  }
+
   /// The shared session folder (null: none, as on Windows and Linux).
   String? sessionDirectory;
 

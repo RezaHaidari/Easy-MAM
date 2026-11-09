@@ -134,4 +134,51 @@ void main() {
       expect(find.byType(SelectionBar), findsNothing);
     },
   );
+
+  testWidgets(
+    'Space shows a cloud document in Quick Look, read once into a cache',
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    (tester) async {
+      await tester.runAsync(() async => cloud = await FakeCloud.start());
+      addTearDown(() => tester.runAsync(cloud.close));
+      cloud.assets.insert(0, {
+        'id_asset': 900,
+        'name': 'Brief.docx',
+        'type': 'Document',
+        'id_parent_bin': 10,
+        'file_size': 4,
+        'security_status': 'Completed',
+      });
+      cloud.files[900] = [1, 2, 3, 4];
+      final cache = Directory('${Directory.systemTemp.path}/easymam-preview/900');
+      if (cache.existsSync()) cache.deleteSync(recursive: true);
+      final h = TestHarness(settings: AppSettings(cloudServer: cloud.url));
+      h.platform.onAuthenticate = (_) async => '${CloudSignIn.appCallback}?code=good-code';
+      await pumpApp(tester, h, location: '/cloud');
+      final c = containerOf(tester);
+      await wait(tester, () => c.read(cloudAccountProvider).phase == CloudPhase.signedOut);
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+      await wait(tester, () => c.read(cloudAccountProvider).signedIn);
+      await wait(tester, () => find.text('Projects').evaluate().isNotEmpty);
+      await tester.tap(find.text('Projects').last);
+      await wait(tester, () => find.text('Brief.docx').evaluate().isNotEmpty);
+
+      await tester.tap(find.text('Brief.docx'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await wait(tester, () => h.platform.quickLooks.isNotEmpty);
+      final path = h.platform.quickLooks.single.single;
+      expect(path, endsWith('Brief.docx'));
+      expect(File(path).readAsBytesSync(), [1, 2, 3, 4]);
+
+      // Its menu offers it too; the second time it comes from the cache.
+      await tester.tap(find.text('Brief.docx'), buttons: kSecondaryButton);
+      await frames(tester);
+      await tester.tap(find.text('Quick Look'));
+      await wait(tester, () => h.platform.quickLooks.length == 2);
+      expect(h.platform.quickLooks.last.single, path);
+      expect(cloud.requests.where((r) => r.startsWith('GET /files/900')), hasLength(1));
+      await tester.pump(const Duration(seconds: 20)); // the toasts and idle connections go
+    },
+  );
 }

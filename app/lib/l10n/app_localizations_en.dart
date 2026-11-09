@@ -4130,4 +4130,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String markOutAt(String time) {
     return 'Out $time';
   }
+
+  @override
+  String get cloudQuickLookHint => 'Word, Excel, PowerPoint, PDF and text files open in Quick Look.';
+
+  @override
+  String cloudPreparingPreview(String name) {
+    return 'Getting $name ready…';
+  }
 }

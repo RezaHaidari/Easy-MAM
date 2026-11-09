@@ -101,6 +101,23 @@ class CloudDownloads extends Notifier<List<CloudDownload>> {
     return null;
   }
 
+  /// [asset]'s original in a cache for previewing (Quick Look), read once per version;
+  /// its path, or null when it could not be read (the error's message is thrown).
+  Future<String> fetchForPreview(CloudAsset asset) async {
+    final api = ref.read(cloudApiProvider);
+    final (url, fileName) = await api.downloadLink(asset.id);
+    final dir = Directory(p.join(Directory.systemTemp.path, 'easymam-preview', '${asset.id}'))
+      ..createSync(recursive: true);
+    // (Quick Look tells the kind by the extension.)
+    final name = p.extension(fileName).isEmpty ? asset.name : fileName;
+    final target = File(p.join(dir.path, _safe(name)));
+    if (target.existsSync() && (asset.size <= 0 || target.lengthSync() == asset.size)) return target.path;
+    final partial = File('${target.path}.part');
+    await api.client.download(url, partial);
+    await partial.rename(target.path);
+    return target.path;
+  }
+
   Future<void> _addToLibrary(String path, CloudAsset asset) async {
     final library = ref.read(libraryProvider.notifier);
     await library.addFiles([path]);

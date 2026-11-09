@@ -3,6 +3,7 @@ import Flutter
 import ImageIO
 import Network
 import PhotosUI
+import QuickLook
 import UIKit
 import UniformTypeIdentifiers
 
@@ -23,6 +24,7 @@ final class PlatformServices: NSObject, FlutterPlugin {
   private var pendingFolderPick = false
   private var dartReady = false
   private var dropInstalled = false
+  private var quickLook: QuickLookSource?  // the preview's files, kept while it shows
   private let copyQueue = DispatchQueue(label: "dev.easymam.import", qos: .userInitiated)
 
   // Background work.
@@ -149,6 +151,16 @@ final class PlatformServices: NSObject, FlutterPlugin {
       let item: Any = URL(string: text).flatMap { $0.scheme == nil ? nil : $0 } ?? text
       present(sheet: UIActivityViewController(activityItems: [item], applicationActivities: nil),
               origin: args["origin"] as? [Double], result: result)
+    case "quickLook":
+      // Cloud documents (Word, Excel, PowerPoint, PDF …) in the system's preview.
+      let urls = (args["paths"] as? [String] ?? []).map { URL(fileURLWithPath: $0) }
+      guard !urls.isEmpty, let presenter else { return result(false) }
+      let preview = QLPreviewController()
+      quickLook = QuickLookSource(urls)
+      preview.dataSource = quickLook
+      preview.currentPreviewItemIndex = max(0, min(args["index"] as? Int ?? 0, urls.count - 1))
+      presenter.present(preview, animated: true)
+      result(true)
     case "excludeFromBackup":
       var url = URL(fileURLWithPath: args["path"] as? String ?? "")
       var values = URLResourceValues()
@@ -646,5 +658,17 @@ extension PlatformServices: UIDropInteractionDelegate {
     group.notify(queue: .main) {
       if !paths.isEmpty { self.send("dropped", paths) }
     }
+  }
+}
+
+/// The files a QLPreviewController shows (it keeps only a weak reference to its source).
+final class QuickLookSource: NSObject, QLPreviewControllerDataSource {
+  let urls: [URL]
+  init(_ urls: [URL]) { self.urls = urls }
+
+  func numberOfPreviewItems(in controller: QLPreviewController) -> Int { urls.count }
+
+  func previewController(_ controller: QLPreviewController, previewItemAt index: Int) -> QLPreviewItem {
+    urls[index] as NSURL
   }
 }

@@ -7122,6 +7122,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Out {time}'**
   String markOutAt(String time);
+
+  /// No description provided for @cloudQuickLookHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Word, Excel, PowerPoint, PDF and text files open in Quick Look.'**
+  String get cloudQuickLookHint;
+
+  /// No description provided for @cloudPreparingPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting {name} ready…'**
+  String cloudPreparingPreview(String name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

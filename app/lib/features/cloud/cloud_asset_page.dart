@@ -1,3 +1,4 @@
+import 'dart:io' show FileSystemException;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -89,6 +90,28 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> {
     unawaited(_player!.openUrl(url, headers: client.mediaHeaders(url)));
   }
 
+  /// A document (Word, Excel, PowerPoint, PDF …): shown with the system's Quick Look.
+  bool get _document => _asset?.kind == CloudMediaKind.other;
+  var _previewing = false;
+
+  /// Reads the file (once, into a cache) and shows it in Quick Look.
+  Future<void> _quickLook() async {
+    final asset = _asset;
+    if (asset == null || _previewing) return;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _previewing = true);
+    try {
+      final path = await ref.read(cloudDownloadsProvider.notifier).fetchForPreview(asset);
+      await ref.read(platformServicesProvider).quickLook([path]);
+    } on CloudException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    } on FileSystemException {
+      if (mounted) messenger.showSnackBar(SnackBar(content: Text(context.l10n.cloudDownloadFailed)));
+    } finally {
+      if (mounted) setState(() => _previewing = false);
+    }
+  }
+
   String? get _localId {
     final project = ref.read(cloudAccountProvider).project;
     if (project == null) return null;
@@ -174,6 +197,8 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> {
           )
         : player != null
         ? _CloudVideo(player: player)
+        : _document
+        ? _DocumentStage(asset: asset, busy: _previewing, onQuickLook: () => unawaited(_quickLook()))
         : InteractiveViewer(
             maxScale: 6,
             child: Center(
@@ -238,6 +263,12 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> {
               icon: const Icon(Icons.ios_share_rounded),
               onPressed: () => unawaited(shareCloudItem(context, id: asset.id, folder: false, name: asset.name)),
             ),
+          if (_document)
+            IconButton(
+              tooltip: l10n.quickLook,
+              icon: const Icon(LucideIcons.eye),
+              onPressed: _previewing ? null : () => unawaited(_quickLook()),
+            ),
           if (asset != null && asset.isVideo)
             IconButton(
               tooltip: l10n.publishMenu,
@@ -291,6 +322,83 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> {
             ),
     );
   }
+}
+
+/// A document on the stage: its kind, name and size, and the way to read it (Quick Look;
+/// Space does the same).
+class _DocumentStage extends StatelessWidget {
+  const _DocumentStage({required this.asset, required this.busy, required this.onQuickLook});
+  final CloudAsset asset;
+  final bool busy;
+  final VoidCallback onQuickLook;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return CallbackShortcuts(
+      bindings: {const SingleActivator(LogicalKeyboardKey.space): onQuickLook},
+      child: Focus(
+        autofocus: true,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(Gap.xl),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Stack(
+                  alignment: Alignment.bottomCenter,
+                  children: [
+                    const Icon(LucideIcons.fileText, size: 72, color: Colors.white54),
+                    if (asset.format.isNotEmpty)
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                        decoration: BoxDecoration(
+                          color: _badgeColor(asset.format),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          asset.format,
+                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: Gap.md),
+                Text(
+                  asset.name,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
+                ),
+                if (asset.size > 0) Text(formatBytes(asset.size), style: MamType.mono(color: Colors.white54)),
+                const SizedBox(height: Gap.lg),
+                MamButton.primary(
+                  icon: busy ? null : LucideIcons.eye,
+                  label: busy ? l10n.cloudPreparingPreview(asset.name) : l10n.quickLook,
+                  onPressed: busy ? null : onQuickLook,
+                ),
+                const SizedBox(height: Gap.sm),
+                Text(
+                  l10n.cloudQuickLookHint,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white54, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The colour people know a format by (Word blue, Excel green, PowerPoint orange, PDF red).
+  static Color _badgeColor(String format) => switch (format.toLowerCase()) {
+    'doc' || 'docx' || 'docm' || 'dotx' || 'rtf' || 'odt' => const Color(0xFF2B6CC4),
+    'xls' || 'xlsx' || 'xlsm' || 'xlsb' || 'ods' || 'csv' || 'tsv' => const Color(0xFF1F8A4C),
+    'ppt' || 'pptx' || 'pptm' || 'ppsx' || 'odp' || 'key' => const Color(0xFFD2552B),
+    'pdf' => const Color(0xFFC8211C),
+    _ => const Color(0xFF5B6472),
+  };
 }
 
 class _Info extends ConsumerWidget {

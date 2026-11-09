@@ -2646,5 +2646,14 @@
         "type": "String"
       }
     }
+  },
+  "cloudQuickLookHint": "Word, Excel, PowerPoint, PDF and text files open in Quick Look.",
+  "cloudPreparingPreview": "Getting {name} ready…",
+  "@cloudPreparingPreview": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

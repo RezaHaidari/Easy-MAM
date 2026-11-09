@@ -1,6 +1,7 @@
 import Cocoa
 import ImageIO
 import FlutterMacOS
+import Quartz
 import UniformTypeIdentifiers
 
 class MainFlutterWindow: NSWindow {
@@ -80,6 +81,12 @@ class MainFlutterWindow: NSWindow {
       case "keepRunning":
         (NSApp.delegate as? AppDelegate)?.keepRunning = args["on"] as? Bool ?? false
         result(nil)
+      case "quickLook":
+        // Cloud documents (Word, Excel, PowerPoint, PDF …) in the Quick Look panel.
+        let urls = (args["paths"] as? [String] ?? []).map { URL(fileURLWithPath: $0) as NSURL }
+        guard !urls.isEmpty, let window = self else { return result(false) }
+        QuickLookItems.shared.show(urls, at: args["index"] as? Int ?? 0, from: window)
+        result(true)
       case "convertImage":
         let source = URL(fileURLWithPath: args["source"] as? String ?? "")
         let target = URL(fileURLWithPath: args["target"] as? String ?? "")
@@ -91,6 +98,22 @@ class MainFlutterWindow: NSWindow {
         if !CloudAuth.shared.handle(call.method, args, result) { result(FlutterMethodNotImplemented) }
       }
     }
+  }
+
+  // The Quick Look panel asks the responder chain who controls it: this window, while it
+  // shows files from the app.
+  override func acceptsPreviewPanelControl(_ panel: QLPreviewPanel!) -> Bool { !QuickLookItems.shared.urls.isEmpty }
+
+  override func beginPreviewPanelControl(_ panel: QLPreviewPanel!) {
+    panel.dataSource = QuickLookItems.shared
+    panel.delegate = QuickLookItems.shared
+    panel.reloadData()
+    panel.currentPreviewItemIndex = QuickLookItems.shared.index
+  }
+
+  override func endPreviewPanelControl(_ panel: QLPreviewPanel!) {
+    panel.dataSource = nil
+    panel.delegate = nil
   }
 
   private func present(_ panel: NSOpenPanel, _ finish: @escaping (NSApplication.ModalResponse) -> Void) {
@@ -108,4 +131,31 @@ class MainFlutterWindow: NSWindow {
     CGImageDestinationAddImageFromSource(dst, src, 0, props as CFDictionary)
     return CGImageDestinationFinalize(dst)
   }
+}
+
+/// The files the Quick Look panel shows for the app.
+final class QuickLookItems: NSObject, QLPreviewPanelDataSource, QLPreviewPanelDelegate {
+  static let shared = QuickLookItems()
+
+  private(set) var urls: [NSURL] = []
+  private(set) var index = 0
+
+  func show(_ urls: [NSURL], at index: Int, from window: NSWindow) {
+    self.urls = urls
+    self.index = max(0, min(index, urls.count - 1))
+    guard let panel = QLPreviewPanel.shared() else { return }
+    window.makeFirstResponder(window.contentView)
+    if panel.isVisible {
+      panel.updateController()
+      panel.reloadData()
+      panel.currentPreviewItemIndex = self.index
+    } else {
+      panel.updateController()
+      panel.makeKeyAndOrderFront(nil)
+    }
+  }
+
+  func numberOfPreviewItems(in panel: QLPreviewPanel!) -> Int { urls.count }
+
+  func previewPanel(_ panel: QLPreviewPanel!, previewItemAt index: Int) -> QLPreviewItem! { urls[index] }
 }

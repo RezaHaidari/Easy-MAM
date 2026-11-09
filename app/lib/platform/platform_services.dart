@@ -277,6 +277,11 @@ abstract class PlatformServices {
   /// Opens [path] with the app the system uses for it.
   Future<void> openFile(String path);
 
+  /// Previews [paths] with the system's Quick Look (the panel on a Mac, a full-screen
+  /// preview on iOS), starting at [index]: Word, Excel, PowerPoint, PDF, text, pictures.
+  /// Elsewhere the first file opens in its app. False when nothing could show it.
+  Future<bool> quickLook(List<String> paths, {int index = 0});
+
   /// Where the cloud session is shared with the Finder / Files extension (the app group's
   /// `Session` folder), or null where there is no such extension.
   Future<String?> cloudSessionDirectory();
@@ -631,6 +636,22 @@ class NativePlatformServices implements PlatformServices {
     } else {
       await _writeSecrets({...await _readSecrets()}..remove(key));
     }
+  }
+
+  @override
+  Future<bool> quickLook(List<String> paths, {int index = 0}) async {
+    if (paths.isEmpty) return false;
+    if (Platform.isMacOS || Platform.isIOS) {
+      try {
+        return await _channel.invokeMethod<bool>('quickLook', {'paths': paths, 'index': index}) ?? false;
+      } on MissingPluginException {
+        // an older native side: open it instead
+      } on PlatformException {
+        return false;
+      }
+    }
+    await openFile(paths[index.clamp(0, paths.length - 1)]);
+    return true;
   }
 
   @override

@@ -53,6 +53,7 @@ class CloudPage extends ConsumerStatefulWidget {
 
 enum _AssetAction {
   open,
+  quickLook,
   download,
   downloadPreview,
   downloadToLibrary,
@@ -279,6 +280,25 @@ class _CloudPageState extends ConsumerState<CloudPage> {
     _selection.clear();
   }
 
+  /// Documents (Word, Excel, PowerPoint, PDF …) in the system's Quick Look, read into a cache.
+  Future<void> _quickLook(List<CloudAsset> assets) async {
+    final docs = assets.where((a) => a.kind == CloudMediaKind.other).toList();
+    if (docs.isEmpty) return;
+    final l10n = context.l10n;
+    _say(l10n.cloudPreparingPreview(docs.length == 1 ? docs.single.name : l10n.cloudDragCount(docs.length)));
+    final downloads = ref.read(cloudDownloadsProvider.notifier);
+    try {
+      final paths = [for (final a in docs) await downloads.fetchForPreview(a)];
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      await ref.read(platformServicesProvider).quickLook(paths);
+    } on CloudException catch (e) {
+      if (mounted) _say(e.message);
+    } on FileSystemException {
+      if (mounted) _say(l10n.cloudDownloadFailed);
+    }
+  }
+
   /// ⌘C / ⌘X: the selection to the cloud clipboard.
   void _clipSelected({required bool cut}) {
     final items = _selected;
@@ -329,6 +349,7 @@ class _CloudPageState extends ConsumerState<CloudPage> {
       if (bins.length + assets.length != 1) return;
       bins.isNotEmpty ? _open(bins.single) : _openAsset(assets.single);
     },
+    const SingleActivator(LogicalKeyboardKey.space): () => unawaited(_quickLook(_selectedAssets)),
     primaryShortcut(LogicalKeyboardKey.backspace): () => unawaited(_deleteSelected()),
     const SingleActivator(LogicalKeyboardKey.delete): () => unawaited(_deleteSelected()),
     primaryShortcut(LogicalKeyboardKey.keyC): () => _clipSelected(cut: false),
@@ -929,6 +950,8 @@ class _CloudPageState extends ConsumerState<CloudPage> {
     switch (action) {
       case _AssetAction.open:
         _openAsset(asset);
+      case _AssetAction.quickLook:
+        await _quickLook([asset]);
       case _AssetAction.share:
         await shareCloudItem(context, id: asset.id, folder: false, name: asset.name);
       case _AssetAction.download || _AssetAction.downloadPreview || _AssetAction.downloadToLibrary:
@@ -1051,6 +1074,8 @@ class _CloudPageState extends ConsumerState<CloudPage> {
     ].join(' · ');
     List<PopupMenuEntry<_AssetAction>> menu(BuildContext context) => [
       NativeMenuItem(value: _AssetAction.open, icon: Icons.open_in_new_rounded, label: l10n.open),
+      if (asset.kind == CloudMediaKind.other)
+        NativeMenuItem(value: _AssetAction.quickLook, icon: LucideIcons.eye, label: l10n.quickLook),
       NativeMenuItem(value: _AssetAction.share, icon: Icons.ios_share_rounded, label: l10n.shareLink),
       NativeMenu.divider,
       NativeMenuItem(value: _AssetAction.download, icon: Icons.download_rounded, label: l10n.downloadOriginal),
