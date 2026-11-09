@@ -2264,5 +2264,143 @@
   "searchTips": "Search tips",
   "searchTipsBody": "Add filters to the words: type:, dur:, res:, aspect:, said:, tag:, has:, added:, is:favorite.",
   "removeFilter": "Remove filter",
-  "scopeEverything": "Everything"
+  "scopeEverything": "Everything",
+  "navRecycleBin": "Recycle Bin",
+  "recycleTitle": "Recycle Bin",
+  "recycleSubtitle": "Deleted files stay here until they are restored or deleted for good.",
+  "recycleEmpty": "The Recycle Bin is empty.",
+  "recycleRestore": "Restore",
+  "recycleDeleteForever": "Delete permanently",
+  "recycleDeleteTitle": "{count, plural, =1{Delete 1 file permanently?} other{Delete {count} files permanently?}}",
+  "@recycleDeleteTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recycleDeleteBody": "This cannot be undone.",
+  "recycleRestored": "{count, plural, =1{1 file restored} other{{count} files restored}}",
+  "@recycleRestored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recycleDeleted": "{count, plural, =1{1 file deleted permanently} other{{count} files deleted permanently}}",
+  "@recycleDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mfaTitle": "Approve with your authenticator",
+  "mfaSetupTitle": "Set up an authenticator",
+  "mfaSetupBody": "Permanent deletion needs approval. Add Easy MAM to an authenticator app (scan the link or type the key), then enter the 6-digit code it shows.",
+  "mfaVerifyBody": "Enter the 6-digit code from your authenticator app to approve this deletion.",
+  "mfaKey": "Key",
+  "mfaOpenApp": "Open in authenticator",
+  "mfaCode": "6-digit code",
+  "mfaApprove": "Approve",
+  "versionsTab": "Versions",
+  "versionsEmpty": "This file has no other versions.",
+  "versionCurrent": "This version",
+  "collectionTab": "Collection & CC",
+  "collectionEmpty": "No files belong with this one yet. Add captions or other parts.",
+  "collectionCaptions": "Caption lines",
+  "collectionMakeCC": "Make Closed Caption",
+  "collectionMakeSubtitle": "Make subtitle",
+  "collectionClosedCaption": "Closed Caption",
+  "collectionAddCaptions": "Add captions…",
+  "collectionUploadCaptionsFromScript": "Add the transcript as captions",
+  "jobsTab": "Cloud jobs",
+  "jobsRunning": "Waiting and running",
+  "jobsFinished": "Finished",
+  "jobsEmpty": "No jobs.",
+  "jobsPause": "Pause",
+  "jobsResume": "Resume",
+  "jobsRetry": "Run again",
+  "jobsProcess": "Process…",
+  "jobsProcessTitle": "Process on the server",
+  "jobsQueued": "{count, plural, =1{1 job queued} other{{count} jobs queued}}",
+  "@jobsQueued": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jobThumbnail": "Thumbnails",
+  "jobProxy": "Proxy",
+  "jobTranscode": "Transcode",
+  "jobQualityCheck": "Quality check",
+  "jobVisualIndex": "Visual search index",
+  "jobSpeechToText": "Speech to text",
+  "jobFingerprint": "Fingerprint",
+  "historyTab": "History",
+  "historyEmpty": "Nothing has been logged yet.",
+  "historyMore": "Load more",
+  "exportAsFile": "Export as file",
+  "exportAsAsset": "Export as new asset",
+  "exportStarted": "Rendering {name}…",
+  "@exportStarted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exportReady": "{name} is ready",
+  "@exportReady": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exportFailed": "The export failed: {error}",
+  "@exportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudCut": "Cut",
+  "cloudCopy": "Copy",
+  "cloudPaste": "Paste",
+  "cloudPasteCount": "Paste {count, plural, =1{1 item} other{{count} items}}",
+  "@cloudPasteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudMoveTo": "Move to…",
+  "cloudCopyTo": "Copy to…",
+  "cloudColor": "Colour",
+  "cloudColorNone": "None",
+  "cloudRename": "Rename",
+  "cloudDescription": "Description",
+  "cloudSaved": "Saved",
+  "cloudCopied": "{count, plural, =1{1 item copied} other{{count} items copied}}",
+  "@cloudCopied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudMoved": "{count, plural, =1{1 item moved} other{{count} items moved}}",
+  "@cloudMoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tabMore": "More"
 }

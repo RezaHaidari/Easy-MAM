@@ -3564,4 +3564,256 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scopeEverything => 'Everything';
+
+  @override
+  String get navRecycleBin => 'Recycle Bin';
+
+  @override
+  String get recycleTitle => 'Recycle Bin';
+
+  @override
+  String get recycleSubtitle => 'Deleted files stay here until they are restored or deleted for good.';
+
+  @override
+  String get recycleEmpty => 'The Recycle Bin is empty.';
+
+  @override
+  String get recycleRestore => 'Restore';
+
+  @override
+  String get recycleDeleteForever => 'Delete permanently';
+
+  @override
+  String recycleDeleteTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count files permanently?',
+      one: 'Delete 1 file permanently?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recycleDeleteBody => 'This cannot be undone.';
+
+  @override
+  String recycleRestored(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files restored',
+      one: '1 file restored',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recycleDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files deleted permanently',
+      one: '1 file deleted permanently',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mfaTitle => 'Approve with your authenticator';
+
+  @override
+  String get mfaSetupTitle => 'Set up an authenticator';
+
+  @override
+  String get mfaSetupBody =>
+      'Permanent deletion needs approval. Add Easy MAM to an authenticator app (scan the link or type the key), then enter the 6-digit code it shows.';
+
+  @override
+  String get mfaVerifyBody => 'Enter the 6-digit code from your authenticator app to approve this deletion.';
+
+  @override
+  String get mfaKey => 'Key';
+
+  @override
+  String get mfaOpenApp => 'Open in authenticator';
+
+  @override
+  String get mfaCode => '6-digit code';
+
+  @override
+  String get mfaApprove => 'Approve';
+
+  @override
+  String get versionsTab => 'Versions';
+
+  @override
+  String get versionsEmpty => 'This file has no other versions.';
+
+  @override
+  String get versionCurrent => 'This version';
+
+  @override
+  String get collectionTab => 'Collection & CC';
+
+  @override
+  String get collectionEmpty => 'No files belong with this one yet. Add captions or other parts.';
+
+  @override
+  String get collectionCaptions => 'Caption lines';
+
+  @override
+  String get collectionMakeCC => 'Make Closed Caption';
+
+  @override
+  String get collectionMakeSubtitle => 'Make subtitle';
+
+  @override
+  String get collectionClosedCaption => 'Closed Caption';
+
+  @override
+  String get collectionAddCaptions => 'Add captions…';
+
+  @override
+  String get collectionUploadCaptionsFromScript => 'Add the transcript as captions';
+
+  @override
+  String get jobsTab => 'Cloud jobs';
+
+  @override
+  String get jobsRunning => 'Waiting and running';
+
+  @override
+  String get jobsFinished => 'Finished';
+
+  @override
+  String get jobsEmpty => 'No jobs.';
+
+  @override
+  String get jobsPause => 'Pause';
+
+  @override
+  String get jobsResume => 'Resume';
+
+  @override
+  String get jobsRetry => 'Run again';
+
+  @override
+  String get jobsProcess => 'Process…';
+
+  @override
+  String get jobsProcessTitle => 'Process on the server';
+
+  @override
+  String jobsQueued(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count jobs queued', one: '1 job queued');
+    return '$_temp0';
+  }
+
+  @override
+  String get jobThumbnail => 'Thumbnails';
+
+  @override
+  String get jobProxy => 'Proxy';
+
+  @override
+  String get jobTranscode => 'Transcode';
+
+  @override
+  String get jobQualityCheck => 'Quality check';
+
+  @override
+  String get jobVisualIndex => 'Visual search index';
+
+  @override
+  String get jobSpeechToText => 'Speech to text';
+
+  @override
+  String get jobFingerprint => 'Fingerprint';
+
+  @override
+  String get historyTab => 'History';
+
+  @override
+  String get historyEmpty => 'Nothing has been logged yet.';
+
+  @override
+  String get historyMore => 'Load more';
+
+  @override
+  String get exportAsFile => 'Export as file';
+
+  @override
+  String get exportAsAsset => 'Export as new asset';
+
+  @override
+  String exportStarted(String name) {
+    return 'Rendering $name…';
+  }
+
+  @override
+  String exportReady(String name) {
+    return '$name is ready';
+  }
+
+  @override
+  String exportFailed(String error) {
+    return 'The export failed: $error';
+  }
+
+  @override
+  String get cloudCut => 'Cut';
+
+  @override
+  String get cloudCopy => 'Copy';
+
+  @override
+  String get cloudPaste => 'Paste';
+
+  @override
+  String cloudPasteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count items', one: '1 item');
+    return 'Paste $_temp0';
+  }
+
+  @override
+  String get cloudMoveTo => 'Move to…';
+
+  @override
+  String get cloudCopyTo => 'Copy to…';
+
+  @override
+  String get cloudColor => 'Colour';
+
+  @override
+  String get cloudColorNone => 'None';
+
+  @override
+  String get cloudRename => 'Rename';
+
+  @override
+  String get cloudDescription => 'Description';
+
+  @override
+  String get cloudSaved => 'Saved';
+
+  @override
+  String cloudCopied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items copied',
+      one: '1 item copied',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cloudMoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count items moved', one: '1 item moved');
+    return '$_temp0';
+  }
+
+  @override
+  String get tabMore => 'More';
 }

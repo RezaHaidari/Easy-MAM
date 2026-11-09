@@ -15,6 +15,7 @@ class CloudException implements Exception {
     this.code = 'unknown_error',
     this.retryAfter = Duration.zero,
     this.request,
+    this.scope,
   });
 
   final String message;
@@ -24,6 +25,12 @@ class CloudException implements Exception {
 
   /// The call that failed, e.g. `GET Bin/getSubBinList` (shown as details).
   final String? request;
+
+  /// The operation an approval is asked for (428 `mfa_required`).
+  final String? scope;
+
+  /// The server asks for an authenticator code (or to set one up) before going on.
+  bool get mfaRequired => status == 428 && (code == 'mfa_required' || code == 'mfa_setup_required');
 
   bool get unauthorized => status == 401;
   bool get offline => status == 0;
@@ -36,7 +43,7 @@ class CloudException implements Exception {
 
   CloudException withRequest(String request) => this.request != null
       ? this
-      : CloudException(message, status: status, code: code, retryAfter: retryAfter, request: request);
+      : CloudException(message, status: status, code: code, retryAfter: retryAfter, request: request, scope: scope);
 
   @override
   String toString() => message;
@@ -152,8 +159,16 @@ class CloudClient {
   Future<Object?> get(String endpoint, {Map<String, Object?> query = const {}, bool auth = true}) =>
       send('GET', endpoint, query: query, auth: auth);
 
-  Future<Object?> post(String endpoint, {Object? body, Map<String, Object?> query = const {}, bool auth = true}) =>
-      send('POST', endpoint, query: query, body: body ?? const <String, Object?>{}, auth: auth);
+  Future<Object?> post(
+    String endpoint, {
+    Object? body,
+    Map<String, Object?> query = const {},
+    bool auth = true,
+    Map<String, String> headers = const {},
+  }) => send('POST', endpoint, query: query, body: body ?? const <String, Object?>{}, auth: auth, headers: headers);
+
+  Future<Object?> put(String endpoint, {Object? body, Map<String, Object?> query = const {}}) =>
+      send('PUT', endpoint, query: query, body: body ?? const <String, Object?>{});
 
   Future<Object?> delete(String endpoint, {Map<String, Object?> query = const {}}) =>
       send('DELETE', endpoint, query: query);
@@ -170,6 +185,7 @@ class CloudClient {
     Duration timeout = const Duration(seconds: 30),
     bool retried = false,
     int? attempts,
+    Map<String, String> headers = const {},
   }) async {
     if (DateTime.now().isBefore(_coolDownUntil)) {
       throw CloudException(
@@ -215,6 +231,7 @@ class CloudClient {
           onProgress,
           timeout,
           () => reached = true,
+          headers,
         );
       } on CloudException catch (e) {
         if (attempt < retries && (!reached || safe) && !_closed) {
@@ -248,7 +265,16 @@ class CloudClient {
     }
     if (status == 401 && auth && !retried) {
       await refresh(rejected: token!.accessToken);
-      return send(method, endpoint, query: query, body: body, onProgress: onProgress, timeout: timeout, retried: true);
+      return send(
+        method,
+        endpoint,
+        query: query,
+        body: body,
+        onProgress: onProgress,
+        timeout: timeout,
+        retried: true,
+        headers: headers,
+      );
     }
     if (status == 401 && auth) _end();
     throw error;
@@ -277,13 +303,15 @@ class CloudClient {
     Object? body,
     void Function(int sent)? onProgress,
     Duration timeout,
-    void Function() reached,
-  ) => io(() async {
+    void Function() reached, [
+    Map<String, String> headers = const {},
+  ]) => io(() async {
     try {
       final request = await _http.openUrl(method, uri).timeout(timeout);
       reached();
       request.headers.set(HttpHeaders.acceptHeader, 'application/json');
       if (auth) request.headers.set(HttpHeaders.authorizationHeader, 'Bearer ${token!.accessToken}');
+      headers.forEach(request.headers.set);
       if (login && (session?.cookies.isNotEmpty ?? false)) {
         request.headers.set(
           HttpHeaders.cookieHeader,
@@ -390,6 +418,7 @@ class CloudClient {
       status: status,
       code: map['code'] is String ? map['code'] as String : 'unknown_error',
       retryAfter: seconds == null ? Duration.zero : Duration(seconds: seconds),
+      scope: map['scope'] is String ? map['scope'] as String : null,
     );
   }
 

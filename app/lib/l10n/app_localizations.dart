@@ -6234,6 +6234,414 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Everything'**
   String get scopeEverything;
+
+  /// No description provided for @navRecycleBin.
+  ///
+  /// In en, this message translates to:
+  /// **'Recycle Bin'**
+  String get navRecycleBin;
+
+  /// No description provided for @recycleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recycle Bin'**
+  String get recycleTitle;
+
+  /// No description provided for @recycleSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted files stay here until they are restored or deleted for good.'**
+  String get recycleSubtitle;
+
+  /// No description provided for @recycleEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The Recycle Bin is empty.'**
+  String get recycleEmpty;
+
+  /// No description provided for @recycleRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get recycleRestore;
+
+  /// No description provided for @recycleDeleteForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
+  String get recycleDeleteForever;
+
+  /// No description provided for @recycleDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete 1 file permanently?} other{Delete {count} files permanently?}}'**
+  String recycleDeleteTitle(int count);
+
+  /// No description provided for @recycleDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone.'**
+  String get recycleDeleteBody;
+
+  /// No description provided for @recycleRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file restored} other{{count} files restored}}'**
+  String recycleRestored(int count);
+
+  /// No description provided for @recycleDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file deleted permanently} other{{count} files deleted permanently}}'**
+  String recycleDeleted(int count);
+
+  /// No description provided for @mfaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve with your authenticator'**
+  String get mfaTitle;
+
+  /// No description provided for @mfaSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up an authenticator'**
+  String get mfaSetupTitle;
+
+  /// No description provided for @mfaSetupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanent deletion needs approval. Add Easy MAM to an authenticator app (scan the link or type the key), then enter the 6-digit code it shows.'**
+  String get mfaSetupBody;
+
+  /// No description provided for @mfaVerifyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code from your authenticator app to approve this deletion.'**
+  String get mfaVerifyBody;
+
+  /// No description provided for @mfaKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Key'**
+  String get mfaKey;
+
+  /// No description provided for @mfaOpenApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in authenticator'**
+  String get mfaOpenApp;
+
+  /// No description provided for @mfaCode.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get mfaCode;
+
+  /// No description provided for @mfaApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get mfaApprove;
+
+  /// No description provided for @versionsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Versions'**
+  String get versionsTab;
+
+  /// No description provided for @versionsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This file has no other versions.'**
+  String get versionsEmpty;
+
+  /// No description provided for @versionCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'This version'**
+  String get versionCurrent;
+
+  /// No description provided for @collectionTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection & CC'**
+  String get collectionTab;
+
+  /// No description provided for @collectionEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No files belong with this one yet. Add captions or other parts.'**
+  String get collectionEmpty;
+
+  /// No description provided for @collectionCaptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Caption lines'**
+  String get collectionCaptions;
+
+  /// No description provided for @collectionMakeCC.
+  ///
+  /// In en, this message translates to:
+  /// **'Make Closed Caption'**
+  String get collectionMakeCC;
+
+  /// No description provided for @collectionMakeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make subtitle'**
+  String get collectionMakeSubtitle;
+
+  /// No description provided for @collectionClosedCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed Caption'**
+  String get collectionClosedCaption;
+
+  /// No description provided for @collectionAddCaptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Add captions…'**
+  String get collectionAddCaptions;
+
+  /// No description provided for @collectionUploadCaptionsFromScript.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the transcript as captions'**
+  String get collectionUploadCaptionsFromScript;
+
+  /// No description provided for @jobsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud jobs'**
+  String get jobsTab;
+
+  /// No description provided for @jobsRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting and running'**
+  String get jobsRunning;
+
+  /// No description provided for @jobsFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get jobsFinished;
+
+  /// No description provided for @jobsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No jobs.'**
+  String get jobsEmpty;
+
+  /// No description provided for @jobsPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get jobsPause;
+
+  /// No description provided for @jobsResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get jobsResume;
+
+  /// No description provided for @jobsRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Run again'**
+  String get jobsRetry;
+
+  /// No description provided for @jobsProcess.
+  ///
+  /// In en, this message translates to:
+  /// **'Process…'**
+  String get jobsProcess;
+
+  /// No description provided for @jobsProcessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Process on the server'**
+  String get jobsProcessTitle;
+
+  /// No description provided for @jobsQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 job queued} other{{count} jobs queued}}'**
+  String jobsQueued(int count);
+
+  /// No description provided for @jobThumbnail.
+  ///
+  /// In en, this message translates to:
+  /// **'Thumbnails'**
+  String get jobThumbnail;
+
+  /// No description provided for @jobProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy'**
+  String get jobProxy;
+
+  /// No description provided for @jobTranscode.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcode'**
+  String get jobTranscode;
+
+  /// No description provided for @jobQualityCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality check'**
+  String get jobQualityCheck;
+
+  /// No description provided for @jobVisualIndex.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual search index'**
+  String get jobVisualIndex;
+
+  /// No description provided for @jobSpeechToText.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech to text'**
+  String get jobSpeechToText;
+
+  /// No description provided for @jobFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint'**
+  String get jobFingerprint;
+
+  /// No description provided for @historyTab.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get historyTab;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has been logged yet.'**
+  String get historyEmpty;
+
+  /// No description provided for @historyMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get historyMore;
+
+  /// No description provided for @exportAsFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as file'**
+  String get exportAsFile;
+
+  /// No description provided for @exportAsAsset.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as new asset'**
+  String get exportAsAsset;
+
+  /// No description provided for @exportStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Rendering {name}…'**
+  String exportStarted(String name);
+
+  /// No description provided for @exportReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is ready'**
+  String exportReady(String name);
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The export failed: {error}'**
+  String exportFailed(String error);
+
+  /// No description provided for @cloudCut.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut'**
+  String get cloudCut;
+
+  /// No description provided for @cloudCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get cloudCopy;
+
+  /// No description provided for @cloudPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get cloudPaste;
+
+  /// No description provided for @cloudPasteCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste {count, plural, =1{1 item} other{{count} items}}'**
+  String cloudPasteCount(int count);
+
+  /// No description provided for @cloudMoveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to…'**
+  String get cloudMoveTo;
+
+  /// No description provided for @cloudCopyTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy to…'**
+  String get cloudCopyTo;
+
+  /// No description provided for @cloudColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get cloudColor;
+
+  /// No description provided for @cloudColorNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get cloudColorNone;
+
+  /// No description provided for @cloudRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get cloudRename;
+
+  /// No description provided for @cloudDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get cloudDescription;
+
+  /// No description provided for @cloudSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get cloudSaved;
+
+  /// No description provided for @cloudCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item copied} other{{count} items copied}}'**
+  String cloudCopied(int count);
+
+  /// No description provided for @cloudMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item moved} other{{count} items moved}}'**
+  String cloudMoved(int count);
+
+  /// No description provided for @tabMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get tabMore;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

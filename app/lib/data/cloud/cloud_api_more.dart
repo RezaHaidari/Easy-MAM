@@ -1,0 +1,412 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import '../../core/json.dart';
+import 'cloud_api.dart';
+import 'cloud_client.dart';
+import 'cloud_models.dart';
+
+/// The rest of what the web app does with Easy MAM Cloud: copying, folder colours, the
+/// recycle bin (with authenticator approval), versions, collections and captions,
+/// processing jobs, the activity history and exports of trims.
+extension CloudMore on CloudApi {
+  // ---- copy and folders ------------------------------------------------------------------
+
+  Future<void> copyAssets(List<int> ids, int bin) =>
+      client.post('Asset/copyAsset', query: {'id_parent_bin': bin}, body: ids);
+
+  Future<void> copyBins(List<int> ids, int parent) =>
+      client.put('Bin/copyBin', query: {'id_parent_bin': parent}, body: ids);
+
+  /// Folders by id, with their names (for paths and pickers).
+  Future<List<CloudBin>> binsById(List<int> ids) async {
+    if (ids.isEmpty) return const [];
+    return [
+      for (final b in asJsonList(await client.post('Bin/getBinListById', body: ids))) CloudBin.fromJson(asJsonMap(b)),
+    ];
+  }
+
+  /// A folder's general options (its colour among them), as the server keeps them.
+  Future<JsonMap> folderGeneral(int bin) async =>
+      asJsonMap(await client.get('Bin/getBinGeneralOptions', query: {'id_bin': bin}));
+
+  /// Sets a folder's colour (`#rrggbb`, or null for the default), keeping its other options.
+  Future<void> setFolderColor(int bin, String? color) async {
+    final general = {...await folderGeneral(bin)};
+    if (color == null) {
+      general.remove('color');
+    } else {
+      general['color'] = color;
+    }
+    await client.put('Bin/updateBinGeneralOptions', query: {'id_bin': bin}, body: general);
+  }
+
+  // ---- recycle bin -----------------------------------------------------------------------
+
+  Future<List<CloudAsset>> recycleBin() async => [
+    for (final a in asJsonList(await client.get('Asset/getFromRecycleBin'))) CloudAsset.fromJson(asJsonMap(a)),
+  ];
+
+  Future<void> restore(List<int> assets, {List<int> bins = const []}) =>
+      client.post('Asset/restoreFromRecycleBin', body: {'asset_list': assets, 'bin_list': bins});
+
+  /// Deletes for good. A server that wants approval answers with [CloudException.mfaRequired]
+  /// and its scope; send again with the [proof] from [mfaVerify].
+  Future<void> purge(List<int> assets, {List<int> bins = const [], String? proof}) => client.post(
+    'Asset/deleteFromRecycleBin',
+    body: {'asset_list': assets, 'bin_list': bins},
+    headers: {'X-MFA-Proof': ?proof},
+  );
+
+  // ---- authenticator approval (MFA) --------------------------------------------------------
+
+  Future<bool> mfaEnabled() async => asJsonMap(await client.get('Mfa/status'))['enabled'] == true;
+
+  /// Starts enrolling an authenticator app: the key to type and the otpauth:// link (QR).
+  Future<({String key, String uri})> mfaSetup() async {
+    final j = asJsonMap(await client.post('Mfa/setup'));
+    return (key: '${j['manualEntryKey'] ?? ''}', uri: '${j['otpAuthUri'] ?? ''}');
+  }
+
+  Future<void> mfaConfirm(String code) => client.post('Mfa/setup/confirm', body: {'code': code.trim()});
+
+  /// A single-use proof that the user approved [scope] with a current [code].
+  Future<String> mfaVerify(String code, String scope) async {
+    final j = asJsonMap(await client.post('Mfa/verify', body: {'code': code.trim(), 'scope': scope}));
+    final proof = '${j['proofToken'] ?? ''}';
+    if (proof.isEmpty || j['scope'] != scope) throw const CloudException('The approval is not valid. Try again.');
+    return proof;
+  }
+
+  // ---- versions, collections and captions -------------------------------------------------
+
+  Future<List<CloudAsset>> versions(int asset) async => [
+    for (final a in asJsonList(await client.get('Asset/getAssetVersionList', query: {'id_asset': asset})))
+      CloudAsset.fromJson(asJsonMap(a)),
+  ];
+
+  /// The files that belong with [asset] (captions, other parts …).
+  Future<List<CloudAsset>> collection(int asset) async => [
+    for (final a in asJsonList(await client.get('Asset/getCollectionList', query: {'id_collection': asset})))
+      if (asJsonMap(a)['type'] != 'Bin') CloudAsset.fromJson(asJsonMap(a)),
+  ];
+
+  /// Every caption track of [asset] with its lines.
+  Future<List<CaptionTrack>> captions(int asset) async => [
+    for (final t in asJsonList(await client.get('Asset/getAssetSubtitles', query: {'id_asset': asset})))
+      CaptionTrack.fromJson(asJsonMap(t)),
+  ];
+
+  Future<void> setClosedCaption(int asset, bool closedCaption) =>
+      client.post('Asset/setAssetClosedCaption', query: {'id_asset': asset, 'isClosedCaption': closedCaption});
+
+  /// 0: related to the asset, 1: a part of it (with its [part] number); [language] of captions.
+  Future<void> editCollectionProperties(int asset, {required int type, int? part, String? language}) => client.post(
+    'Asset/editCollectionProperies',
+    query: {'id_asset': asset, 'collection_type': type, 'partition_order': ?part, 'language': ?language},
+  );
+
+  // ---- processing jobs and history --------------------------------------------------------
+
+  /// The project's processing jobs: waiting and running, or [finished] ones (newest window).
+  Future<List<CloudJob>> jobs({bool finished = false}) async {
+    final out = <CloudJob>[];
+    for (var page = 0; page < 5; page++) {
+      final data = asJsonMap(
+        await client.post(
+          'ProcessServerJob/getTaskList',
+          body: {'pageSize': 200, 'pageIndex': page, 'completed': finished},
+        ),
+      );
+      final items = asJsonList(data['items']);
+      out.addAll(items.map((j) => CloudJob.fromJson(asJsonMap(j))));
+      if (items.length < 200 || out.length >= ((data['totalItem'] as num?)?.toInt() ?? 0)) break;
+    }
+    return out;
+  }
+
+  Future<void> setJobsActive(List<int> ids, bool active) =>
+      client.post('ProcessServerJob/updateActiveStatus', query: {'active': active}, body: ids);
+
+  Future<void> retryJob(int id, {bool force = false}) =>
+      client.post('ProcessServerJob/retryArchiveJob', query: {'id_archiveJob': id, 'force': force});
+
+  /// Queues [type] jobs (see [CloudJobType]) for [files].
+  Future<void> createJobs(List<int> files, CloudJobType type, {int priority = 2}) => client.post(
+    'ProcessServerJob/Create',
+    body: {
+      'id_file_list': files,
+      'job_type': type.value,
+      'priority': priority,
+      'id_transcode_preset': 0,
+      'transcode_target_option': 0,
+      'id_bin_of_transcode_target': 0,
+      'schedule_start': {'ticks': 0},
+      'schedule_end': {'ticks': 0},
+    },
+  );
+
+  /// The project's activity log, a page at a time (newest first).
+  Future<(List<CloudHistoryEntry>, bool more)> history({int page = 0, int size = 50, String? action}) async {
+    final data = asJsonMap(
+      await client.post(
+        'AdminPanel/getHistoryList',
+        body: {'type': 1, 'pageIndex': page, 'pageSize': size, 'action': ?action},
+      ),
+    );
+    final items = [for (final e in asJsonList(data['items'])) CloudHistoryEntry.fromJson(asJsonMap(e))];
+    final total = (data['totalItem'] as num?)?.toInt() ?? 0;
+    return (items, data['hasNextPage'] == true || (page + 1) * size < total);
+  }
+
+  // ---- exports of trims ------------------------------------------------------------------
+
+  /// Renders [start]…[end] (seconds) of [asset] into an MP4 (an export job).
+  Future<CloudExport> startExport(
+    int asset,
+    double start,
+    double end, {
+    required String fileName,
+    bool proxy = false,
+  }) async {
+    final ms = (start * 1000).round();
+    final j = asJsonMap(
+      await client.post(
+        'Export/jobs',
+        query: {'id_asset': asset},
+        body: {
+          'source': proxy ? 'Proxy' : 'Original',
+          'clientRequestId': '${DateTime.now().microsecondsSinceEpoch}-${math.Random().nextInt(1 << 30)}',
+          'segments': [
+            {'startMilliseconds': ms, 'durationMilliseconds': math.max(1, (end * 1000).round() - ms)},
+          ],
+          'output': {
+            'container': 'mp4',
+            'videoCodec': 'libx264',
+            'audioCodec': 'aac',
+            'cutMode': 'FrameAccurate',
+            'fileName': fileName,
+          },
+        },
+      ),
+    );
+    return CloudExport.fromJson(j);
+  }
+
+  Future<CloudExport> exportStatus(CloudExport job) async {
+    final j = asJsonMap(await client.get(job.statusPath));
+    return job.update(j);
+  }
+
+  /// A one-time address the rendered file downloads from.
+  Future<String> exportDownloadUrl(CloudExport job) async =>
+      '${asJsonMap(await client.post(job.downloadPath))['url'] ?? ''}';
+
+  /// Saves the rendered file as a new asset next to its source.
+  Future<int> exportAsAsset(CloudExport job, String name, {String description = ''}) async =>
+      (asJsonMap(await client.post(job.assetPath, body: {'name': name, 'description': description}))['assetId'] as num?)
+          ?.toInt() ??
+      0;
+}
+
+/// One caption file of an asset and its lines.
+class CaptionTrack {
+  const CaptionTrack({required this.asset, required this.cues});
+
+  factory CaptionTrack.fromJson(JsonMap j) => CaptionTrack(
+    asset: (j['id_asset'] as num?)?.toInt() ?? 0,
+    cues: [
+      for (final c in asJsonList(j['subtitleItems']))
+        (
+          start: ((asJsonMap(c)['start_time_ms'] as num?) ?? 0) / 1000,
+          end: ((asJsonMap(c)['end_time_ms'] as num?) ?? 0) / 1000,
+          text: '${asJsonMap(c)['text'] ?? ''}',
+        ),
+    ],
+  );
+
+  final int asset;
+  final List<({double start, double end, String text})> cues;
+}
+
+/// What a processing job does (the server's numbers).
+enum CloudJobType {
+  thumbnail(1),
+  proxy(2),
+  transcode(3),
+  qualityCheck(4),
+  visualIndex(5),
+  speechToText(6),
+  fingerprint(7);
+
+  const CloudJobType(this.value);
+  final int value;
+
+  static CloudJobType? of(Object? v) {
+    final n = v is num ? v.toInt() : int.tryParse('$v');
+    if (n != null) return values.where((t) => t.value == n).firstOrNull;
+    final name = '$v'.toLowerCase();
+    if (name.startsWith('thumbnail')) return thumbnail;
+    if (name.startsWith('proxy')) return proxy;
+    if (name.startsWith('transcod')) return transcode;
+    if (name.startsWith('quality')) return qualityCheck;
+    if (name.startsWith('vector')) return visualIndex;
+    if (name.startsWith('speech')) return speechToText;
+    if (name.startsWith('fingerprint')) return fingerprint;
+    return null;
+  }
+}
+
+/// A job of the project's process servers.
+class CloudJob {
+  const CloudJob({
+    required this.id,
+    required this.file,
+    required this.type,
+    required this.typeName,
+    required this.progress,
+    required this.result,
+    required this.active,
+    this.created,
+    this.finished,
+    this.priority,
+  });
+
+  factory CloudJob.fromJson(JsonMap j) => CloudJob(
+    id: (j['id_archive_job'] as num?)?.toInt() ?? 0,
+    file: '${j['filename'] ?? ''}',
+    type: CloudJobType.of(j['job_type']),
+    typeName: '${j['job_type'] ?? ''}',
+    progress: ((j['progress'] as num?) ?? 0).toDouble(),
+    result: '${j['result'] ?? ''}',
+    active: j['active'] != false,
+    created: DateTime.tryParse('${j['createTime'] ?? ''}'),
+    finished: DateTime.tryParse('${j['complateTime'] ?? ''}'),
+    priority: (j['priority'] as num?)?.toInt(),
+  );
+
+  final int id;
+  final String file;
+  final CloudJobType? type;
+  final String typeName;
+
+  /// 0–100.
+  final double progress;
+  final String result;
+  final bool active;
+  final DateTime? created;
+  final DateTime? finished;
+  final int? priority;
+
+  bool get failed => result.toLowerCase().contains('fail') || result.toLowerCase().contains('error');
+  bool get done => finished != null && finished!.year > 2000;
+}
+
+/// One line of the project's activity log.
+class CloudHistoryEntry {
+  const CloudHistoryEntry({
+    required this.id,
+    required this.action,
+    required this.ok,
+    required this.description,
+    required this.user,
+    this.date,
+  });
+
+  factory CloudHistoryEntry.fromJson(JsonMap j) {
+    final u = j['eM_User'] is Map ? asJsonMap(j['eM_User']) : const <String, dynamic>{};
+    final name = [u['name'], u['lastname']].where((p) => p != null && '$p'.isNotEmpty).join(' ');
+    return CloudHistoryEntry(
+      id: (j['id_log'] as num?)?.toInt() ?? 0,
+      action: '${j['action'] ?? ''}',
+      ok: j['result'] != false,
+      description: '${j['description'] ?? ''}',
+      user: name.isNotEmpty ? name : '${u['username'] ?? ''}',
+      date: DateTime.tryParse('${j['date'] ?? ''}'),
+    );
+  }
+
+  final int id;
+  final String action;
+  final bool ok;
+  final String description;
+  final String user;
+  final DateTime? date;
+
+  /// "Rename_Asset" → "Rename asset".
+  String get actionLabel {
+    final words = action.split('_').where((w) => w.isNotEmpty).toList();
+    if (words.isEmpty) return action;
+    return [words.first, ...words.skip(1).map((w) => w.toLowerCase())].join(' ');
+  }
+}
+
+/// A trim being rendered into a file (an export job).
+class CloudExport {
+  const CloudExport({
+    required this.id,
+    required this.status,
+    this.progress,
+    this.error,
+    this.downloadAvailable = false,
+    this.assetAvailable = false,
+    this.fileName,
+    this.statusPath = '',
+    this.downloadPath = '',
+    this.assetPath = '',
+  });
+
+  /// The API path of a URL the server gave (`/api/Export/jobs/7?id_project=3` →
+  /// `Export/jobs/7`; the client adds the project).
+  static String _path(Object? url, String fallback) {
+    final uri = Uri.tryParse('${url ?? ''}');
+    final path = uri?.path ?? '';
+    final i = path.indexOf('/api/');
+    return i < 0 || path.isEmpty ? fallback : path.substring(i + 5);
+  }
+
+  factory CloudExport.fromJson(JsonMap j) {
+    final id = (j['jobId'] as num?)?.toInt() ?? 0;
+    return CloudExport(
+      id: id,
+      status: '${j['status'] ?? 'Queued'}',
+      progress: (j['progress'] as num?)?.toDouble(),
+      error: j['errorMessage'] as String?,
+      downloadAvailable: j['downloadAvailable'] == true,
+      assetAvailable: j['useAsAssetAvailable'] == true,
+      fileName: j['outputFileName'] as String?,
+      statusPath: _path(j['statusUrl'], 'Export/jobs/$id'),
+      downloadPath: _path(j['downloadUrl'], 'Export/jobs/$id/download'),
+      assetPath: _path(j['useAsAssetUrl'], 'Export/jobs/$id/use-as-asset'),
+    );
+  }
+
+  /// This job with the status the server gave now (its addresses kept).
+  CloudExport update(JsonMap j) => CloudExport(
+    id: id,
+    status: '${j['status'] ?? 'Queued'}',
+    progress: (j['progress'] as num?)?.toDouble(),
+    error: j['errorMessage'] as String?,
+    downloadAvailable: j['downloadAvailable'] == true,
+    assetAvailable: j['useAsAssetAvailable'] == true,
+    fileName: j['outputFileName'] as String? ?? fileName,
+    statusPath: statusPath,
+    downloadPath: downloadPath,
+    assetPath: assetPath,
+  );
+
+  final String statusPath;
+  final String downloadPath;
+  final String assetPath;
+
+  final int id;
+  final String status;
+  final double? progress;
+  final String? error;
+  final bool downloadAvailable;
+  final bool assetAvailable;
+  final String? fileName;
+
+  bool get finished => const {'Completed', 'Failed', 'Expired', 'Cleaned'}.contains(status);
+  bool get completed => status == 'Completed';
+}

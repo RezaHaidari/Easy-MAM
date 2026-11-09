@@ -1,0 +1,84 @@
+import 'package:easy_mam/data/cloud/cloud_api_more.dart';
+import 'package:easy_mam/data/cloud/cloud_client.dart';
+import 'package:easy_mam/domain/entities/app_settings.dart';
+import 'package:easy_mam/features/cloud/cloud_account.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/fake_cloud.dart';
+import '../helpers/fakes.dart';
+
+void main() {
+  late FakeCloud cloud;
+  late ProviderContainer c;
+
+  setUp(() async {
+    cloud = await FakeCloud.start();
+    final h = TestHarness(settings: AppSettings(cloudServer: cloud.url));
+    h.platform.onAuthenticate = (_) async => 'easymam://auth?code=good-code';
+    c = ProviderContainer(overrides: h.overrides());
+    for (var i = 0; i < 200 && c.read(cloudAccountProvider).phase != CloudPhase.signedOut; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    await c.read(cloudAccountProvider.notifier).signIn();
+  });
+  tearDown(() async {
+    c.dispose();
+    await cloud.close();
+  });
+
+  test('the recycle bin restores, and deletes for good once approved with a code', () async {
+    final api = c.read(cloudApiProvider);
+    await api.deleteAssets([101, 102, 103]);
+    expect((await api.recycleBin()).map((a) => a.id), [101, 102, 103]);
+
+    await api.restore([101]);
+    expect((await api.recycleBin()).map((a) => a.id), [102, 103]);
+
+    // Approval: the first try is refused with the operation's scope.
+    final refused = await api.purge([102]).then<CloudException?>((_) => null, onError: (Object e) => e as CloudException);
+    expect(refused?.mfaRequired, isTrue);
+    expect(refused?.scope, 'recycle-delete');
+    await expectLater(api.mfaVerify('000000', 'recycle-delete'), throwsA(isA<CloudException>()));
+    final proof = await api.mfaVerify('123456', 'recycle-delete');
+    await api.purge([102], proof: proof);
+    expect(cloud.purged, [102]);
+    expect((await api.recycleBin()).map((a) => a.id), [103]);
+  });
+
+  test('copying, folder colours, versions, collections and captions', () async {
+    final api = c.read(cloudApiProvider);
+    await api.copyAssets([101], 11);
+    expect(cloud.copies, [(101, 11)]);
+
+    await api.setFolderColor(10, '#e5484d');
+    expect(cloud.folderColors[10], '#e5484d');
+    expect((await api.folderGeneral(10))['color'], '#e5484d');
+    await api.setFolderColor(10, null);
+    expect(cloud.folderColors[10], isNull);
+
+    expect((await api.versions(101)).single.name, 'v1 of 101');
+    expect((await api.collection(101)).single.name, 'captions.srt');
+    final track = (await api.captions(101)).single;
+    expect(track.cues.map((c) => c.text), ['Hello there', 'General Kenobi']);
+    expect(track.cues.last.start, 1.5);
+  });
+
+  test('processing jobs and the history', () async {
+    final api = c.read(cloudApiProvider);
+    final running = await api.jobs();
+    expect(running.single.type, CloudJobType.proxy);
+    expect(running.single.progress, 40);
+    final finished = await api.jobs(finished: true);
+    expect(finished.single.done, isTrue);
+
+    await api.createJobs([101, 103], CloudJobType.speechToText, priority: 1);
+    expect(cloud.createdJobs.single['job_type'], 6);
+    expect(cloud.createdJobs.single['id_file_list'], [101, 103]);
+
+    final (entries, more) = await api.history();
+    expect(entries.single.actionLabel, 'Rename asset');
+    expect(entries.single.user, 'Reza H');
+    expect(more, isFalse);
+  });
+}

@@ -74,6 +74,14 @@ List<NavDestination> appDestinations(BuildContext context, {required bool develo
       tab: false,
       exact: true,
     ),
+    NavDestination(
+      route: '/cloud/recycle',
+      icon: LucideIcons.trash2,
+      label: l10n.navRecycleBin,
+      section: NavSection.cloud,
+      tab: false,
+      exact: true,
+    ),
     NavDestination(route: '/activity', icon: LucideIcons.activity, label: l10n.navActivity, section: NavSection.app),
     if (developer)
       NavDestination(route: '/models', icon: LucideIcons.cpu, label: l10n.navModels, section: NavSection.app),

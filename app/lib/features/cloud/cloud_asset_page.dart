@@ -13,8 +13,6 @@ import '../../data/cloud/cloud_client.dart';
 import '../../data/cloud/cloud_models.dart';
 import '../../domain/services/media_player.dart';
 import '../../shared/layout/breakpoints.dart';
-import '../../shared/widgets/context_menu.dart';
-import '../../shared/widgets/native_menu.dart';
 import '../../shared/widgets/notice_banner.dart';
 import '../library/library_controller.dart';
 import 'cloud_account.dart';
@@ -24,6 +22,8 @@ import 'widgets/cloud_details_panels.dart';
 import 'widgets/cloud_marks.dart';
 import 'widgets/cloud_share.dart';
 import 'widgets/cloud_widgets.dart';
+import '../../shared/ui/ui.dart';
+import 'widgets/cloud_collection_panels.dart';
 
 enum _Download { original, preview, library }
 
@@ -44,6 +44,8 @@ class CloudAssetPage extends ConsumerStatefulWidget {
 }
 
 class _CloudAssetPageState extends ConsumerState<CloudAssetPage> {
+  /// The side tab open (Markers first for videos).
+  var _tab = 0;
   CloudAsset? _asset;
   String? _error;
   MediaPlayer? _player;
@@ -184,36 +186,37 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> {
         ? MarkBar(assetId: asset.id, player: player, fps: asset.fps, duration: duration)
         : null;
 
-    final tabs = asset == null
+    // The web's tabs, in its order (Markers first for what plays); the rest goes into "More".
+    final panes = asset == null
+        ? const <(MamTab, Widget)>[]
+        : <(MamTab, Widget)>[
+            if (video)
+              (
+                MamTab(label: l10n.cloudTabMarks),
+                MarksPanel(assetId: asset.id, fps: asset.fps, duration: duration, player: player),
+              ),
+            (MamTab(label: l10n.cloudTabInfo), _Info(asset: asset, local: local, onOpenLocal: _openLocal)),
+            (MamTab(label: l10n.cloudTabMetadata), MetadataPanel(assetId: asset.id)),
+            (MamTab(label: l10n.cloudTabTags), TagsPanel(assetId: asset.id)),
+            (MamTab(label: l10n.collectionTab), CollectionPanel(assetId: asset.id, player: player)),
+            (MamTab(label: l10n.versionsTab), VersionsPanel(assetId: asset.id)),
+          ];
+    final tab = _tab.clamp(0, panes.isEmpty ? 0 : panes.length - 1);
+    final tabs = panes.isEmpty
         ? const SizedBox.shrink()
-        : DefaultTabController(
-            length: video ? 4 : 3,
-            child: Column(
-              children: [
-                TabBar(
-                  // Each name in full (a fixed share of the width cut "Metadata" short).
-                  isScrollable: true,
-                  tabAlignment: TabAlignment.start,
-                  labelPadding: const EdgeInsets.symmetric(horizontal: 14),
-                  tabs: [
-                    Tab(text: l10n.cloudTabInfo),
-                    Tab(text: l10n.cloudTabTags),
-                    Tab(text: l10n.cloudTabMetadata),
-                    if (video) Tab(text: l10n.cloudTabMarks),
-                  ],
-                ),
-                Expanded(
-                  child: TabBarView(
-                    children: [
-                      _Info(asset: asset, local: local, onOpenLocal: _openLocal),
-                      TagsPanel(assetId: asset.id),
-                      MetadataPanel(assetId: asset.id),
-                      if (video) MarksPanel(assetId: asset.id, fps: asset.fps, duration: duration, player: player),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MamTabs(
+                tabs: [for (final p in panes) p.$1],
+                selected: tab,
+                moreLabel: l10n.tabMore,
+                onSelected: (i) => setState(() => _tab = i),
+              ),
+              Expanded(
+                child: IndexedStack(index: tab, children: [for (final p in panes) p.$2]),
+              ),
+            ],
           );
 
     return Scaffold(

@@ -8,6 +8,7 @@ import '../data/db/item_store.dart' show LibraryCollection;
 import '../features/activity/activity_page.dart';
 import '../features/cloud/cloud_asset_page.dart';
 import '../features/cloud/cloud_page.dart';
+import '../features/cloud/cloud_recycle_page.dart';
 import '../features/cloud/cloud_uploads_page.dart';
 import '../features/image_viewer/image_page.dart';
 import '../features/library/library_page.dart';
@@ -80,6 +81,10 @@ GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
           ),
         ),
         GoRoute(path: '/cloud/uploads', pageBuilder: (context, state) => _detailPage(state, const CloudUploadsPage())),
+        GoRoute(
+          path: '/cloud/recycle',
+          pageBuilder: (context, state) => const NoTransitionPage(child: CloudRecyclePage()),
+        ),
         GoRoute(
           path: '/models',
           // Developer mode only.

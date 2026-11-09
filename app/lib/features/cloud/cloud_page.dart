@@ -21,6 +21,9 @@ import '../../shared/widgets/page_header.dart';
 import '../library/library_controller.dart';
 import '../library/media_import.dart';
 import 'cloud_account.dart';
+import 'cloud_clipboard.dart';
+import '../../data/cloud/cloud_api_more.dart';
+import '../../data/cloud/cloud_api_features.dart';
 import 'cloud_downloads.dart';
 import 'cloud_drive.dart';
 import 'cloud_folder.dart';
@@ -44,11 +47,26 @@ class CloudPage extends ConsumerStatefulWidget {
   ConsumerState<CloudPage> createState() => _CloudPageState();
 }
 
-enum _AssetAction { open, download, downloadPreview, downloadToLibrary, showLocal, share, copyName, delete }
+enum _AssetAction {
+  open,
+  download,
+  downloadPreview,
+  downloadToLibrary,
+  showLocal,
+  share,
+  copyName,
+  rename,
+  cut,
+  copy,
+  moveTo,
+  copyTo,
+  process,
+  delete,
+}
 
-enum _FolderAction { open, uploadHere, share }
+enum _FolderAction { open, uploadHere, share, rename, cut, copy, paste, color, delete }
 
-enum _BackgroundAction { upload, newFolder, refresh }
+enum _BackgroundAction { upload, newFolder, paste, refresh }
 
 class _CloudPageState extends ConsumerState<CloudPage> {
   /// Large icons, small icons or a list (settings).
@@ -163,11 +181,19 @@ class _CloudPageState extends ConsumerState<CloudPage> {
           icon: Icons.create_new_folder_outlined,
           label: l10n.cloudNewFolder,
         ),
+        if (!ref.read(cloudClipboardProvider).isEmpty)
+          NativeMenuItem(
+            value: _BackgroundAction.paste,
+            icon: Icons.content_paste_rounded,
+            label: l10n.cloudPasteCount(ref.read(cloudClipboardProvider).count),
+            shortcut: isApplePlatform ? '⌘V' : 'Ctrl+V',
+          ),
         NativeMenuItem(value: _BackgroundAction.refresh, icon: Icons.refresh_rounded, label: l10n.refresh),
       ],
       onSelected: (a) => switch (a) {
         _BackgroundAction.upload => unawaited(_upload()),
         _BackgroundAction.newFolder => unawaited(_newFolder()),
+        _BackgroundAction.paste => unawaited(_paste(_path.lastOrNull?.id ?? 0)),
         _BackgroundAction.refresh => unawaited(ref.read(cloudFolderProvider(_key).notifier).refresh()),
       },
       child: Column(
@@ -463,11 +489,39 @@ class _CloudPageState extends ConsumerState<CloudPage> {
           ),
         NativeMenu.divider,
         NativeMenuItem(value: _FolderAction.share, icon: Icons.ios_share_rounded, label: l10n.shareLink),
+        NativeMenu.divider,
+        if (bin.canWrite)
+          NativeMenuItem(value: _FolderAction.rename, icon: Icons.edit_outlined, label: l10n.cloudRename),
+        NativeMenuItem(value: _FolderAction.cut, icon: Icons.content_cut_rounded, label: l10n.cloudCut),
+        NativeMenuItem(value: _FolderAction.copy, icon: Icons.content_copy_rounded, label: l10n.cloudCopy),
+        if (bin.canWrite && !ref.read(cloudClipboardProvider).isEmpty)
+          NativeMenuItem(
+            value: _FolderAction.paste,
+            icon: Icons.content_paste_rounded,
+            label: l10n.cloudPasteCount(ref.read(cloudClipboardProvider).count),
+          ),
+        if (bin.canWrite)
+          NativeMenuItem(value: _FolderAction.color, icon: Icons.palette_outlined, label: l10n.cloudColor),
+        if (bin.canWrite) ...[
+          NativeMenu.divider,
+          NativeMenuItem(
+            value: _FolderAction.delete,
+            icon: Icons.delete_outline_rounded,
+            destructive: true,
+            label: l10n.cloudDeleteFromCloud,
+          ),
+        ],
       ],
       onSelected: (a) => switch (a) {
         _FolderAction.open => _open(bin),
         _FolderAction.uploadHere => unawaited(_upload(into: bin)),
         _FolderAction.share => unawaited(shareCloudItem(context, id: bin.id, folder: true, name: bin.name)),
+        _FolderAction.rename => unawaited(_renameFolder(bin)),
+        _FolderAction.cut => ref.read(cloudClipboardProvider.notifier).put(bins: [bin.id], cut: true),
+        _FolderAction.copy => ref.read(cloudClipboardProvider.notifier).put(bins: [bin.id], cut: false),
+        _FolderAction.paste => unawaited(_paste(bin.id)),
+        _FolderAction.color => unawaited(_colorFolder(bin)),
+        _FolderAction.delete => unawaited(_deleteFolder(bin)),
       },
       child: _layout != FileLayout.large
           ? CompactFolderTile(
@@ -517,6 +571,51 @@ class _CloudPageState extends ConsumerState<CloudPage> {
 
   void _openAsset(CloudAsset asset) => context.push('/cloud/asset/${asset.id}', extra: asset);
 
+  /// Runs a change on the server, says what went wrong, and reads the folders again.
+  Future<void> _guard(Future<void> Function() change) async {
+    try {
+      await change();
+    } on CloudException catch (e) {
+      if (mounted) _say(e.message);
+    }
+    if (mounted) refreshCloudFrom(ref);
+  }
+
+  Future<void> _paste(int target) async {
+    try {
+      final count = await ref.read(cloudClipboardProvider.notifier).paste(target);
+      if (mounted && count > 0) _say(context.l10n.cloudPasteCount(count));
+    } on CloudException catch (e) {
+      if (mounted) _say(e.message);
+    }
+  }
+
+  Future<void> _renameFolder(CloudBin bin) async {
+    final l10n = context.l10n;
+    final name = await promptText(context, title: l10n.cloudRename, initial: bin.name, confirmLabel: l10n.cloudRename);
+    if (name == null || name.isEmpty || name == bin.name || !mounted) return;
+    await _guard(() => ref.read(cloudApiProvider).renameBin(bin.id, name));
+  }
+
+  Future<void> _colorFolder(CloudBin bin) async {
+    final color = await pickFolderColor(context);
+    if (color == null || !mounted) return;
+    await _guard(() => ref.read(cloudApiProvider).setFolderColor(bin.id, color.isEmpty ? null : color));
+  }
+
+  Future<void> _deleteFolder(CloudBin bin) async {
+    final l10n = context.l10n;
+    final ok = await confirmAction(
+      context,
+      title: l10n.cloudDeleteTitle(bin.name),
+      message: l10n.cloudDeleteText,
+      confirmLabel: l10n.delete,
+      destructive: true,
+    );
+    if (!ok || !mounted) return;
+    await _guard(() => ref.read(cloudApiProvider).deleteBin(bin.id));
+  }
+
   Future<void> _assetAction(CloudAsset asset, _AssetAction action) async {
     final l10n = context.l10n;
     switch (action) {
@@ -554,6 +653,29 @@ class _CloudPageState extends ConsumerState<CloudPage> {
       case _AssetAction.copyName:
         await Clipboard.setData(ClipboardData(text: asset.name));
         if (mounted) _say(l10n.copied);
+      case _AssetAction.rename:
+        final name = await promptText(
+          context,
+          title: l10n.cloudRename,
+          initial: asset.name,
+          confirmLabel: l10n.cloudRename,
+        );
+        if (name == null || name.isEmpty || name == asset.name || !mounted) return;
+        await _guard(() => ref.read(cloudApiProvider).renameAsset(asset.id, name, description: asset.description));
+      case _AssetAction.cut || _AssetAction.copy:
+        ref.read(cloudClipboardProvider.notifier).put(assets: [asset.id], cut: action == _AssetAction.cut);
+      case _AssetAction.moveTo || _AssetAction.copyTo:
+        final move = action == _AssetAction.moveTo;
+        final target = await pickCloudFolder(context, ref, title: move ? l10n.cloudMoveTo : l10n.cloudCopyTo);
+        if (target == null || !mounted) return;
+        final api = ref.read(cloudApiProvider);
+        await _guard(() => move ? api.moveAssets([asset.id], target.$1) : api.copyAssets([asset.id], target.$1));
+        if (mounted) _say(move ? l10n.cloudMoved(1) : l10n.cloudCopied(1));
+      case _AssetAction.process:
+        final job = await pickCloudJob(context);
+        if (job == null || !mounted) return;
+        await _guard(() => ref.read(cloudApiProvider).createJobs([asset.id], job));
+        if (mounted) _say(l10n.jobsQueued(1));
       case _AssetAction.delete:
         final ok = await confirmAction(
           context,
@@ -619,6 +741,13 @@ class _CloudPageState extends ConsumerState<CloudPage> {
       if (local)
         NativeMenuItem(value: _AssetAction.showLocal, icon: Icons.laptop_mac_rounded, label: l10n.cloudShowLocal),
       NativeMenuItem(value: _AssetAction.copyName, icon: Icons.content_copy_rounded, label: l10n.copyName),
+      NativeMenu.divider,
+      NativeMenuItem(value: _AssetAction.rename, icon: Icons.edit_outlined, label: l10n.cloudRename),
+      NativeMenuItem(value: _AssetAction.cut, icon: Icons.content_cut_rounded, label: l10n.cloudCut),
+      NativeMenuItem(value: _AssetAction.copy, icon: Icons.content_copy_outlined, label: l10n.cloudCopy),
+      NativeMenuItem(value: _AssetAction.moveTo, icon: Icons.drive_file_move_outlined, label: l10n.cloudMoveTo),
+      NativeMenuItem(value: _AssetAction.copyTo, icon: Icons.file_copy_outlined, label: l10n.cloudCopyTo),
+      NativeMenuItem(value: _AssetAction.process, icon: Icons.memory_rounded, label: l10n.jobsProcess),
       NativeMenu.divider,
       NativeMenuItem(
         value: _AssetAction.delete,

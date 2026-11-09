@@ -67,6 +67,13 @@ class FakeCloud {
   final files = <int, List<int>>{};
   final deleted = <Map<String, Object?>>[];
 
+  /// Permanent deletion asks for an authenticator approval first (428 mfa_required).
+  bool purgeNeedsApproval = true;
+  final purged = <int>[];
+  final copies = <(int, int)>[];
+  final createdJobs = <Map<String, Object?>>[];
+  final folderColors = <int, String?>{};
+
   /// Uploads: session -> received parts; storage -> bytes.
   final sessions = <String, Map<String, Object?>>{};
   final stored = <String, List<int>>{};
@@ -270,6 +277,125 @@ class FakeCloud {
           deleted.addAll(assets.where((a) => ids.contains(a['id_asset'])));
           assets.removeWhere((a) => ids.contains(a['id_asset']));
           send(ids.length);
+        }
+      case ('GET', '/api/Asset/getFromRecycleBin'):
+        if (authorized()) send(deleted);
+      case ('POST', '/api/Asset/restoreFromRecycleBin'):
+        if (authorized()) {
+          final ids = ((json()! as Map)['asset_list'] as List).toSet();
+          assets.addAll(deleted.where((a) => ids.contains(a['id_asset'])));
+          deleted.removeWhere((a) => ids.contains(a['id_asset']));
+          send(ids.length);
+        }
+      case ('POST', '/api/Asset/deleteFromRecycleBin'):
+        if (authorized()) {
+          final ids = ((json()! as Map)['asset_list'] as List).cast<int>();
+          if (purgeNeedsApproval && request.headers.value('X-MFA-Proof') != 'proof-ok') {
+            send({'code': 'mfa_required', 'scope': 'recycle-delete', 'detail': 'Approval required.'}, status: 428);
+          } else {
+            purged.addAll(ids);
+            deleted.removeWhere((a) => ids.contains(a['id_asset']));
+            send(ids.length);
+          }
+        }
+      case ('GET', '/api/Mfa/status'):
+        if (authorized()) send({'enabled': true});
+      case ('POST', '/api/Mfa/verify'):
+        if (authorized()) {
+          final body = json()! as Map;
+          if (body['code'] != '123456') {
+            send({'code': 'mfa_invalid_code', 'detail': 'That code is not right.'}, status: 400);
+          } else {
+            send({'proofToken': 'proof-ok', 'scope': body['scope'], 'expiresAtUtc': '2099-01-01T00:00:00Z'});
+          }
+        }
+      case ('POST', '/api/Asset/copyAsset'):
+        if (authorized()) {
+          final parent = int.parse(q['id_parent_bin']!);
+          for (final id in json()! as List) {
+            copies.add((id as int, parent));
+            final source = assets.singleWhere((a) => a['id_asset'] == id);
+            assets.add({...source, 'id_asset': 2000 + copies.length, 'id_parent_bin': parent});
+          }
+          send(1);
+        }
+      case ('PUT', '/api/Bin/copyBin'):
+        if (authorized()) send(1);
+      case ('GET', '/api/Bin/getBinGeneralOptions'):
+        if (authorized()) {
+          send({'id_fileserver': 1, 'id_backup_fileserver': 0, 'color': folderColors[int.parse(q['id_bin']!)]});
+        }
+      case ('PUT', '/api/Bin/updateBinGeneralOptions'):
+        if (authorized()) {
+          folderColors[int.parse(q['id_bin']!)] = (json()! as Map)['color'] as String?;
+          send(1);
+        }
+      case ('GET', '/api/Asset/getAssetVersionList'):
+        if (authorized()) {
+          final id = int.parse(q['id_asset']!);
+          send([
+            {...assets.firstWhere((a) => a['id_asset'] == id), 'name': 'v1 of $id'},
+          ]);
+        }
+      case ('GET', '/api/Asset/getCollectionList'):
+        if (authorized()) {
+          send([
+            {'id_asset': 7001, 'name': 'captions.srt', 'type': 'Caption', 'id_parent_bin': 10},
+          ]);
+        }
+      case ('GET', '/api/Asset/getAssetSubtitles'):
+        if (authorized()) {
+          send([
+            {
+              'id_asset': 7001,
+              'subtitleItems': [
+                {'index': 1, 'start_time_ms': 0, 'end_time_ms': 1500, 'text': 'Hello there'},
+                {'index': 2, 'start_time_ms': 1500, 'end_time_ms': 3000, 'text': 'General Kenobi'},
+              ],
+            },
+          ]);
+        }
+      case ('POST', '/api/ProcessServerJob/getTaskList'):
+        if (authorized()) {
+          final finished = (json()! as Map)['completed'] == true;
+          send({
+            'pageIndex': 0,
+            'totalItem': 1,
+            'items': [
+              {
+                'id_archive_job': finished ? 2 : 1,
+                'filename': 'clip1.mp4',
+                'job_type': 2,
+                'progress': finished ? 100 : 40,
+                'result': finished ? 'Succeeded' : '',
+                'active': true,
+                'createTime': '2026-11-01T10:00:00Z',
+                if (finished) 'complateTime': '2026-11-01T10:05:00Z',
+              },
+            ],
+          });
+        }
+      case ('POST', '/api/ProcessServerJob/Create'):
+        if (authorized()) {
+          createdJobs.add((json()! as Map).cast<String, Object?>());
+          send(<Object?>[]);
+        }
+      case ('POST', '/api/AdminPanel/getHistoryList'):
+        if (authorized()) {
+          send({
+            'pageIndex': 0,
+            'totalItem': 1,
+            'items': [
+              {
+                'id_log': 1,
+                'action': 'Rename_Asset',
+                'result': true,
+                'description': 'clip1.mp4',
+                'date': '2026-11-01T10:00:00Z',
+                'eM_User': {'name': 'Reza', 'lastname': 'H'},
+              },
+            ],
+          });
         }
       case ('GET', '/api/Bin/getSubBinList'):
         if (authorized()) {
