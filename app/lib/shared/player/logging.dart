@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -21,7 +20,8 @@ class QuickMark {
   final double outS;
   final int seq;
 
-  QuickMark copyWith({double? inS, double? outS}) => QuickMark(trim: trim, inS: inS ?? this.inS, outS: outS ?? this.outS, seq: seq);
+  QuickMark copyWith({double? inS, double? outS}) =>
+      QuickMark(trim: trim, inS: inS ?? this.inS, outS: outS ?? this.outS, seq: seq);
 }
 
 /// Logging with a player, as the web's `useLogging` (asset page, preview panel). I and O set
@@ -248,7 +248,10 @@ class _QuickMarkBarState extends State<QuickMarkBar> {
                               children: m.trim
                                   ? [
                                       TextSpan(text: '${timecode(m.inS, fps)} '),
-                                      const TextSpan(text: '→', style: TextStyle(color: Color(0x59FFFFFF))),
+                                      const TextSpan(
+                                        text: '→',
+                                        style: TextStyle(color: Color(0x59FFFFFF)),
+                                      ),
                                       TextSpan(text: ' ${timecode(m.outS, fps)} '),
                                       TextSpan(
                                         text: '· ${timecode(m.outS - m.inS, fps)}',
@@ -301,16 +304,18 @@ class _QuickMarkBarState extends State<QuickMarkBar> {
                                 height: 24,
                                 constraints: const BoxConstraints(maxWidth: 112),
                                 padding: const EdgeInsets.symmetric(horizontal: 6),
-                                alignment: Alignment.center,
                                 decoration: BoxDecoration(
                                   color: hover ? const Color(0x33FFFFFF) : PlayerChrome.white10,
                                   borderRadius: BorderRadius.circular(6),
                                 ),
-                                child: Text(
-                                  n,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 10, color: Color(0xD9FFFFFF)),
+                                child: Center(
+                                  widthFactor: 1,
+                                  child: Text(
+                                    n,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 10, color: Color(0xD9FFFFFF)),
+                                  ),
                                 ),
                               ),
                             ),
@@ -333,7 +338,11 @@ class _QuickMarkBarState extends State<QuickMarkBar> {
                                   if (w >= 380) ...[
                                     Text(
                                       l10n.save,
-                                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white),
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white,
+                                      ),
                                     ),
                                     const SizedBox(width: 4),
                                   ],
@@ -355,7 +364,11 @@ class _QuickMarkBarState extends State<QuickMarkBar> {
                                 color: hover ? PlayerChrome.white10 : null,
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: Icon(LucideIcons.x, size: 16, color: hover ? Colors.white : const Color(0x99FFFFFF)),
+                              child: Icon(
+                                LucideIcons.x,
+                                size: 16,
+                                color: hover ? Colors.white : const Color(0x99FFFFFF),
+                              ),
                             ),
                           ),
                         ),

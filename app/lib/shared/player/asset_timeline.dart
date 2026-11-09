@@ -21,7 +21,8 @@ double _tickStep(double pxPerSecond) {
 }
 
 /// Ruler labels: whole seconds read as HH:MM:SS; below a second the frames are shown.
-String _rulerLabel(double s, double step, double fps) => step >= 1 ? timecode(s, fps).substring(0, 8) : timecode(s, fps);
+String _rulerLabel(double s, double step, double fps) =>
+    step >= 1 ? timecode(s, fps).substring(0, 8) : timecode(s, fps);
 
 const _maxZoom = 60.0;
 const _gutter = 64.0;
@@ -178,7 +179,9 @@ class _AssetTimelineState extends State<AssetTimeline> {
     setState(() => _zoom = z);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scroll.hasClients) return;
-      _scroll.jumpTo((at * (math.max(_viewport, _viewport * z) / _total) - anchor).clamp(0.0, _scroll.position.maxScrollExtent));
+      _scroll.jumpTo(
+        (at * (math.max(_viewport, _viewport * z) / _total) - anchor).clamp(0.0, _scroll.position.maxScrollExtent),
+      );
     });
   }
 
@@ -199,7 +202,8 @@ class _AssetTimelineState extends State<AssetTimeline> {
     return [
       MenuHeading(timecode(s, widget.fps)),
       ...?widget.bodyMenu?.call(s),
-      if (widget.bodyMenu == null) MenuItem(label: l10n.timelinePlayFromHere, icon: LucideIcons.play, onSelect: () => widget.onSeek(s)),
+      if (widget.bodyMenu == null)
+        MenuItem(label: l10n.timelinePlayFromHere, icon: LucideIcons.play, onSelect: () => widget.onSeek(s)),
       const MenuSeparator(),
       MenuItem(
         label: l10n.timelineZoomInHere,
@@ -207,8 +211,18 @@ class _AssetTimelineState extends State<AssetTimeline> {
         enabled: _zoom < _maxZoom,
         onSelect: () => _zoomTo(_zoom * 2, _x(s) - (_scroll.hasClients ? _scroll.offset : 0)),
       ),
-      MenuItem(label: l10n.timelineZoomOut, icon: LucideIcons.zoomOut, enabled: _zoom > 1, onSelect: () => _zoomTo(_zoom / 2)),
-      MenuItem(label: l10n.timelineFitClip, icon: LucideIcons.maximize, enabled: _zoom != 1, onSelect: () => _zoomTo(1)),
+      MenuItem(
+        label: l10n.timelineZoomOut,
+        icon: LucideIcons.zoomOut,
+        enabled: _zoom > 1,
+        onSelect: () => _zoomTo(_zoom / 2),
+      ),
+      MenuItem(
+        label: l10n.timelineFitClip,
+        icon: LucideIcons.maximize,
+        enabled: _zoom != 1,
+        onSelect: () => _zoomTo(1),
+      ),
     ];
   }
 
@@ -235,7 +249,9 @@ class _AssetTimelineState extends State<AssetTimeline> {
         onSelect: () => unawaited(
           Clipboard.setData(
             ClipboardData(
-              text: item.end > item.start ? '${timecode(item.start, fps)} - ${timecode(item.end, fps)}' : timecode(item.start, fps),
+              text: item.end > item.start
+                  ? '${timecode(item.start, fps)} - ${timecode(item.end, fps)}'
+                  : timecode(item.start, fps),
             ),
           ),
         ),
@@ -274,21 +290,36 @@ class _AssetTimelineState extends State<AssetTimeline> {
     final header = Container(
       height: 32,
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
-      child: Row(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.line)),
+      ),
+      child: ClipRow(
         children: [
           Text(l10n.timelineTitle, style: label),
           if (screen >= 1280) ...[
             const SizedBox(width: 12),
-            Text(l10n.timelineCounts('${markers.length}', '${trims.length}'), style: MamType.mono(size: 11, color: c.fgFaint)),
+            Text(
+              l10n.timelineCounts('${markers.length}', '${trims.length}'),
+              style: MamType.mono(size: 11, color: c.fgFaint),
+            ),
           ],
           if (inP != null || outP != null) ...[
             const SizedBox(width: 12),
             if (inP != null)
-              _LinkText(text: 'IN ${timecode(inP, fps)}', tip: l10n.playerGoToIn, color: c.cued, onTap: () => widget.onSeek(inP)),
+              _LinkText(
+                text: 'IN ${timecode(inP, fps)}',
+                tip: l10n.playerGoToIn,
+                color: c.cued,
+                onTap: () => widget.onSeek(inP),
+              ),
             if (inP != null && outP != null) const SizedBox(width: 8),
             if (outP != null)
-              _LinkText(text: 'OUT ${timecode(outP, fps)}', tip: l10n.playerGoToOut, color: c.cued, onTap: () => widget.onSeek(outP)),
+              _LinkText(
+                text: 'OUT ${timecode(outP, fps)}',
+                tip: l10n.playerGoToOut,
+                color: c.cued,
+                onTap: () => widget.onSeek(outP),
+              ),
             if (inP != null && outP != null && outP > inP) ...[
               const SizedBox(width: 8),
               Text('DUR ${timecode(outP - inP, fps)}', style: MamType.mono(size: 11, color: c.fgMuted)),
@@ -299,13 +330,25 @@ class _AssetTimelineState extends State<AssetTimeline> {
             Text(l10n.timelineZoomHint, style: xs.copyWith(color: c.fgFaint)),
             const SizedBox(width: 12),
           ],
-          _ZoomButton(label: l10n.timelineZoomOut, icon: LucideIcons.minus, onTap: _zoom <= 1 ? null : () => _zoomTo(_zoom / 1.6)),
+          _ZoomButton(
+            label: l10n.timelineZoomOut,
+            icon: LucideIcons.minus,
+            onTap: _zoom <= 1 ? null : () => _zoomTo(_zoom / 1.6),
+          ),
           const SizedBox(width: 2),
           _ZoomSlider(value: _zoom, onChanged: (z) => _zoomTo(z), label: l10n.timelineZoom),
           const SizedBox(width: 2),
-          _ZoomButton(label: l10n.timelineZoomIn, icon: LucideIcons.plus, onTap: _zoom >= _maxZoom ? null : () => _zoomTo(_zoom * 1.6)),
+          _ZoomButton(
+            label: l10n.timelineZoomIn,
+            icon: LucideIcons.plus,
+            onTap: _zoom >= _maxZoom ? null : () => _zoomTo(_zoom * 1.6),
+          ),
           const SizedBox(width: 2),
-          _ZoomButton(label: l10n.timelineFitClip, icon: LucideIcons.maximize, onTap: _zoom == 1 ? null : () => _zoomTo(1)),
+          _ZoomButton(
+            label: l10n.timelineFitClip,
+            icon: LucideIcons.maximize,
+            onTap: _zoom == 1 ? null : () => _zoomTo(1),
+          ),
         ],
       ),
     );
@@ -321,15 +364,32 @@ class _AssetTimelineState extends State<AssetTimeline> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(height: 24, decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line)))),
-          Container(height: 28, padding: const EdgeInsets.symmetric(horizontal: 8), alignment: Alignment.centerLeft, child: Text(l10n.timelineMarkers, style: caps)),
-          Container(height: 32, padding: const EdgeInsets.symmetric(horizontal: 8), alignment: Alignment.centerLeft, child: Text(l10n.timelineTrims, style: caps)),
+          Container(
+            height: 24,
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: c.line)),
+            ),
+          ),
+          Container(
+            height: 28,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            alignment: Alignment.centerLeft,
+            child: Text(l10n.timelineMarkers, style: caps),
+          ),
+          Container(
+            height: 32,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            alignment: Alignment.centerLeft,
+            child: Text(l10n.timelineTrims, style: caps),
+          ),
           for (final l in packed)
             Container(
               height: _laneHeight(l.pack.rows),
               padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
               alignment: Alignment.topLeft,
-              decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: c.line)),
+              ),
               child: Text(l.lane.label, style: caps, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
         ],
@@ -355,7 +415,9 @@ class _AssetTimelineState extends State<AssetTimeline> {
               top: top,
               height: h,
               child: DecoratedBox(
-                decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: c.line)),
+                ),
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
@@ -380,7 +442,9 @@ class _AssetTimelineState extends State<AssetTimeline> {
                 right: 0,
                 top: 0,
                 height: 24,
-                child: CustomPaint(painter: _RulerPainter(pps: _pps, step: step, total: _total, fps: fps, colors: c)),
+                child: CustomPaint(
+                  painter: _RulerPainter(pps: _pps, step: step, total: _total, fps: fps, colors: c),
+                ),
               ),
               // In / out range with draggable handles.
               if (inP != null)
@@ -408,7 +472,13 @@ class _AssetTimelineState extends State<AssetTimeline> {
                     child: Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        Positioned(top: 24, bottom: 0, left: 0, width: 1, child: ColoredBox(color: c.fg.withValues(alpha: 0.25))),
+                        Positioned(
+                          top: 24,
+                          bottom: 0,
+                          left: 0,
+                          width: 1,
+                          child: ColoredBox(color: c.fg.withValues(alpha: 0.25)),
+                        ),
                         Positioned(
                           top: 0,
                           left: 0,
@@ -490,7 +560,10 @@ class _AssetTimelineState extends State<AssetTimeline> {
             height: height,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [gutter, Expanded(child: body)],
+              children: [
+                gutter,
+                Expanded(child: body),
+              ],
             ),
           ),
         ],
@@ -639,7 +712,12 @@ class _AssetTimelineState extends State<AssetTimeline> {
                   item.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 10, height: 1.2, fontWeight: FontWeight.w500, color: Color(0xD9000000)),
+                  style: const TextStyle(
+                    fontSize: 10,
+                    height: 1.2,
+                    fontWeight: FontWeight.w500,
+                    color: Color(0xD9000000),
+                  ),
                 )
               : null,
         ),
@@ -836,10 +914,10 @@ class _LinkTextState extends State<_LinkText> {
         onTap: widget.onTap,
         child: Text(
           widget.text,
-          style: MamType.mono(size: 11, color: widget.color).copyWith(
-            decoration: _hover ? TextDecoration.underline : null,
-            decorationColor: widget.color,
-          ),
+          style: MamType.mono(
+            size: 11,
+            color: widget.color,
+          ).copyWith(decoration: _hover ? TextDecoration.underline : null, decorationColor: widget.color),
         ),
       ),
     ),
@@ -920,7 +998,10 @@ class _ZoomPainter extends CustomPainter {
     const r = 7.0;
     final x = r + (size.width - 2 * r) * f.clamp(0.0, 1.0);
     canvas
-      ..drawRRect(RRect.fromLTRBR(0, mid - 2, size.width, mid + 2, const Radius.circular(2)), Paint()..color = c.lineStrong)
+      ..drawRRect(
+        RRect.fromLTRBR(0, mid - 2, size.width, mid + 2, const Radius.circular(2)),
+        Paint()..color = c.lineStrong,
+      )
       ..drawRRect(RRect.fromLTRBR(0, mid - 2, x, mid + 2, const Radius.circular(2)), Paint()..color = c.accent)
       ..drawCircle(Offset(x, mid), r, Paint()..color = c.accent);
   }

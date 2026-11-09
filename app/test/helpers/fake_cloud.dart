@@ -115,6 +115,10 @@ class FakeCloud {
   /// As the real server: the top's file list has every file of the project.
   bool topListsEverything = false;
 
+  /// Asset id → its markers and trims (the server's trim points).
+  final trimPoints = <int, List<Map<String, Object?>>>{};
+  var _trimIds = 900;
+
   /// Asset id → its content (downloads); assets sent to the recycle bin.
   final files = <int, List<int>>{};
   final deleted = <Map<String, Object?>>[];
@@ -571,6 +575,26 @@ class FakeCloud {
         }
       case ('POST', '/api/Asset/getAsset'):
         if (authorized()) send(assets.where((a) => '${a['id_asset']}' == q['id_asset']).firstOrNull);
+      case ('GET', '/api/Asset/getAssetTrimPoints'):
+        if (authorized()) send(trimPoints[int.parse(q['id_asset']!)] ?? const []);
+      case ('POST', '/api/Asset/addNewTrimPoint' || '/api/Asset/editTrimPoint'):
+        if (authorized()) {
+          final mark = Map<String, Object?>.from(json()! as Map);
+          final list = trimPoints.putIfAbsent(int.parse(q['id_asset']!), () => []);
+          if (path.endsWith('addNewTrimPoint')) {
+            list.add({...mark, 'id_trim_point': ++_trimIds});
+          } else {
+            list[list.indexWhere((m) => m['id_trim_point'] == mark['id_trim_point'])] = mark;
+          }
+          send(null);
+        }
+      case ('POST', '/api/Asset/deleteTrimPoint'):
+        if (authorized()) {
+          for (final list in trimPoints.values) {
+            list.removeWhere((m) => '${m['id_trim_point']}' == q['id_trimpoint']);
+          }
+          send(null);
+        }
       case ('POST', '/api/FileUpload/direct-upload'):
         if (authorized()) {
           final b = json()! as Map;

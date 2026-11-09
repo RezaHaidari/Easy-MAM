@@ -8316,6 +8316,522 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel (Esc)'**
   String get loggingCancel;
+
+  /// No description provided for @gridFilterRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter rows'**
+  String get gridFilterRows;
+
+  /// No description provided for @gridRows.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} rows'**
+  String gridRows(String n);
+
+  /// No description provided for @gridRowsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {total}'**
+  String gridRowsOf(String n, String total);
+
+  /// No description provided for @gridName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get gridName;
+
+  /// No description provided for @gridIn.
+  ///
+  /// In en, this message translates to:
+  /// **'In'**
+  String get gridIn;
+
+  /// No description provided for @gridOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Out'**
+  String get gridOut;
+
+  /// No description provided for @gridDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get gridDuration;
+
+  /// No description provided for @gridNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get gridNotes;
+
+  /// No description provided for @markRenameMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename marker'**
+  String get markRenameMarker;
+
+  /// No description provided for @markRenameTrim.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename trim'**
+  String get markRenameTrim;
+
+  /// No description provided for @markRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get markRename;
+
+  /// No description provided for @markEditShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get markEditShort;
+
+  /// No description provided for @markExportFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as file'**
+  String get markExportFile;
+
+  /// No description provided for @markExportAsset.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as a new asset'**
+  String get markExportAsset;
+
+  /// No description provided for @markSubClip.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a sub-clip asset'**
+  String get markSubClip;
+
+  /// No description provided for @markSubClipMade.
+  ///
+  /// In en, this message translates to:
+  /// **'New asset created from “{name}”'**
+  String markSubClipMade(String name);
+
+  /// No description provided for @markAddAtPlayhead.
+  ///
+  /// In en, this message translates to:
+  /// **'Add marker at playhead (M)'**
+  String get markAddAtPlayhead;
+
+  /// No description provided for @markTrimHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark in (I), then out (O): the trim is named over the picture'**
+  String get markTrimHint;
+
+  /// No description provided for @markNoneYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No markers yet'**
+  String get markNoneYet;
+
+  /// No description provided for @markNoneYetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Press M while playing to drop a marker, or I and O to mark a range.'**
+  String get markNoneYetHint;
+
+  /// No description provided for @markFormEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get markFormEdit;
+
+  /// No description provided for @markFormNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get markFormNew;
+
+  /// No description provided for @markFormMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'marker'**
+  String get markFormMarker;
+
+  /// No description provided for @markFormTrim.
+  ///
+  /// In en, this message translates to:
+  /// **'trim'**
+  String get markFormTrim;
+
+  /// No description provided for @markFormTrimRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim (range)'**
+  String get markFormTrimRange;
+
+  /// No description provided for @markFormNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (e.g. Goal, Interview start)'**
+  String get markFormNameHint;
+
+  /// No description provided for @markFormAt.
+  ///
+  /// In en, this message translates to:
+  /// **'At'**
+  String get markFormAt;
+
+  /// No description provided for @markFormNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get markFormNotes;
+
+  /// No description provided for @markSetToPlayhead.
+  ///
+  /// In en, this message translates to:
+  /// **'Set to playhead'**
+  String get markSetToPlayhead;
+
+  /// No description provided for @infoNameAndDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Name & description'**
+  String get infoNameAndDescription;
+
+  /// No description provided for @infoNoDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'No description'**
+  String get infoNoDescription;
+
+  /// No description provided for @infoTechnical.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical'**
+  String get infoTechnical;
+
+  /// No description provided for @infoMediaId.
+  ///
+  /// In en, this message translates to:
+  /// **'Media ID'**
+  String get infoMediaId;
+
+  /// No description provided for @infoType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get infoType;
+
+  /// No description provided for @infoFrameSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame size'**
+  String get infoFrameSize;
+
+  /// No description provided for @infoAspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Aspect'**
+  String get infoAspect;
+
+  /// No description provided for @infoFrameRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame rate'**
+  String get infoFrameRate;
+
+  /// No description provided for @infoAudioChannels.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio channels'**
+  String get infoAudioChannels;
+
+  /// No description provided for @infoBitrate.
+  ///
+  /// In en, this message translates to:
+  /// **'Bitrate'**
+  String get infoBitrate;
+
+  /// No description provided for @infoFileSize.
+  ///
+  /// In en, this message translates to:
+  /// **'File size'**
+  String get infoFileSize;
+
+  /// No description provided for @infoVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get infoVersion;
+
+  /// No description provided for @infoHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get infoHistory;
+
+  /// No description provided for @infoCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get infoCreated;
+
+  /// No description provided for @infoUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get infoUpdated;
+
+  /// No description provided for @tagCouldNotAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add the tag.'**
+  String get tagCouldNotAdd;
+
+  /// No description provided for @tagAddEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a tag and press Enter'**
+  String get tagAddEnter;
+
+  /// No description provided for @tagNoneYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No tags yet.'**
+  String get tagNoneYet;
+
+  /// No description provided for @tagAddShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get tagAddShort;
+
+  /// No description provided for @assetBackEsc.
+  ///
+  /// In en, this message translates to:
+  /// **'Back (Esc)'**
+  String get assetBackEsc;
+
+  /// No description provided for @assetMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get assetMore;
+
+  /// No description provided for @assetShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get assetShare;
+
+  /// No description provided for @assetDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get assetDownload;
+
+  /// No description provided for @assetOriginalFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Original file'**
+  String get assetOriginalFile;
+
+  /// No description provided for @assetProxyFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy (preview quality)'**
+  String get assetProxyFile;
+
+  /// No description provided for @assetNoProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'No proxy yet'**
+  String get assetNoProxy;
+
+  /// No description provided for @assetDownloadOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Download original'**
+  String get assetDownloadOriginal;
+
+  /// No description provided for @assetDownloadProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Download proxy'**
+  String get assetDownloadProxy;
+
+  /// No description provided for @assetCopyMediaId.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy media ID'**
+  String get assetCopyMediaId;
+
+  /// No description provided for @assetCopyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get assetCopyLink;
+
+  /// No description provided for @assetMoveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to'**
+  String get assetMoveTo;
+
+  /// No description provided for @assetCopyTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy to'**
+  String get assetCopyTo;
+
+  /// No description provided for @assetMoveToBin.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to recycle bin'**
+  String get assetMoveToBin;
+
+  /// No description provided for @assetPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish to social media'**
+  String get assetPublish;
+
+  /// No description provided for @assetShareLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Share link'**
+  String get assetShareLink;
+
+  /// No description provided for @assetStateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get assetStateReady;
+
+  /// No description provided for @assetStateProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing'**
+  String get assetStateProcessing;
+
+  /// No description provided for @assetStateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get assetStateAvailable;
+
+  /// No description provided for @assetFactsTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame size · frame rate · audio · format · duration'**
+  String get assetFactsTip;
+
+  /// No description provided for @assetTabCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection & CC'**
+  String get assetTabCollection;
+
+  /// No description provided for @assetTabVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'Versions'**
+  String get assetTabVersions;
+
+  /// No description provided for @assetTabMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'Metadata'**
+  String get assetTabMetadata;
+
+  /// No description provided for @assetTabInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get assetTabInfo;
+
+  /// No description provided for @assetTabMarkers.
+  ///
+  /// In en, this message translates to:
+  /// **'Markers'**
+  String get assetTabMarkers;
+
+  /// No description provided for @assetNoProxyYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No playable proxy yet — the file may still be processing.'**
+  String get assetNoProxyYet;
+
+  /// No description provided for @assetGoToFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to this frame'**
+  String get assetGoToFrame;
+
+  /// No description provided for @assetSetInHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Set in point here'**
+  String get assetSetInHere;
+
+  /// No description provided for @assetSetOutHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Set out point here'**
+  String get assetSetOutHere;
+
+  /// No description provided for @assetSetOutAndName.
+  ///
+  /// In en, this message translates to:
+  /// **'Set out point here and name the trim'**
+  String get assetSetOutAndName;
+
+  /// No description provided for @assetOpenLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the copy on this device'**
+  String get assetOpenLocal;
+
+  /// No description provided for @assetFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Favorites'**
+  String get assetFavorite;
+
+  /// No description provided for @assetUnfavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from Favorites'**
+  String get assetUnfavorite;
+
+  /// No description provided for @assetCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get assetCopied;
+
+  /// No description provided for @playerPreviousMoment.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous moment'**
+  String get playerPreviousMoment;
+
+  /// No description provided for @playerNextMoment.
+  ///
+  /// In en, this message translates to:
+  /// **'Next moment'**
+  String get playerNextMoment;
+
+  /// No description provided for @timelineShowInScript.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in the script'**
+  String get timelineShowInScript;
+
+  /// No description provided for @playerPreviewSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get playerPreviewSource;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

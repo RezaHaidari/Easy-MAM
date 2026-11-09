@@ -186,8 +186,9 @@ class _MenuRowState extends State<_MenuRow> {
             child: Row(
               children: [
                 if (widget.icon != null) ...[Icon(widget.icon), SizedBox(width: desktop ? 7 : 12)],
-                Flexible(child: content),
-                if (widget.checked || widget.shortcut != null) const Spacer(),
+                // The label takes the room before the shortcut (a Flexible beside a Spacer would
+                // get only half of it and cut the label short).
+                if (widget.checked || widget.shortcut != null) Expanded(child: content) else Flexible(child: content),
                 if (widget.shortcut != null) ...[
                   const SizedBox(width: 24),
                   Text(

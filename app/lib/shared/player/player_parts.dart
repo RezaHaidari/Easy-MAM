@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../../app/theme.dart';
 import '../ui/lucide_icons.dart';
@@ -95,7 +96,14 @@ class _AudioLinesPainter extends CustomPainter {
       ..color = color
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round;
-    for (final (x, a, b) in [(2.0, 10.0, 13.0), (6.0, 6.0, 17.0), (10.0, 3.0, 21.0), (14.0, 8.0, 15.0), (18.0, 5.0, 18.0), (22.0, 10.0, 13.0)]) {
+    for (final (x, a, b) in [
+      (2.0, 10.0, 13.0),
+      (6.0, 6.0, 17.0),
+      (10.0, 3.0, 21.0),
+      (14.0, 8.0, 15.0),
+      (18.0, 5.0, 18.0),
+      (22.0, 10.0, 13.0),
+    ]) {
       canvas.drawLine(Offset(x, a), Offset(x, b), p);
     }
   }
@@ -138,13 +146,8 @@ class PlayerTip extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Tooltip(
-    message: message,
-    preferBelow: false,
-    verticalOffset: 18,
-    waitDuration: MamMotion.tooltip,
-    child: child,
-  );
+  Widget build(BuildContext context) =>
+      Tooltip(message: message, preferBelow: false, verticalOffset: 18, waitDuration: MamMotion.tooltip, child: child);
 }
 
 /// A 28 × 28 control-bar button (the web's `Ctl`): 16 px icon, white/10 on hover, the accent
@@ -168,10 +171,7 @@ class PlayerCtl extends StatelessWidget {
           width: 28,
           height: 28,
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: hover ? PlayerChrome.white10 : null,
-            borderRadius: BorderRadius.circular(6),
-          ),
+          decoration: BoxDecoration(color: hover ? PlayerChrome.white10 : null, borderRadius: BorderRadius.circular(6)),
           child: IconTheme.merge(
             data: IconThemeData(size: 16, color: active ? context.mam.accent : PlayerChrome.text),
             child: child,
@@ -185,7 +185,14 @@ class PlayerCtl extends StatelessWidget {
 /// The web's thin `.scrub` range (the volume): a 6 px track, accent up to the value, and a
 /// 4 × 12 thumb.
 class ScrubRange extends StatelessWidget {
-  const ScrubRange({super.key, required this.value, required this.onChanged, this.width = 64, this.step = 0.05, this.label});
+  const ScrubRange({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.width = 64,
+    this.step = 0.05,
+    this.label,
+  });
   final double value;
   final ValueChanged<double> onChanged;
   final double width;
@@ -260,4 +267,48 @@ class _PlayerSpinnerState extends State<PlayerSpinner> with SingleTickerProvider
     turns: _turn,
     child: Icon(LucideIcons.loader2, size: widget.size, color: widget.color),
   );
+}
+
+/// A row that, when too narrow for its children, cuts off the end instead of overflowing (the
+/// web's `overflow-hidden` bars). With room to spare it is a plain [Row]: its [Spacer]s and
+/// [Expanded] children share what is left.
+class ClipRow extends Flex {
+  const ClipRow({super.key, required super.children}) : super(direction: Axis.horizontal, clipBehavior: Clip.hardEdge);
+
+  @override
+  RenderFlex createRenderObject(BuildContext context) => _ClippedFlex(
+    direction: direction,
+    mainAxisAlignment: mainAxisAlignment,
+    mainAxisSize: mainAxisSize,
+    crossAxisAlignment: crossAxisAlignment,
+    textDirection: getEffectiveTextDirection(context),
+    verticalDirection: verticalDirection,
+    clipBehavior: clipBehavior,
+  );
+}
+
+/// Paints clipped, without the debug overflow stripes (the clipping is meant).
+class _ClippedFlex extends RenderFlex {
+  _ClippedFlex({
+    super.direction,
+    super.mainAxisAlignment,
+    super.mainAxisSize,
+    super.crossAxisAlignment,
+    super.textDirection,
+    super.verticalDirection,
+    super.clipBehavior,
+  });
+
+  final _clip = LayerHandle<ClipRectLayer>();
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    _clip.layer = context.pushClipRect(needsCompositing, offset, Offset.zero & size, defaultPaint, oldLayer: _clip.layer);
+  }
+
+  @override
+  void dispose() {
+    _clip.layer = null;
+    super.dispose();
+  }
 }

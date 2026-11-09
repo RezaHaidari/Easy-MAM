@@ -483,13 +483,33 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
       if (w.onMarkIn != null || w.onAddMarker != null) ...[
         const MenuSeparator(),
         if (w.onMarkIn != null)
-          MenuItem(label: l10n.playerMarkInHere, icon: LucideIcons.arrowRightSquare, shortcut: 'I', onSelect: () => w.onMarkIn!(now)),
+          MenuItem(
+            label: l10n.playerMarkInHere,
+            icon: LucideIcons.arrowRightSquare,
+            shortcut: 'I',
+            onSelect: () => w.onMarkIn!(now),
+          ),
         if (w.onMarkOut != null)
-          MenuItem(label: l10n.playerMarkOutHere, icon: LucideIcons.arrowLeftSquare, shortcut: 'O', onSelect: () => w.onMarkOut!(now)),
+          MenuItem(
+            label: l10n.playerMarkOutHere,
+            icon: LucideIcons.arrowLeftSquare,
+            shortcut: 'O',
+            onSelect: () => w.onMarkOut!(now),
+          ),
         if (w.onAddMarker != null)
-          MenuItem(label: l10n.playerAddMarkerHere, icon: LucideIcons.bookmark, shortcut: 'M', onSelect: () => w.onAddMarker!(now)),
+          MenuItem(
+            label: l10n.playerAddMarkerHere,
+            icon: LucideIcons.bookmark,
+            shortcut: 'M',
+            onSelect: () => w.onAddMarker!(now),
+          ),
         if (w.onAddTrim != null && w.inPoint != null)
-          MenuItem(label: l10n.playerMakeTrim, icon: LucideIcons.scissors, shortcut: 'T', onSelect: () => w.onAddTrim!(now)),
+          MenuItem(
+            label: l10n.playerMakeTrim,
+            icon: LucideIcons.scissors,
+            shortcut: 'T',
+            onSelect: () => w.onAddTrim!(now),
+          ),
         if (w.onClearMarks != null && (w.inPoint != null || w.outPoint != null))
           MenuItem(label: l10n.playerClearInOut, icon: LucideIcons.eraser, shortcut: 'X', onSelect: w.onClearMarks),
       ],
@@ -512,7 +532,8 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
         label: l10n.playerSpeed,
         icon: LucideIcons.gauge,
         items: [
-          for (final s in MamPlayer.speeds) MenuItem(label: _rateText(s), checked: s == _rate, onSelect: () => _setSpeed(s)),
+          for (final s in MamPlayer.speeds)
+            MenuItem(label: _rateText(s), checked: s == _rate, onSelect: () => _setSpeed(s)),
         ],
       ),
       if (_tracks.length > 1)
@@ -564,28 +585,7 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
   @override
   Widget build(BuildContext context) {
     final c = context.mam;
-    if (widget.unavailable != null) {
-      return ColoredBox(
-        color: c.stage,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (widget.poster != null) Opacity(opacity: 0.4, child: widget.poster),
-            Center(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(color: const Color(0xB3000000), borderRadius: BorderRadius.circular(6)),
-                child: Text(
-                  widget.unavailable!,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 12, color: Color(0xE6FFFFFF)),
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
+    if (widget.unavailable != null) return PlayerUnavailable(message: widget.unavailable!, poster: widget.poster);
     // While full screen the player is drawn over the window; its place keeps the stage colour.
     if (fullscreen) return ColoredBox(color: c.stage);
     return _player(context);
@@ -599,7 +599,9 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
     return Focus(
       focusNode: _focus,
       autofocus: widget.autofocus,
-      onKeyEvent: widget.keys == PlayerKeys.focus ? (_, e) => _onKey(e) ? KeyEventResult.handled : KeyEventResult.ignored : null,
+      onKeyEvent: widget.keys == PlayerKeys.focus
+          ? (_, e) => _onKey(e) ? KeyEventResult.handled : KeyEventResult.ignored
+          : null,
       child: Semantics(label: context.l10n.playerLabel, container: true, child: player),
     );
   }
@@ -763,7 +765,8 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
         ),
         child: DefaultTextStyle.merge(
           style: const TextStyle(color: PlayerChrome.text),
-          child: Row(
+          // Too narrow for everything (the web's bar overflows the same way): clipped.
+          child: ClipRow(
             children: [
               ValueListenableBuilder<bool>(
                 valueListenable: _clock.playing,
@@ -779,9 +782,17 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
               // Narrow players (the preview panel) keep the essentials; ← / → still step frames.
               if (width >= 460) ...[
                 gap,
-                PlayerCtl(label: l10n.playerPreviousFrame, onTap: () => _step(-1), child: const Icon(LucideIcons.stepBack)),
+                PlayerCtl(
+                  label: l10n.playerPreviousFrame,
+                  onTap: () => _step(-1),
+                  child: const Icon(LucideIcons.stepBack),
+                ),
                 gap,
-                PlayerCtl(label: l10n.playerNextFrame, onTap: () => _step(1), child: const Icon(LucideIcons.stepForward)),
+                PlayerCtl(
+                  label: l10n.playerNextFrame,
+                  onTap: () => _step(1),
+                  child: const Icon(LucideIcons.stepForward),
+                ),
               ],
               const SizedBox(width: 2 + 6),
               ValueListenableBuilder<double>(
@@ -789,9 +800,15 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
                 builder: (context, t, _) => Text.rich(
                   TextSpan(
                     children: [
-                      TextSpan(text: timecode(t, _fps), style: const TextStyle(color: Colors.white)),
+                      TextSpan(
+                        text: timecode(t, _fps),
+                        style: const TextStyle(color: Colors.white),
+                      ),
                       if (width >= 440)
-                        TextSpan(text: ' / ${timecode(_duration, _fps)}', style: const TextStyle(color: Color(0x73FFFFFF))),
+                        TextSpan(
+                          text: ' / ${timecode(_duration, _fps)}',
+                          style: const TextStyle(color: Color(0x73FFFFFF)),
+                        ),
                     ],
                   ),
                   maxLines: 1,
@@ -799,53 +816,70 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
                   style: MamType.mono(size: 12),
                 ),
               ),
-              const Spacer(),
-              if (w.onMarkIn != null) ...[
-                _MarkButton(
-                  out: false,
-                  value: inP,
-                  fps: _fps,
-                  width: width,
-                  onMark: () => w.onMarkIn!(now()),
-                  onGo: () => inP != null ? seek(inP) : null,
-                ),
-                const SizedBox(width: 4),
-                _MarkButton(
-                  out: true,
-                  value: outP,
-                  fps: _fps,
-                  width: width,
-                  onMark: () => w.onMarkOut?.call(now()),
-                  onGo: () => outP != null ? seek(outP) : null,
-                ),
-                if (w.onAddTrim != null) ...[
-                  const SizedBox(width: 4),
-                  _LogButton(
-                    label: l10n.playerAddTrimKey,
-                    text: l10n.playerTrim,
-                    trim: true,
-                    wide: width >= 720,
-                    onTap: inP == null ? null : () => w.onAddTrim!(now()),
-                    icon: LucideIcons.scissors,
+              // The logging group sits between two flexible gaps; when the bar is too narrow
+              // for everything it is clipped rather than pushing the right-hand controls out.
+              Expanded(
+                child: Center(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const NeverScrollableScrollPhysics(),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (w.onMarkIn != null) ...[
+                          _MarkButton(
+                            out: false,
+                            value: inP,
+                            fps: _fps,
+                            width: width,
+                            onMark: () => w.onMarkIn!(now()),
+                            onGo: () => inP != null ? seek(inP) : null,
+                          ),
+                          const SizedBox(width: 4),
+                          _MarkButton(
+                            out: true,
+                            value: outP,
+                            fps: _fps,
+                            width: width,
+                            onMark: () => w.onMarkOut?.call(now()),
+                            onGo: () => outP != null ? seek(outP) : null,
+                          ),
+                          if (w.onAddTrim != null) ...[
+                            const SizedBox(width: 4),
+                            _LogButton(
+                              label: l10n.playerAddTrimKey,
+                              text: l10n.playerTrim,
+                              trim: true,
+                              wide: width >= 720,
+                              onTap: inP == null ? null : () => w.onAddTrim!(now()),
+                              icon: LucideIcons.scissors,
+                            ),
+                          ],
+                          if (w.onAddMarker != null) ...[
+                            const SizedBox(width: 4),
+                            _LogButton(
+                              label: l10n.playerAddMarkerKey,
+                              text: l10n.playerMarker,
+                              trim: false,
+                              wide: width >= 720,
+                              onTap: () => w.onAddMarker!(now()),
+                              icon: LucideIcons.bookmark,
+                            ),
+                          ],
+                          if (w.onClearMarks != null && (inP != null || outP != null)) ...[
+                            const SizedBox(width: 4),
+                            PlayerCtl(
+                              label: l10n.playerClearInOutKey,
+                              onTap: w.onClearMarks!,
+                              child: const Icon(LucideIcons.eraser),
+                            ),
+                          ],
+                        ],
+                      ],
+                    ),
                   ),
-                ],
-                if (w.onAddMarker != null) ...[
-                  const SizedBox(width: 4),
-                  _LogButton(
-                    label: l10n.playerAddMarkerKey,
-                    text: l10n.playerMarker,
-                    trim: false,
-                    wide: width >= 720,
-                    onTap: () => w.onAddMarker!(now()),
-                    icon: LucideIcons.bookmark,
-                  ),
-                ],
-                if (w.onClearMarks != null && (inP != null || outP != null)) ...[
-                  const SizedBox(width: 4),
-                  PlayerCtl(label: l10n.playerClearInOutKey, onTap: w.onClearMarks!, child: const Icon(LucideIcons.eraser)),
-                ],
-              ],
-              const Spacer(),
+                ),
+              ),
               if (w.captions?.isNotEmpty ?? false) ...[
                 PlayerCtl(
                   label: _showCaptions ? l10n.playerHideCaptions : l10n.playerShowCaptions,
@@ -973,7 +1007,12 @@ class _MarkButton extends StatelessWidget {
                           const SizedBox(width: 4),
                           Text(
                             out ? 'OUT' : 'IN',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.275, color: color),
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.275,
+                              color: color,
+                            ),
                           ),
                         ],
                       ],
@@ -1050,7 +1089,10 @@ class _LogButton extends StatelessWidget {
                   Icon(icon, size: 14, color: tone),
                   if (wide) ...[
                     const SizedBox(width: 4),
-                    Text(text, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: tone)),
+                    Text(
+                      text,
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: tone),
+                    ),
                   ],
                 ],
               ),
@@ -1079,10 +1121,7 @@ class _BarMenu extends StatelessWidget {
         builder: (context, hover) => Container(
           height: 28,
           padding: const EdgeInsets.symmetric(horizontal: 6),
-          decoration: BoxDecoration(
-            color: hover ? PlayerChrome.white10 : null,
-            borderRadius: BorderRadius.circular(6),
-          ),
+          decoration: BoxDecoration(color: hover ? PlayerChrome.white10 : null, borderRadius: BorderRadius.circular(6)),
           child: Row(mainAxisSize: MainAxisSize.min, children: children),
         ),
       ),
@@ -1240,7 +1279,10 @@ class _ScrubPainter extends CustomPainter {
     // Trims: a slim band under the track.
     for (final m in marks.where((m) => !m.marker)) {
       canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTRB(x(m.start), size.height - 2 - 3, x(m.end), size.height - 2), const Radius.circular(2)),
+        RRect.fromRectAndRadius(
+          Rect.fromLTRB(x(m.start), size.height - 2 - 3, x(m.end), size.height - 2),
+          const Radius.circular(2),
+        ),
         Paint()..color = c.typeVideo.withValues(alpha: 0.9),
       );
     }
@@ -1263,7 +1305,10 @@ class _ScrubPainter extends CustomPainter {
     for (final p in [inPoint, outPoint]) {
       if (p == null) continue;
       canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(x(p), mid), width: 2, height: 12), const Radius.circular(1)),
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: Offset(x(p), mid), width: 2, height: 12),
+          const Radius.circular(1),
+        ),
         Paint()..color = c.cued,
       );
     }
@@ -1272,7 +1317,10 @@ class _ScrubPainter extends CustomPainter {
         ..save()
         ..translate(x(m.start), mid)
         ..rotate(math.pi / 4);
-      final r = RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: 8, height: 8), const Radius.circular(1));
+      final r = RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset.zero, width: 8, height: 8),
+        const Radius.circular(1),
+      );
       canvas
         ..drawRRect(r, Paint()..color = c.warn)
         ..drawRRect(
@@ -1302,4 +1350,33 @@ class _ScrubPainter extends CustomPainter {
       old.outPoint != outPoint ||
       old.hover != hover ||
       old.colors != colors;
+}
+
+/// Nothing to play yet (no proxy): the poster faded, with why over it.
+class PlayerUnavailable extends StatelessWidget {
+  const PlayerUnavailable({super.key, required this.message, this.poster});
+  final String message;
+  final Widget? poster;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: context.mam.stage,
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        if (poster != null) Opacity(opacity: 0.4, child: poster),
+        Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(color: const Color(0xB3000000), borderRadius: BorderRadius.circular(6)),
+            child: Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 12, color: Color(0xE6FFFFFF)),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
