@@ -12,6 +12,7 @@ import '../../features/activity/activity_controller.dart';
 import '../../features/cloud/cloud_uploads.dart';
 import '../../features/library/library_controller.dart';
 import '../../features/search/search_controller.dart';
+import '../../features/search/widgets/search_field.dart';
 import '../ui/ui.dart';
 import 'navigation.dart';
 
@@ -399,7 +400,8 @@ class _ToolbarState extends ConsumerState<_Toolbar> {
   }
 
   void _submit(String q) {
-    unawaited(ref.read(librarySearchProvider.notifier).search(q));
+    final search = ref.read(librarySearchProvider.notifier)..remember(q);
+    unawaited(search.search(q));
     if (GoRouterState.of(context).uri.path != '/search') context.go('/search');
   }
 
@@ -448,11 +450,21 @@ class _ToolbarState extends ConsumerState<_Toolbar> {
               child: Align(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 560),
-                  child: _ToolbarSearch(
-                    controller: _text,
-                    focus: widget.search,
-                    onChanged: _typed,
-                    onSubmitted: _submit,
+                  child: CallbackShortcuts(
+                    bindings: {
+                      const SingleActivator(LogicalKeyboardKey.escape): () {
+                        _text.clear();
+                        _typed('');
+                        widget.search.unfocus();
+                      },
+                    },
+                    child: LibrarySearchField(
+                      controller: _text,
+                      focusNode: widget.search,
+                      onChanged: _typed,
+                      onSubmitted: _submit,
+                      height: isDesktopPlatform ? 30 : 36,
+                    ),
                   ),
                 ),
               ),
@@ -460,66 +472,6 @@ class _ToolbarState extends ConsumerState<_Toolbar> {
             const SizedBox(width: Gap.md),
             MamButton.icon(icon: LucideIcons.plus, tooltip: l10n.addMedia, onPressed: widget.onImport),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ToolbarSearch extends StatelessWidget {
-  const _ToolbarSearch({
-    required this.controller,
-    required this.focus,
-    required this.onChanged,
-    required this.onSubmitted,
-  });
-
-  final TextEditingController controller;
-  final FocusNode focus;
-  final ValueChanged<String> onChanged;
-  final ValueChanged<String> onSubmitted;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.mam;
-    final l10n = context.l10n;
-    return SizedBox(
-      height: isDesktopPlatform ? 30 : 36,
-      child: CallbackShortcuts(
-        bindings: {
-          const SingleActivator(LogicalKeyboardKey.escape): () {
-            controller.clear();
-            onChanged('');
-            focus.unfocus();
-          },
-        },
-        child: TextField(
-          controller: controller,
-          focusNode: focus,
-          onChanged: onChanged,
-          onSubmitted: onSubmitted,
-          textInputAction: TextInputAction.search,
-          style: Theme.of(context).textTheme.bodyMedium,
-          decoration: InputDecoration(
-            hintText: l10n.toolbarSearchHint,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            prefixIcon: Icon(LucideIcons.search, size: 15, color: c.fgFaint),
-            prefixIconConstraints: const BoxConstraints(minWidth: 30),
-            suffixIcon: ListenableBuilder(
-              listenable: controller,
-              builder: (context, _) => controller.text.isEmpty
-                  ? const SizedBox.shrink()
-                  : IconButton(
-                      tooltip: l10n.clear,
-                      icon: Icon(Icons.cancel_rounded, size: 15, color: c.fgFaint),
-                      onPressed: () {
-                        controller.clear();
-                        onChanged('');
-                      },
-                    ),
-            ),
-            suffixIconConstraints: const BoxConstraints(minWidth: 28, maxHeight: 28),
-          ),
         ),
       ),
     );

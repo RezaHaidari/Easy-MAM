@@ -2252,5 +2252,17 @@
   "infoAdded": "Added",
   "infoModified": "Modified",
   "infoFormat": "Format",
-  "infoScript": "Script"
+  "infoScript": "Script",
+  "searchTypeVideos": "Videos",
+  "searchTypeImages": "Images",
+  "saveSearch": "Save search",
+  "unsaveSearch": "Saved",
+  "clearFilters": "Clear all",
+  "savedSearches": "Saved searches",
+  "recentSearches": "Recent searches",
+  "clearRecentSearches": "Clear",
+  "searchTips": "Search tips",
+  "searchTipsBody": "Add filters to the words: type:, dur:, res:, aspect:, said:, tag:, has:, added:, is:favorite.",
+  "removeFilter": "Remove filter",
+  "scopeEverything": "Everything"
 }

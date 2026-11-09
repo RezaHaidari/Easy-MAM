@@ -6162,6 +6162,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Script'**
   String get infoScript;
+
+  /// No description provided for @searchTypeVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos'**
+  String get searchTypeVideos;
+
+  /// No description provided for @searchTypeImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Images'**
+  String get searchTypeImages;
+
+  /// No description provided for @saveSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Save search'**
+  String get saveSearch;
+
+  /// No description provided for @unsaveSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get unsaveSearch;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get clearFilters;
+
+  /// No description provided for @savedSearches.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved searches'**
+  String get savedSearches;
+
+  /// No description provided for @recentSearches.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent searches'**
+  String get recentSearches;
+
+  /// No description provided for @clearRecentSearches.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearRecentSearches;
+
+  /// No description provided for @searchTips.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tips'**
+  String get searchTips;
+
+  /// No description provided for @searchTipsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add filters to the words: type:, dur:, res:, aspect:, said:, tag:, has:, added:, is:favorite.'**
+  String get searchTipsBody;
+
+  /// No description provided for @removeFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove filter'**
+  String get removeFilter;
+
+  /// No description provided for @scopeEverything.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything'**
+  String get scopeEverything;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

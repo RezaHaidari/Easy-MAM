@@ -33,6 +33,8 @@ class AppSettings {
     this.cloudFolder = true,
     this.manualModels = false,
     this.autoInstalled = const [],
+    this.recentSearches = const [],
+    this.savedSearches = const [],
     this.pipeline = const {},
     this.extra = const {},
   });
@@ -88,6 +90,8 @@ class AppSettings {
       cloudUploadFolderId: j['cloud_upload_folder_id'] is num ? (j['cloud_upload_folder_id'] as num).toInt() : null,
       cloudFolder: j['cloud_folder'] != false,
       manualModels: asBoolOr(j['manual_models'], false),
+      recentSearches: [for (final q in j['recent_searches'] as List? ?? const []) ?asStringOrNull(q)],
+      savedSearches: [for (final q in j['saved_searches'] as List? ?? const []) ?asStringOrNull(q)],
       autoInstalled: [
         for (final id in asJsonList(j['auto_installed']))
           if (id is String) id,
@@ -167,6 +171,12 @@ class AppSettings {
   /// Models the automatic setup installed (it may remove them when no longer needed).
   final List<String> autoInstalled;
 
+  /// The last searches (newest first), offered under the search field.
+  final List<String> recentSearches;
+
+  /// Searches the user saved.
+  final List<String> savedSearches;
+
   /// Overrides merged over config/pipeline.defaults.json.
   final JsonMap pipeline;
   final JsonMap extra;
@@ -196,6 +206,8 @@ class AppSettings {
     bool? cloudFolder,
     bool? manualModels,
     List<String>? autoInstalled,
+    List<String>? recentSearches,
+    List<String>? savedSearches,
     JsonMap? pipeline,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
@@ -222,6 +234,8 @@ class AppSettings {
     cloudFolder: cloudFolder ?? this.cloudFolder,
     manualModels: manualModels ?? this.manualModels,
     autoInstalled: autoInstalled ?? this.autoInstalled,
+    recentSearches: recentSearches ?? this.recentSearches,
+    savedSearches: savedSearches ?? this.savedSearches,
     pipeline: pipeline ?? this.pipeline,
     extra: extra,
   );
@@ -262,6 +276,8 @@ class AppSettings {
     'cloud_folder': cloudFolder,
     'manual_models': manualModels,
     'auto_installed': autoInstalled,
+    if (recentSearches.isNotEmpty) 'recent_searches': recentSearches,
+    if (savedSearches.isNotEmpty) 'saved_searches': savedSearches,
     'pipeline': pipeline,
   };
 }

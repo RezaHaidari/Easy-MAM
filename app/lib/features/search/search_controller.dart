@@ -8,7 +8,10 @@ import '../../app/providers.dart';
 import '../../data/db/text_index.dart';
 import '../../domain/services/analysis_engine.dart';
 import '../library/library_controller.dart';
+import '../settings/settings_controller.dart';
 import 'search_ranking.dart';
+import 'search_tokens.dart';
+import '../../data/db/item_store.dart' show LibraryQuery;
 
 /// Which evidence a library search may use.
 enum SearchScope {
@@ -92,12 +95,16 @@ class LibrarySearchController extends Notifier<LibrarySearchState> {
   /// added from the engine's frame embeddings when it has them.
   Future<void> search(String query, {SearchScope? scope, bool typing = false}) async {
     _typing?.cancel();
-    final text = query.trim();
+    final raw = query.trim();
+    final parsed = ParsedQuery.parse(raw);
+    _filters = parsed;
+    final text = parsed.text;
     final chosen = scope ?? state.scope;
+    final effective = parsed.scope ?? chosen;
     final generation = ++_generation;
     _job?.cancel();
     _job = null;
-    if (text.isEmpty) {
+    if (raw.isEmpty) {
       state = state.copyWith(
         query: '',
         hits: const [],
@@ -108,17 +115,26 @@ class LibrarySearchController extends Notifier<LibrarySearchState> {
       );
       return;
     }
-    state = state.copyWith(query: text, scope: chosen, running: true, error: () => null);
+    state = state.copyWith(query: raw, scope: chosen, running: true, error: () => null);
     final store = ref.read(libraryProvider).store;
+    if (text.isEmpty) {
+      // Only filters (type:image res:4k …): the items that pass them.
+      _publishItems(parsed);
+      return;
+    }
     final index = store.text;
-    final wantsText = chosen != SearchScope.visual;
-    final wantsVisual = chosen == SearchScope.everything || chosen == SearchScope.visual;
+    final wantsText = effective != SearchScope.visual;
+    final wantsVisual = effective == SearchScope.everything || effective == SearchScope.visual;
 
     var textHits = const <TextHit>[];
     if (wantsText && index.available) {
       try {
         // (The query as typed: a last word still being typed matches as a prefix.)
-        textHits = await TextIndex.searchFile(store.file, typing ? query : text, kinds: chosen.kinds);
+        textHits = await TextIndex.searchFile(
+          store.file,
+          typing ? _typed(query, parsed) : text,
+          kinds: effective.kinds,
+        );
       } on Object catch (e) {
         debugPrint('text search: $e');
       }
@@ -139,7 +155,7 @@ class LibrarySearchController extends Notifier<LibrarySearchState> {
             all: true,
             // Without a text index (no FTS5 in this SQLite) the engine matches the text too.
             lexical: wantsText && !index.available,
-            kinds: index.available ? null : chosen.kinds,
+            kinds: index.available ? null : effective.kinds,
             visual: wantsVisual,
           ),
         );
@@ -161,6 +177,42 @@ class LibrarySearchController extends Notifier<LibrarySearchState> {
 
   bool _current(int generation) => ref.mounted && generation == _generation;
 
+  /// The filters of the last search, applied to every moment found.
+  ParsedQuery _filters = const ParsedQuery();
+
+  /// The text of [query] as typed (a last word still being typed matches as a prefix).
+  static String _typed(String query, ParsedQuery parsed) =>
+      query.trimRight().length < query.length || parsed.filters.isNotEmpty || parsed.scope != null
+      ? parsed.text
+      : query;
+
+  /// Filters only: every library item that passes them, newest first (at most 2000).
+  void _publishItems(ParsedQuery parsed) {
+    final store = ref.read(libraryProvider).store;
+    final hits = <SearchHit>[];
+    for (final id in store.ids(const LibraryQuery(), limit: 20000)) {
+      final item = store.get(id);
+      if (item == null || !parsed.accepts(item, isFavorite: store.isFavorite)) continue;
+      hits.add(
+        SearchHit(
+          video: item.path,
+          key: item.contentKey ?? '',
+          isImage: item.isImage,
+          start: 0,
+          end: item.durationSec,
+          score: 1,
+          lexical: 0,
+          visual: 0,
+          title: item.name,
+          sources: const [],
+          matches: const [],
+        ),
+      );
+      if (hits.length >= 2000) break;
+    }
+    state = state.copyWith(hits: hits, running: false, searched: true);
+  }
+
   /// Shows the moments found so far, each on the newest library item with its content.
   void _publish(List<TextHit> text, List<SearchHit> visual, {required bool running}) {
     final store = ref.read(libraryProvider).store;
@@ -168,6 +220,7 @@ class LibrarySearchController extends Notifier<LibrarySearchState> {
     for (final m in rankMoments(text, visual)) {
       final item = store.byKey(m.key);
       if (item == null) continue; // no longer in the library
+      if (!_filters.accepts(item, isFavorite: store.isFavorite)) continue;
       final sources = {for (final match in m.matches) match.kind}.toList();
       hits.add(
         SearchHit(
@@ -187,6 +240,31 @@ class LibrarySearchController extends Notifier<LibrarySearchState> {
     }
     state = state.copyWith(hits: hits, running: running, searched: true);
   }
+
+  /// Remembers [query] among the recent searches (on Enter, not while typing).
+  void remember(String query) {
+    final q = query.trim();
+    if (q.isEmpty) return;
+    unawaited(
+      ref
+          .read(settingsProvider.notifier)
+          .update((s) => s.copyWith(recentSearches: [q, ...s.recentSearches.where((r) => r != q)].take(12).toList())),
+    );
+  }
+
+  /// Saves [query] (or forgets it when [save] is false).
+  void setSaved(String query, {required bool save}) {
+    final q = query.trim();
+    if (q.isEmpty) return;
+    unawaited(
+      ref
+          .read(settingsProvider.notifier)
+          .update((s) => s.copyWith(savedSearches: [if (save) q, ...s.savedSearches.where((r) => r != q)])),
+    );
+  }
+
+  void clearRecent() =>
+      unawaited(ref.read(settingsProvider.notifier).update((s) => s.copyWith(recentSearches: const [])));
 
   void setScope(SearchScope scope) {
     if (state.query.isEmpty) {

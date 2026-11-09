@@ -3527,4 +3527,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get infoScript => 'Script';
+
+  @override
+  String get searchTypeVideos => 'Videos';
+
+  @override
+  String get searchTypeImages => 'Images';
+
+  @override
+  String get saveSearch => 'Save search';
+
+  @override
+  String get unsaveSearch => 'Saved';
+
+  @override
+  String get clearFilters => 'Clear all';
+
+  @override
+  String get savedSearches => 'Saved searches';
+
+  @override
+  String get recentSearches => 'Recent searches';
+
+  @override
+  String get clearRecentSearches => 'Clear';
+
+  @override
+  String get searchTips => 'Search tips';
+
+  @override
+  String get searchTipsBody =>
+      'Add filters to the words: type:, dur:, res:, aspect:, said:, tag:, has:, added:, is:favorite.';
+
+  @override
+  String get removeFilter => 'Remove filter';
+
+  @override
+  String get scopeEverything => 'Everything';
 }
