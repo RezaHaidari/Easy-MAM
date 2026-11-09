@@ -138,6 +138,7 @@ class SelectableTile extends StatefulWidget {
     required this.selected,
     required this.child,
     this.radius = MamRadius.card,
+    this.showSelection = true,
   });
 
   final String id;
@@ -145,6 +146,9 @@ class SelectableTile extends StatefulWidget {
   final bool selected;
   final Widget child;
   final double radius;
+
+  /// Draws the selection over the tile (off when the tile draws its own).
+  final bool showSelection;
 
   @override
   State<SelectableTile> createState() => _SelectableTileState();
@@ -182,6 +186,7 @@ class _SelectableTileState extends State<SelectableTile> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _register();
     });
+    if (!widget.showSelection) return widget.child;
     final c = context.mam;
     return Stack(
       fit: StackFit.passthrough,
@@ -215,7 +220,15 @@ class MarqueeSelector extends StatefulWidget {
     required this.child,
     this.scroll,
     this.enabled = true,
+    this.onEmptyClick,
+    this.onBegin,
   });
+
+  /// A click on empty space (it clears the selection unless ⇧ or ⌘ was held).
+  final VoidCallback? onEmptyClick;
+
+  /// A rubber band started.
+  final VoidCallback? onBegin;
 
   final SelectionController selection;
   final TileRegistry registry;
@@ -255,6 +268,7 @@ class _MarqueeSelectorState extends State<MarqueeSelector> {
     if (_start == null) return;
     _now = e.position;
     if (!_dragging && (_now! - _start!).distance < 4) return;
+    if (!_dragging) widget.onBegin?.call();
     _dragging = true;
     _autoScroll(e.position);
     final rect = _rect!;
@@ -291,7 +305,11 @@ class _MarqueeSelectorState extends State<MarqueeSelector> {
   }
 
   void _up(PointerEvent e) {
-    if (_start != null && !_dragging) widget.selection.clear(); // a click on empty space
+    if (_start != null && !_dragging && _base.isEmpty) {
+      // A click on empty space.
+      widget.selection.clear();
+      widget.onEmptyClick?.call();
+    }
     _start = _now = null;
     if (_dragging) {
       setState(() {
