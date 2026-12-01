@@ -1,0 +1,8 @@
+{
+  "name": "easy-mam-parity",
+  "private": true,
+  "type": "module",
+  "description": "Pixel diff of the web app and this app, screen by screen (see README.md).",
+  "scripts": { "diff": "node diff.mjs" },
+  "dependencies": { "pixelmatch": "^7.1.0", "pngjs": "^7.0.0" }
+}
