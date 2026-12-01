@@ -21,6 +21,8 @@ public:
     std::vector<TranscriptSegment> transcribe(const std::vector<float>& pcm, const std::string& language,
                                               const std::function<void(double)>& on_progress,
                                               const CancelToken& cancel) override;
+    Transcript transcribe_detailed(const std::vector<float>& pcm, const std::string& language,
+                                   const std::function<void(double)>& on_progress, const CancelToken& cancel) override;
 
 private:
     std::string id_;

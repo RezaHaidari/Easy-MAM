@@ -8,6 +8,7 @@
 /// ```
 library;
 
+export 'src/assist.dart';
 export 'src/config.dart';
 export 'src/engine.dart' show EmaiEngine, EmaiJob, LogRecord;
 export 'src/errors.dart';

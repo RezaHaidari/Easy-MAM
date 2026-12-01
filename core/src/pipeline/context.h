@@ -36,6 +36,9 @@ struct JobContext {
 
     // Lazily loads the verifier (VLM loading is expensive); returns nullptr when none is configured.
     std::function<std::shared_ptr<IVerifier>()> verifier;
+    // Lazily loads the language model for free-form generation: the verifier, or the model
+    // given (folder path or inline spec; null = the verifier). nullptr when none is configured.
+    std::function<std::shared_ptr<IVerifier>(const Json& model)> generator;
     // Lazily loads the speech transcriber; nullptr when none is configured.
     std::function<std::shared_ptr<ITranscriber>()> transcriber;
     // Lazily loads the image segmenter (object masks); nullptr when none is configured.

@@ -45,11 +45,17 @@ struct CallbackState {
 std::vector<TranscriptSegment> WhisperTranscriber::transcribe(const std::vector<float>& pcm, const std::string& language,
                                                               const std::function<void(double)>& on_progress,
                                                               const CancelToken& cancel) {
-    if (pcm.empty()) return {};
+    return transcribe_detailed(pcm, language, on_progress, cancel).segments;
+}
+
+Transcript WhisperTranscriber::transcribe_detailed(const std::vector<float>& pcm, const std::string& language,
+                                                   const std::function<void(double)>& on_progress,
+                                                   const CancelToken& cancel) {
     std::lock_guard lock(mutex_);
+    const std::string lang = language.empty() || language == "default" ? default_language_ : language;
+    if (pcm.empty()) return {{}, lang == "auto" ? std::string() : lang};
     whisper_full_params wp = whisper_full_default_params(beam_size_ > 1 ? WHISPER_SAMPLING_BEAM_SEARCH
                                                                         : WHISPER_SAMPLING_GREEDY);
-    const std::string lang = language.empty() || language == "default" ? default_language_ : language;
     wp.language = lang.c_str();
     wp.detect_language = false;
     wp.translate = translate_;
@@ -80,7 +86,10 @@ std::vector<TranscriptSegment> WhisperTranscriber::transcribe(const std::vector<
     cancel.throw_if_cancelled();
     if (rc != 0) throw Error(ErrorCode::Model, "speech recognition failed (code " + std::to_string(rc) + ")");
 
-    std::vector<TranscriptSegment> out;
+    Transcript transcript;
+    const int lang_id = whisper_full_lang_id_from_state(ws.get());
+    transcript.language = lang_id >= 0 ? whisper_lang_str(lang_id) : (lang == "auto" ? "" : lang);
+    std::vector<TranscriptSegment>& out = transcript.segments;
     const int n = whisper_full_n_segments_from_state(ws.get());
     for (int i = 0; i < n; ++i) {
         std::string text = trim(whisper_full_get_segment_text_from_state(ws.get(), i));
@@ -89,7 +98,7 @@ std::vector<TranscriptSegment> WhisperTranscriber::transcribe(const std::vector<
         out.push_back({whisper_full_get_segment_t0_from_state(ws.get(), i) / 100.0,
                        whisper_full_get_segment_t1_from_state(ws.get(), i) / 100.0, std::move(text)});
     }
-    return out;
+    return transcript;
 }
 
 }  // namespace emai

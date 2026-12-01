@@ -33,6 +33,8 @@ sealed class EngineEvent {
         return AnnotationEvent(Annotation.fromJson(asMap(j['annotation'])));
       case 'warning':
         return WarningEvent(asString(j['message']));
+      case 'text':
+        return TextEvent(asString(j['text']));
       case 'log':
         return LogEvent(LogEvent.levelOf(asString(j['level'], 'info')), asString(j['message']));
       case 'done':
@@ -89,6 +91,12 @@ class AnnotationEvent extends EngineEvent {
 class WarningEvent extends EngineEvent {
   const WarningEvent(this.message);
   final String message;
+}
+
+/// The next piece of a generated answer (`emai_generate`), in order; complete UTF-8.
+class TextEvent extends EngineEvent {
+  const TextEvent(this.text);
+  final String text;
 }
 
 /// A core log line written while this job ran (it also reaches [EmaiEngine.logs]).

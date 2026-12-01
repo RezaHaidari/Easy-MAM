@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstring>
 #include <mutex>
 #include <vector>
 
@@ -14,6 +15,7 @@
 #include "common/error.h"
 #include "common/log.h"
 #include "common/memory.h"
+#include "generate/generate_text.h"
 #include "verify/verify_prompt.h"
 
 namespace emai {
@@ -156,6 +158,8 @@ LlamaMtmdVerifier::LlamaMtmdVerifier(const ModelSpec& spec, const RuntimeOptions
         verify_chain_ = make_chain(verify_json_grammar());
         describe_chain_ = make_chain(describe_json_grammar());
     }
+    const char* tmpl = llama_model_chat_template(model_, nullptr);
+    thinking_switch_ = tmpl && std::strstr(tmpl, "enable_thinking") != nullptr;
     parallel_forced_ = p.contains("parallel");
     parallel_ = std::max(1, get_or(p, "parallel", choose_parallelism(near_lossless_)));
     log_info("verifier '{}' loaded (gpu layers {}, threads {}, {} KV cache, {} segment(s) at once)", id_, gpu_layers,
@@ -805,6 +809,218 @@ std::vector<std::string> LlamaMtmdVerifier::generate_batch(const std::vector<std
     batch_tokens_ += generated;
     log_info("describe batch of {}: {} prompt tokens ({} shared) in {:.1f} s; {} tokens in {:.1f} s ({:.1f} tok/s)", n,
              prompt_tokens, shared, prefill, generated, gen, gen > 0 ? generated / gen : 0.0);
+    return out;
+}
+
+// ---- free-form generation --------------------------------------------------------------------
+
+std::string LlamaMtmdVerifier::chat_prompt(const GenerateRequest& request) const {
+    std::string user;
+    for (size_t i = 0; i < request.images.size(); ++i) {
+        user += mtmd_default_marker();
+        user += "\n";
+    }
+    user += request.prompt;
+    std::vector<llama_chat_message> messages;
+    if (!request.system.empty()) messages.push_back({"system", request.system.c_str()});
+    for (const ChatTurn& turn : request.history) messages.push_back({turn.role.c_str(), turn.content.c_str()});
+    messages.push_back({"user", user.c_str()});
+
+    std::string out;
+    if (const char* tmpl = llama_model_chat_template(model_, nullptr)) {
+        size_t total = 0;
+        for (const auto& m : messages) total += std::strlen(m.content);
+        std::vector<char> buf(total * 2 + 1024);
+        int32_t n = llama_chat_apply_template(tmpl, messages.data(), messages.size(), true, buf.data(),
+                                              static_cast<int32_t>(buf.size()));
+        if (n > static_cast<int32_t>(buf.size())) {
+            buf.resize(static_cast<size_t>(n) + 1);
+            n = llama_chat_apply_template(tmpl, messages.data(), messages.size(), true, buf.data(),
+                                          static_cast<int32_t>(buf.size()));
+        }
+        if (n >= 0) out.assign(buf.data(), static_cast<size_t>(n));
+    }
+    if (out.empty()) {  // no template, or one llama.cpp does not know: ChatML is the common default
+        for (const auto& m : messages) out += std::string("<|im_start|>") + m.role + "\n" + m.content + "<|im_end|>\n";
+        out += "<|im_start|>assistant\n";
+    }
+    // Templates with a reasoning switch: an empty block turns reasoning off (what the template
+    // does for enable_thinking=false); an open one starts it, and the filter hides it.
+    if (thinking_switch_) out += request.think ? "<think>\n" : "<think>\n\n</think>\n\n";
+    return out;
+}
+
+GenerateOutcome LlamaMtmdVerifier::generate_text(const GenerateRequest& request,
+                                                 const std::function<void(std::string_view)>& on_text,
+                                                 const CancelToken& cancel) {
+    if (!request.images.empty() && !mtmd_) throw Error(ErrorCode::Unsupported, "model '" + id_ + "' cannot see images");
+    std::lock_guard lock(mutex_);
+    const std::string prompt = chat_prompt(request);
+    bool emitted = false;
+    try {
+        return generate_text_once(request, prompt, on_text, emitted, cancel);
+    } catch (const Cancelled&) {
+        throw;
+    } catch (const Error& e) {
+        if (emitted || e.code() == ErrorCode::InvalidArgument) throw;  // part of the answer is out: no retry
+        // As in generate(): a failed GPU command leaves the context unusable; retry once, leaner.
+        log_warn("generate failed ({}); retrying with a fresh context", e.what());
+        drop_context();
+        release_free_heap();
+        const int saved = n_ubatch_;
+        n_ubatch_ = std::max(64, n_ubatch_ / 2);
+        try {
+            GenerateOutcome out = generate_text_once(request, prompt, on_text, emitted, cancel);
+            n_ubatch_ = saved;
+            return out;
+        } catch (...) {
+            n_ubatch_ = saved;
+            drop_context();
+            throw;
+        }
+    }
+}
+
+GenerateOutcome LlamaMtmdVerifier::generate_text_once(const GenerateRequest& request, const std::string& prompt,
+                                                      const std::function<void(std::string_view)>& on_text,
+                                                      bool& emitted, const CancelToken& cancel) {
+    using Clock = std::chrono::steady_clock;
+    const auto t0 = Clock::now();
+    const llama_vocab* vocab = llama_model_get_vocab(model_);
+    const int32_t n_vocab = llama_vocab_n_tokens(vocab);
+
+    // ---- samplers: the answer's grammar is checked lazily (see sample below) --------------------
+    struct Samplers {
+        llama_sampler* chain = nullptr;
+        llama_sampler* grammar = nullptr;
+        ~Samplers() {
+            if (chain) llama_sampler_free(chain);
+            if (grammar) llama_sampler_free(grammar);
+        }
+    } s;
+    if (!request.grammar.empty()) {
+        s.grammar = llama_sampler_init_grammar(vocab, request.grammar.c_str(), "root");
+        if (!s.grammar) throw Error(ErrorCode::InvalidArgument, "the answer grammar is invalid");
+    }
+    s.chain = llama_sampler_chain_init(llama_sampler_chain_default_params());
+    if (request.repeat_penalty > 0 && request.repeat_penalty != 1.0f) {
+        llama_sampler_chain_add(s.chain, llama_sampler_init_penalties(n_vocab, 64, request.repeat_penalty, 0, 0));
+    }
+    if (request.temperature <= 0) {
+        llama_sampler_chain_add(s.chain, llama_sampler_init_greedy());
+    } else {
+        if (request.top_k > 0) llama_sampler_chain_add(s.chain, llama_sampler_init_top_k(request.top_k));
+        if (request.top_p > 0 && request.top_p < 1) llama_sampler_chain_add(s.chain, llama_sampler_init_top_p(request.top_p, 1));
+        llama_sampler_chain_add(s.chain, llama_sampler_init_temp(request.temperature));
+        llama_sampler_chain_add(s.chain, llama_sampler_init_dist(request.seed ? request.seed : LLAMA_DEFAULT_SEED));
+    }
+
+    // ---- prompt ---------------------------------------------------------------------------------
+    std::vector<mtmd_bitmap*> bitmaps;
+    struct Cleanup {
+        std::vector<mtmd_bitmap*>& b;
+        mtmd_input_chunks* chunks = nullptr;
+        ~Cleanup() {
+            for (auto* x : b) mtmd_bitmap_free(x);
+            if (chunks) mtmd_input_chunks_free(chunks);
+        }
+    } cleanup{bitmaps};
+    for (const VerifyFrame& f : request.images) {
+        const ImageRGB8 img = fit_within(f.image, request.image_max_side > 0 ? request.image_max_side : image_max_side_);
+        bitmaps.push_back(mtmd_bitmap_init(static_cast<uint32_t>(img.width), static_cast<uint32_t>(img.height),
+                                           img.pixels.data()));
+    }
+    cleanup.chunks = mtmd_input_chunks_init();
+    mtmd_input_text text{prompt.c_str(), prompt.size(), true, true};
+    const int32_t tok = mtmd_tokenize(mtmd_, cleanup.chunks, &text, const_cast<const mtmd_bitmap**>(bitmaps.data()),
+                                      bitmaps.size());
+    if (tok != 0) throw Error(ErrorCode::Model, "multimodal tokenization failed (code " + std::to_string(tok) + ")");
+    cancel.throw_if_cancelled();
+    const int64_t prompt_tokens = static_cast<int64_t>(mtmd_helper_get_n_tokens(cleanup.chunks));
+    if (prompt_tokens + 32 > n_ctx_max_) {
+        throw Error(ErrorCode::InvalidArgument,
+                    std::format("the prompt has {} tokens; this model reads at most {}", prompt_tokens, n_ctx_max_));
+    }
+    // A long prompt leaves less room for the answer (n_ctx bounds both).
+    const int max_tokens = static_cast<int>(std::min<int64_t>(request.max_tokens, n_ctx_max_ - prompt_tokens - 16));
+    ensure_context(prompt_tokens + max_tokens + 16);
+    int32_t reused = 0;
+    llama_pos n_past = eval_prompt(cleanup.chunks, reused);
+    const auto t1 = Clock::now();
+
+    // ---- sampling: the chain picks a token; only when the grammar rejects it is the grammar
+    // applied to the whole vocabulary first (same result, far fewer grammar checks) --------------
+    thread_local std::vector<llama_token_data> cur;
+    auto sample = [&]() -> llama_token {
+        const float* logits = llama_get_logits_ith(ctx_, -1);
+        auto fill = [&] {
+            cur.resize(static_cast<size_t>(n_vocab));
+            for (llama_token t = 0; t < n_vocab; ++t) cur[static_cast<size_t>(t)] = {t, logits[t], 0.0f};
+            return llama_token_data_array{cur.data(), cur.size(), -1, false};
+        };
+        llama_token_data_array all = fill();
+        llama_sampler_apply(s.chain, &all);
+        llama_token token = all.data[all.selected].id;
+        if (s.grammar) {
+            llama_token_data one{token, 1.0f, 0.0f};
+            llama_token_data_array single{&one, 1, -1, false};
+            llama_sampler_apply(s.grammar, &single);
+            if (std::isinf(single.data[0].logit)) {
+                all = fill();
+                llama_sampler_apply(s.grammar, &all);
+                llama_sampler_apply(s.chain, &all);
+                token = all.data[all.selected].id;
+            }
+            llama_sampler_accept(s.grammar, token);
+        }
+        llama_sampler_accept(s.chain, token);
+        return token;
+    };
+
+    llama_batch batch = llama_batch_init(1, 0, 1);
+    struct BatchGuard {
+        llama_batch& b;
+        ~BatchGuard() { llama_batch_free(b); }
+    } guard{batch};
+
+    GenerateOutcome out;
+    out.prompt_tokens = static_cast<int>(prompt_tokens);
+    out.finish = "length";
+    Utf8Joiner utf8;
+    ReasoningFilter reasoning;
+    if (thinking_switch_ && request.think) reasoning.feed("<think>");  // the prompt opened the block
+    auto emit = [&](const std::string& piece) {
+        if (piece.empty()) return;
+        out.text += piece;
+        emitted = true;
+        if (on_text) on_text(piece);
+    };
+    char piece[256];
+    for (int i = 0; i < max_tokens; ++i) {
+        cancel.throw_if_cancelled();
+        const llama_token token = sample();
+        ++out.tokens;
+        if (llama_vocab_is_eog(vocab, token)) {
+            out.finish = "stop";
+            break;
+        }
+        const int32_t n = llama_token_to_piece(vocab, token, piece, sizeof(piece), 0, false);
+        if (n > 0) emit(reasoning.feed(utf8.feed(std::string_view(piece, static_cast<size_t>(n)))));
+        batch.n_tokens = 1;
+        batch.token[0] = token;
+        batch.pos[0] = n_past++;
+        batch.n_seq_id[0] = 1;
+        batch.seq_id[0][0] = 0;
+        batch.logits[0] = 1;
+        if (llama_decode(ctx_, batch) != 0) throw Error(ErrorCode::Model, "decode failed during generation");
+    }
+    emit(reasoning.feed(utf8.flush()));
+    emit(reasoning.flush());
+    const auto t2 = Clock::now();
+    const double prefill = std::chrono::duration<double>(t1 - t0).count();
+    const double gen = std::chrono::duration<double>(t2 - t1).count();
+    log_info("generate: {} prompt tokens ({} reused, {} images) in {:.1f} s; {} tokens in {:.1f} s ({:.1f} tok/s)",
+             prompt_tokens, reused, request.images.size(), prefill, out.tokens, gen, gen > 0 ? out.tokens / gen : 0.0);
     return out;
 }
 

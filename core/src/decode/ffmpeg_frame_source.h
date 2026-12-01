@@ -27,4 +27,9 @@ private:
     std::unique_ptr<Impl> impl_;
 };
 
+// The audio track of any audio or video file as mono float PCM at `sample_rate` Hz (empty
+// when there is none). `duration_sec` (when known) only drives progress.
+std::vector<float> decode_audio_file(const fs::path& path, int sample_rate, const ProgressCallback& on_progress,
+                                     const CancelToken& cancel, double duration_sec = 0);
+
 }  // namespace emai

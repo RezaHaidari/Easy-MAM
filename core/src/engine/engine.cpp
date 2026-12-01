@@ -15,6 +15,7 @@
 #include "index/fingerprint.h"
 #include "index/video_index.h"
 #include "pipeline/analyze_job.h"
+#include "pipeline/assist_job.h"
 #include "pipeline/image_job.h"
 #include "pipeline/index_job.h"
 #include "pipeline/query_job.h"
@@ -74,9 +75,11 @@ Engine::Engine(const EngineConfig& config, BackendRegistry registry)
       data_cache_(config.runtime.memory.index_cache_mb << 20),
       search_index_(config.runtime.memory.index_cache_mb << 20),
       index_lane_(std::make_unique<Lane>()),
-      query_lane_(std::make_unique<Lane>()) {
+      query_lane_(std::make_unique<Lane>()),
+      assist_lane_(std::make_unique<Lane>()) {
     encoder_.role = "frame_encoder";
     verifier_.role = "verifier";
+    generator_.role = "generator";
     transcriber_.role = "transcriber";
     segmenter_.role = "segmenter";
     Log::set_level(config.log_level);
@@ -100,6 +103,7 @@ Engine::~Engine() {
     }
     index_lane_.reset();  // joins after running jobs observe cancellation
     query_lane_.reset();
+    assist_lane_.reset();
 }
 
 void Engine::reconfigure(const EngineConfig& config) {
@@ -146,6 +150,7 @@ template <class F>
 void Engine::for_each_slot(F&& f) {
     f(encoder_);
     f(verifier_);
+    f(generator_);
     f(transcriber_);
     f(segmenter_);
 }
@@ -154,6 +159,7 @@ template <class F>
 void Engine::for_each_slot(F&& f) const {
     f(encoder_);
     f(verifier_);
+    f(generator_);
     f(transcriber_);
     f(segmenter_);
 }
@@ -405,6 +411,21 @@ std::shared_ptr<IVerifier> Engine::verifier_for(const EngineConfig& config) {
     return verifier.get() ? verifier : nullptr;  // the "none" backend
 }
 
+std::shared_ptr<IVerifier> Engine::generator_for(const EngineConfig& config, const Json& model) {
+    if (model.is_null()) return verifier_for(config);
+    const ModelSpec spec = load_model_spec(model, roles::kVerifier);
+    const std::string key = spec.id + "|" + path_to_utf8(spec.dir) + "|" + spec.params.dump() + "|" +
+                            std::to_string(config.runtime.llama_gpu_layers.value_or(-999));
+    {
+        // The verifier itself: share its loaded model instead of loading it twice.
+        std::lock_guard lock(models_mutex_);
+        if (verifier_.model && verifier_.key == key) return lease(verifier_);
+    }
+    auto generator = acquire<IVerifier>(generator_, key, spec, config,
+                                        [&] { return registry_.create_verifier(spec, config.runtime); });
+    return generator.get() ? generator : nullptr;
+}
+
 std::shared_ptr<ISegmenter> Engine::segmenter_for(const EngineConfig& config) {
     if (config.segmenter.is_null()) return nullptr;
     const ModelSpec spec = load_model_spec(config.segmenter, roles::kSegmenter);
@@ -442,6 +463,7 @@ JobContext Engine::make_context(const std::shared_ptr<const EngineConfig>& confi
     ctx.shot_spec = load_model_spec(config->shot_detector, roles::kShotDetector);
     ctx.shot_key = ctx.shot_spec.id + "-" + short_hash(ctx.shot_spec.params.dump());
     ctx.verifier = [this, config] { return verifier_for(*config); };
+    ctx.generator = [this, config](const Json& model) { return generator_for(*config, model); };
     ctx.transcriber = [this, config] { return transcriber_for(*config); };
     ctx.segmenter = [this, config] { return segmenter_for(*config); };
     ctx.text_cache = &text_cache_;
@@ -521,6 +543,40 @@ JobId Engine::start_image(const Json& request, EventSink sink) {
 
 JobId Engine::start_search(const Json& request, EventSink sink) {
     return enqueue(*query_lane_, request, std::move(sink), run_search_job);
+}
+
+JobId Engine::start_generate(const Json& request, EventSink sink) {
+    return enqueue(*assist_lane_, request, std::move(sink), run_generate_job);
+}
+
+JobId Engine::start_transcribe(const Json& request, std::vector<float> pcm, EventSink sink) {
+    auto samples = std::make_shared<const std::vector<float>>(std::move(pcm));
+    return enqueue(*assist_lane_, request, std::move(sink),
+                   [samples](const Json& r, const JobContext& ctx, const EventSink& emit, const CancelToken& cancel) {
+                       return run_transcribe_job(r, *samples, ctx, emit, cancel);
+                   });
+}
+
+Json Engine::assist_info() const {
+    const auto config = snapshot();
+    Json out{{"generate", nullptr}, {"transcribe", nullptr}};
+    auto spec_of = [](const Json& ref, std::string_view role) -> std::optional<ModelSpec> {
+        if (ref.is_null()) return std::nullopt;
+        try {
+            return load_model_spec(ref, role);
+        } catch (const Error& e) {
+            log_debug("assistant: {} model unusable: {}", role, e.what());
+            return std::nullopt;
+        }
+    };
+    if (auto spec = spec_of(config->verifier, roles::kVerifier); spec && spec->backend == "llama_mtmd") {
+        // llama_mtmd models always come with their vision projector.
+        out["generate"] = {{"model", spec->id}, {"vision", true}};
+    }
+    if (auto spec = spec_of(config->transcriber, roles::kTranscriber); spec && spec->backend != "none") {
+        out["transcribe"] = {{"model", spec->id}};
+    }
+    return out;
 }
 
 Json Engine::get_analysis(const Json& request) {

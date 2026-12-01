@@ -80,6 +80,17 @@ class EmaiBindings {
         int Function(ffi.Pointer<emai_engine>, ffi.Pointer<ffi.Char>, emai_event_callback, ffi.Pointer<ffi.Void>)
       >();
 
+  /// What the assistant can use, from the configuration (no model is loaded): envelope with
+  /// {"generate": {"model", "vision"} | null, "transcribe": {"model"} | null}.
+  ffi.Pointer<ffi.Char> emai_assist_info(ffi.Pointer<emai_engine> engine) {
+    return _emai_assist_info(engine);
+  }
+
+  late final _emai_assist_infoPtr =
+      _lookup<ffi.NativeFunction<ffi.Pointer<ffi.Char> Function(ffi.Pointer<emai_engine>)>>('emai_assist_info');
+  late final _emai_assist_info = _emai_assist_infoPtr
+      .asFunction<ffi.Pointer<ffi.Char> Function(ffi.Pointer<emai_engine>)>();
+
   /// Create an engine from a JSON config. Returns NULL on failure and, when
   /// `error_json` is not NULL, stores an error envelope there.
   ffi.Pointer<emai_engine> emai_engine_create(
@@ -168,6 +179,41 @@ class EmaiBindings {
       );
   late final _emai_forget = _emai_forgetPtr
       .asFunction<ffi.Pointer<ffi.Char> Function(ffi.Pointer<emai_engine>, ffi.Pointer<ffi.Char>)>();
+
+  /// Free-form generation with the language model (models.verifier: Qwen3.5, Qwen3-VL, ...).
+  /// Request {"prompt", "system", "history": [{"role": "user|assistant", "content"}],
+  /// "image": "<path>" (the model sees it before the prompt),
+  /// "json": bool (answer is a JSON object or array), "schema": {JSON Schema the answer follows},
+  /// "grammar": "<GBNF>", "max_tokens" (1024), "temperature" (0.7; <= 0 greedy), "top_p" (0.9),
+  /// "top_k" (40), "repeat_penalty" (1.05), "seed", "think": bool (let reasoning models think
+  /// first; the reasoning is not streamed), "model": <model folder or spec instead of the verifier>}.
+  /// Streams {"type": "text", "text": <next piece of the answer>} events (complete UTF-8);
+  /// the result is {"text", "tokens", "prompt_tokens", "finish": "stop|length", "model"}.
+  /// Error code "unsupported" when no language model is configured.
+  int emai_generate(
+    ffi.Pointer<emai_engine> engine,
+    ffi.Pointer<ffi.Char> request_json,
+    emai_event_callback callback,
+    ffi.Pointer<ffi.Void> user_data,
+  ) {
+    return _emai_generate(engine, request_json, callback, user_data);
+  }
+
+  late final _emai_generatePtr =
+      _lookup<
+        ffi.NativeFunction<
+          emai_job_id Function(
+            ffi.Pointer<emai_engine>,
+            ffi.Pointer<ffi.Char>,
+            emai_event_callback,
+            ffi.Pointer<ffi.Void>,
+          )
+        >
+      >('emai_generate');
+  late final _emai_generate = _emai_generatePtr
+      .asFunction<
+        int Function(ffi.Pointer<emai_engine>, ffi.Pointer<ffi.Char>, emai_event_callback, ffi.Pointer<ffi.Void>)
+      >();
 
   /// Request {"video"}; envelope with {"analysis": {...} | null}.
   ffi.Pointer<ffi.Char> emai_get_analysis(ffi.Pointer<emai_engine> engine, ffi.Pointer<ffi.Char> request_json) {
@@ -343,6 +389,48 @@ class EmaiBindings {
   );
   late final _emai_string_free = _emai_string_freePtr.asFunction<void Function(ffi.Pointer<ffi.Char>)>();
 
+  /// Speech to text with the transcriber model (models.transcriber: Whisper).
+  /// `pcm`: `n_samples` 16 kHz mono float samples in [-1, 1], copied before the call returns; or
+  /// NULL / 0 with request "audio": "<path>" (any audio or video file).
+  /// Request {"audio", "language": "auto" | ISO code}.
+  /// Result {"segments": [{"start", "end", "text"}] (seconds), "language" (detected for "auto"),
+  /// "duration_sec", "model"}. Error code "unsupported" when no speech model is configured.
+  int emai_transcribe(
+    ffi.Pointer<emai_engine> engine,
+    ffi.Pointer<ffi.Char> request_json,
+    ffi.Pointer<ffi.Float> pcm,
+    int n_samples,
+    emai_event_callback callback,
+    ffi.Pointer<ffi.Void> user_data,
+  ) {
+    return _emai_transcribe(engine, request_json, pcm, n_samples, callback, user_data);
+  }
+
+  late final _emai_transcribePtr =
+      _lookup<
+        ffi.NativeFunction<
+          emai_job_id Function(
+            ffi.Pointer<emai_engine>,
+            ffi.Pointer<ffi.Char>,
+            ffi.Pointer<ffi.Float>,
+            ffi.Int64,
+            emai_event_callback,
+            ffi.Pointer<ffi.Void>,
+          )
+        >
+      >('emai_transcribe');
+  late final _emai_transcribe = _emai_transcribePtr
+      .asFunction<
+        int Function(
+          ffi.Pointer<emai_engine>,
+          ffi.Pointer<ffi.Char>,
+          ffi.Pointer<ffi.Float>,
+          int,
+          emai_event_callback,
+          ffi.Pointer<ffi.Void>,
+        )
+      >();
+
   /// Envelope with {"report": {"ok", "checks": [...]}} for a model folder.
   ffi.Pointer<ffi.Char> emai_validate_model(ffi.Pointer<emai_engine> engine, ffi.Pointer<ffi.Char> model_dir) {
     return _emai_validate_model(engine, model_dir);
@@ -364,7 +452,7 @@ class EmaiBindings {
   late final _emai_version_info = _emai_version_infoPtr.asFunction<ffi.Pointer<ffi.Char> Function()>();
 }
 
-const int EMAI_ABI_VERSION = 6;
+const int EMAI_ABI_VERSION = 7;
 
 final class emai_engine extends ffi.Opaque {}
 

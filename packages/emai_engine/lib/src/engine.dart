@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi';
 import 'dart:isolate';
+import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 
+import 'assist.dart';
 import 'config.dart';
 import 'emai_bindings.g.dart';
 import 'errors.dart';
@@ -13,7 +15,7 @@ import 'json.dart';
 import 'library_loader.dart';
 import 'models.dart';
 
-/// A running index, query, analyze or search job.
+/// A running index, query, analyze, search, generate or transcribe job.
 ///
 /// [events] delivers progress and partial results as they happen; [result]
 /// completes with the final value, or with an [EmaiException] on error or
@@ -30,7 +32,7 @@ class EmaiJob<R> {
   void cancel() => _cancel();
 }
 
-enum _JobKind { indexVideo, query, analyze, search, image }
+enum _JobKind { indexVideo, query, analyze, search, image, generate, transcribe }
 
 class LogRecord {
   const LogRecord(this.level, this.message);
@@ -53,6 +55,12 @@ class EmaiEngine {
   bool _disposed = false;
 
   static (EmaiBindings, String)? _cached;
+  static final List<EmaiEngine> _live = [];
+
+  /// The first engine created in this process that is still alive: the app's engine, which
+  /// features outside the analysis pipeline (the assistant) share instead of loading the
+  /// same models into a second one. Null before one is created.
+  static EmaiEngine? get primary => _live.firstOrNull;
 
   static (EmaiBindings, String) _load() {
     final cached = _cached;
@@ -81,7 +89,9 @@ class EmaiEngine {
         final envelope = err.value == nullptr ? <String, dynamic>{} : asMap(jsonDecode(_take(b, err.value)));
         throw EmaiException.fromJson(asMap(envelope['error']));
       }
-      return EmaiEngine._(b, handle, path);
+      final engine = EmaiEngine._(b, handle, path);
+      _live.add(engine);
+      return engine;
     });
   }
 
@@ -125,6 +135,7 @@ class EmaiEngine {
           'forget' => b.emai_forget(handle, a),
           'trim' => b.emai_engine_trim(handle, int.parse(arg)),
           'memory' => b.emai_memory_info(handle),
+          'assist' => b.emai_assist_info(handle),
           _ => b.emai_list_backends(handle),
         });
       });
@@ -190,6 +201,9 @@ class EmaiEngine {
     _bindings.emai_engine_set_paused(_handle, paused ? 1 : 0);
   }
 
+  /// Which language and speech models the assistant can use (nothing is loaded to find out).
+  Future<AssistInfo> assistInfo() async => AssistInfo.fromJson(await _call('assist', ''));
+
   /// Replace the configuration; running jobs keep their snapshot.
   Future<void> reconfigure(EngineConfig config) => _call('reconfigure', jsonEncode(config.toJson()));
 
@@ -212,7 +226,53 @@ class EmaiEngine {
   EmaiJob<SearchResult> search(SearchRequest request) =>
       _startJob(jsonEncode(request.toJson()), _JobKind.search, (j) => SearchResult.fromJson(j));
 
-  EmaiJob<R> _startJob<R>(String requestJson, _JobKind kind, R Function(JsonMap) parse) {
+  // ---- assistant ------------------------------------------------------------------------------
+  /// Free-form generation with the local language model; streams [TextEvent]s. Fails with
+  /// code `unsupported` when no language model is configured.
+  EmaiJob<GenerateResult> generateJob(GenerateRequest request) =>
+      _startJob(jsonEncode(request.toJson()), _JobKind.generate, (j) => GenerateResult.fromJson(j));
+
+  /// The answer to [request] as it is written, piece by piece. Cancelling the subscription
+  /// stops the generation; errors arrive as [EmaiException]s.
+  Stream<String> generate(GenerateRequest request) {
+    EmaiJob<GenerateResult>? job;
+    late final StreamController<String> controller;
+    controller = StreamController<String>(
+      onListen: () {
+        final j = job = generateJob(request);
+        j.events.listen((e) {
+          if (e is TextEvent) controller.add(e.text);
+        });
+        j.result.then(
+          (_) => controller.close(),
+          onError: (Object e, StackTrace s) {
+            controller.addError(e, s);
+            controller.close();
+          },
+        );
+      },
+      onCancel: () => job?.cancel(),
+    );
+    return controller.stream;
+  }
+
+  /// Speech to text with the local speech model, from [pcm] (16 kHz mono samples in -1..1) or
+  /// the audio track of the file at [audioPath]. [language] is an ISO code or `auto`.
+  EmaiJob<Transcript> transcribeJob({Float32List? pcm, String? audioPath, String language = 'auto'}) {
+    if (pcm == null && audioPath == null) throw ArgumentError('pass pcm or audioPath');
+    return _startJob(
+      jsonEncode({'language': language, 'audio': ?audioPath}),
+      _JobKind.transcribe,
+      (j) => Transcript.fromJson(j),
+      pcm: pcm,
+    );
+  }
+
+  /// The segments of [transcribeJob].
+  Future<List<TranscriptSegment>> transcribe({Float32List? pcm, String? audioPath, String language = 'auto'}) async =>
+      (await transcribeJob(pcm: pcm, audioPath: audioPath, language: language).result).segments;
+
+  EmaiJob<R> _startJob<R>(String requestJson, _JobKind kind, R Function(JsonMap) parse, {Float32List? pcm}) {
     _checkAlive();
     final controller = StreamController<EngineEvent>();
     final completer = Completer<R>();
@@ -249,6 +309,8 @@ class EmaiEngine {
         _JobKind.analyze => _bindings.emai_analyze_video(_handle, req, cb, nullptr),
         _JobKind.search => _bindings.emai_search(_handle, req, cb, nullptr),
         _JobKind.image => _bindings.emai_analyze_image(_handle, req, cb, nullptr),
+        _JobKind.generate => _bindings.emai_generate(_handle, req, cb, nullptr),
+        _JobKind.transcribe => _bindings.emai_transcribe(_handle, req, _samples(pcm, arena), pcm?.length ?? 0, cb, nullptr),
       };
     });
     return EmaiJob._(id, controller.stream, completer.future, () {
@@ -260,6 +322,7 @@ class EmaiEngine {
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
+    _live.remove(this);
     final address = _handle.address;
     final libraryPath = _libraryPath;
     await Isolate.run(() {
@@ -272,6 +335,14 @@ class EmaiEngine {
   }
 
   static Pointer<Char> _cstr(String s, Arena arena) => s.toNativeUtf8(allocator: arena).cast<Char>();
+
+  // Native copy of the samples; the core copies them again before the call returns.
+  static Pointer<Float> _samples(Float32List? pcm, Arena arena) {
+    if (pcm == null || pcm.isEmpty) return nullptr;
+    final p = arena<Float>(pcm.length);
+    p.asTypedList(pcm.length).setAll(0, pcm);
+    return p;
+  }
 
   static String _take(EmaiBindings b, Pointer<Char> p) {
     if (p == nullptr) return '';
