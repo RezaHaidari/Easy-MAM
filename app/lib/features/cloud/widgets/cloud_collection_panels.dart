@@ -119,7 +119,7 @@ class _CollectionPanelState extends ConsumerState<CollectionPanel> {
                 [if (f.format.isNotEmpty) f.format, if (f.size > 0) formatBytes(f.size)].join(' · '),
                 style: MamType.mono(size: MamType.xs, color: c.fgFaint),
               ),
-              onTap: () => unawaited(context.push('/cloud/asset/${f.id}', extra: f)),
+              onTap: () => unawaited(context.push('/asset?id=${f.id}', extra: f)),
             ),
           ),
         if (cues.isNotEmpty) ...[
@@ -245,7 +245,7 @@ class _VersionsPanelState extends ConsumerState<VersionsPanel> {
             ].join(' · '),
             style: MamType.mono(size: MamType.xs, color: c.fgFaint),
           ),
-          onTap: current ? null : () => unawaited(context.push('/cloud/asset/${v.id}', extra: v)),
+          onTap: current ? null : () => unawaited(context.push('/asset?id=${v.id}', extra: v)),
         );
       },
     );

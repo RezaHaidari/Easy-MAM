@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
 import '../layout/breakpoints.dart';
-import '../layout/desktop_shell.dart' show ShellChrome;
+import '../layout/app_frame.dart' show ShellChrome;
 
 /// Title row used at the top of every page. In Mac and iPad windows (with the toolbar and
 /// the sidebar) and on iPhones (with the tab bar), which already say where you are, only

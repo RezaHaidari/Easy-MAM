@@ -169,7 +169,7 @@ class CloudFolderActions {
     ref.invalidate(cloudBinsProvider);
     if (done && b.id == currentBin && context.mounted) {
       final parent = b.parentId;
-      parent != null && parent > 0 ? open(CloudBin(id: parent, name: '')) : context.go('/cloud');
+      parent != null && parent > 0 ? open(CloudBin(id: parent, name: '')) : context.go('/library');
     }
   }
 

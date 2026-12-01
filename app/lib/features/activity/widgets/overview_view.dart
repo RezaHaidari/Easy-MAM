@@ -572,7 +572,7 @@ class _CloudCard extends ConsumerWidget {
           children: [
             Text(l10n.overviewCloudSignedOutText, style: theme.textTheme.bodySmall),
             const SizedBox(height: Gap.md),
-            FilledButton.tonal(onPressed: () => context.go('/cloud'), child: Text(l10n.cloudSignIn)),
+            FilledButton.tonal(onPressed: () => context.go('/library'), child: Text(l10n.cloudSignIn)),
           ],
         ),
       );
@@ -583,7 +583,7 @@ class _CloudCard extends ConsumerWidget {
     return _Panel(
       title: l10n.overviewCloud,
       icon: Icons.cloud_outlined,
-      trailing: TextButton(onPressed: () => context.push('/cloud/uploads'), child: Text(l10n.overviewUploadsOpen)),
+      trailing: TextButton(onPressed: () => context.push('/uploads'), child: Text(l10n.overviewUploadsOpen)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

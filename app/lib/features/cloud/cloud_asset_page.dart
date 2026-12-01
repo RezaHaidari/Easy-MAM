@@ -159,7 +159,7 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
     }
   }
 
-  void _back() => context.canPop() ? context.pop() : context.go('/cloud');
+  void _back() => context.canPop() ? context.pop() : context.go('/library');
 
   /// Esc returns to the results (not while typing, with a dialog or menu open, nor with the
   /// mark form open); with the logging bar open it closes that instead.
@@ -213,7 +213,7 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
   void _openLocal() {
     final id = _localId;
     final item = id == null ? null : ref.read(libraryProvider).store.get(id);
-    if (item != null) unawaited(context.push(item.isImage ? '/image/${item.id}' : '/video/${item.id}'));
+    if (item != null) unawaited(context.push(item.isImage ? '/local/image/${item.id}' : '/local/video/${item.id}'));
   }
 
   Future<void> _download(_Download kind) async {
@@ -626,7 +626,7 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
       asset: asset,
       folder: _folder,
       onBack: _back,
-      onFolder: () => context.go('/cloud'),
+      onFolder: () => context.go('/library'),
       shareMenu: _shareMenu,
       downloadMenu: _downloadMenu,
       moreMenu: _moreMenu,

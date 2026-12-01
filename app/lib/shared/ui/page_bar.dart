@@ -131,7 +131,7 @@ class _StripTabState extends State<_StripTab> {
         child: GestureDetector(
           onTap: widget.onTap,
           child: Container(
-            height: isDesktopPlatform ? 22 : 30,
+            height: usesDesktopSizes ? 22 : 30,
             padding: const EdgeInsets.symmetric(horizontal: 10),
             alignment: Alignment.center,
             decoration: BoxDecoration(

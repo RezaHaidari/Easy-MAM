@@ -53,7 +53,7 @@ class CloudSettings extends ConsumerWidget {
             description: l10n.cloudWelcomeText,
             keywords: const ['account', 'login', 'sign in', 'register', 'cloud'],
             control: FilledButton(
-              onPressed: state.busy ? null : () => context.go('/cloud'),
+              onPressed: state.busy ? null : () => context.go('/library'),
               child: Text(l10n.cloudSignIn),
             ),
           ),

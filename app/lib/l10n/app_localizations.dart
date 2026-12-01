@@ -1579,6 +1579,120 @@ abstract class AppLocalizations {
   /// **'Search'**
   String get navSearch;
 
+  /// No description provided for @navFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find'**
+  String get navFind;
+
+  /// No description provided for @navBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse'**
+  String get navBrowse;
+
+  /// No description provided for @navTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get navTimeline;
+
+  /// No description provided for @navPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get navPeople;
+
+  /// No description provided for @navMain.
+  ///
+  /// In en, this message translates to:
+  /// **'Main'**
+  String get navMain;
+
+  /// No description provided for @navRailTip.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} · {shortcut}'**
+  String navRailTip(String label, String shortcut);
+
+  /// No description provided for @connectAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect AI'**
+  String get connectAi;
+
+  /// No description provided for @navHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get navHelp;
+
+  /// No description provided for @contactSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact sheet'**
+  String get contactSheetTitle;
+
+  /// No description provided for @publicShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with you'**
+  String get publicShareTitle;
+
+  /// No description provided for @pageNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'This page is being brought over from the web app.'**
+  String get pageNotReady;
+
+  /// No description provided for @findStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you looking for?'**
+  String get findStartTitle;
+
+  /// No description provided for @workStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What should we work on?'**
+  String get workStartTitle;
+
+  /// No description provided for @findTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Find'**
+  String get findTab;
+
+  /// No description provided for @workTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get workTab;
+
+  /// No description provided for @findTabHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search and explore your media'**
+  String get findTabHint;
+
+  /// No description provided for @workTabHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag, mark, trim, cut, move and more'**
+  String get workTabHint;
+
+  /// No description provided for @findOrWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Find or work'**
+  String get findOrWork;
+
+  /// No description provided for @connectAiTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your AI assistant: ChatGPT, Claude, Gemini'**
+  String get connectAiTip;
+
   /// No description provided for @navSettings.
   ///
   /// In en, this message translates to:
@@ -4302,6 +4416,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get close;
+
+  /// No description provided for @ratingNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not rated'**
+  String get ratingNone;
+
+  /// No description provided for @ratingOf5.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated {n} of 5'**
+  String ratingOf5(int n);
+
+  /// No description provided for @ratingStars.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 star} other{{n} stars}}'**
+  String ratingStars(int n);
+
+  /// No description provided for @labelRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get labelRed;
+
+  /// No description provided for @labelOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get labelOrange;
+
+  /// No description provided for @labelYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get labelYellow;
+
+  /// No description provided for @labelGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get labelGreen;
+
+  /// No description provided for @labelBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get labelBlue;
+
+  /// No description provided for @labelPurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get labelPurple;
+
+  /// No description provided for @labelGrey.
+  ///
+  /// In en, this message translates to:
+  /// **'Grey'**
+  String get labelGrey;
 
   /// No description provided for @done.
   ///

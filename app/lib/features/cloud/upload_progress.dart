@@ -265,7 +265,7 @@ class _UploadStripState extends ConsumerState<UploadStrip> {
               ),
               const Spacer(),
               GestureDetector(
-                onTap: () => unawaited(context.push('/cloud/uploads')),
+                onTap: () => unawaited(context.push('/uploads')),
                 child: Text(
                   l10n.pgUpAll,
                   style: TextStyle(fontSize: MamType.xs, color: c.accent),
@@ -381,7 +381,7 @@ class _UploadTrayState extends ConsumerState<UploadTray> {
       for (final u in uploads)
         if (!_hidden.contains(u.id)) u,
     ];
-    if (listed.isEmpty || widget.location.startsWith('/cloud/uploads')) return const SizedBox.shrink();
+    if (listed.isEmpty || widget.location.startsWith('/uploads')) return const SizedBox.shrink();
     final active = [
       for (final u in listed)
         if (isUploadActive(u) || u.stage == UploadStage.paused) u,
@@ -510,7 +510,7 @@ class _UploadTrayState extends ConsumerState<UploadTray> {
                   children: [
                     Flexible(
                       child: GestureDetector(
-                        onTap: () => unawaited(context.push('/cloud/uploads')),
+                        onTap: () => unawaited(context.push('/uploads')),
                         child: Text(
                           l10n.pgUpViewAll,
                           maxLines: 1,
@@ -592,7 +592,7 @@ class _TrayRow extends StatelessWidget {
                       Text('  ·  ', style: note),
                       Flexible(
                         child: GestureDetector(
-                          onTap: () => context.go('/cloud'),
+                          onTap: () => context.go('/library'),
                           child: Tooltip(
                             message: context.l10n.pgUpOpenFolder(u.binName),
                             child: Row(

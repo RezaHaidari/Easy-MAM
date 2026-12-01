@@ -109,7 +109,7 @@ class _MamInputState extends State<MamInput> {
   @override
   Widget build(BuildContext context) {
     final c = context.mam;
-    final desktop = isDesktopPlatform;
+    final desktop = usesDesktopSizes;
     final multiline = widget.maxLines != 1;
     final size = widget.fontSize ?? (desktop ? MamType.sm : 16);
     final style = (widget.mono ? MamType.mono(size: size) : TextStyle(fontSize: size)).copyWith(
@@ -256,7 +256,7 @@ class MamFormSelect<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.mam;
-    final desktop = isDesktopPlatform;
+    final desktop = usesDesktopSizes;
     final current = options.where((o) => o.value == value).firstOrNull;
     final usable = enabled && options.any((o) => o.enabled);
     return Semantics(
@@ -311,7 +311,7 @@ class MamCheckbox extends StatelessWidget {
     final c = context.mam;
     final on = value != false;
     final enabled = onChanged != null;
-    final size = isDesktopPlatform ? 14.0 : 20.0;
+    final size = usesDesktopSizes ? 14.0 : 20.0;
     final box = Container(
       width: size,
       height: size,

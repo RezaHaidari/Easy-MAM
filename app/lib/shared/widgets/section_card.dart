@@ -47,11 +47,11 @@ class SectionCard extends StatelessWidget {
     final c = context.mam;
     final rows = [
       for (var i = 0; i < children.length; i++) ...[
-        if (i > 0) Divider(indent: Gap.lg, endIndent: isDesktopPlatform ? Gap.lg : 0, color: c.line),
+        if (i > 0) Divider(indent: Gap.lg, endIndent: usesDesktopSizes ? Gap.lg : 0, color: c.line),
         children[i],
       ],
     ];
-    if (!isDesktopPlatform) {
+    if (!usesDesktopSizes) {
       // iOS: an inset grouped list, the heading above it and the explanation under it.
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -154,7 +154,7 @@ class SettingRow extends StatelessWidget {
         Text(
           title,
           style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: isDesktopPlatform ? FontWeight.w500 : FontWeight.w400,
+            fontWeight: usesDesktopSizes ? FontWeight.w500 : FontWeight.w400,
           ),
         ),
         if (description != null)
@@ -165,7 +165,7 @@ class SettingRow extends StatelessWidget {
       ],
     );
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: Gap.lg, vertical: isDesktopPlatform ? 10 : Gap.md),
+      padding: EdgeInsets.symmetric(horizontal: Gap.lg, vertical: usesDesktopSizes ? 10 : Gap.md),
       child: LayoutBuilder(
         builder: (context, c) => c.maxWidth < stackBelow
             ? Column(

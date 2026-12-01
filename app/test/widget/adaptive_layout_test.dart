@@ -1,6 +1,8 @@
 import 'package:easy_mam/app/app.dart';
 import 'package:flutter/foundation.dart';
-import 'package:easy_mam/shared/layout/desktop_shell.dart';
+import 'package:easy_mam/shared/layout/app_frame.dart';
+import 'package:easy_mam/shared/layout/bottom_tabs.dart';
+import 'package:easy_mam/shared/layout/nav_rail.dart';
 import 'package:easy_mam/shared/ui/ui.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,7 +15,7 @@ import 'app_flow_test.dart' show settle;
 import 'image_flow_test.dart' show sampleImage;
 
 /// Every page on phones and tablets (as on iOS): nothing overflows, and the navigation
-/// matches the width (bottom bar on phones, rail on tablets).
+/// follows the web's widths (bottom tabs under 768 pt, the rail from 768 pt).
 void main() {
   const sizes = {
     'iPhone portrait': Size(393, 852),
@@ -22,7 +24,7 @@ void main() {
     'iPad portrait': Size(834, 1194),
     'iPad landscape': Size(1194, 834),
   };
-  const routes = ['/', '/search', '/models', '/activity', '/settings', '/video/v1', '/image/i1'];
+  const routes = ['/local', '/search', '/local/models', '/activity', '/settings', '/local/video/v1', '/local/image/i1'];
 
   for (final MapEntry(key: name, value: size) in sizes.entries) {
     testWidgets('every page fits an $name', (tester) async {
@@ -55,17 +57,14 @@ void main() {
         final error = tester.takeException();
         if (error is FlutterError) debugPrint(error.toStringDeep());
         expect(error, isNull, reason: '$route on an $name');
-        final phone = size.shortestSide < 600;
-        final detail = route.startsWith('/video') || route.startsWith('/image');
-        expect(find.byType(CupertinoTabBar), phone && !detail ? findsOneWidget : findsNothing, reason: route);
-        // A phone on its side gives videos and images the whole screen; tablets get the
-        // sidebar window.
+        final phoneWidth = size.width < 768;
+        final detail = route.startsWith('/local/video') || route.startsWith('/local/image');
+        // A phone on its side gives videos and images the whole screen.
         final sideways = size.shortestSide < 600 && size.width > size.height;
-        expect(
-          find.byType(DesktopShell),
-          size.shortestSide < 600 || (sideways && detail) ? findsNothing : findsOneWidget,
-          reason: route,
-        );
+        final framed = !(sideways && detail);
+        expect(find.byType(AppFrame), framed ? findsOneWidget : findsNothing, reason: route);
+        expect(find.byType(BottomTabs), framed && phoneWidth ? findsOneWidget : findsNothing, reason: route);
+        expect(find.byType(NavRail), framed && !phoneWidth ? findsOneWidget : findsNothing, reason: route);
       }
       await tester.pumpWidget(const SizedBox());
       debugDefaultTargetPlatformOverride = null;
@@ -95,12 +94,12 @@ void main() {
       await settle(tester, steps: 10);
     }
 
-    await open('/video/v1');
+    await open('/local/video/v1');
     expect(find.byType(PhonePlayer), findsOneWidget);
     for (final tab in ['Search', 'Script', 'Transcript', 'Keywords', 'On screen', 'People']) {
       // Tabs that do not fit are under "More".
       if (find.text(tab).evaluate().isEmpty) {
-        await tester.tap(find.text('More'));
+        await tester.tap(find.text('More').first);
         await settle(tester, steps: 25);
       }
       await tester.tap(find.text(tab).last);
@@ -124,7 +123,7 @@ void main() {
     expect(find.byType(MamTabs), findsOneWidget);
     expect(tester.takeException(), isNull, reason: 'full screen');
 
-    await open('/image/i1');
+    await open('/local/image/i1');
     final sheet = find.byType(DraggableScrollableSheet);
     expect(sheet, findsOneWidget);
     await tester.drag(find.byType(SingleChildScrollView).first, const Offset(0, -400));

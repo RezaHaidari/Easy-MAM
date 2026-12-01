@@ -138,7 +138,7 @@ class ExportJobsView extends ConsumerWidget {
           MamMenuItem(
             label: l10n.pgExpOpenAsset,
             icon: LucideIcons.externalLink,
-            onSelect: () => unawaited(context.push('/cloud/asset/${e.savedAssetId}')),
+            onSelect: () => unawaited(context.push('/asset?id=${e.savedAssetId}')),
           ),
         MamMenuItem(
           label: l10n.pgExpRefresh,

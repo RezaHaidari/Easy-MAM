@@ -100,7 +100,7 @@ class _MamButtonState extends State<MamButton> {
     final c = context.mam;
     final enabled = widget.onPressed != null;
     final iconOnly = widget.label == null;
-    final desktop = isDesktopPlatform;
+    final desktop = usesDesktopSizes;
     final hover = enabled && _hover;
 
     late Color bg;
@@ -278,7 +278,7 @@ class MamSplitButton extends StatelessWidget {
   Widget _label(BuildContext context) {
     final c = context.mam;
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: isDesktopPlatform ? 10 : 14),
+      padding: EdgeInsets.symmetric(horizontal: usesDesktopSizes ? 10 : 14),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -287,7 +287,7 @@ class MamSplitButton extends StatelessWidget {
             label,
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
               color: c.primaryFg,
-              fontSize: isDesktopPlatform ? 12 : MamType.base,
+              fontSize: usesDesktopSizes ? 12 : MamType.base,
               fontWeight: FontWeight.w500,
             ),
           ),

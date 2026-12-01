@@ -657,7 +657,7 @@ class _MamPageGridState<T> extends State<MamPageGrid<T>> {
     final selectedCount = _sel.length;
 
     final toolbar = Container(
-      height: isDesktopPlatform ? 32 : 44,
+      height: usesDesktopSizes ? 32 : 44,
       padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(
         color: c.surface1,

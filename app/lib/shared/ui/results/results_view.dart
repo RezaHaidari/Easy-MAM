@@ -1247,7 +1247,7 @@ class _Toolbar extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width;
     final partial = sort != ResultsSort.relevance && loaded < total;
     return Container(
-      height: isDesktopPlatform ? 40 : 44,
+      height: usesDesktopSizes ? 40 : 44,
       padding: EdgeInsets.symmetric(horizontal: width >= 768 ? 16 : 12),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: c.line)),

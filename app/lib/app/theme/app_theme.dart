@@ -12,7 +12,7 @@ abstract final class AppTheme {
   static ThemeData dark() => build(MamColors.dark);
 
   static ThemeData build(MamColors c) {
-    final desktop = isDesktopPlatform;
+    final desktop = usesDesktopSizes;
     final brightness = c.brightness;
     final scheme = ColorScheme.fromSeed(seedColor: c.accent, brightness: brightness).copyWith(
       primary: c.accent,

@@ -794,7 +794,7 @@ class _FoldersSection extends ConsumerWidget {
 
     return _Section(
       title: l10n.searchFolders,
-      action: _MoreLink(label: l10n.searchOpenLibrary, onTap: () => context.go('/cloud')),
+      action: _MoreLink(label: l10n.searchOpenLibrary, onTap: () => context.go('/library')),
       child: roots.isLoading && pinned.isEmpty
           ? const SizedBox(height: 44, child: Center(child: CircularProgressIndicator(strokeWidth: 2)))
           : Column(
@@ -858,7 +858,7 @@ class _FolderTileState extends ConsumerState<_FolderTile> {
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
       child: GestureDetector(
-        onTap: () => context.go('/cloud?bin=${widget.id}'),
+        onTap: () => context.go('/library?bin=${widget.id}'),
         child: Container(
           height: 44,
           padding: const EdgeInsets.only(left: 12, right: 6),
@@ -1037,7 +1037,7 @@ class _YourMediaSection extends ConsumerWidget {
                 style: TextStyle(fontSize: MamType.sm, color: context.mam.fgFaint),
               ),
             )
-          : _MoreLink(label: l10n.searchAllFavorites, onTap: () => context.go('/cloud/favorites')),
+          : _MoreLink(label: l10n.searchAllFavorites, onTap: () => context.go('/saved')),
       child: list.isEmpty
           ? _Hint(icon: LucideIcons.star, text: tab == 'favorites' ? l10n.searchStarHint : l10n.searchOpenedHint)
           : LayoutBuilder(
@@ -1092,7 +1092,7 @@ class _MediaTileState extends ConsumerState<_MediaTile> {
         child: GestureDetector(
           onTap: () {
             ref.read(searchLibraryProvider.notifier).opened(a);
-            unawaited(context.push('/cloud/asset/${a.id}', extra: a));
+            unawaited(context.push('/asset?id=${a.id}', extra: a));
           },
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1530,7 +1530,7 @@ class _ContinueRows extends ConsumerWidget {
         for (final r in recent.take(limit))
           _Row(
             height: 54,
-            onTap: () => unawaited(context.push('/cloud/asset/${r.asset.id}', extra: r.asset)),
+            onTap: () => unawaited(context.push('/asset?id=${r.asset.id}', extra: r.asset)),
             child: Row(
               children: [
                 SizedBox(
@@ -2054,7 +2054,7 @@ class _NewsroomHomeState extends ConsumerState<_NewsroomHome> {
                                 final a = latest.value![i];
                                 return _Row(
                                   height: 38,
-                                  onTap: () => unawaited(context.push('/cloud/asset/${a.id}', extra: a)),
+                                  onTap: () => unawaited(context.push('/asset?id=${a.id}', extra: a)),
                                   child: Row(
                                     children: [
                                       SizedBox(

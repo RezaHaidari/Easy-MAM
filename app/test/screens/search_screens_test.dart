@@ -161,7 +161,7 @@ void main() {
               key: key,
               child: ProviderScope(
                 overrides: h.overrides(),
-                child: const EasyMamApp(initialLocation: '/cloud'),
+                child: const EasyMamApp(initialLocation: '/library'),
               ),
             ),
           );

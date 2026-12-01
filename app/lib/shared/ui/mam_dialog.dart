@@ -69,7 +69,7 @@ class MamDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.mam;
     final theme = Theme.of(context);
-    final sheet = !isDesktopPlatform;
+    final sheet = !usesDesktopSizes;
     final close = onClose ?? () => Navigator.maybePop(context);
     final header = Container(
       height: sheet ? 52 : 40,
@@ -198,7 +198,8 @@ class _CloseButtonState extends State<_CloseButton> {
 
 /// Shows [dialog]: centred over the window on desktops, as a sheet from the bottom on iOS.
 Future<T?> showMamDialog<T>(BuildContext context, {required WidgetBuilder builder}) {
-  if (!isDesktopPlatform) {
+  // The web's phone layout (under 768 px) shows every dialog full-screen: here an iOS sheet.
+  if (MamLayout.phone) {
     return showModalBottomSheet<T>(
       context: context,
       // Over everything, the tab bar and the upload tray included.

@@ -520,7 +520,7 @@ class _MatchResultsState extends ConsumerState<MatchResults> {
     final twoUp = origin != null && !phone;
     void select(MatchedAsset a, [MatchSegment? s]) => setState(() => _pick = (a.asset.id, (s ?? a.segments.first).key));
     void open(double at) =>
-        unawaited(context.push('/cloud/asset/${current.asset.id}?t=${at.toStringAsFixed(3)}', extra: current.asset));
+        unawaited(context.push('/asset?id=${current.asset.id}&t=${at.toStringAsFixed(3)}', extra: current.asset));
 
     final aside = Container(
       width: phone ? null : 320,
@@ -707,7 +707,7 @@ class _MatchResultsState extends ConsumerState<MatchResults> {
                         label: l10n.searchShowInFolder,
                         size: MamButtonSize.sm,
                         variant: MamButtonVariant.ghost,
-                        onPressed: () => context.go('/cloud?bin=${current.asset.binId}'),
+                        onPressed: () => context.go('/library?bin=${current.asset.binId}'),
                       ),
                     MamButton(
                       icon: LucideIcons.bookmark,

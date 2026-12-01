@@ -120,7 +120,7 @@ void main() {
 
   testWidgets('selecting a keyword highlights the matching object; search hits open it selected', (tester) async {
     final h = TestHarness(videos: [sampleImage()]);
-    await pumpApp(tester, h, location: '/image/i1');
+    await pumpApp(tester, h, location: '/local/image/i1');
     unawaited(containerOf(tester).read(libraryProvider.notifier).analyze('i1'));
     await settle(tester, steps: 30);
     expect(find.text('Keywords'), findsWidgets);
@@ -139,10 +139,11 @@ void main() {
     expect(painter().selected, isEmpty);
 
     // Opening from a search result pre-selects the matched object.
-    GoRouter.of(tester.element(find.byType(ImagePage))).go('/');
+    GoRouter.of(tester.element(find.byType(ImagePage))).go('/local');
     await tester.pump();
-    GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/image/i1?select=objects-2');
-    await settle(tester, steps: 10);
+    GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/local/image/i1?select=objects-2');
+    // (Detail pages slide in on phones and tablets: let the page before go.)
+    await settle(tester, steps: 40);
     expect(tester.widget<ImagePage>(find.byType(ImagePage)).select, 'objects-2');
     expect(painter().selected, {'objects-2'});
   });

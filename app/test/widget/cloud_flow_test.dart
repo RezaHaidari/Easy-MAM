@@ -131,14 +131,14 @@ void main() {
     await frames(tester);
 
     // Uploads page: the finished upload and where it went.
-    unawaited(GoRouter.of(tester.element(find.text('beach.mp4').first)).push('/cloud/uploads'));
+    unawaited(GoRouter.of(tester.element(find.text('beach.mp4').first)).push('/uploads'));
     await frames(tester);
     expect(find.text('Uploads'), findsWidgets);
     expect(find.text('Done'), findsOneWidget);
     expect(find.text(CloudUploads.defaultBin), findsWidgets);
 
     // Settings: the account, its project and storage.
-    GoRouter.of(tester.element(find.text('Uploads').first)).go('/settings');
+    GoRouter.of(tester.element(find.text('Uploads').first)).go('/settings/license');
     await frames(tester);
     // ignore: avoid_print
     // Plan & billing first, as on the web: the plan, storage and seats, the license.

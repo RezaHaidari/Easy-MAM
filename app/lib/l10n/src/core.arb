@@ -1,0 +1,5813 @@
+{
+  "@@locale": "en",
+  "aboutDescription": "Offline AI video tagging",
+  "active": "Active",
+  "activityAllSteps": "All steps",
+  "activityBack": "All processes",
+  "activityClear": "Clear",
+  "activityClearHistory": "Clear history",
+  "activityClearHistoryBody": "Finished processes and their logs are removed. Running processes are kept.",
+  "activityClearHistoryTitle": "Clear the activity history?",
+  "activityCopyLog": "Copy log",
+  "activityCopyReport": "Copy report",
+  "activityDetailedLogs": "Detailed logs",
+  "activityDetailedLogsTooltip": "Also record the engine's debug messages. Turn on while investigating a problem.",
+  "activityEmptyBody": "Add a photo or video, or search. Each task appears here with its steps and messages.",
+  "activityEmptyTitle": "Nothing here yet",
+  "activityEngineLogEmpty": "The engine has not logged anything yet.",
+  "activityEngineLogSearch": "Filter messages",
+  "activityErrors": "{count, plural, =1{1 error} other{{count} errors}}",
+  "@activityErrors": {
+    "description": "Error count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityFilterAll": "All",
+  "activityFilterIndexing": "Indexing",
+  "activityFilterModels": "Models",
+  "activityFilterProblems": "Problems",
+  "activityFilterRunning": "Running",
+  "activityFilterScript": "Script",
+  "activityFilterSearch": "Search",
+  "activityFollow": "Follow new lines",
+  "activityGroupEarlier": "Earlier",
+  "activityGroupRunning": "Running now",
+  "activityGroupToday": "Today",
+  "activityGroupYesterday": "Yesterday",
+  "activityKindAnalyze": "Writing script",
+  "activityKindDownload": "Model download",
+  "activityKindImage": "Image analysis",
+  "activityKindIndex": "Indexing",
+  "activityKindQuery": "Search in video",
+  "activityKindSearch": "Library search",
+  "activityKindValidate": "Model check",
+  "activityLevelAll": "All",
+  "activityLevelInfo": "Info and above",
+  "activityLevelProblems": "Warnings and errors",
+  "activityLines": "{count, plural, =1{1 line} other{{count} lines}}",
+  "@activityLines": {
+    "description": "Number of log lines",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityLogCopied": "Log copied",
+  "activityLogTitle": "Log",
+  "activityNoLogLines": "No messages for this filter.",
+  "activityNoMatches": "No processes match this filter",
+  "activityOpenFolder": "Open log folder",
+  "activityReportCopied": "Report copied. Paste it when asking for help.",
+  "activityRunningFor": "running for {duration}",
+  "@activityRunningFor": {
+    "description": "Elapsed time of a running process",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "activitySelectHint": "Select a process to see its steps and log.",
+  "activitySettingsTitle": "Settings used",
+  "activityShowAllLog": "Show all messages",
+  "activityShowStepLog": "{count, plural, =1{Show its message} other{Show its {count} messages}}",
+  "@activityShowStepLog": {
+    "description": "Filter the log to one step",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityStalledBody": "\"{step}\" has not reported progress for a while. It may simply be slow on this device; the log below shows what it is doing.",
+  "@activityStalledBody": {
+    "description": "Explains a stalled step",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "activityStalledTitle": "No progress for {duration}",
+  "@activityStalledTitle": {
+    "description": "A running step has not moved",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "activityStartedAt": "Started {time}",
+  "@activityStartedAt": {
+    "description": "When a process started",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "activityStatusCancelled": "Cancelled",
+  "activityStatusFailed": "Failed",
+  "activityStatusRunning": "Running",
+  "activityStatusSucceeded": "Completed",
+  "activityStepsTitle": "Steps",
+  "activitySubtitle": "Every task the app runs, step by step. Pick one to see what happened and why.",
+  "activitySuggestion": "What to try",
+  "activityTabEngineLog": "Engine log",
+  "activityTabProcesses": "Processes",
+  "activityTook": "took {duration}",
+  "@activityTook": {
+    "description": "Duration of a finished process",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "activityViewForVideo": "History",
+  "activityWarnings": "{count, plural, =1{1 warning} other{{count} warnings}}",
+  "@activityWarnings": {
+    "description": "Warning count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityWhatWentWrong": "What went wrong",
+  "addFolderConfirm": "Add model",
+  "addFromFolder": "Add from folder",
+  "addMedia": "Add",
+  "addedItems": "{count, plural, =1{Added 1 item} other{Added {count} items}}",
+  "@addedItems": {
+    "description": "Import finished",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addingItems": "Adding {done} of {total}…",
+  "@addingItems": {
+    "description": "Import progress",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "analysisFailed": "Analysis failed: {message}",
+  "@analysisFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "analyze": "Analyze",
+  "analyzeImage": "Analyze image",
+  "analyzeImageWith": "Analyze · {depth}",
+  "@analyzeImageWith": {
+    "description": "Card menu",
+    "placeholders": {
+      "depth": {
+        "type": "String"
+      }
+    }
+  },
+  "analyzeWith": "Write script · {depth}",
+  "@analyzeWith": {
+    "placeholders": {
+      "depth": {
+        "type": "String"
+      }
+    }
+  },
+  "analyzedAtDepth": "Current script was written at {depth} depth",
+  "@analyzedAtDepth": {
+    "placeholders": {
+      "depth": {
+        "type": "String"
+      }
+    }
+  },
+  "appTitle": "Easy MAM AI",
+  "back": "Back",
+  "boxOnly": "box",
+  "cacheCleared": "Analysis cache cleared",
+  "cancel": "Cancel",
+  "cancelAnalysis": "Stop writing script",
+  "cancelIndexing": "Cancel indexing",
+  "cancelled": "Cancelled",
+  "clear": "Clear",
+  "clearCache": "Clear analysis cache",
+  "clearCacheBody": "Indexes are rebuilt the next time you search a video. Your searches are kept.",
+  "clearCacheDescription": "Deletes frame indexes. Videos will be re-indexed when searched.",
+  "clearCacheTitle": "Clear the analysis cache?",
+  "clearSelection": "{count, plural, =1{Clear selection} other{Clear selection ({count})}}",
+  "@clearSelection": {
+    "description": "Clear selected objects",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "computeDevice": "Compute device",
+  "computeDeviceDescription": "Used by the frame encoder and shot detector. Falls back to the CPU when unavailable.",
+  "confidence": "Confidence {percent}",
+  "@confidence": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "copyCommand": "Copy command",
+  "creatingProxy": "Creating proxy… {percent}",
+  "@creatingProxy": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "dataFolder": "Data folder",
+  "defaultDepth": "Default depth",
+  "defaultDepthDescription": "How finely new videos are described. Each video can be changed in its Script tab.",
+  "defaultMode": "Default search mode",
+  "defaultModeDescription": "Accurate is slower but checks each result.",
+  "delete": "Delete",
+  "deleteProxy": "Delete proxy",
+  "depthDeep": "Deep",
+  "depthDeepHint": "Short windows and more frames: every detail, slowest",
+  "depthQuick": "Quick",
+  "depthQuickHint": "One description every ~10 s: fastest",
+  "depthStandard": "Standard",
+  "depthStandardHint": "One description per shot: balanced",
+  "detailActions": "Actions",
+  "detailAnimals": "Animals",
+  "detailObjects": "Things",
+  "detailPeople": "People",
+  "detailSetting": "Setting",
+  "detailSport": "Sport",
+  "deviceAuto": "Automatic",
+  "deviceCpu": "CPU only",
+  "download": "Download",
+  "downloadProgress": "{received} of {total}",
+  "@downloadProgress": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadStarting": "Starting download…",
+  "downloadWithSize": "Download · {size}",
+  "@downloadWithSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "dropHint": "Drop videos, images or folders to add them",
+  "emptyLibrarySubtitle": "Drop video files here or browse. Search them with plain words like \"a red car\" or \"people cheering\" — all offline.",
+  "emptyLibrarySubtitleMedia": "Add videos, images or whole folders. Everything is analysed automatically: described, tagged and made searchable, privately on this device.",
+  "emptyLibraryTitle": "Find any moment in your videos",
+  "engineUnavailable": "The analysis engine could not be loaded: {reason}",
+  "@engineUnavailable": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "exactResults": "Exact results",
+  "exactResultsDescription": "On Macs with 8 GB, the engine saves memory with near-lossless settings (8-bit model cache, reused prompt prefix). Turn on for bit-identical results at the cost of more memory and time.",
+  "example1": "a person riding a bicycle",
+  "example2": "a dog",
+  "example3": "crowd cheering",
+  "example4": "text on screen",
+  "example5": "a car driving at night",
+  "export": "Export",
+  "exportAs": "Export as {format}",
+  "@exportAs": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "exportRequired": "Not available as a download. Export it with the command, then add the folder.",
+  "exportScriptAs": "Script as {format}",
+  "@exportScriptAs": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "exportedTo": "Exported to {path}",
+  "@exportedTo": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "fileMissing": "The file was moved or deleted: {path}",
+  "@fileMissing": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "filterAll": "All",
+  "filterAllMedia": "All · {count}",
+  "@filterAllMedia": {
+    "description": "Filter chip",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterImages": "Images · {count}",
+  "@filterImages": {
+    "description": "Filter chip",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterScript": "Filter the script…",
+  "filterVideos": "Videos · {count}",
+  "@filterVideos": {
+    "description": "Filter chip",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fitImage": "Fit",
+  "folderHasNoMedia": "No videos or images in that folder.",
+  "fpsShort": "{value} fps",
+  "@fpsShort": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "framesPerSegment": "Frames checked per moment",
+  "framesPerSegmentDescription": "Accurate mode: more frames, better judgement, slower.",
+  "freeMemory": "Free memory now",
+  "hideOnTimeline": "Hide on timeline",
+  "hideRejected": "Hide rejected",
+  "hintDecode": "The video could not be decoded. The file may be damaged or use a codec this build does not support.",
+  "hintDiskFull": "The device is full. Free some space, then try again.",
+  "hintDownload": "Check your internet connection and free disk space, then try the download again.",
+  "hintInternal": "Something unexpected happened. Copy the report and include it when asking for help.",
+  "hintInvalidArgument": "The request was not valid. Check the settings shown above; resetting a changed option usually helps.",
+  "hintIo": "A file could not be read or written. Check free disk space and that the folders are accessible.",
+  "hintModel": "Part of the app's AI could not start. Try again; if it keeps failing, restart the app.",
+  "hintNotFound": "The file was moved or deleted.",
+  "hintNotIndexed": "This file has to be read again. Analyse it again from the Library.",
+  "hintUnavailable": "The analysis engine could not be loaded. Reinstall the app, or copy the report and send it to support.",
+  "hintUnsupported": "This file type is not supported yet.",
+  "hintValidation": "Some checks failed, so results may be wrong. Reinstall the model or export it again.",
+  "imageAnalyzingStage": "Analyzing: {stage}",
+  "@imageAnalyzingStage": {
+    "description": "Header while analyzing",
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "imageDepthDeepHint": "More detail (larger image) and up to 60 objects. Slower.",
+  "imageDepthQuickHint": "Description and keywords, no object outlines. About 5 s per image.",
+  "imageDepthStandardHint": "Also finds up to 40 objects and cuts their outlines. About 15–20 s per image.",
+  "imageDepthTooltip": "How thoroughly the image is analysed",
+  "imageHit": "Image",
+  "importDepth": "Depth: {depth}",
+  "@importDepth": {
+    "placeholders": {
+      "depth": {
+        "type": "String"
+      }
+    }
+  },
+  "importDepthTooltip": "How finely newly added videos are described",
+  "importVideos": "Import videos",
+  "indexNow": "Index now",
+  "indexingVideo": "Indexing video… {percent}",
+  "@indexingVideo": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "keepAlways": "Until the app closes",
+  "keepMinutes": "{minutes, plural, =1{1 minute} other{{minutes} minutes}}",
+  "@keepMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "keepModelsReady": "Keep models ready",
+  "keepModelsReadyDescription": "How long an unused model stays loaded. Its large working buffers are released after one idle minute either way.",
+  "keywordGroupObjects": "Objects",
+  "keywordGroupTags": "Tags",
+  "keywordGroupThings": "Things and place",
+  "keywordShowsObjects": "{count, plural, =1{Highlights 1 object} other{Highlights {count} objects}}",
+  "@keywordShowsObjects": {
+    "description": "Keyword tooltip",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "keywordsEmpty": "Keywords appear here once the video's script has been written.",
+  "keywordsHint": "Select a keyword to highlight it on the image. To select several, ⌘/Ctrl-click or touch and hold.",
+  "kindSafety": "Safety",
+  "kindScene": "Scene",
+  "kindScenes": "Scenes",
+  "kindSpeech": "Speech",
+  "kindTag": "Tag",
+  "kindTags": "Tags",
+  "kindVisual": "Visual",
+  "kwActions": "Actions",
+  "kwAnimals": "Animals",
+  "kwDetected": "Detected concepts",
+  "kwObjects": "Objects",
+  "kwPeople": "People",
+  "kwPlaces": "Places",
+  "kwSafety": "Content flags",
+  "kwSports": "Sports",
+  "kwTags": "Tags",
+  "kwTeams": "Teams",
+  "labelFailed": "Search failed",
+  "labelNeedsIndex": "The video must be indexed first",
+  "labelSearching": "Searching…",
+  "labelVerifying": "Verifying… {percent}",
+  "@labelVerifying": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "languageAuto": "Detect automatically",
+  "librarySearchHint": "Search every video… e.g. horse running, final score, someone drinking",
+  "librarySearchIntro": "Search what happens, what is said and what is shown, across all videos. Try:",
+  "librarySubtitle": "{count, plural, =1{1 video} other{{count} videos}} · everything stays on this device",
+  "@librarySubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "librarySubtitleEmpty": "Import a video to start finding moments in it.",
+  "licenseReview": "Check this license before commercial use",
+  "markCorrect": "Correct",
+  "markWrong": "Wrong",
+  "maskOutlines": "Outlines",
+  "masksNeedModels": "Descriptions, objects and outlines appear as soon as the app has finished getting ready.",
+  "maxVerified": "Moments verified per search",
+  "memoryFreed": "Freed {amount}",
+  "@memoryFreed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "memoryGpu": "GPU can use {size}",
+  "@memoryGpu": {
+    "description": "GPU working set available to models",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "memoryInUse": "Memory in use",
+  "memoryLimit": "Memory limit for models",
+  "memoryLimitAuto": "Automatic (60% of RAM)",
+  "memoryLimitDescription": "When loading a model would exceed this, idle models are unloaded first.",
+  "memoryOfTotal": "{used} of {total}",
+  "@memoryOfTotal": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "memoryPeak": "Peak {size}",
+  "@memoryPeak": {
+    "description": "Highest memory use since start",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "mergeGap": "Merge moments closer than",
+  "methodHysteresis": "Hysteresis",
+  "methodThreshold": "Simple threshold",
+  "methodViterbi": "Viterbi (HMM)",
+  "minDuration": "Ignore moments shorter than",
+  "modeAccurate": "Accurate",
+  "modeAccurateTooltip": "Also double-checks every result and writes a caption",
+  "modeAccurateUnavailable": "Accurate mode is available once the app has finished getting ready",
+  "modeFast": "Fast",
+  "modeFastTooltip": "Instant results",
+  "modelActive": "Working",
+  "modelAdded": "Added {name}",
+  "@modelAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "modelLight": "Idle",
+  "modelReady": "Ready",
+  "modelsSubtitle": "Everything runs locally. Pick one model per role; swap them any time.",
+  "momentsCount": "{count, plural, =0{no moments} =1{1 moment} other{{count} moments}}",
+  "@momentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "momentsFor": "Moments · {query}",
+  "@momentsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "moreActions": "More actions",
+  "navActivity": "Activity",
+  "navLibrary": "Library",
+  "navModels": "Models",
+  "navSearch": "Search",
+  "navFind": "Find",
+  "navBrowse": "Browse",
+  "navTimeline": "Timeline",
+  "navPeople": "People",
+  "navMain": "Main",
+  "navRailTip": "{label} · {shortcut}",
+  "@navRailTip": {"placeholders": {"label": {"type": "String"}, "shortcut": {"type": "String"}}},
+  "connectAi": "Connect AI",
+  "navHelp": "Help",
+  "contactSheetTitle": "Contact sheet",
+  "publicShareTitle": "Shared with you",
+  "pageNotReady": "This page is being brought over from the web app.",
+  "findStartTitle": "What are you looking for?",
+  "workStartTitle": "What should we work on?",
+  "findTab": "Find",
+  "workTab": "Work",
+  "findTabHint": "Search and explore your media",
+  "workTabHint": "Tag, mark, trim, cut, move and more",
+  "findOrWork": "Find or work",
+  "connectAiTip": "Connect your AI assistant: ChatGPT, Claude, Gemini",
+  "navSettings": "Settings",
+  "nextFrame": "Next frame",
+  "nextImage": "Next image",
+  "nextMoment": "Next moment (K)",
+  "noDescriptionYet": "Analyze the image to get its description.",
+  "noEncoderBanner": "The app is still getting ready. Your files are analysed as soon as it is.",
+  "noKeywordsYet": "Analyze the image to get its keywords.",
+  "noMoments": "Nothing found. Try other words, or lower the detection threshold in Settings.",
+  "noObjectsYet": "No objects yet",
+  "noScriptMatches": "Nothing in the script matches this filter.",
+  "noSearchResults": "No moments found for “{query}”.",
+  "@noSearchResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "noSearchesBody": "Describe people, objects, actions or scenes. Separate alternative phrasings with \"|\".",
+  "noSearchesTitle": "What are you looking for?",
+  "objectsAndMasks": "{objects, plural, =1{1 object} other{{objects} objects}} · {masks} masks",
+  "@objectsAndMasks": {
+    "description": "Canvas status",
+    "placeholders": {
+      "objects": {
+        "type": "int"
+      },
+      "masks": {
+        "type": "int"
+      }
+    }
+  },
+  "onScreenText": "On-screen text",
+  "open": "Open",
+  "openFolder": "Open folder",
+  "openModels": "Open Models",
+  "platform": "Platform",
+  "playPause": "Play / pause (Space)",
+  "playbackSpeed": "Playback speed",
+  "previewOriginal": "Original",
+  "previewProxy": "Proxy {height}p",
+  "@previewProxy": {
+    "placeholders": {
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "previewSourceTooltip": "Play the lightweight proxy or the original file",
+  "previousFrame": "Previous frame",
+  "previousImage": "Previous image",
+  "previousMoment": "Previous moment (J)",
+  "proxyApply": "Apply to all videos",
+  "proxyApplyStarted": "Updating proxies in the background. Unchanged ones are kept.",
+  "proxyAudio": "Include audio",
+  "proxyAudioDescription": "Needed to hear the preview; speech is transcribed from the original when the proxy is silent.",
+  "proxyBadgeTooltip": "A lightweight proxy is used for preview and processing",
+  "proxyDeleteAll": "Delete all",
+  "proxyEnabled": "Create proxies",
+  "proxyEnabledDescription": "Made once while a video is indexed. Videos already as light as the proxy keep using the original.",
+  "proxyEncoder": "Encoder",
+  "proxyEncoderAuto": "Automatic",
+  "proxyEncoderDescription": "Automatic picks the best one this device has.",
+  "proxyForAnalysis": "Use for AI processing",
+  "proxyForAnalysisDescription": "Indexing, scene descriptions, speech and verification read the proxy instead of the original.",
+  "proxyForPreview": "Use for preview",
+  "proxyForPreviewDescription": "Play the proxy in the video workspace. You can switch to the original there at any time.",
+  "proxyFrameRate": "Maximum frame rate",
+  "proxyFrameRateOriginal": "Same as original",
+  "proxyQuality": "Quality",
+  "proxyQualityDescription": "Higher quality makes larger files.",
+  "proxyResolution": "Resolution",
+  "proxyResolutionDescription": "Height of the proxy (the shorter side for portrait video). Never larger than the original.",
+  "proxyStorage": "{count, plural, =1{1 proxy} other{{count} proxies}} · {size}",
+  "@proxyStorage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "proxyStorageNone": "No proxies yet.",
+  "qualityHigh": "High",
+  "qualityLow": "Low",
+  "qualityStandard": "Standard",
+  "reanalyze": "Rewrite",
+  "reanalyzeImage": "Analyze again",
+  "rebuildProxy": "Rebuild proxy",
+  "recommended": "Recommended",
+  "reindex": "Re-index",
+  "relevance": "Relevance",
+  "remove": "Remove",
+  "removeFromLibrary": "Remove from library",
+  "rerunAccurate": "Run again (Accurate)",
+  "rerunFast": "Run again (Fast)",
+  "resetDefaults": "Reset to defaults",
+  "roleEncoder": "Frame encoder",
+  "roleEncoderDescription": "Turns video frames and your search text into comparable vectors. Required.",
+  "roleSegmenter": "Object masks (segmenter)",
+  "roleSegmenterDescription": "Cuts the exact outline of each object found in an image, so selecting a keyword highlights it. Optional; needs the vision-language model.",
+  "roleShots": "Shot detector",
+  "roleShotsDescription": "Finds scene cuts so results start and end on them.",
+  "roleTranscriber": "Speech transcriber",
+  "roleTranscriberDescription": "Turns speech into searchable, time-coded text. Optional.",
+  "roleVerifier": "Verifier (vision-language model)",
+  "roleVerifierDescription": "Double-checks candidate moments in Accurate mode and writes a caption. Optional.",
+  "samplingRate": "Frames analysed per second",
+  "samplingRateDescription": "Higher catches short moments but takes longer. Requires re-indexing.",
+  "scriptBackToPlayhead": "Back to playhead",
+  "scriptBeingWritten": "Writing the script…",
+  "scriptEmptyBody": "The script describes every segment: actions, people, animals, objects, on-screen text, teams and scores, speech and content flags. It is searchable here and in Search.",
+  "scriptEmptyTitle": "No script yet",
+  "search": "Search",
+  "searchHint": "Find a moment… e.g. a dog on the beach",
+  "searchResultCount": "{count, plural, =1{1 moment} other{{count} moments}}",
+  "@searchResultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchSubtitle": "{videos, plural, =1{1 item} other{{videos} items}} · {analyzed} analysed",
+  "@searchSubtitle": {
+    "description": "Search page subtitle (videos and images)",
+    "placeholders": {
+      "videos": {
+        "type": "int"
+      },
+      "analyzed": {
+        "type": "int"
+      }
+    }
+  },
+  "searches": "Searches",
+  "secondsShort": "{value} s",
+  "@secondsShort": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionAbout": "About",
+  "sectionAnalysis": "Video script",
+  "sectionAnalysisDescription": "What is extracted from each video and how finely.",
+  "sectionGeneral": "General",
+  "sectionIndexing": "Indexing",
+  "sectionMemory": "Memory",
+  "sectionMemoryDescription": "Models stay loaded while you work so every task starts at once, and give memory back when idle.",
+  "sectionPerformance": "Performance",
+  "sectionPerformanceDescription": "Choose the hardware the models run on.",
+  "sectionProxy": "Proxy",
+  "sectionProxyDescription": "A lightweight MP4 copy of each video. Previews play smoothly and AI processing runs many times faster, especially for 4K. Originals are never changed.",
+  "sectionResults": "Result tuning",
+  "sectionResultsDescription": "How frame scores become time ranges.",
+  "sectionStorage": "Storage",
+  "segmentCandidate": "Not verified yet",
+  "segmentRejected": "Rejected by the verifier",
+  "segmentVerified": "Confirmed by the verifier",
+  "settingsFile": "Advanced settings file",
+  "settingsFileDescription": "All options, including ones not shown here, live in settings.json.",
+  "settingsSubtitle": "Tune performance and how results are detected. Changes apply immediately.",
+  "shotsCount": "{count, plural, =1{1 shot} other{{count} shots}}",
+  "@shotsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showAllMasks": "All masks",
+  "showOnTimeline": "Show on timeline",
+  "showRejected": "Show rejected",
+  "smoothingMethod": "Segmentation method",
+  "smoothingMethodDescription": "Viterbi gives the most stable segments.",
+  "smoothingWindow": "Smoothing window",
+  "snapToShots": "Snap to scene cuts",
+  "snapToShotsDescription": "Align start and end with the nearest cut.",
+  "someFilesSkipped": "{count, plural, =1{1 file was skipped (not a supported video or image).} other{{count} files were skipped (not supported videos or images).}}",
+  "@someFilesSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "speechLanguage": "Speech language",
+  "speechLanguageDescription": "Language spoken in your videos, or automatic detection.",
+  "stageAudio": "Extracting audio",
+  "stageAudioHint": "Decodes the soundtrack for transcription.",
+  "stageDecoding": "Reading the image",
+  "stageDecodingHint": "Opens the file and turns it upright (EXIF orientation).",
+  "stageDescribing": "Describing and finding objects",
+  "stageDescribingHint": "The vision-language model writes the full description, then lists every notable object with its position.",
+  "stageDownloading": "Downloading files",
+  "stageDownloadingHint": "Fetches the model files and checks them.",
+  "stageEmbedding": "Encoding for visual search",
+  "stageEmbeddingHint": "The frame encoder turns the image into a vector, so visual search finds it.",
+  "stageIndexing": "Reading and encoding frames",
+  "stageIndexingHint": "Decodes frames and turns each one into a search vector with the frame encoder.",
+  "stageLoadingSegmenter": "Loading the mask model",
+  "stageLoadingSegmenterHint": "Loads SAM 2.1 into memory.",
+  "stageLoadingTranscriber": "Loading the speech model",
+  "stageLoadingTranscriberHint": "Loads the Whisper speech model into memory.",
+  "stageLoadingVlm": "Loading the vision-language model",
+  "stageLoadingVlmHint": "Loads the vision-language model into memory.",
+  "stageMasking": "Cutting out objects",
+  "stageMaskingHint": "SAM 2.1 cuts the exact outline of each object, so it can be highlighted.",
+  "stagePreparing": "Preparing",
+  "stagePreparingHint": "Opens the video and reads its format.",
+  "stageProxy": "Creating a proxy",
+  "stageProxyHint": "Makes a small 480p copy of a heavy video (4K, high frame rate, HEVC/ProRes) once, so every later step decodes it quickly.",
+  "stageSaving": "Saving the index",
+  "stageSavingHint": "Writes the index to the cache so later searches are instant.",
+  "stageScenes": "Describing scenes",
+  "stageScenesHint": "Describes each shot with the vision-language model.",
+  "stageScoring": "Scoring frames",
+  "stageScoringHint": "Compares your text with every indexed frame.",
+  "stageSearching": "Searching the library",
+  "stageSearchingHint": "Looks through the scripts and frame vectors of your videos.",
+  "stageSpeech": "Transcribing speech",
+  "stageSpeechHint": "Turns speech into time-coded text.",
+  "stageStarting": "Starting",
+  "stageStartingHint": "Waits for earlier tasks to finish and loads the models it needs. The first run of a large model can take a while.",
+  "stageTags": "Tagging objects and actions",
+  "stageTagsHint": "Matches every frame against about 300 known objects, actions and scenes using the frame encoder.",
+  "stageValidating": "Running checks",
+  "stageValidatingHint": "Runs the model on reference inputs and compares the output with known-good values.",
+  "stageVerifying": "Checking candidate moments",
+  "stageVerifyingHint": "The vision-language model looks at each candidate moment and confirms or rejects it.",
+  "statusAnalysisFailed": "Script failed",
+  "statusAnalysisQueued": "Script queued",
+  "statusAnalyzing": "Writing script {percent}",
+  "@statusAnalyzing": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "statusCreatingProxy": "Creating proxy {percent}",
+  "@statusCreatingProxy": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "statusDescribed": "Described",
+  "statusFailed": "Failed",
+  "statusImageAnalyzing": "Analyzing {percent}",
+  "@statusImageAnalyzing": {
+    "description": "Image status",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "statusIndexing": "Indexing {percent}",
+  "@statusIndexing": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "statusNotAnalyzed": "Not analyzed",
+  "statusNotIndexed": "Not indexed",
+  "statusObjects": "{count, plural, =1{1 object} other{{count} objects}}",
+  "@statusObjects": {
+    "description": "Objects found",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusOutdated": "Needs re-index",
+  "statusQueued": "Queued",
+  "statusReady": "Ready",
+  "statusScript": "{count, plural, =0{Script} =1{Script · 1 item} other{Script · {count} items}}",
+  "@statusScript": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusWaitingForModel": "Getting ready",
+  "tabDetails": "Details",
+  "tabKeywords": "Keywords",
+  "tabObjects": "Objects",
+  "tabScript": "Script",
+  "tabSearch": "Search",
+  "tagThreshold": "Tag sensitivity",
+  "tagThresholdDescription": "Confidence a detected object or action needs. Higher keeps fewer, surer tags.",
+  "theme": "Theme",
+  "themeDark": "Dark",
+  "themeLight": "Light",
+  "themeSystem": "System",
+  "threads": "CPU threads",
+  "threadsAuto": "Automatic",
+  "threshold": "Detection threshold",
+  "thresholdDescription": "Lower finds more moments, higher is stricter.",
+  "timelineEmpty": "Search results appear here as coloured bars",
+  "timelineFit": "Show the whole video",
+  "timelineZoomIn": "Zoom in",
+  "timelineZoomOut": "Zoom out",
+  "useModel": "Use",
+  "validate": "Validate",
+  "verifierOnGpu": "Run the verifier on the GPU",
+  "verifierOnGpuDescription": "Turn off if the GPU runs out of memory.",
+  "videoNotFound": "This video is no longer in the library.",
+  "visualMatch": "Visual match",
+  "importPanelMessage": "Choose videos, images or folders — folders are searched, including subfolders.",
+  "@importPanelMessage": {
+    "description": "Open panel message"
+  },
+  "importPanelButton": "Add",
+  "@importPanelButton": {
+    "description": "Open panel confirm button"
+  },
+  "mediaTypeGroup": "Videos and images",
+  "@mediaTypeGroup": {
+    "description": "File type filter in the open dialog"
+  },
+  "importTooltip": "Add videos, images or folders (⌘O). You can also drop them anywhere.",
+  "@importTooltip": {
+    "description": "Library add button tooltip"
+  },
+  "importMediaMenu": "Add videos, images or folders…",
+  "@importMediaMenu": {
+    "description": "Library right-click menu"
+  },
+  "analyzePending": "{count, plural, =1{Analyse 1 item not yet analysed} other{Analyse {count} items not yet analysed}}",
+  "@analyzePending": {
+    "description": "Library right-click menu",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alreadyInLibrary": "{count, plural, =1{That item is already in the library.} other{All {count} items are already in the library.}}",
+  "@alreadyInLibrary": {
+    "description": "Import found nothing new",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importedSomeSkipped": "Added {added}; skipped {skipped} (already in the library or not supported).",
+  "@importedSomeSkipped": {
+    "description": "Import summary",
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "openItem": "Open",
+  "@openItem": {
+    "description": "Card menu"
+  },
+  "showInFinder": "Show in Finder",
+  "@showInFinder": {
+    "description": "Card menu (macOS)"
+  },
+  "showInExplorer": "Show in File Explorer",
+  "@showInExplorer": {
+    "description": "Card menu (Windows)"
+  },
+  "showInFolder": "Show in folder",
+  "@showInFolder": {
+    "description": "Card menu (Linux)"
+  },
+  "importFromPhotos": "Photos",
+  "@importFromPhotos": {
+    "description": "Mobile import source"
+  },
+  "importFromPhotosHint": "Videos and pictures from your photo library",
+  "@importFromPhotosHint": {
+    "description": "Mobile import source"
+  },
+  "importFromFiles": "Files",
+  "@importFromFiles": {
+    "description": "Mobile import source"
+  },
+  "importFromFilesHint": "Files and whole folders from iCloud Drive, this device or other apps",
+  "@importFromFilesHint": {
+    "description": "Mobile import source"
+  },
+  "copyingItems": "Copying {done} of {total}…",
+  "@copyingItems": {
+    "description": "Mobile import: copying picked files into the app",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shareItem": "Share…",
+  "@shareItem": {
+    "description": "Card menu on phones and tablets"
+  },
+  "backgroundTitle": "Analysing your media",
+  "@backgroundTitle": {
+    "description": "System progress title while analysis continues in the background"
+  },
+  "backgroundProgress": "{done} of {total} done",
+  "@backgroundProgress": {
+    "description": "System progress subtitle",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "backgroundPaused": "Paused — open Easy MAM AI to continue",
+  "@backgroundPaused": {
+    "description": "System progress subtitle while paused in the background"
+  },
+  "pausedForHeat": "Analysis is paused while your device cools down. It continues by itself.",
+  "@pausedForHeat": {
+    "description": "Library banner"
+  },
+  "modelTooLarge": "Needs a device that lets apps use {memory}.",
+  "@modelTooLarge": {
+    "description": "Model card on a phone or tablet where the model does not fit",
+    "placeholders": {
+      "memory": {
+        "type": "String"
+      }
+    }
+  },
+  "modelFitsDevice": "Runs on this device",
+  "@modelFitsDevice": {
+    "description": "Model card pill on phones and tablets"
+  },
+  "modelNeedsMoreMemory": "Needs more memory",
+  "@modelNeedsMoreMemory": {
+    "description": "Model card pill on phones and tablets"
+  },
+  "videoCount": "{count, plural, =1{1 video} other{{count} videos}}",
+  "@videoCount": {
+    "description": "Library subtitle part",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "imageCount": "{count, plural, =1{1 image} other{{count} images}}",
+  "@imageCount": {
+    "description": "Library subtitle part",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusImageQueued": "Queued",
+  "@statusImageQueued": {
+    "description": "Image card: waiting to be analysed"
+  },
+  "notEnoughSpace": "Not enough free space: this model needs about {needed} and {free} is free.",
+  "@notEnoughSpace": {
+    "description": "Model card error",
+    "placeholders": {
+      "needed": {
+        "type": "String"
+      },
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "cellularDownloads": "Download over mobile data",
+  "@cellularDownloads": {
+    "description": "Setting (phones and tablets)"
+  },
+  "cellularDownloadsDescription": "The app downloads its AI once (up to a few GB). Off: it waits for Wi-Fi, and continues in the background either way.",
+  "@cellularDownloadsDescription": {
+    "description": "Setting description"
+  },
+  "stoppedBySystem": "The system closed the app twice while analysing this (the device ran out of memory), so it is not restarted automatically. Try again from the menu, or use smaller models.",
+  "@stoppedBySystem": {
+    "description": "Analysis failed because iOS kept stopping the app"
+  },
+  "objectsNeedVlm": "Descriptions and objects appear as soon as the app has finished getting ready.",
+  "masksNeedSegmenter": "Object outlines appear as soon as the app has finished getting ready.",
+  "deviceTooSmallForVlm": "This device does not have enough memory to describe images, so they get tags and search only.",
+  "searchSettings": "Search settings",
+  "developerModeOn": "Developer options are on: models, logs and advanced settings are shown.",
+  "storageUsed": "Space used by the app",
+  "storageUsedDescription": "AI models, thumbnails and analysis results. Your photos and videos stay where they are.",
+  "sectionDeveloper": "Developer",
+  "sectionDeveloperDescription": "Models, engine logs and advanced settings.",
+  "developerMode": "Developer options",
+  "developerModeDescription": "Turn off to hide the technical parts again.",
+  "historySubtitle": "What was done to each file, step by step.",
+  "historyEmptyBody": "Add photos or videos. Each file shows here with what was done to it and how long it took.",
+  "historyOpen": "Opening the file",
+  "historyPreview": "Making a smooth preview",
+  "historyFrames": "Learning what it looks like",
+  "historyTopics": "Spotting topics and objects",
+  "historySpeech": "Listening to speech",
+  "historyScenes": "Describing each scene",
+  "historyImage": "Describing the image",
+  "historyOutlines": "Outlining objects",
+  "historyReady": "Ready",
+  "historyWorking": "Working…",
+  "historyStopped": "Stopped",
+  "historyFailed": "Couldn't finish",
+  "historyJustNow": "Just now",
+  "historyMinutesAgo": "{minutes} min ago",
+  "@historyMinutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "historyReadyIn": "Ready · took {duration}",
+  "@historyReadyIn": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "historyMenu": "History",
+  "setupTitle": "Getting things ready",
+  "setupSubtitle": "The app downloads its AI once. After that, everything runs privately on this device.",
+  "setupProgress": "{received} of {total}",
+  "@setupProgress": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "setupMinutesLeft": "{minutes, plural, =1{about 1 minute left} other{about {minutes} minutes left}}",
+  "@setupMinutesLeft": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "setupUnderAMinute": "less than a minute left",
+  "setupPreparing": "Preparing…",
+  "setupPartVisual": "Visual search",
+  "setupPartVisualHint": "Finds moments and photos by what they show",
+  "setupPartScenes": "Scene understanding",
+  "setupPartScenesHint": "Describes scenes and finds objects",
+  "setupPartSpeech": "Speech",
+  "setupPartSpeechHint": "Turns what is said into searchable text",
+  "setupPartOutlines": "Object outlines",
+  "setupPartOutlinesHint": "Cuts out each object it finds",
+  "setupOffline": "No internet connection. Setup continues as soon as you are online.",
+  "setupWaitingForWifi": "Waiting for Wi-Fi.",
+  "setupUseMobileData": "Use mobile data ({size})",
+  "@setupUseMobileData": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "setupNotEnoughSpace": "Not enough free space: about {needed} is needed and {free} is free. Free some space; setup continues by itself.",
+  "@setupNotEnoughSpace": {
+    "placeholders": {
+      "needed": {
+        "type": "String"
+      },
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "setupFailed": "A download did not finish. Check the connection and try again.",
+  "setupRetry": "Try again",
+  "setupContinue": "Continue",
+  "setupContinueHint": "Downloads continue in the background. New files are analysed as soon as they finish.",
+  "setupDone": "All set",
+  "setupChip": "Getting ready · {percent}",
+  "@setupChip": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "setupShowProgress": "Show progress",
+  "sectionSources": "Library sources",
+  "sectionSourcesDescription": "The library keeps up with these by itself: new photos and videos are added and analysed, deleted ones leave it. Files always stay where they are.",
+  "sourcePhotos": "All photos and videos",
+  "sourcePhotosDescription": "Everything in Photos, and new photos and videos as you take them.",
+  "sourceEverything": "All photos and videos on this Mac",
+  "sourceEverythingDescription": "Every photo and video in your home folder; new ones are added as they appear.",
+  "sourceFolders": "Watched folders",
+  "sourceFoldersDescription": "New files in these folders (and their subfolders) are added and analysed.",
+  "sourceAddFolder": "Add folder",
+  "sourceRemove": "Stop watching",
+  "sourceScanning": "Checking for new files…",
+  "sourcePhotosDenied": "Allow access to all photos in the Settings app (Privacy & Security › Photos) to watch the library.",
+  "sourceStopTitle": "Stop watching {name}?",
+  "@sourceStopTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceStopBody": "{count, plural, =0{Nothing from it is in the library.} =1{Its 1 item leaves the library.} other{Its {count} items leave the library.}} The files stay where they are.",
+  "@sourceStopBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sourcePhotosName": "Photos",
+  "sourceEverythingName": "This Mac",
+  "viewAll": "All",
+  "viewFolders": "Folders",
+  "viewAllTooltip": "Every photo and video",
+  "viewFoldersTooltip": "By the folders they are in",
+  "folderRoot": "Folders",
+  "folderItems": "{count, plural, =1{1 item} other{{count} items}}",
+  "@folderItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "folderAnalyzeAll": "Analyze all",
+  "folderWatched": "Watched",
+  "folderUp": "Up",
+  "skipBack": "Back 10 seconds",
+  "skipForward": "Forward 10 seconds",
+  "fullScreen": "Full screen",
+  "exitFullScreen": "Exit full screen",
+  "maskOptions": "Masks and outlines",
+  "navCloud": "Cloud",
+  "sectionCloud": "Easy MAM Cloud",
+  "sectionCloudSignedOut": "Keep your media in the cloud and share it with your team.",
+  "change": "Change",
+  "create": "Create",
+  "save": "Save",
+  "refresh": "Refresh",
+  "retry": "Retry",
+  "copied": "Copied",
+  "copyName": "Copy name",
+  "copyPath": "Copy path",
+  "openWithDefaultApp": "Open with default app",
+  "kindVideo": "Video",
+  "kindImage": "Image",
+  "kindAudio": "Audio",
+  "kindFile": "File",
+  "cloudWelcomeTitle": "Easy MAM Cloud",
+  "cloudWelcomeText": "Sign in to keep your media safe in the cloud, open it anywhere and work on it with your team.",
+  "cloudBenefitUpload": "Upload photos and videos with one click; they stay on this device too.",
+  "cloudBenefitAnywhere": "Browse and preview your cloud library from any device.",
+  "cloudBenefitTeam": "Share projects with your team.",
+  "cloudSignIn": "Sign in",
+  "cloudCreateAccount": "Create account",
+  "cloudNewHere": "New to Easy MAM?",
+  "cloudSecureNote": "You sign in on Easy MAM's secure page. The app never sees your password.",
+  "cloudServerTitle": "Cloud server",
+  "cloudServerText": "The address of your Easy MAM server. Change it only if your organization runs its own.",
+  "cloudSigningInTitle": "Continue in the sign-in window",
+  "cloudSigningInText": "Finish signing in on the secure page that opened. You'll come back here automatically.",
+  "cloudChooseProject": "Choose a project",
+  "cloudChooseProjectText": "Your account belongs to several projects. Which one do you want to open?",
+  "cloudCreateWorkspace": "Create my workspace",
+  "cloudJoinTeam": "Join the team",
+  "cloudCreateWorkspaceText": "Welcome! {email} is new to Easy MAM Cloud. Create your workspace to start uploading. Storage is managed for you.",
+  "@cloudCreateWorkspaceText": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudTakeOverTitle": "Continue on this device?",
+  "cloudTakeOverText": "You're signed in to this project somewhere else. Continuing here signs that session out; unsaved work there may be lost.",
+  "cloudTakeOverContinue": "Continue here",
+  "cloudSignInToUpload": "Sign in to Easy MAM Cloud to upload.",
+  "cloudSignOut": "Sign out",
+  "cloudSignOutConfirm": "Sign out of Easy MAM Cloud?",
+  "cloudSignOutText": "Uploads in progress stop. Your files stay in the cloud and on this device.",
+  "cloudProjectRole": "{project} · {role}",
+  "@cloudProjectRole": {
+    "placeholders": {
+      "project": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudPlan": "Plan",
+  "cloudPlanUnknown": "Plan details are not available right now.",
+  "cloudPlanTrial": "{plan} (free trial)",
+  "@cloudPlanTrial": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudPlanExpired": "expired",
+  "cloudPlanRenews": "until {date}",
+  "@cloudPlanRenews": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudLicenseStatus": "Project license: {status}",
+  "@cloudLicenseStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudManagePlan": "Manage plan",
+  "cloudStorage": "Storage",
+  "cloudStorageUsed": "{used} of {total} used",
+  "@cloudStorageUsed": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudStorageUnlimited": "{used} used",
+  "@cloudStorageUnlimited": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudCannotUpload": "Uploads are paused for this project (storage full or plan ended). Review your plan.",
+  "cloudUpload": "Upload",
+  "cloudUploadFiles": "Upload files",
+  "cloudUploadFilesHere": "Upload files here",
+  "cloudUploadHere": "Upload here",
+  "cloudUploadTo": "Upload to",
+  "cloudUploadFolder": "Upload folder to Cloud…",
+  "cloudUploadToCloud": "Upload to Cloud",
+  "cloudUploadToCloudChoose": "Upload to Cloud…",
+  "cloudShowInCloud": "Show in Cloud",
+  "cloudDefaultFolderHint": "The folder for uploads from this app",
+  "cloudNoFolders": "No folders here",
+  "cloudNewFolder": "New folder",
+  "cloudFolderName": "Folder name",
+  "cloudEmptyTop": "Your cloud library is empty. Upload photos and videos to get started.",
+  "cloudEmptyFolder": "This folder is empty.",
+  "cloudProcessing": "Processing…",
+  "cloudOnThisDevice": "Also on this device",
+  "cloudOnThisDeviceText": "This file is also in your library on this device.",
+  "cloudShowLocal": "Open on this device",
+  "cloudDownload": "Download",
+  "cloudDownloadToLibrary": "Download to library",
+  "cloudDownloading": "Downloading {name}…",
+  "@cloudDownloading": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudDownloaded": "{name} downloaded",
+  "@cloudDownloaded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudDownloadedToLibrary": "{name} added to your library",
+  "@cloudDownloadedToLibrary": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudDownloadFailed": "The download failed. Please try again.",
+  "cloudDeleteFromCloud": "Delete from Cloud…",
+  "cloudDeleteTitle": "Delete {name} from the cloud?",
+  "@cloudDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudDeleteText": "It moves to the project's recycle bin. A copy on this device is not touched.",
+  "cloudDetailType": "Type",
+  "cloudDetailSize": "Size",
+  "cloudDetailDuration": "Duration",
+  "cloudDetailResolution": "Resolution",
+  "cloudDetailAdded": "Added",
+  "cloudDetailStatus": "Status",
+  "cloudUploadStarted": "{count, plural, =1{Uploading 1 file to {folder}} other{Uploading {count} files to {folder}}}",
+  "@cloudUploadStarted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudShowUploads": "Show",
+  "cloudUploadsTitle": "Uploads",
+  "cloudUploadsIdle": "Nothing is uploading right now.",
+  "cloudUploadsSummary": "{count, plural, =1{1 file} other{{count} files}} · {sent} of {total}",
+  "@cloudUploadsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "sent": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudUploadsEmpty": "Files you upload appear here with their progress.",
+  "cloudRetryFailed": "Retry {count} failed",
+  "@cloudRetryFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudClearFinished": "Clear finished",
+  "cloudDownloadsTitle": "Downloads",
+  "cloudBadgeUploaded": "In Easy MAM Cloud",
+  "cloudBadgeChecking": "Uploaded: the cloud is checking it",
+  "cloudBadgeUploading": "Uploading to Easy MAM Cloud ({percent})",
+  "@cloudBadgeUploading": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudBadgeFailed": "Upload failed: see Uploads",
+  "uploadsActive": "{count, plural, =1{Uploading · {percent}} other{Uploading {count} · {percent}}}",
+  "@uploadsActive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadsFailed": "{count, plural, =1{1 upload failed} other{{count} uploads failed}}",
+  "@uploadsFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadWaiting": "Waiting",
+  "uploadPreparing": "Preparing…",
+  "uploadProgress": "{sent} of {total}",
+  "@uploadProgress": {
+    "placeholders": {
+      "sent": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadTimeLeft": "{time} left",
+  "@uploadTimeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadPaused": "Paused at {percent}",
+  "@uploadPaused": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadChecking": "Checking the file…",
+  "uploadCheckingType": "Checking the file type…",
+  "uploadScanning": "Scanning for malware…",
+  "uploadFinishing": "Finishing…",
+  "uploadDone": "In the cloud · {folder}",
+  "@uploadDone": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadFailed": "Upload failed",
+  "uploadCancelled": "Cancelled",
+  "uploadPause": "Pause",
+  "uploadResume": "Resume",
+  "playFromHere": "Play from here",
+  "copyText": "Copy text",
+  "copyTimecode": "Copy timecode",
+  "findInVideo": "Find in this video",
+  "layoutLarge": "Large icons",
+  "layoutSmall": "Small icons",
+  "layoutList": "List",
+  "layoutTooltip": "View",
+  "cloudFoldersUnavailable": "Folders could not be read",
+  "flagThumbnailReady": "T · Thumbnail ready",
+  "flagThumbnailMissing": "T · No thumbnail yet",
+  "flagProxyReady": "P · Proxy ready ({height}p)",
+  "@flagProxyReady": {
+    "placeholders": {
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "flagProxyMissing": "P · No proxy yet",
+  "flagPreviewReady": "P · Preview ready",
+  "flagPreviewMissing": "P · No preview yet",
+  "flagDescribed": "D · Described by AI",
+  "flagNotDescribed": "D · Not described yet",
+  "settingsTabLibrary": "Library & folders",
+  "settingsTabAdvanced": "Advanced",
+  "cloudNoFilesHere": "No files here. Choose a folder on the left, or upload files into this one.",
+  "close": "Close",
+  "ratingNone": "Not rated",
+  "ratingOf5": "Rated {n} of 5",
+  "@ratingOf5": {"placeholders": {"n": {"type": "int"}}},
+  "ratingStars": "{n, plural, =1{1 star} other{{n} stars}}",
+  "@ratingStars": {"placeholders": {"n": {"type": "int"}}},
+  "labelRed": "Red",
+  "labelOrange": "Orange",
+  "labelYellow": "Yellow",
+  "labelGreen": "Green",
+  "labelBlue": "Blue",
+  "labelPurple": "Purple",
+  "labelGrey": "Grey",
+  "done": "Done",
+  "revert": "Revert",
+  "cloudReady": "Ready",
+  "cloudDetailFrameRate": "Frame rate",
+  "cloudTabInfo": "Info",
+  "cloudTabTags": "Tags",
+  "cloudTabMetadata": "Metadata",
+  "cloudTabMarks": "Markers & trims",
+  "downloadOriginal": "Download original",
+  "downloadPreview": "Download preview (proxy)",
+  "markMarker": "Marker",
+  "markIn": "Mark In",
+  "markOut": "Mark Out",
+  "markPending": "In {time} · go to the end, then Mark Out",
+  "@markPending": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "markOutAfterIn": "The Out point must be at least one frame after In.",
+  "markAt": "At",
+  "markInPoint": "In",
+  "markOutPoint": "Out",
+  "markEdit": "Edit",
+  "markEditMarker": "Edit marker",
+  "markEditTrim": "Edit trim",
+  "markNewMarker": "New marker",
+  "markNewTrim": "New trim",
+  "markEmpty": "No markers or trims yet. Play the video and choose Marker, or Mark In and then Mark Out.",
+  "markNoMatches": "Nothing matches.",
+  "markFrameBack": "One frame earlier",
+  "markFrameForward": "One frame later",
+  "markGoTo": "Go to",
+  "markPlay": "Play the trim",
+  "markUsePlayhead": "Use the playhead",
+  "markName": "Name",
+  "markNameMarkerHint": "e.g. Goal replay",
+  "markNameTrimHint": "e.g. Opening shot",
+  "markNameNeeded": "Enter a name before saving.",
+  "markNewAsset": "New asset from this trim",
+  "markNote": "Note (optional)",
+  "markSearchHint": "Search name, note or timecode",
+  "markDeleteTitle": "Delete “{name}”?",
+  "@markDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "markDuration": "Duration {time}",
+  "@markDuration": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "markFilterAll": "All {count}",
+  "@markFilterAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markNewAssetStarted": "A new asset is being made from “{name}”.",
+  "@markNewAssetStarted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "markOutOfRange": "Use a time between 00:00:00:00 and {end}.",
+  "@markOutOfRange": {
+    "placeholders": {
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "markTimecodeInvalid": "Enter HH:MM:SS:FF (frames 00 to {last}).",
+  "@markTimecodeInvalid": {
+    "placeholders": {
+      "last": {
+        "type": "int"
+      }
+    }
+  },
+  "metadataNone": "This file has no metadata fields.",
+  "metadataSaved": "Saved",
+  "tagAdd": "Add tag",
+  "tagAddHint": "Add a tag and press Return",
+  "tagNone": "No tags yet.",
+  "tagRemove": "Remove tag",
+  "shareLink": "Share link",
+  "shareTitle": "Share “{name}”",
+  "@shareTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareAnyoneCanView": "Anyone with the link can view",
+  "shareNoSignIn": "No sign-in needed. Playback works once a preview is ready.",
+  "shareAllowDownloads": "Allow downloads of the originals",
+  "shareAllowDownloadsText": "Let people save the original files.",
+  "shareExpires": "Link expires in",
+  "share24Hours": "24 hours",
+  "shareDays": "{count} days",
+  "@shareDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareExpiryNote": "Every link expires within 30 days.",
+  "shareAdvanced": "Advanced",
+  "shareLabel": "Link label (optional)",
+  "shareLabelHint": "e.g. Customer preview",
+  "sharePlayLimit": "Playback limit",
+  "shareDownloadLimit": "Download limit",
+  "shareUnlimited": "Unlimited",
+  "shareFolderLimits": "Limits are shared by every file in this folder and its folders.",
+  "shareLimitInvalid": "Limits must be whole numbers above zero, or left empty.",
+  "shareCreate": "Create link",
+  "shareCreated": "Link created. It works until {date}.",
+  "@shareCreated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "shareNoUrl": "The link was created; open Manage links to copy it.",
+  "shareCopy": "Copy link",
+  "shareCopied": "Link copied",
+  "shareOpen": "Open in browser",
+  "shareManage": "Manage links",
+  "shareActive": "Active",
+  "shareRevoked": "Revoked",
+  "shareExpired": "Expired",
+  "shareNone": "No links here.",
+  "shareNewAddress": "New address (the old one stops working)",
+  "shareRevoke": "Revoke",
+  "shareExpiresOn": "expires {date}",
+  "@shareExpiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePlays": "{count}{limit} plays",
+  "@sharePlays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "shareDownloads": "{count}{limit} downloads",
+  "@shareDownloads": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudSearchHint": "Search the cloud",
+  "cloudSearchVisualHint": "Describe what you see",
+  "cloudSearchMode": "Search by",
+  "cloudSearchWords": "Words (names, tags, metadata)",
+  "cloudSearchVisual": "Pictures (visual search)",
+  "cloudFilters": "Filters",
+  "cloudEditFilters": "Edit filters",
+  "cloudClearSearch": "Clear",
+  "cloudSearching": "Searching…",
+  "cloudSearchingVisual": "Looking through the pictures…",
+  "cloudNoResults": "Nothing found. Try other words or fewer filters.",
+  "cloudResultsFiltered": "Filtered results",
+  "cloudResultsFor": "“{query}”",
+  "@cloudResultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudResultsVisual": "Looks like “{query}”",
+  "@cloudResultsVisual": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudResultCount": "{count, plural, =1{1 file} other{{count} files}}",
+  "@cloudResultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterAny": "Any",
+  "filterApply": "Search",
+  "filterReset": "Reset",
+  "filterName": "Name",
+  "filterType": "Type",
+  "filterDocument": "Document",
+  "filterAdded": "Added",
+  "filterToday": "Today",
+  "filter7Days": "7 days",
+  "filter30Days": "30 days",
+  "filterLength": "Length",
+  "filterUnder1Min": "< 1 min",
+  "filter1To10Min": "1–10 min",
+  "filter10To60Min": "10–60 min",
+  "filterOver1Hour": "> 1 hour",
+  "filterTag": "Tag",
+  "filterDescription": "Description",
+  "filterMinWidth": "Width at least",
+  "filterMinHeight": "Height at least",
+  "filterHasProxy": "Preview copy (proxy)",
+  "filterHasThumbnail": "Thumbnail",
+  "filterYes": "Yes",
+  "filterNo": "No",
+  "cloudUploadsSection": "Uploads",
+  "cloudUploadsSectionDescription": "Where files go when you upload without choosing a folder, and which watched folders follow into the cloud.",
+  "cloudUploadFolderTitle": "Default upload folder",
+  "cloudUploadFolderChoose": "Choose a cloud folder…",
+  "cloudUploadFolderName": "Name a new folder…",
+  "cloudUploadFolderNameHelp": "Created at the top of the project with the first upload.",
+  "cloudUploadFolderReset": "Use the standard folder",
+  "cloudAutoUpload": "Upload watched folders",
+  "cloudAutoUploadNone": "Add a watched folder in Library to upload it automatically.",
+  "cloudAutoUploadFolder": "Upload “{name}” automatically",
+  "@cloudAutoUploadFolder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudAutoUploadInto": "New files go to {path}",
+  "@cloudAutoUploadInto": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceAutoUpload": "Upload to cloud",
+  "sourceAutoUploadHint": "New files in this folder are uploaded to Easy MAM Cloud, into a folder of the same name.",
+  "cloudLicenseSection": "Plan & license",
+  "cloudLicenseStatusTitle": "License",
+  "cloudLicenseLoading": "Checking…",
+  "cloudLicenseUntil": "until {date}",
+  "@cloudLicenseUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudLicenseActions": "Plan actions",
+  "cloudLicenseRenew": "Check for renewed license",
+  "cloudLicenseSync": "Synchronize",
+  "cloudMembersSection": "Members",
+  "cloudMembersSectionDescription": "People in this project and the invitations not yet accepted.",
+  "cloudMembersCount": "Members ({count})",
+  "@cloudMembersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudInvitationsCount": "Invitations ({count})",
+  "@cloudInvitationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudInvite": "Invite",
+  "cloudInviteTitle": "Invite to this project",
+  "cloudInviteEmail": "Email address",
+  "cloudInviteRole": "Project role",
+  "cloudRoleUser": "User",
+  "cloudRoleAdmin": "Admin",
+  "cloudRoleUserText": "Can browse, upload and work with files.",
+  "cloudRoleAdminText": "Can also invite people and manage members.",
+  "cloudInviteExpires": "Invitation expires in",
+  "cloudInviteDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@cloudInviteDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudInviteSend": "Send invitation",
+  "cloudInviteSent": "Invitation sent to {email}",
+  "@cloudInviteSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudInviteNoMail": "No email went out to {email}. The invitation link is copied — send it yourself.",
+  "@cloudInviteNoMail": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudMemberYou": "{name} (you)",
+  "@cloudMemberYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudMemberManage": "Manage",
+  "cloudMakeAdmin": "Make Admin",
+  "cloudMakeUser": "Make User",
+  "cloudRemoveMember": "Remove member",
+  "cloudChangeRoleTitle": "Change member role?",
+  "cloudChangeRoleBody": "{email} will become {role} in this project.",
+  "@cloudChangeRoleBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudRemoveMemberTitle": "Remove member?",
+  "cloudRemoveMemberBody": "{email} will lose access to this project.",
+  "@cloudRemoveMemberBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudNoInvitations": "No open invitations.",
+  "cloudInvitationExpired": "Expired",
+  "cloudInvitationExpires": "Expires {date}",
+  "@cloudInvitationExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudInvitationNoMail": "Email not sent",
+  "cloudCancelInvitation": "Cancel invitation",
+  "cloudCancelInvitationTitle": "Cancel invitation?",
+  "cloudCancelInvitationBody": "The link sent to {email} will stop working.",
+  "@cloudCancelInvitationBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "activityTabOverview": "Overview",
+  "activityTabHistory": "History",
+  "overviewFiles": "Files",
+  "overviewFilesDetail": "{videos, plural, =1{1 video} other{{videos} videos}} · {images, plural, =1{1 image} other{{images} images}}",
+  "@overviewFilesDetail": {
+    "placeholders": {
+      "videos": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "images": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "overviewDescribed": "Described by AI",
+  "overviewOfFiles": "{done} of {total} files",
+  "@overviewOfFiles": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewVideoAnalysed": "Video analysed",
+  "overviewOfVideo": "of {total} of video",
+  "@overviewOfVideo": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewInCloud": "In the cloud",
+  "overviewOfLibrary": "{percent} of the library",
+  "@overviewOfLibrary": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewCloudSignedOut": "Not signed in",
+  "overviewAnalysis": "AI analysis",
+  "overviewRingDescribed": "Described",
+  "overviewRingDescribedHint": "Scenes, speech and objects described by the AI",
+  "overviewRingSearchable": "Searchable",
+  "overviewRingSearchableHint": "Indexed for visual search",
+  "overviewRingThumbnails": "Thumbnails",
+  "overviewRingThumbnailsHint": "Files with a thumbnail",
+  "overviewRingProxies": "Proxies",
+  "overviewRingProxiesHint": "Videos with a smaller copy for smooth playback",
+  "overviewVideoAnalysedOf": "{done} of {total} of video described",
+  "@overviewVideoAnalysedOf": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewDescribedPart": "Described",
+  "overviewNotYet": "Not yet",
+  "overviewDescribedSplit": "{videos, plural, =1{1 video} other{{videos} videos}} and {images, plural, =1{1 image} other{{images} images}} described",
+  "@overviewDescribedSplit": {
+    "placeholders": {
+      "videos": {
+        "type": "int"
+      },
+      "images": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewDays": "Last {days} days",
+  "@overviewDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewSeriesAdded": "Added",
+  "overviewSeriesAnalysed": "Analysed",
+  "overviewDayAdded": "{count} added",
+  "@overviewDayAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewDayAnalysed": "{count} analysed",
+  "@overviewDayAnalysed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewDaySpent": "{time} of work",
+  "@overviewDaySpent": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewRuns": "Files analysed",
+  "overviewTimeSpent": "Time spent",
+  "overviewPerFile": "Per file",
+  "overviewLibrary": "Library",
+  "overviewKinds": "Kinds",
+  "overviewVideos": "Videos {count}",
+  "@overviewVideos": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewImages": "Images {count}",
+  "@overviewImages": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewStorage": "Storage",
+  "overviewOriginals": "Originals {size}",
+  "@overviewOriginals": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewProxies": "Proxies {size}",
+  "@overviewProxies": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewQueue": "Queue",
+  "overviewWorking": "Working",
+  "overviewWaiting": "Waiting",
+  "overviewFailed": "Failed",
+  "overviewCloud": "Easy MAM Cloud",
+  "overviewCloudSignedOutText": "Sign in to back up your library and share files with your team.",
+  "overviewUploadsOpen": "Uploads",
+  "overviewInCloudOf": "{done} of {total} files uploaded",
+  "@overviewInCloudOf": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewUploading": "Uploading {count} · {sent} of {size}",
+  "@overviewUploading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "sent": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewNoUploads": "Nothing uploading right now.",
+  "overviewUploadsActive": "Uploading",
+  "overviewUploadsDone": "Uploaded",
+  "cloudRetryingSoon": "Trying again automatically…",
+  "cloudCheckConnection": "Check connection",
+  "cloudCheckTitle": "Cloud connection",
+  "cloudCheckServer": "Server",
+  "cloudCheckAccount": "Account and project",
+  "cloudCheckFolders": "Folders",
+  "cloudCheckFiles": "Files",
+  "cloudCheckSharing": "Sharing",
+  "cloudCheckMembers": "Members",
+  "cloudCheckNoAnswer": "no answer",
+  "cloudCheckAllGood": "Everything answers normally.",
+  "cloudCheckServerDown": "The server can't be reached. Check your internet connection or the server address.",
+  "cloudCheckAccountProblem": "The server answers, but not for this account. Try signing out and in again.",
+  "cloudCheckSomeDown": "The server answers, but some of its services are failing. This is on the server's side: try again later or tell your administrator.",
+  "cloudCheckCopy": "Copy report",
+  "cloudCheckCopied": "Report copied",
+  "cloudCheckAgain": "Check again",
+  "cloudDriveTitleFinder": "Show in Finder",
+  "cloudDriveTitleFiles": "Show in the Files app",
+  "cloudDriveDescription": "Easy MAM appears under Locations, like Dropbox: files download when you open them, and files you add there upload.",
+  "cloudDriveOpen": "Open",
+  "cloudDriveShowFinder": "Show in Finder",
+  "cloudDriveShowFiles": "Show in Files",
+  "cloudDriveOffFinder": "Easy MAM is in Finder but turned off. Turn it on in System Settings → General → Login Items & Extensions → File Providers.",
+  "cloudDriveOffFiles": "Easy MAM is turned off in the Files app. Turn it on under Locations (Edit).",
+  "cloudDriveTurnOn": "Turn on…",
+  "markTimeline": "Timeline",
+  "markGoToOut": "Go to Out",
+  "markGoHere": "Go to {time}",
+  "@markGoHere": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "markMarkerHere": "Add marker here",
+  "markInHere": "Mark In here",
+  "markOutHere": "Mark Out here",
+  "markHintMove": "Drag to move · right-click for more",
+  "markHintResize": "Drag to change the In or Out",
+  "forward": "Forward",
+  "toggleSidebar": "Show or hide the sidebar",
+  "toolbarSearchHint": "Search",
+  "navSectionCloud": "Easy MAM Cloud",
+  "navSectionApp": "App",
+  "menuFile": "File",
+  "menuView": "View",
+  "menuGo": "Go",
+  "menuWindow": "Window",
+  "menuHelp": "Help",
+  "menuImport": "Import…",
+  "menuSettings": "Settings…",
+  "menuShowSidebar": "Show Sidebar",
+  "menuHideSidebar": "Hide Sidebar",
+  "menuFind": "Find",
+  "statusItems": "{count, plural, =0{No items} =1{1 item} other{{count} items}}",
+  "@statusItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusUploading": "{count, plural, =1{Uploading 1 file} other{Uploading {count} files}}",
+  "@statusUploading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusRunning": "{count, plural, =1{1 task running} other{{count} tasks running}}",
+  "@statusRunning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectionClear": "Clear selection",
+  "selectedCount": "{count} selected",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectAll": "Select all",
+  "selectItems": "Select",
+  "sortBy": "Sort",
+  "sortNewest": "Newest",
+  "sortOldest": "Oldest",
+  "sortNameAz": "Name A–Z",
+  "sortNameZa": "Name Z–A",
+  "sortLongest": "Longest",
+  "sortShortest": "Shortest",
+  "sortLargest": "Largest",
+  "navFavorites": "Favorites",
+  "navRecent": "Recently opened",
+  "favoritesEmpty": "Mark videos and images as favorites to find them here.",
+  "recentEmpty": "Videos and images you open appear here.",
+  "addToFavorites": "Add to Favorites",
+  "removeFromFavorites": "Remove from Favorites",
+  "quickLook": "Quick Look",
+  "showPreviewPanel": "Show preview",
+  "hidePreviewPanel": "Hide preview",
+  "removeItemsTitle": "{count, plural, =1{Remove 1 item from the library?} other{Remove {count} items from the library?}}",
+  "@removeItemsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "removeItemsBody": "The files stay where they are; only their analysis is removed from the app.",
+  "previewNothing": "Select a video or image to see it here.",
+  "infoPath": "Location",
+  "infoDuration": "Length",
+  "infoResolution": "Resolution",
+  "infoSize": "Size",
+  "infoAdded": "Added",
+  "infoModified": "Modified",
+  "infoFormat": "Format",
+  "infoScript": "Script",
+  "searchTypeVideos": "Videos",
+  "searchTypeImages": "Images",
+  "saveSearch": "Save search",
+  "unsaveSearch": "Saved",
+  "clearFilters": "Clear all",
+  "savedSearches": "Saved searches",
+  "recentSearches": "Recent searches",
+  "clearRecentSearches": "Clear",
+  "searchTips": "Search tips",
+  "searchTipsBody": "Add filters to the words: type:, dur:, res:, aspect:, said:, tag:, has:, added:, is:favorite.",
+  "removeFilter": "Remove filter",
+  "scopeEverything": "Everything",
+  "navRecycleBin": "Recycle bin",
+  "recycleTitle": "Recycle Bin",
+  "recycleSubtitle": "Deleted files stay here until they are restored or deleted for good.",
+  "recycleEmpty": "The Recycle Bin is empty.",
+  "recycleRestore": "Restore",
+  "recycleDeleteForever": "Delete permanently",
+  "recycleDeleteTitle": "{count, plural, =1{Delete 1 file permanently?} other{Delete {count} files permanently?}}",
+  "@recycleDeleteTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recycleDeleteBody": "This cannot be undone.",
+  "recycleRestored": "{count, plural, =1{1 file restored} other{{count} files restored}}",
+  "@recycleRestored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recycleDeleted": "{count, plural, =1{1 file deleted permanently} other{{count} files deleted permanently}}",
+  "@recycleDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mfaTitle": "Approve with your authenticator",
+  "mfaSetupTitle": "Set up an authenticator",
+  "mfaSetupBody": "Permanent deletion needs approval. Add Easy MAM to an authenticator app (scan the link or type the key), then enter the 6-digit code it shows.",
+  "mfaVerifyBody": "Enter the 6-digit code from your authenticator app to approve this deletion.",
+  "mfaKey": "Key",
+  "mfaOpenApp": "Open in authenticator",
+  "mfaCode": "6-digit code",
+  "mfaApprove": "Approve",
+  "versionsTab": "Versions",
+  "versionsEmpty": "This file has no other versions.",
+  "versionCurrent": "This version",
+  "collectionTab": "Collection & CC",
+  "collectionEmpty": "No files belong with this one yet. Add captions or other parts.",
+  "collectionCaptions": "Caption lines",
+  "collectionMakeCC": "Make Closed Caption",
+  "collectionMakeSubtitle": "Make subtitle",
+  "collectionClosedCaption": "Closed Caption",
+  "collectionAddCaptions": "Add captions…",
+  "collectionUploadCaptionsFromScript": "Add the transcript as captions",
+  "jobsTab": "Cloud jobs",
+  "jobsRunning": "Waiting and running",
+  "jobsFinished": "Finished",
+  "jobsEmpty": "No jobs.",
+  "jobsPause": "Pause",
+  "jobsResume": "Resume",
+  "jobsRetry": "Run again",
+  "jobsProcess": "Process…",
+  "jobsProcessTitle": "Process on the server",
+  "jobsQueued": "{count, plural, =1{1 job queued} other{{count} jobs queued}}",
+  "@jobsQueued": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jobThumbnail": "Thumbnails",
+  "jobProxy": "Proxy",
+  "jobTranscode": "Transcode",
+  "jobQualityCheck": "Quality check",
+  "jobVisualIndex": "Visual search index",
+  "jobSpeechToText": "Speech to text",
+  "jobFingerprint": "Fingerprint",
+  "historyTab": "History",
+  "historyEmpty": "Nothing has been logged yet.",
+  "historyMore": "Load more",
+  "exportAsFile": "Export as file",
+  "exportAsAsset": "Export as new asset",
+  "exportStarted": "Rendering {name}…",
+  "@exportStarted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exportReady": "{name} is ready",
+  "@exportReady": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exportFailed": "The export failed: {error}",
+  "@exportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudCut": "Cut",
+  "cloudCopy": "Copy",
+  "cloudPaste": "Paste",
+  "cloudPasteCount": "Paste {count, plural, =1{1 item} other{{count} items}}",
+  "@cloudPasteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudMoveTo": "Move to…",
+  "cloudCopyTo": "Copy to…",
+  "cloudColor": "Colour",
+  "cloudColorNone": "None",
+  "cloudRename": "Rename",
+  "cloudDescription": "Description",
+  "cloudSaved": "Saved",
+  "cloudCopied": "{count, plural, =1{1 item copied} other{{count} items copied}}",
+  "@cloudCopied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudMoved": "{count, plural, =1{1 item moved} other{{count} items moved}}",
+  "@cloudMoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tabMore": "More",
+  "tabTranscript": "Transcript",
+  "tabOnScreen": "On screen",
+  "tabPeople": "People",
+  "transcriptEmpty": "No speech has been transcribed yet. Analyse the video to write its transcript.",
+  "transcriptFind": "Find in transcript",
+  "transcriptMatches": "{index} of {count}",
+  "@transcriptMatches": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transcriptFollow": "Follow playback",
+  "transcriptCopyAll": "Copy all",
+  "transcriptExport": "Export transcript as {format}",
+  "@transcriptExport": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "onScreenEmpty": "No text was read on screen. Analysing at Standard or Deep depth reads the text in the picture.",
+  "onScreenSearch": "Find in the library",
+  "peopleEmpty": "No people were described yet. Analysing at Standard or Deep depth describes who appears.",
+  "appearances": "{count, plural, =1{1 appearance} other{{count} appearances}}",
+  "@appearances": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifications": "Notifications",
+  "notificationsEmpty": "Nothing new. Finished analyses and uploads appear here.",
+  "notificationsMarkRead": "Mark all as read",
+  "notificationsClear": "Clear",
+  "notifyAll": "All",
+  "notifyJobs": "Jobs",
+  "notifyUploads": "Uploads",
+  "notifyAnalysed": "{name} analysed",
+  "@notifyAnalysed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyIndexed": "{name} indexed",
+  "@notifyIndexed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyFailed": "{name} failed",
+  "@notifyFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyUploaded": "{name} uploaded",
+  "@notifyUploaded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyUploadFailed": "{name} did not upload",
+  "@notifyUploadFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyDownloaded": "{name} downloaded",
+  "@notifyDownloaded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planTrialLeft": "{days, plural, =0{Trial ends today} =1{1 day left} other{{days} days left}}",
+  "@planTrialLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "planExpired": "Plan expired",
+  "planUpgrade": "Upgrade",
+  "cloudFindByMedia": "Find by picture or clip…",
+  "shareSystem": "Share…",
+  "shareOn": "Share on {network}",
+  "@shareOn": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "publishTitle": "Publish to social media",
+  "publishMenu": "Publish to social media…",
+  "publishAccount": "Account",
+  "publishNoAccounts": "No social accounts are connected to this project yet.",
+  "publishConnect": "Connect {network}",
+  "@publishConnect": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "publishConnectHint": "Finish connecting in the browser, then refresh.",
+  "publishType": "Post as",
+  "publishVisibility": "Visibility",
+  "publishPart": "Video",
+  "publishWhole": "Whole video",
+  "publishTrim": "Trim · {name}",
+  "@publishTrim": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "publishCaptionTitle": "Title",
+  "publishDescription": "Description",
+  "publishWhen": "When",
+  "publishNow": "Now",
+  "publishLater": "Schedule",
+  "publishMusic": "I confirm the music in this video may be used on TikTok.",
+  "publishButton": "Publish",
+  "publishStarted": "Publishing to {network}…",
+  "@publishStarted": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "publishDone": "Published on {network}",
+  "@publishDone": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "publishScheduled": "Scheduled on {network}",
+  "@publishScheduled": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "publishFailed": "Publishing failed: {error}",
+  "@publishFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "publishedSection": "Published on social media",
+  "publishOpen": "Open post",
+  "privacyPublic": "Public",
+  "privacyUnlisted": "Unlisted",
+  "privacyPrivate": "Private",
+  "privacyFriends": "Friends",
+  "privacyFollowers": "Followers",
+  "typeVideo": "Video",
+  "typeShort": "Short",
+  "typeReel": "Reel",
+  "cloudDragCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@cloudDragCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudDeleteItemsTitle": "{count, plural, =1{Delete 1 item from the cloud?} other{Delete {count} items from the cloud?}}",
+  "@cloudDeleteItemsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudDownloadingCount": "{count, plural, =1{Downloading 1 file…} other{Downloading {count} files…}}",
+  "@cloudDownloadingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudDownloadedCount": "{count, plural, =1{1 file downloaded} other{{count} files downloaded}}",
+  "@cloudDownloadedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudMoveHere": "Move here",
+  "cloudCopyHere": "Copy here",
+  "layoutWall": "Photo wall",
+  "layoutFilmstrip": "Filmstrip",
+  "markMakeTrim": "Make trim",
+  "markClearInOut": "Clear In and Out",
+  "playerVolume": "Volume",
+  "playerMute": "Mute",
+  "playerUnmute": "Unmute",
+  "tabMarkers": "Markers",
+  "markInAt": "In {time}",
+  "@markInAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "markOutAt": "Out {time}",
+  "@markOutAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudQuickLookHint": "Word, Excel, PowerPoint, PDF and text files open in Quick Look.",
+  "cloudPreparingPreview": "Getting {name} ready…",
+  "@cloudPreparingPreview": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "navManage": "Manage",
+  "manageTitle": "Manage project",
+  "manageSubtitle": "Users, groups, permissions, metadata and outputs of {project}.",
+  "@manageSubtitle": {
+    "placeholders": {
+      "project": {
+        "type": "String"
+      }
+    }
+  },
+  "manageUsers": "Users",
+  "manageUsersText": "People with access to this project. Cloud accounts join by invitation.",
+  "manageInviteMembers": "Invite members",
+  "manageGroups": "Groups",
+  "manageGroupsText": "Groups grant permissions to several people at once.",
+  "managePermissions": "Permissions",
+  "managePermissionsText": "What each user or group may do across the project, unless a folder grants its own access.",
+  "manageMetadata": "Metadata",
+  "manageMetadataFieldsText": "The fields people fill in to describe assets and filter searches by.",
+  "manageMetadataGroupsText": "Fields are shown in groups, one page each on an asset's Metadata tab.",
+  "manageFormats": "Formats",
+  "manageFormatsText": "The file types the project takes in, and as what.",
+  "managePresets": "Transcode presets",
+  "managePresetsText": "Outputs for transcoding and exports.",
+  "manageAdmin": "Admin",
+  "manageDisabled": "Disabled",
+  "manageActive": "Active",
+  "manageNew": "New",
+  "manageNewGroup": "New group",
+  "manageNewField": "New field",
+  "manageNewMetadataGroup": "New metadata group",
+  "manageNewFormat": "New format",
+  "manageNewPreset": "New preset",
+  "manageEditPreset": "Edit preset",
+  "manageName": "Name",
+  "manageType": "Type",
+  "manageExtension": "Extension",
+  "manageDescription": "Description",
+  "manageTitleField": "Title",
+  "managePresetXml": "Preset (XML)",
+  "manageRename": "Rename",
+  "manageEnable": "Enable",
+  "manageDisable": "Disable",
+  "manageDeleteTitle": "Delete {name}?",
+  "@manageDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "manageDeleteText": "This cannot be undone.",
+  "manageMembersOf": "Members of {group}",
+  "@manageMembersOf": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "manageAddMember": "Add a member",
+  "manageNoMembers": "No members yet.",
+  "manageRemoveFromGroup": "Remove from the group",
+  "manageGrantAccess": "Grant access to",
+  "manageGroup": "Group",
+  "manageUser": "User",
+  "manageListItems": "List items",
+  "manageAddItem": "Add an item",
+  "manageAddField": "Add a field",
+  "manageNoFields": "No fields in this group.",
+  "manageEmpty": "Nothing here yet.",
+  "manageNotAllowed": "Only the project's owner and administrators can manage it.",
+  "manageSaved": "Saved",
+  "manageOpen": "Open Manage",
+  "manageCardText": "Users, groups and permissions, the metadata schema, formats and transcode presets.",
+  "permRead": "View",
+  "permWrite": "Add",
+  "permEdit": "Edit",
+  "permDelete": "Delete",
+  "permDownload": "Download",
+  "permDownloadProxy": "Download proxy",
+  "permDownloadWatermark": "Download with watermark",
+  "permRequest": "Request",
+  "permArchive": "Archive",
+  "permBroadcast": "Broadcast",
+  "permAuthorize": "Manage access",
+  "metaInteger": "Whole number",
+  "metaDecimal": "Decimal number",
+  "metaCheck": "Check box",
+  "metaText": "Text",
+  "metaDateTime": "Date and time",
+  "metaList": "List",
+  "metaMultiline": "Text (several lines)",
+  "metaDate": "Date",
+  "metaTime": "Time",
+  "cloudResendInvitation": "Resend invitation",
+  "cloudInvitationResent": "Invitation sent again to {email}.",
+  "@cloudInvitationResent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudMailTitle": "Send invitations from your own mail server",
+  "cloudMailText": "Optional. Invitations are sent for you; set this only if they must come from your organisation's address.",
+  "cloudMailHost": "SMTP host",
+  "cloudMailPort": "Port",
+  "cloudMailEmail": "Sender email",
+  "cloudMailPassword": "SMTP password",
+  "cloudMailPasswordHint": "The stored password is never shown.",
+  "cloudMailSave": "Save mail settings",
+  "cloudMailSaved": "Mail settings saved",
+  "cloudMailStored": "A password is stored.",
+  "cloudMailNotStored": "No password is stored.",
+  "cloudMailSetUp": "Set up a mail server",
+  "searchFilters": "Filters",
+  "searchFiltersReset": "Reset",
+  "searchFiltersShowHide": "Show or hide the filters",
+  "searchShowResults": "{count, plural, =1{Show 1 result} other{Show {count} results}}",
+  "@searchShowResults": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterSearchIn": "Search in",
+  "filterDateAdded": "Date added",
+  "filterThisWeek": "This week",
+  "filterThisMonth": "This month",
+  "filterThisYear": "This year",
+  "filterDuration": "Duration",
+  "filterUnder30s": "Under 30 s",
+  "filter30sTo2m": "30 s – 2 min",
+  "filter2mTo10m": "2 – 10 min",
+  "filterOver10m": "Over 10 min",
+  "filterFrom": "From",
+  "filterTo": "To",
+  "filterDurationHint": "Seconds, or m:ss. Press Enter to apply.",
+  "filterResolution": "Resolution",
+  "filterAspect": "Aspect ratio",
+  "filterLandscape": "Landscape",
+  "filterPortrait": "Portrait",
+  "filterSquare": "Square",
+  "filterMediaState": "Media state",
+  "filterHasScript": "Script (described)",
+  "filterHasPoster": "Thumbnail",
+  "filterCollection": "Collection",
+  "filterFavoritesOnly": "Favorites only",
+  "filterWords": "Words",
+  "filterFileName": "File name",
+  "filterSpoken": "Spoken words",
+  "filterWordsHint": "Press Enter to apply.",
+  "filterLabelType": "Type",
+  "filterDateCreated": "Date created",
+  "filterLast7Days": "Last 7 days",
+  "filterLast30Days": "Last 30 days",
+  "filterThisYearShort": "This year",
+  "searchTypeAudio": "Audio",
+  "searchTypeDocuments": "Documents",
+  "cloudSearchStartTitle": "What are you looking for?",
+  "cloudSearchStartText": "Type in the search box, pick a media type, or add filters.",
+  "cloudSearchTextNames": "Text matches names",
+  "cloudSearchTextNamesTip": "With filters active, the search text is matched against file names. Remove the filters to search everything.",
+  "cloudSearchSignIn": "Sign in to Easy MAM Cloud to search it.",
+  "filterMinWidthLabel": "Minimum width",
+  "localSection": "On this device",
+  "localSectionText": "Easy MAM works fully in the cloud, as the web app does. Turn these on to also work with files on this device.",
+  "localAiTitle": "On-device AI",
+  "localAiText": "Downloads AI models and describes, transcribes and indexes videos on this device, so they can be searched here. Adds the Library of files on this device.",
+  "localProcessingTitle": "On-device processing",
+  "localProcessingText": "Makes thumbnails and preview copies (proxies) of files on this device. Proxies are made while videos are indexed, so they also need on-device AI.",
+  "cloudSignInTagline": "Your media library, everywhere.",
+  "cloudFavoritesEmpty": "Star files in the cloud to find them here.",
+  "navSaved": "Saved",
+  "navLocalFiles": "Files",
+  "navSectionLocal": "On this device",
+  "homeLabel": "Easy MAM home",
+  "uploadFiles": "Upload files",
+  "uploadFolder": "Upload a folder",
+  "uploadToAnotherFolder": "Upload to another folder",
+  "uploadMoreOptions": "More upload options",
+  "uploadFilesTo": "Upload files to {folder}",
+  "themeLightTip": "Light theme",
+  "themeDarkTip": "Dark theme",
+  "planTrialEnded": "Trial ended",
+  "planExpiredShort": "Expired",
+  "planTrial": "Trial",
+  "planEndsToday": "Ends today",
+  "planDaysLeftShort": "{days}d left",
+  "planDaysLeft": "{days, plural, =1{1 day left} other{{days} days left}}",
+  "planFreeTrial": "Free trial",
+  "planProjectLicense": "Project license",
+  "planRenewsOrEnds": "Renews or ends {date}",
+  "planTrialEnds": "Trial ends {date}",
+  "planActive": "Active",
+  "planExpiring": "Expiring soon",
+  "planInvalid": "Invalid",
+  "planSuspended": "Suspended",
+  "planRevoked": "Revoked",
+  "planInactive": "Inactive",
+  "planUnknown": "Status unavailable",
+  "planLoading": "Loading plan…",
+  "planAndBilling": "Plan & billing",
+  "storageLabel": "Storage",
+  "storageNoLimit": "no limit",
+  "storageMeterLabel": "Storage used",
+  "account": "Account",
+  "accountMembers": "Members",
+  "deploymentCloud": "Cloud",
+  "keyboardShortcuts": "Keyboard shortcuts",
+  "notificationsUnread": "{count, plural, =1{1 unread notification} other{{count} unread notifications}}",
+  "notifyClearAll": "Clear all",
+  "notifyClearThese": "Clear these",
+  "notifyAssets": "Assets",
+  "notifySystem": "System",
+  "notificationsNone": "No notifications",
+  "notificationsNoneText": "Finished jobs, uploads and changes made by others appear here.",
+  "notificationUnread": "Unread",
+  "notificationDismiss": "Dismiss",
+  "notifyUploadedTo": "{count, plural, =1{Uploaded 1 file to {folder}} other{Uploaded {count} files to {folder}}}",
+  "notifyUploadedFiles": "{count, plural, =1{Uploaded 1 file} other{Uploaded {count} files}}",
+  "notifyUploadsFailed": "{count, plural, =1{1 upload failed} other{{count} uploads failed}}",
+  "commandPalette": "Command palette",
+  "paletteHint": "Type a command or a saved search",
+  "paletteEmpty": "No matching command.",
+  "paletteGoTo": "Go to",
+  "paletteAsset": "Asset",
+  "paletteView": "View",
+  "paletteApplication": "Application",
+  "paletteSavedSearches": "Saved searches",
+  "paletteFocusSearch": "Focus search",
+  "paletteNewSearch": "New search",
+  "commandOn": "On",
+  "shortcutsFilter": "Filter shortcuts",
+  "shortcutsAnywhere": "Anywhere",
+  "shortcutsGoTo": "Search, Library, Saved, Uploads, Activity, Recycle bin",
+  "shortcutsResults": "Results",
+  "shortcutsMove": "Move between results",
+  "shortcutsExtend": "Extend the selection",
+  "shortcutsSelectAll": "Select all loaded results",
+  "shortcutsQuickLook": "Quick look",
+  "shortcutsOpenAsset": "Open asset",
+  "shortcutsPreview": "Toggle the preview panel",
+  "shortcutsCopyIds": "Copy asset IDs",
+  "shortcutsClearSelection": "Clear the selection",
+  "shortcutsViews": "Grid, photo, list, filmstrip view",
+  "shortcutsSizes": "Bigger / smaller thumbnails",
+  "shortcutsPlayer": "Player",
+  "shortcutsPlayPause": "Play / pause",
+  "shortcutsShuttle": "Play backwards / forwards (press again to go faster)",
+  "shortcutsFrame": "Previous / next frame",
+  "shortcutsSecond": "Back / forward 1 second",
+  "shortcutsStartEnd": "Start / end",
+  "shortcutsInOut": "Mark in / out",
+  "shortcutsMarker": "Add marker at the playhead",
+  "shortcutsFullScreen": "Full screen",
+  "shortcutsJump": "Jump to 0% … 90%",
+  "shortcutsQuickLookGroup": "Quick look",
+  "shortcutsPrevNext": "Previous / next result",
+  "shortcutsClose": "Close",
+  "statusLabel": "Status",
+  "statusLinkTip": "Live updates from the MAM server",
+  "statusNoLiveUpdates": "No live updates",
+  "statusOffline": "Offline",
+  "statusUploadingCount": "Uploading {count}",
+  "statusFailedCount": "{count} failed",
+  "menuUploadFiles": "Upload Files…",
+  "menuUploadFolder": "Upload a Folder…",
+  "menuCommandPalette": "Command Palette…",
+  "menuNotifications": "Notifications",
+  "playerAudioLevel": "Audio level",
+  "playerClip": "Clip",
+  "playerCouldNotPlay": "The preview could not be played.",
+  "playerNoPicture": "No picture to capture yet.",
+  "playerFrameCopied": "Frame copied as an image",
+  "playerCouldNotCopyFrame": "Could not copy the frame",
+  "playerCouldNotSaveFrame": "Could not save the frame",
+  "playerPlay": "Play",
+  "playerPause": "Pause",
+  "playerMarkInHere": "Mark in here",
+  "playerMarkOutHere": "Mark out here",
+  "playerAddMarkerHere": "Add marker here",
+  "playerMakeTrim": "Make a trim from in to out",
+  "playerClearInOut": "Clear in and out",
+  "playerCopiedTimecode": "Copied {tc}",
+  "@playerCopiedTimecode": {
+    "placeholders": {
+      "tc": {
+        "type": "String"
+      }
+    }
+  },
+  "playerCopyFrame": "Copy frame as image",
+  "playerSaveFrame": "Save frame as PNG",
+  "playerSpeed": "Speed",
+  "playerAudioTrack": "Audio track",
+  "playerShowCaptions": "Show captions",
+  "playerHideCaptions": "Hide captions",
+  "playerLabel": "Media player",
+  "playerPauseKey": "Pause (K)",
+  "playerPlayKey": "Play (K)",
+  "playerPreviousFrame": "Previous frame (←)",
+  "playerNextFrame": "Next frame (→)",
+  "playerAddTrimKey": "Add trim from in to out (T)",
+  "playerTrim": "Trim",
+  "playerAddMarkerKey": "Add marker here (M)",
+  "playerMarker": "Marker",
+  "playerClearInOutKey": "Clear in and out (X)",
+  "playerFullScreenKey": "Full screen (F)",
+  "playerMarkInKey": "Mark in (I)",
+  "playerMarkOutKey": "Mark out (O)",
+  "playerGoToIn": "Go to in (Shift+I)",
+  "playerGoToOut": "Go to out (Shift+O)",
+  "playerPosition": "Position",
+  "timelineTitle": "Timeline",
+  "timelineCounts": "{n} markers · {m} trims",
+  "@timelineCounts": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "timelinePlayFromHere": "Play from here",
+  "timelineZoomInHere": "Zoom in here",
+  "timelineUseAsInOut": "Use as in / out (then name a trim)",
+  "timelineZoomHint": "Ctrl + wheel to zoom",
+  "timelineZoom": "Timeline zoom",
+  "timelineMarkers": "Markers",
+  "timelineTrims": "Trims",
+  "timelineDragIn": "Drag to move the in point",
+  "timelineDragOut": "Drag to move the out point",
+  "timelineFitClip": "Fit the whole clip",
+  "loggingOutAfterIn": "Out must be after in",
+  "loggingTrimN": "Trim {n}",
+  "@loggingTrimN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "loggingMarkerN": "Marker {n}",
+  "@loggingMarkerN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "loggingTrimAdded": "Trim “{name}” added",
+  "@loggingTrimAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loggingMarkerAdded": "Marker “{name}” added",
+  "@loggingMarkerAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loggingNameTrim": "Name this trim, then Enter",
+  "loggingNameMarker": "Name this marker, then Enter",
+  "loggingCancel": "Cancel (Esc)",
+  "gridFilterRows": "Filter rows",
+  "gridRows": "{n} rows",
+  "@gridRows": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "gridRowsOf": "{n} of {total}",
+  "@gridRowsOf": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "gridName": "Name",
+  "gridIn": "In",
+  "gridOut": "Out",
+  "gridDuration": "Duration",
+  "gridNotes": "Notes",
+  "markRenameMarker": "Rename marker",
+  "markRenameTrim": "Rename trim",
+  "markRename": "Rename",
+  "markEditShort": "Edit",
+  "markExportFile": "Export as file",
+  "markExportAsset": "Export as a new asset",
+  "markSubClip": "Make a sub-clip asset",
+  "markSubClipMade": "New asset created from “{name}”",
+  "@markSubClipMade": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "markAddAtPlayhead": "Add marker at playhead (M)",
+  "markTrimHint": "Mark in (I), then out (O): the trim is named over the picture",
+  "markNoneYet": "No markers yet",
+  "markNoneYetHint": "Press M while playing to drop a marker, or I and O to mark a range.",
+  "markFormEdit": "Edit",
+  "markFormNew": "New",
+  "markFormMarker": "marker",
+  "markFormTrim": "trim",
+  "markFormTrimRange": "Trim (range)",
+  "markFormNameHint": "Name (e.g. Goal, Interview start)",
+  "markFormAt": "At",
+  "markFormNotes": "Notes (optional)",
+  "markSetToPlayhead": "Set to playhead",
+  "infoNameAndDescription": "Name & description",
+  "infoNoDescription": "No description",
+  "infoTechnical": "Technical",
+  "infoMediaId": "Media ID",
+  "infoType": "Type",
+  "infoFrameSize": "Frame size",
+  "infoAspect": "Aspect",
+  "infoFrameRate": "Frame rate",
+  "infoAudioChannels": "Audio channels",
+  "infoBitrate": "Bitrate",
+  "infoFileSize": "File size",
+  "infoVersion": "Version",
+  "infoHistory": "History",
+  "infoCreated": "Created",
+  "infoUpdated": "Updated",
+  "tagCouldNotAdd": "Could not add the tag.",
+  "tagAddEnter": "Add a tag and press Enter",
+  "tagNoneYet": "No tags yet.",
+  "tagAddShort": "Add",
+  "assetBackEsc": "Back (Esc)",
+  "assetMore": "More actions",
+  "assetShare": "Share",
+  "assetDownload": "Download",
+  "assetOriginalFile": "Original file",
+  "assetProxyFile": "Proxy (preview quality)",
+  "assetNoProxy": "No proxy yet",
+  "assetDownloadOriginal": "Download original",
+  "assetDownloadProxy": "Download proxy",
+  "assetCopyMediaId": "Copy media ID",
+  "assetCopyLink": "Copy link",
+  "assetMoveTo": "Move to",
+  "assetCopyTo": "Copy to",
+  "assetMoveToBin": "Move to recycle bin",
+  "assetPublish": "Publish to social media",
+  "assetShareLink": "Share link",
+  "assetStateReady": "Ready",
+  "assetStateProcessing": "Processing",
+  "assetStateAvailable": "Available",
+  "assetFactsTip": "Frame size · frame rate · audio · format · duration",
+  "assetTabCollection": "Collection & CC",
+  "assetTabVersions": "Versions",
+  "assetTabMetadata": "Metadata",
+  "assetTabInfo": "Info",
+  "assetTabMarkers": "Markers",
+  "assetNoProxyYet": "No playable proxy yet — the file may still be processing.",
+  "assetGoToFrame": "Go to this frame",
+  "assetSetInHere": "Set in point here",
+  "assetSetOutHere": "Set out point here",
+  "assetSetOutAndName": "Set out point here and name the trim",
+  "assetOpenLocal": "Open the copy on this device",
+  "assetFavorite": "Add to Favorites",
+  "assetUnfavorite": "Remove from Favorites",
+  "assetCopied": "Copied",
+  "playerPreviousMoment": "Previous moment",
+  "playerNextMoment": "Next moment",
+  "timelineShowInScript": "Show in the script",
+  "playerPreviewSource": "Preview",
+  "libShowColumns": "Show columns",
+  "libResetColumns": "Reset columns",
+  "libSortAscending": "Sort ascending",
+  "libSortDescending": "Sort descending",
+  "libClearSort": "Clear sort",
+  "libMoveLeft": "Move left",
+  "libMoveRight": "Move right",
+  "libHideN": "Hide {cName}",
+  "@libHideN": {
+    "placeholders": {
+      "cName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libAtLeastOneColumnStaysVisible": "At least one column stays visible",
+  "libCopy": "Copy",
+  "libCopyCell": "Copy cell",
+  "libCopyNRows": "Copy {count} rows",
+  "@libCopyNRows": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCopyRow": "Copy row",
+  "libTable": "Table",
+  "libClickToSortRightClickFor": "Click to sort · right-click for columns",
+  "libRightClickForColumns": "Right-click for columns",
+  "libFolderName": "Folder name",
+  "libView": "View",
+  "libGrid": "Grid",
+  "libPhotoWall": "Photo wall",
+  "libList": "List",
+  "libSortBy": "Sort by",
+  "libThumbnailSize": "Thumbnail size",
+  "libShowNamesUnderThumbnails": "Show names under thumbnails",
+  "libSelectAll": "Select all",
+  "libClearSelection": "Clear selection",
+  "libHidePreviewPanel": "Hide preview panel",
+  "libShowPreviewPanel": "Show preview panel",
+  "libDownload": "Download",
+  "libFavorite": "Favorite",
+  "libMove": "Move",
+  "libCopyTo": "Copy to",
+  "libDelete": "Delete",
+  "libLoadingMore": "Loading more…",
+  "libLoadMore": "Load more",
+  "libAllNResultsShown": "All {loaded} results shown",
+  "@libAllNResultsShown": {
+    "placeholders": {
+      "loaded": {
+        "type": "Object"
+      }
+    }
+  },
+  "libThumbnail": "Thumbnail",
+  "libName": "Name",
+  "libMediaId": "Media ID",
+  "libType": "Type",
+  "libDuration": "Duration",
+  "libResolution": "Resolution",
+  "libFps": "FPS",
+  "libFormat": "Format",
+  "libSize": "Size",
+  "libCreated": "Created",
+  "libCreatedBy": "Created by",
+  "libBestMatch": "Best match",
+  "libDefaultOrder": "Default order",
+  "libNewestFirst": "Newest first",
+  "libOldestFirst": "Oldest first",
+  "libNameAZ": "Name A–Z",
+  "libNameZA": "Name Z–A",
+  "libLongestFirst": "Longest first",
+  "libShortestFirst": "Shortest first",
+  "libLargestFileFirst": "Largest file first",
+  "libSearching": "Searching…",
+  "libNResults": "{_thousandsTotal} results",
+  "@libNResults": {
+    "placeholders": {
+      "_thousandsTotal": {
+        "type": "Object"
+      }
+    }
+  },
+  "libNResults2": "{total} results",
+  "@libNResults2": {
+    "placeholders": {
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "libSort": "Sort",
+  "libTheServerRanksSearchResultsSorting": "The server ranks search results; sorting applies to the {loaded} results loaded so far.",
+  "@libTheServerRanksSearchResultsSorting": {
+    "placeholders": {
+      "loaded": {
+        "type": "Object"
+      }
+    }
+  },
+  "libGrid2": "Grid (1)",
+  "libPhotoWall2": "Photo wall (2)",
+  "libList2": "List (3)",
+  "libFilmstrip": "Filmstrip (4)",
+  "libHidePreviewI": "Hide preview (I)",
+  "libShowPreviewI": "Show preview (I)",
+  "libThumbnailSize2": "Thumbnail size (+ / −)",
+  "libNSelected": "{count} selected",
+  "@libNSelected": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "libQuickLook": "Quick look",
+  "libShare": "Share",
+  "libDeselect": "Deselect",
+  "libSelect": "Select",
+  "libPlayFromHere": "Play from here",
+  "libFolder": "Folder",
+  "libInfo": "Info",
+  "libPreview": "Preview",
+  "libNSelected2": "+{count1} selected",
+  "@libNSelected2": {
+    "placeholders": {
+      "count1": {
+        "type": "Object"
+      }
+    }
+  },
+  "libOpenEnter": "Open (Enter)",
+  "libFindAssetsContainingThisMedia": "Find assets containing this media",
+  "libQuickLookSpace": "Quick look (Space)",
+  "libClosePreviewI": "Close preview (I)",
+  "libFrame": "Frame",
+  "libFrameRate": "Frame rate",
+  "libAudio": "Audio",
+  "libBitrate": "Bitrate",
+  "libFileSize": "File size",
+  "libUpdated": "Updated",
+  "libArchived": "Archived",
+  "libDescription": "Description",
+  "libNoDescription": "No description",
+  "libTechnical": "Technical",
+  "libQuickLookN": "Quick look: {aName}",
+  "@libQuickLookN": {
+    "placeholders": {
+      "aName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libOpen": "Open",
+  "libClose": "Close",
+  "libPrevious": "Previous",
+  "libNext": "Next",
+  "libAltOrPageUpDownPrevious": "Alt+← / → or Page Up / Down: previous / next",
+  "libPreviousNext": "← / →: previous / next",
+  "libEnterOpen": "Enter: open",
+  "libEscClose": "Esc: close",
+  "libFolderN": "Folder {fName}",
+  "@libFolderN": {
+    "placeholders": {
+      "fName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libVideo": "Video",
+  "libImage": "Image",
+  "libDocument": "Document",
+  "libGraphics": "Graphics",
+  "libSubtitle": "Subtitle",
+  "libCaptions": "Captions",
+  "libFile": "File",
+  "libMediaError": "Media error",
+  "libProcessing": "Processing",
+  "libReady": "Ready",
+  "libProxy": "Proxy",
+  "libFingerprint": "Fingerprint",
+  "libPasteMetadataOntoNAssets": "Paste metadata onto {count} assets",
+  "@libPasteMetadataOntoNAssets": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "libPasteMetadata": "Paste metadata",
+  "libCopyMetadataFromAnAssetFirst": "Copy metadata from an asset first",
+  "libFromN": "From “{source}”",
+  "@libFromN": {
+    "placeholders": {
+      "source": {
+        "type": "Object"
+      }
+    }
+  },
+  "libAllMetadataNFields": "All metadata ({all} fields)",
+  "@libAllMetadataNFields": {
+    "placeholders": {
+      "all": {
+        "type": "Object"
+      }
+    }
+  },
+  "libNoProxyToDownloadProxiesAre": "No proxy to download — proxies are made after upload; this asset has none yet.",
+  "libDownloadFailedN": "Download failed: {aName}",
+  "@libDownloadFailedN": {
+    "placeholders": {
+      "aName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libNOriginals": "{itemsLength} originals",
+  "@libNOriginals": {
+    "placeholders": {
+      "itemsLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libOriginalFile": "Original file",
+  "libNProxies": "{itemsLength} proxies",
+  "@libNProxies": {
+    "placeholders": {
+      "itemsLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libProxyPreviewQuality": "Proxy (preview quality)",
+  "libNoProxyYet": "No proxy yet",
+  "libRemovedFromFavorites": "Removed from favorites",
+  "libAddedToFavorites": "Added to favorites",
+  "libNAssetsAddedToFavorites": "{itemsLength} assets added to favorites",
+  "@libNAssetsAddedToFavorites": {
+    "placeholders": {
+      "itemsLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libRenameAsset": "Rename asset",
+  "libRename": "Rename",
+  "libCouldNotRename": "Could not rename",
+  "libRenamed": "Renamed",
+  "libCutN": "Cut “{singleName}”",
+  "@libCutN": {
+    "placeholders": {
+      "singleName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCutNAssets": "Cut {itemsLength} assets",
+  "@libCutNAssets": {
+    "placeholders": {
+      "itemsLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCopiedN": "Copied “{singleName}”",
+  "@libCopiedN": {
+    "placeholders": {
+      "singleName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCopiedNAssets": "Copied {itemsLength} assets",
+  "@libCopiedNAssets": {
+    "placeholders": {
+      "itemsLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCopyNAssetsTo": "Copy {n} assets to",
+  "@libCopyNAssetsTo": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "libMoveNAssetsTo": "Move {n} assets to",
+  "@libMoveNAssetsTo": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCopyHere": "Copy here",
+  "libMoveHere": "Move here",
+  "libCouldNotCopy": "Could not copy",
+  "libCouldNotMove": "Could not move",
+  "libCouldNotStartTheTransfer": "Could not start the transfer",
+  "libSendingToN": "Sending to {targetName}",
+  "@libSendingToN": {
+    "placeholders": {
+      "targetName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCouldNotCreateTheJobs": "Could not create the jobs",
+  "libMetadataOfNCopied": "Metadata of “{aName}” copied",
+  "@libMetadataOfNCopied": {
+    "placeholders": {
+      "aName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCouldNotCopyTheMetadataN": "Could not copy the metadata: {eMessage}",
+  "@libCouldNotCopyTheMetadataN": {
+    "placeholders": {
+      "eMessage": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCouldNotPasteMetadata": "Could not paste metadata",
+  "libMetadataPasted": "Metadata pasted",
+  "libMetadataPastedOntoNAssets": "Metadata pasted onto {targetsLength} assets",
+  "@libMetadataPastedOntoNAssets": {
+    "placeholders": {
+      "targetsLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libMoveNToTheRecycleBin": "Move “{singleName}” to the recycle bin?",
+  "@libMoveNToTheRecycleBin": {
+    "placeholders": {
+      "singleName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libMoveNAssetsToTheRecycle": "Move {itemsLength} assets to the recycle bin?",
+  "@libMoveNAssetsToTheRecycle": {
+    "placeholders": {
+      "itemsLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libYouCanRestoreThemFromThe": "You can restore them from the recycle bin.",
+  "libMoveToRecycleBin": "Move to recycle bin",
+  "libCouldNotDelete": "Could not delete",
+  "libMovedToTheRecycleBin": "Moved to the recycle bin",
+  "libNAssetsMovedToTheRecycle": "{itemsLength} assets moved to the recycle bin",
+  "@libNAssetsMovedToTheRecycle": {
+    "placeholders": {
+      "itemsLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libShareLink": "Share link",
+  "libPublishToSocialMedia": "Publish to social media",
+  "libYoutubeInstagramFacebookLinkedinOrTiktok": "YouTube, Instagram, Facebook, LinkedIn or TikTok",
+  "libNAssetsSelected": "{listLength} assets selected",
+  "@libNAssetsSelected": {
+    "placeholders": {
+      "listLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libShowInFolder": "Show in folder",
+  "libCollectionCc": "Collection & CC",
+  "libRemoveFromFavorites": "Remove from favorites",
+  "libAddToFavorites": "Add to favorites",
+  "libNOriginals2": "{listLength} originals",
+  "@libNOriginals2": {
+    "placeholders": {
+      "listLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libNProxies2": "{listLength} proxies",
+  "@libNProxies2": {
+    "placeholders": {
+      "listLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libMediaIds": "Media IDs",
+  "libNMediaIdsCopied": "{listLength} media IDs copied",
+  "@libNMediaIdsCopied": {
+    "placeholders": {
+      "listLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libMediaIdCopied": "Media ID copied",
+  "libNames": "Names",
+  "libNamesCopied": "Names copied",
+  "libLink": "Link",
+  "libLinkCopied": "Link copied",
+  "libCopyMetadata": "Copy metadata",
+  "libCut": "Cut",
+  "libCopyForPasting": "Copy for pasting",
+  "libMoveTo": "Move to",
+  "libSendTo": "Send to",
+  "libProcess": "Process",
+  "libMetadata": "Metadata",
+  "libTrims": "Trims",
+  "libQuickLook2": "Quick Look",
+  "libAddMarker": "Add marker",
+  "libNameTheTrim": "Name the trim",
+  "libAdd": "Add",
+  "libMarker": "Marker",
+  "libTrim": "Trim",
+  "libCopyTimecode": "Copy timecode",
+  "libAddAMarkerAtThePlayhead": "Add a marker at the playhead (M)",
+  "libSetTheInPointHereI": "Set the in point here (I); then set the out point (O)",
+  "libSetTheOutPointHereAnd": "Set the out point here and name the trim (O)",
+  "libStartTrim": "Start trim",
+  "libEndTrim": "End trim",
+  "libNoMarkersOrTrimsYetUse": "No markers or trims yet. Use the buttons above or I, O and M in the player.",
+  "libCouldNotCreateTheFolder": "Could not create the folder",
+  "libCouldNotRenameTheFolder": "Could not rename the folder",
+  "libDeleteFolderN": "Delete folder “{bName}”?",
+  "@libDeleteFolderN": {
+    "placeholders": {
+      "bName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libTheFolderAndEverythingInIt": "The folder and everything in it move to the recycle bin.",
+  "libDeleteFolder": "Delete folder",
+  "libCouldNotDeleteTheFolder": "Could not delete the folder",
+  "libFolderMovedToTheRecycleBin": "Folder moved to the recycle bin",
+  "libDeleteNFolders": "Delete {binsLength} folders?",
+  "@libDeleteNFolders": {
+    "placeholders": {
+      "binsLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libTheFoldersAndEverythingInThem": "The folders and everything in them move to the recycle bin.",
+  "libDeleteFolders": "Delete folders",
+  "libCouldNotDeleteTheFolders": "Could not delete the folders",
+  "libNFoldersMovedToTheRecycle": "{binsLength} folders moved to the recycle bin",
+  "@libNFoldersMovedToTheRecycle": {
+    "placeholders": {
+      "binsLength": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCutFolderN": "Cut folder “{bName}”",
+  "@libCutFolderN": {
+    "placeholders": {
+      "bName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCopiedFolderN": "Copied folder “{bName}”",
+  "@libCopiedFolderN": {
+    "placeholders": {
+      "bName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCopyNTo": "Copy “{bName}” to",
+  "@libCopyNTo": {
+    "placeholders": {
+      "bName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libMoveNTo": "Move “{bName}” to",
+  "@libMoveNTo": {
+    "placeholders": {
+      "bName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCouldNotCopyTheFolder": "Could not copy the folder",
+  "libCouldNotMoveTheFolder": "Could not move the folder",
+  "libAFolderCannotBePastedInto": "A folder cannot be pasted into itself",
+  "libNHasNoAssets": "“{bName}” has no assets",
+  "@libNHasNoAssets": {
+    "placeholders": {
+      "bName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libPasteMetadataOntoNAssetsIn": "Paste metadata onto {targetsLength} assets in “{bName}”?",
+  "@libPasteMetadataOntoNAssetsIn": {
+    "placeholders": {
+      "targetsLength": {
+        "type": "Object"
+      },
+      "bName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libFieldsThatHaveAValueIn": "Fields that have a value in the copied metadata are filled in; other fields are kept. Subfolders are not changed.",
+  "libCouldNotPasteMetadataN": "Could not paste metadata: {eMessage}",
+  "@libCouldNotPasteMetadataN": {
+    "placeholders": {
+      "eMessage": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCouldNotChangeTheColour": "Could not change the colour",
+  "libNPinnedToTheStartPage": "“{bName}” pinned to the start page",
+  "@libNPinnedToTheStartPage": {
+    "placeholders": {
+      "bName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libNUnpinned": "“{bName}” unpinned",
+  "@libNUnpinned": {
+    "placeholders": {
+      "bName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libFolderLinkCopied": "Folder link copied",
+  "libPasteN": "Paste {cLabel}",
+  "@libPasteN": {
+    "placeholders": {
+      "cLabel": {
+        "type": "Object"
+      }
+    }
+  },
+  "libGeneralOptions": "General options",
+  "libFileProcessing": "File processing",
+  "libTranscode": "Transcode",
+  "libPermissions": "Permissions",
+  "libSearchInThisFolder": "Search in this folder",
+  "libUnpinFromStartPage": "Unpin from start page",
+  "libPinToStartPage": "Pin to start page",
+  "libNewFolderInside": "New folder inside",
+  "libUploadHere": "Upload here",
+  "libPasteMetadataOntoItsAssets": "Paste metadata onto its assets",
+  "libColour": "Colour",
+  "libFolderSettings": "Folder settings",
+  "libNewFolder": "New folder",
+  "libNewTopLevelFolder": "New top-level folder",
+  "libUploadFilesHere": "Upload files here",
+  "libRefresh": "Refresh",
+  "libCopyFolderLink": "Copy folder link",
+  "libFolders": "Folders",
+  "libFolderTree": "Folder tree",
+  "libLibrary": "Library",
+  "libDoubleClickToRename": "Double-click to rename",
+  "libMoveNHere": "Move {clipLabel} here",
+  "@libMoveNHere": {
+    "placeholders": {
+      "clipLabel": {
+        "type": "Object"
+      }
+    }
+  },
+  "libPasteN2": "Paste {clipLabel}",
+  "@libPasteN2": {
+    "placeholders": {
+      "clipLabel": {
+        "type": "Object"
+      }
+    }
+  },
+  "libClearTheClipboard": "Clear the clipboard",
+  "libSearchHere": "Search here",
+  "libFolderActions": "Folder actions",
+  "libUpload": "Upload",
+  "libCouldNotLoadTheFolders": "Could not load the folders",
+  "libRetry": "Retry",
+  "libTopLevelFolders": "Top-level folders",
+  "libNoFolders": "No folders",
+  "libCouldNotLoadFoldersRetry": "Could not load folders — retry",
+  "libLoading": "Loading…",
+  "libDefault": "Default",
+  "libRed": "Red",
+  "libAmber": "Amber",
+  "libGreen": "Green",
+  "libTeal": "Teal",
+  "libBlue": "Blue",
+  "libPurple": "Purple",
+  "libPink": "Pink",
+  "libGrey": "Grey",
+  "libSendFileTo": "Send 1 file to",
+  "libSendNFilesTo": "Send {count} files to",
+  "@libSendNFilesTo": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCancel": "Cancel",
+  "libStartTransfer": "Start transfer",
+  "libNoDestinationsConfigured": "No destinations configured",
+  "libAnAdministratorCanAddTargetLocations": "An administrator can add target locations and file servers in Manage.",
+  "libTargetLocations": "Target locations",
+  "libFileServers": "File servers",
+  "libFollowProgressUnderActivityTransfers": "Follow progress under Activity › Transfers.",
+  "libFolderSettingsN": "Folder settings · {widgetName}",
+  "@libFolderSettingsN": {
+    "placeholders": {
+      "widgetName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libFolderSettingsSaved": "Folder settings saved",
+  "libCouldNotSaveTheFolderSettings": "Could not save the folder settings: {eMessage}",
+  "@libCouldNotSaveTheFolderSettings": {
+    "placeholders": {
+      "eMessage": {
+        "type": "Object"
+      }
+    }
+  },
+  "libUnsavedChanges": "Unsaved changes",
+  "libRevert": "Revert",
+  "libSave": "Save",
+  "libPlayout": "Playout",
+  "libPlaylistFolder": "Playlist folder",
+  "libUseAsPlaylistCategory": "Use as playlist category",
+  "libBlockFileTransfers": "Block file transfers",
+  "libMediaInThisFolderCannotBe": "Media in this folder cannot be sent to target locations.",
+  "libAppearance": "Appearance",
+  "libFolderColour": "Folder colour",
+  "libWhenNewFilesArrive": "When new files arrive",
+  "libProcessImmediately": "Process immediately",
+  "libProcessInATimeWindow": "Process in a time window",
+  "libProcessManually": "Process manually",
+  "libTimeWindow": "Time window",
+  "libProxiesThumbnailsAndFingerprintsRunBetween": "Proxies, thumbnails and fingerprints run between these times.",
+  "libPriority": "Priority",
+  "libHigh": "High",
+  "libNormal": "Normal",
+  "libLow": "Low",
+  "libManual": "Manual",
+  "libSameFileAgain": "Same file again",
+  "libWhatHappensWhenAFileWith": "What happens when a file with the same name is uploaded.",
+  "libSkipTheNewFile": "Skip the new file",
+  "libOverwriteTheExistingAsset": "Overwrite the existing asset",
+  "libCreateANewVersion": "Create a new version",
+  "libQualityCheck": "Quality check",
+  "libRunAutomaticQc": "Run automatic QC",
+  "libTranscoding": "Transcoding",
+  "libTranscodePreset": "Transcode preset",
+  "libDoNotTranscode": "Do not transcode",
+  "libWhileUploading": "While uploading",
+  "libStartTranscodingBeforeTheUploadFinishes": "Start transcoding before the upload finishes",
+  "libEdit": "Edit",
+  "libDownloadProxy": "Download proxy",
+  "libArchive": "Archive",
+  "libBroadcast": "Broadcast",
+  "libCouldNotSaveThePermissionN": "Could not save the permission: {eMessage}",
+  "@libCouldNotSaveThePermissionN": {
+    "placeholders": {
+      "eMessage": {
+        "type": "Object"
+      }
+    }
+  },
+  "libGroupN": "Group: {gName}",
+  "@libGroupN": {
+    "placeholders": {
+      "gName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libUserN": "User: {displayName}",
+  "@libUserN": {
+    "placeholders": {
+      "displayName": {
+        "type": "Object"
+      }
+    }
+  },
+  "libFolderPermissionsReplaceTheProjectPermissions": "Folder permissions replace the project permissions for this folder and the folders inside it.",
+  "libGrantAccessTo": "Grant access to",
+  "libThisFolderUsesTheProjectPermissions": "This folder uses the project permissions",
+  "libGrantAccessToAUserOr": "Grant access to a user or group to give this folder its own rules.",
+  "libUserOrGroup": "User or group",
+  "libUser": "User",
+  "libGrantEverything": "Grant everything",
+  "libViewOnly": "View only",
+  "libViewAndDownload": "View and download",
+  "libRevokeEverything": "Revoke everything",
+  "libYourLibraryIsEmpty": "Your library is empty",
+  "libThisFolderIsEmpty": "This folder is empty",
+  "libStartWithAFolderForA": "Start with a folder — for a show, a project or a source — then upload video, photos, audio and documents into it.",
+  "libUploadVideoPhotosAudioAndDocuments": "Upload video, photos, audio and documents here, or make sub-folders to organise them.",
+  "libCreateYourFirstFolder": "Create your first folder",
+  "libUploadFiles": "Upload files",
+  "libTipYouCanAlsoDragFiles": "Tip: you can also drag files anywhere onto this window.",
+  "libTipDropFilesOrWholeFolders": "Tip: drop files or whole folders anywhere on this window to upload them here.",
+  "libNoFavoritesYet": "No favorites yet",
+  "libFilmstripMenu": "Filmstrip",
+  "libAvailable": "Available",
+  "libGroup": "Group",
+  "libCopiedToN": "Copied to {folder}",
+  "@libCopiedToN": {
+    "placeholders": {
+      "folder": {
+        "type": "Object"
+      }
+    }
+  },
+  "libMovedToN": "Moved to {folder}",
+  "@libMovedToN": {
+    "placeholders": {
+      "folder": {
+        "type": "Object"
+      }
+    }
+  },
+  "libCopiedWhatTo": "Copied {what} to {folder}",
+  "@libCopiedWhatTo": {
+    "placeholders": {
+      "what": {
+        "type": "Object"
+      },
+      "folder": {
+        "type": "Object"
+      }
+    }
+  },
+  "libMovedWhatTo": "Moved {what} to {folder}",
+  "@libMovedWhatTo": {
+    "placeholders": {
+      "what": {
+        "type": "Object"
+      },
+      "folder": {
+        "type": "Object"
+      }
+    }
+  },
+  "libGroupFields": "{group} ({n} fields)",
+  "@libGroupFields": {
+    "placeholders": {
+      "group": {
+        "type": "Object"
+      },
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "libPasteHereShortcut": "Paste here ({shortcut})",
+  "@libPasteHereShortcut": {
+    "placeholders": {
+      "shortcut": {
+        "type": "Object"
+      }
+    }
+  },
+  "libFlagState": "{label}: {state}",
+  "@libFlagState": {
+    "placeholders": {
+      "label": {
+        "type": "Object"
+      },
+      "state": {
+        "type": "Object"
+      }
+    }
+  },
+  "libFlagReady": "ready",
+  "libFlagMissing": "missing",
+  "searchTabVideo": "Video",
+  "searchTabImages": "Images",
+  "searchTabAudio": "Audio",
+  "searchTabDocuments": "Documents",
+  "searchTabGraphics": "Graphics",
+  "searchTabCaptions": "Captions",
+  "searchDurUnder30s": "Under 30 s",
+  "searchDur30sTo2m": "30 s – 2 min",
+  "searchDur2mTo10m": "2 – 10 min",
+  "searchDur10mTo60m": "10 – 60 min",
+  "searchDurOver1h": "Over 1 hour",
+  "searchResSdHint": "below 720p",
+  "searchResUhdHint": "2160p and above",
+  "searchLast90Days": "Last 90 days",
+  "searchLast12Months": "Last 12 months",
+  "searchHasProxy": "Has proxy",
+  "searchNoProxy": "No proxy",
+  "searchHasThumbnail": "Has thumbnail",
+  "searchNoThumbnail": "No thumbnail",
+  "searchQcPassed": "QC passed",
+  "searchQcNotPassed": "QC not passed",
+  "searchCompleted": "Completed",
+  "searchNotCompleted": "Not completed",
+  "searchHours": "{n} h",
+  "@searchHours": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "searchMinutes": "{n} min",
+  "@searchMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "searchSeconds": "{n} s",
+  "@searchSeconds": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "searchOverDuration": "over {duration}",
+  "@searchOverDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "searchUnderDuration": "under {duration}",
+  "@searchUnderDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "searchFromDate": "from {date}",
+  "@searchFromDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "searchUntilDate": "until {date}",
+  "@searchUntilDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "searchChipInFolder": "In folder",
+  "searchChipWidth": "Width",
+  "searchFrameRate": "Frame rate",
+  "searchChipAspect": "Aspect",
+  "searchChipAudio": "Audio",
+  "searchChipCreated": "Created",
+  "searchChipUpdated": "Updated",
+  "searchCreatedBy": "Created by",
+  "searchChipName": "Name",
+  "searchChipMarker": "Marker",
+  "searchChipFormat": "Format",
+  "searchChipPerson": "Person",
+  "searchUnknownPerson": "Unknown person",
+  "searchTextInPicture": "Text in picture",
+  "searchSpokenWords": "Spoken words",
+  "searchChipState": "State",
+  "searchMetadata": "Metadata",
+  "searchEverything": "Everything",
+  "searchActive": "active",
+  "searchAddFilter": "Add filter",
+  "searchAddedToday": "{count} added today",
+  "@searchAddedToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchAddedTodayLabel": "Added today",
+  "searchAdvancedSearch": "Advanced search",
+  "searchAgainAt": "Search again at {percent}%",
+  "@searchAgainAt": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "searchAllFavorites": "All favorites",
+  "searchAnyone": "Anyone",
+  "searchApply": "Apply",
+  "searchAspectRatio": "Aspect ratio",
+  "searchAssetName": "Asset name",
+  "searchAssets": "Assets",
+  "searchAssetsContaining": "Assets containing “{name}”",
+  "@searchAssetsContaining": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "searchAudioChannels": "Audio channels",
+  "searchAverageMatch": "Average match",
+  "searchAverageSimilarity": "Average similarity",
+  "searchButton": "Search",
+  "searchByType": "Search by type",
+  "searchCheckSpelling": "Check the spelling, or try a shorter word.",
+  "searchClear": "Clear search",
+  "searchClearFilters": "Clear filters",
+  "searchClearHistory": "Clear history",
+  "searchClearRecent": "Clear recent searches",
+  "searchClickToCompare": "Click to compare · double-click to open",
+  "searchClipsWithAll": "Clips with all of them",
+  "searchCompareHelp": "Both pictures move together · Space play · ← → frame (Shift: 1 s) · [ ] previous / next match · O loop · Z zoom · click or drag a track to scrub",
+  "searchCompareTimeline": "Compare timeline",
+  "searchComparingPictures": "Comparing pictures across the library…",
+  "searchContinue": "Continue where you left off",
+  "searchCopyTimecodes": "Copy timecodes",
+  "searchCouldNotAddMarker": "Could not add the marker.",
+  "searchCouldNotLoad": "The search results could not be loaded",
+  "searchCsv": "CSV (spreadsheet)",
+  "searchCustomDuration": "Custom duration",
+  "searchCustomizeFilters": "Customize filters",
+  "searchCustomizeHint": "Drag a handle to reorder (or ⌥↑ / ⌥↓). The eye shows or hides a filter. Your layout is saved.",
+  "searchDaysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@searchDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchDescribeScene": "Describe a scene, e.g. “goal celebration at night”",
+  "searchDragOrAltArrows": "Drag, or ⌥↑ / ⌥↓",
+  "searchDropAClip": "Use the paperclip in the search box to search with a clip or picture.",
+  "searchDurAtLeast": "At least {duration}",
+  "@searchDurAtLeast": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "searchDurAtMost": "At most {duration}",
+  "@searchDurAtMost": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "searchDurBetween": "Between {min} and {max}",
+  "@searchDurBetween": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "searchDurMaxBeforeMin": "The maximum must be longer than the minimum",
+  "searchDurOwnRange": "Or set your own range",
+  "searchExport": "Export",
+  "searchFavoritesTab": "Favorites",
+  "searchFileFormat": "File format",
+  "searchFindByMedia": "Find by media",
+  "searchFindByMediaFingerprintTip": "Find by media: upload a clip to find assets that contain it",
+  "searchFindByMediaVisualTip": "Find by media: upload an image or short clip to find scenes that look like it",
+  "searchFindPerson": "Find a person",
+  "searchFingerprintMatch": "Audio/video fingerprint match",
+  "searchFolders": "Folders",
+  "searchGood": "Good",
+  "searchHaveAClip": "Have a clip? Use the paperclip in the search box to find where it is used.",
+  "searchHeroPlaceholder": "Search names, tags, markers and metadata",
+  "searchHiddenCount": "{count} hidden",
+  "@searchHiddenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchHiddenFilters": "Hidden filters",
+  "searchHideFilter": "Hide this filter",
+  "searchHideFilterNamed": "Hide {name}",
+  "@searchHideFilterNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "searchHomeAdvanced": "Advanced search",
+  "searchHomeAdvancedHint": "Opens straight on the search page: filters beside the results, everything listed newest first until you narrow it.",
+  "searchHomeClassic": "Classic",
+  "searchHomeClassicHint": "A large search box with advanced search, then your folders and saved searches, recent work and new arrivals.",
+  "searchHomeDesk": "Desk",
+  "searchHomeDeskHint": "Three panes like a desktop app: shortcuts and searches, the latest media, and your recent assets.",
+  "searchHomeFocus": "Focus",
+  "searchHomeFocusHint": "A large search box first, with recent and saved searches under it. Clean and quiet.",
+  "searchHomeNewsroom": "Newsroom",
+  "searchHomeNewsroomHint": "Today's numbers and a dense list of the latest ingest, like a rundown.",
+  "searchHoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "@searchHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchInFolder": "in {folder}",
+  "@searchInFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "searchInSync": "in sync",
+  "searchInTheLibrary": "In the library",
+  "searchJustNow": "just now",
+  "searchKeepWorking": "You can keep working; the results stay here.",
+  "searchLastUpdated": "Last updated",
+  "searchLatestInLibrary": "Latest in the library",
+  "searchLatestIngest": "Latest ingest · last 7 days",
+  "searchLibrary": "Library",
+  "searchLibraryEmpty": "The library is empty",
+  "searchLibraryEmptyText": "Upload video, photos, audio or documents, or drop files anywhere on this page.",
+  "searchLibraryInOut": "Library in → out",
+  "searchLibraryPosition": "Library position",
+  "searchListeningLooking": "Listening and looking across the library…",
+  "searchLoadingMetadata": "Loading metadata fields…",
+  "searchLoadingPeople": "Loading people…",
+  "searchLogMatch": "Log match",
+  "searchLogMatchTip": "Log the match as a trim on the asset",
+  "searchLoop": "Loop",
+  "searchLoopTip": "Loop the match (O)",
+  "searchLowerMinimum": "Lower the minimum match, or try a longer clip.",
+  "searchMarkerOrTrimName": "Marker / trim name",
+  "searchMatch": "Match",
+  "searchMatchIOfN": "Match {index} of {count}",
+  "@searchMatchIOfN": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchMatchLogged": "Match logged on “{name}”",
+  "@searchMatchLogged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "searchMatchMarkName": "Match: {source}",
+  "@searchMatchMarkName": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "searchMatchPercent": "{percent}% match",
+  "@searchMatchPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "searchMatchedTime": "Matched time",
+  "searchMatches": "Matches",
+  "searchMatchesInAsset": "Matches in this asset",
+  "searchMax": "Max",
+  "searchMediaSearchFailed": "The media search failed",
+  "searchMediaType": "Media type",
+  "searchMetadataFailed": "The metadata fields could not be loaded: {reason}",
+  "@searchMetadataFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "searchMin": "Min",
+  "searchMinimumMatch": "Minimum match",
+  "searchMinimumWidth": "Minimum width",
+  "searchMinutesAgo": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "@searchMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchMoveDown": "Move down",
+  "searchMoveToTop": "Move to top",
+  "searchMoveUp": "Move up",
+  "searchNAssets": "{count, plural, =1{1 asset} other{{count} assets}}",
+  "@searchNAssets": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchNMatches": "{count, plural, =1{1 match} other{{count} matches}}",
+  "@searchNMatches": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchNameDescriptionFormat": "Name, description & format",
+  "searchNeedsAttention": "Needs attention",
+  "searchNewArrivals": "New arrivals",
+  "searchNewSearch": "New search",
+  "searchNextFrameTip": "Next frame (→)",
+  "searchNextMatchTip": "Next match (])",
+  "searchNoMatches": "No matches in the library",
+  "searchNoMetadataYet": "This project has no metadata fields yet. When an administrator adds metadata groups (Manage → Metadata), each group appears here as a filter.",
+  "searchNoTypeYet": "No {type} yet.",
+  "@searchNoTypeYet": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "searchNobodyRecognised": "Nobody recognised yet. Analyse clips from their People tab.",
+  "searchNothingHereYet": "Nothing here yet.",
+  "searchNothingIngested": "Nothing was ingested in the last 7 days.",
+  "searchNothingMatches": "Nothing matches this search",
+  "searchNothingSearchedYet": "Nothing searched yet",
+  "searchOffset": "Offset",
+  "searchOmniboxPlaceholder": "Search video, photos, audio, markers",
+  "searchOpen": "Open",
+  "searchOpenAsSearch": "Open as search",
+  "searchOpenAtMoment": "Open the asset at this moment",
+  "searchOpenLibrary": "Open library",
+  "searchOpenedHint": "Assets you open appear here.",
+  "searchOpenedWhen": "Opened {when}",
+  "@searchOpenedWhen": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "searchPause": "Pause",
+  "searchPauseBothTip": "Pause both (Space)",
+  "searchPeopleOnScreen": "People on screen",
+  "searchPhotos": "Photos",
+  "searchPhotosToday": "Photos today",
+  "searchPinAFolder": "Pin a folder",
+  "searchPinFolder": "Pin folder",
+  "searchPinFolderTitle": "Pin a folder to the start page",
+  "searchPinFoldersHint": "Pin the folders you use most to keep them first: use the pin, or right-click any folder in the Library.",
+  "searchPinToStart": "Pin to the start page",
+  "searchPlayBoth": "Play both",
+  "searchPlayBothTip": "Play both from the match (Space)",
+  "searchPrevFrameTip": "Previous frame (←)",
+  "searchPrevMatchTip": "Previous match ([)",
+  "searchRecent": "Recent",
+  "searchRecentSearches": "Recent searches",
+  "searchRecentlyOpened": "Recently opened",
+  "searchRemoveAFilter": "Remove a filter or two — every filter must match.",
+  "searchRemoveFilterNamed": "Remove filter {name}",
+  "@searchRemoveFilterNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "searchRemoveRecent": "Remove “{search}” from recent searches",
+  "@searchRemoveRecent": {
+    "placeholders": {
+      "search": {
+        "type": "String"
+      }
+    }
+  },
+  "searchReorderFiltersTip": "Reorder, hide or show filters",
+  "searchResetLayout": "Reset layout",
+  "searchSaidInClip": "Said in the clip",
+  "searchSaidInClipExample": "e.g. welcome back, city hall",
+  "searchSaveFromResults": "Save a search from the results to keep it here.",
+  "searchSaveSearch": "Save search",
+  "searchSaveSearchExample": "e.g. UHD drone shots this month",
+  "searchSaved": "Search saved.",
+  "searchSavedHint": "Run a search and choose Save search above the results. It then waits here, one click away.",
+  "searchSavedSearches": "Saved searches",
+  "searchSavedText": "Find it on the start page and in the search box.",
+  "searchScenesLike": "Scenes that look like “{name}”",
+  "@searchScenesLike": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "searchScopeTip": "Searching this folder — click to search everywhere",
+  "searchSearchedWith": "Searched with",
+  "searchSearchingProject": "Searching {project}",
+  "@searchSearchingProject": {
+    "placeholders": {
+      "project": {
+        "type": "String"
+      }
+    }
+  },
+  "searchSectionOptions": "{name} options",
+  "@searchSectionOptions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "searchSeeAll": "See all",
+  "searchSeeAllType": "See all {type}",
+  "@searchSeeAllType": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "searchShowAllN": "Show all {count}",
+  "@searchShowAllN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchShowFewer": "Show fewer",
+  "searchShowFilter": "Show {name}",
+  "@searchShowFilter": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "searchShowInFolder": "Show in folder",
+  "searchSimilarity": "Similarity",
+  "searchSort": "Sort",
+  "searchSortBestMatch": "Best match",
+  "searchSortLargest": "Largest file first",
+  "searchSortLongest": "Longest first",
+  "searchSortNameAz": "Name A–Z",
+  "searchSortNameZa": "Name Z–A",
+  "searchSortNewest": "Newest first",
+  "searchSortOldest": "Oldest first",
+  "searchSortShortest": "Shortest first",
+  "searchSource": "Source",
+  "searchSourceIn": "Source in",
+  "searchSourcePosition": "Source position",
+  "searchSourceWord": "source",
+  "searchStarHint": "Star an asset (press S, or use its menu) to keep it here.",
+  "searchStarred": "Starred",
+  "searchStartPageLayout": "Start page layout",
+  "searchStartTyping": "Start typing",
+  "searchStartTypingText": "Type in the search box above, pick a media type, or add filters. Press / from anywhere to start typing.",
+  "searchStrong": "Strong",
+  "searchStrongMatches": "Strong matches",
+  "searchTagsAndMarkers": "Tags & markers",
+  "searchTextMatchesNamesTip": "With filters active, the search text is matched against asset names. Use tag:, marker: or desc: to search other fields, or remove the filters to search everything.",
+  "searchTheMediaLibrary": "Search the media library",
+  "searchThisFolder": "This folder",
+  "searchTimecodesCopied": "Timecodes copied",
+  "searchTodaysDesk": "Today's desk",
+  "searchTryAnotherPicture": "Try another picture or a clearer frame.",
+  "searchUnitH": "h",
+  "searchUnitHours": "hours",
+  "searchUnitMin": "min",
+  "searchUnitMinutes": "minutes",
+  "searchUnitS": "s",
+  "searchUnitSeconds": "seconds",
+  "searchUnpin": "Unpin",
+  "searchUploadFiles": "Upload files",
+  "searchUploadingClip": "Uploading the clip…",
+  "searchUserName": "User name",
+  "searchVideoToday": "Video today",
+  "searchVideoWithoutProxy": "Video without a proxy",
+  "searchVisualOnTip": "Visual search is on: describe what is in the picture",
+  "searchVisualSimilarity": "Visual similarity (vector search)",
+  "searchVisualTip": "Visual search: find scenes by describing them",
+  "searchWeak": "Weak",
+  "searchWhatLookingFor": "What are you looking for?",
+  "searchWordsOnScreen": "Words on screen",
+  "searchWordsOnScreenExample": "e.g. breaking, platform 9",
+  "searchYourSearchesHere": "Your searches appear here.",
+  "searchZoom": "Zoom",
+  "searchZoomOutTip": "Show the whole clip (Z)",
+  "searchZoomTip": "Zoom the library track to the match (Z)",
+  "pgLoading": "Loading…",
+  "pgNotPermitted": "Not permitted",
+  "pgNotPermittedBody": "Your account cannot view {what}. Ask an administrator for the required permission.",
+  "@pgNotPermittedBody": {
+    "placeholders": {
+      "what": {}
+    }
+  },
+  "pgCouldNotLoad": "Could not load {what}",
+  "@pgCouldNotLoad": {
+    "placeholders": {
+      "what": {}
+    }
+  },
+  "pgGridFilterRows": "Filter rows",
+  "pgGridRowCount": "{n} rows",
+  "@pgGridRowCount": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgGridRowsOf": "{shown} of {total}",
+  "@pgGridRowsOf": {
+    "placeholders": {
+      "shown": {},
+      "total": {}
+    }
+  },
+  "pgGridSelected": "{n} selected",
+  "@pgGridSelected": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgGridColumns": "Columns",
+  "pgGridColumnsTip": "Show, hide and order columns",
+  "pgGridCsv": "CSV",
+  "pgGridCsvTip": "Export the visible columns as CSV",
+  "pgGridNothing": "Nothing to show",
+  "pgGridSortAsc": "Sort ascending",
+  "pgGridSortDesc": "Sort descending",
+  "pgGridClearSort": "Clear sort",
+  "pgGridMoveLeft": "Move left",
+  "pgGridMoveRight": "Move right",
+  "pgGridHide": "Hide {column}",
+  "@pgGridHide": {
+    "placeholders": {
+      "column": {}
+    }
+  },
+  "pgGridShowColumns": "Show columns",
+  "pgGridArrange": "Arrange columns",
+  "pgGridReset": "Reset columns",
+  "pgGridExport": "Export CSV",
+  "pgGridCopy": "Copy",
+  "pgGridCopyCell": "Copy cell",
+  "pgGridCopyRow": "Copy row",
+  "pgGridCopyRows": "Copy {n} rows",
+  "@pgGridCopyRows": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgGridTable": "Table",
+  "pgGridResetDefault": "Reset to default",
+  "pgGridDone": "Done",
+  "pgGridHeaderTip": "Click to sort · right-click for columns",
+  "pgTypeToConfirm": "Type {word} to confirm",
+  "@pgTypeToConfirm": {
+    "placeholders": {
+      "word": {}
+    }
+  },
+  "pgUploadTitle": "Upload files",
+  "pgUploadDestination": "Destination",
+  "pgUploadDrop": "Drop files or folders here",
+  "pgUploadReading": "Reading folder…",
+  "pgUploadChooseFiles": "Choose files",
+  "pgUploadChooseFolder": "Choose folder",
+  "pgUploadHint": "Video, photos, audio, documents and caption files · resumable 10 MB chunks",
+  "pgUploadKeepStructure": "Keep the folder structure ({m} folders)",
+  "@pgUploadKeepStructure": {
+    "placeholders": {
+      "m": {}
+    }
+  },
+  "pgUploadReused": "Existing folders with the same name are reused",
+  "pgUploadAllInto": "All files go into {folder}",
+  "@pgUploadAllInto": {
+    "placeholders": {
+      "folder": {}
+    }
+  },
+  "pgUploadTheDestination": "the destination",
+  "pgUploadFilesCount": "{n} files",
+  "@pgUploadFilesCount": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgUploadRemoveFolder": "Remove folder {name}",
+  "@pgUploadRemoveFolder": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "pgUploadRemove": "Remove {name}",
+  "@pgUploadRemove": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "pgUploadMore": "… and {n} more files",
+  "@pgUploadMore": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgUploadSummaryFolders": "{n} files in {m} folders · {size}",
+  "@pgUploadSummaryFolders": {
+    "placeholders": {
+      "n": {},
+      "m": {},
+      "size": {}
+    }
+  },
+  "pgUploadSummary": "{n} files · {size}",
+  "@pgUploadSummary": {
+    "placeholders": {
+      "n": {},
+      "size": {}
+    }
+  },
+  "pgUploadNoFiles": "No files chosen",
+  "pgUploadTo": "to",
+  "pgUploadStart": "Start upload",
+  "pgUploadChooseDestination": "Choose a destination folder",
+  "pgUploadAddFirst": "Add files first",
+  "pgUploadCreatingFolders": "Creating folders…",
+  "pgUploadCreatingFoldersN": "Creating folders {done} / {all}",
+  "@pgUploadCreatingFoldersN": {
+    "placeholders": {
+      "done": {},
+      "all": {}
+    }
+  },
+  "pgUploadStarted": "Uploading {n} files",
+  "@pgUploadStarted": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgUploadStartedTo": "to {folder}",
+  "@pgUploadStartedTo": {
+    "placeholders": {
+      "folder": {}
+    }
+  },
+  "pgUploadStartedToFolders": "to {folder}, in {m} folders",
+  "@pgUploadStartedToFolders": {
+    "placeholders": {
+      "folder": {},
+      "m": {}
+    }
+  },
+  "pgUploadShow": "Show",
+  "pgUploadNotStarted": "Upload not started",
+  "pgUpWaiting": "Waiting…",
+  "pgUpPreparing": "Checking for duplicates…",
+  "pgUpPercentLeft": "{p}% · {left} left",
+  "@pgUpPercentLeft": {
+    "placeholders": {
+      "p": {},
+      "left": {}
+    }
+  },
+  "pgUpPausedAt": "Paused at {p}%",
+  "@pgUpPausedAt": {
+    "placeholders": {
+      "p": {}
+    }
+  },
+  "pgUpUploaded": "Uploaded",
+  "pgUpFailed": "Failed",
+  "pgUpCancelled": "Cancelled",
+  "pgUpCheckingFile": "Checking file…",
+  "pgUpUploadingOne": "Uploading 1 file",
+  "pgUpUploadingN": "Uploading {n} files",
+  "@pgUpUploadingN": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgUpFailedOne": "1 upload failed",
+  "pgUpFailedN": "{n} uploads failed",
+  "@pgUpFailedN": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgUpCompleteOne": "1 upload complete",
+  "pgUpCompleteN": "{n} uploads complete",
+  "@pgUpCompleteN": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgUpShowList": "Show the uploads",
+  "pgUpHideList": "Hide the list",
+  "pgUpHideContinue": "Hide (uploads continue)",
+  "pgUpClose": "Close",
+  "pgUpViewAll": "View all uploads",
+  "pgUpClearFinished": "Clear finished",
+  "pgUpPause": "Pause",
+  "pgUpResume": "Resume",
+  "pgUpRetry": "Retry",
+  "pgUpCancel": "Cancel",
+  "pgUpRemoveFromList": "Remove from the list",
+  "pgUpOpenFolder": "Open {folder}",
+  "@pgUpOpenFolder": {
+    "placeholders": {
+      "folder": {}
+    }
+  },
+  "pgUpHereOne": "Uploading 1 file here",
+  "pgUpHereN": "Uploading {n} files here",
+  "@pgUpHereN": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgUpAll": "All uploads",
+  "pgUpShowFewer": "Show fewer",
+  "pgUpShowAll": "Show all {n}",
+  "@pgUpShowAll": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgUpSeconds": "{n} s",
+  "@pgUpSeconds": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgUpMinutes": "{n} min",
+  "@pgUpMinutes": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgUpHours": "{h} h {m} min",
+  "@pgUpHours": {
+    "placeholders": {
+      "h": {},
+      "m": {}
+    }
+  },
+  "pgUploadsTitle": "Uploads",
+  "pgUploadsUploadingN": "Uploading {n}",
+  "@pgUploadsUploadingN": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgUploadsKeepOpen": "Keep the app open until uploads finish. Paused and failed uploads resume from the last completed part.",
+  "pgUploadsEmptyTitle": "No uploads in this session",
+  "pgUploadsEmptyBody": "Drop files anywhere in the app, or use the Upload button.",
+  "pgColFile": "File",
+  "pgColStatus": "Status",
+  "pgColProgress": "Progress",
+  "pgColSize": "Size",
+  "pgColSpeed": "Speed",
+  "pgColDestination": "Destination",
+  "pgColStarted": "Started",
+  "pgColDetails": "Details",
+  "pgStQueued": "Queued",
+  "pgStChecking": "Checking",
+  "pgStUploading": "Uploading",
+  "pgStPaused": "Paused",
+  "pgStCheckingFile": "Checking file",
+  "pgStDone": "Done",
+  "pgStFailed": "Failed",
+  "pgStCancelled": "Cancelled",
+  "pgUpResumeRetry": "Resume / retry",
+  "pgUpAnyway": "Upload anyway",
+  "pgUpRemoveList": "Remove from list",
+  "pgDownloadsTitle": "Downloads",
+  "pgMfaSetupTitle": "Set up an authenticator",
+  "pgMfaApproveTitle": "Approve permanent deletion",
+  "pgMfaDescription": "Permanently deleting {n} items cannot be undone. Approve it with a code from your authenticator app.",
+  "@pgMfaDescription": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgMfaConfirmSetup": "Confirm setup",
+  "pgMfaDeletePermanently": "Delete permanently",
+  "pgMfaTryAgain": "Try again",
+  "pgMfaChecking": "Checking your authenticator…",
+  "pgMfaScan": "Scan this code in your authenticator app, or enter the setup key, then type the six-digit code it shows.",
+  "pgMfaQrLabel": "Authenticator setup QR code",
+  "pgMfaCopyKey": "Copy setup key",
+  "pgMfaCode": "Authenticator code",
+  "pgMfaNextCode": "Next code in {s} s",
+  "@pgMfaNextCode": {
+    "placeholders": {
+      "s": {}
+    }
+  },
+  "pgMfaWaitNext": "Wait for the next authenticator code. The previous code has already been used.",
+  "pgMfaSixDigits": "Enter the six-digit authenticator code.",
+  "pgRecycleTitle": "Recycle bin",
+  "pgRecycleRestore": "Restore",
+  "pgRecycleDeletePermanently": "Delete permanently",
+  "pgRecycleWhat": "the recycle bin",
+  "pgRecycleEmpty": "The recycle bin is empty",
+  "pgRecycleRestored": "{n} items restored",
+  "@pgRecycleRestored": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgRecycleDeleted": "{n} items deleted permanently",
+  "@pgRecycleDeleted": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgRecycleCouldNotRestore": "Could not restore",
+  "pgRecycleCouldNotDelete": "Could not delete",
+  "pgRecycleAskTitle": "Delete {n} items permanently?",
+  "@pgRecycleAskTitle": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgRecycleAskBody": "This cannot be undone. The files are removed from storage.",
+  "pgColName": "Name",
+  "pgColType": "Type",
+  "pgColDeleted": "Deleted",
+  "pgColBy": "By",
+  "pgTypeVideo": "Video",
+  "pgTypeImage": "Image",
+  "pgTypeAudio": "Audio",
+  "pgTypeDocument": "Document",
+  "pgTypeGraphics": "Graphics",
+  "pgTypeSubtitle": "Subtitle",
+  "pgTypeCaptions": "Captions",
+  "pgTypeFile": "File",
+  "pgTypeFolder": "Folder",
+  "pgFrom": "From",
+  "pgTo": "To",
+  "pgLastSpan": "Last {span}",
+  "@pgLastSpan": {
+    "placeholders": {
+      "span": {}
+    }
+  },
+  "pgSpan1h": "1 h",
+  "pgSpan24h": "24 h",
+  "pgSpan7d": "7 days",
+  "pgSpan30d": "30 days",
+  "pgUpdatedAt": "Updated {time}",
+  "@pgUpdatedAt": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "pgAll": "All",
+  "pgPageRange": "{from}–{to} of {total}",
+  "@pgPageRange": {
+    "placeholders": {
+      "from": {},
+      "to": {},
+      "total": {}
+    }
+  },
+  "pgPageOf": "· page {page}/{pages}",
+  "@pgPageOf": {
+    "placeholders": {
+      "page": {},
+      "pages": {}
+    }
+  },
+  "pgFirstPage": "First page",
+  "pgPrevPage": "Previous page",
+  "pgNextPage": "Next page",
+  "pgLastPage": "Last page",
+  "pgActivityTitle": "Activity",
+  "pgTabProcessing": "Processing",
+  "pgTabExports": "Exports",
+  "pgTabHistory": "History",
+  "pgTabDevice": "On this device",
+  "pgJobsInProgress": "In progress",
+  "pgJobsCompleted": "Completed",
+  "pgJobRunning": "Running",
+  "pgJobQueued": "Queued",
+  "pgJobDone": "Done",
+  "pgJobFailed": "Failed",
+  "pgJobPaused": "Paused",
+  "pgJobFilter": "File, job or server",
+  "pgJobsSelected": "{n} selected",
+  "@pgJobsSelected": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgSelectJobsFirst": "Select jobs first",
+  "pgSelectFailedFirst": "Select failed jobs first",
+  "pgJobPause": "Pause",
+  "pgJobResume": "Resume",
+  "pgJobRetry": "Retry",
+  "pgJobRunAgain": "Run again",
+  "pgJobCopyFile": "Copy file name",
+  "pgJobsResumed": "{n} jobs resumed",
+  "@pgJobsResumed": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgJobsPaused": "{n} jobs paused",
+  "@pgJobsPaused": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgJobsChangeFailed": "Could not change the jobs",
+  "pgJobsQueuedAgain": "{n} jobs queued again",
+  "@pgJobsQueuedAgain": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgJobsRetryFailed": "{n} jobs could not be retried",
+  "@pgJobsRetryFailed": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgJobsNoMatch": "No jobs match these filters",
+  "pgJobsNothingRunning": "Nothing is processing right now",
+  "pgJobsNoneCompleted": "No completed jobs in this period",
+  "pgJobsCount": "{n} jobs",
+  "@pgJobsCount": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgJobsWhat": "the job list",
+  "pgColJob": "Job",
+  "pgColServer": "Server",
+  "pgColCreated": "Created",
+  "pgColElapsed": "Elapsed",
+  "pgColResult": "Result",
+  "pgColPriority": "Priority",
+  "pgColActivity": "Activity",
+  "pgColUser": "User",
+  "pgColReference": "Reference",
+  "pgColTime": "Time",
+  "pgColExport": "Export",
+  "pgHistAllActions": "All actions",
+  "pgHistAllResults": "All results",
+  "pgHistSucceeded": "Succeeded",
+  "pgHistFailed": "Failed",
+  "pgHistFilter": "User, object or details",
+  "pgHistOpenAsset": "Open asset",
+  "pgHistCopyDetails": "Copy details",
+  "pgHistEmpty": "No activity in this period",
+  "pgHistEmptyBody": "Widen the date range or clear the filters.",
+  "pgHistWhat": "the activity log",
+  "pgExpQueued": "Queued",
+  "pgExpReading": "Reading source",
+  "pgExpRendering": "Rendering",
+  "pgExpSaving": "Saving",
+  "pgExpReady": "Ready",
+  "pgExpFailed": "Failed",
+  "pgExpExpired": "Expired",
+  "pgExpNewAsset": "New asset",
+  "pgExpFile": "File download",
+  "pgExpDownload": "Download",
+  "pgExpOpenAsset": "Open the new asset",
+  "pgExpRefresh": "Refresh status",
+  "pgExpRemove": "Remove from list",
+  "pgExpEmpty": "No exports in this session",
+  "pgExpEmptyBody": "Exports of trims and markers appear here while they render.",
+  "pgPriorityHigh": "High",
+  "pgPriorityNormal": "Normal",
+  "pgPriorityLow": "Low",
+  "pgPriorityManual": "Manual",
+  "pgLicInvalid": "Invalid",
+  "pgLicInvalidSummary": "We couldn’t validate this license.",
+  "pgLicSuspended": "Suspended",
+  "pgLicRevoked": "Revoked",
+  "pgLicSuspendedSummary": "Your project license is suspended.",
+  "pgLicRevokedSummary": "Your project license is revoked.",
+  "pgLicInactive": "Inactive",
+  "pgLicInactiveSummary": "No active project license.",
+  "pgLicExpired": "Expired",
+  "pgLicTrialEnded": "Your free trial has ended.",
+  "pgLicExpiredSummary": "Your project license has expired.",
+  "pgLicUnknown": "Status unavailable",
+  "pgLicUnknownSummary": "License status needs to be checked.",
+  "pgLicExpiring": "Expiring soon",
+  "pgLicTrialEndsIn": "Your free trial ends {when}.",
+  "@pgLicTrialEndsIn": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "pgLicExpiresIn": "Your project license expires {when}.",
+  "@pgLicExpiresIn": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "pgLicLessThanDay": "in less than a day",
+  "pgLicInDays": "in {n} days",
+  "@pgLicInDays": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgLicActive": "Active",
+  "pgLicTrialActive": "Your free trial is active.",
+  "pgLicActiveSummary": "Your project license is active.",
+  "pgLicGuideOwnerActive": "Your project owner manages this license.",
+  "pgLicGuideContactOwner": "Contact your project owner for help.",
+  "pgLicGuidePurchase": "Purchase a license in EMS Store, then check for updates below.",
+  "pgLicGuideRenew": "Renew in EMS Store, then check for your renewed license below.",
+  "pgLicGuideSync": "Synchronize to check the latest license status.",
+  "pgLicGuideReview": "Review your license in EMS Store or contact your administrator.",
+  "pgLicGuideAfter": "After purchasing or renewing, check for updates to apply your license.",
+  "pgLicFreeTrial": "Free trial",
+  "pgLicProjectLicense": "Project license",
+  "pgLicCurrentPlan": "Current plan",
+  "pgLicDayLeft": "day left",
+  "pgLicDaysLeft": "days left",
+  "pgLicTrialEnds": "Trial ends {date}",
+  "@pgLicTrialEnds": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "pgLicValidUntil": "Valid until {date}",
+  "@pgLicValidUntil": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "pgLicNoEndDate": "No end date",
+  "pgLicChoosePlan": "Choose a plan",
+  "pgLicUpgrade": "Upgrade",
+  "pgLicManageSubscription": "Manage subscription",
+  "pgLicSyncFailedBanner": "The last synchronization was unsuccessful. Your current license information is shown above.",
+  "pgLicDetails": "License details",
+  "pgLicTrialEndsLabel": "Trial ends",
+  "pgLicExpires": "Expires",
+  "pgLicLastSynced": "Last synchronized",
+  "pgLicAccount": "License account",
+  "pgLicConnected": "Connected",
+  "pgLicNotConnected": "Not connected",
+  "pgLicLicense": "License",
+  "pgLicAfterPurchase": "After purchasing or renewing a license, check for updates to apply it to this project.",
+  "pgLicCheckRenewed": "Check for renewed license",
+  "pgLicSynchronize": "Synchronize",
+  "pgLicReconnect": "Reconnect EMS Store / License Manager",
+  "pgLicConnect": "Connect EMS Store / License Manager",
+  "pgLicOwnerOnly": "Only the project owner can renew or synchronize the license.",
+  "pgLicLoading": "Loading your plan…",
+  "pgLicWhat": "the project license",
+  "pgLicChecked": "Checked for a renewed license",
+  "pgLicSynced": "License synchronized",
+  "pgLicUpdateFailed": "Could not update the license",
+  "pgUsageLoading": "Loading usage…",
+  "pgUsageWhat": "the project usage",
+  "pgUsageStorage": "Storage",
+  "pgUsageOf": "of {total}",
+  "@pgUsageOf": {
+    "placeholders": {
+      "total": {}
+    }
+  },
+  "pgUsageNoLimit": "· no limit",
+  "pgUsageUnlimited": "Unlimited storage",
+  "pgUsageAvailable": "{size} available",
+  "@pgUsageAvailable": {
+    "placeholders": {
+      "size": {}
+    }
+  },
+  "pgUsageReserved": "{size} reserved for uploads in progress",
+  "@pgUsageReserved": {
+    "placeholders": {
+      "size": {}
+    }
+  },
+  "pgUsageUploadsPaused": "Uploads are paused: storage or license limit reached.",
+  "pgUsageMembers": "Members",
+  "pgUsageOfSeats": "of {total} seats",
+  "@pgUsageOfSeats": {
+    "placeholders": {
+      "total": {}
+    }
+  },
+  "pgUsageUnlimitedSeats": "· unlimited seats",
+  "pgUsageActivePending": "{a} active · {p} pending invitations",
+  "@pgUsageActivePending": {
+    "placeholders": {
+      "a": {},
+      "p": {}
+    }
+  },
+  "pgUsageSeatLimit": "Seat limit reached: new invitations are paused.",
+  "pgMemInvite": "Invite member",
+  "pgMemChangeFailed": "The change was not saved",
+  "pgMemMailFailed": "Invitation created, but the email could not be delivered. Copy the invitation link or check your mail settings.",
+  "pgMemUpdatedResent": "Invitation updated and resent.",
+  "pgMemSent": "Invitation sent.",
+  "pgMemLinkCopied": "Invitation link copied",
+  "pgMemOwnerFixed": "The owner cannot be changed",
+  "pgMemMakeUser": "Make User",
+  "pgMemMakeAdmin": "Make Admin",
+  "pgMemChangeRoleTitle": "Change member role?",
+  "pgMemChangeRoleBody": "{who} will become {role} in this project.",
+  "@pgMemChangeRoleBody": {
+    "placeholders": {
+      "who": {},
+      "role": {}
+    }
+  },
+  "pgMemChangeRole": "Change role",
+  "pgMemRoleChanged": "Role changed",
+  "pgMemRemove": "Remove member",
+  "pgMemRemoveTitle": "Remove member?",
+  "pgMemRemoveBody": "{who} will lose access to this project.",
+  "@pgMemRemoveBody": {
+    "placeholders": {
+      "who": {}
+    }
+  },
+  "pgMemRemoveConfirm": "Remove",
+  "pgMemRemoved": "Member removed",
+  "pgMemResend": "Resend invitation",
+  "pgMemCopyLink": "Copy invitation link",
+  "pgMemCancelInvite": "Cancel invitation",
+  "pgMemCancelTitle": "Cancel invitation?",
+  "pgMemCancelBody": "{who} will no longer be able to use this invitation.",
+  "@pgMemCancelBody": {
+    "placeholders": {
+      "who": {}
+    }
+  },
+  "pgMemCancelled": "Invitation cancelled",
+  "pgMemManage": "Manage {who}",
+  "@pgMemManage": {
+    "placeholders": {
+      "who": {}
+    }
+  },
+  "pgMemManageInvite": "Manage invitation for {who}",
+  "@pgMemManageInvite": {
+    "placeholders": {
+      "who": {}
+    }
+  },
+  "pgMemColMember": "Member",
+  "pgMemColRole": "Role",
+  "pgMemColAccount": "Account",
+  "pgMemColEmail": "Email",
+  "pgMemColExpires": "Expires",
+  "pgMemMembers": "Members",
+  "pgMemInvitations": "Invitations",
+  "pgMemSearch": "Search by name or email",
+  "pgMemRefresh": "Refresh members",
+  "pgMemWhat": "the project members",
+  "pgMemNoMatch": "No matching results",
+  "pgMemNoMatchBody": "Try a different name or email.",
+  "pgMemNoMatchEmail": "Try a different email.",
+  "pgMemNone": "No members to show",
+  "pgMemStart": "Invite someone to start collaborating.",
+  "pgMemNoInvites": "No invitations yet",
+  "pgMemDismiss": "Dismiss",
+  "pgMemInviteTitle": "Invite a member",
+  "pgMemInviteDesc": "They’ll receive a secure link to join this project. Invitations expire after 7 days.",
+  "pgMemSending": "Sending…",
+  "pgMemSend": "Send invitation",
+  "pgMemEmailAddress": "Email address",
+  "pgMemProjectRole": "Project role",
+  "pgMemAdminHint": "Administrators can manage project members and settings.",
+  "pgMemUserHint": "Members work with media according to their project permissions.",
+  "pgMemRoleUser": "User",
+  "pgMemRoleAdmin": "Admin",
+  "pgMemRoleOwner": "Owner",
+  "pgMemPending": "Pending",
+  "pgMemExpired": "Expired",
+  "pgMailTitle": "Send invitations from your own mail server",
+  "pgMailBody": "Optional. Invitations are sent for you; set this only if they must come from your organisation's address.",
+  "pgMailHost": "SMTP host",
+  "pgMailPort": "Port",
+  "pgMailSender": "Sender email",
+  "pgMailPassword": "SMTP password",
+  "pgMailPasswordHint": "The stored password is never displayed.",
+  "pgMailSaving": "Saving…",
+  "pgMailSave": "Save mail settings",
+  "pgMailStored": "A password is stored.",
+  "pgMailNotStored": "No password is stored.",
+  "pgMailSaved": "Mail settings saved",
+  "pgMailFailed": "Could not save the mail settings",
+  "pgMemOnlyAdmins": "Only project owners and administrators can manage members",
+  "pgSettings": "Settings",
+  "pgSettingsSections": "Settings sections",
+  "pgSecPlan": "Plan & billing",
+  "pgSecPlanDesc": "Your plan, what it includes, and how much of it is in use.",
+  "pgSecPreferences": "Preferences",
+  "pgSecPreferencesDesc": "How Easy MAM looks and behaves on this device.",
+  "pgSecMembers": "Members",
+  "pgSecMembersDesc": "Invite your team and manage access to this project.",
+  "pgSecLibraryDesc": "Folders and Photos the library on this device watches.",
+  "pgSecAnalysisDesc": "How videos are described and searched on this device.",
+  "pgSecStorageDesc": "Space the app uses on this device.",
+  "pgSecAdvancedDesc": "Options for developers.",
+  "pgSecAboutDesc": "Version and platform.",
+  "pgManageProject": "Manage project",
+  "pgAppearance": "Appearance",
+  "pgTheme": "Theme",
+  "pgSecurityTitle": "Authenticator approval",
+  "pgSecurityBody": "Permanently deleting from the Recycle Bin is approved with a six-digit code from an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password …).",
+  "pgSecurityChecking": "Checking…",
+  "pgSecurityOn": "On",
+  "pgSecurityOff": "Off",
+  "pgSecuritySetUpOn": "Set up {date}",
+  "@pgSecuritySetUpOn": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "pgSecuritySetUp": "Set up",
+  "pgSecurityFirstTime": "You set it up the first time you permanently delete something.",
+  "pgSecurityTurnOff": "Turn off",
+  "pgSecurityCurrentCode": "Current authenticator code",
+  "pgSecurityTurnedOff": "Authenticator turned off",
+  "pgConnection": "Connection",
+  "pgConnDeployment": "Deployment",
+  "pgConnApi": "API",
+  "pgConnProject": "Project",
+  "pgConnSignedInAs": "Signed in as",
+  "pgConnRole": "Role",
+  "pgConnVersion": "Version",
+  "pgSearchSettings": "Search settings",
+  "pgMgOnlyAdmins": "Only project administrators can manage the project",
+  "pgMgBack": "Back to search",
+  "pgMgOverview": "Overview",
+  "pgMgOverviewDesc": "Library, jobs, servers and storage at a glance.",
+  "pgMgPeople": "People & access",
+  "pgMgUsers": "Users",
+  "pgMgUsersDesc": "Who can sign in to this project.",
+  "pgMgGroups": "Groups",
+  "pgMgGroupsDesc": "Teams that share the same access.",
+  "pgMgPermissions": "Permissions",
+  "pgMgPermissionsDesc": "What users and groups may do across the project.",
+  "pgMgContent": "Content",
+  "pgMgMetadata": "Metadata",
+  "pgMgMetadataDesc": "Fields people fill in on assets, and the groups that show them.",
+  "pgMgFormats": "Formats",
+  "pgMgFormatsDesc": "File types the project accepts and how each is processed.",
+  "pgMgTranscode": "Transcode presets",
+  "pgMgTranscodeDesc": "Output formats for transcoding and exports.",
+  "pgMgSocial": "Social accounts",
+  "pgMgSocialDesc": "YouTube, Instagram, Facebook, LinkedIn and TikTok accounts videos are published to.",
+  "pgMgShares": "Shared links",
+  "pgMgSharesDesc": "Public links to assets and folders: who can open them, and until when.",
+  "pgRsFilter": "Filter",
+  "pgRsFilterWhat": "Filter {what}",
+  "@pgRsFilterWhat": {
+    "placeholders": {
+      "what": {}
+    }
+  },
+  "pgRsNew": "New {what}",
+  "@pgRsNew": {
+    "placeholders": {
+      "what": {}
+    }
+  },
+  "pgRsEdit": "Edit",
+  "pgRsEditName": "Edit {name}",
+  "@pgRsEditName": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "pgRsDuplicate": "Duplicate",
+  "pgRsCopyName": "Copy name",
+  "pgRsCopied": "Copied",
+  "pgRsDelete": "Delete",
+  "pgRsDeleteTitle": "Delete {what} “{name}”?",
+  "@pgRsDeleteTitle": {
+    "placeholders": {
+      "what": {},
+      "name": {}
+    }
+  },
+  "pgRsCannotUndo": "This cannot be undone.",
+  "pgRsDeleted": "{name} deleted",
+  "@pgRsDeleted": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "pgRsCouldNotDelete": "Could not delete",
+  "pgRsCreated": "{name} created",
+  "@pgRsCreated": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "pgRsSaved": "{name} saved",
+  "@pgRsSaved": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "pgRsNothingMatches": "Nothing matches the filter",
+  "pgRsNoneYet": "No {what} yet",
+  "@pgRsNoneYet": {
+    "placeholders": {
+      "what": {}
+    }
+  },
+  "pgRsRefresh": "Refresh",
+  "pgRsSaving": "Saving…",
+  "pgRsCreate": "Create",
+  "pgRsSave": "Save",
+  "pgRsCopyOf": "{name} copy",
+  "@pgRsCopyOf": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "pgRsKeepEmpty": "Leave empty to keep the current value.",
+  "pgRsYes": "Yes",
+  "pgRsNo": "No",
+  "pgUsersCloudDesc": "People with access to this project.",
+  "pgUsersInviteNote": "Cloud accounts join by invitation.",
+  "pgUsersInviteLink": "Invite members",
+  "pgColUserName": "User name",
+  "pgColEmailShort": "Email",
+  "pgColDomain": "Domain",
+  "pgColAdministrator": "Administrator",
+  "pgAdmin": "Admin",
+  "pgActive": "Active",
+  "pgDisabled": "Disabled",
+  "pgGroupsDescLong": "Groups grant permissions to several users at once. Select a group to manage its members.",
+  "pgColGroup": "Group",
+  "pgColDirectoryGroup": "Directory group",
+  "pgFieldName": "Name",
+  "pgFieldActive": "Active",
+  "pgSingGroup": "group",
+  "pgSingField": "field",
+  "pgSingFormat": "format",
+  "pgSingPreset": "preset",
+  "pgSingUser": "user",
+  "pgMembersOf": "Members of {group}",
+  "@pgMembersOf": {
+    "placeholders": {
+      "group": {}
+    }
+  },
+  "pgAddMember": "Add a member",
+  "pgRemoveFromGroup": "Remove from the group",
+  "pgRemoveNMembers": "Remove {n} members",
+  "@pgRemoveNMembers": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgRemoveWho": "Remove {who} from the group",
+  "@pgRemoveWho": {
+    "placeholders": {
+      "who": {}
+    }
+  },
+  "pgNoMembersYet": "No members yet.",
+  "pgCouldNotAddMember": "Could not add the member",
+  "pgCouldNotRemoveMember": "Could not remove the member",
+  "pgPermProject": "Project permissions",
+  "pgPermProjectDesc": "Applies everywhere in the project unless a folder grants its own access.",
+  "pgPermGrantTo": "Grant access to",
+  "pgPermWho": "User or group",
+  "pgPermGroup": "Group",
+  "pgPermUser": "User",
+  "pgPermEverything": "Grant everything",
+  "pgPermViewOnly": "View only",
+  "pgPermViewDownload": "View and download",
+  "pgPermRevoke": "Revoke everything",
+  "pgPermNone": "No project permissions yet",
+  "pgPermNoneBody": "Grant access to a user or group to start.",
+  "pgPermWhat": "the permissions",
+  "pgPermCouldNotSave": "Could not save the permission",
+  "pgPermView": "View",
+  "pgPermAdd": "Add",
+  "pgPermEdit": "Edit",
+  "pgPermDelete": "Delete",
+  "pgPermDownload": "Download",
+  "pgPermDownloadProxy": "Download proxy",
+  "pgPermDownloadWm": "Download with watermark",
+  "pgPermRequest": "Request",
+  "pgPermArchive": "Archive",
+  "pgPermBroadcast": "Broadcast",
+  "pgPermManageAccess": "Manage access",
+  "pgMetaFields": "Metadata fields",
+  "pgMetaFieldsDesc": "Fields people fill in on assets. Select a list field to edit its choices.",
+  "pgMetaGroups": "Metadata groups",
+  "pgMetaGroupsDesc": "Tabs of fields on the asset page. Select a group to choose its fields.",
+  "pgMetaTabFields": "Fields",
+  "pgMetaTabGroups": "Groups",
+  "pgColField": "Field",
+  "pgFieldType": "Type",
+  "pgMetaOnlyList": "Only list fields have choices.",
+  "pgMetaChoicesOf": "Choices of {field}",
+  "@pgMetaChoicesOf": {
+    "placeholders": {
+      "field": {}
+    }
+  },
+  "pgMetaNewChoice": "New choice",
+  "pgMetaAddChoice": "Add choice",
+  "pgMetaChoice": "Choice",
+  "pgMetaRemoveChoice": "Remove choice",
+  "pgMetaRemoveNChoices": "Remove {n} choices",
+  "@pgMetaRemoveNChoices": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgMetaRemoveItem": "Remove {item}",
+  "@pgMetaRemoveItem": {
+    "placeholders": {
+      "item": {}
+    }
+  },
+  "pgMetaNoChoices": "No choices yet",
+  "pgMetaCouldNotChange": "Could not change the list",
+  "pgMetaFieldsIn": "Fields in {group}",
+  "@pgMetaFieldsIn": {
+    "placeholders": {
+      "group": {}
+    }
+  },
+  "pgMetaNoFieldsYet": "No fields in this group yet. Add some below.",
+  "pgMetaAddFields": "Add fields",
+  "pgMetaAddAll": "Add all {n}",
+  "@pgMetaAddAll": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgMetaFindField": "Find a field",
+  "pgMetaNoMatch": "No field matches “{q}”",
+  "@pgMetaNoMatch": {
+    "placeholders": {
+      "q": {}
+    }
+  },
+  "pgMetaEveryField": "Every field is in this group.",
+  "pgMetaAddTo": "Add to {group}",
+  "@pgMetaAddTo": {
+    "placeholders": {
+      "group": {}
+    }
+  },
+  "pgMetaAdd": "Add",
+  "pgMetaAddField": "Add {field}",
+  "@pgMetaAddField": {
+    "placeholders": {
+      "field": {}
+    }
+  },
+  "pgMetaRemoveField": "Remove {field} from the group",
+  "@pgMetaRemoveField": {
+    "placeholders": {
+      "field": {}
+    }
+  },
+  "pgMetaAddSelected": "Add {n} selected",
+  "@pgMetaAddSelected": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgMetaFieldsAdded": "{n} fields added to {group}",
+  "@pgMetaFieldsAdded": {
+    "placeholders": {
+      "n": {},
+      "group": {}
+    }
+  },
+  "pgMetaFieldsRemoved": "{n} fields removed",
+  "@pgMetaFieldsRemoved": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgMetaCouldNotChangeGroup": "Could not change the group",
+  "pgMetaText": "Text",
+  "pgMetaMultiline": "Multiline text",
+  "pgMetaInteger": "Integer number",
+  "pgMetaDecimal": "Decimal number",
+  "pgMetaCheck": "Check",
+  "pgMetaDate": "Date",
+  "pgMetaTime": "Time",
+  "pgMetaDateTime": "Date time",
+  "pgMetaList": "List",
+  "pgFmtTitle": "Supported formats",
+  "pgFmtDesc": "File extensions the server accepts and how it treats them.",
+  "pgColExtension": "Extension",
+  "pgColMediaType": "Media type",
+  "pgColDescription": "Description",
+  "pgPresetTitle": "Transcode presets",
+  "pgPresetDesc": "Output presets for transcoding and exports.",
+  "pgColPreset": "Preset",
+  "pgColUpdatedBy": "Updated by",
+  "pgColUpdated": "Updated",
+  "pgPresetXml": "Preset XML",
+  "pgOvAssets": "Assets",
+  "pgOvJobsRunning": "Jobs running",
+  "pgOvQueued": "{n} queued",
+  "@pgOvQueued": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgOvFailed24": "Failed (24 h)",
+  "pgOvDone": "{n} done",
+  "@pgOvDone": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgOvUsers": "Users",
+  "pgOvGroupsN": "{n} groups",
+  "@pgOvGroupsN": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgOvLibrary": "Library",
+  "pgOvByType": "{n} assets by media type",
+  "@pgOvByType": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgOvSearch": "Search",
+  "pgOvJobs": "Jobs",
+  "pgOvJobs24": "Processing in the last 24 hours",
+  "pgOvRunning": "Running",
+  "pgOvQueuedLabel": "Queued",
+  "pgOvDoneLabel": "Done",
+  "pgOvFailedLabel": "Failed",
+  "pgOvNoFailures": "No failed jobs in the last 24 hours.",
+  "pgOvSetup": "Project setup",
+  "pgOvSetupDesc": "What the project still needs",
+  "pgOvSetupMeta": "Metadata fields and groups",
+  "pgOvSetupMetaHint": "Lets people describe assets and filter searches by them.",
+  "pgOvSetupFormats": "Accepted file formats",
+  "pgOvSetupFormatsHint": "Which uploads are taken in and how they are processed.",
+  "pgOvSetupPresets": "Transcode presets",
+  "pgOvSetupPresetsHint": "Outputs for transcoding and exports.",
+  "pgOvSetupGroups": "User groups",
+  "pgOvSetupGroupsHint": "Grant access to teams rather than one person at a time.",
+  "pgOvSetUp": "Set up",
+  "pgOvContent": "Content",
+  "pgOvContentDesc": "Schema and outputs",
+  "pgOvMetaFields": "Metadata fields",
+  "pgOvMetaGroups": "Metadata groups",
+  "pgOvFormats": "Formats",
+  "pgOvPresets": "Transcode presets",
+  "pgOvActivity": "Activity",
+  "pgTypeAll": "All",
+  "pgTypeDocuments": "Documents",
+  "pgShTitle": "Share “{name}”",
+  "@pgShTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "pgShFolderDesc": "A public link to this folder and everything in it.",
+  "pgShItemDesc": "A public link to this item.",
+  "pgShAnyone": "Anyone with the link can view, without signing in. Playback works once a preview is ready.",
+  "pgShExpires": "Expires",
+  "pgShInDays": "In {n} days",
+  "@pgShInDays": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgShInOneDay": "In 1 day",
+  "pgShOnDate": "On a date",
+  "pgShExpiryDate": "Expiry date",
+  "pgShAllowDownload": "Allow downloading the original",
+  "pgShNoDownload": "Downloads are not allowed for you on this item",
+  "pgShPlayLimit": "Play limit",
+  "pgShDownloadLimit": "Download limit",
+  "pgShBlankNoLimit": "Blank for no limit",
+  "pgShNote": "Note (only you see it)",
+  "pgShCreate": "Create link",
+  "pgShSave": "Save",
+  "pgShEditLink": "Edit link",
+  "pgShNewLink": "New link",
+  "pgShInFuture": "Choose an expiry in the future.",
+  "pgShUpTo30": "Links can expire up to 30 days from now.",
+  "pgShWholeNumbers": "Usage limits must be whole numbers greater than zero, or left blank.",
+  "pgShActive": "Active",
+  "pgShExpired": "Expired",
+  "pgShRevoked": "Revoked",
+  "pgShExpiresOn": "Expires {date}",
+  "@pgShExpiresOn": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "pgShPlays": "Plays",
+  "pgShDownloads": "Downloads",
+  "pgShCopy": "Copy",
+  "pgShQr": "QR code",
+  "pgShQrLabel": "QR code of the link",
+  "pgShEdit": "Edit",
+  "pgShNewAddress": "New address",
+  "pgShNewAddressTip": "A new address; the current one stops working",
+  "pgShRevoke": "Revoke",
+  "pgShNoAddress": "The address of this link was created in another browser. Make a new address to copy it here.",
+  "pgShCopyLink": "Copy link",
+  "pgShOpenLink": "Open link",
+  "pgShShowQr": "Show QR code",
+  "pgShHideQr": "Hide QR code",
+  "pgShNoLonger": "This link no longer works",
+  "pgShRotateTitle": "Make a new address?",
+  "pgShRotateBody": "People with the current address lose access. Share the new one with them again.",
+  "pgShRotated": "New address ready",
+  "pgShRevokeTitle": "Revoke this link?",
+  "pgShRevokeBody": "It stops working at once. This cannot be undone.",
+  "pgShRevoked2": "Link revoked",
+  "pgShUpdated": "Link updated",
+  "pgShCouldNotUpdate": "Could not update the link",
+  "pgShCouldNotCreate": "Could not create the link",
+  "pgShCopied": "Link copied",
+  "pgShCreated": "Link created",
+  "pgShMakeAnother": "Make another",
+  "pgShExisting": "Existing links",
+  "pgShNoActive": "No active links yet.",
+  "pgShNothing": "Nothing here.",
+  "pgShLinksWhat": "the links",
+  "pgShNoLinks": "No links here",
+  "pgShNoLinksBody": "Share an asset or a folder from its menu to create a public link.",
+  "pgShPostTo": "Post to",
+  "pgShShareTo": "Share to {network}",
+  "@pgShShareTo": {
+    "placeholders": {
+      "network": {}
+    }
+  },
+  "pgShMoreApps": "More apps",
+  "pgShShare": "Share",
+  "pgShShareLink": "Share link",
+  "pgShPublish": "Publish to social media",
+  "pgShPublishTip": "YouTube, Instagram, Facebook, LinkedIn or TikTok",
+  "pgShNotReady": "This upload is still being checked and cannot be published yet",
+  "pgShNeedDownload": "You need download permission to publish this video",
+  "pgPubTitle": "Publish “{name}”",
+  "@pgPubTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "pgPubWhere": "Where to publish",
+  "pgPubFormat": "Format and audience",
+  "pgPubVideo": "Video",
+  "pgPubText": "Post text",
+  "pgPubWhen": "When",
+  "pgPubPostAs": "Post as",
+  "pgPubWhoCanSee": "Who can see it",
+  "pgPubAlwaysPublic": "{platform} posts from this app are always public.",
+  "@pgPubAlwaysPublic": {
+    "placeholders": {
+      "platform": {}
+    }
+  },
+  "pgPubWhole": "Whole video",
+  "pgPubATrim": "A trim",
+  "pgPubNoTrims": "This asset has no trims",
+  "pgPubChooseTrim": "Choose a trim",
+  "pgPubUntitled": "Untitled",
+  "pgPubTitleLabel": "Title",
+  "pgPubDescription": "Description",
+  "pgPubEmptyDesc": "Empty: the title is posted as the text.",
+  "pgPubPlatformText": "{platform} text",
+  "@pgPubPlatformText": {
+    "placeholders": {
+      "platform": {}
+    }
+  },
+  "pgPubNow": "Publish now",
+  "pgPubSchedule": "Schedule",
+  "pgPubLocalTime": "Your local time",
+  "pgPubMusic": "Music usage",
+  "pgPubMusicBody": "I confirm the music in this video may be used on TikTok, as TikTok's Music Usage Confirmation requires.",
+  "pgPubNoDestination": "No destination yet",
+  "pgPubUntitledPost": "Untitled post",
+  "pgPubChooseWhere": "Choose where to publish.",
+  "pgPubChooseTrimBlock": "Choose the trim to publish.",
+  "pgPubAddTitle": "Add a title.",
+  "pgPubTitleLong": "The title is too long.",
+  "pgPubDescLong": "The description is too long.",
+  "pgPubTextLong": "The post text is too long for {platform}.",
+  "@pgPubTextLong": {
+    "placeholders": {
+      "platform": {}
+    }
+  },
+  "pgPubTwoMinutes": "Schedule at least two minutes from now.",
+  "pgPubConfirmMusic": "Confirm the music can be used on TikTok.",
+  "pgPubReadySchedule": "Ready to schedule.",
+  "pgPubReady": "Ready to publish.",
+  "pgPubSchedulePost": "Schedule post",
+  "pgPubPublishTo": "Publish to {platform}",
+  "@pgPubPublishTo": {
+    "placeholders": {
+      "platform": {}
+    }
+  },
+  "pgPubPublish": "Publish",
+  "pgPubNoAccounts": "No social accounts are connected yet",
+  "pgPubNoAccountsAdmin": "Connect a YouTube channel, Instagram account, Facebook Page, LinkedIn profile or TikTok account. You come back here afterwards.",
+  "pgPubNoAccountsUser": "Ask a project administrator to connect the accounts you publish to.",
+  "pgPubConnectAccount": "Connect an account",
+  "pgPubConnect": "Connect",
+  "pgPubRefreshAccounts": "Refresh accounts",
+  "pgPubLoadingAccounts": "Loading accounts…",
+  "pgPubTryAgain": "Try again",
+  "pgSocIntro": "Videos can be published to these accounts from an asset's menu. Connecting opens the platform's own sign-in, where you choose what Easy MAM may post to.",
+  "pgSocRefreshed": "Accounts refreshed",
+  "pgSocRefreshFailed": "Could not refresh the accounts",
+  "pgSocConnectFailed": "Could not start connecting",
+  "pgSocConnectA": "Connect a {platform} account",
+  "@pgSocConnectA": {
+    "placeholders": {
+      "platform": {}
+    }
+  },
+  "pgSocRefreshThe": "Refresh the accounts",
+  "pgSocNone": "No account connected.",
+  "pgSocDisconnect": "To disconnect an account, remove Easy MAM's access in that platform's settings, then refresh the accounts here.",
+  "pgSocUnavailable": "Social publishing is not available",
+  "pgSocUnavailableBody": "This Easy MAM Cloud server does not publish to social networks.",
+  "pgSaved": "Saved",
+  "pgNewSearch": "New search",
+  "pgSavedSearches": "Saved searches",
+  "pgFavorites": "Favorites",
+  "pgRecentSearches": "Recent searches",
+  "pgColSearch": "Search",
+  "pgColSaved": "Saved",
+  "pgColMediaId": "Media ID",
+  "pgRunSearch": "Run search",
+  "pgCopySearch": "Copy search",
+  "pgRenameSaved": "Rename saved search",
+  "pgRename": "Rename",
+  "pgDeleteNamed": "Delete “{name}”?",
+  "@pgDeleteNamed": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "pgDeleteNSearches": "Delete {n} saved searches?",
+  "@pgDeleteNSearches": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgDeleteNSearchesItem": "Delete {n} saved searches",
+  "@pgDeleteNSearchesItem": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgNoSavedTitle": "No saved searches yet",
+  "pgNoSavedBody": "Run a search, then choose Save search above the results.",
+  "pgStartSearch": "Start a search",
+  "pgOpen": "Open",
+  "pgCopyMediaId": "Copy media ID",
+  "pgRemoveFav": "Remove from favorites",
+  "pgRemoveNFav": "Remove {n} from favorites",
+  "@pgRemoveNFav": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "pgNoFavTitle": "No favorites yet",
+  "pgNoFavBody": "Star assets with S, or Add to favorites in their menu, to find them here.",
+  "pgClearHistory": "Clear history",
+  "pgSaveSearch": "Save search",
+  "pgNoRecent": "No recent searches",
+  "pgThumbnail": "Thumbnail"
+}

@@ -22,7 +22,7 @@ import 'widgets/export_jobs_view.dart';
 import 'widgets/history_log_view.dart';
 import 'widgets/process_jobs_view.dart';
 import 'notifications.dart';
-import '../../shared/layout/desktop_shell.dart' show ShellChrome;
+import '../../shared/layout/app_frame.dart' show ShellChrome;
 
 enum _Tab { overview, processes, engine, cloudJobs, cloudHistory, cloudExports }
 

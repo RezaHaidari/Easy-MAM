@@ -121,6 +121,7 @@ jobs:
         working-directory: app
         run: |
           flutter pub get
+          dart run tool/merge_arb.dart --check
           flutter analyze
           flutter test
 

@@ -131,7 +131,7 @@ class UploadProgressChip extends ConsumerWidget {
           ? SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, value: fraction))
           : Icon(Icons.error_outline, size: 18, color: Theme.of(context).colorScheme.error),
       label: Text(active > 0 ? l10n.uploadsActive(active, formatPercent(fraction ?? 0)) : l10n.uploadsFailed(failed)),
-      onPressed: () => context.push('/cloud/uploads'),
+      onPressed: () => context.push('/uploads'),
     );
   }
 }

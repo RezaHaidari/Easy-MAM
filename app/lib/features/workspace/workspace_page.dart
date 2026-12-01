@@ -535,7 +535,7 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
     final screen = MediaQuery.sizeOf(context);
     final phone = screen.shortestSide < 600;
     final sideways = phone && screen.width > screen.height;
-    void back() => context.canPop() ? context.pop() : context.go('/');
+    void back() => context.canPop() ? context.pop() : context.go('/local');
     Widget phonePlayer({required bool fullscreen}) => PhonePlayer(
       view: _player.buildView(context),
       clock: _clock,

@@ -12,7 +12,7 @@ import '../../data/cloud/cloud_models.dart';
 import '../../domain/entities/app_settings.dart' show FileLayout;
 import '../../l10n/app_localizations.dart';
 import '../../shared/layout/breakpoints.dart';
-import '../../shared/layout/desktop_shell.dart' show ShellChrome;
+import '../../shared/layout/app_frame.dart' show ShellChrome;
 import '../../shared/ui/results/asset_card.dart';
 import '../../shared/ui/ui.dart';
 import '../../shared/widgets/file_layout.dart';
@@ -750,7 +750,7 @@ class CloudAssetCard extends ConsumerWidget {
       name: asset.name,
       onTap: () {
         ref.read(searchLibraryProvider.notifier).opened(asset);
-        unawaited(context.push('/cloud/asset/${asset.id}', extra: asset));
+        unawaited(context.push('/asset?id=${asset.id}', extra: asset));
       },
       typeIcon: switch (asset.kind) {
         CloudMediaKind.video => LucideIcons.film,

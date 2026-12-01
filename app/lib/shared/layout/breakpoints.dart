@@ -2,26 +2,34 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
 
-/// Window size classes (Material 3): the same layout rules on phones, tablets and desktops.
+export '../../app/theme/mam_metrics.dart' show Breakpoint, MamLayout;
+
+/// The web's window classes (`lib/device.ts`), under the names the pages already use:
+/// [compact] is the web's phone layout, [medium] its tablet layout, [expanded] its desktop.
 enum WindowSize {
-  /// Under 600 dp: phones in portrait.
+  /// Under 768 px: the phone layout (bottom tab bar, full-screen dialogs, sheets).
   compact,
 
-  /// 600–1023 dp: phones in landscape, tablets in portrait, Split View.
+  /// 768–1279 px: the tablet layout (nav rail; library tree and filters in sheets).
   medium,
 
-  /// 1024 dp and wider: tablets in landscape and desktops.
+  /// 1280 px and wider: the desktop layout (docked tree, filters and preview).
   expanded;
 
-  static WindowSize ofWidth(double width) => width < 600
-      ? compact
-      : width < 1024
-      ? medium
-      : expanded;
+  static WindowSize ofWidth(double width) => switch (Breakpoint.ofWidth(width)) {
+    Breakpoint.phone => compact,
+    Breakpoint.tablet => medium,
+    Breakpoint.desktop => expanded,
+  };
 
   static WindowSize of(BuildContext context) => ofWidth(MediaQuery.sizeOf(context).width);
 
   bool get isCompact => this == compact;
+}
+
+extension BreakpointContext on BuildContext {
+  /// The web's layout class of this window.
+  Breakpoint get breakpoint => Breakpoint.ofWidth(MediaQuery.sizeOf(this).width);
 }
 
 /// Whether the main input is touch (phones, tablets) rather than a mouse: bigger targets,
@@ -31,7 +39,10 @@ bool isTouchPlatform(BuildContext context) => switch (Theme.of(context).platform
   _ => false,
 };
 
+/// The web's `isTouchOnly()` (`(hover: none)`): no hover previews or hover-only controls.
+bool isTouchOnly(BuildContext context) => isTouchPlatform(context);
+
 extension PageGutter on BuildContext {
-  /// Horizontal page padding: tighter on phones, where every point of width counts.
-  double get gutter => WindowSize.of(this).isCompact ? Gap.lg : Gap.xl;
+  /// Horizontal page padding: 12 px on phones, 16 px from 768 px up (the web's `px-3 md:px-4`).
+  double get gutter => WindowSize.of(this).isCompact ? Gap.md : Gap.lg;
 }

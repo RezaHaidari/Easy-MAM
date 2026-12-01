@@ -1,5 +1,7 @@
 import 'package:easy_mam/domain/entities/app_settings.dart';
 import 'package:easy_mam/features/activity/notifications.dart';
+import 'package:easy_mam/shared/layout/bottom_tabs.dart';
+import 'package:easy_mam/shared/layout/nav_rail.dart';
 import 'package:easy_mam/shared/ui/lucide_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,14 +14,19 @@ void main() {
   const cloudOnly = AppSettings(localAi: false, localProcessing: false);
 
   testWidgets(
-    'the sidebar lists the web’s places in its order; ⌘K and F1 open the palette and the shortcuts',
+    'the rail lists the web’s places in its order; ⌘K and F1 open the palette and the shortcuts',
     variant: TargetPlatformVariant.only(TargetPlatform.macOS),
     (tester) async {
-      await pumpApp(tester, TestHarness(settings: cloudOnly), location: '/cloud');
+      await pumpApp(tester, TestHarness(settings: cloudOnly), location: '/library');
       await settle(tester, steps: 10);
-      final labels = ['Search', 'Library', 'Saved', 'Uploads', 'Activity', 'Recycle bin', 'Settings'];
-      final ys = [for (final l in labels) tester.getTopLeft(find.text(l).first).dy];
+      final rail = find.byType(NavRail);
+      expect(rail, findsOneWidget);
+      expect(tester.getSize(rail).width, 64);
+      final labels = ['Find', 'Library', 'Browse', 'Timeline', 'Saved', 'Uploads', 'Activity', 'Recycle bin', 'Settings'];
+      final ys = [for (final l in labels) tester.getTopLeft(find.descendant(of: rail, matching: find.text(l))).dy];
       expect(ys, [...ys]..sort());
+      expect(find.descendant(of: rail, matching: find.text('People')), findsNothing); // no face recognition
+      expect(find.byType(BottomTabs), findsNothing);
       expect(find.text('On this device'), findsNothing); // no on-device extras
 
       await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
@@ -49,7 +56,7 @@ void main() {
     'the notification centre filters by kind, marks read when it closes, and clears',
     variant: TargetPlatformVariant.only(TargetPlatform.macOS),
     (tester) async {
-      await pumpApp(tester, TestHarness(settings: cloudOnly), location: '/cloud');
+      await pumpApp(tester, TestHarness(settings: cloudOnly), location: '/library');
       await settle(tester, steps: 5);
       final notices = containerOf(tester).read(notificationsProvider.notifier)
         ..push(kind: NoticeKind.job, level: NoticeLevel.error, title: (_) => 'Transcode failed')

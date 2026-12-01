@@ -12,7 +12,8 @@ lib/
                        model downloader, exporters, media_kit player
   features/            library, workspace (player + timeline + search), models, settings
   shared/widgets/      reusable UI pieces
-  l10n/                strings (app_en.arb)
+  l10n/                strings: edit the fragments in l10n/src/*.arb, then
+                       `dart run tool/merge_arb.dart && flutter gen-l10n`
 ```
 
 Run:

@@ -145,7 +145,7 @@ class StatusStrip extends ConsumerWidget {
               const Spacer(),
               if (active > 0 || failed > 0)
                 _Link(
-                  onTap: () => context.go('/cloud/uploads'),
+                  onTap: () => context.go('/uploads'),
                   child: cell(
                     start: true,
                     end: false,

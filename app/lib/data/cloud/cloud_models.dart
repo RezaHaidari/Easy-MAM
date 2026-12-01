@@ -17,6 +17,13 @@ class CloudCapabilities {
     this.searchEnabled,
     this.vectorSearchEnabled,
     this.fingerprintEnabled,
+    this.invitationEnabled = false,
+    this.licenseLinkingEnabled = false,
+    this.faceRecognitionEnabled,
+    this.speechToTextEnabled,
+    this.ocrEnabled,
+    this.apiTokensEnabled,
+    this.runtimeMode,
   });
 
   factory CloudCapabilities.fromJson(JsonMap j) => CloudCapabilities(
@@ -34,6 +41,13 @@ class CloudCapabilities {
     searchEnabled: j['searchEnabled'] as bool?,
     vectorSearchEnabled: j['vectorSearchEnabled'] as bool?,
     fingerprintEnabled: j['fingerprintEnabled'] as bool?,
+    invitationEnabled: j['invitationEnabled'] == true,
+    licenseLinkingEnabled: j['licenseLinkingEnabled'] == true,
+    faceRecognitionEnabled: j['faceRecognitionEnabled'] as bool?,
+    speechToTextEnabled: j['speechToTextEnabled'] as bool?,
+    ocrEnabled: j['ocrEnabled'] as bool?,
+    apiTokensEnabled: j['apiTokensEnabled'] as bool?,
+    runtimeMode: j['runtimeMode'] as String? ?? (j['deploymentMode'] == 'Standalone' ? 'Standalone' : null),
   );
 
   final String deploymentMode;
@@ -52,6 +66,25 @@ class CloudCapabilities {
   final bool? searchEnabled;
   final bool? vectorSearchEnabled;
   final bool? fingerprintEnabled;
+
+  /// Members can be invited by email (Settings → Members), and a licence linked (Plan & billing).
+  final bool invitationEnabled;
+  final bool licenseLinkingEnabled;
+
+  /// The AI modules switched on for this deployment; older servers leave them out (`null`),
+  /// which counts as on (the web's `moduleEnabled`).
+  final bool? faceRecognitionEnabled;
+  final bool? speechToTextEnabled;
+  final bool? ocrEnabled;
+
+  /// Personal API tokens for AI assistants (Connect AI): only where the server says so.
+  final bool? apiTokensEnabled;
+  final String? runtimeMode;
+
+  bool get faceModule => faceRecognitionEnabled != false;
+  bool get speechModule => speechToTextEnabled != false;
+  bool get ocrModule => ocrEnabled != false;
+  bool get apiTokens => apiTokensEnabled == true;
 
   /// A scene can be described in words (and found by a picture): as the web's
   /// `vectorSearchAvailable`.

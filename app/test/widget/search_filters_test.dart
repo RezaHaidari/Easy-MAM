@@ -30,6 +30,8 @@ void main() {
       expect(find.byType(SearchFilterPanel), findsOneWidget);
       final panel = find.byType(SearchFilterPanel);
 
+      await tester.ensureVisible(find.descendant(of: panel, matching: find.text('4K')));
+      await settle(tester, steps: 2);
       await tester.tap(find.descendant(of: panel, matching: find.text('4K')));
       await settle(tester, steps: 5);
       expect(query(), 'res:4k');

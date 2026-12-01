@@ -171,7 +171,7 @@ class _UploadDialogState extends ConsumerState<_UploadDialog> {
           ),
           persist: false,
           duration: const Duration(seconds: 6),
-          action: SnackBarAction(label: l10n.pgUploadShow, onPressed: () => unawaited(router.push('/cloud/uploads'))),
+          action: SnackBarAction(label: l10n.pgUploadShow, onPressed: () => unawaited(router.push('/uploads'))),
         ),
       );
       if (mounted) Navigator.pop(context);

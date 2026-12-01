@@ -141,7 +141,7 @@ class Notifications extends Notifier<NotificationsState> {
             ? l10n.notifyUploadedTo(done.length, folders.first)
             : l10n.notifyUploadedFiles(done.length),
         detail: names(done),
-        route: done.length == 1 && done.first.assetId != null ? '/cloud/asset/${done.first.assetId}' : '/cloud/uploads',
+        route: done.length == 1 && done.first.assetId != null ? '/asset?id=${done.first.assetId}' : '/uploads',
       );
     }
     if (_failed.isNotEmpty) {
@@ -151,7 +151,7 @@ class Notifications extends Notifier<NotificationsState> {
         level: NoticeLevel.error,
         title: (l10n) => l10n.notifyUploadsFailed(failed.length),
         detail: failed.take(3).map((u) => '${u.name}: ${u.error ?? ''}').join(' · '),
-        route: '/cloud/uploads',
+        route: '/uploads',
       );
     }
     _done.clear();

@@ -35,7 +35,10 @@ import '../../shared/ui/ui.dart';
 const developerPhrase = 'ems developer';
 
 class SettingsPage extends ConsumerStatefulWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({super.key, this.section});
+
+  /// The section to open (`/settings/<section>`, as the web's settings addresses).
+  final SettingsTab? section;
 
   @override
   ConsumerState<SettingsPage> createState() => _SettingsPageState();
@@ -44,7 +47,7 @@ class SettingsPage extends ConsumerStatefulWidget {
 class _SettingsPageState extends ConsumerState<SettingsPage> {
   final _search = TextEditingController();
   String _query = '';
-  var _tab = SettingsTab.license;
+  late var _tab = widget.section ?? SettingsTab.license;
 
   /// iPhone: the section open (null: the list of sections).
   SettingsTab? _phoneSection;

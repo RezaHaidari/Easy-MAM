@@ -53,7 +53,7 @@ class MamTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.mam;
-    final desktop = isDesktopPlatform;
+    final desktop = usesDesktopSizes;
     return Container(
       height: desktop ? MamSize.tabStrip + 4 : 44,
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
@@ -134,7 +134,7 @@ class _TabPillState extends State<_TabPill> {
     final style = Theme.of(context).textTheme.labelMedium?.copyWith(
       color: color,
       fontWeight: on ? FontWeight.w600 : FontWeight.w500,
-      fontSize: isDesktopPlatform ? 12 : 14,
+      fontSize: usesDesktopSizes ? 12 : 14,
     );
     return Semantics(
       button: true,

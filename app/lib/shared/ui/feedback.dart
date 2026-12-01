@@ -50,7 +50,7 @@ class ToneBadge extends StatelessWidget {
     final c = context.mam;
     final (bg, fg) = tone.pill(c);
     return Container(
-      height: isDesktopPlatform ? 18 : 22,
+      height: usesDesktopSizes ? 18 : 22,
       padding: const EdgeInsets.symmetric(horizontal: 7),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(MamRadius.capsule)),
       child: Row(

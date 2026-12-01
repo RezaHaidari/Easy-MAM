@@ -285,7 +285,7 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
         (step > 0 ? store.ids(_images, limit: 1) : store.ids(_images, offset: store.count(_images) - 1, limit: 1))
             .firstOrNull;
     if (next == null || next == current.id) return;
-    context.pushReplacement('/image/$next');
+    context.pushReplacement('/local/image/$next');
   }
 
   @override
@@ -543,7 +543,7 @@ class _ImagePageState extends ConsumerState<ImagePage> with SingleTickerProvider
                 canExport: analysis.analysis != null && analysis.annotations.isNotEmpty,
                 position: store.positionOf(image.id, _images),
                 count: imageCount,
-                onBack: () => context.canPop() ? context.pop() : context.go('/'),
+                onBack: () => context.canPop() ? context.pop() : context.go('/local'),
                 onPrevious: imageCount > 1 ? () => _go(store, image, -1) : null,
                 onNext: imageCount > 1 ? () => _go(store, image, 1) : null,
                 onExport: () => unawaited(_export(image, analysis.analysis!)),

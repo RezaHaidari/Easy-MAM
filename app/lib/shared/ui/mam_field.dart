@@ -32,7 +32,7 @@ class MamField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.mam;
-    final size = isDesktopPlatform ? MamType.sm : 14.0;
+    final size = usesDesktopSizes ? MamType.sm : 14.0;
     final labelText = Text.rich(
       TextSpan(
         text: label,
@@ -59,7 +59,7 @@ class MamField extends StatelessWidget {
     ];
     return LayoutBuilder(
       builder: (context, box) {
-        if (stacked || !isDesktopPlatform || box.maxWidth < labelWidth + 220) {
+        if (stacked || !usesDesktopSizes || box.maxWidth < labelWidth + 220) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -100,7 +100,7 @@ class MamSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!isDesktopPlatform) {
+    if (!usesDesktopSizes) {
       return CupertinoSwitch(value: value, onChanged: onChanged, activeTrackColor: const Color(0xFF34C759));
     }
     final c = context.mam;

@@ -21,7 +21,7 @@ class Pill extends StatelessWidget {
     final c = color ?? m.fgMuted;
     final background = color == null ? m.fg.withValues(alpha: 0.09) : c.withValues(alpha: filled ? 0.18 : 0.12);
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 7, vertical: isDesktopPlatform ? 2 : 3),
+      padding: EdgeInsets.symmetric(horizontal: 7, vertical: usesDesktopSizes ? 2 : 3),
       decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(MamRadius.capsule)),
       child: Row(
         mainAxisSize: MainAxisSize.min,

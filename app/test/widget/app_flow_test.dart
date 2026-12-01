@@ -22,8 +22,8 @@ import 'package:easy_mam/domain/entities/app_settings.dart';
 
 import '../helpers/fakes.dart';
 
-Future<void> pumpApp(WidgetTester tester, TestHarness h, {String location = '/'}) async {
-  tester.view.physicalSize = const Size(1440, 920);
+Future<void> pumpApp(WidgetTester tester, TestHarness h, {String location = '/local'}) async {
+  tester.view.physicalSize = const Size(1440, 1000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -72,7 +72,7 @@ void main() {
 
   testWidgets('the Script and Keywords tabs show what happens in the video', (tester) async {
     final h = TestHarness(videos: [sampleVideo(indexedWith: 'fake')]);
-    await pumpApp(tester, h, location: '/video/v1');
+    await pumpApp(tester, h, location: '/local/video/v1');
     await tester.tap(find.text('Script'));
     await settle(tester, steps: 25);
     expect(find.text('No script yet'), findsOneWidget);
@@ -119,9 +119,9 @@ void main() {
     unawaited(library.analyze('v1'));
     unawaited(library.analyze('v2'));
     await settle(tester, steps: 60);
-    await tester.tap(find.text('Search').first);
+    await tester.tap(find.text('Browse').first);
     await settle(tester, steps: 25);
-    expect(find.byType(SearchFilterPanel), findsOneWidget); // the search page (titles are in the sidebar)
+    expect(find.byType(SearchFilterPanel), findsOneWidget); // the search page (titles are in the rail)
 
     await tester.enterText(
       find.descendant(of: find.byType(LibrarySearchField), matching: find.byType(TextField)),
@@ -140,7 +140,7 @@ void main() {
 
   testWidgets('the Transcript, On screen and People tabs come from the video\'s own analysis', (tester) async {
     final h = TestHarness(videos: [sampleVideo(indexedWith: 'fake')]);
-    await pumpApp(tester, h, location: '/video/v1');
+    await pumpApp(tester, h, location: '/local/video/v1');
     await tester.tap(find.text('Script'));
     await settle(tester, steps: 25);
     await tester.tap(find.text('Analyze'));
@@ -184,7 +184,7 @@ void main() {
 
   testWidgets('searching a video shows labels and moments', (tester) async {
     final h = TestHarness(videos: [sampleVideo(indexedWith: 'fake')]);
-    await pumpApp(tester, h, location: '/video/v1');
+    await pumpApp(tester, h, location: '/local/video/v1');
     await tester.pump();
     expect(find.text('Holiday trip v1.mp4'), findsOneWidget);
     expect(find.text('What are you looking for?'), findsOneWidget);
@@ -207,7 +207,7 @@ void main() {
 
   testWidgets('models page downloads and activates a model', (tester) async {
     final h = TestHarness(settings: _developer);
-    await pumpApp(tester, h, location: '/models');
+    await pumpApp(tester, h, location: '/local/models');
     expect(find.text('Frame encoder'), findsOneWidget);
     expect(find.text('SigLIP 2 · Base/16 · 224px'), findsOneWidget);
 
@@ -285,7 +285,7 @@ void main() {
     final video = sampleVideo(indexedWith: 'fake')
         .copyWith(proxyPath: () => proxy.path, proxyHeight: 480, proxyStatus: () => 'cached');
     final h = TestHarness(videos: [video]);
-    await pumpApp(tester, h, location: '/video/v1');
+    await pumpApp(tester, h, location: '/local/video/v1');
     await settle(tester, steps: 5);
     expect(h.player.opened, proxy.path);
     // The picture's menu: Preview ▸ Proxy 480p / Original.

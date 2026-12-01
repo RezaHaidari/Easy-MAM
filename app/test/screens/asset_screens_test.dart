@@ -124,7 +124,7 @@ void main() {
           await wait(() => c.read(cloudAccountProvider).phase == CloudPhase.signedOut);
           await tester.runAsync(() => c.read(cloudAccountProvider.notifier).signIn());
           await wait(() => c.read(cloudAccountProvider).signedIn);
-          GoRouter.of(tester.element(find.byType(Navigator).first)).go('/cloud/asset/101');
+          GoRouter.of(tester.element(find.byType(Navigator).first)).go('/asset?id=101');
           await wait(() => find.text('Interview: mayor').evaluate().isNotEmpty);
           // Playing, at the interview, with the levels on the meter.
           h.player.emitLevels(const AudioLevels(-14, -9));

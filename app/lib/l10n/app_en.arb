@@ -578,6 +578,35 @@
   "navLibrary": "Library",
   "navModels": "Models",
   "navSearch": "Search",
+  "navFind": "Find",
+  "navBrowse": "Browse",
+  "navTimeline": "Timeline",
+  "navPeople": "People",
+  "navMain": "Main",
+  "navRailTip": "{label} · {shortcut}",
+  "@navRailTip": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "connectAi": "Connect AI",
+  "navHelp": "Help",
+  "contactSheetTitle": "Contact sheet",
+  "publicShareTitle": "Shared with you",
+  "pageNotReady": "This page is being brought over from the web app.",
+  "findStartTitle": "What are you looking for?",
+  "workStartTitle": "What should we work on?",
+  "findTab": "Find",
+  "workTab": "Work",
+  "findTabHint": "Search and explore your media",
+  "workTabHint": "Tag, mark, trim, cut, move and more",
+  "findOrWork": "Find or work",
+  "connectAiTip": "Connect your AI assistant: ChatGPT, Claude, Gemini",
   "navSettings": "Settings",
   "nextFrame": "Next frame",
   "nextImage": "Next image",
@@ -1554,6 +1583,30 @@
   "settingsTabAdvanced": "Advanced",
   "cloudNoFilesHere": "No files here. Choose a folder on the left, or upload files into this one.",
   "close": "Close",
+  "ratingNone": "Not rated",
+  "ratingOf5": "Rated {n} of 5",
+  "@ratingOf5": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingStars": "{n, plural, =1{1 star} other{{n} stars}}",
+  "@ratingStars": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "labelRed": "Red",
+  "labelOrange": "Orange",
+  "labelYellow": "Yellow",
+  "labelGreen": "Green",
+  "labelBlue": "Blue",
+  "labelPurple": "Purple",
+  "labelGrey": "Grey",
   "done": "Done",
   "revert": "Revert",
   "cloudReady": "Ready",

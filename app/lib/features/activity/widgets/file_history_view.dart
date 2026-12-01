@@ -85,7 +85,7 @@ class FileHistoryList extends ConsumerWidget {
         final item = store.byPath(histories[i].path);
         return ItemContextMenu(
           item: item,
-          onOpen: item == null ? null : () => context.push(item.isImage ? '/image/${item.id}' : '/video/${item.id}'),
+          onOpen: item == null ? null : () => context.push(item.isImage ? '/local/image/${item.id}' : '/local/video/${item.id}'),
           child: _FileHistoryCard(
             key: ValueKey(histories[i].path),
             history: histories[i],

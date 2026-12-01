@@ -40,7 +40,7 @@ Future<void> uploadItemsToCloud(
         content: Text(l10n.cloudSignInToUpload),
         persist: false,
         duration: const Duration(seconds: 6),
-        action: SnackBarAction(label: l10n.cloudSignIn, onPressed: () => router.go('/cloud')),
+        action: SnackBarAction(label: l10n.cloudSignIn, onPressed: () => router.go('/library')),
       ),
     );
     return;
@@ -55,7 +55,7 @@ Future<void> uploadItemsToCloud(
         content: Text(l10n.cloudUploadStarted(items.length, destination.$2)),
         persist: false,
         duration: const Duration(seconds: 6),
-        action: SnackBarAction(label: l10n.cloudShowUploads, onPressed: () => unawaited(router.push('/cloud/uploads'))),
+        action: SnackBarAction(label: l10n.cloudShowUploads, onPressed: () => unawaited(router.push('/uploads'))),
       ),
     );
   } on CloudException catch (e) {
@@ -66,7 +66,7 @@ Future<void> uploadItemsToCloud(
 /// Opens [item]'s cloud copy (when it has one on the server signed in to).
 void showItemInCloud(BuildContext context, WidgetRef ref, VideoItem item) {
   final link = ref.read(libraryProvider).store.cloudLink(item.id);
-  if (link != null) unawaited(context.push('/cloud/asset/${link.asset}'));
+  if (link != null) unawaited(context.push('/asset?id=${link.asset}'));
 }
 
 /// Whether [item] has a copy on the cloud server signed in to.
@@ -98,7 +98,7 @@ Future<void> uploadPickToCloud(BuildContext context, ProviderContainer c, MediaP
   final router = GoRouter.of(context);
   if (pick.isEmpty) return;
   if (!c.read(cloudAccountProvider).signedIn) {
-    router.go('/cloud');
+    router.go('/library');
     messenger.showSnackBar(SnackBar(content: Text(l10n.cloudSignInToUpload)));
     return;
   }
@@ -138,7 +138,7 @@ Future<void> uploadPickToCloud(BuildContext context, ProviderContainer c, MediaP
       content: Text(l10n.cloudUploadStarted(count, destination.$2)),
       persist: false,
       duration: const Duration(seconds: 6),
-      action: SnackBarAction(label: l10n.cloudShowUploads, onPressed: () => unawaited(router.push('/cloud/uploads'))),
+      action: SnackBarAction(label: l10n.cloudShowUploads, onPressed: () => unawaited(router.push('/uploads'))),
     ),
   );
 }

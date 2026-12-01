@@ -253,12 +253,12 @@ class CloudResultActions extends ResultActions<CloudAsset> {
   }
 
   @override
-  void open(CloudAsset item, {double? seconds}) => unawaited(context.push('/cloud/asset/${item.id}', extra: item));
+  void open(CloudAsset item, {double? seconds}) => unawaited(context.push('/asset?id=${item.id}', extra: item));
 
   void showInFolder(CloudAsset a) {
     if (a.binId == null) return;
     ref.read(cloudRevealProvider.notifier).show(a.binId!, a.id);
-    context.go('/cloud');
+    context.go('/library');
   }
 
   Future<void> _copy(String text, String done) async {
@@ -523,7 +523,7 @@ class CloudResultActions extends ResultActions<CloudAsset> {
         MamMenuItem(
           label: tr.libCollectionCc,
           icon: LucideIcons.subtitles,
-          onSelect: () => unawaited(context.push('/cloud/asset/${asset.id}?tab=collection', extra: asset)),
+          onSelect: () => unawaited(context.push('/asset?id=${asset.id}&tab=collection', extra: asset)),
         ),
       ],
       const MamMenuSeparator(),

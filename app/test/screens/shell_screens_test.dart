@@ -86,7 +86,7 @@ void main() {
                     ),
                   ),
                 ],
-                child: const EasyMamApp(initialLocation: '/cloud'),
+                child: const EasyMamApp(initialLocation: '/library'),
               ),
             ),
           );

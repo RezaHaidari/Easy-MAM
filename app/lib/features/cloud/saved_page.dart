@@ -151,7 +151,7 @@ class _SavedPageState extends ConsumerState<SavedPage> {
       data: favorites,
       rowHeight: 38,
       rowId: (a) => '${a.id}',
-      onActivate: (a) => unawaited(context.push('/cloud/asset/${a.id}', extra: a)),
+      onActivate: (a) => unawaited(context.push('/asset?id=${a.id}', extra: a)),
       onDeleteKey: (list) => ref.read(cloudFavoritesProvider.notifier).set(list, false),
       columns: [
         MamGridColumn(
@@ -207,7 +207,7 @@ class _SavedPageState extends ConsumerState<SavedPage> {
               label: l10n.pgOpen,
               icon: LucideIcons.externalLink,
               shortcut: '↩',
-              onSelect: () => unawaited(context.push('/cloud/asset/${a.id}', extra: a)),
+              onSelect: () => unawaited(context.push('/asset?id=${a.id}', extra: a)),
             ),
             MamMenuItem(
               label: l10n.pgCopyMediaId,

@@ -74,7 +74,7 @@ void main() {
       );
       final h = TestHarness(settings: AppSettings(cloudServer: cloud.url));
       h.platform.onAuthenticate = (_) async => '${CloudSignIn.appCallback}?code=good-code';
-      await pumpApp(tester, h, location: '/cloud');
+      await pumpApp(tester, h, location: '/library');
       final c = containerOf(tester);
       await wait(tester, () => c.read(cloudAccountProvider).phase == CloudPhase.signedOut);
       await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
@@ -169,7 +169,7 @@ void main() {
       if (cache.existsSync()) cache.deleteSync(recursive: true);
       final h = TestHarness(settings: AppSettings(cloudServer: cloud.url));
       h.platform.onAuthenticate = (_) async => '${CloudSignIn.appCallback}?code=good-code';
-      await pumpApp(tester, h, location: '/cloud');
+      await pumpApp(tester, h, location: '/library');
       final c = containerOf(tester);
       await wait(tester, () => c.read(cloudAccountProvider).phase == CloudPhase.signedOut);
       await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));

@@ -68,10 +68,10 @@ const _devices = [
 const _routes = {
   'library': '/',
   'search': '/search',
-  'video': '/video/v1',
+  'video': '/local/video/v1',
   'settings': '/settings',
   'activity': '/activity',
-  'cloud': '/cloud',
+  'cloud': '/library',
   'library-wall': '/',
   'library-filmstrip': '/',
   'search-filters': '/search',

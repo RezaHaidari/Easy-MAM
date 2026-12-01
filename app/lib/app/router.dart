@@ -9,12 +9,17 @@ import '../features/activity/activity_page.dart';
 import '../features/cloud/cloud_account.dart';
 import '../features/cloud/cloud_asset_page.dart';
 import '../features/cloud/login_page.dart';
-import '../features/cloud/cloud_favorites_page.dart';
 import '../features/cloud/cloud_page.dart';
 import '../features/cloud/cloud_search_page.dart';
 import '../features/cloud/cloud_recycle_page.dart';
 import '../features/cloud/cloud_uploads_page.dart';
+import '../features/cloud/public_share_page.dart';
 import '../features/cloud/saved_page.dart';
+import '../features/ask/ask_page.dart';
+import '../features/contact_sheet/contact_sheet_page.dart';
+import '../features/help/help_page.dart';
+import '../features/people/people_page.dart';
+import '../features/timeline/timeline_page.dart';
 import '../features/image_viewer/image_page.dart';
 import '../features/library/library_page.dart';
 import '../features/models/models_page.dart';
@@ -29,7 +34,14 @@ import '../shared/widgets/app_shell.dart';
 /// Fully in the cloud (the default, see [AppSettings.localLibrary]), the pages of files on
 /// this device give way to the cloud's.
 String? _cloudFirst(BuildContext context, GoRouterState state) =>
-    ProviderScope.containerOf(context).read(settingsProvider).localLibrary ? null : '/cloud';
+    ProviderScope.containerOf(context).read(settingsProvider).localLibrary ? null : '/library';
+
+/// [path] with the query of [state] (and [extra] parameters) kept: the old addresses lead to
+/// the web's.
+String _to(GoRouterState state, String path, [Map<String, String> extra = const {}]) {
+  final query = {...state.uri.queryParameters, ...extra};
+  return Uri(path: path, queryParameters: query.isEmpty ? null : query).toString();
+}
 
 /// Signed out, every page gives way to the login page; signed in, the login page to the
 /// app (the setup screen is let be).
@@ -40,7 +52,7 @@ String? _signInFirst(BuildContext context, GoRouterState state) {
   if (at == '/setup') return null;
   final signedIn = container.read(cloudAccountProvider).signedIn;
   if (!signedIn && at != '/login') return '/login';
-  if (signedIn && at == '/login') return '/';
+  if (signedIn && at == '/login') return '/ask';
   return null;
 }
 
@@ -58,71 +70,59 @@ GoRouter buildRouter({String initialLocation = '/', Listenable? refresh}) => GoR
       path: '/setup',
       pageBuilder: (context, state) => const NoTransitionPage(child: SetupPage()),
     ),
+    // The public viewer of a share link: no app frame, no sign-in needed to see it.
+    GoRoute(
+      path: '/share',
+      pageBuilder: (context, state) => const NoTransitionPage(child: PublicSharePage()),
+    ),
+    // Permanent redirects from the app's earlier addresses to the web's.
+    GoRoute(path: '/cloud', redirect: (_, state) => _to(state, '/library')),
+    GoRoute(path: '/cloud/asset/:id', redirect: (_, state) => _to(state, '/asset', {'id': state.pathParameters['id']!})),
+    GoRoute(path: '/cloud/favorites', redirect: (_, state) => _to(state, '/saved')),
+    GoRoute(path: '/cloud/uploads', redirect: (_, state) => _to(state, '/uploads')),
+    GoRoute(path: '/cloud/recycle', redirect: (_, state) => _to(state, '/recycle-bin')),
+    GoRoute(path: '/video/:id', redirect: (_, state) => _to(state, '/local/video/${state.pathParameters['id']}')),
+    GoRoute(path: '/image/:id', redirect: (_, state) => _to(state, '/local/image/${state.pathParameters['id']}')),
+    GoRoute(path: '/favorites', redirect: (_, state) => '/local/favorites'),
+    GoRoute(path: '/recent', redirect: (_, state) => '/local/recent'),
+    GoRoute(path: '/models', redirect: (_, state) => '/local/models'),
     ShellRoute(
       builder: (context, state, child) => AppShell(location: state.uri.path, child: child),
       routes: [
+        // The web's home is Find.
+        GoRoute(path: '/', redirect: (_, state) => _to(state, '/ask')),
         GoRoute(
-          path: '/',
-          redirect: _cloudFirst,
-          pageBuilder: (context, state) => const NoTransitionPage(child: LibraryPage()),
+          path: '/ask',
+          pageBuilder: (context, state) => const NoTransitionPage(child: AskPage()),
         ),
         GoRoute(
-          path: '/video/:id',
-          pageBuilder: (context, state) => _detailPage(
-            state,
-            WorkspacePage(
-              videoId: state.pathParameters['id']!,
-              initialTime: double.tryParse(state.uri.queryParameters['t'] ?? ''),
-            ),
-          ),
+          path: '/library',
+          pageBuilder: (context, state) => const NoTransitionPage(child: CloudPage()),
         ),
         GoRoute(
-          path: '/image/:id',
-          pageBuilder: (context, state) => _detailPage(
-            state,
-            ImagePage(imageId: state.pathParameters['id']!, select: state.uri.queryParameters['select']),
-          ),
-        ),
-        GoRoute(
-          path: '/favorites',
-          redirect: _cloudFirst,
-          pageBuilder: (context, state) =>
-              const NoTransitionPage(child: LibraryPage(collection: LibraryCollection.favorites)),
-        ),
-        GoRoute(
-          path: '/recent',
-          redirect: _cloudFirst,
-          pageBuilder: (context, state) =>
-              const NoTransitionPage(child: LibraryPage(collection: LibraryCollection.recent)),
+          path: '/start',
+          pageBuilder: (context, state) => const NoTransitionPage(child: _SearchPages()),
         ),
         GoRoute(
           path: '/search',
           pageBuilder: (context, state) => const NoTransitionPage(child: _SearchPages()),
         ),
         GoRoute(
-          path: '/cloud',
-          pageBuilder: (context, state) => const NoTransitionPage(child: CloudPage()),
-        ),
-        GoRoute(
-          path: '/cloud/asset/:id',
+          path: '/asset',
           pageBuilder: (context, state) => _detailPage(
             state,
             CloudAssetPage(
-              assetId: int.tryParse(state.pathParameters['id']!) ?? 0,
+              key: ValueKey(state.uri.queryParameters['id']),
+              assetId: int.tryParse(state.uri.queryParameters['id'] ?? '') ?? 0,
               initial: state.extra is CloudAsset ? state.extra! as CloudAsset : null,
+              startAt: double.tryParse(state.uri.queryParameters['t'] ?? ''),
             ),
           ),
         ),
         GoRoute(
-          path: '/cloud/favorites',
-          pageBuilder: (context, state) => const NoTransitionPage(child: CloudFavoritesPage()),
+          path: '/timeline',
+          pageBuilder: (context, state) => const NoTransitionPage(child: TimelinePage()),
         ),
-        GoRoute(path: '/cloud/uploads', pageBuilder: (context, state) => _detailPage(state, const CloudUploadsPage())),
-        GoRoute(
-          path: '/cloud/recycle',
-          pageBuilder: (context, state) => const NoTransitionPage(child: CloudRecyclePage()),
-        ),
-        GoRoute(path: '/manage', pageBuilder: (context, state) => _detailPage(state, const ManagePage())),
         GoRoute(
           path: '/saved',
           pageBuilder: (context, state) => NoTransitionPage(
@@ -135,13 +135,7 @@ GoRouter buildRouter({String initialLocation = '/', Listenable? refresh}) => GoR
             ),
           ),
         ),
-        GoRoute(
-          path: '/models',
-          // Developer mode only.
-          redirect: (context, state) =>
-              ProviderScope.containerOf(context).read(settingsProvider).developerMode ? null : '/',
-          pageBuilder: (context, state) => const NoTransitionPage(child: ModelsPage()),
-        ),
+        GoRoute(path: '/uploads', pageBuilder: (context, state) => _detailPage(state, const CloudUploadsPage())),
         GoRoute(
           path: '/activity',
           pageBuilder: (context, state) => NoTransitionPage(
@@ -150,17 +144,100 @@ GoRouter buildRouter({String initialLocation = '/', Listenable? refresh}) => GoR
           ),
         ),
         GoRoute(
+          path: '/recycle-bin',
+          pageBuilder: (context, state) => const NoTransitionPage(child: CloudRecyclePage()),
+        ),
+        GoRoute(
+          path: '/people',
+          pageBuilder: (context, state) => const NoTransitionPage(child: PeoplePage()),
+        ),
+        GoRoute(path: '/manage', pageBuilder: (context, state) => _detailPage(state, const ManagePage())),
+        GoRoute(
           path: '/settings',
-          pageBuilder: (context, state) => const NoTransitionPage(child: SettingsPage()),
+          pageBuilder: (context, state) =>
+              const NoTransitionPage(child: SettingsPage(section: SettingsTab.preferences)),
+          routes: [
+            GoRoute(
+              path: 'preferences',
+              pageBuilder: (context, state) =>
+                  const NoTransitionPage(child: SettingsPage(section: SettingsTab.preferences)),
+            ),
+            GoRoute(
+              path: 'members',
+              pageBuilder: (context, state) => const NoTransitionPage(child: SettingsPage(section: SettingsTab.members)),
+            ),
+            GoRoute(
+              path: 'license',
+              pageBuilder: (context, state) => const NoTransitionPage(child: SettingsPage(section: SettingsTab.license)),
+            ),
+            // TODO(ws5): the Security section (authenticator app).
+            GoRoute(
+              path: 'security',
+              pageBuilder: (context, state) =>
+                  const NoTransitionPage(child: SettingsPage(section: SettingsTab.preferences)),
+            ),
+          ],
+        ),
+        GoRoute(
+          path: '/help',
+          pageBuilder: (context, state) => const NoTransitionPage(child: HelpPage()),
+        ),
+        GoRoute(
+          path: '/contact-sheet',
+          pageBuilder: (context, state) => const NoTransitionPage(child: ContactSheetPage()),
+        ),
+        // The library of files on this device (only with the local library switched on).
+        GoRoute(
+          path: '/local',
+          redirect: _cloudFirst,
+          pageBuilder: (context, state) => const NoTransitionPage(child: LibraryPage()),
+          routes: [
+            GoRoute(
+              path: 'video/:id',
+              pageBuilder: (context, state) => _detailPage(
+                state,
+                WorkspacePage(
+                  videoId: state.pathParameters['id']!,
+                  initialTime: double.tryParse(state.uri.queryParameters['t'] ?? ''),
+                ),
+              ),
+            ),
+            GoRoute(
+              path: 'image/:id',
+              pageBuilder: (context, state) => _detailPage(
+                state,
+                ImagePage(imageId: state.pathParameters['id']!, select: state.uri.queryParameters['select']),
+              ),
+            ),
+            GoRoute(
+              path: 'favorites',
+              pageBuilder: (context, state) =>
+                  const NoTransitionPage(child: LibraryPage(collection: LibraryCollection.favorites)),
+            ),
+            GoRoute(
+              path: 'recent',
+              pageBuilder: (context, state) =>
+                  const NoTransitionPage(child: LibraryPage(collection: LibraryCollection.recent)),
+            ),
+            GoRoute(
+              path: 'models',
+              // Developer mode only.
+              redirect: (context, state) =>
+                  ProviderScope.containerOf(context).read(settingsProvider).developerMode ? null : '/local',
+              pageBuilder: (context, state) => const NoTransitionPage(child: ModelsPage()),
+            ),
+          ],
         ),
       ],
     ),
   ],
 );
 
-/// Video and image pages open over the library: on iOS they slide in and can be swiped
-/// back; elsewhere they appear at once, like the other pages.
-Page<void> _detailPage(GoRouterState state, Widget child) => defaultTargetPlatform == TargetPlatform.iOS
+/// Asset, video and image pages open over the page they came from: on phones and tablets (iOS
+/// and Android alike) they slide in and can be swiped back; elsewhere they appear at once,
+/// like the other pages.
+Page<void> _detailPage(GoRouterState state, Widget child) =>
+    defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.android
     ? CupertinoPage<void>(key: state.pageKey, child: child)
     : NoTransitionPage<void>(key: state.pageKey, child: child);
 

@@ -105,7 +105,7 @@ class _HistoryLogViewState extends ConsumerState<HistoryLogView> {
 
   void _open(CloudHistoryEntry e) {
     final id = e.assetId;
-    if (id != null) unawaited(context.push('/cloud/asset/$id'));
+    if (id != null) unawaited(context.push('/asset?id=$id'));
   }
 
   @override

@@ -885,6 +885,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navSearch => 'Search';
 
   @override
+  String get navFind => 'Find';
+
+  @override
+  String get navBrowse => 'Browse';
+
+  @override
+  String get navTimeline => 'Timeline';
+
+  @override
+  String get navPeople => 'People';
+
+  @override
+  String get navMain => 'Main';
+
+  @override
+  String navRailTip(String label, String shortcut) {
+    return '$label · $shortcut';
+  }
+
+  @override
+  String get connectAi => 'Connect AI';
+
+  @override
+  String get navHelp => 'Help';
+
+  @override
+  String get contactSheetTitle => 'Contact sheet';
+
+  @override
+  String get publicShareTitle => 'Shared with you';
+
+  @override
+  String get pageNotReady => 'This page is being brought over from the web app.';
+
+  @override
+  String get findStartTitle => 'What are you looking for?';
+
+  @override
+  String get workStartTitle => 'What should we work on?';
+
+  @override
+  String get findTab => 'Find';
+
+  @override
+  String get workTab => 'Work';
+
+  @override
+  String get findTabHint => 'Search and explore your media';
+
+  @override
+  String get workTabHint => 'Tag, mark, trim, cut, move and more';
+
+  @override
+  String get findOrWork => 'Find or work';
+
+  @override
+  String get connectAiTip => 'Connect your AI assistant: ChatGPT, Claude, Gemini';
+
+  @override
   String get navSettings => 'Settings';
 
   @override
@@ -2453,6 +2512,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get close => 'Close';
+
+  @override
+  String get ratingNone => 'Not rated';
+
+  @override
+  String ratingOf5(int n) {
+    return 'Rated $n of 5';
+  }
+
+  @override
+  String ratingStars(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n stars', one: '1 star');
+    return '$_temp0';
+  }
+
+  @override
+  String get labelRed => 'Red';
+
+  @override
+  String get labelOrange => 'Orange';
+
+  @override
+  String get labelYellow => 'Yellow';
+
+  @override
+  String get labelGreen => 'Green';
+
+  @override
+  String get labelBlue => 'Blue';
+
+  @override
+  String get labelPurple => 'Purple';
+
+  @override
+  String get labelGrey => 'Grey';
 
   @override
   String get done => 'Done';

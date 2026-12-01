@@ -22,7 +22,7 @@ void main() {
         sampleImage(),
       ],
     );
-    await tester.pumpWidget(ProviderScope(overrides: h.overrides(), child: const EasyMamApp()));
+    await tester.pumpWidget(ProviderScope(overrides: h.overrides(), child: const EasyMamApp(initialLocation: '/local')));
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }

@@ -51,7 +51,7 @@ class MamSegmented<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.mam;
-    final desktop = isDesktopPlatform;
+    final desktop = usesDesktopSizes;
     final height = desktop ? (dense ? 22.0 : 26.0) : (dense ? 30.0 : 34.0);
     Widget segment(MamSegment<T> s, {required bool bounded}) {
       final on = s.value == selected;

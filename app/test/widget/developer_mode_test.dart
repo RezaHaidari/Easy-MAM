@@ -50,7 +50,7 @@ void main() {
   });
 
   testWidgets('the Models page is not reachable without developer mode', (tester) async {
-    await pumpApp(tester, TestHarness(), location: '/models');
+    await pumpApp(tester, TestHarness(), location: '/local/models');
     expect(find.text('Add from folder'), findsNothing);
     expect(find.text('Library'), findsWidgets);
   });

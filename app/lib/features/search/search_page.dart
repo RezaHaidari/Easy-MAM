@@ -11,7 +11,7 @@ import '../../app/l10n.dart';
 import '../../app/theme.dart';
 import '../../core/formatters.dart';
 import '../../domain/entities/video_item.dart';
-import '../../shared/layout/desktop_shell.dart';
+import '../../shared/layout/app_frame.dart';
 import '../../shared/widgets/page_header.dart';
 import '../../data/db/item_store.dart';
 import '../library/library_controller.dart';
@@ -215,14 +215,14 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                       final object = hit.matches.where((m) => m.kind == 'object').firstOrNull;
                       context.push(
                         Uri(
-                          path: '/image/${video.id}',
+                          path: '/local/image/${video.id}',
                           queryParameters: {
                             if (object != null && object.annotation.isNotEmpty) 'select': object.annotation,
                           },
                         ).toString(),
                       );
                     }
-                  : () => unawaited(context.push('/video/${video.id}?t=${hit.start.toStringAsFixed(2)}'));
+                  : () => unawaited(context.push('/local/video/${video.id}?t=${hit.start.toStringAsFixed(2)}'));
               return ItemContextMenu(
                 item: video,
                 onOpen: open,

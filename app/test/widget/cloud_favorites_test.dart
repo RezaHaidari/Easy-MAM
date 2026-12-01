@@ -5,7 +5,8 @@ import 'package:easy_mam/data/cloud/cloud_client.dart';
 import 'package:easy_mam/domain/entities/app_settings.dart';
 import 'package:easy_mam/features/cloud/cloud_account.dart';
 import 'package:easy_mam/features/cloud/cloud_favorites.dart';
-import 'package:easy_mam/features/cloud/cloud_favorites_page.dart';
+import 'package:easy_mam/features/cloud/saved_page.dart';
+import 'package:go_router/go_router.dart';
 import 'package:easy_mam/features/cloud/cloud_sign_in.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -66,15 +67,15 @@ void main() {
       await settle(tester, steps: 5);
       expect(c.read(cloudFavoritesProvider).map((a) => a.name), ['clip1.mp4']);
 
-      await tester.tap(find.text('Saved'));
+      GoRouter.of(tester.element(find.text('Saved').first)).go('/saved?tab=favorites');
       await settle(tester, steps: 10);
-      expect(find.byType(CloudFavoritesPage), findsOneWidget);
+      expect(find.byType(SavedPage), findsOneWidget);
       expect(find.text('clip1.mp4'), findsOneWidget);
       await tester.tap(find.text('clip1.mp4'), buttons: kSecondaryButton);
       await settle(tester, steps: 15);
       await tester.tap(find.text('Remove from favorites'));
       await settle(tester, steps: 5);
-      expect(find.text('Star files in the cloud to find them here.'), findsOneWidget);
+      expect(find.text('No favorites yet'), findsOneWidget);
       // The app goes, then its idle connections close.
       await tester.pumpWidget(const SizedBox());
       await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 1))); // requests in flight end

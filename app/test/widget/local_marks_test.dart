@@ -12,7 +12,7 @@ import 'app_flow_test.dart' show containerOf, pumpApp, settle;
 void main() {
   testWidgets('I, O and T make a trim on a library video; M a marker; both are kept in the library', (tester) async {
     final h = TestHarness(videos: [sampleVideo(indexedWith: 'fake')]);
-    await pumpApp(tester, h, location: '/video/v1');
+    await pumpApp(tester, h, location: '/local/video/v1');
     await settle(tester, steps: 5);
     expect(find.byType(MamPlayer), findsOneWidget);
     expect(find.byType(AssetTimeline), findsOneWidget);

@@ -107,7 +107,7 @@ void main() {
 
   testWidgets('the script highlights what plays and follows the playhead', (tester) async {
     final h = TestHarness(videos: [sampleVideo(indexedWith: 'fake')]);
-    await pumpApp(tester, h, location: '/video/v1');
+    await pumpApp(tester, h, location: '/local/video/v1');
     await tester.tap(find.text('Script'));
     await settle(tester, steps: 25);
     await tester.tap(find.text('Analyze'));

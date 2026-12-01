@@ -96,7 +96,7 @@ void main() {
       await signIn(tester);
 
       // Uploads: the empty grid with its action.
-      await go(tester, '/cloud/uploads');
+      await go(tester, '/uploads');
       expect(find.text('No uploads in this session'), findsOneWidget);
       expect(find.text('Drop files anywhere in the app, or use the Upload button.'), findsOneWidget);
       expect(find.text('0 rows'), findsOneWidget);
@@ -129,7 +129,7 @@ void main() {
         },
         {'id_asset': 202, 'name': 'Rushes', 'type': 'Bin', 'lastupdate': '2026-11-03T16:40:00Z', 'updatedby': 'sam'},
       ]);
-      await go(tester, '/cloud/recycle');
+      await go(tester, '/recycle-bin');
       await wait(tester, () => find.text('old take.mov').evaluate().isNotEmpty);
       expect(find.text('Folder'), findsOneWidget);
       expect(find.text('2.4 MB'), findsOneWidget);

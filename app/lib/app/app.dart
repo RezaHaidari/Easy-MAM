@@ -50,6 +50,18 @@ class _EasyMamAppState extends ConsumerState<EasyMamApp> with WidgetsBindingObse
     }
   }
 
+  // Crossing the web's phone width (768) redraws the app with the phone or desktop sizes.
+  @override
+  void didChangeMetrics() {
+    final phone = Breakpoint.ofWidth(_windowWidth()).isPhone;
+    if (phone != MamLayout.phone) setState(() {});
+  }
+
+  double _windowWidth() {
+    final view = WidgetsBinding.instance.platformDispatcher.implicitView;
+    return view == null ? 1280 : view.physicalSize.width / view.devicePixelRatio;
+  }
+
   @override
   void didHaveMemoryPressure() {
     PaintingBinding.instance.imageCache.clear();
@@ -96,6 +108,7 @@ class _EasyMamAppState extends ConsumerState<EasyMamApp> with WidgetsBindingObse
       if (atSetup && (!next.$2 || (previous?.$1 == true && !next.$1))) _router.go('/');
     });
     final themeMode = ref.watch(settingsProvider.select((s) => s.themeMode));
+    MamLayout.updateFor(_windowWidth());
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,

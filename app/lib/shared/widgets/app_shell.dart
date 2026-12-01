@@ -14,15 +14,12 @@ import '../../features/settings/settings_controller.dart';
 import '../../features/library/media_import.dart';
 import '../../features/library/widgets/drop_zone.dart';
 import '../../app/providers.dart';
-import '../layout/breakpoints.dart';
-import '../layout/desktop_shell.dart';
+import '../layout/app_frame.dart';
 import '../layout/navigation.dart';
-import '../layout/phone_shell.dart';
 
-/// Navigation + content. iPhones get the iOS tab bar (hidden on the full-screen video and
-/// image pages); Macs, iPads and other desktops a sidebar, a toolbar with the search field
-/// and (macOS) the menu bar. Video and image pages keep "Library" highlighted.
-/// Models only appear in developer mode.
+/// Navigation + content: the web's app frame ([AppFrame]: nav rail or bottom tabs by window
+/// width), files dropped or opened anywhere, and the upload tray over every page. A phone held
+/// sideways on a video or image page gives all of the screen to it.
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.location, required this.child});
 
@@ -37,20 +34,32 @@ class _AppShellState extends ConsumerState<AppShell> {
   final _history = NavHistory();
 
   bool get _isDetail =>
-      widget.location.startsWith('/video/') ||
-      widget.location.startsWith('/image/') ||
-      widget.location.startsWith('/cloud/asset/');
+      widget.location.startsWith('/local/video/') ||
+      widget.location.startsWith('/local/image/') ||
+      widget.location == '/asset';
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _history.visit(GoRouterState.of(context).uri.toString());
+    _visit();
   }
 
   @override
   void didUpdateWidget(AppShell oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _history.visit(GoRouterState.of(context).uri.toString());
+    _visit();
+  }
+
+  void _visit() {
+    final uri = GoRouterState.of(context).uri;
+    _history.visit(uri.toString());
+    // The Library item of the rail opens where the Library was left.
+    if (uri.path == '/library') {
+      final place = uri.toString();
+      Future.microtask(() {
+        if (mounted) ref.read(libraryPlaceProvider.notifier).visit(place);
+      });
+    }
   }
 
   @override
@@ -58,11 +67,6 @@ class _AppShellState extends ConsumerState<AppShell> {
     _history.dispose();
     super.dispose();
   }
-
-  /// Phones (touch screens under 600 pt on their short side) get tabs; everything else the
-  /// sidebar window.
-  static bool usesTabs(BuildContext context) =>
-      isTouchPlatform(context) && MediaQuery.sizeOf(context).shortestSide < 600;
 
   @override
   Widget build(BuildContext context) {
@@ -73,15 +77,12 @@ class _AppShellState extends ConsumerState<AppShell> {
     final Widget shell;
     if (_isDetail && screen.shortestSide < 600 && screen.width > screen.height) {
       shell = Scaffold(body: child);
-    } else if (usesTabs(context)) {
-      shell = PhoneShell(location: widget.location, showTabs: !_isDetail, child: child);
     } else {
-      shell = DesktopShell(
+      shell = AppFrame(
         location: widget.location,
         history: _history,
         onImport: () => unawaited(_ImportDropTarget.pickAndImport(context)),
-        // Clear of the iPad's status bar and home indicator.
-        child: isTouchPlatform(context) ? SafeArea(top: false, child: child) : child,
+        child: child,
       );
     }
     return CallbackShortcuts(
@@ -125,7 +126,7 @@ class _ImportDropTarget extends ConsumerStatefulWidget {
       await uploadPickToCloud(context, container, pick);
       return;
     }
-    context.go('/');
+    context.go('/local');
     await importMedia(context, container.read(libraryProvider.notifier), pick);
   }
 

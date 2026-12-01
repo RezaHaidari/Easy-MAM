@@ -183,7 +183,7 @@ class _PartRow extends StatelessWidget {
 /// Where "set up the models" leads: the Models page in developer mode, else the setup screen.
 void openModelSetup(BuildContext context, WidgetRef ref) {
   if (ref.read(settingsProvider).developerMode) {
-    context.go('/models');
+    context.go('/local/models');
   } else {
     ref.read(setupProvider.notifier).reopen();
     context.go('/setup');

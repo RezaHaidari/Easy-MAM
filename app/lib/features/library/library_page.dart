@@ -37,7 +37,7 @@ import 'media_import.dart';
 import 'widgets/drop_zone.dart';
 import 'widgets/image_card.dart';
 import 'widgets/video_card.dart';
-import '../../shared/layout/desktop_shell.dart';
+import '../../shared/layout/app_frame.dart';
 import '../../shared/ui/results/asset_card.dart';
 import '../../shared/ui/results/selection.dart';
 import '../../shared/ui/results/selection_bar.dart';
@@ -89,7 +89,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
 
   /// Opens [v] (its page remembers it among the recently opened).
   void _open(VideoItem v) {
-    unawaited(context.push(v.isImage ? '/image/${v.id}' : '/video/${v.id}'));
+    unawaited(context.push(v.isImage ? '/local/image/${v.id}' : '/local/video/${v.id}'));
   }
 
   /// A click or tap on the item at [index]: selects on desktops (a double click opens),

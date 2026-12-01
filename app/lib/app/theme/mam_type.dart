@@ -4,7 +4,7 @@ import 'mam_colors.dart';
 import 'mam_metrics.dart';
 
 /// Type scale of the v4 Apple design: San Francisco on Apple platforms (Inter elsewhere),
-/// 13-pt body text on desktops and the larger iOS sizes on touch devices.
+/// 13-pt body text from 768 px up and the larger iOS sizes in phone layout (as the web).
 abstract final class MamType {
   /// The bundled font used where the system font is not San Francisco.
   static const fallbackFamily = 'Inter';
@@ -17,13 +17,13 @@ abstract final class MamType {
 
   // Sizes: 2xs, xs, sm, base, md, lg, xl, 2xl.
   static double get xs2 => 10;
-  static double get xs => isDesktopPlatform ? 11 : 12;
-  static double get sm => isDesktopPlatform ? 12 : 14;
-  static double get base => isDesktopPlatform ? 13 : 15;
-  static double get md => isDesktopPlatform ? 13 : 16;
-  static double get lg => isDesktopPlatform ? 15 : 17;
-  static double get xl => isDesktopPlatform ? 20 : 22;
-  static double get xxl => isDesktopPlatform ? 26 : 28;
+  static double get xs => usesDesktopSizes ? 11 : 12;
+  static double get sm => usesDesktopSizes ? 12 : 14;
+  static double get base => usesDesktopSizes ? 13 : 15;
+  static double get md => usesDesktopSizes ? 13 : 16;
+  static double get lg => usesDesktopSizes ? 15 : 17;
+  static double get xl => usesDesktopSizes ? 20 : 22;
+  static double get xxl => usesDesktopSizes ? 26 : 28;
 
   /// Timecodes, IDs, counts, sizes: monospaced with tabular figures.
   static TextStyle mono({double? size, Color? color, FontWeight? weight}) => TextStyle(
