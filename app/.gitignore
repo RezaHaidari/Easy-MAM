@@ -46,3 +46,12 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Screen parity harness output (tool/parity)
+/parity/web/
+/parity/app/
+/parity/diff/
+/parity/report.html
+/parity/report.json
+/parity/logs/
+/tool/parity/node_modules/

@@ -1,0 +1,23 @@
+{
+  "$comment": [
+    "Regions blanked in both pictures before the diff (tool/parity/diff.mjs): things that differ by nature, not by design.",
+    "route / viewport / theme: a name, a list of names or '*'. rect: [x, y, width, height] in CSS pixels (scaled by the",
+    "viewport's dpr); a negative x or y counts from the right or bottom edge. why: what is hidden and why."
+  ],
+  "masks": [
+    {
+      "route": "*",
+      "viewport": ["1024x768", "1280x800", "1440x900"],
+      "theme": "*",
+      "rect": [-120, -20, 120, 20],
+      "why": "version number in the status bar (web 3.x, app 0.x)"
+    },
+    {
+      "route": "asset",
+      "viewport": "1280x800",
+      "theme": "*",
+      "rect": [64, 91, 826, 470],
+      "why": "video frame (playback position and decoding differ)"
+    }
+  ]
+}
