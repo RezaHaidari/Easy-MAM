@@ -58,9 +58,12 @@ Future<BootstrapData> bootstrap(Directory root, {Directory? documents, bool mobi
   // on in Settings.)
   final installed = await models.installed();
   final sources = await FileLibraryRepository(paths).loadSources();
+  var settings = await FileSettingsRepository(paths).load();
+  // Android has no on-device engine yet: always fully in the cloud.
+  if (Platform.isAndroid) settings = settings.copyWith(localAi: false, localProcessing: false);
   return BootstrapData(
     paths: paths,
-    settings: await FileSettingsRepository(paths).load(),
+    settings: settings,
     pipelineDefaults: pipelineDefaults,
     catalog: await models.catalog(),
     installedModels: installed,

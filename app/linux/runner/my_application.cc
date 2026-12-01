@@ -53,7 +53,12 @@ static void my_application_activate(GApplication* application) {
     gtk_window_set_title(window, "Easy MAM AI");
   }
 
-  gtk_window_set_default_size(window, 1360, 860);
+  gtk_window_set_default_size(window, 1280, 800);
+  // The layout is designed for 1024 px and wider.
+  GdkGeometry geometry = {};
+  geometry.min_width = 1024;
+  geometry.min_height = 640;
+  gtk_window_set_geometry_hints(window, nullptr, &geometry, GDK_HINT_MIN_SIZE);
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(
