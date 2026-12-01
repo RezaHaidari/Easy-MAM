@@ -14,6 +14,11 @@ struct TranscriptSegment {
     std::string text;
 };
 
+struct Transcript {
+    std::vector<TranscriptSegment> segments;
+    std::string language;  // ISO code the speech was recognised in (detected for "auto")
+};
+
 // Speech-to-text over mono float PCM.
 class ITranscriber {
 public:
@@ -26,6 +31,11 @@ public:
     virtual std::vector<TranscriptSegment> transcribe(const std::vector<float>& pcm, const std::string& language,
                                                       const std::function<void(double)>& on_progress,
                                                       const CancelToken& cancel) = 0;
+    // The same, with the language that was used (or detected).
+    virtual Transcript transcribe_detailed(const std::vector<float>& pcm, const std::string& language,
+                                           const std::function<void(double)>& on_progress, const CancelToken& cancel) {
+        return {transcribe(pcm, language, on_progress, cancel), language};
+    }
 };
 
 }  // namespace emai

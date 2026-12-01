@@ -9,7 +9,7 @@
  *    NativeCallable.listener) to read events after the callback returns.
  *  - Synchronous calls return an envelope: {"ok": true, ...} or
  *    {"ok": false, "error": {"code": "...", "message": "..."}}.
- *  - Jobs (index, query, analyze, image, search) run on engine threads. Callbacks are invoked from those
+ *  - Jobs (index, query, analyze, image, search, generate, transcribe) run on engine threads. Callbacks are invoked from those
  *    threads. Each job emits exactly one terminal event: "done", "error" or
  *    "cancelled".
  */
@@ -32,7 +32,7 @@ extern "C" {
 #define EMAI_API __attribute__((visibility("default")))
 #endif
 
-#define EMAI_ABI_VERSION 6
+#define EMAI_ABI_VERSION 7
 
 typedef struct emai_engine emai_engine;
 typedef int64_t emai_job_id;
@@ -87,6 +87,36 @@ EMAI_API emai_job_id emai_analyze_image(emai_engine* engine, const char* request
 /* Library-wide hybrid search: request {"query", "videos": [...], "kinds": [...], "visual", "limit"}. */
 EMAI_API emai_job_id emai_search(emai_engine* engine, const char* request_json, emai_event_callback callback,
                                  void* user_data);
+
+/* ---- assistant: free-form generation and speech to text --------------------------------------
+ * Both run on a lane of their own (never behind indexing or a search) and are cancelled with
+ * emai_job_cancel(). */
+
+/* Free-form generation with the language model (models.verifier: Qwen3.5, Qwen3-VL, ...).
+ * Request {"prompt", "system", "history": [{"role": "user|assistant", "content"}],
+ *          "image": "<path>" (the model sees it before the prompt),
+ *          "json": bool (answer is a JSON object or array), "schema": {JSON Schema the answer follows},
+ *          "grammar": "<GBNF>", "max_tokens" (1024), "temperature" (0.7; <= 0 greedy), "top_p" (0.9),
+ *          "top_k" (40), "repeat_penalty" (1.05), "seed", "think": bool (let reasoning models think
+ *          first; the reasoning is not streamed), "model": <model folder or spec instead of the verifier>}.
+ * Streams {"type": "text", "text": <next piece of the answer>} events (complete UTF-8);
+ * the result is {"text", "tokens", "prompt_tokens", "finish": "stop|length", "model"}.
+ * Error code "unsupported" when no language model is configured. */
+EMAI_API emai_job_id emai_generate(emai_engine* engine, const char* request_json, emai_event_callback callback,
+                                   void* user_data);
+
+/* Speech to text with the transcriber model (models.transcriber: Whisper).
+ * `pcm`: `n_samples` 16 kHz mono float samples in [-1, 1], copied before the call returns; or
+ * NULL / 0 with request "audio": "<path>" (any audio or video file).
+ * Request {"audio", "language": "auto" | ISO code}.
+ * Result {"segments": [{"start", "end", "text"}] (seconds), "language" (detected for "auto"),
+ * "duration_sec", "model"}. Error code "unsupported" when no speech model is configured. */
+EMAI_API emai_job_id emai_transcribe(emai_engine* engine, const char* request_json, const float* pcm,
+                                     int64_t n_samples, emai_event_callback callback, void* user_data);
+
+/* What the assistant can use, from the configuration (no model is loaded): envelope with
+ * {"generate": {"model", "vision"} | null, "transcribe": {"model"} | null}. */
+EMAI_API char* emai_assist_info(emai_engine* engine);
 
 /* Request {"video"}; envelope with {"analysis": {...} | null}. */
 EMAI_API char* emai_get_analysis(emai_engine* engine, const char* request_json);

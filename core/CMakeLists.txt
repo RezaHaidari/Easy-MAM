@@ -89,6 +89,8 @@ set(EMAI_CORE_SOURCES
     src/analysis/bm25.cpp
     src/pipeline/analyze_job.cpp
     src/pipeline/search_job.cpp
+    src/pipeline/assist_job.cpp
+    src/generate/generate_text.cpp
 )
 if(EMAI_WITH_SENTENCEPIECE)
     list(APPEND EMAI_CORE_SOURCES src/tokenize/sentencepiece_tokenizer.cpp)

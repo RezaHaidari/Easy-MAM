@@ -461,9 +461,15 @@ std::vector<float> FfmpegFrameSource::decode_audio(int sample_rate, const Progre
     Impl& m = *impl_;
     m.require_open();
     // A separate demuxer so audio decoding never disturbs the video decoder state.
+    return decode_audio_file(path_from_utf8(m.info.path), sample_rate, on_progress, cancel, m.info.duration_sec);
+}
+
+std::vector<float> decode_audio_file(const fs::path& path, int sample_rate, const ProgressCallback& on_progress,
+                                     const CancelToken& cancel, double duration_sec) {
+    const std::string p = path_to_utf8(path);
     AVFormatContext* fmt = nullptr;
-    if (avformat_open_input(&fmt, m.info.path.c_str(), nullptr, nullptr) < 0) {
-        throw Error(ErrorCode::Decode, "cannot reopen video for audio: " + m.info.path);
+    if (avformat_open_input(&fmt, p.c_str(), nullptr, nullptr) < 0) {
+        throw Error(ErrorCode::Decode, "cannot open '" + p + "' for audio");
     }
     struct Guard {
         AVFormatContext*& f;
@@ -498,7 +504,9 @@ std::vector<float> FfmpegFrameSource::decode_audio(int sample_rate, const Progre
     g.pkt = av_packet_alloc();
     g.frame = av_frame_alloc();
     std::vector<float> pcm;
-    const double duration = m.info.duration_sec;
+    const double duration = duration_sec > 0                                         ? duration_sec
+                            : fmt->duration != AV_NOPTS_VALUE && fmt->duration > 0 ? static_cast<double>(fmt->duration) / AV_TIME_BASE
+                                                                                   : 0.0;
     // One allocation of the expected size instead of repeated doubling (1 h at 16 kHz = 230 MB).
     if (duration > 0) pcm.reserve(static_cast<size_t>((duration + 1.0) * sample_rate));
     int last_pct = -1;

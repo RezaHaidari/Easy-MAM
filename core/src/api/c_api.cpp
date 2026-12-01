@@ -7,6 +7,7 @@
 #include <atomic>
 #include <memory>
 #include <thread>
+#include <vector>
 
 #include "common/error.h"
 #include "common/log.h"
@@ -168,6 +169,30 @@ emai_job_id emai_analyze_image(emai_engine* engine, const char* request_json, em
 emai_job_id emai_search(emai_engine* engine, const char* request_json, emai_event_callback callback, void* user_data) {
     return start_job(engine, request_json, callback, user_data,
                      [](emai::Engine& e, const Json& r, emai::EventSink s) { return e.start_search(r, std::move(s)); });
+}
+
+emai_job_id emai_generate(emai_engine* engine, const char* request_json, emai_event_callback callback,
+                          void* user_data) {
+    return start_job(engine, request_json, callback, user_data,
+                     [](emai::Engine& e, const Json& r, emai::EventSink s) { return e.start_generate(r, std::move(s)); });
+}
+
+emai_job_id emai_transcribe(emai_engine* engine, const char* request_json, const float* pcm, int64_t n_samples,
+                            emai_event_callback callback, void* user_data) {
+    // Copied here: the caller may free its buffer as soon as this returns.
+    std::vector<float> samples;
+    if (pcm && n_samples > 0) samples.assign(pcm, pcm + n_samples);
+    return start_job(engine, request_json, callback, user_data,
+                     [&samples](emai::Engine& e, const Json& r, emai::EventSink s) {
+                         return e.start_transcribe(r, std::move(samples), std::move(s));
+                     });
+}
+
+char* emai_assist_info(emai_engine* engine) {
+    return guarded([&] {
+        if (!engine) throw emai::Error(emai::ErrorCode::InvalidArgument, "engine is NULL");
+        return ok_envelope(engine->engine->assist_info());
+    });
 }
 
 char* emai_get_analysis(emai_engine* engine, const char* request_json) {

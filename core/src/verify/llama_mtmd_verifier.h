@@ -11,6 +11,7 @@
 #include "config/model_spec.h"
 #include "describe/image_describer.h"
 #include "describe/scene_describer.h"
+#include "generate/text_generator.h"
 #include "verify/verifier.h"
 
 struct llama_model;
@@ -32,7 +33,12 @@ namespace emai {
 // re-created only when a request needs more. In near-lossless mode the KV cache is
 // 8-bit, and the fixed part of the instruction goes before the frames so its KV
 // entries are reused by the next request (only the frames and the rest are evaluated).
-class LlamaMtmdVerifier final : public IVerifier, public ISceneDescriber, public IImageDescriber {
+//
+// The same loaded model also answers free-form requests (ITextGenerator: emai_generate).
+class LlamaMtmdVerifier final : public IVerifier,
+                                public ISceneDescriber,
+                                public IImageDescriber,
+                                public ITextGenerator {
 public:
     LlamaMtmdVerifier(const ModelSpec& spec, const RuntimeOptions& runtime);
     ~LlamaMtmdVerifier() override;
@@ -41,6 +47,10 @@ public:
     VerifyResult verify(const VerifyRequest& request, const CancelToken& cancel) override;
     ISceneDescriber* describer() override { return this; }
     IImageDescriber* image_describer() override { return this; }
+    ITextGenerator* text_generator() override { return this; }
+    bool supports_images() const override { return mtmd_ != nullptr; }
+    GenerateOutcome generate_text(const GenerateRequest& request, const std::function<void(std::string_view)>& on_text,
+                                  const CancelToken& cancel) override;
     ImageDescription describe_image(const ImageDescribeRequest& request, const CancelToken& cancel) override;
     SceneDescription describe(const DescribeRequest& request, const CancelToken& cancel) override;
     // Near-lossless mode: several segments decoded together as separate sequences. Each
@@ -83,6 +93,11 @@ private:
     // grammar, the whole vocabulary only when it is rejected (same result, far fewer checks).
     int32_t sample_greedy(llama_sampler* grammar, int32_t logits_index = -1);
     llama_sampler* make_chain(const char* grammar) const;
+    // Free-form generation: the chat prompt (system, history, user turn with its images).
+    std::string chat_prompt(const GenerateRequest& request) const;
+    GenerateOutcome generate_text_once(const GenerateRequest& request, const std::string& prompt,
+                                       const std::function<void(std::string_view)>& on_text, bool& emitted,
+                                       const CancelToken& cancel);
     void ensure_context(int64_t needed_tokens, int seqs = 1);  // caller holds mutex_
     void drop_context();                        // caller holds mutex_
 
@@ -97,6 +112,7 @@ private:
     int threads_ = 1;
     bool near_lossless_ = false;
     bool safety_ = true;
+    bool thinking_switch_ = false;  // the chat template can turn reasoning on and off (Qwen3, Qwen3.5)
     std::mutex mutex_;  // llama contexts are not thread-safe
     llama_model* model_ = nullptr;
     llama_context* ctx_ = nullptr;

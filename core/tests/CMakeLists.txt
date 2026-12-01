@@ -19,11 +19,13 @@ add_executable(emai_tests
     test_proxy.cpp
     test_image.cpp
     test_search_index.cpp
+    test_generate.cpp
 )
 target_link_libraries(emai_tests PRIVATE emai_core doctest::doctest)
 target_compile_definitions(emai_tests PRIVATE
     EMAI_REPO_DIR="${PROJECT_SOURCE_DIR}/.."
-    EMAI_FIXTURES_DIR="${CMAKE_BINARY_DIR}/fixtures")
+    EMAI_FIXTURES_DIR="${CMAKE_BINARY_DIR}/fixtures"
+    EMAI_WHISPER_SAMPLES="${whisper_cpp_SOURCE_DIR}/samples")
 if(UNIX AND NOT APPLE)
     set_target_properties(emai_tests PROPERTIES BUILD_RPATH "${ONNXRUNTIME_ROOT}/lib")
 elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
@@ -49,8 +51,10 @@ if(Python3_FOUND)
     set_tests_properties(make_fixtures PROPERTIES FIXTURES_SETUP fixtures)
 endif()
 
-add_test(NAME unit COMMAND emai_tests --test-suite-exclude=integration)
+add_test(NAME unit COMMAND emai_tests --test-suite-exclude=integration,models)
 add_test(NAME integration COMMAND emai_tests --test-suite=integration)
+# Real models (EMAI_TEST_LLM / EMAI_TEST_WHISPER); each case skips itself when they are not set.
+add_test(NAME models COMMAND emai_tests --test-suite=models)
 if(Python3_FOUND)
     set_tests_properties(integration PROPERTIES FIXTURES_REQUIRED fixtures)
 endif()

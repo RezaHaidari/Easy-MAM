@@ -50,6 +50,13 @@ public:
     JobId start_search(const Json& request, EventSink sink);
     // {"image", "depth", "force"}: tags, description, located objects and their masks.
     JobId start_image(const Json& request, EventSink sink);
+    // Assistant requests (see pipeline/assist_job.h), on a lane of their own so they never
+    // wait behind indexing or a library search.
+    JobId start_generate(const Json& request, EventSink sink);
+    JobId start_transcribe(const Json& request, std::vector<float> pcm, EventSink sink);
+    // What the assistant can use, from the configuration (nothing is loaded):
+    // {"generate": {"model", "vision"} | null, "transcribe": {"model"} | null}
+    Json assist_info() const;
     // {"video"} -> the stored analysis document, or null when the video was never analyzed.
     Json get_analysis(const Json& request);  // {"video", "key"?}
     // The cache key (content fingerprint) of {"video"}; requests may pass it back as "key".
@@ -114,6 +121,7 @@ private:
     JobContext make_context(const std::shared_ptr<const EngineConfig>& config, const Json& request);
     std::shared_ptr<IEmbeddingModel> encoder_for(const EngineConfig& config);
     std::shared_ptr<IVerifier> verifier_for(const EngineConfig& config);
+    std::shared_ptr<IVerifier> generator_for(const EngineConfig& config, const Json& model);
     std::shared_ptr<ITranscriber> transcriber_for(const EngineConfig& config);
     std::shared_ptr<ISegmenter> segmenter_for(const EngineConfig& config);
     std::shared_ptr<const EngineConfig> snapshot() const;
@@ -126,6 +134,7 @@ private:
     mutable std::mutex models_mutex_;
     ModelSlot<IEmbeddingModel> encoder_;
     ModelSlot<IVerifier> verifier_;
+    ModelSlot<IVerifier> generator_;  // a language model other than the verifier, asked for by a request
     ModelSlot<ITranscriber> transcriber_;
     ModelSlot<ISegmenter> segmenter_;
     TextEmbeddingCache text_cache_;
@@ -143,6 +152,7 @@ private:
 
     std::unique_ptr<Lane> index_lane_;
     std::unique_ptr<Lane> query_lane_;
+    std::unique_ptr<Lane> assist_lane_;
 };
 
 }  // namespace emai
