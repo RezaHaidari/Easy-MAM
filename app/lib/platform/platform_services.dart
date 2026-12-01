@@ -305,10 +305,11 @@ abstract class PlatformServices {
 }
 
 /// [PlatformServices] over the `easymam/platform` channel (iOS: PlatformServices.swift;
-/// macOS: MainFlutterWindow.swift), with plugin fallbacks on Windows and Linux.
+/// macOS: MainFlutterWindow.swift; Android: MainActivity.kt, sign-in returns only), with
+/// plugin fallbacks on Android, Windows and Linux.
 class NativePlatformServices implements PlatformServices {
   NativePlatformServices() {
-    if (Platform.isIOS || Platform.isMacOS) _channel.setMethodCallHandler(_onCall);
+    if (Platform.isIOS || Platform.isMacOS || Platform.isAndroid) _channel.setMethodCallHandler(_onCall);
   }
 
   static const _channel = MethodChannel('easymam/platform');
@@ -347,6 +348,10 @@ class NativePlatformServices implements PlatformServices {
         _bgTasks.add(call.arguments as String? ?? 'refresh');
       case 'backgroundTaskExpired':
         _bgExpired.add(call.arguments as String? ?? 'refresh');
+      case 'authCallback':
+        // Android: the browser opened easymam://auth/callback?… (see [authenticate]).
+        _browserSignIn?.complete(call.arguments as String?);
+        _browserSignIn = null;
     }
   }
 
@@ -384,6 +389,15 @@ class NativePlatformServices implements PlatformServices {
 
   @override
   Future<PhotoPick> pickPhotos() async {
+    if (Platform.isAndroid) {
+      // The system picker (Photos, Files …) through file_selector.
+      final files = await openFiles(
+        acceptedTypeGroups: const [
+          XTypeGroup(mimeTypes: ['image/*', 'video/*']),
+        ],
+      );
+      return PhotoPick(files: [for (final f in files) f.path]);
+    }
     final m = await _channel.invokeMapMethod<Object?, Object?>('pickPhotos') ?? const {};
     return PhotoPick(
       assets: [
@@ -394,7 +408,10 @@ class NativePlatformServices implements PlatformServices {
   }
 
   @override
-  Future<List<String>> pickFiles() async => await _channel.invokeListMethod<String>('pickFiles') ?? const [];
+  Future<List<String>> pickFiles() async {
+    if (Platform.isAndroid) return [for (final f in await openFiles()) f.path];
+    return await _channel.invokeListMethod<String>('pickFiles') ?? const [];
+  }
 
   @override
   Future<String?> pickFolder() async {
@@ -548,7 +565,8 @@ class NativePlatformServices implements PlatformServices {
       return _channel.invokeMethod<String>('authenticate', {'url': url.toString(), 'scheme': callbackScheme});
     }
     // The browser cannot hand the address back: the sign-in ends on the local return
-    // address (see CloudAuthFlow), which then cancels this.
+    // address (see CloudAuthFlow), which then cancels this, or (Android) on the app's
+    // own address, which MainActivity passes back as 'authCallback'.
     _browserSignIn?.complete(null);
     final done = _browserSignIn = Completer<String?>();
     if (!await launchUrl(url, mode: LaunchMode.externalApplication)) return null;

@@ -7,6 +7,8 @@ import UniformTypeIdentifiers
 class MainFlutterWindow: NSWindow {
   /// Where the window's size and place are kept between launches.
   private static let frameName = "EasyMAMMainWindow"
+  /// The smallest the window gets: the app's layout needs at least 1024 pt.
+  private static let minimumSize = NSSize(width: 1024, height: 640)
 
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
@@ -14,7 +16,9 @@ class MainFlutterWindow: NSWindow {
     // Large enough for the sidebar beside the content (1440 × 900, at most 90 % of the screen),
     // centred; after that, the size and place the person left it at.
     let screen = (self.screen ?? NSScreen.main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
-    let size = NSSize(width: min(1440, screen.width * 0.9), height: min(900, screen.height * 0.9))
+    let size = NSSize(
+      width: max(Self.minimumSize.width, min(1440, screen.width * 0.9)),
+      height: max(Self.minimumSize.height, min(900, screen.height * 0.9)))
     self.setFrame(
       NSRect(x: screen.midX - size.width / 2, y: screen.midY - size.height / 2, width: size.width, height: size.height),
       display: true)
@@ -31,11 +35,13 @@ class MainFlutterWindow: NSWindow {
     self.titlebarAppearsTransparent = true
     self.titleVisibility = .hidden
     self.toolbarStyle = .unified
-    // (The sidebar shows from 860 pt wide.)
-    self.minSize = NSSize(width: 900, height: 600)
-    if self.frame.width < 900 || self.frame.height < 600 {
+    // The layout is designed for 1024 pt and wider (the web app's desktop breakpoint).
+    self.minSize = Self.minimumSize
+    if self.frame.width < Self.minimumSize.width || self.frame.height < Self.minimumSize.height {
       var frame = self.frame
-      frame.size = NSSize(width: max(frame.width, min(1440, screen.width * 0.9)), height: max(frame.height, 600))
+      frame.size = NSSize(
+        width: max(Self.minimumSize.width, frame.width, min(1440, screen.width * 0.9)),
+        height: max(Self.minimumSize.height, frame.height))
       self.setFrame(frame, display: true)
     }
 
