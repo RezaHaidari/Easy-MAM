@@ -1,0 +1,226 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:easy_mam/data/cloud/cloud_client.dart';
+import 'package:easy_mam/domain/entities/app_settings.dart';
+import 'package:easy_mam/features/account/connect_ai.dart';
+import 'package:easy_mam/features/cloud/cloud_account.dart';
+import 'package:easy_mam/features/cloud/cloud_sign_in.dart';
+import 'package:easy_mam/features/manage/manage_page.dart';
+import 'package:easy_mam/features/settings/settings_controller.dart';
+import 'package:easy_mam/features/settings/settings_page.dart';
+import 'package:easy_mam/features/settings/widgets/preference_cards.dart';
+import 'package:easy_mam/features/settings/widgets/settings_frame.dart';
+import 'package:easy_mam/shared/ui/ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+
+import '../helpers/fake_cloud.dart';
+import '../helpers/fakes.dart';
+import 'app_flow_test.dart' show containerOf, pumpApp;
+
+void main() {
+  late FakeCloud cloud;
+  HttpOverrides? overrides;
+  setUp(() {
+    CloudClient.ioZone = Zone.root;
+    overrides = HttpOverrides.current;
+    HttpOverrides.global = null;
+  });
+  tearDown(() {
+    CloudClient.ioZone = null;
+    HttpOverrides.global = overrides;
+  });
+
+  Future<void> wait(WidgetTester tester, bool Function() done, {int tries = 100}) async {
+    for (var i = 0; i < tries && !done(); i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    await tester.pump();
+  }
+
+  Future<void> frames(WidgetTester tester) async {
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+  }
+
+  Future<void> signIn(WidgetTester tester, {void Function(FakeCloud)? setUp}) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() async => cloud = await FakeCloud.start());
+    addTearDown(() => tester.runAsync(cloud.close));
+    setUp?.call(cloud);
+    final h = TestHarness(settings: AppSettings(cloudServer: cloud.url, localAi: false, localProcessing: false));
+    h.platform.onAuthenticate = (_) async => '${CloudSignIn.appCallback}?code=good-code';
+    await pumpApp(tester, h, location: '/library');
+    final c = containerOf(tester);
+    await wait(tester, () => c.read(cloudAccountProvider).phase == CloudPhase.signedOut);
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await wait(tester, () => c.read(cloudAccountProvider).signedIn);
+  }
+
+  Finder inSettings(Finder f) => find.descendant(of: find.byType(SettingsPage), matching: f);
+
+  List<String> sections(WidgetTester tester) => [
+    for (final s in tester.widget<SectionFrame<SettingsTab>>(find.byType(SectionFrame<SettingsTab>)).sections) s.label,
+  ];
+
+  testWidgets(
+    'settings: the web’s sections, Preferences, and the authenticator turned off and set up again',
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    (tester) async {
+      await signIn(tester);
+      final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
+      router.go('/settings');
+      await wait(tester, () => find.byType(SettingsPage).evaluate().isNotEmpty);
+      await wait(tester, () => sections(tester).contains('Security'));
+      // The plan first, then Preferences, Security and Members; the app's About last.
+      expect(sections(tester), ['Plan & billing', 'Preferences', 'Security', 'Members', 'About']);
+      expect(inSettings(find.text('Manage project')), findsOneWidget);
+
+      // Preferences: the web's cards, in its order.
+      await tester.tap(inSettings(find.text('Preferences')).first);
+      await frames(tester);
+      for (final title in ['Appearance', 'Browsing', 'On-device AI', 'Connection']) {
+        expect(inSettings(find.text(title)), findsWidgets, reason: title);
+      }
+      expect(inSettings(find.textContaining('Colours (')), findsOneWidget);
+      // Group results by media type: kept with the workspace preferences.
+      final group = find.descendant(
+        of: find.ancestor(of: find.text('Group results by media type'), matching: find.byType(PrefField)).first,
+        matching: find.byType(MamSwitch),
+      );
+      await tester.tap(group);
+      await frames(tester);
+      final ws = containerOf(tester).read(settingsProvider).extra['workspace']! as Map;
+      expect(ws['group_by_type'], isTrue);
+
+      // Security: on since March; turned off with a current code.
+      await tester.tap(inSettings(find.text('Security')).first);
+      await wait(tester, () => find.text('Authenticator app').evaluate().isNotEmpty);
+      expect(find.text('Actions that need approval'), findsOneWidget);
+      expect(find.textContaining('Set up on'), findsOneWidget);
+      await tester.tap(find.widgetWithText(MamButton, 'Turn off'));
+      await frames(tester);
+      expect(find.text('Turn off the authenticator?'), findsOneWidget);
+      await tester.enterText(find.descendant(of: find.byType(MamDialog), matching: find.byType(EditableText)), '000000');
+      await frames(tester);
+      await tester.tap(find.descendant(of: find.byType(MamDialog), matching: find.widgetWithText(MamButton, 'Turn off')));
+      await wait(tester, () => find.textContaining('not accepted').evaluate().isNotEmpty);
+      expect(cloud.mfaOn, isTrue);
+      await tester.enterText(find.descendant(of: find.byType(MamDialog), matching: find.byType(EditableText)), '123456');
+      await frames(tester);
+      await tester.tap(find.descendant(of: find.byType(MamDialog), matching: find.widgetWithText(MamButton, 'Turn off')));
+      await wait(tester, () => !cloud.mfaOn && find.text('Set up authenticator').evaluate().isNotEmpty);
+      expect(cloud.mfaOn, isFalse);
+
+      // Set up again: the QR code and key, then the first code confirms it (on the sixth digit).
+      await tester.tap(find.text('Set up authenticator'));
+      await wait(tester, () => find.text('Setup key').evaluate().isNotEmpty);
+      expect(find.textContaining('JBSW'), findsOneWidget);
+      expect(find.byType(QrCodeView), findsOneWidget);
+      await tester.enterText(find.descendant(of: find.byType(MamDialog), matching: find.byType(EditableText).last), '123456');
+      await wait(tester, () => find.text('Authenticator is on').evaluate().isNotEmpty);
+      expect(cloud.mfaOn, isTrue);
+      await tester.tap(find.widgetWithText(MamButton, 'Done'));
+      await wait(tester, () => find.text('Turn off').evaluate().isNotEmpty);
+      await tester.pump(const Duration(seconds: 20)); // toasts and idle connections go
+    },
+  );
+
+  testWidgets(
+    'settings: no plan, members or security where the server offers none',
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    (tester) async {
+      await signIn(
+        tester,
+        setUp: (c) => c
+          ..invitationEnabled = false
+          ..licenseLinkingEnabled = false
+          ..mfaMissing = true,
+      );
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/settings');
+      await wait(tester, () => find.byType(SettingsPage).evaluate().isNotEmpty);
+      await wait(tester, () => false, tries: 20);
+      expect(sections(tester), ['Preferences', 'About']);
+      expect(inSettings(find.text('Appearance')), findsOneWidget);
+      await tester.pump(const Duration(seconds: 20));
+    },
+  );
+
+  testWidgets(
+    'Connect AI: a token made, shown once and in the setup, then revoked; Manage has AI & API',
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    (tester) async {
+      await signIn(tester);
+      await wait(tester, () => find.text('Connect AI').evaluate().isNotEmpty);
+      openConnectAi(tester.element(find.byType(Scaffold).first));
+      await wait(tester, () => find.text('Connect your AI assistant').evaluate().isNotEmpty);
+      expect(find.text('1. Your token'), findsOneWidget);
+      expect(find.textContaining('claude_desktop_config.json'), findsOneWidget);
+      expect(find.textContaining('"EASY_MAM_TOKEN": "emam_…"'), findsOneWidget);
+
+      await tester.tap(find.text('Can also change'));
+      await tester.tap(find.text('Create token'));
+      await wait(tester, () => cloud.apiTokens!.isNotEmpty && find.text('Read only').evaluate().isEmpty);
+      await wait(tester, () => find.text('Can change').evaluate().isNotEmpty);
+      expect(cloud.apiTokens!.single['scope'], 'write');
+      expect(cloud.apiTokens!.single['name'], 'AI tools (Claude)');
+      final secret = cloud.apiTokens!.single['token']! as String;
+      expect(find.text(secret), findsOneWidget); // shown once …
+      expect(find.textContaining('"EASY_MAM_TOKEN": "$secret"'), findsOneWidget); // … and in the setup
+
+      // ChatGPT: the MCP server's address, kept on this device.
+      await tester.tap(find.text('ChatGPT'));
+      await frames(tester);
+      expect(find.text('MCP server address'), findsOneWidget);
+      await tester.enterText(
+        find.descendant(
+          of: find.ancestor(of: find.text('MCP server address'), matching: find.byType(MamField)).first,
+          matching: find.byType(TextField),
+        ),
+        'http://mcp.local:8765/mcp',
+      );
+      await frames(tester);
+      expect(containerOf(tester).read(settingsProvider).extra[mcpUrlKey], 'http://mcp.local:8765/mcp');
+      expect(find.text('http://mcp.local:8765/openapi.json'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Revoke AI tools (Claude)'));
+      await frames(tester);
+      await tester.tap(find.widgetWithText(MamButton, 'Revoke'));
+      await wait(tester, () => cloud.apiTokens!.isEmpty);
+      expect(cloud.apiTokens, isEmpty);
+      Navigator.of(tester.element(find.text('Connect your AI assistant')), rootNavigator: true).pop();
+      await frames(tester);
+
+      // Manage: AI & API under Integrations; the Overview has the server's statistics.
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/manage');
+      await wait(tester, () => find.text('Library totals').evaluate().isNotEmpty);
+      expect(find.text('Space used'), findsOneWidget);
+      expect(find.text('Processing by job type'), findsOneWidget);
+      expect(find.text('Storage used'), findsOneWidget);
+      expect(find.text('Integrations'), findsOneWidget);
+      await tester.tap(find.descendant(of: find.byType(ManagePage), matching: find.text('AI & API')));
+      await wait(tester, () => find.text('1. Your token').evaluate().isNotEmpty);
+      expect(GoRouter.of(tester.element(find.byType(ManagePage))).state.uri.toString(), '/manage?section=ai');
+      await tester.pump(const Duration(seconds: 20));
+    },
+  );
+
+  testWidgets(
+    'Connect AI says when the server cannot issue tokens',
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    (tester) async {
+      await signIn(tester, setUp: (c) => c.apiTokens = null);
+      openConnectAi(tester.element(find.byType(Scaffold).first));
+      await wait(tester, () => find.textContaining('cannot issue tokens').evaluate().isNotEmpty);
+      expect(find.text('Create token'), findsNothing);
+      expect(find.textContaining('claude_desktop_config.json'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 20));
+    },
+  );
+}
