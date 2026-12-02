@@ -37,18 +37,8 @@ class AskStart extends StatelessWidget {
     final p = person;
     final examples = <({Widget icon, String label, String text, bool draft})>[
       if (work) ...[
-        (
-          icon: const Icon(LucideIcons.tag),
-          label: l10n.askStartTagLabel,
-          text: l10n.askStartTagText,
-          draft: true,
-        ),
-        (
-          icon: const Icon(LucideIcons.scissors),
-          label: l10n.askStartCutLabel,
-          text: l10n.askStartCutText,
-          draft: true,
-        ),
+        (icon: const Icon(LucideIcons.tag), label: l10n.askStartTagLabel, text: l10n.askStartTagText, draft: true),
+        (icon: const Icon(LucideIcons.scissors), label: l10n.askStartCutLabel, text: l10n.askStartCutText, draft: true),
         (
           icon: const Icon(LucideIcons.folderInput),
           label: l10n.askStartMoveLabel,
@@ -70,12 +60,7 @@ class AskStart extends StatelessWidget {
             draft: false,
           )
         else
-          (
-            icon: const Icon(LucideIcons.smile),
-            label: l10n.askStartSmiling,
-            text: l10n.askStartSmiling,
-            draft: false,
-          ),
+          (icon: const Icon(LucideIcons.smile), label: l10n.askStartSmiling, text: l10n.askStartSmiling, draft: false),
         (icon: const Icon(LucideIcons.film), label: l10n.askStartDrone, text: l10n.askStartDrone, draft: false),
         (
           icon: const Icon(LucideIcons.messageSquare),
@@ -174,7 +159,10 @@ class _Example extends StatelessWidget {
           decoration: BoxDecoration(color: hover ? c.surface3 : null, borderRadius: BorderRadius.circular(8)),
           child: Row(
             children: [
-              IconTheme(data: IconThemeData(size: 16, color: c.fgFaint), child: icon),
+              IconTheme(
+                data: IconThemeData(size: 16, color: c.fgFaint),
+                child: icon,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: ExcludeSemantics(

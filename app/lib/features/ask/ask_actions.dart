@@ -46,9 +46,18 @@ class BulkRun<T> {
   final bool cancelled;
   final List<Future<void> Function()> undo;
 
-  List<T> get done => [for (final r in results) if (r.outcome == 'done') r.item];
-  List<BulkResult<T>> get skipped => [for (final r in results) if (r.outcome == 'skipped') r];
-  List<BulkResult<T>> get failed => [for (final r in results) if (r.outcome == 'failed') r];
+  List<T> get done => [
+    for (final r in results)
+      if (r.outcome == 'done') r.item,
+  ];
+  List<BulkResult<T>> get skipped => [
+    for (final r in results)
+      if (r.outcome == 'skipped') r,
+  ];
+  List<BulkResult<T>> get failed => [
+    for (final r in results)
+      if (r.outcome == 'failed') r,
+  ];
 }
 
 /// Cancels a run between items.
@@ -88,7 +97,9 @@ Future<BulkRun<T>> runBulk<T>(
       final item = items[i];
       try {
         final out = await work(item, BulkContext(stop, undo));
-        results[i] = out == null || out == 'done' ? BulkResult(item, 'done') : BulkResult(item, 'skipped', out == 'skipped' ? null : out);
+        results[i] = out == null || out == 'done'
+            ? BulkResult(item, 'done')
+            : BulkResult(item, 'skipped', out == 'skipped' ? null : out);
       } catch (e) {
         if (stop.cancelled) return;
         results[i] = BulkResult(item, 'failed', describe(e));
@@ -138,7 +149,10 @@ Future<List<Moment>> momentsIn(CloudApi api, CloudAsset asset, MomentSpec spec, 
   final said = spec.said;
   if (said != null) {
     final quick = [
-      for (final s in [..._rawList(asset, 'matchedTranscriptSegments'), if (hit != null) ..._rawList(hit.asset, 'matchedTranscriptSegments')])
+      for (final s in [
+        ..._rawList(asset, 'matchedTranscriptSegments'),
+        if (hit != null) ..._rawList(hit.asset, 'matchedTranscriptSegments'),
+      ])
         if ('${s['text'] ?? ''}'.isNotEmpty && mentions('${s['text']}', said))
           Moment(start: _n(s['startMs']) / 1000, end: _n(s['endMs']) / 1000, label: '${s['text']}'),
     ];
@@ -267,11 +281,9 @@ Future<int> exportClip(
 }) async {
   final api = ref.read(cloudApiProvider);
   final exports = ref.read(cloudExportsProvider.notifier);
-  var job = await api.askStartExport(
-    asset.id,
-    [for (final r in ranges) (start: _ms(r.start), duration: math.max(40, _ms(r.end) - _ms(r.start)))],
-    fileName: '$name.mp4',
-  );
+  var job = await api.askStartExport(asset.id, [
+    for (final r in ranges) (start: _ms(r.start), duration: math.max(40, _ms(r.end) - _ms(r.start))),
+  ], fileName: '$name.mp4');
   exports.put(TrackedExport(job: job, label: name, asAsset: asAsset));
   final deadline = DateTime.now().add(const Duration(minutes: 30));
   while (!job.finished && DateTime.now().isBefore(deadline)) {
@@ -297,7 +309,10 @@ Future<ActResult> runCommand(ProviderContainer ref, AskCommand cmd, List<PlanIte
   var made = 0;
   var background = false;
   final clips = <({String name, Future<int> saved})>[];
-  final todo = [for (final i in items) if (i.problem == null) i];
+  final todo = [
+    for (final i in items)
+      if (i.problem == null) i,
+  ];
   final run = await runBulk<PlanItem>(
     todo,
     (item, ctx) async {
@@ -314,7 +329,9 @@ Future<ActResult> runCommand(ProviderContainer ref, AskCommand cmd, List<PlanIte
               final id = await api.askAddTag(asset.id, tag);
               changed++;
               ctx.undo(() async {
-                final added = id != null && id > 1 ? id : (await api.tags(asset.id)).where((g) => g.value == tag).firstOrNull?.id;
+                final added = id != null && id > 1
+                    ? id
+                    : (await api.tags(asset.id)).where((g) => g.value == tag).firstOrNull?.id;
                 if (added != null) await api.deleteTag(added);
               });
             } else if (existing != null) {
@@ -332,7 +349,9 @@ Future<ActResult> runCommand(ProviderContainer ref, AskCommand cmd, List<PlanIte
             final label = m.label;
             final name = opts.name.isNotEmpty
                 ? opts.name
-                : (label != null && label.isNotEmpty && list.length > 1 ? clipLabel(label) : (marker ? opts.names.marker : opts.names.trim));
+                : (label != null && label.isNotEmpty && list.length > 1
+                      ? clipLabel(label)
+                      : (marker ? opts.names.marker : opts.names.trim));
             final markIn = _ms(m.start);
             final answer = await api.askAddTrimPoint(
               assetId: asset.id,
@@ -350,7 +369,11 @@ Future<ActResult> runCommand(ProviderContainer ref, AskCommand cmd, List<PlanIte
           }
           return null;
         case CutAction():
-          final groups = opts.join && item.ranges.length > 1 ? [item.ranges] : [for (final r in item.ranges) [r]];
+          final groups = opts.join && item.ranges.length > 1
+              ? [item.ranges]
+              : [
+                  for (final r in item.ranges) [r],
+                ];
           for (final (gi, group) in groups.indexed) {
             final first = group.first;
             final name = opts.name.isNotEmpty
@@ -576,7 +599,11 @@ void shareClips(ProviderContainer ref, String topicId, String turnId, List<({Str
     final outcome = ref.read(askTopicsProvider).byId(topicId)?.turns.where((u) => u.id == turnId).firstOrNull?.outcome;
     final links = outcome?.links;
     if (outcome == null || links == null) return;
-    store.setOutcome(topicId, turnId, outcome.copyWith(links: [for (final (i, l) in links.indexed) i == index ? link : l]));
+    store.setOutcome(
+      topicId,
+      turnId,
+      outcome.copyWith(links: [for (final (i, l) in links.indexed) i == index ? link : l]),
+    );
   }
 
   unawaited(

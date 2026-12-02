@@ -136,9 +136,7 @@ Future<AskResult> runAsk(
     for (final p in [person, ...?q.others]) {
       jobs.add((
         AskSource.faces,
-        () async => [
-          for (final a in await api.askFaceSearch(p.id, limit: _limit)) _withFaceNames(a, p),
-        ],
+        () async => [for (final a in await api.askFaceSearch(p.id, limit: _limit)) _withFaceNames(a, p)],
       ));
     }
   }
@@ -260,7 +258,9 @@ List<Evidence> _foundBy(AskSource source, CloudAsset a, AskQuery q, int minimumP
   switch (source) {
     case AskSource.footage:
       return [
-        for (final m in list('fingerprintMatches').where((m) => (_num(m['matchPercent']) ?? 0) / 100 >= minimum).take(4))
+        for (final m in list(
+          'fingerprintMatches',
+        ).where((m) => (_num(m['matchPercent']) ?? 0) / 100 >= minimum).take(4))
           Evidence(
             kind: EvidenceKind.footage,
             text: q.media?.name ?? '',
@@ -271,7 +271,12 @@ List<Evidence> _foundBy(AskSource source, CloudAsset a, AskQuery q, int minimumP
     case AskSource.similar:
       return [
         for (final v in list('visualMatches').where((v) => (_num(v['score']) ?? 0) >= minimum).take(4))
-          Evidence(kind: EvidenceKind.similar, text: q.media?.name ?? '', at: _num(v['start']), score: _num(v['score'])),
+          Evidence(
+            kind: EvidenceKind.similar,
+            text: q.media?.name ?? '',
+            at: _num(v['start']),
+            score: _num(v['score']),
+          ),
       ];
     case AskSource.visual:
       return [
@@ -334,7 +339,14 @@ CloudAsset _withRaw(CloudAsset a, Map<String, Object?> extra) => CloudAsset.from
 /// Text findings each full-text search adds to the same asset, and every face found.
 CloudAsset _mergeFindings(CloudAsset seen, CloudAsset next) {
   final extra = <String, Object?>{};
-  for (final key in ['matchedTranscriptSegments', 'matchedOcrSegments', 'matchedTags', 'matchedTrimPoints', 'visualMatches', 'fingerprintMatches']) {
+  for (final key in [
+    'matchedTranscriptSegments',
+    'matchedOcrSegments',
+    'matchedTags',
+    'matchedTrimPoints',
+    'visualMatches',
+    'fingerprintMatches',
+  ]) {
     final v = next.raw[key];
     if (v is List && v.isNotEmpty) extra[key] = v;
   }

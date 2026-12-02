@@ -77,7 +77,8 @@ class _AskDetailsState extends ConsumerState<AskDetails> {
     final hearable = _playable && (caps?.speechModule ?? false);
     final groups = [
       for (final kind in evidenceOrder)
-        if (hit.evidence.where((e) => e.kind == kind).toList() case final items when items.isNotEmpty) (kind: kind, items: items),
+        if (hit.evidence.where((e) => e.kind == kind).toList() case final items when items.isNotEmpty)
+          (kind: kind, items: items),
     ];
     final fps = (a.fps * 100).round() / 100;
     final facts = [
@@ -167,7 +168,10 @@ class _AskDetailsState extends ConsumerState<AskDetails> {
       label: l10n.askWhyItMatched,
       container: true,
       child: Container(
-        decoration: BoxDecoration(color: c.surface1, border: Border(left: BorderSide(color: c.line))),
+        decoration: BoxDecoration(
+          color: c.surface1,
+          border: Border(left: BorderSide(color: c.line)),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -175,7 +179,9 @@ class _AskDetailsState extends ConsumerState<AskDetails> {
             Container(
               height: 40,
               padding: const EdgeInsets.only(left: 12, right: 6),
-              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: c.line)),
+              ),
               child: Row(
                 children: [
                   Expanded(
@@ -197,7 +203,8 @@ class _AskDetailsState extends ConsumerState<AskDetails> {
                       icon: LucideIcons.download,
                       tooltip: l10n.askDownload,
                       label: l10n.askDownload,
-                      onTap: () => unawaited(showMamMenuAt(anchor, entries: _actions.downloadEntries([a]), alignEnd: true)),
+                      onTap: () =>
+                          unawaited(showMamMenuAt(anchor, entries: _actions.downloadEntries([a]), alignEnd: true)),
                     ),
                   ),
                   Builder(
@@ -209,7 +216,12 @@ class _AskDetailsState extends ConsumerState<AskDetails> {
                     ),
                   ),
                   Container(width: 1, height: 16, margin: const EdgeInsets.symmetric(horizontal: 4), color: c.line),
-                  _ToolIcon(icon: LucideIcons.x, tooltip: l10n.askCloseEsc, label: l10n.askClose, onTap: widget.onClose),
+                  _ToolIcon(
+                    icon: LucideIcons.x,
+                    tooltip: l10n.askCloseEsc,
+                    label: l10n.askClose,
+                    onTap: widget.onClose,
+                  ),
                 ],
               ),
             ),
@@ -218,11 +230,7 @@ class _AskDetailsState extends ConsumerState<AskDetails> {
               aspectRatio: 16 / 9,
               child: ColoredBox(
                 color: c.stage,
-                child: CloudAssetMedia(
-                  key: ValueKey('ask-media-${a.id}-${hit.at ?? 0}'),
-                  asset: a,
-                  startAt: hit.at,
-                ),
+                child: CloudAssetMedia(key: ValueKey('ask-media-${a.id}-${hit.at ?? 0}'), asset: a, startAt: hit.at),
               ),
             ),
             Padding(
@@ -306,9 +314,7 @@ class _DetailsClockState extends ConsumerState<DetailsClock> {
       unawaited(_sub?.cancel());
       _sub = null;
       if (p == null || p.$1 != widget.assetId) return;
-      _sub = p.$2.positionStream.listen(
-        (d) => ref.read(findSessionProvider.notifier).setTime(d.inMilliseconds / 1000),
-      );
+      _sub = p.$2.positionStream.listen((d) => ref.read(findSessionProvider.notifier).setTime(d.inMilliseconds / 1000));
     });
     return widget.child;
   }

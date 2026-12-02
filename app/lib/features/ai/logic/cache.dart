@@ -73,8 +73,8 @@ Future<String> memo(String key, Future<String> Function() make) {
         return value;
       })
       .whenComplete(() {
-    _pending.remove(key);
-  });
+        _pending.remove(key);
+      });
   _pending[key] = future;
   return future;
 }

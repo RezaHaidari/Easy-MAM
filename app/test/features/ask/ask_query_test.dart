@@ -4,13 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'match.dart';
 
-const people = [
-  AskPerson(id: 9, name: 'Maya Torres'),
-  AskPerson(id: 4, name: 'Elif Yılmaz'),
-  AskPerson(id: 5),
-];
+const people = [AskPerson(id: 9, name: 'Maya Torres'), AskPerson(id: 4, name: 'Elif Yılmaz'), AskPerson(id: 5)];
 final now = DateTime(2026, 11, 16);
-AskQuery ask(String text, [AskQuery? previous]) => interpret(text, previous, AskContext(people: people, now: now)).query;
+AskQuery ask(String text, [AskQuery? previous]) =>
+    interpret(text, previous, AskContext(people: people, now: now)).query;
 Interpretation interp(String text, AskQuery? previous, [List<AskPerson> crowd = people]) =>
     interpret(text, previous, AskContext(people: crowd, now: now));
 Map<String, Object?> json(Interpretation i) => {'refined': i.refined, 'query': i.query.toJson()};
@@ -40,7 +37,10 @@ void main() {
     test('keeps describing words as the scene', () {
       expect(ask('someone smiling'), matchesObject({'scene': 'someone smiling', 'type': 'all'}));
       expect(ask('some object in 60fps video'), matchesObject({'scene': 'object', 'fps': '60', 'type': 'video'}));
-      expect(ask('drone shots at sunset in 4K'), matchesObject({'scene': 'drone sunset', 'type': 'video', 'res': 'uhd'}));
+      expect(
+        ask('drone shots at sunset in 4K'),
+        matchesObject({'scene': 'drone sunset', 'type': 'video', 'res': 'uhd'}),
+      );
     });
 
     test('reads durations, dates, speech and text on screen', () {
@@ -207,14 +207,10 @@ void main() {
   group('Ask: chips', () {
     test('lists what is searched and removes a part', () {
       final q = ask('Maya Torres smiling in Full HD 16:9 video at 60 fps');
-      expect([for (final c in askChips(q)) c.label], [
-        'Maya Torres',
-        '“smiling”',
-        'Video',
-        'Full HD or better',
-        '16:9',
-        '60 fps',
-      ]);
+      expect(
+        [for (final c in askChips(q)) c.label],
+        ['Maya Torres', '“smiling”', 'Video', 'Full HD or better', '16:9', '60 fps'],
+      );
       expect(withoutChip(q, AskChipKey.person).person, isNull);
       expect(withoutChip(q, AskChipKey.type).type.id, 'all');
     });
@@ -259,7 +255,10 @@ void main() {
     test('treats HD as HD or better, and 4K as 2160 lines', () {
       expect(passesFilters(asset({'width': 3840, 'height': 2160}), ask('HD'), now), isTrue);
       expect(passesFilters(asset({}), ask('4K'), now), isFalse);
-      expect(passesFilters(asset({'width': 1080, 'height': 1920, 'aspect': '9:16'}), ask('vertical full hd'), now), isTrue);
+      expect(
+        passesFilters(asset({'width': 1080, 'height': 1920, 'aspect': '9:16'}), ask('vertical full hd'), now),
+        isTrue,
+      );
     });
   });
 
@@ -311,11 +310,10 @@ void main() {
           'scene': '',
         }),
       );
-      expect([for (final c in askChips(read('Maya Torres with Elif Yılmaz in HD'))) c.key.name], [
-        'person',
-        'others',
-        'res',
-      ]);
+      expect(
+        [for (final c in askChips(read('Maya Torres with Elif Yılmaz in HD'))) c.key.name],
+        ['person', 'others', 'res'],
+      );
       expect(
         withoutChip(read('Elif and Daniel'), AskChipKey.person),
         matchesObject({

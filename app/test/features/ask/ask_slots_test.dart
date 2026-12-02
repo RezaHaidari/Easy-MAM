@@ -26,7 +26,10 @@ void main() {
           },
         }),
       );
-      expect(at("bunları 'arş|' olarak etiketle")?.toJson(), matchesObject({'kind': 'tag', 'fragment': 'arş', 'quoted': true}));
+      expect(
+        at("bunları 'arş|' olarak etiketle")?.toJson(),
+        matchesObject({'kind': 'tag', 'fragment': 'arş', 'quoted': true}),
+      );
     });
     test('finds a marker, trim or clip name being typed', () {
       expect(

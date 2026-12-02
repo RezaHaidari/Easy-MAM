@@ -45,7 +45,10 @@ final recentTagsProvider = Provider<RecentTags>((ref) {
 
 /// Library tags that contain a fragment, with how many results carry them (the full-text search
 /// reports the tags it matched).
-final _libraryTagsProvider = FutureProvider.autoDispose.family<List<({String value, int count})>, String>((ref, fragment) async {
+final _libraryTagsProvider = FutureProvider.autoDispose.family<List<({String value, int count})>, String>((
+  ref,
+  fragment,
+) async {
   // The library is asked once typing pauses.
   var live = true;
   ref.onDispose(() => live = false);
@@ -124,7 +127,10 @@ final slotSuggestionsProvider = Provider.autoDispose.family<List<Suggestion>, Sl
       ? (ref.watch(_libraryTagsProvider(fold(fragment))).value ?? const <({String value, int count})>[])
       : const <({String value, int count})>[];
   // Tags on the clips it is for (also: what they have already).
-  final tagged = <int, CloudAsset>{for (final x in [?asset, ...picked]) if (x.id > 0) x.id: x}.values.take(6).toList();
+  final tagged = <int, CloudAsset>{
+    for (final x in [?asset, ...picked])
+      if (x.id > 0) x.id: x,
+  }.values.take(6).toList();
   final lists = [for (final x in tagged) ref.watch(_tagsOfProvider(x.id)).value ?? const <String>[]];
   final typed = switch (slot.command.action) {
     TagAction(:final tags) || UntagAction(:final tags) => tags,
@@ -132,18 +138,26 @@ final slotSuggestionsProvider = Provider.autoDispose.family<List<Suggestion>, Sl
   };
   // Removing: only tags the clips have. Adding: not the ones every clip has already.
   if (slot.command.action is UntagAction) {
-    return rankTags(slot.fragment, [for (final l in lists) for (final v in l) Suggestion(v, SuggestionSource.nearby)], typed);
+    return rankTags(slot.fragment, [
+      for (final l in lists)
+        for (final v in l) Suggestion(v, SuggestionSource.nearby),
+    ], typed);
   }
   final everywhere = lists.isEmpty
       ? const <String>[]
-      : [for (final v in lists.first) if (lists.every((l) => l.any((x) => fold(x) == fold(v)))) v];
+      : [
+          for (final v in lists.first)
+            if (lists.every((l) => l.any((x) => fold(x) == fold(v)))) v,
+        ];
   final sources = [
     for (final x in library) Suggestion(x.value, SuggestionSource.library, count: x.count),
     for (final v in ref.read(recentTagsProvider).tags) Suggestion(v, SuggestionSource.recent),
-    for (final l in lists) for (final v in l) Suggestion(v, SuggestionSource.nearby),
+    for (final l in lists)
+      for (final v in l) Suggestion(v, SuggestionSource.nearby),
     // From the clip: people, short on-screen words, the search (whole quotes are not tags).
     for (final n in names)
-      if (!n.contains(':') && n.split(RegExp(r'\s+')).length <= 3 && !n.endsWith('…')) Suggestion(n, SuggestionSource.clip),
+      if (!n.contains(':') && n.split(RegExp(r'\s+')).length <= 3 && !n.endsWith('…'))
+        Suggestion(n, SuggestionSource.clip),
     for (final v in [query?.person?.name, query?.scene, query?.said, query?.onScreen])
       if (v != null && v.isNotEmpty && v.split(RegExp(r'\s+')).length <= 3) Suggestion(v, SuggestionSource.search),
   ];

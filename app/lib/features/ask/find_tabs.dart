@@ -67,7 +67,9 @@ class FindTabs extends ConsumerWidget {
                   color: on ? c.surface1 : Colors.transparent,
                   borderRadius: BorderRadius.circular(MamRadius.capsule),
                   border: on ? Border.all(color: c.line) : null,
-                  boxShadow: on ? const [BoxShadow(color: Color(0x2E000000), offset: Offset(0, 1), blurRadius: 3)] : null,
+                  boxShadow: on
+                      ? const [BoxShadow(color: Color(0x2E000000), offset: Offset(0, 1), blurRadius: 3)]
+                      : null,
                 ),
                 child: Text(
                   label,

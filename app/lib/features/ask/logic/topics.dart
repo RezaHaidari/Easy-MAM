@@ -30,7 +30,8 @@ enum AskMode {
 class Translated with JsonValue {
   const Translated({required this.from, required this.text});
 
-  factory Translated.fromJson(AskJson j) => Translated(from: asString(j['from']) ?? '', text: asString(j['text']) ?? '');
+  factory Translated.fromJson(AskJson j) =>
+      Translated(from: asString(j['from']) ?? '', text: asString(j['text']) ?? '');
 
   final String from;
   final String text;
@@ -91,8 +92,7 @@ class ClipLink with JsonValue {
   final String? error;
 
   @override
-  AskJson toJson() =>
-      compact({'name': name, 'status': status.name, 'url': url, 'assetId': assetId, 'error': error});
+  AskJson toJson() => compact({'name': name, 'status': status.name, 'url': url, 'assetId': assetId, 'error': error});
 }
 
 enum OutcomeStatus {
@@ -365,21 +365,16 @@ class AskTopic with JsonValue {
   final int createdAt;
   final int updatedAt;
 
-  AskTopic copyWith({
-    String? title,
-    Object? mode = _keep,
-    List<AskTurn>? turns,
-    int? createdAt,
-    int? updatedAt,
-  }) => AskTopic(
-    id: id,
-    project: project,
-    title: title ?? this.title,
-    mode: identical(mode, _keep) ? this.mode : mode as AskMode?,
-    turns: turns ?? this.turns,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-  );
+  AskTopic copyWith({String? title, Object? mode = _keep, List<AskTurn>? turns, int? createdAt, int? updatedAt}) =>
+      AskTopic(
+        id: id,
+        project: project,
+        title: title ?? this.title,
+        mode: identical(mode, _keep) ? this.mode : mode as AskMode?,
+        turns: turns ?? this.turns,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
 
   @override
   AskJson toJson() => compact({
@@ -419,7 +414,11 @@ class AskTopicsState with JsonValue {
   );
 
   @override
-  AskJson toJson() => {'topics': [for (final t in topics) t.toJson()], 'context': context, 'voiceLang': voiceLang};
+  AskJson toJson() => {
+    'topics': [for (final t in topics) t.toJson()],
+    'context': context,
+    'voiceLang': voiceLang,
+  };
 }
 
 final _random = math.Random();
@@ -487,11 +486,8 @@ List<AskTopic> patchTurn(List<AskTopic> topics, String topicId, String turnId, A
 List<AskTopic> setOutcome(List<AskTopic> topics, String topicId, String turnId, TurnOutcome outcome) =>
     _updateTurn(topics, topicId, turnId, (u) => u.copyWith(outcome: outcome.copyWith(at: _now())));
 
-List<AskTopic> renameTopic(List<AskTopic> topics, String topicId, String title) => _update(
-  topics,
-  topicId,
-  (t) => t.copyWith(title: topicTitle(title).isNotEmpty ? topicTitle(title) : t.title),
-);
+List<AskTopic> renameTopic(List<AskTopic> topics, String topicId, String title) =>
+    _update(topics, topicId, (t) => t.copyWith(title: topicTitle(title).isNotEmpty ? topicTitle(title) : t.title));
 
 List<AskTopic> removeTopic(List<AskTopic> topics, String topicId) => [
   for (final t in topics)

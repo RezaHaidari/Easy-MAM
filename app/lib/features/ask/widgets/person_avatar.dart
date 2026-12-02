@@ -54,10 +54,7 @@ class FaceImage extends ConsumerWidget {
         width: size,
         height: size,
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: c.surface4,
-          borderRadius: BorderRadius.circular(round ? size : 6),
-        ),
+        decoration: BoxDecoration(color: c.surface4, borderRadius: BorderRadius.circular(round ? size : 6)),
         child: child,
       ),
     );
@@ -66,7 +63,14 @@ class FaceImage extends ConsumerWidget {
 
 /// A person's round face with their colour around it (solid when named, dashed when not).
 class PersonAvatar extends StatelessWidget {
-  const PersonAvatar({super.key, required this.id, this.name, this.thumbnailFaceId, this.size = 32, this.labelled = true});
+  const PersonAvatar({
+    super.key,
+    required this.id,
+    this.name,
+    this.thumbnailFaceId,
+    this.size = 32,
+    this.labelled = true,
+  });
 
   final int id;
   final String? name;
@@ -108,4 +112,3 @@ class _Ring extends CustomPainter {
   @override
   bool shouldRepaint(_Ring old) => old.color != color || old.dashed != dashed;
 }
-

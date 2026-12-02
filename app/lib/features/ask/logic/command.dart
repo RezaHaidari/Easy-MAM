@@ -341,11 +341,7 @@ sealed class CommandAction with JsonValue {
     MomentSpec? moments(Object? v) => v == null ? null : MomentSpec.fromJson(asJson(v));
     return switch (CommandKind.byId(asString(j['kind']))) {
       CommandKind.untag => UntagAction(asStrings(j['tags'])),
-      CommandKind.marker => MarkerAction(
-        asString(j['name']) ?? '',
-        at: time(j['at']),
-        moments: moments(j['moments']),
-      ),
+      CommandKind.marker => MarkerAction(asString(j['name']) ?? '', at: time(j['at']), moments: moments(j['moments'])),
       CommandKind.trim => TrimAction(asString(j['name']) ?? '', span: span(j['span']), moments: moments(j['moments'])),
       CommandKind.cut => CutAction(
         asString(j['name']) ?? '',
@@ -427,8 +423,7 @@ class TrimAction extends CommandAction {
   CommandKind get kind => CommandKind.trim;
   TrimAction copyWith({String? name}) => TrimAction(name ?? this.name, span: span, moments: moments);
   @override
-  AskJson toJson() =>
-      compact({'kind': kind.name, 'name': name, 'span': span?.toJson(), 'moments': moments?.toJson()});
+  AskJson toJson() => compact({'kind': kind.name, 'name': name, 'span': span?.toJson(), 'moments': moments?.toJson()});
 }
 
 class CutAction extends CommandAction {
@@ -791,11 +786,19 @@ final _tailTr = _iu(r'[\s,]*(?:lütfen|lutfen|rica ederim|teşekkürler)?[.!?]*\
 
 /// English verbs open the message. Each: kind ("imageVerb" for a picture edit), the verb pattern.
 final _enVerbs = <(String, RegExp)>[
-  ('untag', _i(r'^(?:remove|delete|drop|clear|take off|take away)\s+(?:the\s+|a\s+)?(?:tags?|labels?|keywords?)\b|^untag\b')),
-  ('tag', _i(r'^(?:add|put|attach|apply|set)\s+(?:the\s+|a\s+|an\s+)?(?:tags?|labels?|keywords?)\b|^(?:tag|label)\b(?!ged)')),
+  (
+    'untag',
+    _i(r'^(?:remove|delete|drop|clear|take off|take away)\s+(?:the\s+|a\s+)?(?:tags?|labels?|keywords?)\b|^untag\b'),
+  ),
+  (
+    'tag',
+    _i(r'^(?:add|put|attach|apply|set)\s+(?:the\s+|a\s+|an\s+)?(?:tags?|labels?|keywords?)\b|^(?:tag|label)\b(?!ged)'),
+  ),
   (
     'trim',
-    _i(r'^(?:add|create|make|set|log|save)\s+(?:a\s+|an\s+|the\s+)?(?:trims?|in[- ]?(?:and[- ]?)?out|in\/out|ranges?|segments?)\b|^trim\b'),
+    _i(
+      r'^(?:add|create|make|set|log|save)\s+(?:a\s+|an\s+|the\s+)?(?:trims?|in[- ]?(?:and[- ]?)?out|in\/out|ranges?|segments?)\b|^trim\b',
+    ),
   ),
   (
     'marker',
@@ -815,7 +818,10 @@ final _enVerbs = <(String, RegExp)>[
       r'^(?:rotate|turn|flip|mirror|crop|straighten|brighten|darken|lighten|desaturate|saturate|enhance|auto[- ]?enhance|edit|retouch|convert|increase|reduce|boost|lower|raise|make)\b',
     ),
   ),
-  ('rate', _i(r'^(?:rate|give|star)\b|^(?:clear|remove)\s+(?:the\s+)?(?:rating|stars)\b|^unrate\b|^[1-5]\s*stars?\b|^★')),
+  (
+    'rate',
+    _i(r'^(?:rate|give|star)\b|^(?:clear|remove)\s+(?:the\s+)?(?:rating|stars)\b|^unrate\b|^[1-5]\s*stars?\b|^★'),
+  ),
   ('open', _i(r'^(?:open|play|watch|preview|go to|jump to)\b')),
   ('download', _i(r'^download\b')),
   ('share', _i(r'^share\b')),
@@ -968,8 +974,7 @@ CommandTime? _takeTime(_Reader r) {
 
 const _where =
     r'(?:where|when|wherever|whenever|every time|each time|anywhere|the (?:moments?|parts?|bits?|places?|spots?|times?|segments?)\s+(?:where|when|that))';
-const _who =
-    r'(?:(?:he|she|they|someone|somebody|anyone|people|we|you|it|the speaker|the reporter|the host)\s+)?';
+const _who = r'(?:(?:he|she|they|someone|somebody|anyone|people|we|you|it|the speaker|the reporter|the host)\s+)?';
 final _saidEn = _iu(
   '$_where\\s+$_who(?:says?|said|is saying|mentions?|mentioned|talks? about|is talking about|speaks? about|discuss(?:es)?|uses? the words?)\\s+$_phrase',
 );
@@ -1030,7 +1035,9 @@ final _selected = _w(
 final _firstN = _w(
   r'(?:the\s+)?(?:first|top)\s+(\d{1,3})(?:\s+(?:results?|clips?|videos?|photos?|images?|pictures?|ones|items|files))?|ilk\s+(\d{1,3})(?:\s+(?:sonuc\p{L}*|sonuç\p{L}*|video\p{L}*|klib\p{L}*|tane\p{L}*|fotoğraf\p{L}*))?',
 );
-final _numbered = _w(r'#(\d{1,3})|(?:number|result|no\.?|item)\s+(\d{1,3})|(\d{1,3})\.\s*(?:sonuc\p{L}*|sonuç\p{L}*|video\p{L}*)');
+final _numbered = _w(
+  r'#(\d{1,3})|(?:number|result|no\.?|item)\s+(\d{1,3})|(\d{1,3})\.\s*(?:sonuc\p{L}*|sonuç\p{L}*|video\p{L}*)',
+);
 final _ordinalEn = _w(
   r'(?:the\s+)?(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|1st|2nd|3rd|[4-9]th|10th|last)(?:\s+(?:one|result|clip|video|photo|image|picture|item|file))?',
 );
@@ -1072,7 +1079,9 @@ CommandTarget _takeTarget(_Reader r) {
 final _nameLead = _i(
   r'^\s*(?:,|:|-|–)?\s*(?:as|called|named|titled|labell?ed|label|with (?:the )?(?:name|label|title)|name it|and (?:call|name) it)?\s*[:,]?\s*',
 );
-final _nameTailTr = _iu(r'\s*(?:olarak|diye|adıyla|adiyla|ismiyle|adlı|adli|isimli|başlıklı|baslikli|adında|adinda)\s*$');
+final _nameTailTr = _iu(
+  r'\s*(?:olarak|diye|adıyla|adiyla|ismiyle|adlı|adli|isimli|başlıklı|baslikli|adında|adinda)\s*$',
+);
 
 /// Words that only join the sentence once the rest is read.
 final _joiners =
@@ -1083,7 +1092,12 @@ final _joiners =
         .toSet();
 
 final _quoteRe = RegExp(_quote, unicode: true);
-final _named = RegExp(r'^\s*(?:as|called|named|titled|labell?ed)\s+(\S.*?)[\s,;]*$', caseSensitive: false, unicode: true, dotAll: true);
+final _named = RegExp(
+  r'^\s*(?:as|called|named|titled|labell?ed)\s+(\S.*?)[\s,;]*$',
+  caseSensitive: false,
+  unicode: true,
+  dotAll: true,
+);
 final _ws = RegExp(r'\s+');
 final _wordPunct = RegExp(r'^[,.;:!?()]+|[,.;:!?()]+$');
 
@@ -1116,9 +1130,7 @@ final _tagWord = _iu(r'^(?:etiket\p{L}*\s+)|(?:\s+etiket\p{L}*)$');
 
 /// Tags in what is left: quotes, hashtags, or words split at commas and "and"/"ve".
 List<String> _tagsOf(String text) {
-  final quoted = [
-    for (final m in _quoteRe.allMatches(text)) _quoteOf(m, 1)!,
-  ];
+  final quoted = [for (final m in _quoteRe.allMatches(text)) _quoteOf(m, 1)!];
   if (quoted.isNotEmpty) return _unique(quoted);
   final hashes = [for (final m in _hashTags.allMatches(text)) m[1]!];
   if (hashes.isNotEmpty) return _unique(hashes);
@@ -1249,7 +1261,9 @@ ImageEdit? readImageEdit(String text) {
   return edit.isEmpty ? null : edit;
 }
 
-final _clearStars = _iu(r'\b(clear|remove|no)\s+(the\s+)?(rating|stars)\b|\bunrate\b|puan\p{L}*\s+kaldır|puan\p{L}*\s+kaldir');
+final _clearStars = _iu(
+  r'\b(clear|remove|no)\s+(the\s+)?(rating|stars)\b|\bunrate\b|puan\p{L}*\s+kaldır|puan\p{L}*\s+kaldir',
+);
 final _starDigit = _iu(r'(?<!\d)([0-5])(?:\s*(?:\/\s*5|stars?|yıldız\p{L}*|yildiz\p{L}*|puan\p{L}*|out of 5))?(?!\d)');
 
 /// Stars: "4 stars", "★★★", "4 yıldız", "puanla 3"; `(stars: null)` clears; null when there is
@@ -1330,8 +1344,7 @@ AskCommand? readCommand(String input, {List<AskPerson> people = const []}) {
   final verb = split != null ? null : _verbOf(text, lang);
   if (verb == null) return _splitSearch(text, lang, people);
   final r = _Reader(verb.rest.replaceFirst(lang == AskLang.tr ? _tailTr : _tailEn, ''));
-  AskCommand done(CommandAction action, CommandTarget target) =>
-      AskCommand(action: action, target: target, lang: lang);
+  AskCommand done(CommandAction action, CommandTarget target) => AskCommand(action: action, target: target, lang: lang);
 
   if (verb.kind == 'tag' || verb.kind == 'untag') {
     final target = _takeTarget(r);
@@ -1813,12 +1826,12 @@ AskCommand? _readManage(String text, AskLang lang, List<AskPerson> people) {
     return onOrSearch(const SummarizeAction(), m![1]!);
   }
   // "İngilizceye": Turkish capitals lower-case the Turkish way, or "İ" never matches "i".
-  if ((m = _iu(
-            '^(.*?)\\s*(?:($_language)(?:y?[ae])?\\s+)?(?:çevir|cevir|tercüme\\s+et|tercume\\s+et)\$',
-          ).firstMatch(lowerTr(body))) !=
+  if ((m = _iu('^(.*?)\\s*(?:($_language)(?:y?[ae])?\\s+)?(?:çevir|cevir|tercüme\\s+et|tercume\\s+et)\$')
+              .firstMatch(lowerTr(body))) !=
           null &&
       (m![2] != null ||
-          _iu(r'transkript|altyazı|altyazi|deşifre|desifre|yazı|yazi|başlı|basli|açıklama|aciklama|metn|metin').hasMatch(m[1]!))) {
+          _iu(r'transkript|altyazı|altyazi|deşifre|desifre|yazı|yazi|başlı|basli|açıklama|aciklama|metn|metin')
+              .hasMatch(m[1]!))) {
     final what = m[1]!;
     final kind = _iu('ekrandaki|yazı|yazi|ocr').hasMatch(what)
         ? TranslateWhat.ocr

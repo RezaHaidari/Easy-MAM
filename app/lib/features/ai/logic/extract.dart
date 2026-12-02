@@ -93,7 +93,11 @@ class TimedLine {
 
   @override
   bool operator ==(Object other) =>
-      other is TimedLine && other.runtimeType == runtimeType && other.text == text && other.start == start && other.end == end;
+      other is TimedLine &&
+      other.runtimeType == runtimeType &&
+      other.text == text &&
+      other.start == start &&
+      other.end == end;
 
   @override
   int get hashCode => Object.hash(text, start, end);
@@ -203,7 +207,9 @@ class Section {
 List<Section> topicSections(List<TimedLine> lines, {int? max, int? minLines}) {
   final n = lines.length;
   final min = minLines ?? math.max(2, jsRound(n / 12));
-  if (n < min * 2) return n > 0 ? [Section(start: 0, title: _sectionTitle([for (final l in lines) l.text]))] : [];
+  if (n < min * 2) {
+    return n > 0 ? [Section(start: 0, title: _sectionTitle([for (final l in lines) l.text]))] : [];
+  }
   final vecs = [for (final l in lines) _vector(l.text)];
   final w = math.max(2, math.min(6, jsRound(n / 10)));
   _Vec join(int from, int to) {
@@ -236,13 +242,10 @@ List<Section> topicSections(List<TimedLine> lines, {int? max, int? minLines}) {
   final count = depth.isEmpty ? 1 : depth.length;
   final mean = depth.fold(0.0, (a, b) => a + b) / count;
   final sd = math.sqrt(depth.fold(0.0, (a, b) => a + math.pow(b - mean, 2)) / count);
-  final cuts = stableSorted(
-    [
-      for (final (i, d) in depth.indexed)
-        if (d > 0 && d >= mean + sd * 0.5) (at: i + 1, d: d),
-    ],
-    (a, b) => cmpNum(b.d - a.d),
-  );
+  final cuts = stableSorted([
+    for (final (i, d) in depth.indexed)
+      if (d > 0 && d >= mean + sd * 0.5) (at: i + 1, d: d),
+  ], (a, b) => cmpNum(b.d - a.d));
   final starts = [0];
   for (final c in cuts) {
     if (starts.length >= (max ?? 8)) break;
@@ -330,20 +333,20 @@ List<String> keyPhrases(String text, {int count = 8, String? against}) {
   final local = _grams(text);
   final whole = against != null && against.isNotEmpty ? _grams(against) : null;
   // A name is a name wherever it was seen capitalised mid-sentence.
-  final names = {for (final g in (whole ?? local).values) if (g.name) g.key};
-  final ranked = stableSorted(
-    [
-      for (final g in local.values)
-        () {
-          final name = names.contains(g.key);
-          var score = g.occ * math.pow(g.n, 0.7) * (name ? 1.6 : 1);
-          if (g.occ < 2 && !name) score *= whole != null ? 0.6 : 0.3;
-          if (whole != null) score *= 1 + g.occ / math.max(1, whole[g.key]?.occ ?? g.occ);
-          return (g: g, score: score);
-        }(),
-    ],
-    (a, b) => a.score != b.score ? cmpNum(b.score - a.score) : b.g.n - a.g.n,
-  );
+  final names = {
+    for (final g in (whole ?? local).values)
+      if (g.name) g.key,
+  };
+  final ranked = stableSorted([
+    for (final g in local.values)
+      () {
+        final name = names.contains(g.key);
+        var score = g.occ * math.pow(g.n, 0.7) * (name ? 1.6 : 1);
+        if (g.occ < 2 && !name) score *= whole != null ? 0.6 : 0.3;
+        if (whole != null) score *= 1 + g.occ / math.max(1, whole[g.key]?.occ ?? g.occ);
+        return (g: g, score: score);
+      }(),
+  ], (a, b) => a.score != b.score ? cmpNum(b.score - a.score) : b.g.n - a.g.n);
   final out = <_Gram>[];
   for (final (:g, score: _) in ranked) {
     // Not part of, nor containing, a phrase already taken.
@@ -363,9 +366,7 @@ String describeFrom(List<TimedLine> moments, [int max = 320]) {
   var out = '';
   for (final m in moments) {
     final s = m.text.trim().replaceAll(_ws, ' ');
-    final next = out.isNotEmpty
-        ? '$out ${_endsSentence.hasMatch(out) ? '' : '. '}$s'.replaceAll(_ws, ' ')
-        : s;
+    final next = out.isNotEmpty ? '$out ${_endsSentence.hasMatch(out) ? '' : '. '}$s'.replaceAll(_ws, ' ') : s;
     if (next.length > max && out.isNotEmpty) break;
     out = next;
   }
@@ -373,8 +374,7 @@ String describeFrom(List<TimedLine> moments, [int max = 320]) {
 }
 
 /// Title ideas from the key phrases: "City hall budget", "Crowds at city hall".
-List<String> titleIdeas(String text, [int count = 3]) => keyPhrases(text, count: count * 2)
-    .where((p) => p.split(_ws).length >= 2 || _capital.hasMatch(p))
-    .take(count)
-    .map(_capitalized)
-    .toList();
+List<String> titleIdeas(String text, [int count = 3]) => keyPhrases(
+  text,
+  count: count * 2,
+).where((p) => p.split(_ws).length >= 2 || _capital.hasMatch(p)).take(count).map(_capitalized).toList();

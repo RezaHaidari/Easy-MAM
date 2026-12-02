@@ -38,7 +38,10 @@ class _Ai extends FakeLocalAi {
   @override
   Future<Transcript> transcribe(Float32List pcm, {String language = 'auto', Future<void>? abort}) async {
     transcribed++;
-    return Transcript(segments: [TranscriptSegment(start: 0, end: 1, text: ' $words ')], language: 'en');
+    return Transcript(
+      segments: [TranscriptSegment(start: 0, end: 1, text: ' $words ')],
+      language: 'en',
+    );
   }
 }
 

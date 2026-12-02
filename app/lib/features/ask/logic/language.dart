@@ -66,7 +66,15 @@ String _n(String v) => _trNumbers[jsLower(v)] ?? v.replaceFirst(',', '.');
 const _units = {'saniye': 'seconds', 'sn': 'seconds', 'dakika': 'minutes', 'dk': 'minutes', 'saat': 'hours'};
 final _unitEnding = RegExp(r'(dan|den|tan|ten|lik|lık|luk|lük)$');
 String _unit(String u) => _units[fold(u).replaceFirst(_unitEnding, '')] ?? 'minutes';
-const _span = {'gün': 'days', 'gun': 'days', 'hafta': 'weeks', 'ay': 'months', 'yıl': 'years', 'yil': 'years', 'sene': 'years'};
+const _span = {
+  'gün': 'days',
+  'gun': 'days',
+  'hafta': 'weeks',
+  'ay': 'months',
+  'yıl': 'years',
+  'yil': 'years',
+  'sene': 'years',
+};
 const _months = {
   'ocak': 'january',
   'şubat': 'february',
@@ -107,7 +115,10 @@ final List<_Rule> _turkish = [
   ),
   _fixed(_word('yeni arama'), 'new search'),
   // What was said and what is written (quoted words, or the one word before).
-  _all(_giu(r'["“]([^"”]+)["”]\s*(?:diyen|diyor|söyleyen|soyleyen|söylüyor|soyluyor|denilen)'), (m) => 'says "${m[1]}"'),
+  _all(
+    _giu(r'["“]([^"”]+)["”]\s*(?:diyen|diyor|söyleyen|soyleyen|söylüyor|soyluyor|denilen)'),
+    (m) => 'says "${m[1]}"',
+  ),
   _all(_giu('(?<![$_l])([$_l]{3,})\\s+(?:diyen|söyleyen|soyleyen)(?![$_l])'), (m) => 'says "${m[1]}"'),
   _all(
     _giu('(?<![$_l])([$_l]{3,}?)(?:dan|den|tan|ten)\\s+(?:bahseden|söz eden|soz eden)(?![$_l])'),
@@ -172,7 +183,9 @@ final List<_Rule> _turkish = [
     (m) => 'longer than ${_n(m[1]!)} ${_unit(m[2]!)}',
   ),
   _all(
-    _giu('(?<![$_l])(?:yaklaşık|yaklasik|aşağı yukarı)\\s+$_num\\s*(saniye|sn|dakika|dk|saat)(?:lık|lik|luk|lük)?(?![$_l])'),
+    _giu(
+      '(?<![$_l])(?:yaklaşık|yaklasik|aşağı yukarı)\\s+$_num\\s*(saniye|sn|dakika|dk|saat)(?:lık|lik|luk|lük)?(?![$_l])',
+    ),
     (m) => 'about ${_n(m[1]!)} ${_unit(m[2]!)}',
   ),
   _all(
@@ -370,9 +383,7 @@ String _fixNames(String text, List<AskPerson> people, List<Correction> correctio
       final span = parts.length * 2 - 1;
       if (i + span > words.length) continue;
       final chunk = words.sublist(i, i + span);
-      final typed = [
-        for (var k = 0; k < chunk.length; k += 2) chunk[k],
-      ];
+      final typed = [for (var k = 0; k < chunk.length; k += 2) chunk[k]];
       final clean = [for (final w in typed) w.replaceAll(_letterEdges, '')];
       final joined = fold(clean.join(' '));
       if (exact.contains(joined)) continue;

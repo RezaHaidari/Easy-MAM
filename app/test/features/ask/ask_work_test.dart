@@ -160,7 +160,11 @@ void main() {
         at: 5,
       ),
     );
-    final state = AskTopicsState(topics: [AskTopic(id: 'x', project: 2, mode: AskMode.work, turns: [turn])]);
+    final state = AskTopicsState(
+      topics: [
+        AskTopic(id: 'x', project: 2, mode: AskMode.work, turns: [turn]),
+      ],
+    );
     final back = AskTopicsState.fromJson(state.toJson());
     expect(back.toJson(), state.toJson());
     expect(back.topics.first.turns.first, turn);

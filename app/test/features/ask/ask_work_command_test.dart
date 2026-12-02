@@ -24,7 +24,14 @@ void main() {
     ]) {
       test(text, () {
         final c = read(text);
-        const kinds = {CommandKind.move, CommandKind.delete, CommandKind.field, CommandKind.label, CommandKind.transfer, CommandKind.summarize};
+        const kinds = {
+          CommandKind.move,
+          CommandKind.delete,
+          CommandKind.field,
+          CommandKind.label,
+          CommandKind.transfer,
+          CommandKind.summarize,
+        };
         expect(c == null || !kinds.contains(c.action.kind), isTrue);
       });
     }
@@ -147,7 +154,10 @@ void main() {
       expect(action("bunları 'Seçim ###' olarak yeniden adlandır"), const RenameAction('Seçim ###'));
     });
     test('sets, and clears, a field', () {
-      expect(action('set the description to Night shoot in Ankara'), const FieldAction('description', 'Night shoot in Ankara'));
+      expect(
+        action('set the description to Night shoot in Ankara'),
+        const FieldAction('description', 'Night shoot in Ankara'),
+      );
       expect(
         read('set Location of the selected to Istanbul'),
         matchesObject({

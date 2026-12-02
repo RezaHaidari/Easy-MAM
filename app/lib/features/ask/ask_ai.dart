@@ -33,7 +33,9 @@ class LocalAskAi implements AskAi {
 
   @override
   Future<Map<String, Object?>?> promptJson(String system, String prompt, Map<String, Object?> schema) async {
-    final raw = await _run.promptJson(PromptRequest(system: system, input: prompt, schema: schema, timeout: askModelTimeout));
+    final raw = await _run.promptJson(
+      PromptRequest(system: system, input: prompt, schema: schema, timeout: askModelTimeout),
+    );
     return raw is Map ? raw.cast<String, Object?>() : null;
   }
 }

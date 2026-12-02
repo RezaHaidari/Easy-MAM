@@ -110,6 +110,10 @@ class _AskComposerState extends ConsumerState<AskComposer> {
     _text.addListener(_onText);
     _focus.onKeyEvent = _onKey;
     HardwareKeyboard.instance.addHandler(_onGlobalKey);
+    // The suggestions' layer is always there (empty without suggestions).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _popup.show();
+    });
     // Text put in the box by an action button or an example: the caret goes where `|` is.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final draft = ref.read(composerDraftProvider);
@@ -157,7 +161,8 @@ class _AskComposerState extends ConsumerState<AskComposer> {
     _focus.requestFocus();
   }
 
-  int get _caret => _text.selection.isValid ? _text.selection.baseOffset.clamp(0, _text.text.length) : _text.text.length;
+  int get _caret =>
+      _text.selection.isValid ? _text.selection.baseOffset.clamp(0, _text.text.length) : _text.text.length;
 
   bool get _canSend => !_voice.listening && _text.text.trim().isNotEmpty;
 
@@ -215,11 +220,7 @@ class _AskComposerState extends ConsumerState<AskComposer> {
     return false;
   }
 
-  List<_Option> _options(
-    List<Suggestion> slotItems,
-    Slot? slot,
-    ({int from, int to, List<AskPerson> items})? found,
-  ) {
+  List<_Option> _options(List<Suggestion> slotItems, Slot? slot, ({int from, int to, List<AskPerson> items})? found) {
     final l10n = context.l10n;
     final text = _text.text;
     if (slot != null && slotItems.isNotEmpty && _dismissed != '${slot.from}:${slot.fragment}') {
@@ -231,8 +232,7 @@ class _AskComposerState extends ConsumerState<AskComposer> {
               key: '${x.source.name}:${x.value}',
               label: slot.kind == SlotKind.tag ? '#${x.value}' : x.value,
               hint: switch (x.source) {
-                SuggestionSource.library =>
-                  (x.count ?? 0) > 0 ? l10n.askInTheLibraryN(x.count!) : l10n.askInTheLibrary,
+                SuggestionSource.library => (x.count ?? 0) > 0 ? l10n.askInTheLibraryN(x.count!) : l10n.askInTheLibrary,
                 SuggestionSource.recent => l10n.askRecent,
                 SuggestionSource.nearby => l10n.askOnTheseClips,
                 SuggestionSource.search => l10n.askYourSearch,
@@ -288,7 +288,8 @@ class _AskComposerState extends ConsumerState<AskComposer> {
         });
         return KeyEventResult.handled;
       }
-      if (e.logicalKey == LogicalKeyboardKey.tab || (e.logicalKey == LogicalKeyboardKey.enter && _navigated && !shift)) {
+      if (e.logicalKey == LogicalKeyboardKey.tab ||
+          (e.logicalKey == LogicalKeyboardKey.enter && _navigated && !shift)) {
         _choose(options[_pick.clamp(0, options.length - 1)]);
         return KeyEventResult.handled;
       }
@@ -376,7 +377,8 @@ class _AskComposerState extends ConsumerState<AskComposer> {
   }
 
   List<String> _systemLanguages() => [
-    for (final l in WidgetsBinding.instance.platformDispatcher.locales) l.countryCode == null ? l.languageCode : '${l.languageCode}-${l.countryCode}',
+    for (final l in WidgetsBinding.instance.platformDispatcher.locales)
+      l.countryCode == null ? l.languageCode : '${l.languageCode}-${l.countryCode}',
   ];
 
   @override
@@ -401,11 +403,6 @@ class _AskComposerState extends ConsumerState<AskComposer> {
       _navigated = false;
     }
     _current = options;
-    if (options.isNotEmpty) {
-      _popup.show();
-    } else {
-      _popup.hide();
-    }
 
     final listening = _voice.listening;
     final work = widget.mode == FindMode.work;
@@ -416,7 +413,8 @@ class _AskComposerState extends ConsumerState<AskComposer> {
         : widget.followUp
         ? l10n.askRefinePlaceholder
         : l10n.askFindPlaceholder;
-    final hint = _voice.error ??
+    final hint =
+        _voice.error ??
         (listening
             ? (_voice.ready
                   ? (work
@@ -426,18 +424,24 @@ class _AskComposerState extends ConsumerState<AskComposer> {
             : '');
 
     final dock = !widget.hero;
-    Widget round(IconData icon, {required String label, VoidCallback? onTap, AskVariant variant = AskVariant.ghost, String? tooltip, Key? key}) =>
-        AskButton(
-          key: key,
-          icon: icon,
-          iconSize: 18,
-          height: 36,
-          radius: 18,
-          variant: variant,
-          semanticLabel: label,
-          tooltip: tooltip ?? label,
-          onPressed: onTap,
-        );
+    Widget round(
+      IconData icon, {
+      required String label,
+      VoidCallback? onTap,
+      AskVariant variant = AskVariant.ghost,
+      String? tooltip,
+      Key? key,
+    }) => AskButton(
+      key: key,
+      icon: icon,
+      iconSize: 18,
+      height: 36,
+      radius: 18,
+      variant: variant,
+      semanticLabel: label,
+      tooltip: tooltip ?? label,
+      onPressed: onTap,
+    );
 
     final field = TextField(
       controller: _text,
@@ -467,24 +471,26 @@ class _AskComposerState extends ConsumerState<AskComposer> {
       link: _link,
       child: OverlayPortal(
         controller: _popup,
-        overlayChildBuilder: (context) => CompositedTransformFollower(
-          link: _link,
-          targetAnchor: Alignment.topLeft,
-          followerAnchor: Alignment.bottomLeft,
-          offset: const Offset(40, -6),
-          child: Align(
-            alignment: Alignment.bottomLeft,
-            child: _Suggestions(
-              options: _current,
-              pick: _pick,
-              title: slot != null && _current.isNotEmpty && _current.first.avatar == null
-                  ? (slot.kind == SlotKind.tag ? l10n.askTags : l10n.askSuggestedNames)
-                  : null,
-              onHover: (i) => setState(() => _pick = i),
-              onChoose: _choose,
-            ),
-          ),
-        ),
+        overlayChildBuilder: (context) => _current.isEmpty
+            ? const SizedBox.shrink()
+            : CompositedTransformFollower(
+                link: _link,
+                targetAnchor: Alignment.topLeft,
+                followerAnchor: Alignment.bottomLeft,
+                offset: const Offset(40, -6),
+                child: Align(
+                  alignment: Alignment.bottomLeft,
+                  child: _Suggestions(
+                    options: _current,
+                    pick: _pick,
+                    title: slot != null && _current.isNotEmpty && _current.first.avatar == null
+                        ? (slot.kind == SlotKind.tag ? l10n.askTags : l10n.askSuggestedNames)
+                        : null,
+                    onHover: (i) => setState(() => _pick = i),
+                    onChoose: _choose,
+                  ),
+                ),
+              ),
         child: AnimatedContainer(
           duration: MamMotion.of(context, MamMotion.fast),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -504,7 +510,11 @@ class _AskComposerState extends ConsumerState<AskComposer> {
             children: [
               KeyedSubtree(
                 key: _plus,
-                child: round(LucideIcons.plus, label: l10n.askAdd, onTap: listening ? null : () => unawaited(_openPlus())),
+                child: round(
+                  LucideIcons.plus,
+                  label: l10n.askAdd,
+                  onTap: listening ? null : () => unawaited(_openPlus()),
+                ),
               ),
               if (!topics.context && !listening)
                 Tooltip(
@@ -566,7 +576,8 @@ class _AskComposerState extends ConsumerState<AskComposer> {
                   LucideIcons.mic,
                   label: l10n.askSearchByVoice,
                   tooltip: switch (voiceStatus) {
-                    LocalAiAvailability.available => '${l10n.askSearchByVoice} · ${platformShortcut('Ctrl+Shift+Space')}',
+                    LocalAiAvailability.available =>
+                      '${l10n.askSearchByVoice} · ${platformShortcut('Ctrl+Shift+Space')}',
                     LocalAiAvailability.unavailable => l10n.askVoiceUnavailable,
                     _ => l10n.askVoiceNeedsModel,
                   },
@@ -575,7 +586,12 @@ class _AskComposerState extends ConsumerState<AskComposer> {
                 // Send appears once there is something to send.
                 if (text.trim().isNotEmpty) ...[
                   const SizedBox(width: 4),
-                  round(LucideIcons.arrowUp, label: l10n.askSend, variant: AskVariant.primary, onTap: _canSend ? _submit : null),
+                  round(
+                    LucideIcons.arrowUp,
+                    label: l10n.askSend,
+                    variant: AskVariant.primary,
+                    onTap: _canSend ? _submit : null,
+                  ),
                 ],
               ],
             ],
@@ -584,8 +600,11 @@ class _AskComposerState extends ConsumerState<AskComposer> {
       ),
     );
 
-    Widget centered(Widget child) =>
-        dock ? Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 920), child: child)) : child;
+    Widget centered(Widget child) => dock
+        ? Center(
+            child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 920), child: child),
+          )
+        : child;
 
     return Padding(
       padding: dock
@@ -630,14 +649,23 @@ class _Row extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-    for (final w in children) w is Expanded ? w : Padding(padding: const EdgeInsets.only(bottom: 4), child: w),
-  ]);
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.end,
+    children: [
+      for (final w in children) w is Expanded ? w : Padding(padding: const EdgeInsets.only(bottom: 4), child: w),
+    ],
+  );
 }
 
 /// The people, tags or names offered while one is typed (above the box, start-10, 320 wide).
 class _Suggestions extends StatelessWidget {
-  const _Suggestions({required this.options, required this.pick, required this.onHover, required this.onChoose, this.title});
+  const _Suggestions({
+    required this.options,
+    required this.pick,
+    required this.onHover,
+    required this.onChoose,
+    this.title,
+  });
 
   final List<_Option> options;
   final int pick;
@@ -666,7 +694,10 @@ class _Suggestions extends StatelessWidget {
             if (title != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(10, 4, 10, 2),
-                child: Text(title!, style: askText(MamType.xs2, weight: FontWeight.w500, color: c.fgFaint)),
+                child: Text(
+                  title!,
+                  style: askText(MamType.xs2, weight: FontWeight.w500, color: c.fgFaint),
+                ),
               ),
             for (final (i, o) in options.indexed)
               MouseRegion(
@@ -773,7 +804,13 @@ class _RecordingState extends State<_Recording> with SingleTickerProviderStateMi
                   Container(
                     width: 3,
                     height: widget.speaking
-                        ? 4 + 10 * (0.5 + 0.5 * (((_bars.value + i * 0.12) * 2 * 3.14159).remainder(6.28318) < 3.14159 ? 1 : 0))
+                        ? 4 +
+                              10 *
+                                  (0.5 +
+                                      0.5 *
+                                          (((_bars.value + i * 0.12) * 2 * 3.14159).remainder(6.28318) < 3.14159
+                                              ? 1
+                                              : 0))
                         : 4,
                     decoration: BoxDecoration(
                       color: c.danger.withValues(alpha: 0.8),

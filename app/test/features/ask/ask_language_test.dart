@@ -38,7 +38,10 @@ void main() {
         read('geçen ay çekilen 4K röportajlar'),
         matchesObject({'res': 'uhd', 'scene': 'röportajlar', 'created': '2026-10-01..2026-10-31'}),
       );
-      expect(read('gün batımında drone fotoğrafları'), matchesObject({'type': 'image', 'scene': 'gün batımında drone'}));
+      expect(
+        read('gün batımında drone fotoğrafları'),
+        matchesObject({'type': 'image', 'scene': 'gün batımında drone'}),
+      );
     });
 
     test('reads file sizes', () {

@@ -57,8 +57,7 @@ String jsLower(String s) => s.replaceAll('İ', 'i̇').toLowerCase();
 String jsUpper(String s) => s.toUpperCase().replaceAll('ß', 'SS');
 
 /// `toLocaleLowerCase("tr")`: "I" is "ı" and "İ" is "i".
-String lowerTr(String s) =>
-    s.replaceAll('İ', 'i').replaceAll('İ', 'i').replaceAll('I', 'ı').toLowerCase();
+String lowerTr(String s) => s.replaceAll('İ', 'i').replaceAll('İ', 'i').replaceAll('I', 'ı').toLowerCase();
 
 /// `Math.round`: halves go up (towards +∞), also for negative numbers.
 int jsRound(num x) => (x + 0.5).floor();

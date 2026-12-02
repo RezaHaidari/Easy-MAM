@@ -28,13 +28,19 @@ final _clipWordsProvider = FutureProvider.autoDispose.family<MomentSources, Clou
     }
   }
 
-  final transcript = isTimed(asset) && (caps?.speechModule ?? false) ? await safe(() => api.askTranscript(asset.id)) : null;
+  final transcript = isTimed(asset) && (caps?.speechModule ?? false)
+      ? await safe(() => api.askTranscript(asset.id))
+      : null;
   final ocr = seeable && (caps?.ocrModule ?? false) ? await safe(() => api.askOcr(file)) : null;
   final people = seeable && faces ? await safe(() => api.askFacesOfFile(file)) : null;
   return MomentSources(
-    transcript: transcript == null ? null : [for (final s in transcript) TimedLine(text: s.text, start: s.start, end: s.end)],
+    transcript: transcript == null
+        ? null
+        : [for (final s in transcript) TimedLine(text: s.text, start: s.start, end: s.end)],
     ocr: ocr == null ? null : [for (final s in ocr) TimedLine(text: s.text, start: s.start, end: s.end)],
-    faces: people == null ? null : [for (final f in people) MomentFace(start: f.start, end: f.end, personName: f.personName)],
+    faces: people == null
+        ? null
+        : [for (final f in people) MomentFace(start: f.start, end: f.end, personName: f.personName)],
   );
 });
 

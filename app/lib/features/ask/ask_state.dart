@@ -81,10 +81,8 @@ class AskTopicsStore extends Notifier<AskTopicsState> {
   void _topic(String id, AskTopic Function(AskTopic t) change) =>
       _set(state.copyWith(topics: [for (final t in state.topics) t.id == id ? change(t) : t]));
 
-  void _turn(String topicId, String turnId, AskTurn Function(AskTurn u) change) => _topic(
-    topicId,
-    (t) => t.copyWith(turns: [for (final u in t.turns) u.id == turnId ? change(u) : u]),
-  );
+  void _turn(String topicId, String turnId, AskTurn Function(AskTurn u) change) =>
+      _topic(topicId, (t) => t.copyWith(turns: [for (final u in t.turns) u.id == turnId ? change(u) : u]));
 
   /// Shows a topic in the other tab (its turns and results stay).
   void setMode(String topicId, AskMode mode) => _topic(topicId, (t) => t.copyWith(mode: mode));
@@ -97,7 +95,9 @@ class AskTopicsStore extends Notifier<AskTopicsState> {
       for (final t in state.topics)
         if (t.id == topicId)
           t.copyWith(
-            title: t.title.isNotEmpty ? t.title : titleOf(turn.prompt.isNotEmpty ? turn.prompt : (turn.media?.name ?? '')),
+            title: t.title.isNotEmpty
+                ? t.title
+                : titleOf(turn.prompt.isNotEmpty ? turn.prompt : (turn.media?.name ?? '')),
             turns: [...t.turns, turn.copyWith(id: id, at: now)].reversed.take(maxTurns).toList().reversed.toList(),
             updatedAt: now,
           )
@@ -109,7 +109,8 @@ class AskTopicsStore extends Notifier<AskTopicsState> {
   }
 
   /// Replaces a turn's query (a chip removed), keeping its place.
-  void updateTurn(String topicId, String turnId, AskQuery query) => _turn(topicId, turnId, (u) => u.copyWith(query: query));
+  void updateTurn(String topicId, String turnId, AskQuery query) =>
+      _turn(topicId, turnId, (u) => u.copyWith(query: query));
 
   /// Changes other parts of a turn (its reading after a second look).
   void patchTurn(String topicId, String turnId, AskTurn Function(AskTurn u) change) => _turn(topicId, turnId, change);
@@ -126,7 +127,14 @@ class AskTopicsStore extends Notifier<AskTopicsState> {
   void rename(String topicId, String title) =>
       _topic(topicId, (t) => t.copyWith(title: titleOf(title).isEmpty ? t.title : titleOf(title)));
 
-  void remove(String topicId) => _set(state.copyWith(topics: [for (final t in state.topics) if (t.id != topicId) t]));
+  void remove(String topicId) => _set(
+    state.copyWith(
+      topics: [
+        for (final t in state.topics)
+          if (t.id != topicId) t,
+      ],
+    ),
+  );
 }
 
 /// Turns being read a second time by on-device AI (not kept).
@@ -136,7 +144,8 @@ class ReadingTurns extends Notifier<Set<String>> {
   @override
   Set<String> build() => const {};
 
-  void set(String turnId, bool on) => state = on ? {...state, turnId} : {...state}..remove(turnId);
+  void set(String turnId, bool on) => state = on ? {...state, turnId} : {...state}
+    ..remove(turnId);
 }
 
 // ---------------------------------------------------------------- The page's session
@@ -178,11 +187,10 @@ class FindSession extends Notifier<FindSessionState> {
   void clearPicked() => state = FindSessionState(open: state.open);
 
   /// Opens a result up close (null closes it); [time] defaults to where it answered.
-  void setOpen(String key, AskHit hit, AskQuery query, {double? time}) =>
-      state = FindSessionState(
-        picked: state.picked,
-        open: OpenResult(key: key, hit: hit, query: query, time: time ?? hit.at ?? 0),
-      );
+  void setOpen(String key, AskHit hit, AskQuery query, {double? time}) => state = FindSessionState(
+    picked: state.picked,
+    open: OpenResult(key: key, hit: hit, query: query, time: time ?? hit.at ?? 0),
+  );
 
   void close() => state = FindSessionState(picked: state.picked);
 

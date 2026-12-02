@@ -418,12 +418,13 @@ String? _dateFrom(String phrase, DateTime now) {
 final _oe = RegExp('[øœ]');
 
 /// Lower case without accents, so "yilmaz" finds "Yılmaz" and "muller" finds "Müller".
-String fold(String s) => jsLower(stripNfd(s))
-    .replaceAll('ı', 'i')
-    .replaceAll('ß', 'ss')
-    .replaceAll(_oe, 'o')
-    .replaceAll('ł', 'l')
-    .replaceAll('đ', 'd');
+String fold(String s) =>
+    jsLower(stripNfd(s))
+        .replaceAll('ı', 'i')
+        .replaceAll('ß', 'ss')
+        .replaceAll(_oe, 'o')
+        .replaceAll('ł', 'l')
+        .replaceAll('đ', 'd');
 
 final _nonWord = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
 
@@ -699,7 +700,10 @@ bool _truthy(Object? v) => v != null && v != '' && v != 0 && v != false;
 
   // Dates: created unless the words say updated.
   take(
-    _re('\\b(?:(created|uploaded|added|shot|recorded|filmed|updated|modified|changed|edited)\\s+)?$_datePhrase\\b', i: true),
+    _re(
+      '\\b(?:(created|uploaded|added|shot|recorded|filmed|updated|modified|changed|edited)\\s+)?$_datePhrase\\b',
+      i: true,
+    ),
     (m) {
       final value = _dateFrom(m[2]!, now);
       if (value == null) return;
@@ -870,9 +874,7 @@ Interpretation interpret(String input, [AskQuery? previous, AskContext ctx = con
     final match = m!;
     final (:keys, rest: _) = partsNamed(jsLower(match[0]!).startsWith('any') ? match[0]! : match[1]!, ctx);
     if (keys.isEmpty) break;
-    base = base.merge({
-      for (final k in keys) k: k == 'type' ? MediaTab.all : (k == 'scene' ? '' : null),
-    });
+    base = base.merge({for (final k in keys) k: k == 'type' ? MediaTab.all : (k == 'scene' ? '' : null)});
     dropped = true;
     text = '${text.substring(0, match.start)} ${text.substring(match.end)}';
   }
@@ -893,24 +895,37 @@ Interpretation interpret(String input, [AskQuery? previous, AskContext ctx = con
   }
   // Refining adds describing words to the scene ("smiling" after "Maya in HD").
   final known = jsLower(base.scene).split(_ws).toSet();
-  final scene = [
-    base.scene,
-    ...words.where((w) => !known.contains(jsLower(w))),
-  ].where((s) => s.isNotEmpty).join(' ');
+  final scene = [base.scene, ...words.where((w) => !known.contains(jsLower(w)))].where((s) => s.isNotEmpty).join(' ');
   // One side of a size joins the other side given before ("bigger than 10 GB", then "smaller than 1 TB").
   final side = sizeRange(patch['size'] as String?);
   final size = side != null && base.size != null && (side.min == null || side.max == null)
       ? mergeSize(base.size, min: side.min, max: side.max)
       : patch['size'] as String?;
-  return Interpretation(
-    base.merge({...patch, 'size': ?size, 'scene': scene}),
-    refined: refined,
-  );
+  return Interpretation(base.merge({...patch, 'size': ?size, 'scene': scene}), refined: refined);
 }
 
 // ---------------------------------------------------------------- Chips
 
-enum AskChipKey { media, type, person, others, scene, said, onScreen, res, fps, aspect, dur, size, created, updated, format, by, tag, ach }
+enum AskChipKey {
+  media,
+  type,
+  person,
+  others,
+  scene,
+  said,
+  onScreen,
+  res,
+  fps,
+  aspect,
+  dur,
+  size,
+  created,
+  updated,
+  format,
+  by,
+  tag,
+  ach,
+}
 
 /// A part of the query, as a removable chip.
 class AskChip {

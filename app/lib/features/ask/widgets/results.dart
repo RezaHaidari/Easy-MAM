@@ -9,7 +9,9 @@ import '../../../app/theme.dart';
 import '../../../data/cloud/cloud_models.dart';
 import '../../../shared/ui/lucide_glyph.dart';
 import '../../../shared/ui/ui.dart';
-import '../../cloud/cloud_results.dart' show CloudPicture;
+import '../../../shared/ui/results/result_asset.dart' show kindMeta;
+import '../../cloud/cloud_account.dart';
+import '../../cloud/cloud_results.dart' show cloudResult;
 import '../ask_state.dart';
 import '../logic/query.dart';
 import '../logic/reply.dart';
@@ -61,7 +63,10 @@ String assetType(CloudAsset a) {
 /// Findings, named the way an archivist reads them, with their icons.
 ({String title, Widget icon}) evidenceLook(EvidenceKind kind, {double size = 14, Color? color}) => switch (kind) {
   EvidenceKind.footage => (title: 'Same footage', icon: Icon(LucideIcons.clapperboard, size: size, color: color)),
-  EvidenceKind.similar => (title: 'Looks like your file', icon: LucideIcon(LucideGlyph.images, size: size, color: color)),
+  EvidenceKind.similar => (
+    title: 'Looks like your file',
+    icon: LucideIcon(LucideGlyph.images, size: size, color: color),
+  ),
   EvidenceKind.person => (title: 'People', icon: Icon(LucideIcons.user, size: size, color: color)),
   EvidenceKind.visual => (title: 'Visual match', icon: Icon(LucideIcons.eye, size: size, color: color)),
   EvidenceKind.transcript => (title: 'Transcript', icon: Icon(LucideIcons.messageSquare, size: size, color: color)),
@@ -145,7 +150,9 @@ class Highlight extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.mam;
-    return Text.rich(TextSpan(style: style, children: highlightSpans(text, words, c.accent.withValues(alpha: 0.25), c.fg)));
+    return Text.rich(
+      TextSpan(style: style, children: highlightSpans(text, words, c.accent.withValues(alpha: 0.25), c.fg)),
+    );
   }
 }
 
@@ -169,7 +176,12 @@ List<InlineSpan> highlightSpans(String text, List<String> words, Color mark, Col
     if (from < at) continue;
     out
       ..add(TextSpan(text: text.substring(at, from)))
-      ..add(TextSpan(text: text.substring(from, to), style: TextStyle(backgroundColor: mark, color: fg)));
+      ..add(
+        TextSpan(
+          text: text.substring(from, to),
+          style: TextStyle(backgroundColor: mark, color: fg),
+        ),
+      );
     at = to;
   }
   out.add(TextSpan(text: text.substring(at)));
@@ -264,7 +276,8 @@ class AskTile extends StatelessWidget {
     List<MamMenuEntry> items() => [
       MamMenuItem(label: l10n.askWhyItMatched, icon: LucideIcons.sparkles, onSelect: onSelect),
       MamMenuItem(label: picked ? l10n.askUnselect : l10n.askSelect, icon: LucideIcons.checkSquare, onSelect: onPick),
-      if (hit.at != null) MamMenuItem(label: l10n.askPlayFrom(clockAt(hit.at!)), icon: LucideIcons.play, onSelect: onOpen),
+      if (hit.at != null)
+        MamMenuItem(label: l10n.askPlayFrom(clockAt(hit.at!)), icon: LucideIcons.play, onSelect: onOpen),
       const MamMenuSeparator(),
       ...menu(a),
     ];
@@ -310,7 +323,7 @@ class AskTile extends StatelessWidget {
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
-                            CloudPicture(asset: a, fit: BoxFit.cover, width: 320),
+                            AskThumb(asset: a, fit: BoxFit.cover, width: 320, iconSize: 24),
                             if (picked) ColoredBox(color: c.accent.withValues(alpha: 0.15)),
                             if (first != null)
                               Positioned(
@@ -580,11 +593,7 @@ class AskStrip extends ConsumerWidget {
             onTap: onMore,
             builder: (context, hover) => Text(
               say('{{n}} more · See all in Find', {'n': hits.length - shown}),
-              style: askText(
-                MamType.xs,
-                color: c.accent,
-                decoration: hover ? TextDecoration.underline : null,
-              ),
+              style: askText(MamType.xs, color: c.accent, decoration: hover ? TextDecoration.underline : null),
             ),
           ),
         ],
@@ -615,7 +624,9 @@ class MomentList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.mam;
-    final words = keywords([query.said, query.onScreen, query.scene].whereType<String>().where((s) => s.isNotEmpty).join(' '));
+    final words = keywords(
+      [query.said, query.onScreen, query.scene].whereType<String>().where((s) => s.isNotEmpty).join(' '),
+    );
     final picked = ref.watch(findSessionProvider.select((s) => s.picked));
     return Container(
       clipBehavior: Clip.antiAlias,
@@ -692,7 +703,7 @@ class _MomentRow extends StatelessWidget {
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(color: c.line),
                     ),
-                    child: CloudPicture(asset: hit.asset, fit: BoxFit.cover, width: 192),
+                    child: AskThumb(asset: hit.asset, fit: BoxFit.cover, width: 192, iconSize: 20),
                   ),
                   Positioned(
                     left: 4,
@@ -867,7 +878,13 @@ class _MediaMatchesState extends State<MediaMatches> {
 }
 
 class _MatchRow extends StatelessWidget {
-  const _MatchRow({required this.hit, required this.active, required this.onSelect, required this.onOpenAt, required this.menu});
+  const _MatchRow({
+    required this.hit,
+    required this.active,
+    required this.onSelect,
+    required this.onOpenAt,
+    required this.menu,
+  });
 
   final AskHit hit;
   final bool active;
@@ -907,7 +924,7 @@ class _MatchRow extends StatelessWidget {
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: c.line),
                   ),
-                  child: CloudPicture(asset: hit.asset, fit: BoxFit.cover, width: 144),
+                  child: AskThumb(asset: hit.asset, fit: BoxFit.cover, width: 144, iconSize: 16),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -1031,3 +1048,38 @@ class PickedBar extends ConsumerWidget {
 
 /// Unused hook so the analyzer sees [unawaited] used where menus open later.
 void ignoreFuture(Future<void> f) => unawaited(f);
+
+/// A result's picture (the web's `Thumb`): the thumbnail, else (and while it loads) the type's
+/// icon at [iconSize].
+class AskThumb extends ConsumerWidget {
+  const AskThumb({super.key, required this.asset, this.fit = BoxFit.cover, this.width = 320, this.iconSize = 24});
+
+  final CloudAsset asset;
+  final BoxFit fit;
+  final double width;
+  final double iconSize;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final meta = kindMeta(cloudResult(asset).kind);
+    final placeholder = Center(
+      child: Icon(meta.icon, size: iconSize, color: meta.color(context.mam)),
+    );
+    final raw = asset.isImage ? asset.proxyUrl ?? asset.thumbnailUrl : asset.thumbnailUrl;
+    if (raw == null || !asset.ready) return placeholder;
+    final client = ref.watch(cloudClientProvider);
+    final url = client.absolute(raw);
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    return Image.network(
+      url,
+      headers: client.mediaHeaders(url),
+      fit: fit,
+      width: double.infinity,
+      height: double.infinity,
+      cacheWidth: (width * dpr).clamp(64, 2048).round(),
+      gaplessPlayback: true,
+      errorBuilder: (_, _, _) => placeholder,
+      frameBuilder: (context, child, frame, sync) => sync || frame != null ? child : placeholder,
+    );
+  }
+}

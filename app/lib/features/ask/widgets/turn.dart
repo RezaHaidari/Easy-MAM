@@ -129,7 +129,9 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
     final sourceAsked = source != null && !isEmptyAsk(source.query);
     final sourceAnswer = sourceAsked ? ref.watch(askAnswerProvider(source.query)) : null;
     final cardResults = command?.search != null ? hits : (sourceAnswer?.value?.hits ?? const <AskHit>[]);
-    final cardReady = command?.search != null ? (result?.hasValue ?? false) : (!sourceAsked || (sourceAnswer?.hasValue ?? false));
+    final cardReady = command?.search != null
+        ? (result?.hasValue ?? false)
+        : (!sourceAsked || (sourceAnswer?.hasValue ?? false));
     final cardScope = widget.scope ?? _scopeFromIds();
     void select(AskHit h, {double? at}) => widget.hooks.onSelect('${turn.id}:${h.asset.id}', h, query, at: at);
 
@@ -217,14 +219,18 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
                       ? PersonAvatar(
                           id: query.person!.id,
                           name: query.person!.name,
-                          thumbnailFaceId: widget.people.where((p) => p.id == query.person!.id).firstOrNull?.thumbnailFaceId,
+                          thumbnailFaceId: widget.people
+                              .where((p) => p.id == query.person!.id)
+                              .firstOrNull
+                              ?.thumbnailFaceId,
                           size: 20,
                         )
                       : null,
                   removeLabel: l10n.askRemoveWhat(chip.label),
                   onRemove: () => _removeChip(chip.key),
                 ),
-              if (rereading) SpinLine(say('Reading your request more closely…'), size: MamType.sm, color: c.accent, gap: 6),
+              if (rereading)
+                SpinLine(say('Reading your request more closely…'), size: MamType.sm, color: c.accent, gap: 6),
               if (empty && !rereading)
                 work && command == null
                     ? _NotSure(text: turn.prompt, say: say, onSearch: () => widget.hooks.onExact(turn.prompt))
@@ -272,14 +278,21 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
                     TextSpan(text: '${say('Corrected:')} '),
                     for (final (i, x) in corrections.indexed) ...[
                       if (i > 0) const TextSpan(text: ', '),
-                      TextSpan(text: x.from, style: const TextStyle(decoration: TextDecoration.lineThrough)),
+                      TextSpan(
+                        text: x.from,
+                        style: const TextStyle(decoration: TextDecoration.lineThrough),
+                      ),
                       const TextSpan(text: ' → '),
-                      TextSpan(text: x.to, style: TextStyle(color: c.fg)),
+                      TextSpan(
+                        text: x.to,
+                        style: TextStyle(color: c.fg),
+                      ),
                     ],
                   ],
                 ),
               ),
-              if (command == null) _Link(say('Search exactly as typed'), onTap: () => widget.hooks.onExact(turn.prompt)),
+              if (command == null)
+                _Link(say('Search exactly as typed'), onTap: () => widget.hooks.onExact(turn.prompt)),
             ],
           ),
         );
@@ -322,10 +335,7 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (i, w) in children.indexed) ...[
-            if (i > 0) SizedBox(height: i == 1 ? 12 : 12),
-            w,
-          ],
+          for (final (i, w) in children.indexed) ...[if (i > 0) SizedBox(height: i == 1 ? 12 : 12), w],
         ],
       ),
     );
@@ -348,7 +358,12 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
       selected: [for (final id in ids.selected) ?known[id]],
       open: open == null
           ? null
-          : OpenResult(key: '${turn.source ?? turn.id}:${open.asset.id}', hit: open, query: turn.query, time: ids.open!.time),
+          : OpenResult(
+              key: '${turn.source ?? turn.id}:${open.asset.id}',
+              hit: open,
+              query: turn.query,
+              time: ids.open!.time,
+            ),
     );
   }
 
@@ -369,7 +384,9 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SpinLine(say('Searching {{what}}…', {'what': sourcesText(plannedSources(query, ref.read(askEnginesProvider)), say)})),
+          SpinLine(
+            say('Searching {{what}}…', {'what': sourcesText(plannedSources(query, ref.read(askEnginesProvider)), say)}),
+          ),
           const SizedBox(height: 8),
           const AskGridSkeleton(),
         ],
@@ -413,7 +430,10 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
           hits.isNotEmpty ? summary(hits.length, query, say) : say('No matches'),
           style: askText(MamType.sm, weight: FontWeight.w500, color: c.fg),
         ),
-        Text(say('Searched {{what}}', {'what': sourcesText(data.used, say)}), style: askText(MamType.xs, color: c.fgFaint)),
+        Text(
+          say('Searched {{what}}', {'what': sourcesText(data.used, say)}),
+          style: askText(MamType.xs, color: c.fgFaint),
+        ),
         if (data.failed.isNotEmpty)
           Text(
             say('Not available now: {{list}}', {'list': sourcesText(data.failed, say)}),
@@ -442,15 +462,17 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
           _Quiet(
             icon: pickedHere == hits.length ? LucideIcons.checkSquare : LucideIcons.square,
             label: pickedHere == hits.length ? say('Unselect all') : say('Select all'),
-            onTap: () => ref.read(findSessionProvider.notifier).pickMany(
-              [for (final h in hits) ('${turn.id}:${h.asset.id}', h)],
-              pickedHere < hits.length,
-            ),
+            onTap: () => ref.read(findSessionProvider.notifier).pickMany([
+              for (final h in hits) ('${turn.id}:${h.asset.id}', h),
+            ], pickedHere < hits.length),
           ),
         if (hasMoments && media == null && !work)
           MamSegmented<bool>(
             dense: true,
-            segments: [MamSegment(value: false, label: say('Grid')), MamSegment(value: true, label: say('Moments'))],
+            segments: [
+              MamSegment(value: false, label: say('Grid')),
+              MamSegment(value: true, label: say('Moments')),
+            ],
             selected: _moments,
             onChanged: (v) => setState(() => _moments = v),
           ),
@@ -528,7 +550,9 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
                     AskTile(
                       hit: h,
                       active: widget.selected == '${turn.id}:${h.asset.id}',
-                      picked: ref.watch(findSessionProvider.select((s) => s.picked.containsKey('${turn.id}:${h.asset.id}'))),
+                      picked: ref.watch(
+                        findSessionProvider.select((s) => s.picked.containsKey('${turn.id}:${h.asset.id}')),
+                      ),
                       picking: pickedHere > 0,
                       onPick: () => ref.read(findSessionProvider.notifier).toggle('${turn.id}:${h.asset.id}', h),
                       onSelect: () => select(h),
@@ -602,7 +626,14 @@ class _Link extends StatelessWidget {
 
 /// A quiet text button with an icon (`text-xs text-faint hover:text-fg`).
 class _Quiet extends StatelessWidget {
-  const _Quiet({required this.icon, required this.label, required this.onTap, this.semanticLabel, this.iconSize = 14, this.spinning = false});
+  const _Quiet({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.semanticLabel,
+    this.iconSize = 14,
+    this.spinning = false,
+  });
 
   final IconData icon;
   final String label;
@@ -628,7 +659,9 @@ class _Quiet extends StatelessWidget {
               children: [
                 if (spinning) Spin(size: iconSize, color: fg) else Icon(icon, size: iconSize, color: fg),
                 const SizedBox(width: 4),
-                ExcludeSemantics(child: Text(label, style: askText(MamType.xs, color: fg))),
+                ExcludeSemantics(
+                  child: Text(label, style: askText(MamType.xs, color: fg)),
+                ),
               ],
             ),
           );
@@ -924,7 +957,12 @@ class _MediaThumb extends StatelessWidget {
     Widget child = Icon(LucideIcons.music, size: 20, color: c.fgFaint);
     if (thumb != null && thumb.startsWith('data:')) {
       try {
-        child = Image.memory(base64Decode(thumb.substring(thumb.indexOf(',') + 1)), fit: BoxFit.cover, width: size, height: size);
+        child = Image.memory(
+          base64Decode(thumb.substring(thumb.indexOf(',') + 1)),
+          fit: BoxFit.cover,
+          width: size,
+          height: size,
+        );
       } catch (_) {}
     }
     return Container(
@@ -969,7 +1007,12 @@ class _SentMedia extends StatelessWidget {
               _MediaThumb(media: media, size: 40),
               const SizedBox(width: 8),
               Flexible(
-                child: Text(media.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: askText(MamType.sm, color: c.fg)),
+                child: Text(
+                  media.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: askText(MamType.sm, color: c.fg),
+                ),
               ),
             ],
           ),
@@ -1030,7 +1073,8 @@ class _Suggestions extends ConsumerWidget {
     final type = query.type;
     final ideas = [
       if (query.res == null && type != MediaTab.audio && type != MediaTab.document) tr ? 'sadece 4K' : 'only 4K',
-      if (query.aspect == null && (type == MediaTab.video || type == MediaTab.all)) tr ? 'sadece dikey' : 'only vertical',
+      if (query.aspect == null && (type == MediaTab.video || type == MediaTab.all))
+        tr ? 'sadece dikey' : 'only vertical',
       if (query.dur == null && type != MediaTab.image) tr ? '1 dakikadan kısa' : 'shorter than 1 minute',
       if (query.created == null) tr ? 'bu yıl' : 'from this year',
       if (type == MediaTab.all) tr ? 'sadece videolar' : 'only videos',
@@ -1066,7 +1110,9 @@ class _Suggestions extends ConsumerWidget {
           const SizedBox(height: 6),
         ],
         if (ideas.isNotEmpty)
-          row(say('Narrow it:'), [for (final idea in ideas.take(4)) AskPill(label: idea, dashed: true, onTap: () => onPick(idea))]),
+          row(say('Narrow it:'), [
+            for (final idea in ideas.take(4)) AskPill(label: idea, dashed: true, onTap: () => onPick(idea)),
+          ]),
       ],
     );
   }
@@ -1092,11 +1138,16 @@ class _NoMatches extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(say('Nothing matched all of that.'), style: askText(MamType.sm, weight: FontWeight.w500, color: c.fg)),
+            Text(
+              say('Nothing matched all of that.'),
+              style: askText(MamType.sm, weight: FontWeight.w500, color: c.fg),
+            ),
             const SizedBox(height: 8),
             Text(
               unfiltered > 0 && loosen.isNotEmpty
-                  ? say('{{n}} results came close but not with every filter. Remove one to see them:', {'n': unfiltered})
+                  ? say('{{n}} results came close but not with every filter. Remove one to see them:', {
+                      'n': unfiltered,
+                    })
                   : say('Try other words, or remove a part of the request.'),
               style: askText(MamType.sm, color: c.fgMuted),
             ),
@@ -1149,7 +1200,9 @@ List<AskSource> plannedSources(AskQuery q, AskEngines e) {
   return out.isEmpty ? [AskSource.filters] : out;
 }
 
-String sourcesText(List<AskSource> list, Say say) => listOf(say, [for (final s in {...list}) say(_sourceLabel[s]!)]);
+String sourcesText(List<AskSource> list, Say say) => listOf(say, [
+  for (final s in {...list}) say(_sourceLabel[s]!),
+]);
 
 const _noun = {
   MediaTab.all: ('{{n}} match', '{{n}} matches'),

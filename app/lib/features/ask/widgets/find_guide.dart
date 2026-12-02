@@ -7,7 +7,13 @@ import '../../../shared/ui/ui.dart';
 import '../find_tabs.dart';
 
 /// One group of examples: its title, icon, the English and Turkish examples, and the tab.
-typedef _Section = ({String Function(AppLocalizations) title, IconData icon, List<String> en, List<String> tr, FindMode mode});
+typedef _Section = ({
+  String Function(AppLocalizations) title,
+  IconData icon,
+  List<String> en,
+  List<String> tr,
+  FindMode mode,
+});
 
 /// What Find understands, by example (`components/ask/find-guide.tsx`): searching (who, what is
 /// said, what is written, how it looks) and acting on results, in English and Turkish.
@@ -83,14 +89,23 @@ final List<_Section> _guide = [
   (
     title: (l) => l.askGuideFolders,
     icon: LucideIcons.folderInput,
-    en: ['move these to Archive 2026', 'copy the selected to Sports', "find today's uploads and move them to Review", 'delete these'],
+    en: [
+      'move these to Archive 2026',
+      'copy the selected to Sports',
+      "find today's uploads and move them to Review",
+      'delete these',
+    ],
     tr: ['bunları Arşiv klasörüne taşı', "seçilenleri Spor'a kopyala", 'bunları sil'],
     mode: FindMode.work,
   ),
   (
     title: (l) => l.askGuideNames,
     icon: LucideIcons.edit3,
-    en: ['rename these to Election ###', 'set the description to Night shoot in Ankara', 'set Location of the selected to Istanbul'],
+    en: [
+      'rename these to Election ###',
+      'set the description to Night shoot in Ankara',
+      'set Location of the selected to Istanbul',
+    ],
     tr: ["bunları 'Seçim ###' olarak yeniden adlandır", "açıklamasını 'Gece çekimi' yap"],
     mode: FindMode.work,
   ),
@@ -142,7 +157,10 @@ final List<_Section> _guide = [
 
 /// Shows the guide of [mode]; picking an example calls [onPick] with it.
 Future<void> showFindGuide(BuildContext context, {required FindMode mode, required ValueChanged<String> onPick}) =>
-    showMamDialog<void>(context, builder: (_) => FindGuide(mode: mode, onPick: onPick));
+    showMamDialog<void>(
+      context,
+      builder: (_) => FindGuide(mode: mode, onPick: onPick),
+    );
 
 /// The guide's dialog: the examples of one tab, English or Turkish.
 class FindGuide extends StatefulWidget {
@@ -194,7 +212,10 @@ class _FindGuideState extends State<FindGuide> {
       headerActions: [
         MamSegmented<bool>(
           dense: true,
-          segments: const [MamSegment(value: false, label: 'English'), MamSegment(value: true, label: 'Türkçe')],
+          segments: const [
+            MamSegment(value: false, label: 'English'),
+            MamSegment(value: true, label: 'Türkçe'),
+          ],
           selected: _tr,
           onChanged: (v) => setState(() => _tr = v),
         ),
@@ -260,7 +281,10 @@ class _ExampleState extends State<_Example> {
             borderRadius: BorderRadius.circular(MamRadius.capsule),
             border: Border.all(color: _hover ? c.accent : c.line),
           ),
-          child: Text(widget.text, style: TextStyle(fontSize: MamType.xs, color: c.fg, height: 1.5)),
+          child: Text(
+            widget.text,
+            style: TextStyle(fontSize: MamType.xs, color: c.fg, height: 1.5),
+          ),
         ),
       ),
     );

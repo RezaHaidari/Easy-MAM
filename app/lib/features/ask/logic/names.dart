@@ -131,7 +131,29 @@ List<String> suggestNames(MomentSources src, double start, [double? end]) {
 
 // ---------------------------------------------------------------- Clips
 
-const _small = {'a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'from', 'in', 'into', 'of', 'on', 'or', 'the', 'to', 'with', 'vs', 'via', 've', 'ile'};
+const _small = {
+  'a',
+  'an',
+  'and',
+  'as',
+  'at',
+  'but',
+  'by',
+  'for',
+  'from',
+  'in',
+  'into',
+  'of',
+  'on',
+  'or',
+  'the',
+  'to',
+  'with',
+  'vs',
+  'via',
+  've',
+  'ile',
+};
 
 /// Shouting capitals ("TRUMP WARNS IRAN") or all lower case ("scott bessent") as a title: "Trump
 /// Warns Iran".

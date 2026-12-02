@@ -21,13 +21,12 @@ bool _other(String? lang) => lang != null && lang.isNotEmpty && lang != 'en' && 
 /// The answer's [Say] for [lang]: "tr" from the phrasebook, English as it is, any other language
 /// through [translated] (the web's on-device `cachedTranslation`; it returns null until a
 /// translation is ready, and the English sentence shows meanwhile).
-Say sayIn(String? lang, {String? Function(String english, String lang)? translated}) =>
-    (key, [vars = const {}]) {
-      if (lang == 'tr') return fill(replyTr[key] ?? key, vars);
-      final english = fill(key, vars);
-      if (_other(lang) && translated != null) return translated(english, lang!) ?? english;
-      return english;
-    };
+Say sayIn(String? lang, {String? Function(String english, String lang)? translated}) => (key, [vars = const {}]) {
+  if (lang == 'tr') return fill(replyTr[key] ?? key, vars);
+  final english = fill(key, vars);
+  if (_other(lang) && translated != null) return translated(english, lang!) ?? english;
+  return english;
+};
 
 /// "3 videos", "1 photo", "5 items" (Turkish nouns do not change after a number). [types] are the
 /// server's asset types ("Video", "Image", "Audio" …).

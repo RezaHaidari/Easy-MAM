@@ -130,7 +130,8 @@ class _AskButtonState extends State<AskButton> {
     final radius = BorderRadius.circular(widget.radius ?? MamRadius.button);
     final size = widget.fontSize ?? MamType.sm;
     final iconOnly = widget.label == null;
-    final icon = widget.iconWidget ?? (widget.icon == null ? null : Icon(widget.icon, size: widget.iconSize, color: fg));
+    final icon =
+        widget.iconWidget ?? (widget.icon == null ? null : Icon(widget.icon, size: widget.iconSize, color: fg));
     Widget content = Row(
       mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: widget.alignStart ? MainAxisAlignment.start : MainAxisAlignment.center,
@@ -320,7 +321,14 @@ class DashedCapsule extends CustomPainter {
 
 /// "▶ 1:20": plays from a moment (`tc inline-flex h-5 rounded-xs border px-1 text-2xs text-accent`).
 class PlayChip extends StatelessWidget {
-  const PlayChip({super.key, required this.label, required this.onTap, this.semanticLabel, this.height = 20, this.big = false});
+  const PlayChip({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.semanticLabel,
+    this.height = 20,
+    this.big = false,
+  });
 
   final String label;
   final VoidCallback onTap;
@@ -418,7 +426,9 @@ class SpinLine extends StatelessWidget {
         children: [
           Spin(size: iconSize, color: color),
           SizedBox(width: gap),
-          Flexible(child: Text(text, style: askText(size ?? MamType.xs, color: c.fgFaint))),
+          Flexible(
+            child: Text(text, style: askText(size ?? MamType.xs, color: c.fgFaint)),
+          ),
         ],
       ),
     );

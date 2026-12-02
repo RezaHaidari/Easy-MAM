@@ -86,7 +86,8 @@ class _TopicListState extends ConsumerState<TopicList> {
         ? widget.topics
         : [
             for (final x in widget.topics)
-              if (x.title.toLowerCase().contains(needle) || x.turns.any((u) => u.prompt.toLowerCase().contains(needle))) x,
+              if (x.title.toLowerCase().contains(needle) || x.turns.any((u) => u.prompt.toLowerCase().contains(needle)))
+                x,
           ];
     return Semantics(
       label: l10n.askTopics,
@@ -106,7 +107,10 @@ class _TopicListState extends ConsumerState<TopicList> {
                   Expanded(
                     child: Semantics(
                       header: true,
-                      child: Text(l10n.findTab, style: askText(MamType.md, weight: FontWeight.w600, color: c.fg)),
+                      child: Text(
+                        l10n.findTab,
+                        style: askText(MamType.md, weight: FontWeight.w600, color: c.fg),
+                      ),
                     ),
                   ),
                   AskButton(

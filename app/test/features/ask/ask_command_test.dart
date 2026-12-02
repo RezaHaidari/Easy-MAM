@@ -667,7 +667,10 @@ void main() {
           },
         }),
       );
-      expect(readImageEdit('increase contrast and make it much darker'), const ImageEdit(contrast: 20, brightness: -40));
+      expect(
+        readImageEdit('increase contrast and make it much darker'),
+        const ImageEdit(contrast: 20, brightness: -40),
+      );
     });
 
     test('reads ratings, open, download and share', () {

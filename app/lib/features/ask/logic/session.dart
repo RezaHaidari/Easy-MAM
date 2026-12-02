@@ -36,7 +36,9 @@ final _end = RegExp(r'[.!?]+$');
 final _run = RegExp(
   r'^(?:yes|yeah|yep|y|ok|okay|sure|go|go ahead|do it|run|run it|confirm|apply|evet|tamam|olur|yap|uygula|onayla|çalıştır|calistir|devam)$',
 );
-final _cancel = RegExp(r'^(?:no|nope|n|cancel|stop|never ?mind|forget it|hayır|hayir|iptal|vazgeç|vazgec|dur|boşver|bosver)$');
+final _cancel = RegExp(
+  r'^(?:no|nope|n|cancel|stop|never ?mind|forget it|hayır|hayir|iptal|vazgeç|vazgec|dur|boşver|bosver)$',
+);
 final _undo = RegExp(
   r'^(?:undo|undo (?:it|that|this|the last (?:one|change|edit|step))|revert(?: it| that| this| the last (?:one|change|edit))?|roll ?back(?: it| that| this| the last (?:one|change|edit))?|take (?:it|that) back|put it back|go back|restore it|undo the (?:change|edit)|geri al|geri alın|geri al lütfen|iptal et ve geri al|eski haline (?:getir|döndür|dondur)|geri döndür|geri dondur)$',
 );

@@ -32,7 +32,8 @@ const replyTr = <String, String>{
   'look-alike pictures': 'benzer görüntüler',
   'faces': 'yüzler',
   'pictures': 'görüntüler',
-  'titles, tags, metadata, transcripts and text in picture': 'başlıklar, etiketler, üst veri, transkriptler ve görüntüdeki metin',
+  'titles, tags, metadata, transcripts and text in picture':
+      'başlıklar, etiketler, üst veri, transkriptler ve görüntüdeki metin',
   'transcripts': 'transkriptler',
   'text in picture': 'görüntüdeki metin',
   'the library': 'kütüphane',
@@ -60,7 +61,8 @@ const replyTr = <String, String>{
   'Unselect': 'Seçimi kaldır',
   'Play from {{time}}': '{{time}} anından oynat',
   'Nothing matched all of that.': 'Bunların hepsine uyan bir şey bulunamadı.',
-  '{{n}} results came close but not with every filter. Remove one to see them:': '{{n}} sonuç yaklaştı ama her filtreye uymadı. Görmek için birini kaldırın:',
+  '{{n}} results came close but not with every filter. Remove one to see them:':
+      '{{n}} sonuç yaklaştı ama her filtreye uymadı. Görmek için birini kaldırın:',
   'Try other words, or remove a part of the request.': 'Başka kelimeler deneyin ya da isteğin bir kısmını kaldırın.',
   'Without {{what}}': '{{what}} olmadan',
   'I could not find anything to search for in that. Describe what is in the picture, who is in it, what is said or written, or the format. You can also act on results, like “tag these as archive”.': 'Bunda aranacak bir şey bulamadım. Görüntüde ne olduğunu, kimin olduğunu, ne söylendiğini ya da yazdığını veya formatı anlatın. Sonuçlar üzerinde işlem de yapabilirsiniz, örneğin “bunları \'arşiv\' olarak etiketle”.',
@@ -129,15 +131,19 @@ const replyTr = <String, String>{
   'Export and share {{n}} clips': '{{n}} klibi dışa aktar ve paylaş',
   'The clip is ready to share.': 'Klip paylaşıma hazır.',
   '{{n}} clips are ready to share.': '{{n}} klip paylaşıma hazır.',
-  'Rendering the clip in the background. Its link appears here when it is ready.': 'Klip arka planda işleniyor. Hazır olduğunda bağlantısı burada görünür.',
-  'Rendering {{n}} clips in the background. Each link appears here when its clip is ready.': '{{n}} klip arka planda işleniyor. Her klip hazır olduğunda bağlantısı burada görünür.',
+  'Rendering the clip in the background. Its link appears here when it is ready.':
+      'Klip arka planda işleniyor. Hazır olduğunda bağlantısı burada görünür.',
+  'Rendering {{n}} clips in the background. Each link appears here when its clip is ready.':
+      '{{n}} klip arka planda işleniyor. Her klip hazır olduğunda bağlantısı burada görünür.',
   'Rendering, then making the link': 'İşleniyor, ardından bağlantı oluşturulacak',
-  'The page was reloaded before the link was made. Share the clip from its own menu when it is ready.': 'Bağlantı oluşturulmadan sayfa yenilendi. Klip hazır olduğunda kendi menüsünden paylaşın.',
+  'The page was reloaded before the link was made. Share the clip from its own menu when it is ready.':
+      'Bağlantı oluşturulmadan sayfa yenilendi. Klip hazır olduğunda kendi menüsünden paylaşın.',
   'The link could not be made.': 'Bağlantı oluşturulamadı.',
   'Copy link': 'Bağlantıyı kopyala',
   'Link copied': 'Bağlantı kopyalandı',
   'Manage link': 'Bağlantıyı yönet',
-  'It renders in the background. You can keep working; a notification says when it is ready.': 'Arka planda işlenir. Çalışmaya devam edebilirsiniz; hazır olduğunda bildirim gelir.',
+  'It renders in the background. You can keep working; a notification says when it is ready.':
+      'Arka planda işlenir. Çalışmaya devam edebilirsiniz; hazır olduğunda bildirim gelir.',
   'The download starts when the file is rendered.': 'Dosya işlendiğinde indirme başlar.',
   'Rotate left': 'Sola döndür',
   'Rotate right': 'Sağa döndür',
@@ -186,10 +192,12 @@ const replyTr = <String, String>{
   'Undo': 'Geri al',
   'See exports': 'Dışa aktarımlar',
   'Open the asset': 'Medyayı aç',
-  'Nothing to act on. Select results, open one, or search first.': 'İşlem yapılacak bir şey yok. Sonuç seçin, birini açın ya da önce arayın.',
+  'Nothing to act on. Select results, open one, or search first.':
+      'İşlem yapılacak bir şey yok. Sonuç seçin, birini açın ya da önce arayın.',
   'Add a tag first.': 'Önce bir etiket ekleyin.',
   'Checking ratings…': 'Puanlama kontrol ediliyor…',
-  'Ratings are off in this project. Turn them on in Manage → Metadata.': 'Bu projede puanlama kapalı. Yönet → Üst veri bölümünden açın.',
+  'Ratings are off in this project. Turn them on in Manage → Metadata.':
+      'Bu projede puanlama kapalı. Yönet → Üst veri bölümünden açın.',
   'Finding the moments…': 'Anlar bulunuyor…',
   'Not found in these results.': 'Bu sonuçlarda bulunamadı.',
   'Set the time first.': 'Önce zamanı girin.',
@@ -205,16 +213,21 @@ const replyTr = <String, String>{
   'Added {{n}} markers to {{what}}.': '{{n}} işaretçi eklendi: {{what}}.',
   'Added a trim to {{what}}.': 'Kesit eklendi: {{what}}.',
   'Added {{n}} trims to {{what}}.': '{{n}} kesit eklendi: {{what}}.',
-  'Rendering {{n}} clips in the background. The download starts when each is ready.': '{{n}} klip arka planda işleniyor. Her biri hazır olduğunda indirme başlar.',
-  'Rendering {{n}} clips in the background. Each appears next to its source when it is ready.': '{{n}} klip arka planda işleniyor. Her biri hazır olduğunda kaynağının yanında görünür.',
+  'Rendering {{n}} clips in the background. The download starts when each is ready.':
+      '{{n}} klip arka planda işleniyor. Her biri hazır olduğunda indirme başlar.',
+  'Rendering {{n}} clips in the background. Each appears next to its source when it is ready.':
+      '{{n}} klip arka planda işleniyor. Her biri hazır olduğunda kaynağının yanında görünür.',
   'Downloading {{n}} clips.': '{{n}} klip indiriliyor.',
-  'Rendering the clip in the background. The download starts when it is ready.': 'Klip arka planda işleniyor. Hazır olduğunda indirme başlar.',
-  'Rendering the clip in the background. It appears next to {{what}} when it is ready.': 'Klip arka planda işleniyor. Hazır olduğunda şunun yanında görünür: {{what}}.',
+  'Rendering the clip in the background. The download starts when it is ready.':
+      'Klip arka planda işleniyor. Hazır olduğunda indirme başlar.',
+  'Rendering the clip in the background. It appears next to {{what}} when it is ready.':
+      'Klip arka planda işleniyor. Hazır olduğunda şunun yanında görünür: {{what}}.',
   'its source': 'kaynağı',
   'Downloading the clip.': 'Klip indiriliyor.',
   'Rated {{what}} {{n}} of 5.': '{{what}} 5 üzerinden {{n}} puanlandı.',
   'Cleared the rating of {{what}}.': 'Puan kaldırıldı: {{what}}.',
-  'Saving {{n}} edited copies next to the originals. The originals are unchanged.': '{{n}} düzenlenmiş kopya asıllarının yanına kaydediliyor. Asıllar değişmez.',
+  'Saving {{n}} edited copies next to the originals. The originals are unchanged.':
+      '{{n}} düzenlenmiş kopya asıllarının yanına kaydediliyor. Asıllar değişmez.',
   '{{n}} failed: {{why}}': '{{n}} başarısız: {{why}}',
   '{{n}} skipped ({{why}}).': '{{n}} atlandı ({{why}}).',
   'already tagged': 'zaten etiketli',

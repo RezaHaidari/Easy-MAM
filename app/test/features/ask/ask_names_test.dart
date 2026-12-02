@@ -48,7 +48,10 @@ void main() {
       expect(sourceTitle(file), 'Trump Warns Iran');
       expect(sourceTitle('interview_city_hall (1080p).mov'), 'Interview City Hall');
       expect(sourceTitle('Final cut v2.mxf'), 'Final cut v2');
-      expect(sourceTitle('A very long documentary title that just keeps going and going.mp4').length, lessThanOrEqualTo(40));
+      expect(
+        sourceTitle('A very long documentary title that just keeps going and going.mp4').length,
+        lessThanOrEqualTo(40),
+      );
     });
     test('names the clip by the source and who is in it, with the plain title and range always offered', () {
       final names = clipNames(

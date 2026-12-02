@@ -12,7 +12,6 @@ import '../../ai/ai_run.dart';
 import '../../ai/ai_ui.dart' show AiMark;
 import '../../../platform/local_ai.dart' show SummaryType;
 import '../../ai/logic/text.dart' show bulletLines;
-import '../../cloud/cloud_results.dart' show CloudPicture;
 import '../ask_assist.dart';
 import '../ask_state.dart';
 import '../logic/act.dart';
@@ -24,6 +23,7 @@ import '../logic/run.dart';
 import '../logic/topics.dart';
 import 'action_card.dart' show assetTypeName, clock;
 import 'ask_kit.dart';
+import 'results.dart' show AskThumb;
 import 'turn.dart' show CardScope;
 
 /// Work's answers from the clips' own words (`AssistCard`): a summary, a translation, tag / title
@@ -83,7 +83,8 @@ class _AssistCardState extends ConsumerState<AssistCard> {
     );
     final hits = resolved.hits.take(maxClips).toList();
     final choices = <(TargetChoice, String)>[
-      if (widget.scope.selected.isNotEmpty) (TargetChoice.selected, say('Selected ({{n}})', {'n': widget.scope.selected.length})),
+      if (widget.scope.selected.isNotEmpty)
+        (TargetChoice.selected, say('Selected ({{n}})', {'n': widget.scope.selected.length})),
       if (widget.scope.open != null) (TargetChoice.open, say('Open one')),
       if (widget.results.isNotEmpty) (TargetChoice.results, say('All results ({{n}})', {'n': widget.results.length})),
     ];
@@ -91,7 +92,12 @@ class _AssistCardState extends ConsumerState<AssistCard> {
     final texts = hits.isEmpty ? null : ref.watch(clipTextsProvider([for (final h in hits) h.asset.id]));
     void play(AskHit hit, double at) => ref
         .read(findSessionProvider.notifier)
-        .setOpen('${widget.sourceTurn ?? widget.turn.id}:${hit.asset.id}', hit.copyWith(at: at), widget.turn.query, time: at);
+        .setOpen(
+          '${widget.sourceTurn ?? widget.turn.id}:${hit.asset.id}',
+          hit.copyWith(at: at),
+          widget.turn.query,
+          time: at,
+        );
     void saved(String text) => ref
         .read(askTopicsProvider.notifier)
         .setOutcome(
@@ -103,7 +109,10 @@ class _AssistCardState extends ConsumerState<AssistCard> {
 
     Widget content;
     if (hits.isEmpty) {
-      content = Text(say('Nothing to read. Search first, pick results, or open one.'), style: askText(MamType.sm, color: c.fgMuted));
+      content = Text(
+        say('Nothing to read. Search first, pick results, or open one.'),
+        style: askText(MamType.sm, color: c.fgMuted),
+      );
     } else if (texts == null || (texts.isLoading && !texts.hasValue)) {
       content = SpinLine(say('Reading what is said and written in them…'));
     } else if (texts.hasError && !texts.hasValue) {
@@ -140,14 +149,18 @@ class _AssistCardState extends ConsumerState<AssistCard> {
             color: c.surface1,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: c.line),
-            boxShadow: const [BoxShadow(color: Color(0x80000000), offset: Offset(0, 6), blurRadius: 24, spreadRadius: -14)],
+            boxShadow: const [
+              BoxShadow(color: Color(0x80000000), offset: Offset(0, 6), blurRadius: 24, spreadRadius: -14),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: c.line)),
+                ),
                 child: Row(
                   children: [
                     Container(
@@ -173,7 +186,10 @@ class _AssistCardState extends ConsumerState<AssistCard> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(_titleOf(say, a), style: askText(MamType.sm, weight: FontWeight.w600, color: c.fg)),
+                          Text(
+                            _titleOf(say, a),
+                            style: askText(MamType.sm, weight: FontWeight.w600, color: c.fg),
+                          ),
                           Text(
                             hits.isEmpty
                                 ? say('No results to read')
@@ -205,7 +221,11 @@ class _AssistCardState extends ConsumerState<AssistCard> {
                         children: [
                           Text(say('For'), style: askText(MamType.xs, color: c.fgFaint)),
                           for (final (value, label) in choices)
-                            AskPill(label: label, on: resolved.choice == value, onTap: () => setState(() => _choice = value)),
+                            AskPill(
+                              label: label,
+                              on: resolved.choice == value,
+                              onTap: () => setState(() => _choice = value),
+                            ),
                         ],
                       ),
                       const SizedBox(height: 12),
@@ -225,7 +245,9 @@ class _AssistCardState extends ConsumerState<AssistCard> {
                     children: [
                       Icon(LucideIcons.checkCircle2, size: 14, color: c.ready),
                       const SizedBox(width: 8),
-                      Expanded(child: Text(widget.turn.outcome!.text, style: askText(MamType.xs, color: c.fgMuted))),
+                      Expanded(
+                        child: Text(widget.turn.outcome!.text, style: askText(MamType.xs, color: c.fgMuted)),
+                      ),
                     ],
                   ),
                 ),
@@ -238,12 +260,14 @@ class _AssistCardState extends ConsumerState<AssistCard> {
 
   String _titleOf(Say say, CommandAction a) => switch (a) {
     SummarizeAction() => say('Summary'),
-    TranslateAction(:final to) => to != null ? say('Translate into {{lang}}', {'lang': languageName(to)}) : say('Translate'),
-    SuggestAction(:final what) => what == SuggestWhat.tags
-        ? say('Tag ideas')
-        : what == SuggestWhat.title
-        ? say('Name ideas')
-        : say('A description'),
+    TranslateAction(:final to) =>
+      to != null ? say('Translate into {{lang}}', {'lang': languageName(to)}) : say('Translate'),
+    SuggestAction(:final what) =>
+      what == SuggestWhat.tags
+          ? say('Tag ideas')
+          : what == SuggestWhat.title
+          ? say('Name ideas')
+          : say('A description'),
     ChaptersAction(:final key) => key ? say('Key moments') : say('Chapters'),
     _ => '',
   };
@@ -296,7 +320,9 @@ class _Lines extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                 ],
-                Expanded(child: Text(l.text, style: askText(MamType.sm, color: c.fg.withValues(alpha: 0.9)))),
+                Expanded(
+                  child: Text(l.text, style: askText(MamType.sm, color: c.fg.withValues(alpha: 0.9))),
+                ),
               ],
             ),
           ),
@@ -320,8 +346,11 @@ class _ClipHead extends StatelessWidget {
           height: 24,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(color: c.mediaBg, borderRadius: BorderRadius.circular(4)),
-          foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(4), border: Border.all(color: c.line)),
-          child: CloudPicture(asset: clip.asset, fit: BoxFit.cover, width: 80),
+          foregroundDecoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: c.line),
+          ),
+          child: AskThumb(asset: clip.asset, fit: BoxFit.cover, width: 80, iconSize: 12),
         ),
         const SizedBox(width: 8),
         Expanded(
@@ -406,7 +435,10 @@ class _SummaryState extends ConsumerState<_Summary> {
                       children: [
                         const AiMark(),
                         const SizedBox(width: 6),
-                        Text(say('Summary'), style: askText(MamType.xs2, weight: FontWeight.w500, color: c.fgMuted)),
+                        Text(
+                          say('Summary'),
+                          style: askText(MamType.xs2, weight: FontWeight.w500, color: c.fgMuted),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 4),
@@ -430,7 +462,10 @@ class _SummaryState extends ConsumerState<_Summary> {
                 Text(instant.text, style: askText(MamType.sm, color: c.fg.withValues(alpha: 0.9))),
                 const SizedBox(height: 12),
               ],
-              Text(say('Key lines'), style: askText(MamType.xs2, weight: FontWeight.w500, color: c.fgFaint)),
+              Text(
+                say('Key lines'),
+                style: askText(MamType.xs2, weight: FontWeight.w500, color: c.fgFaint),
+              ),
               const SizedBox(height: 4),
               _Lines(
                 ctx: widget.ctx,
@@ -444,7 +479,9 @@ class _SummaryState extends ConsumerState<_Summary> {
                 _Lines(
                   ctx: widget.ctx,
                   clip: x,
-                  lines: [for (final m in instantSummary(x, 2).moments) TimedLine(text: m.text, start: m.start, end: m.end)],
+                  lines: [
+                    for (final m in instantSummary(x, 2).moments) TimedLine(text: m.text, start: m.start, end: m.end),
+                  ],
                 ),
                 const SizedBox(height: 10),
               ],
@@ -541,7 +578,10 @@ class _TranslationState extends ConsumerState<_Translation> {
       final String from = await _clipLanguage(ai, clip);
       if (from.split('-').first == to.split('-').first) return (from: from, lines: null);
       if (source.length == 1) {
-        return (from: from, lines: [TimedLine(text: await ai.translate(source.first.text, from, to), start: 0, end: 0)]);
+        return (
+          from: from,
+          lines: [TimedLine(text: await ai.translate(source.first.text, from, to), start: 0, end: 0)],
+        );
       }
       final out = [for (final l in source) TimedLine(text: l.text, start: l.start, end: l.end)];
       await ai.translateMany<int>(
@@ -562,7 +602,10 @@ class _TranslationState extends ConsumerState<_Translation> {
         final data = snap.requireData;
         final lines = data.lines;
         if (lines == null) {
-          return Text(say('It is already in {{lang}}.', {'lang': languageName(to)}), style: askText(MamType.sm, color: c.fgMuted));
+          return Text(
+            say('It is already in {{lang}}.', {'lang': languageName(to)}),
+            style: askText(MamType.sm, color: c.fgMuted),
+          );
         }
         final timed = what == TranslateWhat.transcript || what == TranslateWhat.ocr;
         return Column(
@@ -620,7 +663,9 @@ class _TranslationState extends ConsumerState<_Translation> {
                         ]),
                       );
                       widget.ctx.saved(
-                        what == TranslateWhat.title ? say('Renamed to the translation.') : say('Saved the translated description.'),
+                        what == TranslateWhat.title
+                            ? say('Renamed to the translation.')
+                            : say('Saved the translated description.'),
                       );
                     },
                   ),
@@ -659,12 +704,14 @@ class _TagIdeasState extends ConsumerState<_TagIdeas> {
     final withWords = widget.clips.where(hasWords).toList();
     final ai = ref.read(aiRunProvider);
     final model = ready
-        ? _job.run(() async => {
-            for (final x in withWords.take(6))
-              x.asset.id: await ai
-                  .suggestTags(x.source, from: await _clipLanguage(ai, x), existing: x.tags)
-                  .catchError((Object _) => <String>[]),
-          })
+        ? _job.run(
+            () async => {
+              for (final x in withWords.take(6))
+                x.asset.id: await ai
+                    .suggestTags(x.source, from: await _clipLanguage(ai, x), existing: x.tags)
+                    .catchError((Object _) => <String>[]),
+            },
+          )
         : null;
     return FutureBuilder(
       future: model,
@@ -672,7 +719,10 @@ class _TagIdeasState extends ConsumerState<_TagIdeas> {
         final fromModel = snap.data ?? const <int, List<String>>{};
         List<String> ideas(ClipText x) {
           final have = {for (final t in x.tags) t.toLowerCase()};
-          final ai = [for (final t in fromModel[x.asset.id] ?? const <String>[]) if (!have.contains(t.toLowerCase())) t];
+          final ai = [
+            for (final t in fromModel[x.asset.id] ?? const <String>[])
+              if (!have.contains(t.toLowerCase())) t,
+          ];
           final out = <String, String>{};
           for (final t in [...ai, ...instantTags(x)]) {
             out.putIfAbsent(t.toLowerCase(), () => t);
@@ -682,7 +732,14 @@ class _TagIdeasState extends ConsumerState<_TagIdeas> {
 
         String key(ClipText x, String tag) => '${x.asset.id}:${tag.toLowerCase()}';
         final chosen = [
-          for (final x in withWords) (asset: x.asset, tags: [for (final t in ideas(x)) if (!_off.contains(key(x, t))) t]),
+          for (final x in withWords)
+            (
+              asset: x.asset,
+              tags: [
+                for (final t in ideas(x))
+                  if (!_off.contains(key(x, t))) t,
+              ],
+            ),
         ];
         final count = chosen.fold<int>(0, (n, x) => n + x.tags.length);
         return Column(
@@ -707,7 +764,10 @@ class _TagIdeasState extends ConsumerState<_TagIdeas> {
                         on: !_off.contains(key(x, t)),
                         strike: _off.contains(key(x, t)),
                         trailing: (fromModel[x.asset.id] ?? const []).contains(t)
-                            ? Padding(padding: const EdgeInsets.only(left: 4), child: Icon(LucideIcons.sparkles, size: 10, color: c.accent))
+                            ? Padding(
+                                padding: const EdgeInsets.only(left: 4),
+                                child: Icon(LucideIcons.sparkles, size: 10, color: c.accent),
+                              )
                             : null,
                         onTap: () => setState(() {
                           if (!_off.remove(key(x, t))) _off.add(key(x, t));
@@ -732,7 +792,11 @@ class _TagIdeasState extends ConsumerState<_TagIdeas> {
                       ? null
                       : () {
                           unawaited(addTagsEach(context, ref, chosen));
-                          widget.ctx.saved(count == 1 ? say('Added 1 tag.') : say('Added {{n}} tags. The notification has Undo.', {'n': count}));
+                          widget.ctx.saved(
+                            count == 1
+                                ? say('Added 1 tag.')
+                                : say('Added {{n}} tags. The notification has Undo.', {'n': count}),
+                          );
                         },
                 ),
                 Text(say('Click a tag to leave it out.'), style: askText(MamType.xs2, color: c.fgFaint)),
@@ -771,19 +835,21 @@ class _WriteIdeasState extends ConsumerState<_WriteIdeas> {
     final withWords = widget.clips.where(hasWords).take(8).toList();
     final ai = ref.read(aiRunProvider);
     final model = ready
-        ? _job.run(() async => {
-            for (final x in withWords)
-              x.asset.id: await () async {
-                final from = await _clipLanguage(ai, x);
-                try {
-                  return title
-                      ? await ai.suggestTitles(x.source, from: from, useModel: true)
-                      : [await ai.suggestDescription(x.source, from: from)].where((s) => s.isNotEmpty).toList();
-                } catch (_) {
-                  return <String>[];
-                }
-              }(),
-          })
+        ? _job.run(
+            () async => {
+              for (final x in withWords)
+                x.asset.id: await () async {
+                  final from = await _clipLanguage(ai, x);
+                  try {
+                    return title
+                        ? await ai.suggestTitles(x.source, from: from, useModel: true)
+                        : [await ai.suggestDescription(x.source, from: from)].where((s) => s.isNotEmpty).toList();
+                  } catch (_) {
+                    return <String>[];
+                  }
+                }(),
+            },
+          )
         : null;
     return FutureBuilder(
       future: model,
@@ -822,18 +888,29 @@ class _WriteIdeasState extends ConsumerState<_WriteIdeas> {
                           decoration: BoxDecoration(
                             color: on ? c.accent.withValues(alpha: 0.06) : null,
                             borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: on ? c.accent.withValues(alpha: 0.5) : (hover ? c.lineStrong : c.line)),
+                            border: Border.all(
+                              color: on ? c.accent.withValues(alpha: 0.5) : (hover ? c.lineStrong : c.line),
+                            ),
                           ),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Padding(
                                 padding: const EdgeInsets.only(top: 3),
-                                child: Icon(on ? Icons.radio_button_checked : Icons.radio_button_unchecked, size: 14, color: on ? c.accent : c.fgFaint),
+                                child: Icon(
+                                  on ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                                  size: 14,
+                                  color: on ? c.accent : c.fgFaint,
+                                ),
                               ),
                               const SizedBox(width: 8),
-                              Expanded(child: Text(o, style: askText(MamType.sm, color: c.fg))),
-                              if ((fromModel[x.asset.id] ?? const []).contains(o)) ...[const SizedBox(width: 6), const AiMark()],
+                              Expanded(
+                                child: Text(o, style: askText(MamType.sm, color: c.fg)),
+                              ),
+                              if ((fromModel[x.asset.id] ?? const []).contains(o)) ...[
+                                const SizedBox(width: 6),
+                                const AiMark(),
+                              ],
                             ],
                           ),
                         );
@@ -858,7 +935,8 @@ class _WriteIdeasState extends ConsumerState<_WriteIdeas> {
                     : () {
                         unawaited(
                           writeEach(context, ref, [
-                            for (final x in list) (asset: x.asset, name: title ? x.value : null, description: title ? null : x.value),
+                            for (final x in list)
+                              (asset: x.asset, name: title ? x.value : null, description: title ? null : x.value),
                           ]),
                         );
                         widget.ctx.saved(
@@ -899,16 +977,28 @@ class _ChaptersState extends ConsumerState<_Chapters> {
     final c = context.mam;
     final say = widget.ctx.say;
     final timed = widget.clips
-        .where((x) => (x.asset.kind == CloudMediaKind.video || x.asset.kind == CloudMediaKind.audio) && x.lines.length >= 3)
+        .where(
+          (x) => (x.asset.kind == CloudMediaKind.video || x.asset.kind == CloudMediaKind.audio) && x.lines.length >= 3,
+        )
         .take(10)
         .toList();
     if (timed.isEmpty) {
-      return Text(say('Markers need a video or sound with speech or text in it.'), style: askText(MamType.sm, color: c.fgMuted));
+      return Text(
+        say('Markers need a video or sound with speech or text in it.'),
+        style: askText(MamType.sm, color: c.fgMuted),
+      );
     }
     String key(ClipText x, TimedLine p) => '${x.asset.id}:${p.start}';
     final points = [for (final x in timed) (clip: x, points: chapterPoints(x, widget.keyMoments))];
     final chosen = [
-      for (final x in points) (asset: x.clip.asset, points: [for (final p in x.points) if (!_off.contains(key(x.clip, p))) p]),
+      for (final x in points)
+        (
+          asset: x.clip.asset,
+          points: [
+            for (final p in x.points)
+              if (!_off.contains(key(x.clip, p))) p,
+          ],
+        ),
     ];
     final count = chosen.fold<int>(0, (n, x) => n + x.points.length);
     return Column(
@@ -949,10 +1039,15 @@ class _ChaptersState extends ConsumerState<_Chapters> {
                   const SizedBox(width: 8),
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: PlayChip(label: clock(p.start), onTap: () => widget.ctx.play(widget.ctx.hitOf(x.clip), p.start)),
+                    child: PlayChip(
+                      label: clock(p.start),
+                      onTap: () => widget.ctx.play(widget.ctx.hitOf(x.clip), p.start),
+                    ),
                   ),
                   const SizedBox(width: 8),
-                  Expanded(child: Text(p.text, style: askText(MamType.sm, color: c.fg.withValues(alpha: 0.9)))),
+                  Expanded(
+                    child: Text(p.text, style: askText(MamType.sm, color: c.fg.withValues(alpha: 0.9))),
+                  ),
                 ],
               ),
             ),

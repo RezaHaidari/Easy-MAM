@@ -106,7 +106,10 @@ class _AskPageState extends ConsumerState<AskPage> {
 
   List<AskTopic> _topics(AskTopicsState s) {
     final project = ref.watch(cloudAccountProvider.select((a) => a.project?.id ?? 0));
-    return [for (final t in s.topics) if (t.project == project) t];
+    return [
+      for (final t in s.topics)
+        if (t.project == project) t,
+    ];
   }
 
   void _open(String? id) {
@@ -123,7 +126,13 @@ class _AskPageState extends ConsumerState<AskPage> {
 
   void _toEnd() => WidgetsBinding.instance.addPostFrameCallback((_) {
     if (_scroll.hasClients) {
-      unawaited(_scroll.animateTo(_scroll.position.maxScrollExtent, duration: const Duration(milliseconds: 250), curve: Curves.easeOut));
+      unawaited(
+        _scroll.animateTo(
+          _scroll.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+        ),
+      );
     }
   });
 
@@ -176,7 +185,8 @@ class _AskPageState extends ConsumerState<AskPage> {
     );
     if (!mounted) return;
     if (problem != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${context.l10n.askCannotSearchFile} $problem')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('${context.l10n.askCannotSearchFile} $problem')));
       return;
     }
     await _send('', attached: f);
@@ -193,13 +203,15 @@ class _AskPageState extends ConsumerState<AskPage> {
       _scrollTo(lastAction.joins ?? lastAction.id);
       return true;
     }
-    final card = topic.turns.reversed.where(
-      (u) =>
-          u.command != null &&
-          (reply == CardOp.undo
-              ? u.outcome?.status == OutcomeStatus.done || u.outcome?.status == OutcomeStatus.partial
-              : u.outcome == null),
-    ).firstOrNull;
+    final card = topic.turns.reversed
+        .where(
+          (u) =>
+              u.command != null &&
+              (reply == CardOp.undo
+                  ? u.outcome?.status == OutcomeStatus.done || u.outcome?.status == OutcomeStatus.partial
+                  : u.outcome == null),
+        )
+        .firstOrNull;
     if (card == null) return false;
     ref.read(cardBusProvider.notifier).send(card.id, reply);
     _scrollTo(card.id);
@@ -221,7 +233,8 @@ class _AskPageState extends ConsumerState<AskPage> {
     AskMedia? media;
     if (attached != null) {
       final kind = mediaKind(attached.name, mimeType: attached.mimeType)!;
-      final ref36 = '${DateTime.now().millisecondsSinceEpoch.toRadixString(36)}${math.Random().nextInt(1 << 20).toRadixString(36)}';
+      final ref36 =
+          '${DateTime.now().millisecondsSinceEpoch.toRadixString(36)}${math.Random().nextInt(1 << 20).toRadixString(36)}';
       rememberFile(ref36, attached.path);
       media = AskMedia(
         ref: ref36,
@@ -238,7 +251,9 @@ class _AskPageState extends ConsumerState<AskPage> {
     // Another language than English or Turkish: read through an English translation (on-device).
     final understood = media == null && !exact ? await understandRequest(text, ai: ai, people: people) : null;
     final reading = understood?.english ?? text;
-    final translated = understood?.english != null ? Translated(from: understood!.lang, text: understood.english!) : null;
+    final translated = understood?.english != null
+        ? Translated(from: understood!.lang, text: understood.english!)
+        : null;
     final last = current?.turns.lastOrNull;
     final working = _working();
     // An action: "tag these as …", "mark 1:20 as goal", "find … and cut where they say …".
@@ -258,8 +273,12 @@ class _AskPageState extends ConsumerState<AskPage> {
     var unsure = false;
     if (command == null && mode == FindMode.work && media == null && !exact) {
       if (await ai.modelReady()) {
-        final found = await readWorkWithModel(reading, ai: ai, people: people, context: _screenContext(current, working))
-            .catchError((Object _) => null);
+        final found = await readWorkWithModel(
+          reading,
+          ai: ai,
+          people: people,
+          context: _screenContext(current, working),
+        ).catchError((Object _) => null);
         if (found?.reply != null && current != null && _answerCard(found!.reply!, current)) return;
         // Read again in context, so a picture change still joins the card above.
         final again = found?.command != null ? readInWork(found!.rewrite, people: people, last: last) : null;
@@ -298,7 +317,8 @@ class _AskPageState extends ConsumerState<AskPage> {
           translated: translated,
           command: command,
           source: search != null ? null : previous?.id,
-          scope: joinedScope ??
+          scope:
+              joinedScope ??
               TurnScope(
                 selected: [for (final h in scope.selected) '${h.asset.id}'],
                 open: scope.open == null ? null : (id: '${scope.open!.hit.asset.id}', time: scope.open!.time),
@@ -375,7 +395,9 @@ class _AskPageState extends ConsumerState<AskPage> {
     final topics = ref.read(askTopicsProvider);
     final topic = topics.byId(_route.uri.queryParameters['topic']);
     final lastSearch = topic?.turns.reversed.where((u) => !isEmptyAsk(u.query) && u.query.media == null).firstOrNull;
-    final hits = lastSearch == null ? const <AskHit>[] : (ref.read(askAnswerProvider(lastSearch.query)).value?.hits ?? const <AskHit>[]);
+    final hits = lastSearch == null
+        ? const <AskHit>[]
+        : (ref.read(askAnswerProvider(lastSearch.query)).value?.hits ?? const <AskHit>[]);
     return workingSetOf(ref.read(findSessionProvider), hits);
   }
 
@@ -467,7 +489,10 @@ class _AskPageState extends ConsumerState<AskPage> {
     final content = !conversation
         ? AskStart(
             mode: mode,
-            person: people.where((p) => p.name?.isNotEmpty ?? false).map((p) => (id: p.id, name: p.name!, thumbnailFaceId: p.thumbnailFaceId)).firstOrNull,
+            person: people
+                .where((p) => p.name?.isNotEmpty ?? false)
+                .map((p) => (id: p.id, name: p.name!, thumbnailFaceId: p.thumbnailFaceId))
+                .firstOrNull,
             onPick: (text) => unawaited(_send(text)),
             onDraft: (text) => ref.read(composerDraftProvider.notifier).put(text),
             composer: AskComposer(
@@ -509,7 +534,9 @@ class _AskPageState extends ConsumerState<AskPage> {
           Container(
             height: 48,
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: c.line)),
+            ),
             child: Row(
               children: [
                 const FindTabs(compact: true),
@@ -598,7 +625,10 @@ class _AskPageState extends ConsumerState<AskPage> {
                         children: [
                           Icon(LucideIcons.paperclip, size: 24, color: c.accent),
                           const SizedBox(height: 8),
-                          Text(l10n.askDropToSearch, style: askText(MamType.md, weight: FontWeight.w600, color: c.fg)),
+                          Text(
+                            l10n.askDropToSearch,
+                            style: askText(MamType.md, weight: FontWeight.w600, color: c.fg),
+                          ),
                           const SizedBox(height: 8),
                           Text(l10n.askDropHint, style: askText(MamType.sm, color: c.fgMuted)),
                         ],
@@ -633,20 +663,20 @@ class _AskPageState extends ConsumerState<AskPage> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (!phone)
-                TopicList(
-                  topics: topics,
-                  active: topic?.id,
-                  blank: !conversation,
-                  onOpen: _open,
-                ),
+              if (!phone) TopicList(topics: topics, active: topic?.id, blank: !conversation, onOpen: _open),
               Expanded(child: main),
               if (side != null && wide)
-                SizedBox(width: selection != null ? 400 : (MediaQuery.sizeOf(context).width >= 1280 ? 560 : 480), child: side),
+                SizedBox(
+                  width: selection != null ? 400 : (MediaQuery.sizeOf(context).width >= 1280 ? 560 : 480),
+                  child: side,
+                ),
             ],
           ),
           // Below 1024 px the panel takes the whole page.
-          if (side != null && !wide) Positioned.fill(child: ColoredBox(color: c.surface0, child: side)),
+          if (side != null && !wide)
+            Positioned.fill(
+              child: ColoredBox(color: c.surface0, child: side),
+            ),
         ],
       ),
     );

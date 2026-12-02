@@ -211,7 +211,12 @@ Future<List<PlanItem>> planCommand(
             found = const [];
           }
           if (found.isEmpty) return PlanItem(hit: hit, problem: PlanProblem.noMoments);
-          if (a is MarkerAction) return PlanItem(hit: hit, points: [for (final m in found) m.copyWith(end: m.start)]);
+          if (a is MarkerAction) {
+            return PlanItem(
+              hit: hit,
+              points: [for (final m in found) m.copyWith(end: m.start)],
+            );
+          }
           final limit = duration > 0 ? duration : double.infinity;
           return PlanItem(
             hit: hit,
@@ -227,12 +232,18 @@ Future<List<PlanItem>> planCommand(
         if (a is MarkerAction) {
           final at = a.at != null ? secondsOf(a.at!, fps, at0) : at0;
           if (at == null) return PlanItem(hit: hit, problem: PlanProblem.needsTime);
-          return PlanItem(hit: hit, points: [Moment(start: at, end: at)]);
+          return PlanItem(
+            hit: hit,
+            points: [Moment(start: at, end: at)],
+          );
         }
         final span = a is TrimAction ? a.span : (a as CutAction).span;
         final r = span != null ? rangeOf(span, duration, fps, at0) : null;
         if (r == null || r.end - r.start < 0.04) return PlanItem(hit: hit, problem: PlanProblem.needsTime);
-        return PlanItem(hit: hit, ranges: [Moment(start: r.start, end: r.end)]);
+        return PlanItem(
+          hit: hit,
+          ranges: [Moment(start: r.start, end: r.end)],
+        );
       }(),
   ]);
 }

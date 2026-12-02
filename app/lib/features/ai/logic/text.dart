@@ -124,8 +124,7 @@ Future<String> translateProtected(List<Piece> pieces, Future<String> Function(St
 final _notWord = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
 
 /// Lower case without accents or Turkish dotless/dotted i differences, for comparisons.
-String foldText(String text) =>
-    stripNfkd(lowerTr(text).replaceAll('ı', 'i')).replaceAll(_notWord, ' ').trim();
+String foldText(String text) => stripNfkd(lowerTr(text).replaceAll('ı', 'i')).replaceAll(_notWord, ' ').trim();
 
 /// True when [value] is grounded in [source]: every word of three letters or more appears in it
 /// (as a word or the start of one, so "election" matches "elections" and Turkish endings).

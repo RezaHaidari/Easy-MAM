@@ -147,7 +147,22 @@ double? firstMoment(List<Evidence> evidence) {
   return null;
 }
 
-const _stop = {'the', 'and', 'with', 'from', 'that', 'this', 'into', 'over', 'under', 'about', 'near', 'some', 'someone', 'something'};
+const _stop = {
+  'the',
+  'and',
+  'with',
+  'from',
+  'that',
+  'this',
+  'into',
+  'over',
+  'under',
+  'about',
+  'near',
+  'some',
+  'someone',
+  'something',
+};
 final _nonWord = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
 
 /// Words worth looking for in titles, descriptions and tags.

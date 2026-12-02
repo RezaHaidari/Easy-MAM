@@ -91,7 +91,12 @@ Slot? findSlot(String text, int caret, {List<AskPerson> people = const []}) {
           fragment: fragment,
           from: at,
           to: caret,
-          command: tagged!.copyWith(action: TagAction([for (final t in tags) if (t != _probe) t])),
+          command: tagged!.copyWith(
+            action: TagAction([
+              for (final t in tags)
+                if (t != _probe) t,
+            ]),
+          ),
           quoted: quoted,
         );
       case UntagAction(:final tags) when tags.contains(_probe):
@@ -100,7 +105,12 @@ Slot? findSlot(String text, int caret, {List<AskPerson> people = const []}) {
           fragment: fragment,
           from: at,
           to: caret,
-          command: tagged!.copyWith(action: UntagAction([for (final t in tags) if (t != _probe) t])),
+          command: tagged!.copyWith(
+            action: UntagAction([
+              for (final t in tags)
+                if (t != _probe) t,
+            ]),
+          ),
           quoted: quoted,
         );
       default:
@@ -221,7 +231,12 @@ class RecentTags {
     if (_tags != null) return _tags!;
     try {
       final list = jsonDecode(load?.call() ?? '[]');
-      _tags = list is List ? [for (final x in list) if (x is String) x] : [];
+      _tags = list is List
+          ? [
+              for (final x in list)
+                if (x is String) x,
+            ]
+          : [];
     } catch (_) {
       _tags = [];
     }
@@ -230,10 +245,7 @@ class RecentTags {
 
   /// Tags just used go first next time.
   void remember(List<String> used) {
-    _tags = [
-      ...used,
-      ...tags.where((x) => !used.any((t) => fold(t) == fold(x))),
-    ].take(30).toList();
+    _tags = [...used, ...tags.where((x) => !used.any((t) => fold(t) == fold(x)))].take(30).toList();
     try {
       save?.call(jsonEncode(_tags));
     } catch (_) {

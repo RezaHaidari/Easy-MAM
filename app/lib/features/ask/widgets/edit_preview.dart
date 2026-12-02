@@ -76,14 +76,19 @@ class _AskEditPreviewState extends ConsumerState<AskEditPreview> {
       label: l10n.askEditPreview,
       container: true,
       child: Container(
-        decoration: BoxDecoration(color: c.surface1, border: Border(left: BorderSide(color: c.line))),
+        decoration: BoxDecoration(
+          color: c.surface1,
+          border: Border(left: BorderSide(color: c.line)),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Container(
               height: 44,
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: c.line)),
+              ),
               child: Row(
                 children: [
                   Icon(LucideIcons.image, size: 16, color: c.accent),
@@ -141,13 +146,20 @@ class _AskEditPreviewState extends ConsumerState<AskEditPreview> {
                     final fw = ow * scale;
                     final fh = oh * scale;
                     // The crop shape, as large as it fits inside the turned picture.
-                    final frame = ratio == null ? null : (fw / fh > ratio ? Size(fh * ratio, fh) : Size(fw, fw / ratio));
+                    final frame = ratio == null
+                        ? null
+                        : (fw / fh > ratio ? Size(fh * ratio, fh) : Size(fw, fw / ratio));
                     Widget picture = Transform(
                       alignment: Alignment.center,
                       transform: Matrix4.identity()
                         ..rotateZ(turns * math.pi / 2)
                         ..scaleByDouble((edit.flipH ?? false) ? -1.0 : 1.0, (edit.flipV ?? false) ? -1.0 : 1.0, 1, 1),
-                      child: Image(image: image, width: nat.width * scale, height: nat.height * scale, fit: BoxFit.fill),
+                      child: Image(
+                        image: image,
+                        width: nat.width * scale,
+                        height: nat.height * scale,
+                        fit: BoxFit.fill,
+                      ),
                     );
                     final filter = editFilter(edit);
                     if (filter != null) picture = ColorFiltered(colorFilter: filter, child: picture);
@@ -155,7 +167,9 @@ class _AskEditPreviewState extends ConsumerState<AskEditPreview> {
                       alignment: Alignment.center,
                       clipBehavior: Clip.hardEdge,
                       children: [
-                        Center(child: OverflowBox(maxWidth: double.infinity, maxHeight: double.infinity, child: picture)),
+                        Center(
+                          child: OverflowBox(maxWidth: double.infinity, maxHeight: double.infinity, child: picture),
+                        ),
                         if (frame != null) Positioned.fill(child: CustomPaint(painter: _CropFrame(frame))),
                       ],
                     );
@@ -165,7 +179,9 @@ class _AskEditPreviewState extends ConsumerState<AskEditPreview> {
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: c.line)),
+              ),
               child: Text(
                 _original ? l10n.askTheOriginal : l10n.askEditPreviewNote,
                 style: askText(MamType.xs2, color: c.fgFaint),

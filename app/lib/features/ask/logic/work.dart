@@ -82,7 +82,11 @@ Future<({AskCommand? command, CardOp? reply, String rewrite})?> readWorkWithMode
   return (command: command, reply: null, rewrite: rewrite);
 }
 
-final _searchOpener = RegExp(r'^\s*(?:find|show|search|look for|get|bul|göster|goster|ara)\b', caseSensitive: false, unicode: true);
+final _searchOpener = RegExp(
+  r'^\s*(?:find|show|search|look for|get|bul|göster|goster|ara)\b',
+  caseSensitive: false,
+  unicode: true,
+);
 final _pointing = RegExp(
   r'(?<![\p{L}])(?:it|these|those|them|the selected|the picked|the last one|(?:this|that) one|bunu|bunları|bunlari|şunu|sunu|onu|onları|onlari|seçilen\p{L}*|secilen\p{L}*)(?![\p{L}])|(?<![\p{L}])(?:this|that)[.!?]*$',
   caseSensitive: false,
@@ -106,7 +110,11 @@ final _hints = <(CommandKind, RegExp, String)>[
   (CommandKind.tag, _i(r'\b(?:tags?|keywords?)\b|etiket'), 'tag these as |'),
   (CommandKind.move, _i(r'\b(?:folders?|move|organi[sz]e)\b|klasör|klasor|taşı|tasi'), 'move these to |'),
   (CommandKind.rename, _i(r'\b(?:rename|names?)\b|ad[ıi]n[ıi]|isim'), 'rename these to |'),
-  (CommandKind.field, _i(r'\b(?:descriptions?|captions?|metadata)\b|açıklama|aciklama'), 'set the description of these to |'),
+  (
+    CommandKind.field,
+    _i(r'\b(?:descriptions?|captions?|metadata)\b|açıklama|aciklama'),
+    'set the description of these to |',
+  ),
   (CommandKind.delete, _iu(r'\b(?:delete|trash|remove|get rid)\b|(?<![\p{L}])sil(?![\p{L}])|çöp'), 'delete these'),
   (CommandKind.marker, _i(r'\b(?:markers?|cue points?)\b|işaretçi|isaretci'), 'mark where they say |'),
   (CommandKind.cut, _iu(r'\b(?:cut|subclip|extract)\b|(?<![\p{L}])kes(?![\p{L}])'), 'cut where they say |'),
@@ -133,7 +141,8 @@ List<({CommandKind kind, String draft})> nearestActions(String text, {bool onlyN
   if (found.isNotEmpty) return found.take(3).toList();
   return [
     for (final (kind, _, draft) in _hints)
-      if (kind == CommandKind.tag || kind == CommandKind.move || kind == CommandKind.summarize) (kind: kind, draft: draft),
+      if (kind == CommandKind.tag || kind == CommandKind.move || kind == CommandKind.summarize)
+        (kind: kind, draft: draft),
   ].take(3).toList();
 }
 

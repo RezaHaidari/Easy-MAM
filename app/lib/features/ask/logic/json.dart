@@ -56,4 +56,7 @@ int? asInt(Object? value) => value is num ? value.toInt() : null;
 
 bool? asBool(Object? value) => value is bool ? value : null;
 
-List<String> asStrings(Object? value) => [for (final x in asList(value)) if (x is String) x];
+List<String> asStrings(Object? value) => [
+  for (final x in asList(value))
+    if (x is String) x,
+];

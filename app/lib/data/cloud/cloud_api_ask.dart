@@ -17,7 +17,14 @@ class AskTranscriptLine {
 
 /// A piece of text found in a file's pictures (seconds; [at] is its clearest frame).
 class AskOcrLine {
-  const AskOcrLine({required this.id, required this.index, required this.start, required this.end, required this.at, required this.text});
+  const AskOcrLine({
+    required this.id,
+    required this.index,
+    required this.start,
+    required this.end,
+    required this.at,
+    required this.text,
+  });
   final int id;
   final int index;
   final double start;
@@ -38,7 +45,13 @@ class AskFace {
 
 /// A named person of face recognition (the web's `AskPerson` source).
 class AskPersonRow {
-  const AskPersonRow({required this.id, required this.name, required this.labelled, this.media = 0, this.thumbnailFaceId});
+  const AskPersonRow({
+    required this.id,
+    required this.name,
+    required this.labelled,
+    this.media = 0,
+    this.thumbnailFaceId,
+  });
   final int id;
   final String? name;
   final bool labelled;
@@ -187,7 +200,9 @@ extension CloudAskApi on CloudApi {
   Future<List<AskFace>> askFacesOfFile(int fileId) async {
     final out = <AskFace>[];
     for (var offset = 0; offset < 1000; offset += 100) {
-      final data = asJsonMap(await client.get('Face/faces', query: {'file_id': fileId, 'offset': offset, 'limit': 100}));
+      final data = asJsonMap(
+        await client.get('Face/faces', query: {'file_id': fileId, 'offset': offset, 'limit': 100}),
+      );
       final items = asJsonList(data['items']);
       for (final raw in items) {
         final f = asJsonMap(raw);
@@ -250,29 +265,32 @@ extension CloudAskApi on CloudApi {
 extension CloudAskExportApi on CloudApi {
   /// Renders [ranges] (milliseconds, joined in order) of [assetId] into one MP4 (an export job),
   /// as the web's `startExport` with several segments.
-  Future<CloudExport> askStartExport(int assetId, List<({int start, int duration})> ranges, {required String fileName}) async =>
-      CloudExport.fromJson(
-        asJsonMap(
-          await client.post(
-            'Export/jobs',
-            query: {'id_asset': assetId},
-            body: {
-              'source': 'Original',
-              'clientRequestId': '${DateTime.now().microsecondsSinceEpoch}-${math.Random().nextInt(1 << 30)}',
-              'segments': [
-                for (final r in ranges) {'startMilliseconds': r.start, 'durationMilliseconds': math.max(1, r.duration)},
-              ],
-              'output': {
-                'container': 'mp4',
-                'videoCodec': 'libx264',
-                'audioCodec': 'aac',
-                'cutMode': 'FrameAccurate',
-                'fileName': fileName,
-              },
-            },
-          ),
-        ),
-      );
+  Future<CloudExport> askStartExport(
+    int assetId,
+    List<({int start, int duration})> ranges, {
+    required String fileName,
+  }) async => CloudExport.fromJson(
+    asJsonMap(
+      await client.post(
+        'Export/jobs',
+        query: {'id_asset': assetId},
+        body: {
+          'source': 'Original',
+          'clientRequestId': '${DateTime.now().microsecondsSinceEpoch}-${math.Random().nextInt(1 << 30)}',
+          'segments': [
+            for (final r in ranges) {'startMilliseconds': r.start, 'durationMilliseconds': math.max(1, r.duration)},
+          ],
+          'output': {
+            'container': 'mp4',
+            'videoCodec': 'libx264',
+            'audioCodec': 'aac',
+            'cutMode': 'FrameAccurate',
+            'fileName': fileName,
+          },
+        },
+      ),
+    ),
+  );
 }
 
 /// A server error as a short sentence for a card.

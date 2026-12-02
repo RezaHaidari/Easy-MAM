@@ -83,7 +83,9 @@ Future<Understood> understandRequest(String text, {required AskAi ai, List<AskPe
     // English or Turkish: the rules' own reading stands (they know Turkish phrasing well).
     if (lang == 'en' || lang == 'tr') return rules.lang == 'tr' ? rules : Understood(lang);
     final english = await translateProtected(splitProtected(text, names), (part) => ai.translate(part, lang, 'en'));
-    return english.isNotEmpty && english.toLowerCase() != text.toLowerCase() ? Understood(lang, english) : Understood(lang);
+    return english.isNotEmpty && english.toLowerCase() != text.toLowerCase()
+        ? Understood(lang, english)
+        : Understood(lang);
   } catch (_) {
     // Not ready: read the request as typed.
     return rules;
@@ -176,11 +178,7 @@ Future<ReadAs?> readAs(
   final raw = reply?['rewrite'];
   final rewrite = raw is String ? raw.replaceAll(_ws, ' ').trim() : '';
   if (rewrite.isEmpty || rewrite.toLowerCase() == input.toLowerCase()) return null;
-  final read = interpret(
-    normalizeRequest(rewrite, people: people).text,
-    null,
-    AskContext(people: people, now: now),
-  );
+  final read = interpret(normalizeRequest(rewrite, people: people).text, null, AskContext(people: people, now: now));
   var query = read.query;
   if (isEmptyAsk(query)) return null;
   // Only what the request itself says: drop a description it does not contain, refuse other inventions.

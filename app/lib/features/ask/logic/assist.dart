@@ -78,11 +78,11 @@ ClipText clipTextOf(
   final markers = [
     for (final m in marks) [m.name, m.description].where((x) => x.isNotEmpty).join(': '),
   ];
-  final plain = [...said.map((x) => x.text), ...shown.map((x) => x.text), ...markers]
-      .map((x) => x.trim())
-      .where((x) => x.isNotEmpty)
-      .map((x) => _sentenceEnd.hasMatch(x) ? x : '$x.')
-      .join(' ');
+  final plain = [
+    ...said.map((x) => x.text),
+    ...shown.map((x) => x.text),
+    ...markers,
+  ].map((x) => x.trim()).where((x) => x.isNotEmpty).map((x) => _sentenceEnd.hasMatch(x) ? x : '$x.').join(' ');
   return ClipText(
     asset: asset,
     said: said,
@@ -113,7 +113,10 @@ bool hasWords(ClipText c) => c.plain.length >= 80;
 /// Tags from the clip's own words that it does not have yet.
 List<String> instantTags(ClipText c, [int count = 8]) {
   final have = {for (final x in c.tags) x.toLowerCase()};
-  return keyPhrases(c.plain, count: count + have.length).where((x) => !have.contains(x.toLowerCase())).take(count).toList();
+  return keyPhrases(
+    c.plain,
+    count: count + have.length,
+  ).where((x) => !have.contains(x.toLowerCase())).take(count).toList();
 }
 
 List<String> instantTitles(ClipText c) => titleIdeas(c.plain, 3);

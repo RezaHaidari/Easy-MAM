@@ -4,7 +4,9 @@ import 'package:easy_mam/features/ask/logic/command.dart';
 import 'package:easy_mam/features/ask/logic/run.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-AskHit hit(int id) => AskHit(asset: CloudAsset(id: id, name: 'a$id', kind: CloudMediaKind.video));
+AskHit hit(int id) => AskHit(
+  asset: CloudAsset(id: id, name: 'a$id', kind: CloudMediaKind.video),
+);
 final results = [hit(1), hit(2), hit(3)];
 List<int> ids(Resolved r) => [for (final h in r.hits) h.asset.id];
 

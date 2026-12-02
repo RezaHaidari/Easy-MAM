@@ -28,18 +28,22 @@ Future<ClipText> loadClipText(CloudApi api, CloudAsset asset, {required bool spe
     }
   }
 
-  final said = hearable ? await safe(() => api.askTranscript(asset.id), const <AskTranscriptLine>[]) : const <AskTranscriptLine>[];
+  final said = hearable
+      ? await safe(() => api.askTranscript(asset.id), const <AskTranscriptLine>[])
+      : const <AskTranscriptLine>[];
   final shown = seeable ? await safe(() => api.askOcr(file), const <AskOcrLine>[]) : const <AskOcrLine>[];
   final marks = await safe(() => api.marks(asset.id), const <CloudMark>[]);
   final tags = await safe(() => api.tags(asset.id), const <CloudTag>[]);
   final s = [for (final x in said) TimedLine(text: x.text, start: x.start, end: x.end)];
   final o = [for (final x in shown) TimedLine(text: x.text, start: x.start, end: x.end)];
-  final markers = [for (final m in marks) [m.name, m.description].where((x) => x.isNotEmpty).join(': ')];
-  final plain = [...s.map((x) => x.text), ...o.map((x) => x.text), ...markers]
-      .map((x) => x.trim())
-      .where((x) => x.isNotEmpty)
-      .map((x) => RegExp(r'[.!?…]$').hasMatch(x) ? x : '$x.')
-      .join(' ');
+  final markers = [
+    for (final m in marks) [m.name, m.description].where((x) => x.isNotEmpty).join(': '),
+  ];
+  final plain = [
+    ...s.map((x) => x.text),
+    ...o.map((x) => x.text),
+    ...markers,
+  ].map((x) => x.trim()).where((x) => x.isNotEmpty).map((x) => RegExp(r'[.!?…]$').hasMatch(x) ? x : '$x.').join(' ');
   return ClipText(
     asset: asset,
     said: s,
@@ -65,7 +69,8 @@ final clipTextsProvider = FutureProvider.autoDispose.family<List<ClipText>, List
   final assets = ref.watch(_clipAssetsProvider);
   return Future.wait([
     for (final id in ids)
-      if (assets[id] case final a?) loadClipText(api, a, speech: caps?.speechModule ?? false, ocr: caps?.ocrModule ?? false),
+      if (assets[id] case final a?)
+        loadClipText(api, a, speech: caps?.speechModule ?? false, ocr: caps?.ocrModule ?? false),
   ]);
 });
 
@@ -83,7 +88,8 @@ class _ClipAssets extends Notifier<Map<int, CloudAsset>> {
 }
 
 /// Registers [assets] for [clipTextsProvider] (call before watching it).
-void rememberClipAssets(WidgetRef ref, Iterable<CloudAsset> assets) => ref.read(_clipAssetsProvider.notifier).add(assets);
+void rememberClipAssets(WidgetRef ref, Iterable<CloudAsset> assets) =>
+    ref.read(_clipAssetsProvider.notifier).add(assets);
 
 /// Saves after review, with a notification that offers Undo (`runBulkWithProgress`).
 Future<void> _saveEach<T>(
@@ -100,14 +106,20 @@ Future<void> _saveEach<T>(
   final failed = run.failed;
   messenger?.showSnackBar(
     SnackBar(
-      content: Text(failed.isEmpty ? success(run.done.length) : '${success(run.done.length)} ${failed.length} failed: ${failed.first.reason}'),
+      content: Text(
+        failed.isEmpty
+            ? success(run.done.length)
+            : '${success(run.done.length)} ${failed.length} failed: ${failed.first.reason}',
+      ),
       action: run.undo.isEmpty
           ? null
           : SnackBarAction(
               label: undoLabel,
-              onPressed: () => unawaited(replayUndo(run.undo).then((_) {
-                if (context.mounted) refreshCloudFrom(ref);
-              })),
+              onPressed: () => unawaited(
+                replayUndo(run.undo).then((_) {
+                  if (context.mounted) refreshCloudFrom(ref);
+                }),
+              ),
             ),
     ),
   );
@@ -119,7 +131,10 @@ Future<void> addTagsEach(BuildContext context, WidgetRef ref, List<({CloudAsset 
   return _saveEach(
     context,
     ref,
-    [for (final x in list) if (x.tags.isNotEmpty) x],
+    [
+      for (final x in list)
+        if (x.tags.isNotEmpty) x,
+    ],
     (x, ctx) async {
       final have = {for (final g in await api.tags(x.asset.id)) g.value.toLowerCase()};
       var added = 0;
@@ -128,7 +143,9 @@ Future<void> addTagsEach(BuildContext context, WidgetRef ref, List<({CloudAsset 
         final id = await api.askAddTag(x.asset.id, tag);
         added++;
         ctx.undo(() async {
-          final found = id != null && id > 1 ? id : (await api.tags(x.asset.id)).where((g) => g.value == tag).firstOrNull?.id;
+          final found = id != null && id > 1
+              ? id
+              : (await api.tags(x.asset.id)).where((g) => g.value == tag).firstOrNull?.id;
           if (found != null) await api.deleteTag(found);
         });
       }
@@ -140,7 +157,11 @@ Future<void> addTagsEach(BuildContext context, WidgetRef ref, List<({CloudAsset 
 }
 
 /// Gives each clip its chosen name or description (the other is kept).
-Future<void> writeEach(BuildContext context, WidgetRef ref, List<({CloudAsset asset, String? name, String? description})> list) {
+Future<void> writeEach(
+  BuildContext context,
+  WidgetRef ref,
+  List<({CloudAsset asset, String? name, String? description})> list,
+) {
   final api = ref.read(cloudApiProvider);
   return _saveEach(
     context,
@@ -160,12 +181,19 @@ Future<void> writeEach(BuildContext context, WidgetRef ref, List<({CloudAsset as
 }
 
 /// Adds markers at the chosen points of each clip.
-Future<void> addMarkersEach(BuildContext context, WidgetRef ref, List<({CloudAsset asset, List<TimedLine> points})> list) {
+Future<void> addMarkersEach(
+  BuildContext context,
+  WidgetRef ref,
+  List<({CloudAsset asset, List<TimedLine> points})> list,
+) {
   final api = ref.read(cloudApiProvider);
   return _saveEach(
     context,
     ref,
-    [for (final x in list) if (x.points.isNotEmpty) x],
+    [
+      for (final x in list)
+        if (x.points.isNotEmpty) x,
+    ],
     (x, ctx) async {
       for (final p in x.points) {
         final name = p.text.length > 60 ? '${p.text.substring(0, 59).trimRight()}…' : p.text;
@@ -181,7 +209,10 @@ Future<void> addMarkersEach(BuildContext context, WidgetRef ref, List<({CloudAss
         ctx.undo(() async {
           final id = answer is num && answer > 1
               ? answer.toInt()
-              : (await api.marks(x.asset.id)).where((m) => m.name == name && ((m.start * 1000).round() - at).abs() < 2).firstOrNull?.id;
+              : (await api.marks(x.asset.id))
+                    .where((m) => m.name == name && ((m.start * 1000).round() - at).abs() < 2)
+                    .firstOrNull
+                    ?.id;
           if (id != null) await api.deleteMark(id);
         });
       }

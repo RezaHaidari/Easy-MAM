@@ -30,6 +30,7 @@ import '../logic/session.dart';
 import '../logic/folders.dart';
 import '../logic/topics.dart';
 import 'ask_kit.dart';
+import 'results.dart' show AskThumb;
 import 'name_suggestions.dart';
 import 'slot_suggestions.dart' show recentTagsProvider;
 import 'turn.dart' show CardScope;
@@ -255,7 +256,12 @@ class _ActionCardState extends ConsumerState<ActionCard> {
       case CutAction(:final moments, :final output, :final share) when moments == null && _typedRange:
         final from = readTime(_in.text);
         final to = readTime(_out.text);
-        return CutAction(name, span: from != null && to != null ? RangeSpan(from, to) : null, output: output, share: share);
+        return CutAction(
+          name,
+          span: from != null && to != null ? RangeSpan(from, to) : null,
+          output: output,
+          share: share,
+        );
       case MarkerAction():
         return (a as MarkerAction).copyWith(name: name);
       case TrimAction():
@@ -300,10 +306,20 @@ class _ActionCardState extends ConsumerState<ActionCard> {
     setState(() => _status = _statusOf(status));
     ref
         .read(askTopicsProvider.notifier)
-        .setOutcome(widget.topicId, widget.turn.id, TurnOutcome(status: status, text: text, ids: ids, links: links, at: 0));
+        .setOutcome(
+          widget.topicId,
+          widget.turn.id,
+          TurnOutcome(status: status, text: text, ids: ids, links: links, at: 0),
+        );
   }
 
-  String? _missing(List<AskHit> hits, List<PlanItem> items, List<FolderMatch> matches, bool lookingForFolder, int renames) {
+  String? _missing(
+    List<AskHit> hits,
+    List<PlanItem> items,
+    List<FolderMatch> matches,
+    bool lookingForFolder,
+    int renames,
+  ) {
     final ready = items.where((i) => i.problem == null).toList();
     final total = ready.fold<int>(0, (n, i) => n + (a is MarkerAction ? i.points.length : i.ranges.length));
     final sharing = a is CutAction && _share && _output == CutOutput.asset;
@@ -359,7 +375,12 @@ class _ActionCardState extends ConsumerState<ActionCard> {
           final time = at == null ? hit.at : (at is AtTime ? at.seconds : (at is HereTime ? _here?.time : null));
           ref
               .read(findSessionProvider.notifier)
-              .setOpen('${widget.sourceTurn ?? widget.turn.id}:${hit.asset.id}', hit.copyWith(at: time), widget.turn.query, time: time);
+              .setOpen(
+                '${widget.sourceTurn ?? widget.turn.id}:${hit.asset.id}',
+                hit.copyWith(at: time),
+                widget.turn.query,
+                time: time,
+              );
           return _done(
             OutcomeStatus.done,
             time != null
@@ -369,7 +390,11 @@ class _ActionCardState extends ConsumerState<ActionCard> {
           );
         case DownloadAction():
           unawaited(actions.download([for (final h in hits) h.asset]));
-          return _done(OutcomeStatus.done, say('Downloading {{what}}', {'what': countOf(say, hits.length, types)}), ids: ids);
+          return _done(
+            OutcomeStatus.done,
+            say('Downloading {{what}}', {'what': countOf(say, hits.length, types)}),
+            ids: ids,
+          );
         case ShareAction():
           final x = hits.first.asset;
           unawaited(shareCloudItem(context, id: x.id, folder: false, name: x.name));
@@ -390,7 +415,11 @@ class _ActionCardState extends ConsumerState<ActionCard> {
           }
           if (a is CsvAction) {
             await _saveCsv(title, list);
-            return _done(OutcomeStatus.done, say('Choose the columns for the list of {{what}}.', {'what': what}), ids: ids);
+            return _done(
+              OutcomeStatus.done,
+              say('Choose the columns for the list of {{what}}.', {'what': what}),
+              ids: ids,
+            );
           }
           // Sending to another server is On-Prem only.
           return _done(OutcomeStatus.cancelled, say('Cancelled.'));
@@ -402,7 +431,10 @@ class _ActionCardState extends ConsumerState<ActionCard> {
         _progress = (0, a is ImageAction ? items.where((i) => i.problem == null).length : hits.length);
       });
       if (a is ImageAction) {
-        final ready = [for (final i in items) if (i.problem == null) i];
+        final ready = [
+          for (final i in items)
+            if (i.problem == null) i,
+        ];
         final client = ref.read(cloudClientProvider);
         final uploads = ref.read(cloudUploadsProvider.notifier);
         final folders = <int, String>{};
@@ -482,7 +514,9 @@ class _ActionCardState extends ConsumerState<ActionCard> {
         if (shared.isNotEmpty)
           shared.length == 1
               ? say('Rendering the clip in the background. Its link appears here when it is ready.')
-              : say('Rendering {{n}} clips in the background. Each link appears here when its clip is ready.', {'n': shared.length})
+              : say('Rendering {{n}} clips in the background. Each link appears here when its clip is ready.', {
+                  'n': shared.length,
+                })
         else
           _summaryOf(
             result.made,
@@ -494,7 +528,10 @@ class _ActionCardState extends ConsumerState<ActionCard> {
             field: _fieldName.text,
           ),
         if (skipped.isNotEmpty)
-          say('{{n}} skipped ({{why}}).', {'n': skipped.length, 'why': say(_skip[skipped.first.reason ?? ''] ?? 'nothing to change')}),
+          say('{{n}} skipped ({{why}}).', {
+            'n': skipped.length,
+            'why': say(_skip[skipped.first.reason ?? ''] ?? 'nothing to change'),
+          }),
         if (failed.isNotEmpty) say('{{n}} failed: {{why}}', {'n': failed.length, 'why': failed.first.reason}),
       ].join(' ');
       _done(
@@ -508,7 +545,9 @@ class _ActionCardState extends ConsumerState<ActionCard> {
         links: shared.isEmpty ? null : [for (final c in shared) ClipLink(name: c.name, status: ClipLinkStatus.waiting)],
       );
       // The links are made while the user carries on (the card shows each as it arrives).
-      if (mounted) shareClips(ProviderScope.containerOf(context, listen: false), widget.topicId, widget.turn.id, shared);
+      if (mounted) {
+        shareClips(ProviderScope.containerOf(context, listen: false), widget.topicId, widget.turn.id, shared);
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -585,7 +624,10 @@ class _ActionCardState extends ConsumerState<ActionCard> {
     final hits = resolved.hits;
     _replan(hits);
     final items = _plan ?? const <PlanItem>[];
-    final ready = [for (final i in items) if (i.problem == null) i];
+    final ready = [
+      for (final i in items)
+        if (i.problem == null) i,
+    ];
     final total = ready.fold<int>(0, (n, i) => n + (a is MarkerAction ? i.points.length : i.ranges.length));
     final sharing = a is CutAction && _share && _output == CutOutput.asset;
     final clipCount = _join ? ready.length : total;
@@ -594,8 +636,13 @@ class _ActionCardState extends ConsumerState<ActionCard> {
     final matches = folders?.value ?? const <FolderMatch>[];
     final lookingForFolder = folders?.isLoading ?? false;
     final chosenFolder = _chosenFolder(matches);
-    final renameRows = a is RenameAction && _pattern.text.trim().isNotEmpty ? renamePlan(_pattern.text, hits) : const <RenameRow>[];
-    final renames = {for (final r in renameRows) if (!r.empty && !r.unchanged) r.id: r.to};
+    final renameRows = a is RenameAction && _pattern.text.trim().isNotEmpty
+        ? renamePlan(_pattern.text, hits)
+        : const <RenameRow>[];
+    final renames = {
+      for (final r in renameRows)
+        if (!r.empty && !r.unchanged) r.id: r.to,
+    };
     final spot = items.length == 1 && items.first.problem == null
         ? (items.first.points.firstOrNull ?? items.first.ranges.firstOrNull)
         : null;
@@ -618,7 +665,8 @@ class _ActionCardState extends ConsumerState<ActionCard> {
 
     // Small, certain changes to one result run at once (only just after the message was sent).
     final nameless = (a is MarkerAction || a is TrimAction) && (_actionName ?? '').trim().isEmpty && _moments == null;
-    final auto = outcome == null &&
+    final auto =
+        outcome == null &&
         _fresh &&
         widget.turn.spoken != true &&
         hits.length == 1 &&
@@ -647,18 +695,35 @@ class _ActionCardState extends ConsumerState<ActionCard> {
     // The large preview follows this card's controls while it shows one of its pictures.
     ref.read(editPreviewProvider.notifier).edits(widget.turn.id, _edit);
 
-    final finished = const {_Status.done, _Status.partial, _Status.failed, _Status.cancelled, _Status.undone}.contains(_status);
-    final canUndo = (_status == _Status.done || _status == _Status.partial) && (_undo[widget.turn.id]?.isNotEmpty ?? false);
+    final finished = const {
+      _Status.done,
+      _Status.partial,
+      _Status.failed,
+      _Status.cancelled,
+      _Status.undone,
+    }.contains(_status);
+    final canUndo =
+        (_status == _Status.done || _status == _Status.partial) && (_undo[widget.turn.id]?.isNotEmpty ?? false);
     final links = outcome?.links;
-    final linksReady = _status == _Status.done && (links?.isNotEmpty ?? false) && links!.every((l) => l.status == ClipLinkStatus.ready);
+    final linksReady =
+        _status == _Status.done &&
+        (links?.isNotEmpty ?? false) &&
+        links!.every((l) => l.status == ClipLinkStatus.ready);
     void preview(AskHit hit, double at) => ref
         .read(findSessionProvider.notifier)
-        .setOpen('${widget.sourceTurn ?? widget.turn.id}:${hit.asset.id}', hit.copyWith(at: at), widget.turn.query, time: at);
+        .setOpen(
+          '${widget.sourceTurn ?? widget.turn.id}:${hit.asset.id}',
+          hit.copyWith(at: at),
+          widget.turn.query,
+          time: at,
+        );
     // A thumbnail opens large on the right: a picture with this card's edits (live), anything else up close.
     void look(AskHit hit) {
       if (a is! ImageAction) return preview(hit, hit.at ?? 0);
       ref.read(findSessionProvider.notifier).close();
-      ref.read(editPreviewProvider.notifier).open(ImageEditShown(asset: hit.asset, edit: _edit, turnId: widget.turn.id));
+      ref
+          .read(editPreviewProvider.notifier)
+          .open(ImageEditShown(asset: hit.asset, edit: _edit, turnId: widget.turn.id));
     }
 
     final choices = <MamSegment<TargetChoice>>[
@@ -733,7 +798,10 @@ class _ActionCardState extends ConsumerState<ActionCard> {
           ],
         ),
       // One clip and one moment: names from what happens there, to pick instead of typing.
-      if ((a is MarkerAction || a is TrimAction || a is CutAction) && _moments == null && hits.length == 1 && _status == _Status.idle)
+      if ((a is MarkerAction || a is TrimAction || a is CutAction) &&
+          _moments == null &&
+          hits.length == 1 &&
+          _status == _Status.idle)
         NameChips(
           names: suggested,
           current: nameValue,
@@ -762,17 +830,31 @@ class _ActionCardState extends ConsumerState<ActionCard> {
               spacing: 16,
               runSpacing: 6,
               children: [
-                _Check(value: _keepTrim, label: say('Also keep it as a trim on the source'), onChanged: (v) => setState(() => _keepTrim = v)),
+                _Check(
+                  value: _keepTrim,
+                  label: say('Also keep it as a trim on the source'),
+                  onChanged: (v) => setState(() => _keepTrim = v),
+                ),
                 if (_moments != null)
-                  _Check(value: _join, label: say('Join the moments into one clip'), onChanged: (v) => setState(() => _join = v)),
+                  _Check(
+                    value: _join,
+                    label: say('Join the moments into one clip'),
+                    onChanged: (v) => setState(() => _join = v),
+                  ),
                 if (_output == CutOutput.asset)
-                  _Check(value: _share, label: say('Share a link when it is ready'), onChanged: (v) => setState(() => _share = v)),
+                  _Check(
+                    value: _share,
+                    label: say('Share a link when it is ready'),
+                    onChanged: (v) => setState(() => _share = v),
+                  ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
               sharing
-                  ? say('It renders in the background, then gets a public link for viewing, valid for 7 days. Keep this page open until the link shows here.')
+                  ? say(
+                      'It renders in the background, then gets a public link for viewing, valid for 7 days. Keep this page open until the link shows here.',
+                    )
                   : say('It renders in the background. You can keep working; a notification says when it is ready.'),
               style: askText(MamType.xs2, color: c.fgFaint),
             ),
@@ -804,7 +886,11 @@ class _ActionCardState extends ConsumerState<ActionCard> {
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.end,
           children: [
-            _Labelled(label: say('Field'), width: 160, child: _Input(controller: _fieldName)),
+            _Labelled(
+              label: say('Field'),
+              width: 160,
+              child: _Input(controller: _fieldName),
+            ),
             _Labelled(
               label: say('Value'),
               minWidth: 192,
@@ -813,7 +899,10 @@ class _ActionCardState extends ConsumerState<ActionCard> {
           ],
         ),
       if (a is DeleteAction)
-        Text(say('They go to the recycle bin. You can restore them there, or Undo here.'), style: askText(MamType.xs, color: c.fgMuted)),
+        Text(
+          say('They go to the recycle bin. You can restore them there, or Undo here.'),
+          style: askText(MamType.xs, color: c.fgMuted),
+        ),
       if (a case LabelAction(:final color))
         Row(
           children: [
@@ -827,7 +916,9 @@ class _ActionCardState extends ConsumerState<ActionCard> {
               style: askText(MamType.sm, color: c.fg),
             ),
             const SizedBox(width: 8),
-            Flexible(child: Text(say('Colour labels are kept on this device.'), style: askText(MamType.xs2, color: c.fgFaint))),
+            Flexible(
+              child: Text(say('Colour labels are kept on this device.'), style: askText(MamType.xs2, color: c.fgFaint)),
+            ),
           ],
         ),
       if (a is! RenameAction)
@@ -853,14 +944,18 @@ class _ActionCardState extends ConsumerState<ActionCard> {
             color: c.surface1,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: _status == _Status.failed ? c.danger.withValues(alpha: 0.5) : c.line),
-            boxShadow: const [BoxShadow(color: Color(0x80000000), offset: Offset(0, 6), blurRadius: 24, spreadRadius: -14)],
+            boxShadow: const [
+              BoxShadow(color: Color(0x80000000), offset: Offset(0, 6), blurRadius: 24, spreadRadius: -14),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: c.line)),
+                ),
                 child: Row(
                   children: [
                     Container(
@@ -933,7 +1028,9 @@ class _ActionCardState extends ConsumerState<ActionCard> {
                       Expanded(
                         child: Text(
                           linksReady
-                              ? (links.length == 1 ? say('The clip is ready to share.') : say('{{n}} clips are ready to share.', {'n': links.length}))
+                              ? (links.length == 1
+                                    ? say('The clip is ready to share.')
+                                    : say('{{n}} clips are ready to share.', {'n': links.length}))
                               : outcome.text,
                           style: askText(
                             MamType.sm,
@@ -949,7 +1046,10 @@ class _ActionCardState extends ConsumerState<ActionCard> {
               if (_error != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                  child: Semantics(liveRegion: true, child: Text(_error!, style: askText(MamType.sm, color: c.danger))),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(_error!, style: askText(MamType.sm, color: c.danger)),
+                  ),
                 ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -967,13 +1067,18 @@ class _ActionCardState extends ConsumerState<ActionCard> {
                       _footerText(missing ?? say('Or type “yes” to run it.')),
                       _small(say('Cancel'), _cancelIt, variant: AskVariant.ghost),
                       if (a is ImageAction && hits.length == 1 && ready.length == 1)
-                        _small(say('Save a copy now'), missing == null ? () => unawaited(_run(hits, matches, renames, nameValue)) : null)
+                        _small(
+                          say('Save a copy now'),
+                          missing == null ? () => unawaited(_run(hits, matches, renames, nameValue)) : null,
+                        )
                       else
                         _small(
                           a is MoveAction && (a as MoveAction).copy
                               ? (hits.length == 1 ? say('Copy') : say('Copy {{n}}', {'n': hits.length}))
                               : _runLabel(
-                                  _planned ? (a is ImageAction ? ready.length : (sharing ? clipCount : total)) : hits.length,
+                                  _planned
+                                      ? (a is ImageAction ? ready.length : (sharing ? clipCount : total))
+                                      : hits.length,
                                   ready.isNotEmpty ? ready.length : hits.length,
                                   sharing,
                                 ),
@@ -996,7 +1101,12 @@ class _ActionCardState extends ConsumerState<ActionCard> {
                         size: MamType.xs2,
                       ),
                       if (a is CutAction && _status != _Status.undone && _status != _Status.cancelled)
-                        _small(say('See exports'), () => context.go('/activity?tab=exports'), icon: LucideIcons.externalLink, variant: AskVariant.ghost),
+                        _small(
+                          say('See exports'),
+                          () => context.go('/activity?tab=exports'),
+                          icon: LucideIcons.externalLink,
+                          variant: AskVariant.ghost,
+                        ),
                       if ((a is MarkerAction || a is TrimAction) &&
                           _status != _Status.undone &&
                           outcome?.ids?.length == 1 &&
@@ -1004,7 +1114,8 @@ class _ActionCardState extends ConsumerState<ActionCard> {
                         _small(
                           say('Open the asset'),
                           () => CloudResultActions(context, ref).open(
-                            hits.where((h) => '${h.asset.id}' == outcome!.ids!.first).firstOrNull?.asset ?? hits.first.asset,
+                            hits.where((h) => '${h.asset.id}' == outcome!.ids!.first).firstOrNull?.asset ??
+                                hits.first.asset,
                           ),
                           icon: LucideIcons.externalLink,
                           variant: AskVariant.ghost,
@@ -1036,14 +1147,15 @@ class _ActionCardState extends ConsumerState<ActionCard> {
     ),
   );
 
-  Widget _small(String label, VoidCallback? onTap, {IconData? icon, AskVariant variant = AskVariant.standard}) => AskButton(
-    label: label,
-    icon: icon,
-    variant: variant,
-    height: 24,
-    padding: const EdgeInsets.symmetric(horizontal: 8),
-    onPressed: onTap,
-  );
+  Widget _small(String label, VoidCallback? onTap, {IconData? icon, AskVariant variant = AskVariant.standard}) =>
+      AskButton(
+        label: label,
+        icon: icon,
+        variant: variant,
+        height: 24,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        onPressed: onTap,
+      );
 
   Widget _tagsEditor(dynamic c) {
     final colors = context.mam;
@@ -1079,7 +1191,12 @@ class _ActionCardState extends ConsumerState<ActionCard> {
                   radius: 8,
                   variant: AskVariant.ghost,
                   semanticLabel: say('Remove {{what}}', {'what': x}),
-                  onPressed: () => setState(() => _tags = [for (final y in _tags) if (y != x) y]),
+                  onPressed: () => setState(
+                    () => _tags = [
+                      for (final y in _tags)
+                        if (y != x) y,
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -1090,12 +1207,24 @@ class _ActionCardState extends ConsumerState<ActionCard> {
           child: _Input(controller: _tagDraft, placeholder: say('Add a tag'), round: true, onSubmitted: (_) => add()),
         ),
         if (_tagDraft.text.trim().isNotEmpty)
-          AskButton(icon: LucideIcons.plus, variant: AskVariant.ghost, height: 24, semanticLabel: say('Add'), onPressed: add),
+          AskButton(
+            icon: LucideIcons.plus,
+            variant: AskVariant.ghost,
+            height: 24,
+            semanticLabel: say('Add'),
+            onPressed: add,
+          ),
       ],
     );
   }
 
-  Widget _folderPicker(dynamic _, List<FolderMatch> matches, bool looking, ({int id, String name, String? path})? chosen, int n) {
+  Widget _folderPicker(
+    dynamic _,
+    List<FolderMatch> matches,
+    bool looking,
+    ({int id, String name, String? path})? chosen,
+    int n,
+  ) {
     final c = context.mam;
     final copy = (a as MoveAction).copy;
     final name = (a as MoveAction).folder;
@@ -1170,7 +1299,10 @@ class _ActionCardState extends ConsumerState<ActionCard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Labelled(label: say('New name'), child: _Input(controller: _pattern)),
+        _Labelled(
+          label: say('New name'),
+          child: _Input(controller: _pattern),
+        ),
         const SizedBox(height: 8),
         Text(say('### numbers them, {name} keeps the old name.'), style: askText(MamType.xs2, color: c.fgFaint)),
         if (rows.isNotEmpty) ...[
@@ -1179,7 +1311,12 @@ class _ActionCardState extends ConsumerState<ActionCard> {
             Row(
               children: [
                 Flexible(
-                  child: Text(r.from, maxLines: 1, overflow: TextOverflow.ellipsis, style: askText(MamType.xs, color: c.fgFaint)),
+                  child: Text(
+                    r.from,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: askText(MamType.xs, color: c.fgFaint),
+                  ),
                 ),
                 const SizedBox(width: 6),
                 Text('→', style: askText(MamType.xs, color: c.fgFaint)),
@@ -1194,9 +1331,13 @@ class _ActionCardState extends ConsumerState<ActionCard> {
                 ),
               ],
             ),
-          if (rows.length > 5) Text(say('and {{n}} more', {'n': rows.length - 5}), style: askText(MamType.xs, color: c.fgFaint)),
+          if (rows.length > 5)
+            Text(say('and {{n}} more', {'n': rows.length - 5}), style: askText(MamType.xs, color: c.fgFaint)),
           if (rows.any((r) => r.duplicate))
-            Text(say('Some names would be the same. Add ### to number them.'), style: askText(MamType.xs, color: c.warn)),
+            Text(
+              say('Some names would be the same. Add ### to number them.'),
+              style: askText(MamType.xs, color: c.warn),
+            ),
         ],
       ],
     );
@@ -1222,7 +1363,11 @@ class _ActionCardState extends ConsumerState<ActionCard> {
 
   String _titleOf(int n) => switch (a) {
     TagAction(:final tags) =>
-      tags.isNotEmpty ? say('Add {{tags}}', {'tags': listOf(say, [for (final x in tags) '#$x'])}) : say('Add tags'),
+      tags.isNotEmpty
+          ? say('Add {{tags}}', {
+              'tags': listOf(say, [for (final x in tags) '#$x']),
+            })
+          : say('Add tags'),
     UntagAction(:final tags) => say('Remove {{tags}}', {
       'tags': tags.isEmpty ? say('tags') : listOf(say, [for (final x in tags) '#$x']),
     }),
@@ -1231,19 +1376,23 @@ class _ActionCardState extends ConsumerState<ActionCard> {
     CutAction(:final output, :final share) =>
       output == CutOutput.file ? say('Cut and download') : (share ? say('Cut and share') : say('Cut and export')),
     ImageAction() => n > 1 ? say('Edit pictures') : say('Edit the picture'),
-    RateAction(:final stars) => stars != null && stars > 0 ? say('Rate {{n}} of 5', {'n': stars}) : say('Clear the rating'),
+    RateAction(:final stars) =>
+      stars != null && stars > 0 ? say('Rate {{n}} of 5', {'n': stars}) : say('Clear the rating'),
     OpenAction() => say('Open'),
     DownloadAction() => say('Download'),
     ShareAction() => say('Share'),
-    MoveAction(:final copy, :final folder) => copy
-        ? say('Copy to {{folder}}', {'folder': folder.isNotEmpty ? folder : say('a folder')})
-        : say('Move to {{folder}}', {'folder': folder.isNotEmpty ? folder : say('a folder')}),
+    MoveAction(:final copy, :final folder) =>
+      copy
+          ? say('Copy to {{folder}}', {'folder': folder.isNotEmpty ? folder : say('a folder')})
+          : say('Move to {{folder}}', {'folder': folder.isNotEmpty ? folder : say('a folder')}),
     DeleteAction() => say('Move to the recycle bin'),
-    FieldAction(:final field, :final value) => value == null
-        ? say('Clear {{field}}', {'field': field == 'description' ? say('the description') : field})
-        : say('Set {{field}}', {'field': field == 'description' ? say('the description') : field}),
+    FieldAction(:final field, :final value) =>
+      value == null
+          ? say('Clear {{field}}', {'field': field == 'description' ? say('the description') : field})
+          : say('Set {{field}}', {'field': field == 'description' ? say('the description') : field}),
     RenameAction() => n > 1 ? say('Rename {{n}}', {'n': n}) : say('Rename'),
-    LabelAction(:final color) => color != null ? say('Label {{colour}}', {'colour': _labelName(color)}) : say('Clear the colour label'),
+    LabelAction(:final color) =>
+      color != null ? say('Label {{colour}}', {'colour': _labelName(color)}) : say('Clear the colour label'),
     BookmarkAction(:final on) => on ? say('Bookmark') : say('Remove the bookmark'),
     ProxyAction() => say('Make proxies'),
     SheetAction() => say('Contact sheet'),
@@ -1271,9 +1420,10 @@ class _ActionCardState extends ConsumerState<ActionCard> {
     CommandKind.untag => say('Remove from {{n}}', {'n': n}),
     CommandKind.marker => n == 1 ? say('Add marker') : say('Add {{n}} markers', {'n': n}),
     CommandKind.trim => n == 1 ? say('Add trim') : say('Add {{n}} trims', {'n': n}),
-    CommandKind.cut => share
-        ? (n == 1 ? say('Export and share') : say('Export and share {{n}} clips', {'n': n}))
-        : (n == 1 ? say('Export clip') : say('Export {{n}} clips', {'n': n})),
+    CommandKind.cut =>
+      share
+          ? (n == 1 ? say('Export and share') : say('Export and share {{n}} clips', {'n': n}))
+          : (n == 1 ? say('Export clip') : say('Export {{n}} clips', {'n': n})),
     CommandKind.image => n == 1 ? say('Save edited copy') : say('Save {{n}} edited copies', {'n': n}),
     CommandKind.rate => say('Rate {{n}}', {'n': n}),
     CommandKind.move => n == 1 ? say('Move') : say('Move {{n}}', {'n': n}),
@@ -1299,46 +1449,62 @@ class _ActionCardState extends ConsumerState<ActionCard> {
       return say('Added a marker at {{time}} to {{what}}.', {'time': clock(first.start), 'what': what});
     }
     if (one != null && first != null && made == 1 && a is TrimAction) {
-      return say('Added a trim from {{from}} to {{to}} to {{what}}.', {'from': clock(first.start), 'to': clock(first.end), 'what': what});
+      return say('Added a trim from {{from}} to {{to}} to {{what}}.', {
+        'from': clock(first.start),
+        'to': clock(first.end),
+        'what': what,
+      });
     }
     final list = listOf(say, [for (final x in _tags) '#$x']);
     return switch (a) {
-      TagAction() => made > 0
-          ? say('Added {{tags}} to {{what}}.', {'tags': list, 'what': what})
-          : say('Nothing to add: {{what}} already have it.', {'what': countOf(say, types.isEmpty ? 1 : types.length, types)}),
+      TagAction() =>
+        made > 0
+            ? say('Added {{tags}} to {{what}}.', {'tags': list, 'what': what})
+            : say('Nothing to add: {{what}} already have it.', {
+                'what': countOf(say, types.isEmpty ? 1 : types.length, types),
+              }),
       UntagAction() => say('Removed {{tags}} from {{what}}.', {'tags': list, 'what': what}),
-      MarkerAction() => made == 1
-          ? say('Added a marker to {{what}}.', {'what': what})
-          : say('Added {{n}} markers to {{what}}.', {'n': made, 'what': what}),
-      TrimAction() => made == 1
-          ? say('Added a trim to {{what}}.', {'what': what})
-          : say('Added {{n}} trims to {{what}}.', {'n': made, 'what': what}),
-      CutAction() => made == 1
-          ? (_output == CutOutput.file
-                ? say('Rendering the clip in the background. The download starts when it is ready.')
-                : say('Rendering the clip in the background. It appears next to {{what}} when it is ready.', {
-                    'what': one != null ? what : say('its source'),
-                  }))
-          : (_output == CutOutput.file
-                ? say('Rendering {{n}} clips in the background. The download starts when each is ready.', {'n': made})
-                : say('Rendering {{n}} clips in the background. Each appears next to its source when it is ready.', {'n': made})),
-      RateAction(:final stars) => stars != null && stars > 0
-          ? say('Rated {{what}} {{n}} of 5.', {'what': what, 'n': stars})
-          : say('Cleared the rating of {{what}}.', {'what': what}),
-      MoveAction(:final copy) => copy
-          ? say('Copied {{what}} to {{folder}}.', {'what': what, 'folder': folder ?? ''})
-          : say('Moved {{what}} to {{folder}}.', {'what': what, 'folder': folder ?? ''}),
+      MarkerAction() =>
+        made == 1
+            ? say('Added a marker to {{what}}.', {'what': what})
+            : say('Added {{n}} markers to {{what}}.', {'n': made, 'what': what}),
+      TrimAction() =>
+        made == 1
+            ? say('Added a trim to {{what}}.', {'what': what})
+            : say('Added {{n}} trims to {{what}}.', {'n': made, 'what': what}),
+      CutAction() =>
+        made == 1
+            ? (_output == CutOutput.file
+                  ? say('Rendering the clip in the background. The download starts when it is ready.')
+                  : say('Rendering the clip in the background. It appears next to {{what}} when it is ready.', {
+                      'what': one != null ? what : say('its source'),
+                    }))
+            : (_output == CutOutput.file
+                  ? say('Rendering {{n}} clips in the background. The download starts when each is ready.', {'n': made})
+                  : say('Rendering {{n}} clips in the background. Each appears next to its source when it is ready.', {
+                      'n': made,
+                    })),
+      RateAction(:final stars) =>
+        stars != null && stars > 0
+            ? say('Rated {{what}} {{n}} of 5.', {'what': what, 'n': stars})
+            : say('Cleared the rating of {{what}}.', {'what': what}),
+      MoveAction(:final copy) =>
+        copy
+            ? say('Copied {{what}} to {{folder}}.', {'what': what, 'folder': folder ?? ''})
+            : say('Moved {{what}} to {{folder}}.', {'what': what, 'folder': folder ?? ''}),
       DeleteAction() => say('Moved {{what}} to the recycle bin. Undo puts them back.', {'what': what}),
-      RenameAction() => made == 1 ? say('Renamed {{what}}.', {'what': what}) : say('Renamed {{n}} assets.', {'n': made}),
-      FieldAction(:final value) => value == null
-          ? say('Cleared {{field}} on {{what}}.', {'field': field ?? '', 'what': what})
-          : say('Set {{field}} on {{what}}.', {'field': field ?? '', 'what': what}),
-      LabelAction(:final color) => color != null
-          ? say('Labelled {{what}} {{colour}}.', {'what': what, 'colour': _labelName(color).toLowerCase()})
-          : say('Cleared the colour label of {{what}}.', {'what': what}),
-      BookmarkAction(:final on) => on
-          ? say('Bookmarked {{what}}.', {'what': what})
-          : say('Removed {{what}} from bookmarks.', {'what': what}),
+      RenameAction() =>
+        made == 1 ? say('Renamed {{what}}.', {'what': what}) : say('Renamed {{n}} assets.', {'n': made}),
+      FieldAction(:final value) =>
+        value == null
+            ? say('Cleared {{field}} on {{what}}.', {'field': field ?? '', 'what': what})
+            : say('Set {{field}} on {{what}}.', {'field': field ?? '', 'what': what}),
+      LabelAction(:final color) =>
+        color != null
+            ? say('Labelled {{what}} {{colour}}.', {'what': what, 'colour': _labelName(color).toLowerCase()})
+            : say('Cleared the colour label of {{what}}.', {'what': what}),
+      BookmarkAction(:final on) =>
+        on ? say('Bookmarked {{what}}.', {'what': what}) : say('Removed {{what}} from bookmarks.', {'what': what}),
       _ => say('Done.'),
     };
   }
@@ -1377,7 +1543,14 @@ String assetTypeName(CloudAsset a) {
 
 /// One asset's new name in a rename.
 class RenameRow {
-  const RenameRow({required this.id, required this.from, required this.to, required this.empty, required this.unchanged, required this.duplicate});
+  const RenameRow({
+    required this.id,
+    required this.from,
+    required this.to,
+    required this.empty,
+    required this.unchanged,
+    required this.duplicate,
+  });
   final int id;
   final String from;
   final String to;
@@ -1402,7 +1575,16 @@ List<RenameRow> renamePlan(String pattern, List<AskHit> hits) {
     final ext = dot > 0 ? a.name.substring(dot) : '';
     final to = '${p.replaceAll('{n}', '${i + 1}'.padLeft(width, '0')).replaceAll('{name}', base).trim()}$ext';
     seen[to.toLowerCase()] = (seen[to.toLowerCase()] ?? 0) + 1;
-    rows.add(RenameRow(id: a.id, from: a.name, to: to, empty: to.trim().isEmpty || to == ext, unchanged: to == a.name, duplicate: false));
+    rows.add(
+      RenameRow(
+        id: a.id,
+        from: a.name,
+        to: to,
+        empty: to.trim().isEmpty || to == ext,
+        unchanged: to == a.name,
+        duplicate: false,
+      ),
+    );
   }
   return [
     for (final r in rows)
@@ -1447,7 +1629,15 @@ class _Labelled extends StatelessWidget {
 
 /// A 28 px text box (`Input className="h-7"`).
 class _Input extends StatelessWidget {
-  const _Input({required this.controller, this.placeholder, this.onChanged, this.onSubmitted, this.round = false, this.invalid = false, this.mono = false});
+  const _Input({
+    required this.controller,
+    this.placeholder,
+    this.onChanged,
+    this.onSubmitted,
+    this.round = false,
+    this.invalid = false,
+    this.mono = false,
+  });
 
   final TextEditingController controller;
   final String? placeholder;
@@ -1510,7 +1700,9 @@ class _TimeField extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(label, style: askText(MamType.xs, color: c.fgFaint))),
+              Expanded(
+                child: Text(label, style: askText(MamType.xs, color: c.fgFaint)),
+              ),
               if (here != null)
                 Hover(
                   onTap: () => controller.text = clock(here!),
@@ -1559,7 +1751,10 @@ class _Check extends StatelessWidget {
               child: value ? const Icon(LucideIcons.check, size: 11, color: Colors.white) : null,
             ),
             const SizedBox(width: 6),
-            if (label.isNotEmpty) ExcludeSemantics(child: Text(label, style: askText(MamType.sm, color: c.fg))),
+            if (label.isNotEmpty)
+              ExcludeSemantics(
+                child: Text(label, style: askText(MamType.sm, color: c.fg)),
+              ),
           ],
         ),
       ),
@@ -1594,10 +1789,14 @@ class _ImageControls extends StatelessWidget {
       active: on,
       onPressed: onTap,
     );
-    Widget divider() => Container(width: 1, height: 20, margin: const EdgeInsets.symmetric(horizontal: 4), color: c.line);
+    Widget divider() =>
+        Container(width: 1, height: 20, margin: const EdgeInsets.symmetric(horizontal: 4), color: c.line);
     Widget slider(String key, String label, int? value, ValueChanged<int?> set, {bool disabled = false}) => Row(
       children: [
-        SizedBox(width: 80, child: Text(label, style: askText(MamType.xs, color: c.fgMuted))),
+        SizedBox(
+          width: 80,
+          child: Text(label, style: askText(MamType.xs, color: c.fgMuted)),
+        ),
         Expanded(
           child: SliderTheme(
             data: SliderTheme.of(context).copyWith(trackHeight: 3, overlayShape: SliderComponentShape.noOverlay),
@@ -1631,8 +1830,18 @@ class _ImageControls extends StatelessWidget {
           children: [
             tool(LucideIcons.rotateCcw, say('Rotate left'), () => turn(-1)),
             tool(LucideIcons.rotateCw, say('Rotate right'), () => turn(1)),
-            tool(LucideIcons.flipHorizontal2, say('Mirror'), () => onChange(edit.copyWith(flipH: !(edit.flipH ?? false))), on: edit.flipH ?? false),
-            tool(LucideIcons.flipVertical2, say('Flip'), () => onChange(edit.copyWith(flipV: !(edit.flipV ?? false))), on: edit.flipV ?? false),
+            tool(
+              LucideIcons.flipHorizontal2,
+              say('Mirror'),
+              () => onChange(edit.copyWith(flipH: !(edit.flipH ?? false))),
+              on: edit.flipH ?? false,
+            ),
+            tool(
+              LucideIcons.flipVertical2,
+              say('Flip'),
+              () => onChange(edit.copyWith(flipV: !(edit.flipV ?? false))),
+              on: edit.flipV ?? false,
+            ),
             divider(),
             MamSegmented<String>(
               dense: true,
@@ -1641,7 +1850,11 @@ class _ImageControls extends StatelessWidget {
               onChanged: (v) => onChange(edit.copyWith(aspect: v.isEmpty ? null : v)),
             ),
             divider(),
-            _Check(value: edit.grayscale ?? false, label: say('Black and white'), onChanged: (v) => onChange(edit.copyWith(grayscale: v ? true : null))),
+            _Check(
+              value: edit.grayscale ?? false,
+              label: say('Black and white'),
+              onChanged: (v) => onChange(edit.copyWith(grayscale: v ? true : null)),
+            ),
           ],
         ),
         const SizedBox(height: 10),
@@ -1650,7 +1863,13 @@ class _ImageControls extends StatelessWidget {
             final sliders = [
               slider('brightness', say('Brightness'), edit.brightness, (v) => onChange(edit.copyWith(brightness: v))),
               slider('contrast', say('Contrast'), edit.contrast, (v) => onChange(edit.copyWith(contrast: v))),
-              slider('saturation', say('Saturation'), edit.saturation, (v) => onChange(edit.copyWith(saturation: v)), disabled: edit.grayscale ?? false),
+              slider(
+                'saturation',
+                say('Saturation'),
+                edit.saturation,
+                (v) => onChange(edit.copyWith(saturation: v)),
+                disabled: edit.grayscale ?? false,
+              ),
             ];
             if (box.maxWidth < 640) return Column(children: sliders);
             return Row(
@@ -1721,14 +1940,24 @@ class _PreviewState extends State<_Preview> {
                     cursor: i.problem == null ? SystemMouseCursors.zoomIn : SystemMouseCursors.basic,
                     onTap: i.problem == null ? () => widget.onLook(i.hit) : null,
                     builder: (context, hover) {
-                      Widget pic = CloudPicture(asset: i.hit.asset, fit: image ? BoxFit.contain : BoxFit.cover, width: big ? 384 : 192);
+                      Widget pic = AskThumb(
+                        asset: i.hit.asset,
+                        fit: image ? BoxFit.contain : BoxFit.cover,
+                        width: big ? 384 : 192,
+                        iconSize: 16,
+                      );
                       if (image) {
                         final s = turns.isOdd ? 0.56 : 1.0;
                         pic = Transform(
                           alignment: Alignment.center,
                           transform: Matrix4.identity()
                             ..rotateZ(turns * 3.14159265 / 2)
-                            ..scaleByDouble(((widget.edit.flipH ?? false) ? -1 : 1) * s, ((widget.edit.flipV ?? false) ? -1 : 1) * s, 1, 1),
+                            ..scaleByDouble(
+                              ((widget.edit.flipH ?? false) ? -1 : 1) * s,
+                              ((widget.edit.flipV ?? false) ? -1 : 1) * s,
+                              1,
+                              1,
+                            ),
                           child: pic,
                         );
                         if (filter != null) pic = ColorFiltered(colorFilter: filter, child: pic);
@@ -1762,7 +1991,10 @@ class _PreviewState extends State<_Preview> {
                       width: 96,
                       height: 56,
                       child: Center(
-                        child: Text('+${rows.length - shown.length}', style: askText(MamType.xs, color: hover ? c.fg : c.fgFaint)),
+                        child: Text(
+                          '+${rows.length - shown.length}',
+                          style: askText(MamType.xs, color: hover ? c.fg : c.fgFaint),
+                        ),
                       ),
                     ),
                   ),
@@ -1782,7 +2014,10 @@ class _PreviewState extends State<_Preview> {
     final marker = widget.kind == CommandKind.marker;
     return Container(
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: c.line)),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: c.line),
+      ),
       child: Column(
         children: [
           for (final (n, i) in shown.indexed) ...[
@@ -1798,19 +2033,33 @@ class _PreviewState extends State<_Preview> {
                       height: 36,
                       clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(color: c.mediaBg, borderRadius: BorderRadius.circular(4)),
-                      foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(4), border: Border.all(color: c.line)),
-                      child: CloudPicture(asset: i.hit.asset, fit: BoxFit.cover, width: 128),
+                      foregroundDecoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(color: c.line),
+                      ),
+                      child: AskThumb(asset: i.hit.asset, fit: BoxFit.cover, width: 128, iconSize: 14),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(i.hit.asset.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: askText(MamType.xs, color: c.fg)),
+                          Text(
+                            i.hit.asset.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: askText(MamType.xs, color: c.fg),
+                          ),
                           if (i.problem != null)
                             Text(say(_problem[i.problem]!), style: askText(MamType.xs2, color: c.fgFaint))
-                          else if ((marker ? i.points : i.ranges).firstOrNull?.label case final label? when label.isNotEmpty)
-                            Text('“$label”', maxLines: 1, overflow: TextOverflow.ellipsis, style: askText(MamType.xs2, color: c.fgFaint)),
+                          else if ((marker ? i.points : i.ranges).firstOrNull?.label case final label?
+                              when label.isNotEmpty)
+                            Text(
+                              '“$label”',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: askText(MamType.xs2, color: c.fgFaint),
+                            ),
                         ],
                       ),
                     ),
@@ -1829,7 +2078,10 @@ class _PreviewState extends State<_Preview> {
                                 onTap: () => widget.onPlay(i.hit, m.start),
                               ),
                             if ((marker ? i.points : i.ranges).length > 4)
-                              Text('+${(marker ? i.points : i.ranges).length - 4}', style: askText(MamType.xs2, color: c.fgFaint)),
+                              Text(
+                                '+${(marker ? i.points : i.ranges).length - 4}',
+                                style: askText(MamType.xs2, color: c.fgFaint),
+                              ),
                           ],
                         ),
                       ),
@@ -1876,7 +2128,10 @@ class _StatusPill extends StatelessWidget {
     if (status == _Status.idle) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), border: Border.all(color: c.line)),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: c.line),
+        ),
         child: Text(say('Ready'), style: askText(MamType.xs2, color: c.fgFaint)),
       );
     }
@@ -1915,7 +2170,10 @@ class _StatusPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
-      child: Text(say(label), style: askText(MamType.xs2, weight: FontWeight.w500, color: fg)),
+      child: Text(
+        say(label),
+        style: askText(MamType.xs2, weight: FontWeight.w500, color: fg),
+      ),
     );
   }
 }
@@ -1934,7 +2192,10 @@ class _ClipLinks extends ConsumerWidget {
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: c.line)),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: c.line),
+      ),
       child: Column(
         children: [
           for (final (i, link) in links.indexed) ...[
@@ -1948,10 +2209,23 @@ class _ClipLinks extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(link.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: askText(MamType.xs, color: c.fg)),
+                        Text(
+                          link.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: askText(MamType.xs, color: c.fg),
+                        ),
                         switch (link.status) {
-                          ClipLinkStatus.ready => Text(link.url ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: askText(MamType.xs2, color: c.fgFaint)),
-                          ClipLinkStatus.failed => Text(link.error ?? say('The link could not be made.'), style: askText(MamType.xs2, color: c.danger)),
+                          ClipLinkStatus.ready => Text(
+                            link.url ?? '',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: askText(MamType.xs2, color: c.fgFaint),
+                          ),
+                          ClipLinkStatus.failed => Text(
+                            link.error ?? say('The link could not be made.'),
+                            style: askText(MamType.xs2, color: c.danger),
+                          ),
                           ClipLinkStatus.waiting => Row(
                             children: [
                               if (live) ...[Spin(size: 12, color: c.fgFaint), const SizedBox(width: 6)],
@@ -1959,7 +2233,9 @@ class _ClipLinks extends ConsumerWidget {
                                 child: Text(
                                   live
                                       ? say('Rendering, then making the link')
-                                      : say('The page was reloaded before the link was made. Share the clip from its own menu when it is ready.'),
+                                      : say(
+                                          'The page was reloaded before the link was made. Share the clip from its own menu when it is ready.',
+                                        ),
                                   style: askText(MamType.xs2, color: c.fgFaint),
                                 ),
                               ),
@@ -1991,7 +2267,8 @@ class _ClipLinks extends ConsumerWidget {
                         variant: AskVariant.ghost,
                         height: 24,
                         padding: const EdgeInsets.symmetric(horizontal: 8),
-                        onPressed: () => unawaited(shareCloudItem(context, id: link.assetId!, folder: false, name: link.name)),
+                        onPressed: () =>
+                            unawaited(shareCloudItem(context, id: link.assetId!, folder: false, name: link.name)),
                       ),
                     ],
                   ],

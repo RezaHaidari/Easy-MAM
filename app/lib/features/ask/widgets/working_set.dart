@@ -13,6 +13,7 @@ import '../logic/reply.dart';
 import '../logic/run.dart';
 import '../logic/session.dart';
 import 'ask_kit.dart';
+import 'results.dart' show AskThumb;
 
 /// Where the next action's results come from.
 enum WorkingFrom { picked, open, results, none }
@@ -77,41 +78,120 @@ class _WorkingSetBarState extends ConsumerState<WorkingSetBar> {
       (label: say('Tag'), icon: LucideIcons.tag, text: tr ? "$these '|' olarak etiketle" : 'tag $these as |'),
       if (timed && open) ...[
         (label: say('Marker'), icon: LucideIcons.flag, text: tr ? 'burayı işaretle: |' : 'mark here as |'),
-        (label: say('Trim'), icon: LucideIcons.brackets, text: tr ? 'buradan | kadar kesit ekle' : 'trim from here to |'),
+        (
+          label: say('Trim'),
+          icon: LucideIcons.brackets,
+          text: tr ? 'buradan | kadar kesit ekle' : 'trim from here to |',
+        ),
         (label: say('Cut'), icon: LucideIcons.scissors, text: tr ? 'buradan | kadar kes' : 'cut from here to |'),
       ] else if (timed) ...[
-        (label: say('Marker'), icon: LucideIcons.flag, text: tr ? "'|' dediği yerleri işaretle" : 'mark where they say |'),
+        (
+          label: say('Marker'),
+          icon: LucideIcons.flag,
+          text: tr ? "'|' dediği yerleri işaretle" : 'mark where they say |',
+        ),
         (label: say('Cut'), icon: LucideIcons.scissors, text: tr ? "'|' dediği yerleri kes" : 'cut where they say |'),
       ],
       (label: say('Move'), icon: LucideIcons.folderInput, text: tr ? '$these | klasörüne taşı' : 'move $these to |'),
       (label: say('Summarise'), icon: LucideIcons.fileText, text: tr ? '$these özetle|' : 'summarise $these|'),
-      (label: say('Suggest tags'), icon: LucideIcons.sparkles, text: tr ? '$these için etiket öner|' : 'suggest tags for $these|'),
+      (
+        label: say('Suggest tags'),
+        icon: LucideIcons.sparkles,
+        text: tr ? '$these için etiket öner|' : 'suggest tags for $these|',
+      ),
     ];
     final bookmarkAt = quick.indexWhere((x) => x.label == say('Move'));
-    VoidCallback put(String en, String trText) => () => draft.put(tr ? trText : en);
+    VoidCallback put(String en, String trText) =>
+        () => draft.put(tr ? trText : en);
     final more = <MamMenuEntry>[
-      MamMenuItem(label: say('Copy to a folder'), icon: LucideIcons.folderInput, onSelect: put('copy $these to |', '$these | klasörüne kopyala')),
-      MamMenuItem(label: say('Rename'), icon: LucideIcons.textCursorInput, onSelect: put('rename $these to |', "$these '|' olarak yeniden adlandır")),
-      MamMenuItem(label: say('Set the description'), icon: LucideIcons.edit3, onSelect: put('set the description of $these to |', "$these açıklamasını '|' yap")),
-      MamMenuItem(label: say('Colour label'), icon: LucideIcons.palette, onSelect: put('label $these |', '$these | renk ver')),
-      MamMenuItem(label: say('Rate'), icon: LucideIcons.star, onSelect: put('rate $these | stars', '$these | yıldız ver')),
+      MamMenuItem(
+        label: say('Copy to a folder'),
+        icon: LucideIcons.folderInput,
+        onSelect: put('copy $these to |', '$these | klasörüne kopyala'),
+      ),
+      MamMenuItem(
+        label: say('Rename'),
+        icon: LucideIcons.textCursorInput,
+        onSelect: put('rename $these to |', "$these '|' olarak yeniden adlandır"),
+      ),
+      MamMenuItem(
+        label: say('Set the description'),
+        icon: LucideIcons.edit3,
+        onSelect: put('set the description of $these to |', "$these açıklamasını '|' yap"),
+      ),
+      MamMenuItem(
+        label: say('Colour label'),
+        icon: LucideIcons.palette,
+        onSelect: put('label $these |', '$these | renk ver'),
+      ),
+      MamMenuItem(
+        label: say('Rate'),
+        icon: LucideIcons.star,
+        onSelect: put('rate $these | stars', '$these | yıldız ver'),
+      ),
       const MamMenuSeparator(),
-      MamMenuItem(label: say('Translate the transcript'), icon: LucideIcons.languages, onSelect: put('translate the transcript of $these to |', '$these transkriptini | çevir')),
-      MamMenuItem(label: say('Suggest names'), icon: LucideIcons.sparkles, onSelect: put('suggest titles for $these', '$these için başlık öner')),
-      MamMenuItem(label: say('Write a description'), icon: LucideIcons.edit3, onSelect: put('write a description for $these', '$these için açıklama yaz')),
+      MamMenuItem(
+        label: say('Translate the transcript'),
+        icon: LucideIcons.languages,
+        onSelect: put('translate the transcript of $these to |', '$these transkriptini | çevir'),
+      ),
+      MamMenuItem(
+        label: say('Suggest names'),
+        icon: LucideIcons.sparkles,
+        onSelect: put('suggest titles for $these', '$these için başlık öner'),
+      ),
+      MamMenuItem(
+        label: say('Write a description'),
+        icon: LucideIcons.edit3,
+        onSelect: put('write a description for $these', '$these için açıklama yaz'),
+      ),
       if (timed) ...[
-        MamMenuItem(label: say('Mark the chapters'), icon: LucideIcons.listTree, onSelect: put('mark the chapters of $these', '$these bölümlerini işaretle')),
-        MamMenuItem(label: say('Mark the key moments'), icon: LucideIcons.flag, onSelect: put('mark the key moments of $these', '$these önemli anlarını işaretle')),
+        MamMenuItem(
+          label: say('Mark the chapters'),
+          icon: LucideIcons.listTree,
+          onSelect: put('mark the chapters of $these', '$these bölümlerini işaretle'),
+        ),
+        MamMenuItem(
+          label: say('Mark the key moments'),
+          icon: LucideIcons.flag,
+          onSelect: put('mark the key moments of $these', '$these önemli anlarını işaretle'),
+        ),
       ],
       const MamMenuSeparator(),
-      if (images) MamMenuItem(label: say('Edit the picture'), icon: LucideIcons.crop, onSelect: put('edit $these', '$these düzenle')),
+      if (images)
+        MamMenuItem(
+          label: say('Edit the picture'),
+          icon: LucideIcons.crop,
+          onSelect: put('edit $these', '$these düzenle'),
+        ),
       MamMenuItem(label: say('Download'), icon: LucideIcons.download, onSelect: put('download $these', '$these indir')),
-      MamMenuItem(label: say('Share'), icon: LucideIcons.share2, onSelect: put('share ${open || one ? 'it' : 'the first one'}', '$these paylaş')),
-      MamMenuItem(label: say('Contact sheet'), icon: LucideIcons.layoutGrid, onSelect: put('make a contact sheet of $these', '$these kontak baskısı oluştur')),
-      MamMenuItem(label: say('Export a list (CSV)'), icon: LucideIcons.fileSpreadsheet, onSelect: put('export $these as CSV', '$these csv olarak dışa aktar')),
-      MamMenuItem(label: say('Make proxies'), icon: LucideIcons.cpu, onSelect: put('make proxies for $these', '$these proxy oluştur')),
+      MamMenuItem(
+        label: say('Share'),
+        icon: LucideIcons.share2,
+        onSelect: put('share ${open || one ? 'it' : 'the first one'}', '$these paylaş'),
+      ),
+      MamMenuItem(
+        label: say('Contact sheet'),
+        icon: LucideIcons.layoutGrid,
+        onSelect: put('make a contact sheet of $these', '$these kontak baskısı oluştur'),
+      ),
+      MamMenuItem(
+        label: say('Export a list (CSV)'),
+        icon: LucideIcons.fileSpreadsheet,
+        onSelect: put('export $these as CSV', '$these csv olarak dışa aktar'),
+      ),
+      MamMenuItem(
+        label: say('Make proxies'),
+        icon: LucideIcons.cpu,
+        onSelect: put('make proxies for $these', '$these proxy oluştur'),
+      ),
       const MamMenuSeparator(),
-      MamMenuItem(label: say('Move to the recycle bin'), icon: LucideIcons.trash2, danger: true, onSelect: put('delete $these', '$these sil')),
+      MamMenuItem(
+        label: say('Move to the recycle bin'),
+        icon: LucideIcons.trash2,
+        danger: true,
+        onSelect: put('delete $these', '$these sil'),
+      ),
     ];
     final label = set.from == WorkingFrom.picked
         ? say('{{n}} picked', {'n': set.hits.length})
@@ -122,23 +202,29 @@ class _WorkingSetBarState extends ConsumerState<WorkingSetBar> {
         : say('{{n}} results', {'n': set.hits.length});
     // Labels show from 1280 px when there are more than five actions (`hidden lg:inline`).
     final labels = quick.length <= 5 || MediaQuery.sizeOf(context).width >= 1024;
-    Widget action(IconData icon, String text, VoidCallback? onTap, {bool on = false, Widget? iconWidget, String? tooltip}) =>
-        AskButton(
-          icon: icon,
-          iconWidget: iconWidget,
-          label: labels ? text : null,
-          semanticLabel: text,
-          tooltip: tooltip ?? (labels ? null : text),
-          variant: AskVariant.ghost,
-          height: 28,
-          width: labels ? null : 28,
-          radius: 999,
-          fontSize: MamType.xs,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          foreground: on ? c.accent : c.fgMuted,
-          hoverForeground: on ? c.accent : c.fg,
-          onPressed: onTap,
-        );
+    Widget action(
+      IconData icon,
+      String text,
+      VoidCallback? onTap, {
+      bool on = false,
+      Widget? iconWidget,
+      String? tooltip,
+    }) => AskButton(
+      icon: icon,
+      iconWidget: iconWidget,
+      label: labels ? text : null,
+      semanticLabel: text,
+      tooltip: tooltip ?? (labels ? null : text),
+      variant: AskVariant.ghost,
+      height: 28,
+      width: labels ? null : 28,
+      radius: 999,
+      fontSize: MamType.xs,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      foreground: on ? c.accent : c.fgMuted,
+      hoverForeground: on ? c.accent : c.fg,
+      onPressed: onTap,
+    );
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: usesDesktopSizes ? 32 : 16),
       child: Center(
@@ -170,9 +256,13 @@ class _WorkingSetBarState extends ConsumerState<WorkingSetBar> {
                                 decoration: BoxDecoration(
                                   color: c.mediaBg,
                                   borderRadius: BorderRadius.circular(5),
-                                  border: Border.all(color: c.surface0, width: 2, strokeAlign: BorderSide.strokeAlignOutside),
+                                  border: Border.all(
+                                    color: c.surface0,
+                                    width: 2,
+                                    strokeAlign: BorderSide.strokeAlignOutside,
+                                  ),
                                 ),
-                                child: CloudPicture(asset: h.asset, fit: BoxFit.cover, width: 72),
+                                child: AskThumb(asset: h.asset, fit: BoxFit.cover, width: 72, iconSize: 12),
                               ),
                             ),
                         ],
