@@ -10,6 +10,7 @@ import '../../l10n/app_localizations.dart';
 import '../../shared/ui/ui.dart';
 import '../cloud/cloud_uploads.dart';
 import 'activity_controller.dart';
+import 'follows.dart';
 import '../library/library_controller.dart';
 
 /// What a notice is about: the tabs of the notification centre.
@@ -222,7 +223,8 @@ class NotificationBell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final c = context.mam;
-    final unread = ref.watch(notificationsProvider.select((s) => s.unread));
+    // Followed folders with new files count as unread too.
+    final unread = ref.watch(notificationsProvider.select((s) => s.unread)) + ref.watch(newFolderCountProvider);
     return Builder(
       builder: (anchor) => Stack(
         clipBehavior: Clip.none,
@@ -264,15 +266,20 @@ class NotificationBell extends ConsumerWidget {
 /// closes.
 Future<void> showNotifications(BuildContext anchor) async {
   final container = ProviderScope.containerOf(anchor);
-  final height = MediaQuery.sizeOf(anchor).height;
+  final size = MediaQuery.sizeOf(anchor);
   await showMamPopover<void>(
     anchor,
-    width: 420,
-    maxHeight: (height - 80).clamp(0, 560),
+    // The web's `w-[min(420px,calc(100vw-16px))]`.
+    width: size.width - 16 < 420 ? size.width - 16 : 420,
+    maxHeight: (size.height - 80).clamp(0, 560),
     builder: (_) => const NotificationPanel(),
   );
   container.read(notificationsProvider.notifier).markRead();
 }
+
+/// The followed folders with new files, shown between the header and the filters (the web's
+/// `WhatsNewList`, made by the start page's workstream); [onNavigate] closes the panel.
+Widget Function(BuildContext context, VoidCallback onNavigate)? whatsNewListBuilder;
 
 /// The notices: a header (Mark all as read, Clear), the kinds with their unread counts, and
 /// the notices by day.
@@ -358,6 +365,7 @@ class _NotificationPanelState extends ConsumerState<NotificationPanel> {
             ],
           ),
         ),
+        ?whatsNewListBuilder?.call(context, () => Navigator.of(context).maybePop()),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(

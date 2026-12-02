@@ -54,6 +54,7 @@ flutter:
     - assets/config/
     - assets/config/prompts/
     - assets/config/vocabulary/
+    - assets/version/
   fonts:
     - family: Inter
       fonts:

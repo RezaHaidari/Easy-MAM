@@ -18168,6 +18168,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sort by'**
   String get pgSortBy;
+
+  /// No description provided for @pgHelpAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get pgHelpAbout;
+
+  /// No description provided for @pgHelpAppVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'App version'**
+  String get pgHelpAppVersion;
+
+  /// No description provided for @pgHelpDeployment.
+  ///
+  /// In en, this message translates to:
+  /// **'Deployment'**
+  String get pgHelpDeployment;
+
+  /// No description provided for @pgHelpApi.
+  ///
+  /// In en, this message translates to:
+  /// **'API'**
+  String get pgHelpApi;
+
+  /// No description provided for @pgHelpGetAround.
+  ///
+  /// In en, this message translates to:
+  /// **'Get around'**
+  String get pgHelpGetAround;
+
+  /// No description provided for @pgHelpGetAroundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every action has a keyboard shortcut, and the command palette finds any command by name.'**
+  String get pgHelpGetAroundBody;
+
+  /// No description provided for @pgHelpShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard shortcuts'**
+  String get pgHelpShortcuts;
+
+  /// No description provided for @pgHelpPalette.
+  ///
+  /// In en, this message translates to:
+  /// **'Command palette'**
+  String get pgHelpPalette;
+
+  /// No description provided for @pgHelpSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get pgHelpSettings;
+
+  /// No description provided for @pgHelpReleaseNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Release notes'**
+  String get pgHelpReleaseNotes;
+
+  /// No description provided for @pgHelpSearchNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the release notes'**
+  String get pgHelpSearchNotes;
+
+  /// No description provided for @pgHelpNotesWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'the release notes'**
+  String get pgHelpNotesWhat;
+
+  /// No description provided for @pgHelpNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No release mentions “{q}”.'**
+  String pgHelpNoMatch(String q);
+
+  /// No description provided for @pgHelpNoNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No release notes yet.'**
+  String get pgHelpNoNotes;
+
+  /// No description provided for @pgHelpThisVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'This version'**
+  String get pgHelpThisVersion;
+
+  /// No description provided for @pgHelpNNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} notes'**
+  String pgHelpNNotes(int n);
+
+  /// No description provided for @pgHelpFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Features'**
+  String get pgHelpFeatures;
+
+  /// No description provided for @pgHelpImprovements.
+  ///
+  /// In en, this message translates to:
+  /// **'Improvements'**
+  String get pgHelpImprovements;
+
+  /// No description provided for @pgHelpFixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixes'**
+  String get pgHelpFixes;
+
+  /// No description provided for @pgJobTypeThumbnail.
+  ///
+  /// In en, this message translates to:
+  /// **'Thumbnail'**
+  String get pgJobTypeThumbnail;
+
+  /// No description provided for @pgJobTypeProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy'**
+  String get pgJobTypeProxy;
+
+  /// No description provided for @pgJobTypeTranscode.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcode'**
+  String get pgJobTypeTranscode;
+
+  /// No description provided for @pgJobTypeQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality check'**
+  String get pgJobTypeQuality;
+
+  /// No description provided for @pgJobTypeVisual.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual search index'**
+  String get pgJobTypeVisual;
+
+  /// No description provided for @pgJobTypeSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech to text'**
+  String get pgJobTypeSpeech;
+
+  /// No description provided for @pgJobTypeFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint'**
+  String get pgJobTypeFingerprint;
+
+  /// No description provided for @pgJobTypeFace.
+  ///
+  /// In en, this message translates to:
+  /// **'Face recognition'**
+  String get pgJobTypeFace;
+
+  /// No description provided for @pgJobTypeOcr.
+  ///
+  /// In en, this message translates to:
+  /// **'Text in picture (OCR)'**
+  String get pgJobTypeOcr;
+
+  /// No description provided for @pgJobSucceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Succeeded'**
+  String get pgJobSucceeded;
+
+  /// No description provided for @pgJobCanceled.
+  ///
+  /// In en, this message translates to:
+  /// **'Canceled'**
+  String get pgJobCanceled;
+
+  /// No description provided for @pgWindowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing window'**
+  String get pgWindowTitle;
+
+  /// No description provided for @pgWindowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} jobs run only between these times each day (server time). Use it to keep heavy work out of busy hours.'**
+  String pgWindowBody(int n);
+
+  /// No description provided for @pgWindowFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get pgWindowFrom;
+
+  /// No description provided for @pgWindowTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Until'**
+  String get pgWindowTo;
+
+  /// No description provided for @pgWindowAnyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Any time'**
+  String get pgWindowAnyTime;
+
+  /// No description provided for @pgWindowSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save window'**
+  String get pgWindowSave;
+
+  /// No description provided for @pgWindowSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing window set'**
+  String get pgWindowSet;
+
+  /// No description provided for @pgWindowCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing window cleared'**
+  String get pgWindowCleared;
+
+  /// No description provided for @pgWindowFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change the schedule'**
+  String get pgWindowFailed;
+
+  /// No description provided for @pgWindowButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Window'**
+  String get pgWindowButton;
+
+  /// No description provided for @pgWindowMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing window'**
+  String get pgWindowMenu;
+
+  /// No description provided for @pgColWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Window'**
+  String get pgColWindow;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

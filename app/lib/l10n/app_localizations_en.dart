@@ -10205,4 +10205,137 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pgSortBy => 'Sort by';
+
+  @override
+  String get pgHelpAbout => 'About';
+
+  @override
+  String get pgHelpAppVersion => 'App version';
+
+  @override
+  String get pgHelpDeployment => 'Deployment';
+
+  @override
+  String get pgHelpApi => 'API';
+
+  @override
+  String get pgHelpGetAround => 'Get around';
+
+  @override
+  String get pgHelpGetAroundBody =>
+      'Every action has a keyboard shortcut, and the command palette finds any command by name.';
+
+  @override
+  String get pgHelpShortcuts => 'Keyboard shortcuts';
+
+  @override
+  String get pgHelpPalette => 'Command palette';
+
+  @override
+  String get pgHelpSettings => 'Settings';
+
+  @override
+  String get pgHelpReleaseNotes => 'Release notes';
+
+  @override
+  String get pgHelpSearchNotes => 'Search the release notes';
+
+  @override
+  String get pgHelpNotesWhat => 'the release notes';
+
+  @override
+  String pgHelpNoMatch(String q) {
+    return 'No release mentions “$q”.';
+  }
+
+  @override
+  String get pgHelpNoNotes => 'No release notes yet.';
+
+  @override
+  String get pgHelpThisVersion => 'This version';
+
+  @override
+  String pgHelpNNotes(int n) {
+    return '$n notes';
+  }
+
+  @override
+  String get pgHelpFeatures => 'Features';
+
+  @override
+  String get pgHelpImprovements => 'Improvements';
+
+  @override
+  String get pgHelpFixes => 'Fixes';
+
+  @override
+  String get pgJobTypeThumbnail => 'Thumbnail';
+
+  @override
+  String get pgJobTypeProxy => 'Proxy';
+
+  @override
+  String get pgJobTypeTranscode => 'Transcode';
+
+  @override
+  String get pgJobTypeQuality => 'Quality check';
+
+  @override
+  String get pgJobTypeVisual => 'Visual search index';
+
+  @override
+  String get pgJobTypeSpeech => 'Speech to text';
+
+  @override
+  String get pgJobTypeFingerprint => 'Fingerprint';
+
+  @override
+  String get pgJobTypeFace => 'Face recognition';
+
+  @override
+  String get pgJobTypeOcr => 'Text in picture (OCR)';
+
+  @override
+  String get pgJobSucceeded => 'Succeeded';
+
+  @override
+  String get pgJobCanceled => 'Canceled';
+
+  @override
+  String get pgWindowTitle => 'Processing window';
+
+  @override
+  String pgWindowBody(int n) {
+    return '$n jobs run only between these times each day (server time). Use it to keep heavy work out of busy hours.';
+  }
+
+  @override
+  String get pgWindowFrom => 'From';
+
+  @override
+  String get pgWindowTo => 'Until';
+
+  @override
+  String get pgWindowAnyTime => 'Any time';
+
+  @override
+  String get pgWindowSave => 'Save window';
+
+  @override
+  String get pgWindowSet => 'Processing window set';
+
+  @override
+  String get pgWindowCleared => 'Processing window cleared';
+
+  @override
+  String get pgWindowFailed => 'Could not change the schedule';
+
+  @override
+  String get pgWindowButton => 'Window';
+
+  @override
+  String get pgWindowMenu => 'Processing window';
+
+  @override
+  String get pgColWindow => 'Window';
 }
