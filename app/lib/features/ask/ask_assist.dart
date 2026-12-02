@@ -12,7 +12,7 @@ import '../cloud/cloud_account.dart';
 import '../cloud/cloud_capabilities.dart';
 import '../cloud/cloud_clipboard.dart' show refreshCloudFrom;
 import 'ask_actions.dart';
-import 'logic/assist.dart';
+import 'logic/assist.dart' hide clipSource;
 
 /// A clip's words (`loadClipText`): what is said, what is written in the picture, its markers and
 /// tags; a failure only leaves a part empty.

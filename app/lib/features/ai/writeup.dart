@@ -46,7 +46,22 @@ class _DescriptionAssistState extends ConsumerState<DescriptionAssist> {
   @override
   void initState() {
     super.initState();
-    if (widget.auto && widget.source.enough) _draft = (text: instantDescription(widget.source), ai: false);
+    _autoDraft();
+  }
+
+  @override
+  void didUpdateWidget(DescriptionAssist old) {
+    super.didUpdateWidget(old);
+    _autoDraft();
+  }
+
+  /// With [DescriptionAssist.auto], the first draft once the clip says enough (its text may
+  /// still be loading when the form opens).
+  bool _autoDone = false;
+  void _autoDraft() {
+    if (_autoDone || !widget.auto || !widget.source.enough || widget.source.lines.isEmpty) return;
+    _autoDone = true;
+    _draft = (text: instantDescription(widget.source), ai: false);
   }
 
   @override

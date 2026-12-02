@@ -426,7 +426,7 @@ class _AskComposerState extends ConsumerState<AskComposer> {
             : '');
 
     final dock = !widget.hero;
-    final round = (IconData icon, {required String label, VoidCallback? onTap, AskVariant variant = AskVariant.ghost, String? tooltip, Key? key}) =>
+    Widget round(IconData icon, {required String label, VoidCallback? onTap, AskVariant variant = AskVariant.ghost, String? tooltip, Key? key}) =>
         AskButton(
           key: key,
           icon: icon,

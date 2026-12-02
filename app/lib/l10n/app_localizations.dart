@@ -17935,432 +17935,6 @@ abstract class AppLocalizations {
   /// **'Thumbnail'**
   String get pgThumbnail;
 
-  /// No description provided for @aiNotSetUp.
-  ///
-  /// In en, this message translates to:
-  /// **'On-device AI is not set up on this device. You can set it up in Settings → Preferences.'**
-  String get aiNotSetUp;
-
-  /// A capability (Translation, Summaries …) cannot run here
-  ///
-  /// In en, this message translates to:
-  /// **'{what} is not available on this device.'**
-  String aiUnavailableWhat(String what);
-
-  /// No description provided for @aiWhatTranslation.
-  ///
-  /// In en, this message translates to:
-  /// **'Translation'**
-  String get aiWhatTranslation;
-
-  /// No description provided for @aiWhatDetection.
-  ///
-  /// In en, this message translates to:
-  /// **'Language detection'**
-  String get aiWhatDetection;
-
-  /// No description provided for @aiWhatSummaries.
-  ///
-  /// In en, this message translates to:
-  /// **'Summaries'**
-  String get aiWhatSummaries;
-
-  /// No description provided for @aiWhatModel.
-  ///
-  /// In en, this message translates to:
-  /// **'The on-device language model'**
-  String get aiWhatModel;
-
-  /// No description provided for @aiCouldNotFinish.
-  ///
-  /// In en, this message translates to:
-  /// **'On-device AI could not finish'**
-  String get aiCouldNotFinish;
-
-  /// No description provided for @aiOpenSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings'**
-  String get aiOpenSettings;
-
-  /// No description provided for @aiMarkTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Made on this device by on-device AI. Check it before you use it.'**
-  String get aiMarkTip;
-
-  /// No description provided for @aiMarkLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Made by on-device AI'**
-  String get aiMarkLabel;
-
-  /// The device's own language in a language picker
-  ///
-  /// In en, this message translates to:
-  /// **'{lang} (this device)'**
-  String aiThisDevice(String lang);
-
-  /// No description provided for @aiAboutClip.
-  ///
-  /// In en, this message translates to:
-  /// **'About this clip'**
-  String get aiAboutClip;
-
-  /// No description provided for @aiPlayFrom.
-  ///
-  /// In en, this message translates to:
-  /// **'Play from {time}'**
-  String aiPlayFrom(String time);
-
-  /// No description provided for @aiWriteShortSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'Write a short summary'**
-  String get aiWriteShortSummary;
-
-  /// No description provided for @aiCouldNotSummarize.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not summarize'**
-  String get aiCouldNotSummarize;
-
-  /// No description provided for @aiCouldNotSuggestTags.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not suggest tags'**
-  String get aiCouldNotSuggestTags;
-
-  /// No description provided for @aiCouldNotAddTag.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not add “{tag}”'**
-  String aiCouldNotAddTag(String tag);
-
-  /// No description provided for @aiAddingTags.
-  ///
-  /// In en, this message translates to:
-  /// **'Adding tags'**
-  String get aiAddingTags;
-
-  /// No description provided for @aiTagsAdded.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 tag added} other{{count} tags added}}'**
-  String aiTagsAdded(int count);
-
-  /// No description provided for @aiUndo.
-  ///
-  /// In en, this message translates to:
-  /// **'Undo'**
-  String get aiUndo;
-
-  /// No description provided for @aiSuggestTags.
-  ///
-  /// In en, this message translates to:
-  /// **'Suggest tags from the clip'**
-  String get aiSuggestTags;
-
-  /// No description provided for @aiSuggested.
-  ///
-  /// In en, this message translates to:
-  /// **'Suggested'**
-  String get aiSuggested;
-
-  /// No description provided for @aiTopicsTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Topics from on-device AI'**
-  String get aiTopicsTip;
-
-  /// No description provided for @aiMore.
-  ///
-  /// In en, this message translates to:
-  /// **'More'**
-  String get aiMore;
-
-  /// No description provided for @aiAddAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Add all'**
-  String get aiAddAll;
-
-  /// No description provided for @aiCloseSuggestions.
-  ///
-  /// In en, this message translates to:
-  /// **'Close the suggestions'**
-  String get aiCloseSuggestions;
-
-  /// No description provided for @aiNothingNew.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing new to suggest: the clip\'s main names and topics are already tagged.'**
-  String get aiNothingNew;
-
-  /// No description provided for @aiCouldNotDescribe.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not write a description'**
-  String get aiCouldNotDescribe;
-
-  /// No description provided for @aiSuggestAnotherDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Suggest another description'**
-  String get aiSuggestAnotherDescription;
-
-  /// No description provided for @aiSuggestDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Suggest a description'**
-  String get aiSuggestDescription;
-
-  /// No description provided for @aiWriting.
-  ///
-  /// In en, this message translates to:
-  /// **'Writing…'**
-  String get aiWriting;
-
-  /// No description provided for @aiWrittenNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Written by on-device AI from what the clip says. Check it before saving.'**
-  String get aiWrittenNote;
-
-  /// No description provided for @aiKeyLinesNote.
-  ///
-  /// In en, this message translates to:
-  /// **'The clip\'s key lines, in its own words.'**
-  String get aiKeyLinesNote;
-
-  /// No description provided for @aiRewriteAsProse.
-  ///
-  /// In en, this message translates to:
-  /// **'Rewrite as prose'**
-  String get aiRewriteAsProse;
-
-  /// No description provided for @aiDiscard.
-  ///
-  /// In en, this message translates to:
-  /// **'Discard'**
-  String get aiDiscard;
-
-  /// No description provided for @aiAddToIt.
-  ///
-  /// In en, this message translates to:
-  /// **'Add to it'**
-  String get aiAddToIt;
-
-  /// No description provided for @aiReplace.
-  ///
-  /// In en, this message translates to:
-  /// **'Replace'**
-  String get aiReplace;
-
-  /// No description provided for @aiUse.
-  ///
-  /// In en, this message translates to:
-  /// **'Use'**
-  String get aiUse;
-
-  /// No description provided for @aiCouldNotSuggestTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not suggest a title'**
-  String get aiCouldNotSuggestTitle;
-
-  /// No description provided for @aiSuggestTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Suggest a title'**
-  String get aiSuggestTitle;
-
-  /// No description provided for @aiBetterTitles.
-  ///
-  /// In en, this message translates to:
-  /// **'Better titles'**
-  String get aiBetterTitles;
-
-  /// No description provided for @aiClose.
-  ///
-  /// In en, this message translates to:
-  /// **'Close'**
-  String get aiClose;
-
-  /// No description provided for @aiCouldNotTranslate.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not translate'**
-  String get aiCouldNotTranslate;
-
-  /// No description provided for @aiShowTheOriginal.
-  ///
-  /// In en, this message translates to:
-  /// **'Show the original'**
-  String get aiShowTheOriginal;
-
-  /// No description provided for @aiTranslateInto.
-  ///
-  /// In en, this message translates to:
-  /// **'Translate into {lang}'**
-  String aiTranslateInto(String lang);
-
-  /// No description provided for @aiTranslate.
-  ///
-  /// In en, this message translates to:
-  /// **'Translate'**
-  String get aiTranslate;
-
-  /// No description provided for @aiHideSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'Hide the summary'**
-  String get aiHideSummary;
-
-  /// No description provided for @aiSummarize.
-  ///
-  /// In en, this message translates to:
-  /// **'Summarize'**
-  String get aiSummarize;
-
-  /// No description provided for @aiSummarizing.
-  ///
-  /// In en, this message translates to:
-  /// **'Summarizing…'**
-  String get aiSummarizing;
-
-  /// No description provided for @aiCopySummary.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy the summary'**
-  String get aiCopySummary;
-
-  /// No description provided for @aiCopied.
-  ///
-  /// In en, this message translates to:
-  /// **'Copied'**
-  String get aiCopied;
-
-  /// No description provided for @aiTranslatingProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'Translating into {lang}… {done} of {total}'**
-  String aiTranslatingProgress(String lang, int done, int total);
-
-  /// No description provided for @aiTranslatedInto.
-  ///
-  /// In en, this message translates to:
-  /// **'Translated into {lang}'**
-  String aiTranslatedInto(String lang);
-
-  /// No description provided for @aiShowOriginal.
-  ///
-  /// In en, this message translates to:
-  /// **'Show original'**
-  String get aiShowOriginal;
-
-  /// No description provided for @aiCardTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'On-device AI'**
-  String get aiCardTitle;
-
-  /// No description provided for @aiPrivacy.
-  ///
-  /// In en, this message translates to:
-  /// **'Runs on this device with its own AI models. Text never leaves it, and it works offline once downloaded.'**
-  String get aiPrivacy;
-
-  /// No description provided for @aiUseOnDevice.
-  ///
-  /// In en, this message translates to:
-  /// **'Use on-device AI'**
-  String get aiUseOnDevice;
-
-  /// No description provided for @aiUnsupported.
-  ///
-  /// In en, this message translates to:
-  /// **'Not available on this device.'**
-  String get aiUnsupported;
-
-  /// No description provided for @aiTranslateIntoLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Translate into'**
-  String get aiTranslateIntoLabel;
-
-  /// No description provided for @aiTranslateIntoHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Summaries and answers to requests in other languages are written in this language.'**
-  String get aiTranslateIntoHint;
-
-  /// No description provided for @aiAbilityTranslate.
-  ///
-  /// In en, this message translates to:
-  /// **'Translate'**
-  String get aiAbilityTranslate;
-
-  /// No description provided for @aiAbilityTranslateHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Lets Find understand requests in other languages and answer in them.'**
-  String get aiAbilityTranslateHint;
-
-  /// No description provided for @aiAbilityDetect.
-  ///
-  /// In en, this message translates to:
-  /// **'Detect language'**
-  String get aiAbilityDetect;
-
-  /// No description provided for @aiAbilityDetectHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Knows which language a text or a request is in, so translation is offered only when it helps.'**
-  String get aiAbilityDetectHint;
-
-  /// No description provided for @aiAbilityModel.
-  ///
-  /// In en, this message translates to:
-  /// **'Language model'**
-  String get aiAbilityModel;
-
-  /// No description provided for @aiAbilityModelHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Writes summaries as prose, better chapter titles, tags and titles, and reads chatty Find requests. Key moments, chapters, tags and descriptions work without it.'**
-  String get aiAbilityModelHint;
-
-  /// No description provided for @aiReady.
-  ///
-  /// In en, this message translates to:
-  /// **'Ready'**
-  String get aiReady;
-
-  /// No description provided for @aiDownload.
-  ///
-  /// In en, this message translates to:
-  /// **'Download'**
-  String get aiDownload;
-
-  /// No description provided for @aiDownloadingPct.
-  ///
-  /// In en, this message translates to:
-  /// **'Downloading {pct}%'**
-  String aiDownloadingPct(int pct);
-
-  /// No description provided for @aiWaitingForDownload.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for the download'**
-  String get aiWaitingForDownload;
-
-  /// No description provided for @aiNotAvailableHere.
-  ///
-  /// In en, this message translates to:
-  /// **'Not available here'**
-  String get aiNotAvailableHere;
-
   /// No description provided for @askGuidePeople.
   ///
   /// In en, this message translates to:
@@ -19134,6 +18708,432 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It searches at once for the same footage and look-alikes.'**
   String get askDropHint;
+
+  /// No description provided for @aiNotSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device AI is not set up on this device. You can set it up in Settings → Preferences.'**
+  String get aiNotSetUp;
+
+  /// A capability (Translation, Summaries …) cannot run here
+  ///
+  /// In en, this message translates to:
+  /// **'{what} is not available on this device.'**
+  String aiUnavailableWhat(String what);
+
+  /// No description provided for @aiWhatTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation'**
+  String get aiWhatTranslation;
+
+  /// No description provided for @aiWhatDetection.
+  ///
+  /// In en, this message translates to:
+  /// **'Language detection'**
+  String get aiWhatDetection;
+
+  /// No description provided for @aiWhatSummaries.
+  ///
+  /// In en, this message translates to:
+  /// **'Summaries'**
+  String get aiWhatSummaries;
+
+  /// No description provided for @aiWhatModel.
+  ///
+  /// In en, this message translates to:
+  /// **'The on-device language model'**
+  String get aiWhatModel;
+
+  /// No description provided for @aiCouldNotFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device AI could not finish'**
+  String get aiCouldNotFinish;
+
+  /// No description provided for @aiOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get aiOpenSettings;
+
+  /// No description provided for @aiMarkTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Made on this device by on-device AI. Check it before you use it.'**
+  String get aiMarkTip;
+
+  /// No description provided for @aiMarkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Made by on-device AI'**
+  String get aiMarkLabel;
+
+  /// The device's own language in a language picker
+  ///
+  /// In en, this message translates to:
+  /// **'{lang} (this device)'**
+  String aiThisDevice(String lang);
+
+  /// No description provided for @aiAboutClip.
+  ///
+  /// In en, this message translates to:
+  /// **'About this clip'**
+  String get aiAboutClip;
+
+  /// No description provided for @aiPlayFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Play from {time}'**
+  String aiPlayFrom(String time);
+
+  /// No description provided for @aiWriteShortSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a short summary'**
+  String get aiWriteShortSummary;
+
+  /// No description provided for @aiCouldNotSummarize.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not summarize'**
+  String get aiCouldNotSummarize;
+
+  /// No description provided for @aiCouldNotSuggestTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not suggest tags'**
+  String get aiCouldNotSuggestTags;
+
+  /// No description provided for @aiCouldNotAddTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add “{tag}”'**
+  String aiCouldNotAddTag(String tag);
+
+  /// No description provided for @aiAddingTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding tags'**
+  String get aiAddingTags;
+
+  /// No description provided for @aiTagsAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 tag added} other{{count} tags added}}'**
+  String aiTagsAdded(int count);
+
+  /// No description provided for @aiUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get aiUndo;
+
+  /// No description provided for @aiSuggestTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest tags from the clip'**
+  String get aiSuggestTags;
+
+  /// No description provided for @aiSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested'**
+  String get aiSuggested;
+
+  /// No description provided for @aiTopicsTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics from on-device AI'**
+  String get aiTopicsTip;
+
+  /// No description provided for @aiMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get aiMore;
+
+  /// No description provided for @aiAddAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Add all'**
+  String get aiAddAll;
+
+  /// No description provided for @aiCloseSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the suggestions'**
+  String get aiCloseSuggestions;
+
+  /// No description provided for @aiNothingNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new to suggest: the clip\'s main names and topics are already tagged.'**
+  String get aiNothingNew;
+
+  /// No description provided for @aiCouldNotDescribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not write a description'**
+  String get aiCouldNotDescribe;
+
+  /// No description provided for @aiSuggestAnotherDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest another description'**
+  String get aiSuggestAnotherDescription;
+
+  /// No description provided for @aiSuggestDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a description'**
+  String get aiSuggestDescription;
+
+  /// No description provided for @aiWriting.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing…'**
+  String get aiWriting;
+
+  /// No description provided for @aiWrittenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Written by on-device AI from what the clip says. Check it before saving.'**
+  String get aiWrittenNote;
+
+  /// No description provided for @aiKeyLinesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The clip\'s key lines, in its own words.'**
+  String get aiKeyLinesNote;
+
+  /// No description provided for @aiRewriteAsProse.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewrite as prose'**
+  String get aiRewriteAsProse;
+
+  /// No description provided for @aiDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get aiDiscard;
+
+  /// No description provided for @aiAddToIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to it'**
+  String get aiAddToIt;
+
+  /// No description provided for @aiReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get aiReplace;
+
+  /// No description provided for @aiUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get aiUse;
+
+  /// No description provided for @aiCouldNotSuggestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not suggest a title'**
+  String get aiCouldNotSuggestTitle;
+
+  /// No description provided for @aiSuggestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a title'**
+  String get aiSuggestTitle;
+
+  /// No description provided for @aiBetterTitles.
+  ///
+  /// In en, this message translates to:
+  /// **'Better titles'**
+  String get aiBetterTitles;
+
+  /// No description provided for @aiClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get aiClose;
+
+  /// No description provided for @aiCouldNotTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not translate'**
+  String get aiCouldNotTranslate;
+
+  /// No description provided for @aiShowTheOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the original'**
+  String get aiShowTheOriginal;
+
+  /// No description provided for @aiTranslateInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate into {lang}'**
+  String aiTranslateInto(String lang);
+
+  /// No description provided for @aiTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate'**
+  String get aiTranslate;
+
+  /// No description provided for @aiHideSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the summary'**
+  String get aiHideSummary;
+
+  /// No description provided for @aiSummarize.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize'**
+  String get aiSummarize;
+
+  /// No description provided for @aiSummarizing.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarizing…'**
+  String get aiSummarizing;
+
+  /// No description provided for @aiCopySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the summary'**
+  String get aiCopySummary;
+
+  /// No description provided for @aiCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get aiCopied;
+
+  /// No description provided for @aiTranslatingProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Translating into {lang}… {done} of {total}'**
+  String aiTranslatingProgress(String lang, int done, int total);
+
+  /// No description provided for @aiTranslatedInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Translated into {lang}'**
+  String aiTranslatedInto(String lang);
+
+  /// No description provided for @aiShowOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Show original'**
+  String get aiShowOriginal;
+
+  /// No description provided for @aiCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device AI'**
+  String get aiCardTitle;
+
+  /// No description provided for @aiPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs on this device with its own AI models. Text never leaves it, and it works offline once downloaded.'**
+  String get aiPrivacy;
+
+  /// No description provided for @aiUseOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Use on-device AI'**
+  String get aiUseOnDevice;
+
+  /// No description provided for @aiUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available on this device.'**
+  String get aiUnsupported;
+
+  /// No description provided for @aiTranslateIntoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate into'**
+  String get aiTranslateIntoLabel;
+
+  /// No description provided for @aiTranslateIntoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Summaries and answers to requests in other languages are written in this language.'**
+  String get aiTranslateIntoHint;
+
+  /// No description provided for @aiAbilityTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate'**
+  String get aiAbilityTranslate;
+
+  /// No description provided for @aiAbilityTranslateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets Find understand requests in other languages and answer in them.'**
+  String get aiAbilityTranslateHint;
+
+  /// No description provided for @aiAbilityDetect.
+  ///
+  /// In en, this message translates to:
+  /// **'Detect language'**
+  String get aiAbilityDetect;
+
+  /// No description provided for @aiAbilityDetectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Knows which language a text or a request is in, so translation is offered only when it helps.'**
+  String get aiAbilityDetectHint;
+
+  /// No description provided for @aiAbilityModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Language model'**
+  String get aiAbilityModel;
+
+  /// No description provided for @aiAbilityModelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Writes summaries as prose, better chapter titles, tags and titles, and reads chatty Find requests. Key moments, chapters, tags and descriptions work without it.'**
+  String get aiAbilityModelHint;
+
+  /// No description provided for @aiReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get aiReady;
+
+  /// No description provided for @aiDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get aiDownload;
+
+  /// No description provided for @aiDownloadingPct.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {pct}%'**
+  String aiDownloadingPct(int pct);
+
+  /// No description provided for @aiWaitingForDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the download'**
+  String get aiWaitingForDownload;
+
+  /// No description provided for @aiNotAvailableHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available here'**
+  String get aiNotAvailableHere;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

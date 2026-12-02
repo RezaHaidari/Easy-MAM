@@ -8,11 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../data/cloud/cloud_api_more.dart';
 import '../../../data/cloud/cloud_models.dart';
-import '../../../shared/ui/color_labels.dart';
 import '../../../shared/ui/ui.dart';
 import '../../cloud/cloud_account.dart';
 import '../../cloud/cloud_clipboard.dart' show refreshCloudFrom;
@@ -28,6 +26,8 @@ import '../logic/command.dart';
 import '../logic/names.dart';
 import '../logic/reply.dart';
 import '../logic/run.dart';
+import '../logic/session.dart';
+import '../logic/folders.dart';
 import '../logic/topics.dart';
 import 'ask_kit.dart';
 import 'name_suggestions.dart';
@@ -235,11 +235,11 @@ class _ActionCardState extends ConsumerState<ActionCard> {
     _choice,
   );
 
-  ({String id, double time})? get _here {
+  ({int id, double time})? get _here {
     final open = widget.scope.open;
     if (open == null) return null;
     final hits = _resolved.hits;
-    return hits.any((h) => h.asset.id == open.hit.asset.id) ? (id: '${open.hit.asset.id}', time: open.time) : null;
+    return hits.any((h) => h.asset.id == open.hit.asset.id) ? (id: open.hit.asset.id, time: open.time) : null;
   }
 
   /// The action as it stands with the card's fields.
@@ -276,7 +276,7 @@ class _ActionCardState extends ConsumerState<ActionCard> {
     _planning = true;
     final api = ref.read(cloudApiProvider);
     unawaited(
-      planCommand(api, cmd.copyWith(action: effective), hits, here: _here).then(
+      planOnServer(api, cmd.copyWith(action: effective), hits, here: _here).then(
         (items) {
           if (!mounted || key != _planKey) return;
           setState(() {
@@ -385,7 +385,7 @@ class _ActionCardState extends ConsumerState<ActionCard> {
             return _done(OutcomeStatus.done, say('Choose how to process {{what}}.', {'what': what}), ids: ids);
           }
           if (a is SheetAction) {
-            context.push('/contact-sheet', extra: (title: title, assets: list));
+            unawaited(context.push('/contact-sheet', extra: (title: title, assets: list)));
             return _done(OutcomeStatus.done, say('Opened a contact sheet of {{what}}.', {'what': what}), ids: ids);
           }
           if (a is CsvAction) {
@@ -508,7 +508,7 @@ class _ActionCardState extends ConsumerState<ActionCard> {
         links: shared.isEmpty ? null : [for (final c in shared) ClipLink(name: c.name, status: ClipLinkStatus.waiting)],
       );
       // The links are made while the user carries on (the card shows each as it arrives).
-      shareClips(ProviderScope.containerOf(context, listen: false), widget.topicId, widget.turn.id, shared);
+      if (mounted) shareClips(ProviderScope.containerOf(context, listen: false), widget.topicId, widget.turn.id, shared);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -571,7 +571,6 @@ class _ActionCardState extends ConsumerState<ActionCard> {
   @override
   Widget build(BuildContext context) {
     final c = context.mam;
-    final l10n = context.l10n;
     final outcome = widget.turn.outcome;
     // An outcome set from outside (a later message joined this card) shows at once.
     if (outcome?.at != _seenOutcome) {

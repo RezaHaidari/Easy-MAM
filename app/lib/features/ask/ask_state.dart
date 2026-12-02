@@ -23,25 +23,8 @@ ItemStore? _store(Ref ref) {
 
 // ---------------------------------------------------------------- Topics
 
-/// Ask topics with the composer's two settings (the web's `useAskTopics`, kept in
-/// `mam.ask.topics`): conversations of requests, per project, on this device.
-class AskTopicsState {
-  const AskTopicsState({this.topics = const [], this.context = true, this.voiceLang = ''});
-
-  final List<AskTopic> topics;
-
-  /// Follow-ups may refine the answer before them (else every message is a search of its own).
-  final bool context;
-
-  /// Dictation language ("" follows the system).
-  final String voiceLang;
-
-  AskTopicsState copyWith({List<AskTopic>? topics, bool? context, String? voiceLang}) => AskTopicsState(
-    topics: topics ?? this.topics,
-    context: context ?? this.context,
-    voiceLang: voiceLang ?? this.voiceLang,
-  );
-
+/// Looking up a topic of the store's state.
+extension AskTopicsLookup on AskTopicsState {
   AskTopic? byId(String? id) => id == null ? null : topics.where((t) => t.id == id).firstOrNull;
 }
 
@@ -56,31 +39,16 @@ class AskTopicsStore extends Notifier<AskTopicsState> {
   AskTopicsState build() {
     final raw = asJsonMap(_store(ref)?.readPref(key));
     if (raw.isEmpty) return const AskTopicsState();
-    return AskTopicsState(
-      topics: [
-        for (final t in asJsonList(raw['topics']))
-          if (_read(t) case final topic?) topic,
-      ],
-      context: raw['context'] != false,
-      voiceLang: raw['voiceLang'] is String ? raw['voiceLang'] as String : '',
-    );
-  }
-
-  static AskTopic? _read(Object? json) {
     try {
-      return AskTopic.fromJson(asJsonMap(json));
+      return AskTopicsState.fromJson(raw);
     } catch (_) {
-      return null;
+      return const AskTopicsState();
     }
   }
 
   void _set(AskTopicsState next) {
     state = next;
-    _store(ref)?.writePref(key, {
-      'topics': [for (final t in next.topics) t.toJson()],
-      'context': next.context,
-      'voiceLang': next.voiceLang,
-    });
+    _store(ref)?.writePref(key, next.toJson());
   }
 
   static final _random = math.Random();

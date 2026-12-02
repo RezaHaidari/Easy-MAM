@@ -28,7 +28,14 @@ Widget _tools(List<String> lines) => TextTools(
 void main() {
   testWidgets('translates text in another language line by line, and back', (tester) async {
     final ai = FakeLocalAi()..detect = (_) => 'de';
-    await pumpAi(tester, _tools(_german), ai: ai, prefs: {'ai.language': {'target': 'en', 'recent': <String>[]}});
+    await pumpAi(
+      tester,
+      _tools(_german),
+      ai: ai,
+      prefs: {
+        'ai.language': {'target': 'en', 'recent': <String>[]},
+      },
+    );
     expect(find.byKey(const ValueKey('text-translate')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('text-translate')));
     await tester.pumpAndSettle();
@@ -45,14 +52,28 @@ void main() {
   });
 
   testWidgets('offers no translation for text in the reader\'s language', (tester) async {
-    await pumpAi(tester, _tools(clipLines), ai: FakeLocalAi(), prefs: {'ai.language': {'target': 'en'}});
+    await pumpAi(
+      tester,
+      _tools(clipLines),
+      ai: FakeLocalAi(),
+      prefs: {
+        'ai.language': {'target': 'en'},
+      },
+    );
     expect(find.byKey(const ValueKey('text-translate')), findsNothing);
     expect(find.byKey(const ValueKey('text-summarize')), findsOneWidget);
   });
 
   testWidgets('summarizes on request in the reader\'s language, and hides it again', (tester) async {
     final ai = FakeLocalAi();
-    await pumpAi(tester, _tools(clipLines), ai: ai, prefs: {'ai.language': {'target': 'tr'}});
+    await pumpAi(
+      tester,
+      _tools(clipLines),
+      ai: ai,
+      prefs: {
+        'ai.language': {'target': 'tr'},
+      },
+    );
     await tester.tap(find.byKey(const ValueKey('text-summarize')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('text-summary')), findsOneWidget);
@@ -70,10 +91,13 @@ void main() {
     expect(find.textContaining('A short summary.'), findsOneWidget);
   });
 
-  testWidgets('shows neither tool when the models are not set up, or AI is off', (tester) async {
+  testWidgets('shows neither tool when the models are not set up', (tester) async {
     await pumpAi(tester, _tools(_german), ai: notSetUp());
     expect(find.byKey(const ValueKey('text-translate')), findsNothing);
     expect(find.byKey(const ValueKey('text-summarize')), findsNothing);
+  });
+
+  testWidgets('shows neither tool when on-device AI is off', (tester) async {
     await pumpAi(tester, _tools(_german), ai: FakeLocalAi()..detect = (_) => 'de', on: false);
     expect(find.byKey(const ValueKey('text-translate')), findsNothing);
     expect(find.byKey(const ValueKey('text-summarize')), findsNothing);

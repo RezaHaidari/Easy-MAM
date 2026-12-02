@@ -32,17 +32,6 @@ const _weight = {
   EvidenceKind.metadata: 1,
 };
 
-/// The file a request searched with is not here any more (the app was restarted).
-class MissingMediaError implements Exception {
-  const MissingMediaError();
-
-  @override
-  String toString() => 'Attach the file again to search with it.';
-}
-
-/// Where a search with a file is: sending the file (0–1), then matching it.
-typedef MediaProgress = ({bool uploading, double fraction});
-
 /// What the server can answer with, for this project (the web's `useEngines`).
 final askEnginesProvider = Provider<AskEngines>((ref) {
   final caps = ref.watch(cloudCapabilitiesProvider).value;
@@ -109,7 +98,7 @@ Future<AskResult> runAsk(
     void report(String key, double fraction) {
       sent[key] = fraction;
       final done = sent.values.fold<double>(0, (n, v) => n + v) / (sent.isEmpty ? 1 : sent.length);
-      onProgress?.call((uploading: done < 1, fraction: done));
+      onProgress?.call((phase: done < 1 ? MediaPhase.uploading : MediaPhase.matching, fraction: done));
     }
 
     if (by.fingerprint) {

@@ -10,6 +10,7 @@ import '../../../shared/ui/ui.dart';
 import '../../ai/ai_hooks.dart';
 import '../../ai/ai_run.dart';
 import '../../ai/ai_ui.dart' show AiMark;
+import '../../../platform/local_ai.dart' show SummaryType;
 import '../../ai/logic/text.dart' show bulletLines;
 import '../../cloud/cloud_results.dart' show CloudPicture;
 import '../ask_assist.dart';
@@ -253,7 +254,7 @@ Future<String> _clipLanguage(AiRun ai, ClipText c) async {
   final sample = c.plain.length > 2000 ? c.plain.substring(0, 2000) : c.plain;
   try {
     final found = await ai.detectLanguage(sample);
-    if (found != null) return found.lang;
+    if (found != null) return found.language;
   } catch (_) {}
   return looksTurkish(sample) ? 'tr' : 'en';
 }
@@ -517,7 +518,7 @@ class _TranslationState extends ConsumerState<_Translation> {
     final c = context.mam;
     final say = widget.ctx.say;
     final clip = widget.clips.where(hasWords).firstOrNull ?? widget.clips.first;
-    final to = widget.action.to ?? ref.watch(targetLanguageProvider);
+    final String to = widget.action.to ?? ref.watch(targetLanguageProvider);
     final what = widget.action.what;
     final source = switch (what) {
       TranslateWhat.title => [TimedLine(text: clip.asset.name, start: 0, end: 0)],
@@ -537,7 +538,7 @@ class _TranslationState extends ConsumerState<_Translation> {
     }
     final ai = ref.read(aiRunProvider);
     final job = _job.run(() async {
-      final from = await _clipLanguage(ai, clip);
+      final String from = await _clipLanguage(ai, clip);
       if (from.split('-').first == to.split('-').first) return (from: from, lines: null);
       if (source.length == 1) {
         return (from: from, lines: [TimedLine(text: await ai.translate(source.first.text, from, to), start: 0, end: 0)]);

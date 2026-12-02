@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:easy_mam/features/ask/voice_input.dart';
 import 'package:easy_mam/platform/local_ai.dart';
-import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fake_local_ai.dart';
@@ -24,7 +23,7 @@ class _Mic implements MicCapture {
   @override
   Future<void> stop() async {
     stopped++;
-    await _feed?.close();
+    unawaited(_feed?.close());
     _feed = null;
   }
 
@@ -54,48 +53,38 @@ void main() {
     expect(rms(Float32List.fromList([0.5, -0.5])), closeTo(0.5, 1e-6));
   });
 
-  test('speech, then a pause, sends the words; Esc-cancel throws them away', () {
-    fakeAsync((async) {
-      final mic = _Mic();
-      final ai = _Ai();
-      final texts = <String>[];
-      final done = <String>[];
-      var cancelled = 0;
-      final voice = VoiceController(
-        ai: ai,
-        mic: mic,
-        onText: texts.add,
-        onDone: done.add,
-        onCancel: () => cancelled++,
-      );
-      unawaited(voice.start('en-US'));
-      async.flushMicrotasks();
-      expect(voice.state, VoiceState.listening);
-      expect(voice.lang, 'en-US');
-      for (var i = 0; i < 20; i++) {
-        mic.feed(loud: true);
-        async.elapse(const Duration(milliseconds: 100));
-      }
-      expect(voice.speaking, isTrue);
-      // The words so far appear while speaking.
-      expect(texts, contains('tag these as archive'));
-      mic.feed(loud: false);
-      async.elapse(VoiceController.pause + const Duration(milliseconds: 100));
-      async.flushMicrotasks();
-      expect(done, ['tag these as archive']);
-      expect(voice.listening, isFalse);
-      expect(mic.stopped, greaterThan(0));
-
-      unawaited(voice.start(''));
-      async.flushMicrotasks();
+  test('speech, then a pause, sends the words; cancel throws them away', () async {
+    final mic = _Mic();
+    final ai = _Ai();
+    final texts = <String>[];
+    final done = <String>[];
+    var cancelled = 0;
+    final voice = VoiceController(ai: ai, mic: mic, onText: texts.add, onDone: done.add, onCancel: () => cancelled++);
+    Future<void> wait(int ms) => Future<void>.delayed(Duration(milliseconds: ms));
+    await voice.start('en-US');
+    expect(voice.state, VoiceState.listening);
+    expect(voice.lang, 'en-US');
+    for (var i = 0; i < 18; i++) {
       mic.feed(loud: true);
-      async.elapse(const Duration(milliseconds: 100));
-      unawaited(voice.cancel());
-      async.flushMicrotasks();
-      expect(cancelled, 1);
-      expect(done, hasLength(1));
-      voice.dispose();
-    });
+      await wait(100);
+    }
+    expect(voice.speaking, isTrue);
+    // The words so far appear while speaking.
+    expect(texts, contains('tag these as archive'));
+    mic.feed(loud: false);
+    await wait(VoiceController.pause.inMilliseconds + 400);
+    expect(voice.error, isNull);
+    expect(done, ['tag these as archive']);
+    expect(voice.listening, isFalse);
+    expect(mic.stopped, greaterThan(0));
+
+    await voice.start('');
+    mic.feed(loud: true);
+    await wait(50);
+    await voice.cancel();
+    expect(cancelled, 1);
+    expect(done, hasLength(1));
+    voice.dispose();
   });
 
   test('a blocked microphone says so, and nothing heard is not sent', () async {

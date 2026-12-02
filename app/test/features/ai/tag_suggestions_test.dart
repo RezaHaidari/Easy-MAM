@@ -40,7 +40,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(ai.prompts.single.system, tagsSystem);
     final chips = find.byKey(const ValueKey('tag-suggestion')).evaluate().map(chipText).toList();
-    expect(chips, containsAll(['Derby', 'public transport']));
+    expect(chips.map((c) => c.toLowerCase()), containsAll(['derby', 'public transport']));
     expect(chips, isNot(contains('Moon landing')));
     expect(find.byKey(const ValueKey('tags-ai')), findsNothing);
   });

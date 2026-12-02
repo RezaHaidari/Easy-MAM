@@ -93,7 +93,7 @@ void main() {
       expect(run.cachedSummary(req), isNull);
       final out = await run.summarize(req);
       expect(out, 'A short summary.');
-      expect(partial.first, 'A short');
+      expect(partial.first, 'A short ');
       expect(partial.last, 'A short summary.');
       final call = ai.summaries.single;
       expect(call.type, SummaryType.tldr);

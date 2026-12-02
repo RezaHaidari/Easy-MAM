@@ -25,9 +25,12 @@ void main() {
     expect(find.text('German'), findsOneWidget);
   });
 
-  testWidgets('models not set up offer a download; an unsupported device says so', (tester) async {
+  testWidgets('models not set up offer a download', (tester) async {
     await pumpAi(tester, const AiSettingsCard(), ai: notSetUp());
     expect(find.byKey(const ValueKey('ai-download-summarizer')), findsOneWidget);
+  });
+
+  testWidgets('an unsupported device says so', (tester) async {
     await pumpAi(tester, const AiSettingsCard(), ai: FakeLocalAi(state: LocalAiAvailability.unavailable));
     expect(find.byKey(const ValueKey('ai-unsupported')), findsOneWidget);
     expect(ability('translator'), findsNothing);

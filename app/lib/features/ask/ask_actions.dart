@@ -9,6 +9,7 @@ import '../../data/cloud/cloud_api.dart';
 import '../../data/cloud/cloud_api_ask.dart';
 import '../../data/cloud/cloud_api_features.dart';
 import '../../data/cloud/cloud_api_more.dart';
+import '../../data/cloud/cloud_client.dart';
 import '../../data/cloud/cloud_models.dart';
 import '../../data/db/item_store.dart';
 import '../cloud/cloud_account.dart';
@@ -18,6 +19,7 @@ import '../library/library_controller.dart';
 import 'ask_state.dart';
 import 'logic/act.dart';
 import 'logic/command.dart';
+import 'logic/folders.dart';
 import 'logic/query.dart';
 import 'logic/run.dart';
 import 'logic/topics.dart';
@@ -116,9 +118,6 @@ Future<int> replayUndo(List<Future<void> Function()> ops) async {
 
 // ---------------------------------------------------------------- Moments
 
-/// A little room before and after a spoken moment, so a cut does not start mid-word.
-const _pad = 0.4;
-
 bool isTimed(CloudAsset a) => a.kind == CloudMediaKind.video || a.kind == CloudMediaKind.audio;
 
 int? fileIdOf(CloudAsset a) {
@@ -177,70 +176,9 @@ Future<List<Moment>> momentsIn(CloudApi api, CloudAsset asset, MomentSpec spec, 
   return const [];
 }
 
-/// Works out what each clip gets (`planCommand`): where the markers go, which ranges are cut,
-/// or why it is left out. Times may need the player ("here"), the clip's frame rate or length;
-/// moments may need its transcript, text or faces (fetched here).
-Future<List<PlanItem>> planCommand(
-  CloudApi api,
-  AskCommand cmd,
-  List<AskHit> hits, {
-  ({String id, double time})? here,
-}) {
-  final a = cmd.action;
-  final spec = switch (a) {
-    MarkerAction(:final moments) || TrimAction(:final moments) || CutAction(:final moments) => moments,
-    _ => null,
-  };
-  return Future.wait([
-    for (final hit in hits)
-      () async {
-        final asset = hit.asset;
-        if (a is ImageAction) {
-          return PlanItem(hit: hit, points: const [], ranges: const [], problem: asset.kind != CloudMediaKind.image ? PlanProblem.notImage : null);
-        }
-        if (a is! MarkerAction && a is! TrimAction && a is! CutAction) return PlanItem(hit: hit, points: const [], ranges: const []);
-        if (!isTimed(asset)) return PlanItem(hit: hit, points: const [], ranges: const [], problem: PlanProblem.notMedia);
-        final at = here != null && here.id == '${asset.id}' ? here.time : null;
-        final duration = asset.durationSec;
-        final fps = asset.fps > 0 ? asset.fps : 25.0;
-        if (spec != null) {
-          List<Moment> found;
-          try {
-            found = await momentsIn(api, asset, spec, hit);
-          } catch (_) {
-            found = const [];
-          }
-          if (found.isEmpty) return PlanItem(hit: hit, points: const [], ranges: const [], problem: PlanProblem.noMoments);
-          if (a is MarkerAction) {
-            return PlanItem(hit: hit, points: [for (final m in found) Moment(start: m.start, end: m.start, label: m.label)], ranges: const []);
-          }
-          return PlanItem(
-            hit: hit,
-            points: const [],
-            ranges: [
-              for (final m in found)
-                Moment(
-                  start: math.max(0, m.start - _pad),
-                  end: math.min(duration > 0 ? duration : double.infinity, math.max(m.end, m.start + 1) + _pad),
-                  label: m.label,
-                ),
-            ],
-          );
-        }
-        if (a is MarkerAction) {
-          final t = a.at != null ? secondsOf(a.at!, fps, at) : at;
-          if (t == null) return PlanItem(hit: hit, points: const [], ranges: const [], problem: PlanProblem.needsTime);
-          return PlanItem(hit: hit, points: [Moment(start: t, end: t)], ranges: const []);
-        }
-        final span = a is TrimAction ? a.span : (a as CutAction).span;
-        final r = span == null ? null : rangeOf(span, duration, fps, at);
-        if (r == null || r.end - r.start < 0.04) {
-          return PlanItem(hit: hit, points: const [], ranges: const [], problem: PlanProblem.needsTime);
-        }
-        return PlanItem(hit: hit, points: const [], ranges: [Moment(start: r.start, end: r.end)]);
-      }(),
-  ]);
-}
+/// What each clip gets (the logic's `planCommand`), its moments read from the server.
+Future<List<PlanItem>> planOnServer(CloudApi api, AskCommand cmd, List<AskHit> hits, {({int id, double time})? here}) =>
+    planCommand(cmd, hits, here: here, momentsIn: (asset, spec, hit) => momentsIn(api, asset, spec, hit));
 
 // ---------------------------------------------------------------- Running a command
 

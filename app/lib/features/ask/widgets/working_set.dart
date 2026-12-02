@@ -61,7 +61,7 @@ class _WorkingSetBarState extends ConsumerState<WorkingSetBar> {
     final draft = ref.read(composerDraftProvider.notifier);
     final tr = widget.lang == 'tr';
     final assets = [for (final h in set.hits) h.asset];
-    final favorites = ref.watch(cloudFavoritesProvider);
+    ref.watch(cloudFavoritesProvider);
     final bookmarked = assets.isNotEmpty && assets.every((a) => ref.read(cloudFavoritesProvider.notifier).has(a.id));
     final one = set.hits.length == 1;
     final open = set.from == WorkingFrom.open;

@@ -120,7 +120,9 @@ final slotSuggestionsProvider = Provider.autoDispose.family<List<Suggestion>, Sl
 
   // Tags in the library that contain what is typed.
   final fragment = slot.fragment.trim().replaceFirst(RegExp('^#'), '');
-  final library = fragment.length >= 2 ? (ref.watch(_libraryTagsProvider(fold(fragment))).value ?? const []) : const [];
+  final library = fragment.length >= 2
+      ? (ref.watch(_libraryTagsProvider(fold(fragment))).value ?? const <({String value, int count})>[])
+      : const <({String value, int count})>[];
   // Tags on the clips it is for (also: what they have already).
   final tagged = <int, CloudAsset>{for (final x in [?asset, ...picked]) if (x.id > 0) x.id: x}.values.take(6).toList();
   final lists = [for (final x in tagged) ref.watch(_tagsOfProvider(x.id)).value ?? const <String>[]];

@@ -278,7 +278,8 @@ void main() {
       expect(names('tro'), ['Ingrid Tromsø']);
       expect(names('scott b'), ['Scott Bessent']);
       final sco = at('clips of sco')!;
-      expect((sco.from, sco.to, sco.items.map((p) => p.name!).toList()), (9, 12, ['Scott Bessent']));
+      expect((sco.from, sco.to), (9, 12));
+      expect(sco.items.map((p) => p.name).toList(), ['Scott Bessent']);
       expect(names('donald t'), ['Donald Trump']);
     });
 

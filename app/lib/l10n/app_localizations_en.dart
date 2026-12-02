@@ -10078,242 +10078,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pgThumbnail => 'Thumbnail';
 
   @override
-  String get aiNotSetUp => 'On-device AI is not set up on this device. You can set it up in Settings → Preferences.';
-
-  @override
-  String aiUnavailableWhat(String what) {
-    return '$what is not available on this device.';
-  }
-
-  @override
-  String get aiWhatTranslation => 'Translation';
-
-  @override
-  String get aiWhatDetection => 'Language detection';
-
-  @override
-  String get aiWhatSummaries => 'Summaries';
-
-  @override
-  String get aiWhatModel => 'The on-device language model';
-
-  @override
-  String get aiCouldNotFinish => 'On-device AI could not finish';
-
-  @override
-  String get aiOpenSettings => 'Settings';
-
-  @override
-  String get aiMarkTip => 'Made on this device by on-device AI. Check it before you use it.';
-
-  @override
-  String get aiMarkLabel => 'Made by on-device AI';
-
-  @override
-  String aiThisDevice(String lang) {
-    return '$lang (this device)';
-  }
-
-  @override
-  String get aiAboutClip => 'About this clip';
-
-  @override
-  String aiPlayFrom(String time) {
-    return 'Play from $time';
-  }
-
-  @override
-  String get aiWriteShortSummary => 'Write a short summary';
-
-  @override
-  String get aiCouldNotSummarize => 'Could not summarize';
-
-  @override
-  String get aiCouldNotSuggestTags => 'Could not suggest tags';
-
-  @override
-  String aiCouldNotAddTag(String tag) {
-    return 'Could not add “$tag”';
-  }
-
-  @override
-  String get aiAddingTags => 'Adding tags';
-
-  @override
-  String aiTagsAdded(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count tags added', one: '1 tag added');
-    return '$_temp0';
-  }
-
-  @override
-  String get aiUndo => 'Undo';
-
-  @override
-  String get aiSuggestTags => 'Suggest tags from the clip';
-
-  @override
-  String get aiSuggested => 'Suggested';
-
-  @override
-  String get aiTopicsTip => 'Topics from on-device AI';
-
-  @override
-  String get aiMore => 'More';
-
-  @override
-  String get aiAddAll => 'Add all';
-
-  @override
-  String get aiCloseSuggestions => 'Close the suggestions';
-
-  @override
-  String get aiNothingNew => 'Nothing new to suggest: the clip\'s main names and topics are already tagged.';
-
-  @override
-  String get aiCouldNotDescribe => 'Could not write a description';
-
-  @override
-  String get aiSuggestAnotherDescription => 'Suggest another description';
-
-  @override
-  String get aiSuggestDescription => 'Suggest a description';
-
-  @override
-  String get aiWriting => 'Writing…';
-
-  @override
-  String get aiWrittenNote => 'Written by on-device AI from what the clip says. Check it before saving.';
-
-  @override
-  String get aiKeyLinesNote => 'The clip\'s key lines, in its own words.';
-
-  @override
-  String get aiRewriteAsProse => 'Rewrite as prose';
-
-  @override
-  String get aiDiscard => 'Discard';
-
-  @override
-  String get aiAddToIt => 'Add to it';
-
-  @override
-  String get aiReplace => 'Replace';
-
-  @override
-  String get aiUse => 'Use';
-
-  @override
-  String get aiCouldNotSuggestTitle => 'Could not suggest a title';
-
-  @override
-  String get aiSuggestTitle => 'Suggest a title';
-
-  @override
-  String get aiBetterTitles => 'Better titles';
-
-  @override
-  String get aiClose => 'Close';
-
-  @override
-  String get aiCouldNotTranslate => 'Could not translate';
-
-  @override
-  String get aiShowTheOriginal => 'Show the original';
-
-  @override
-  String aiTranslateInto(String lang) {
-    return 'Translate into $lang';
-  }
-
-  @override
-  String get aiTranslate => 'Translate';
-
-  @override
-  String get aiHideSummary => 'Hide the summary';
-
-  @override
-  String get aiSummarize => 'Summarize';
-
-  @override
-  String get aiSummarizing => 'Summarizing…';
-
-  @override
-  String get aiCopySummary => 'Copy the summary';
-
-  @override
-  String get aiCopied => 'Copied';
-
-  @override
-  String aiTranslatingProgress(String lang, int done, int total) {
-    return 'Translating into $lang… $done of $total';
-  }
-
-  @override
-  String aiTranslatedInto(String lang) {
-    return 'Translated into $lang';
-  }
-
-  @override
-  String get aiShowOriginal => 'Show original';
-
-  @override
-  String get aiCardTitle => 'On-device AI';
-
-  @override
-  String get aiPrivacy =>
-      'Runs on this device with its own AI models. Text never leaves it, and it works offline once downloaded.';
-
-  @override
-  String get aiUseOnDevice => 'Use on-device AI';
-
-  @override
-  String get aiUnsupported => 'Not available on this device.';
-
-  @override
-  String get aiTranslateIntoLabel => 'Translate into';
-
-  @override
-  String get aiTranslateIntoHint =>
-      'Summaries and answers to requests in other languages are written in this language.';
-
-  @override
-  String get aiAbilityTranslate => 'Translate';
-
-  @override
-  String get aiAbilityTranslateHint => 'Lets Find understand requests in other languages and answer in them.';
-
-  @override
-  String get aiAbilityDetect => 'Detect language';
-
-  @override
-  String get aiAbilityDetectHint =>
-      'Knows which language a text or a request is in, so translation is offered only when it helps.';
-
-  @override
-  String get aiAbilityModel => 'Language model';
-
-  @override
-  String get aiAbilityModelHint =>
-      'Writes summaries as prose, better chapter titles, tags and titles, and reads chatty Find requests. Key moments, chapters, tags and descriptions work without it.';
-
-  @override
-  String get aiReady => 'Ready';
-
-  @override
-  String get aiDownload => 'Download';
-
-  @override
-  String aiDownloadingPct(int pct) {
-    return 'Downloading $pct%';
-  }
-
-  @override
-  String get aiWaitingForDownload => 'Waiting for the download';
-
-  @override
-  String get aiNotAvailableHere => 'Not available here';
-
-  @override
   String get askGuidePeople => 'People';
 
   @override
@@ -10737,4 +10501,240 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get askDropHint => 'It searches at once for the same footage and look-alikes.';
+
+  @override
+  String get aiNotSetUp => 'On-device AI is not set up on this device. You can set it up in Settings → Preferences.';
+
+  @override
+  String aiUnavailableWhat(String what) {
+    return '$what is not available on this device.';
+  }
+
+  @override
+  String get aiWhatTranslation => 'Translation';
+
+  @override
+  String get aiWhatDetection => 'Language detection';
+
+  @override
+  String get aiWhatSummaries => 'Summaries';
+
+  @override
+  String get aiWhatModel => 'The on-device language model';
+
+  @override
+  String get aiCouldNotFinish => 'On-device AI could not finish';
+
+  @override
+  String get aiOpenSettings => 'Settings';
+
+  @override
+  String get aiMarkTip => 'Made on this device by on-device AI. Check it before you use it.';
+
+  @override
+  String get aiMarkLabel => 'Made by on-device AI';
+
+  @override
+  String aiThisDevice(String lang) {
+    return '$lang (this device)';
+  }
+
+  @override
+  String get aiAboutClip => 'About this clip';
+
+  @override
+  String aiPlayFrom(String time) {
+    return 'Play from $time';
+  }
+
+  @override
+  String get aiWriteShortSummary => 'Write a short summary';
+
+  @override
+  String get aiCouldNotSummarize => 'Could not summarize';
+
+  @override
+  String get aiCouldNotSuggestTags => 'Could not suggest tags';
+
+  @override
+  String aiCouldNotAddTag(String tag) {
+    return 'Could not add “$tag”';
+  }
+
+  @override
+  String get aiAddingTags => 'Adding tags';
+
+  @override
+  String aiTagsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count tags added', one: '1 tag added');
+    return '$_temp0';
+  }
+
+  @override
+  String get aiUndo => 'Undo';
+
+  @override
+  String get aiSuggestTags => 'Suggest tags from the clip';
+
+  @override
+  String get aiSuggested => 'Suggested';
+
+  @override
+  String get aiTopicsTip => 'Topics from on-device AI';
+
+  @override
+  String get aiMore => 'More';
+
+  @override
+  String get aiAddAll => 'Add all';
+
+  @override
+  String get aiCloseSuggestions => 'Close the suggestions';
+
+  @override
+  String get aiNothingNew => 'Nothing new to suggest: the clip\'s main names and topics are already tagged.';
+
+  @override
+  String get aiCouldNotDescribe => 'Could not write a description';
+
+  @override
+  String get aiSuggestAnotherDescription => 'Suggest another description';
+
+  @override
+  String get aiSuggestDescription => 'Suggest a description';
+
+  @override
+  String get aiWriting => 'Writing…';
+
+  @override
+  String get aiWrittenNote => 'Written by on-device AI from what the clip says. Check it before saving.';
+
+  @override
+  String get aiKeyLinesNote => 'The clip\'s key lines, in its own words.';
+
+  @override
+  String get aiRewriteAsProse => 'Rewrite as prose';
+
+  @override
+  String get aiDiscard => 'Discard';
+
+  @override
+  String get aiAddToIt => 'Add to it';
+
+  @override
+  String get aiReplace => 'Replace';
+
+  @override
+  String get aiUse => 'Use';
+
+  @override
+  String get aiCouldNotSuggestTitle => 'Could not suggest a title';
+
+  @override
+  String get aiSuggestTitle => 'Suggest a title';
+
+  @override
+  String get aiBetterTitles => 'Better titles';
+
+  @override
+  String get aiClose => 'Close';
+
+  @override
+  String get aiCouldNotTranslate => 'Could not translate';
+
+  @override
+  String get aiShowTheOriginal => 'Show the original';
+
+  @override
+  String aiTranslateInto(String lang) {
+    return 'Translate into $lang';
+  }
+
+  @override
+  String get aiTranslate => 'Translate';
+
+  @override
+  String get aiHideSummary => 'Hide the summary';
+
+  @override
+  String get aiSummarize => 'Summarize';
+
+  @override
+  String get aiSummarizing => 'Summarizing…';
+
+  @override
+  String get aiCopySummary => 'Copy the summary';
+
+  @override
+  String get aiCopied => 'Copied';
+
+  @override
+  String aiTranslatingProgress(String lang, int done, int total) {
+    return 'Translating into $lang… $done of $total';
+  }
+
+  @override
+  String aiTranslatedInto(String lang) {
+    return 'Translated into $lang';
+  }
+
+  @override
+  String get aiShowOriginal => 'Show original';
+
+  @override
+  String get aiCardTitle => 'On-device AI';
+
+  @override
+  String get aiPrivacy =>
+      'Runs on this device with its own AI models. Text never leaves it, and it works offline once downloaded.';
+
+  @override
+  String get aiUseOnDevice => 'Use on-device AI';
+
+  @override
+  String get aiUnsupported => 'Not available on this device.';
+
+  @override
+  String get aiTranslateIntoLabel => 'Translate into';
+
+  @override
+  String get aiTranslateIntoHint =>
+      'Summaries and answers to requests in other languages are written in this language.';
+
+  @override
+  String get aiAbilityTranslate => 'Translate';
+
+  @override
+  String get aiAbilityTranslateHint => 'Lets Find understand requests in other languages and answer in them.';
+
+  @override
+  String get aiAbilityDetect => 'Detect language';
+
+  @override
+  String get aiAbilityDetectHint =>
+      'Knows which language a text or a request is in, so translation is offered only when it helps.';
+
+  @override
+  String get aiAbilityModel => 'Language model';
+
+  @override
+  String get aiAbilityModelHint =>
+      'Writes summaries as prose, better chapter titles, tags and titles, and reads chatty Find requests. Key moments, chapters, tags and descriptions work without it.';
+
+  @override
+  String get aiReady => 'Ready';
+
+  @override
+  String get aiDownload => 'Download';
+
+  @override
+  String aiDownloadingPct(int pct) {
+    return 'Downloading $pct%';
+  }
+
+  @override
+  String get aiWaitingForDownload => 'Waiting for the download';
+
+  @override
+  String get aiNotAvailableHere => 'Not available here';
 }

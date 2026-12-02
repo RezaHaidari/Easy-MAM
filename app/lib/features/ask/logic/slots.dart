@@ -185,7 +185,7 @@ List<Suggestion> rankTags(String fragment, List<Suggestion> sources, [List<Strin
     }
     // Exactly what was typed is no help unless it exists (it says "yes, this tag is in use").
     if (match == 0 && s.source != SuggestionSource.library && s.source != SuggestionSource.recent) continue;
-    final score = match * 10 + _order[s.source]! - math.min(3, math.log(1 + (s.count ?? 0)) / math.ln10);
+    final double score = match * 10 + _order[s.source]! - math.min(3.0, math.log(1 + (s.count ?? 0)) / math.ln10);
     final seen = out[k];
     if (seen == null || score < seen.$2) {
       out[k] = (Suggestion(v, s.source, count: math.max(s.count ?? 0, seen?.$1.count ?? 0)), score);

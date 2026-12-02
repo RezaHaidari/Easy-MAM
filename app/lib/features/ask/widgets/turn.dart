@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -12,6 +11,8 @@ import '../../../shared/ui/ui.dart';
 import '../../ai/ai_hooks.dart';
 import '../../ai/ai_run.dart' show languageName;
 import '../../ai/ai_ui.dart' show AiMark;
+import '../../cloud/search/search_query.dart' show MediaTab;
+import '../../ai/ai_run.dart' show AiKind;
 import '../ask_run.dart';
 import '../ask_state.dart';
 import '../find_tabs.dart';
@@ -20,6 +21,7 @@ import '../logic/media.dart';
 import '../logic/query.dart';
 import '../logic/reply.dart';
 import '../logic/run.dart';
+import '../logic/session.dart';
 import '../logic/topics.dart';
 import '../logic/work.dart';
 import 'action_card.dart';
@@ -338,12 +340,12 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
       if (isEmptyAsk(u.query)) continue;
       final answer = ref.read(askAnswerProvider(u.query)).value;
       for (final h in answer?.hits ?? const <AskHit>[]) {
-        known.putIfAbsent('${h.asset.id}', () => h);
+        known.putIfAbsent(h.asset.id.toString(), () => h);
       }
     }
-    final open = ids.open == null ? null : known['${ids.open!.id}'];
+    final open = ids.open == null ? null : known[ids.open!.id];
     return CardScope(
-      selected: [for (final id in ids.selected) ?known['$id']],
+      selected: [for (final id in ids.selected) ?known[id]],
       open: open == null
           ? null
           : OpenResult(key: '${turn.source ?? turn.id}:${open.asset.id}', hit: open, query: turn.query, time: ids.open!.time),
@@ -360,7 +362,6 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
     void Function(AskHit h, {double? at}) select,
   ) {
     final c = context.mam;
-    final l10n = context.l10n;
     final work = widget.mode == FindMode.work;
     final media = query.media;
     if (result.isLoading && !result.hasValue) {
@@ -844,7 +845,7 @@ class _MediaProgressCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.mam;
     final l10n = context.l10n;
-    final uploading = progress == null || progress!.uploading;
+    final uploading = progress == null || progress!.phase == MediaPhase.uploading;
     final percent = ((progress?.fraction ?? 0) * 100).round();
     return Align(
       alignment: Alignment.centerLeft,
