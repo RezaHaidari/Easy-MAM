@@ -141,6 +141,37 @@ class FakeCloud {
 
   /// Permanent deletion asks for an authenticator approval first (428 mfa_required).
   bool purgeNeedsApproval = true;
+
+  /// Login/Capabilities: invitations (Members), license linking (Plan & billing), personal API
+  /// tokens (Connect AI, Manage → AI & API).
+  bool invitationEnabled = true;
+  bool licenseLinkingEnabled = true;
+  bool apiTokensEnabled = true;
+
+  /// The server has no MFA service (every Mfa/* call answers 404).
+  bool mfaMissing = false;
+
+  /// Personal API tokens (ApiToken/list|create|revoke); null: the server has no token API (404).
+  List<Map<String, Object?>>? apiTokens = [];
+  var _tokenIds = 0;
+
+  /// ProjectStatistics/Get: the snapshot, or "Preparing" (202), or 404 when [statistics] is null.
+  Map<String, Object?>? statistics = {
+    'asset_count': 75,
+    'bin_count': 2,
+    'video_count': 38,
+    'image_count': 37,
+    'storage_size_bytes': 5000000000,
+    'storage_object_count': 1234,
+    'original_size_bytes': 4000000000,
+    'proxy_size_bytes': 600000000,
+    'video_duration_ms': 3900000,
+    'calculated_at': '2026-11-24T09:00:00Z',
+    'processing': [
+      {'job_type': 'Transcode', 'running_job_count': 2, 'completed_job_count': 40, 'failed_job_count': 1},
+    ],
+  };
+  bool statisticsPreparing = false;
   final purged = <int>[];
   final copies = <(int, int)>[];
   final createdJobs = <Map<String, Object?>>[];
@@ -290,6 +321,9 @@ class FakeCloud {
           'searchEnabled': true,
           'vectorSearchEnabled': visualSearch,
           'fingerprintEnabled': fingerprinting,
+          'invitationEnabled': invitationEnabled,
+          'licenseLinkingEnabled': licenseLinkingEnabled,
+          'apiTokensEnabled': apiTokensEnabled,
         });
       case ('GET', '/api/Login/Login' || '/api/Login/Register' || '/api/Login/ForceLogin'):
         final callback = q['callbackUrl'] ?? '';
@@ -510,6 +544,72 @@ class FakeCloud {
             purged.addAll(ids);
             deleted.removeWhere((a) => ids.contains(a['id_asset']));
             send(ids.length);
+          }
+        }
+      case ('GET' || 'POST', final p) when mfaMissing && p.startsWith('/api/Mfa/'):
+        send({'title': 'Not Found', 'status': 404}, status: 404);
+      case ('POST', '/api/Mfa/setup'):
+        if (authorized()) {
+          if (mfaOn) {
+            send({'status': 409, 'code': 'mfa_already_enabled'}, status: 409);
+          } else {
+            send({
+              'manualEntryKey': 'JBSWY3DPEHPK3PXPJBSWY3DP',
+              'otpAuthUri': 'otpauth://totp/EasyMAM:test?secret=JBSWY3DPEHPK3PXPJBSWY3DP&issuer=EasyMAM',
+              'expiresAtUtc': DateTime.now().toUtc().add(const Duration(minutes: 10)).toIso8601String(),
+            });
+          }
+        }
+      case ('POST', '/api/Mfa/setup/confirm'):
+        if (authorized()) {
+          if ((json()! as Map)['code'] != '123456') {
+            send({'code': 'mfa_invalid_code', 'detail': 'That code is not right.'}, status: 400);
+          } else {
+            mfaOn = true;
+            send({'enabled': true, 'confirmedAtUtc': DateTime.now().toUtc().toIso8601String()});
+          }
+        }
+      case ('GET', '/api/ApiToken/list'):
+        if (authorized()) {
+          final list = apiTokens;
+          if (list == null) {
+            send({'detail': 'Not found'}, status: 404);
+          } else {
+            send([
+              for (final t in list) {...t}..remove('token'),
+            ]);
+          }
+        }
+      case ('POST', '/api/ApiToken/create'):
+        if (authorized()) {
+          final body = json()! as Map;
+          final days = body['days'] as int?;
+          final t = <String, Object?>{
+            'id': ++_tokenIds,
+            'name': body['name'],
+            'scope': body['scope'],
+            'createdAt': '2026-12-01T10:00:00Z',
+            'expiresAt': days == null ? null : '2027-03-01T10:00:00Z',
+            'lastUsedAt': null,
+            'token': 'emam_${'0123456789abcdef' * 2}',
+          };
+          apiTokens?.add(t);
+          send(t);
+        }
+      case ('POST', final p) when p.startsWith('/api/ApiToken/revoke/'):
+        if (authorized()) {
+          final id = int.parse(p.split('/').last);
+          apiTokens?.removeWhere((t) => t['id'] == id);
+          send(1);
+        }
+      case ('GET', '/api/ProjectStatistics/Get'):
+        if (authorized()) {
+          if (statistics == null) {
+            send({'detail': 'Not found'}, status: 404);
+          } else if (statisticsPreparing) {
+            send({'status': 'Preparing'}, status: 202);
+          } else {
+            send(statistics);
           }
         }
       case ('GET', '/api/Mfa/status'):

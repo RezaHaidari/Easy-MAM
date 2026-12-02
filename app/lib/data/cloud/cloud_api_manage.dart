@@ -1,5 +1,6 @@
 import '../../core/json.dart';
 import 'cloud_api.dart';
+import 'cloud_client.dart';
 
 // The project's set-up, for its owners and administrators (the web's Manage): users, groups
 // and what they may do, the metadata schema, accepted formats and transcode presets.
@@ -193,6 +194,86 @@ class TranscodePreset {
 String _str(Object? v, String fallback) => v is String ? v : fallback;
 int? _intOrNull(Object? v) => v is num ? v.toInt() : null;
 
+/// Live job counts of one job type (`ProjectStatistics/Get` → processing).
+class ProcessingStats {
+  const ProcessingStats({
+    this.jobType,
+    this.waiting = 0,
+    this.running = 0,
+    this.completed = 0,
+    this.failed = 0,
+    this.canceled = 0,
+    this.filesDone = 0,
+  });
+
+  factory ProcessingStats.fromJson(JsonMap j) => ProcessingStats(
+    jobType: j['job_type'] is String || j['job_type'] is num ? j['job_type'] : null,
+    waiting: asIntOr(j['waiting_job_count'], 0),
+    running: asIntOr(j['running_job_count'], 0),
+    completed: asIntOr(j['completed_job_count'], 0),
+    failed: asIntOr(j['failed_job_count'], 0),
+    canceled: asIntOr(j['canceled_job_count'], 0),
+    filesDone: asIntOr(j['completed_file_count'], 0),
+  );
+
+  /// A name (`Transcode`) or, from older servers, a number.
+  final Object? jobType;
+  final int waiting, running, completed, failed, canceled, filesDone;
+}
+
+/// What the server counts for the project or a folder (the web's `lib/api/statistics.ts`).
+class ProjectStatistics {
+  const ProjectStatistics(this.json);
+
+  final JsonMap json;
+
+  int _n(String key) => asIntOr(json[key], 0);
+
+  int get assets => _n('asset_count');
+  int get folders => _n('bin_count');
+  int get videos => _n('video_count');
+  int get images => _n('image_count');
+  int get audios => _n('audio_count');
+  int get archived => _n('archived_asset_count');
+  int get deletedAssets => _n('deleted_asset_count');
+  int get deletedFolders => _n('deleted_bin_count');
+  Duration get videoDuration => Duration(milliseconds: _n('video_duration_ms'));
+  Duration get audioDuration => Duration(milliseconds: _n('audio_duration_ms'));
+  int get originalFiles => _n('original_file_count');
+  int get transcodeOutputs => _n('transcode_output_count');
+  int get storageObjects => _n('storage_object_count');
+  int get originalBytes => _n('original_size_bytes');
+  int get transcodeBytes => _n('transcode_size_bytes');
+  int get proxyBytes => _n('proxy_size_bytes');
+  int get thumbnailBytes => _n('thumbnail_size_bytes');
+  int get pendingDeletionBytes => _n('pending_deletion_size_bytes');
+  int get storageBytes => _n('storage_size_bytes');
+  DateTime? get calculatedAt => DateTime.tryParse('${json['calculated_at'] ?? ''}');
+  List<ProcessingStats> get processing => [
+    for (final p in asJsonList(json['processing'])) ProcessingStats.fromJson(asJsonMap(p)),
+  ];
+}
+
+/// The answer of `ProjectStatistics/Get`: [stats] null while the project has no snapshot yet
+/// (HTTP 202 "Preparing"), so there is nothing to show rather than zeros.
+typedef StatisticsResult = ({bool preparing, ProjectStatistics? stats});
+
+/// Material to add Easy MAM to an authenticator app (`Mfa/setup`): the setup key, the
+/// otpauth:// link (QR code) and when it stops working.
+class MfaSetup {
+  const MfaSetup({required this.key, required this.uri, this.expiresAt});
+
+  factory MfaSetup.fromJson(JsonMap j) => MfaSetup(
+    key: '${j['manualEntryKey'] ?? ''}',
+    uri: '${j['otpAuthUri'] ?? ''}',
+    expiresAt: DateTime.tryParse('${j['expiresAtUtc'] ?? ''}'),
+  );
+
+  final String key;
+  final String uri;
+  final DateTime? expiresAt;
+}
+
 extension on String {
   String ifEmpty(String other) => isEmpty ? other : this;
 }
@@ -327,4 +408,24 @@ extension CloudManage on CloudApi {
     );
     return data is Map && data['passwordConfigured'] == true;
   }
+
+  // ---- statistics --------------------------------------------------------------------------
+
+  /// Totals of the project, or of [bin] and the subfolders this user may read. Null when the
+  /// server has no statistics (404 / 405), so the caller keeps what it showed before.
+  Future<StatisticsResult?> projectStatistics({int? bin}) async {
+    try {
+      final data = await client.get('ProjectStatistics/Get', query: {if (bin != null && bin > 0) 'id_bin': bin});
+      if (data is Map && '${data['status'] ?? ''}'.toLowerCase() == 'preparing') return (preparing: true, stats: null);
+      return (preparing: false, stats: ProjectStatistics(asJsonMap(data)));
+    } on CloudException catch (e) {
+      if (e.status == 404 || e.status == 405) return null;
+      rethrow;
+    }
+  }
+
+  // ---- authenticator (Settings → Security) -------------------------------------------------
+
+  /// Starts enrolling an authenticator app, with the setup material's expiry.
+  Future<MfaSetup> mfaSetupMaterial() async => MfaSetup.fromJson(asJsonMap(await client.post('Mfa/setup')));
 }
