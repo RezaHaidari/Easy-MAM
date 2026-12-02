@@ -194,5 +194,9 @@
   "pgPsDownloadLimit": "This link has reached its download limit.",
   "pgPsDownloadNotAllowed": "Downloading is not allowed for this link.",
   "pgPsProcessing": "This media is still being prepared. Try again in a few minutes.",
-  "pgPsMediaMissing": "This media is not available right now."
+  "pgPsMediaMissing": "This media is not available right now.",
+  "pgDropTo": "Drop to upload to",
+  "pgDropChooseNext": "Drop to upload. You choose the folder next.",
+  "pgDropKeepStructure": "Folders keep their structure · drop on a folder to upload into it",
+  "pgDropFilesAndFolders": "Files and folders"
 }

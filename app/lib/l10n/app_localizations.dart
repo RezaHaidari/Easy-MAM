@@ -18630,6 +18630,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This media is not available right now.'**
   String get pgPsMediaMissing;
+
+  /// No description provided for @pgDropTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop to upload to'**
+  String get pgDropTo;
+
+  /// No description provided for @pgDropChooseNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop to upload. You choose the folder next.'**
+  String get pgDropChooseNext;
+
+  /// No description provided for @pgDropKeepStructure.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders keep their structure · drop on a folder to upload into it'**
+  String get pgDropKeepStructure;
+
+  /// No description provided for @pgDropFilesAndFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Files and folders'**
+  String get pgDropFilesAndFolders;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

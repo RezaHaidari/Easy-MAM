@@ -10454,4 +10454,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pgPsMediaMissing => 'This media is not available right now.';
+
+  @override
+  String get pgDropTo => 'Drop to upload to';
+
+  @override
+  String get pgDropChooseNext => 'Drop to upload. You choose the folder next.';
+
+  @override
+  String get pgDropKeepStructure => 'Folders keep their structure · drop on a folder to upload into it';
+
+  @override
+  String get pgDropFilesAndFolders => 'Files and folders';
 }
