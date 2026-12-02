@@ -17,6 +17,12 @@
   "routes": [
     { "name": "start", "path": "/start" },
     { "name": "ask", "path": "/ask" },
+    { "name": "ask-work", "path": "/ask?mode=work" },
+    {
+      "name": "ask-answer",
+      "path": "/ask",
+      "steps": [{ "fill": { "label": "Describe what you are looking for" }, "value": "goal" }, { "press": "Enter" }, { "wait": 4000 }]
+    },
     { "name": "library", "path": "/library" },
     { "name": "library-folder", "path": "/library?bin=11" },
     {

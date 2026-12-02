@@ -1,0 +1,144 @@
+{
+  "aiNotSetUp": "On-device AI is not set up on this device. You can set it up in Settings → Preferences.",
+  "aiUnavailableWhat": "{what} is not available on this device.",
+  "@aiUnavailableWhat": {
+    "description": "A capability (Translation, Summaries …) cannot run here",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "aiWhatTranslation": "Translation",
+  "aiWhatDetection": "Language detection",
+  "aiWhatSummaries": "Summaries",
+  "aiWhatModel": "The on-device language model",
+  "aiCouldNotFinish": "On-device AI could not finish",
+  "aiOpenSettings": "Settings",
+  "aiMarkTip": "Made on this device by on-device AI. Check it before you use it.",
+  "aiMarkLabel": "Made by on-device AI",
+  "aiThisDevice": "{lang} (this device)",
+  "@aiThisDevice": {
+    "description": "The device's own language in a language picker",
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      }
+    }
+  },
+  "aiAboutClip": "About this clip",
+  "aiPlayFrom": "Play from {time}",
+  "@aiPlayFrom": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "aiWriteShortSummary": "Write a short summary",
+  "aiCouldNotSummarize": "Could not summarize",
+  "aiCouldNotSuggestTags": "Could not suggest tags",
+  "aiCouldNotAddTag": "Could not add “{tag}”",
+  "@aiCouldNotAddTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "aiAddingTags": "Adding tags",
+  "aiTagsAdded": "{count, plural, =1{1 tag added} other{{count} tags added}}",
+  "@aiTagsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiUndo": "Undo",
+  "aiSuggestTags": "Suggest tags from the clip",
+  "aiSuggested": "Suggested",
+  "aiTopicsTip": "Topics from on-device AI",
+  "aiMore": "More",
+  "aiAddAll": "Add all",
+  "aiCloseSuggestions": "Close the suggestions",
+  "aiNothingNew": "Nothing new to suggest: the clip's main names and topics are already tagged.",
+  "aiCouldNotDescribe": "Could not write a description",
+  "aiSuggestAnotherDescription": "Suggest another description",
+  "aiSuggestDescription": "Suggest a description",
+  "aiWriting": "Writing…",
+  "aiWrittenNote": "Written by on-device AI from what the clip says. Check it before saving.",
+  "aiKeyLinesNote": "The clip's key lines, in its own words.",
+  "aiRewriteAsProse": "Rewrite as prose",
+  "aiDiscard": "Discard",
+  "aiAddToIt": "Add to it",
+  "aiReplace": "Replace",
+  "aiUse": "Use",
+  "aiCouldNotSuggestTitle": "Could not suggest a title",
+  "aiSuggestTitle": "Suggest a title",
+  "aiBetterTitles": "Better titles",
+  "aiClose": "Close",
+  "aiCouldNotTranslate": "Could not translate",
+  "aiShowTheOriginal": "Show the original",
+  "aiTranslateInto": "Translate into {lang}",
+  "@aiTranslateInto": {
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      }
+    }
+  },
+  "aiTranslate": "Translate",
+  "aiHideSummary": "Hide the summary",
+  "aiSummarize": "Summarize",
+  "aiSummarizing": "Summarizing…",
+  "aiCopySummary": "Copy the summary",
+  "aiCopied": "Copied",
+  "aiTranslatingProgress": "Translating into {lang}… {done} of {total}",
+  "@aiTranslatingProgress": {
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "aiTranslatedInto": "Translated into {lang}",
+  "@aiTranslatedInto": {
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      }
+    }
+  },
+  "aiShowOriginal": "Show original",
+  "aiCardTitle": "On-device AI",
+  "aiPrivacy": "Runs on this device with its own AI models. Text never leaves it, and it works offline once downloaded.",
+  "aiUseOnDevice": "Use on-device AI",
+  "aiUnsupported": "Not available on this device.",
+  "aiTranslateIntoLabel": "Translate into",
+  "aiTranslateIntoHint": "Summaries and answers to requests in other languages are written in this language.",
+  "aiAbilityTranslate": "Translate",
+  "aiAbilityTranslateHint": "Lets Find understand requests in other languages and answer in them.",
+  "aiAbilityDetect": "Detect language",
+  "aiAbilityDetectHint": "Knows which language a text or a request is in, so translation is offered only when it helps.",
+  "aiAbilityModel": "Language model",
+  "aiAbilityModelHint": "Writes summaries as prose, better chapter titles, tags and titles, and reads chatty Find requests. Key moments, chapters, tags and descriptions work without it.",
+  "aiReady": "Ready",
+  "aiDownload": "Download",
+  "aiDownloadingPct": "Downloading {pct}%",
+  "@aiDownloadingPct": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "aiWaitingForDownload": "Waiting for the download",
+  "aiNotAvailableHere": "Not available here"
+}

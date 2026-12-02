@@ -17934,6 +17934,1206 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thumbnail'**
   String get pgThumbnail;
+
+  /// No description provided for @aiNotSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device AI is not set up on this device. You can set it up in Settings → Preferences.'**
+  String get aiNotSetUp;
+
+  /// A capability (Translation, Summaries …) cannot run here
+  ///
+  /// In en, this message translates to:
+  /// **'{what} is not available on this device.'**
+  String aiUnavailableWhat(String what);
+
+  /// No description provided for @aiWhatTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation'**
+  String get aiWhatTranslation;
+
+  /// No description provided for @aiWhatDetection.
+  ///
+  /// In en, this message translates to:
+  /// **'Language detection'**
+  String get aiWhatDetection;
+
+  /// No description provided for @aiWhatSummaries.
+  ///
+  /// In en, this message translates to:
+  /// **'Summaries'**
+  String get aiWhatSummaries;
+
+  /// No description provided for @aiWhatModel.
+  ///
+  /// In en, this message translates to:
+  /// **'The on-device language model'**
+  String get aiWhatModel;
+
+  /// No description provided for @aiCouldNotFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device AI could not finish'**
+  String get aiCouldNotFinish;
+
+  /// No description provided for @aiOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get aiOpenSettings;
+
+  /// No description provided for @aiMarkTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Made on this device by on-device AI. Check it before you use it.'**
+  String get aiMarkTip;
+
+  /// No description provided for @aiMarkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Made by on-device AI'**
+  String get aiMarkLabel;
+
+  /// The device's own language in a language picker
+  ///
+  /// In en, this message translates to:
+  /// **'{lang} (this device)'**
+  String aiThisDevice(String lang);
+
+  /// No description provided for @aiAboutClip.
+  ///
+  /// In en, this message translates to:
+  /// **'About this clip'**
+  String get aiAboutClip;
+
+  /// No description provided for @aiPlayFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Play from {time}'**
+  String aiPlayFrom(String time);
+
+  /// No description provided for @aiWriteShortSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a short summary'**
+  String get aiWriteShortSummary;
+
+  /// No description provided for @aiCouldNotSummarize.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not summarize'**
+  String get aiCouldNotSummarize;
+
+  /// No description provided for @aiCouldNotSuggestTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not suggest tags'**
+  String get aiCouldNotSuggestTags;
+
+  /// No description provided for @aiCouldNotAddTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add “{tag}”'**
+  String aiCouldNotAddTag(String tag);
+
+  /// No description provided for @aiAddingTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding tags'**
+  String get aiAddingTags;
+
+  /// No description provided for @aiTagsAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 tag added} other{{count} tags added}}'**
+  String aiTagsAdded(int count);
+
+  /// No description provided for @aiUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get aiUndo;
+
+  /// No description provided for @aiSuggestTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest tags from the clip'**
+  String get aiSuggestTags;
+
+  /// No description provided for @aiSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested'**
+  String get aiSuggested;
+
+  /// No description provided for @aiTopicsTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics from on-device AI'**
+  String get aiTopicsTip;
+
+  /// No description provided for @aiMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get aiMore;
+
+  /// No description provided for @aiAddAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Add all'**
+  String get aiAddAll;
+
+  /// No description provided for @aiCloseSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the suggestions'**
+  String get aiCloseSuggestions;
+
+  /// No description provided for @aiNothingNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new to suggest: the clip\'s main names and topics are already tagged.'**
+  String get aiNothingNew;
+
+  /// No description provided for @aiCouldNotDescribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not write a description'**
+  String get aiCouldNotDescribe;
+
+  /// No description provided for @aiSuggestAnotherDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest another description'**
+  String get aiSuggestAnotherDescription;
+
+  /// No description provided for @aiSuggestDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a description'**
+  String get aiSuggestDescription;
+
+  /// No description provided for @aiWriting.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing…'**
+  String get aiWriting;
+
+  /// No description provided for @aiWrittenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Written by on-device AI from what the clip says. Check it before saving.'**
+  String get aiWrittenNote;
+
+  /// No description provided for @aiKeyLinesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The clip\'s key lines, in its own words.'**
+  String get aiKeyLinesNote;
+
+  /// No description provided for @aiRewriteAsProse.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewrite as prose'**
+  String get aiRewriteAsProse;
+
+  /// No description provided for @aiDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get aiDiscard;
+
+  /// No description provided for @aiAddToIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to it'**
+  String get aiAddToIt;
+
+  /// No description provided for @aiReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get aiReplace;
+
+  /// No description provided for @aiUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get aiUse;
+
+  /// No description provided for @aiCouldNotSuggestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not suggest a title'**
+  String get aiCouldNotSuggestTitle;
+
+  /// No description provided for @aiSuggestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a title'**
+  String get aiSuggestTitle;
+
+  /// No description provided for @aiBetterTitles.
+  ///
+  /// In en, this message translates to:
+  /// **'Better titles'**
+  String get aiBetterTitles;
+
+  /// No description provided for @aiClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get aiClose;
+
+  /// No description provided for @aiCouldNotTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not translate'**
+  String get aiCouldNotTranslate;
+
+  /// No description provided for @aiShowTheOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the original'**
+  String get aiShowTheOriginal;
+
+  /// No description provided for @aiTranslateInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate into {lang}'**
+  String aiTranslateInto(String lang);
+
+  /// No description provided for @aiTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate'**
+  String get aiTranslate;
+
+  /// No description provided for @aiHideSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the summary'**
+  String get aiHideSummary;
+
+  /// No description provided for @aiSummarize.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize'**
+  String get aiSummarize;
+
+  /// No description provided for @aiSummarizing.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarizing…'**
+  String get aiSummarizing;
+
+  /// No description provided for @aiCopySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the summary'**
+  String get aiCopySummary;
+
+  /// No description provided for @aiCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get aiCopied;
+
+  /// No description provided for @aiTranslatingProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Translating into {lang}… {done} of {total}'**
+  String aiTranslatingProgress(String lang, int done, int total);
+
+  /// No description provided for @aiTranslatedInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Translated into {lang}'**
+  String aiTranslatedInto(String lang);
+
+  /// No description provided for @aiShowOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Show original'**
+  String get aiShowOriginal;
+
+  /// No description provided for @aiCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device AI'**
+  String get aiCardTitle;
+
+  /// No description provided for @aiPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs on this device with its own AI models. Text never leaves it, and it works offline once downloaded.'**
+  String get aiPrivacy;
+
+  /// No description provided for @aiUseOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Use on-device AI'**
+  String get aiUseOnDevice;
+
+  /// No description provided for @aiUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available on this device.'**
+  String get aiUnsupported;
+
+  /// No description provided for @aiTranslateIntoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate into'**
+  String get aiTranslateIntoLabel;
+
+  /// No description provided for @aiTranslateIntoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Summaries and answers to requests in other languages are written in this language.'**
+  String get aiTranslateIntoHint;
+
+  /// No description provided for @aiAbilityTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate'**
+  String get aiAbilityTranslate;
+
+  /// No description provided for @aiAbilityTranslateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets Find understand requests in other languages and answer in them.'**
+  String get aiAbilityTranslateHint;
+
+  /// No description provided for @aiAbilityDetect.
+  ///
+  /// In en, this message translates to:
+  /// **'Detect language'**
+  String get aiAbilityDetect;
+
+  /// No description provided for @aiAbilityDetectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Knows which language a text or a request is in, so translation is offered only when it helps.'**
+  String get aiAbilityDetectHint;
+
+  /// No description provided for @aiAbilityModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Language model'**
+  String get aiAbilityModel;
+
+  /// No description provided for @aiAbilityModelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Writes summaries as prose, better chapter titles, tags and titles, and reads chatty Find requests. Key moments, chapters, tags and descriptions work without it.'**
+  String get aiAbilityModelHint;
+
+  /// No description provided for @aiReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get aiReady;
+
+  /// No description provided for @aiDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get aiDownload;
+
+  /// No description provided for @aiDownloadingPct.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {pct}%'**
+  String aiDownloadingPct(int pct);
+
+  /// No description provided for @aiWaitingForDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the download'**
+  String get aiWaitingForDownload;
+
+  /// No description provided for @aiNotAvailableHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available here'**
+  String get aiNotAvailableHere;
+
+  /// No description provided for @askGuidePeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get askGuidePeople;
+
+  /// No description provided for @askGuideSaid.
+  ///
+  /// In en, this message translates to:
+  /// **'What is said'**
+  String get askGuideSaid;
+
+  /// No description provided for @askGuideText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text in the picture'**
+  String get askGuideText;
+
+  /// No description provided for @askGuideLooks.
+  ///
+  /// In en, this message translates to:
+  /// **'How it looks'**
+  String get askGuideLooks;
+
+  /// No description provided for @askGuideTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get askGuideTags;
+
+  /// No description provided for @askGuideMarkers.
+  ///
+  /// In en, this message translates to:
+  /// **'Markers'**
+  String get askGuideMarkers;
+
+  /// No description provided for @askGuideTrims.
+  ///
+  /// In en, this message translates to:
+  /// **'Trims'**
+  String get askGuideTrims;
+
+  /// No description provided for @askGuideCut.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut and export'**
+  String get askGuideCut;
+
+  /// No description provided for @askGuidePictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures'**
+  String get askGuidePictures;
+
+  /// No description provided for @askGuideFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get askGuideFolders;
+
+  /// No description provided for @askGuideNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Names and fields'**
+  String get askGuideNames;
+
+  /// No description provided for @askGuideLabels.
+  ///
+  /// In en, this message translates to:
+  /// **'Labels and bookmarks'**
+  String get askGuideLabels;
+
+  /// No description provided for @askGuideLists.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists and sheets'**
+  String get askGuideLists;
+
+  /// No description provided for @askGuideIdeas.
+  ///
+  /// In en, this message translates to:
+  /// **'Summaries and ideas'**
+  String get askGuideIdeas;
+
+  /// No description provided for @askGuideTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate'**
+  String get askGuideTranslate;
+
+  /// No description provided for @askGuideRatings.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratings and more'**
+  String get askGuideRatings;
+
+  /// No description provided for @askWhatWorkCanDo.
+  ///
+  /// In en, this message translates to:
+  /// **'What Work can do'**
+  String get askWhatWorkCanDo;
+
+  /// No description provided for @askWhatFindCanDo.
+  ///
+  /// In en, this message translates to:
+  /// **'What Find can do'**
+  String get askWhatFindCanDo;
+
+  /// No description provided for @askGuideWorkIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Say what to do. Actions work on the picked results, the open one, or the last answer; you see what will change before it runs, and most changes can be undone. Summaries and ideas come from what is said and written in the clips.'**
+  String get askGuideWorkIntro;
+
+  /// No description provided for @askGuideFindIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe what you are looking for: who, what is said or written, how it looks, the format. To act on the results, switch to Work.'**
+  String get askGuideFindIntro;
+
+  /// No description provided for @askStartTagLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag what you find'**
+  String get askStartTagLabel;
+
+  /// No description provided for @askStartTagText.
+  ///
+  /// In en, this message translates to:
+  /// **'Find interviews from last week and tag them |'**
+  String get askStartTagText;
+
+  /// No description provided for @askStartCutLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut the moments something is said'**
+  String get askStartCutLabel;
+
+  /// No description provided for @askStartCutText.
+  ///
+  /// In en, this message translates to:
+  /// **'Find interviews about the election and cut where they say |'**
+  String get askStartCutText;
+
+  /// No description provided for @askStartMoveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Move files to a folder'**
+  String get askStartMoveLabel;
+
+  /// No description provided for @askStartMoveText.
+  ///
+  /// In en, this message translates to:
+  /// **'Move today\'s uploads to |'**
+  String get askStartMoveText;
+
+  /// No description provided for @askStartSummaryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarise a clip'**
+  String get askStartSummaryLabel;
+
+  /// No description provided for @askStartSummaryText.
+  ///
+  /// In en, this message translates to:
+  /// **'Find interviews about climate and summarise them|'**
+  String get askStartSummaryText;
+
+  /// No description provided for @askStartPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} in an HD 16:9 video'**
+  String askStartPerson(Object name);
+
+  /// No description provided for @askStartSmiling.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone smiling, close-up'**
+  String get askStartSmiling;
+
+  /// No description provided for @askStartDrone.
+  ///
+  /// In en, this message translates to:
+  /// **'Drone shots at sunset in 4K'**
+  String get askStartDrone;
+
+  /// No description provided for @askStartElection.
+  ///
+  /// In en, this message translates to:
+  /// **'Interviews that mention the election'**
+  String get askStartElection;
+
+  /// No description provided for @askStartBreaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos with text “breaking news”'**
+  String get askStartBreaking;
+
+  /// No description provided for @askExamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Examples'**
+  String get askExamples;
+
+  /// No description provided for @askTopics.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics'**
+  String get askTopics;
+
+  /// No description provided for @askShowTopics.
+  ///
+  /// In en, this message translates to:
+  /// **'Show topics'**
+  String get askShowTopics;
+
+  /// No description provided for @askHideTopics.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide topics'**
+  String get askHideTopics;
+
+  /// No description provided for @askNewTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'New topic'**
+  String get askNewTopic;
+
+  /// No description provided for @askNewTopicAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a new topic already'**
+  String get askNewTopicAlready;
+
+  /// No description provided for @askNoTopicsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No topics yet'**
+  String get askNoTopicsYet;
+
+  /// No description provided for @askNoTopicMentions.
+  ///
+  /// In en, this message translates to:
+  /// **'No topic mentions that.'**
+  String get askNoTopicMentions;
+
+  /// No description provided for @askSearchTopics.
+  ///
+  /// In en, this message translates to:
+  /// **'Search topics'**
+  String get askSearchTopics;
+
+  /// No description provided for @askDeleteTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete topic {name}'**
+  String askDeleteTopic(Object name);
+
+  /// No description provided for @askInTheLibraryN.
+  ///
+  /// In en, this message translates to:
+  /// **'in the library · {n}'**
+  String askInTheLibraryN(Object n);
+
+  /// No description provided for @askInTheLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'in the library'**
+  String get askInTheLibrary;
+
+  /// No description provided for @askRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'recent'**
+  String get askRecent;
+
+  /// No description provided for @askOnTheseClips.
+  ///
+  /// In en, this message translates to:
+  /// **'on these clips'**
+  String get askOnTheseClips;
+
+  /// No description provided for @askYourSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'your search'**
+  String get askYourSearch;
+
+  /// No description provided for @askInTheClip.
+  ///
+  /// In en, this message translates to:
+  /// **'in the clip'**
+  String get askInTheClip;
+
+  /// No description provided for @askNMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} media'**
+  String askNMedia(Object n);
+
+  /// No description provided for @askTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get askTags;
+
+  /// No description provided for @askSuggestedNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested names'**
+  String get askSuggestedNames;
+
+  /// No description provided for @askPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get askPeople;
+
+  /// No description provided for @askNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Names'**
+  String get askNames;
+
+  /// No description provided for @askSearchWithMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Search with a photo, video or sound'**
+  String get askSearchWithMedia;
+
+  /// No description provided for @askUseContext.
+  ///
+  /// In en, this message translates to:
+  /// **'Use context'**
+  String get askUseContext;
+
+  /// No description provided for @askUseContextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-ups refine the answer before them'**
+  String get askUseContextHint;
+
+  /// No description provided for @askVoiceLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice language'**
+  String get askVoiceLanguage;
+
+  /// No description provided for @askAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get askAuto;
+
+  /// No description provided for @askAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get askAdd;
+
+  /// No description provided for @askContextOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Context off'**
+  String get askContextOff;
+
+  /// No description provided for @askContextOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every message is a search of its own. Click to let follow-ups refine the answer before them.'**
+  String get askContextOffHint;
+
+  /// No description provided for @askSpeakNowWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak now. It sends when you pause.'**
+  String get askSpeakNowWork;
+
+  /// No description provided for @askSpeakNowFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak now. It searches when you pause.'**
+  String get askSpeakNowFind;
+
+  /// No description provided for @askStartingMicrophone.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting the microphone…'**
+  String get askStartingMicrophone;
+
+  /// No description provided for @askWorkPlaceholderN.
+  ///
+  /// In en, this message translates to:
+  /// **'What should we do with these {n}? e.g. “tag them archive”'**
+  String askWorkPlaceholderN(Object n);
+
+  /// No description provided for @askWorkPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Say what to do, e.g. “find interviews from last week and tag them archive”'**
+  String get askWorkPlaceholder;
+
+  /// No description provided for @askRefinePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Refine it, or ask something new, e.g. “only 4K”'**
+  String get askRefinePlaceholder;
+
+  /// No description provided for @askFindPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe what you are looking for, e.g. someone smiling in a 60 fps video'**
+  String get askFindPlaceholder;
+
+  /// No description provided for @askListeningWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening in {language}. It sends when you pause, and waits for you to run it. Esc cancels.'**
+  String askListeningWork(Object language);
+
+  /// No description provided for @askListeningFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening in {language}. It searches when you pause. Esc cancels.'**
+  String askListeningFind(Object language);
+
+  /// No description provided for @askSayWhatToDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Say what to do'**
+  String get askSayWhatToDo;
+
+  /// No description provided for @askDescribeWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe what you are looking for'**
+  String get askDescribeWhat;
+
+  /// No description provided for @askVoiceLanguageIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice language: {language}'**
+  String askVoiceLanguageIs(Object language);
+
+  /// No description provided for @askCancelVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel voice search'**
+  String get askCancelVoice;
+
+  /// No description provided for @askCancelEsc.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel (Esc)'**
+  String get askCancelEsc;
+
+  /// No description provided for @askSearchNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Search now'**
+  String get askSearchNow;
+
+  /// No description provided for @askSearchByVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by voice'**
+  String get askSearchByVoice;
+
+  /// No description provided for @askVoiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice search needs on-device speech recognition, which this device does not have'**
+  String get askVoiceUnavailable;
+
+  /// No description provided for @askVoiceNeedsModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice search needs the on-device speech model. Set it up in Settings.'**
+  String get askVoiceNeedsModel;
+
+  /// No description provided for @askSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get askSend;
+
+  /// No description provided for @askWhyItMatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Why it matched'**
+  String get askWhyItMatched;
+
+  /// No description provided for @askUnselect.
+  ///
+  /// In en, this message translates to:
+  /// **'Unselect'**
+  String get askUnselect;
+
+  /// No description provided for @askSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get askSelect;
+
+  /// No description provided for @askPlayFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Play from {time}'**
+  String askPlayFrom(Object time);
+
+  /// No description provided for @askShowFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer'**
+  String get askShowFewer;
+
+  /// No description provided for @askShowAllN.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {n}'**
+  String askShowAllN(Object n);
+
+  /// No description provided for @askOpenMediaResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Open media search results'**
+  String get askOpenMediaResults;
+
+  /// No description provided for @askSameFootage.
+  ///
+  /// In en, this message translates to:
+  /// **'Same footage'**
+  String get askSameFootage;
+
+  /// No description provided for @askLooksLikeYourFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks like your file'**
+  String get askLooksLikeYourFile;
+
+  /// No description provided for @askMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Match'**
+  String get askMatch;
+
+  /// No description provided for @askMatchesYourFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches your filters: {list}.'**
+  String askMatchesYourFilters(Object list);
+
+  /// No description provided for @askMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'Metadata'**
+  String get askMetadata;
+
+  /// No description provided for @askTrims.
+  ///
+  /// In en, this message translates to:
+  /// **'Trims'**
+  String get askTrims;
+
+  /// No description provided for @askOpenAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Open at {time}'**
+  String askOpenAt(Object time);
+
+  /// No description provided for @askOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get askOpen;
+
+  /// No description provided for @askDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get askDownload;
+
+  /// No description provided for @askShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get askShare;
+
+  /// No description provided for @askShareNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'This upload is still being checked and cannot be shared yet'**
+  String get askShareNotYet;
+
+  /// No description provided for @askCloseEsc.
+  ///
+  /// In en, this message translates to:
+  /// **'Close (Esc)'**
+  String get askCloseEsc;
+
+  /// No description provided for @askClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get askClose;
+
+  /// No description provided for @askContainsFootage.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains footage from {file} ({n}% match)'**
+  String askContainsFootage(Object file, Object n);
+
+  /// No description provided for @askStrengthFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{strength} for {file}'**
+  String askStrengthFor(Object strength, Object file);
+
+  /// No description provided for @askStrengthForWords.
+  ///
+  /// In en, this message translates to:
+  /// **'{strength} for “{what}”'**
+  String askStrengthForWords(Object strength, Object what);
+
+  /// No description provided for @askEvidencePeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get askEvidencePeople;
+
+  /// No description provided for @askEvidenceVisual.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual match'**
+  String get askEvidenceVisual;
+
+  /// No description provided for @askEvidenceTranscript.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcript'**
+  String get askEvidenceTranscript;
+
+  /// No description provided for @askEvidenceOcr.
+  ///
+  /// In en, this message translates to:
+  /// **'Text in picture'**
+  String get askEvidenceOcr;
+
+  /// No description provided for @askEvidenceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get askEvidenceTitle;
+
+  /// No description provided for @askEvidenceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get askEvidenceDescription;
+
+  /// No description provided for @askEvidenceTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get askEvidenceTags;
+
+  /// No description provided for @askEvidenceMarkers.
+  ///
+  /// In en, this message translates to:
+  /// **'Markers'**
+  String get askEvidenceMarkers;
+
+  /// No description provided for @askStrongMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong match'**
+  String get askStrongMatch;
+
+  /// No description provided for @askGoodMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Good match'**
+  String get askGoodMatch;
+
+  /// No description provided for @askPossibleMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible match'**
+  String get askPossibleMatch;
+
+  /// No description provided for @askUnderstoodAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Understood as'**
+  String get askUnderstoodAs;
+
+  /// No description provided for @askRemoveWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {what}'**
+  String askRemoveWhat(Object what);
+
+  /// No description provided for @askUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading'**
+  String get askUploading;
+
+  /// No description provided for @askFindingMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding matches'**
+  String get askFindingMatches;
+
+  /// No description provided for @askAttachAgainHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Files are not kept after the app restarts. Attach {name} again to search with it.'**
+  String askAttachAgainHint(Object name);
+
+  /// No description provided for @askAttachAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach again'**
+  String get askAttachAgain;
+
+  /// No description provided for @askEditPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview of the edit'**
+  String get askEditPreview;
+
+  /// No description provided for @askHoldOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to see the original'**
+  String get askHoldOriginal;
+
+  /// No description provided for @askOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get askOriginal;
+
+  /// No description provided for @askTheOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'The original'**
+  String get askTheOriginal;
+
+  /// No description provided for @askEditPreviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A preview: the copy is saved next to the original when you run it. The original is not changed.'**
+  String get askEditPreviewNote;
+
+  /// No description provided for @askCannotSearchFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This file cannot be searched.'**
+  String get askCannotSearchFile;
+
+  /// No description provided for @askDropToSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop to search with this file'**
+  String get askDropToSearch;
+
+  /// No description provided for @askDropHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It searches at once for the same footage and look-alikes.'**
+  String get askDropHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
