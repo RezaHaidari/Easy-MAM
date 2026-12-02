@@ -5830,5 +5830,72 @@
   "pgClearHistory": "Clear history",
   "pgSaveSearch": "Save search",
   "pgNoRecent": "No recent searches",
-  "pgThumbnail": "Thumbnail"
+  "pgThumbnail": "Thumbnail",
+  "pgShActionFailed": "Could not complete this action. Check your access, media availability and link settings, then try again.",
+  "pgShUnexpected": "The service returned an unexpected response. Refresh the links to check the result.",
+  "pgShAddPeople": "Add people",
+  "pgShAddPeoplePlaceholder": "Add people by name or email",
+  "pgShAnyoneWithLink": "Anyone with the link",
+  "pgShSelectedPeople": "Selected people",
+  "pgShWhoCanOpen": "Who can open it",
+  "pgShLinkLabel": "Link",
+  "pgShNPeople": "{n} people",
+  "@pgShNPeople": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pgShOnePerson": "1 person",
+  "pgShNoOne": "No one: this link can't be opened",
+  "pgShNoOneFound": "No one found",
+  "pgShSearching": "Searching…",
+  "pgShNoteLabel": "Note",
+  "pgShNoLinksHere": "No links here",
+  "pgShOnlyChosen": "Only the people you choose can open it, after signing in with their Easy MAM account. Playback works once a preview is ready.",
+  "pgShOpenToAnyone": "Open to anyone",
+  "pgShOpenToAnyoneTitle": "Make this link open to anyone?",
+  "pgShOpenToAnyoneBody": "Anyone with the link will be able to view it without signing in.",
+  "pgShPeople": "People",
+  "pgShPickSomeone": "Pick at least one person.",
+  "pgShRecipientsInvalid": "Some of these people can't receive links (their account is inactive or has no project). Remove them and try again.",
+  "pgShRemovePerson": "Remove {name}",
+  "@pgShRemovePerson": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pgShSendToChosen": "Send it to the people you chose. They sign in to open it.",
+  "pgShUpToPeople": "Up to {n} people",
+  "@pgShUpToPeople": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pgAssets": "Assets",
+  "pgBookmarks": "Bookmarks",
+  "pgColAdded": "Added",
+  "pgCouldNotLoadBookmarks": "Could not load bookmarks",
+  "pgCouldNotRemoveBookmark": "Could not remove the bookmark",
+  "pgFolders": "Folders",
+  "pgNameAZ": "Name A–Z",
+  "pgNewestFirst": "Newest first",
+  "pgNoBookmarksTitle": "No bookmarks yet",
+  "pgNoBookmarksBody": "Bookmark assets with B, or choose Bookmark in the menu of an asset or folder, to find them here.",
+  "pgNoMatchingBookmarks": "No matching bookmarks",
+  "pgRemoveBookmark": "Remove bookmark",
+  "pgRemoveNBookmarks": "Remove {n} bookmarks",
+  "@pgRemoveNBookmarks": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pgSortBy": "Sort by"
 }

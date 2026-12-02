@@ -10076,4 +10076,133 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pgThumbnail => 'Thumbnail';
+
+  @override
+  String get pgShActionFailed =>
+      'Could not complete this action. Check your access, media availability and link settings, then try again.';
+
+  @override
+  String get pgShUnexpected => 'The service returned an unexpected response. Refresh the links to check the result.';
+
+  @override
+  String get pgShAddPeople => 'Add people';
+
+  @override
+  String get pgShAddPeoplePlaceholder => 'Add people by name or email';
+
+  @override
+  String get pgShAnyoneWithLink => 'Anyone with the link';
+
+  @override
+  String get pgShSelectedPeople => 'Selected people';
+
+  @override
+  String get pgShWhoCanOpen => 'Who can open it';
+
+  @override
+  String get pgShLinkLabel => 'Link';
+
+  @override
+  String pgShNPeople(int n) {
+    return '$n people';
+  }
+
+  @override
+  String get pgShOnePerson => '1 person';
+
+  @override
+  String get pgShNoOne => 'No one: this link can\'t be opened';
+
+  @override
+  String get pgShNoOneFound => 'No one found';
+
+  @override
+  String get pgShSearching => 'Searching…';
+
+  @override
+  String get pgShNoteLabel => 'Note';
+
+  @override
+  String get pgShNoLinksHere => 'No links here';
+
+  @override
+  String get pgShOnlyChosen =>
+      'Only the people you choose can open it, after signing in with their Easy MAM account. Playback works once a preview is ready.';
+
+  @override
+  String get pgShOpenToAnyone => 'Open to anyone';
+
+  @override
+  String get pgShOpenToAnyoneTitle => 'Make this link open to anyone?';
+
+  @override
+  String get pgShOpenToAnyoneBody => 'Anyone with the link will be able to view it without signing in.';
+
+  @override
+  String get pgShPeople => 'People';
+
+  @override
+  String get pgShPickSomeone => 'Pick at least one person.';
+
+  @override
+  String get pgShRecipientsInvalid =>
+      'Some of these people can\'t receive links (their account is inactive or has no project). Remove them and try again.';
+
+  @override
+  String pgShRemovePerson(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get pgShSendToChosen => 'Send it to the people you chose. They sign in to open it.';
+
+  @override
+  String pgShUpToPeople(int n) {
+    return 'Up to $n people';
+  }
+
+  @override
+  String get pgAssets => 'Assets';
+
+  @override
+  String get pgBookmarks => 'Bookmarks';
+
+  @override
+  String get pgColAdded => 'Added';
+
+  @override
+  String get pgCouldNotLoadBookmarks => 'Could not load bookmarks';
+
+  @override
+  String get pgCouldNotRemoveBookmark => 'Could not remove the bookmark';
+
+  @override
+  String get pgFolders => 'Folders';
+
+  @override
+  String get pgNameAZ => 'Name A–Z';
+
+  @override
+  String get pgNewestFirst => 'Newest first';
+
+  @override
+  String get pgNoBookmarksTitle => 'No bookmarks yet';
+
+  @override
+  String get pgNoBookmarksBody =>
+      'Bookmark assets with B, or choose Bookmark in the menu of an asset or folder, to find them here.';
+
+  @override
+  String get pgNoMatchingBookmarks => 'No matching bookmarks';
+
+  @override
+  String get pgRemoveBookmark => 'Remove bookmark';
+
+  @override
+  String pgRemoveNBookmarks(int n) {
+    return 'Remove $n bookmarks';
+  }
+
+  @override
+  String get pgSortBy => 'Sort by';
 }

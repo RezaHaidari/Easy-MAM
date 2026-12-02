@@ -7,265 +7,34 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/l10n.dart';
 import '../../app/theme.dart';
+import '../../core/formatters.dart';
+import '../../data/cloud/cloud_api_favorites.dart';
 import '../../data/cloud/cloud_models.dart';
 import '../../shared/ui/ui.dart';
-import '../settings/settings_controller.dart';
+import '../activity/widgets/ops_common.dart';
+import 'cloud_account.dart';
 import 'cloud_favorites.dart';
+import 'cloud_recycle_page.dart' show assetTypeLabel;
 import 'cloud_search.dart';
+import 'search/search_library.dart';
 import 'widgets/cloud_widgets.dart' show CloudThumbnail;
 
-/// Saved searches, favourite assets and recent searches (the web's Saved page), each a tab
-/// with its count.
-class SavedPage extends ConsumerStatefulWidget {
+/// Bookmarked assets and folders, and the search history, of this project (the web's
+/// `saved-page.tsx`). The tab is in the address (`?tab=history`). Saved searches are no longer
+/// listed here, as on the web; what was kept of them stays untouched.
+class SavedPage extends ConsumerWidget {
   const SavedPage({super.key, this.tab = 0});
 
+  /// Kept for the router; the tab is read from the address.
   final int tab;
 
   @override
-  ConsumerState<SavedPage> createState() => _SavedPageState();
-}
-
-class _SavedPageState extends ConsumerState<SavedPage> {
-  late var _tab = widget.tab;
-
-  void _run(String query) {
-    unawaited(ref.read(cloudSearchProvider.notifier).go(SearchState.parse(query)));
-    context.go('/search');
-  }
-
-  Future<void> _removeSaved(List<String> list) async {
-    final l10n = context.l10n;
-    final ok = await confirmAction(
-      context,
-      title: list.length == 1 ? l10n.pgDeleteNamed(list.single) : l10n.pgDeleteNSearches(list.length),
-      confirmLabel: l10n.pgRsDelete,
-      destructive: true,
-    );
-    if (!ok) return;
-    await ref
-        .read(settingsProvider.notifier)
-        .update(
-          (s) => s.copyWith(
-            savedSearches: [
-              for (final q in s.savedSearches)
-                if (!list.contains(q)) q,
-            ],
-          ),
-        );
-  }
-
-  Future<void> _save(String query) async {
-    final l10n = context.l10n;
-    final name = await promptText(
-      context,
-      title: l10n.pgSaveSearch,
-      label: l10n.pgFieldName,
-      initial: query,
-      confirmLabel: l10n.save,
-    );
-    if (name == null || name.isEmpty) return;
-    await ref
-        .read(settingsProvider.notifier)
-        .update(
-          (s) => s.copyWith(
-            savedSearches: [
-              name,
-              for (final q in s.savedSearches)
-                if (q != name) q,
-            ],
-          ),
-        );
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final c = context.mam;
-    final settings = ref.watch(settingsProvider);
-    final favorites = ref.watch(cloudFavoritesProvider);
-    final saved = settings.savedSearches;
-    final recent = settings.recentSearches;
-
-    final savedGrid = MamPageGrid<String>(
-      storageKey: 'saved.searches',
-      exportName: 'saved-searches',
-      data: saved,
-      rowHeight: 32,
-      rowId: (q) => q,
-      onActivate: _run,
-      onDeleteKey: (list) => unawaited(_removeSaved(list)),
-      columns: [
-        MamGridColumn(
-          id: 'name',
-          header: l10n.pgColName,
-          width: 260,
-          value: (q) => q,
-          cell: (context, q) => Row(
-            children: [
-              Icon(LucideIcons.bookmark, size: 14, color: c.accent),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  q,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w500),
-                ),
-              ),
-            ],
-          ),
-        ),
-        MamGridColumn(id: 'search', header: l10n.pgColSearch, width: 420, value: (q) => q),
-      ],
-      rowMenu: (q, sel) {
-        final list = sel.length > 1 ? sel : [q];
-        return [
-          if (list.length == 1) ...[
-            MamMenuItem(label: l10n.pgRunSearch, icon: LucideIcons.search, shortcut: '↩', onSelect: () => _run(q)),
-            MamMenuItem(
-              label: l10n.pgCopySearch,
-              icon: LucideIcons.link2,
-              onSelect: () => unawaited(Clipboard.setData(ClipboardData(text: q))),
-            ),
-            const MamMenuSeparator(),
-          ],
-          MamMenuItem(
-            label: list.length > 1 ? l10n.pgDeleteNSearchesItem(list.length) : l10n.pgRsDelete,
-            icon: LucideIcons.trash2,
-            danger: true,
-            shortcut: '⌫',
-            onSelect: () => unawaited(_removeSaved(list)),
-          ),
-        ];
-      },
-      empty: MamEmpty(
-        title: l10n.pgNoSavedTitle,
-        body: l10n.pgNoSavedBody,
-        action: MamButton(label: l10n.pgStartSearch, icon: LucideIcons.search, onPressed: () => context.go('/search')),
-      ),
-    );
-
-    final favoritesGrid = MamPageGrid<CloudAsset>(
-      storageKey: 'saved.favorites',
-      exportName: 'favorites',
-      data: favorites,
-      rowHeight: 38,
-      rowId: (a) => '${a.id}',
-      onActivate: (a) => unawaited(context.push('/asset?id=${a.id}', extra: a)),
-      onDeleteKey: (list) => ref.read(cloudFavoritesProvider.notifier).set(list, false),
-      columns: [
-        MamGridColumn(
-          id: 'thumb',
-          header: '',
-          label: l10n.pgThumbnail,
-          width: 72,
-          sortable: false,
-          resizable: false,
-          cell: (context, a) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(MamRadius.button),
-              child: SizedBox(
-                width: 60,
-                height: 34,
-                child: ColoredBox(
-                  color: c.mediaBg,
-                  child: CloudThumbnail(asset: a, width: 160, fit: BoxFit.contain),
-                ),
-              ),
-            ),
-          ),
-        ),
-        MamGridColumn(
-          id: 'name',
-          header: l10n.pgColName,
-          width: 320,
-          value: (a) => a.name,
-          cell: (context, a) => Row(
-            children: [
-              Icon(Icons.star_rounded, size: 14, color: c.warn),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  a.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w500),
-                ),
-              ),
-            ],
-          ),
-        ),
-        MamGridColumn(id: 'id', header: l10n.pgColMediaId, width: 140, mono: true, value: (a) => '${a.id}'),
-        MamGridColumn(id: 'type', header: l10n.pgColType, width: 110, value: (a) => a.format),
-      ],
-      rowMenu: (a, sel) {
-        final list = sel.length > 1 ? sel : [a];
-        return [
-          if (list.length == 1) ...[
-            MamMenuItem(
-              label: l10n.pgOpen,
-              icon: LucideIcons.externalLink,
-              shortcut: '↩',
-              onSelect: () => unawaited(context.push('/asset?id=${a.id}', extra: a)),
-            ),
-            MamMenuItem(
-              label: l10n.pgCopyMediaId,
-              onSelect: () => unawaited(Clipboard.setData(ClipboardData(text: '${a.id}'))),
-            ),
-            const MamMenuSeparator(),
-          ],
-          MamMenuItem(
-            label: list.length > 1 ? l10n.pgRemoveNFav(list.length) : l10n.pgRemoveFav,
-            icon: LucideIcons.starOff,
-            shortcut: '⌫',
-            onSelect: () => ref.read(cloudFavoritesProvider.notifier).set(list, false),
-          ),
-        ];
-      },
-      empty: MamEmpty(title: l10n.pgNoFavTitle, body: l10n.pgNoFavBody),
-    );
-
-    final rows = [for (final (i, q) in recent.indexed) (order: i + 1, query: q)];
-    final recentGrid = MamPageGrid<({int order, String query})>(
-      storageKey: 'saved.history',
-      exportName: 'recent-searches',
-      data: rows,
-      rowHeight: 30,
-      rowId: (r) => r.query,
-      onActivate: (r) => _run(r.query),
-      toolbarStart: MamButton(
-        label: l10n.pgClearHistory,
-        icon: LucideIcons.trash2,
-        size: MamButtonSize.xs,
-        variant: MamButtonVariant.ghost,
-        onPressed: rows.isEmpty
-            ? null
-            : () => unawaited(ref.read(settingsProvider.notifier).update((s) => s.copyWith(recentSearches: const []))),
-      ),
-      columns: [
-        MamGridColumn(id: 'order', header: '#', width: 50, mono: true, align: TextAlign.right, value: (r) => r.order),
-        MamGridColumn(
-          id: 'search',
-          header: l10n.pgColSearch,
-          width: 560,
-          value: (r) => r.query,
-          cell: (context, r) => Row(
-            children: [
-              Icon(LucideIcons.clock, size: 14, color: c.fgFaint),
-              const SizedBox(width: 6),
-              Flexible(child: Text(r.query, maxLines: 1, overflow: TextOverflow.ellipsis)),
-            ],
-          ),
-        ),
-      ],
-      rowMenu: (r, _) => [
-        MamMenuItem(label: l10n.pgRunSearch, icon: LucideIcons.search, shortcut: '↩', onSelect: () => _run(r.query)),
-        MamMenuItem(label: l10n.pgSaveSearch, icon: LucideIcons.bookmark, onSelect: () => unawaited(_save(r.query))),
-      ],
-      empty: MamEmpty(title: l10n.pgNoRecent),
-    );
-
+    final history = GoRouterState.of(context).uri.queryParameters['tab'] == 'history';
+    final recent = ref.watch(searchLibraryProvider.select((s) => s.recent.length));
+    final bookmarks = ref.watch(bookmarkListProvider(const FavoriteQuery(pageSize: 1)));
     return ColoredBox(
       color: c.surface0,
       child: SafeArea(
@@ -287,17 +56,354 @@ class _SavedPageState extends ConsumerState<SavedPage> {
             ),
             MamTabStrip(
               labels: [
-                '${l10n.pgSavedSearches} · ${saved.length}',
-                '${l10n.pgFavorites} · ${favorites.length}',
-                '${l10n.pgRecentSearches} · ${recent.length}',
+                bookmarks.pending && bookmarks.rows.isEmpty
+                    ? l10n.pgBookmarks
+                    : '${l10n.pgBookmarks} · ${bookmarks.total}',
+                '${l10n.pgRecentSearches} · $recent',
               ],
-              selected: _tab,
-              onSelected: (i) => setState(() => _tab = i),
+              selected: history ? 1 : 0,
+              onSelected: (i) => context.replace(i == 1 ? '/saved?tab=history' : '/saved'),
             ),
-            Expanded(child: [savedGrid, favoritesGrid, recentGrid][_tab]),
+            Expanded(child: history ? const _History() : const _Bookmarks()),
           ],
         ),
       ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- bookmarks
+
+/// Bookmarked assets and folders, a page at a time, filtered and sorted by the server.
+class _Bookmarks extends ConsumerStatefulWidget {
+  const _Bookmarks();
+
+  @override
+  ConsumerState<_Bookmarks> createState() => _BookmarksState();
+}
+
+class _BookmarksState extends ConsumerState<_Bookmarks> {
+  static const _page = 100;
+
+  String? _kind;
+  var _sort = 'added';
+  var _searchText = '';
+  var _offset = 0;
+  Timer? _debounce;
+
+  /// Thumbnails and media IDs of server bookmarks, read once per asset.
+  final _fresh = <int, CloudAsset?>{};
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  void _typed(String text) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 250), () {
+      if (mounted) {
+        setState(() {
+          _searchText = text.trim();
+          _offset = 0;
+        });
+      }
+    });
+  }
+
+  void _freshen(List<BookmarkRow> rows) {
+    final api = ref.read(cloudApiProvider);
+    for (final r in rows) {
+      if (r.folder || r.thumbnailUrl.isNotEmpty || _fresh.containsKey(r.id)) continue;
+      _fresh[r.id] = null;
+      unawaited(
+        api
+            .asset(r.id)
+            .then((a) {
+              if (mounted) setState(() => _fresh[r.id] = a);
+            })
+            .catchError((Object _) {}),
+      );
+    }
+  }
+
+  static String? _mediaId(CloudAsset? a) => a?.raw['id'] is String ? a!.raw['id'] as String : null;
+
+  String _href(BookmarkRow r) => r.folder ? '/library?bin=${r.id}' : '/asset?id=${r.id}';
+
+  void _open(BookmarkRow r) {
+    if (r.folder) {
+      context.go(_href(r));
+    } else {
+      unawaited(context.push(_href(r), extra: _fresh[r.id] ?? r.asset));
+    }
+  }
+
+  Future<void> _remove(List<BookmarkRow> list) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final bookmarks = ref.read(bookmarksProvider.notifier);
+    try {
+      await Future.wait([
+        bookmarks.setAssets([
+          for (final r in list)
+            if (!r.folder)
+              r.asset ?? CloudAsset.fromJson({'id_asset': r.id, 'name': r.name, 'type': r.type, 'is_favorite': true}),
+        ], false),
+        bookmarks.setFolders([
+          for (final r in list)
+            if (r.folder) (id: r.id, name: r.name),
+        ], false),
+      ]);
+    } on Object {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.pgCouldNotRemoveBookmark)));
+    }
+  }
+
+  String _typeLabel(BookmarkRow r) => r.folder ? context.l10n.pgTypeFolder : assetTypeLabel(context, r.type);
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final c = context.mam;
+    final q = FavoriteQuery(
+      pageIndex: _offset ~/ _page,
+      pageSize: _page,
+      type: _kind,
+      searchText: _searchText,
+      sortBy: _sort == 'name' ? 'name' : 'created_at',
+      descending: _sort != 'name',
+    );
+    final list = ref.watch(bookmarkListProvider(q));
+    _freshen(list.rows);
+    final rows = [
+      for (final r in list.rows)
+        r.copyWith(
+          mediaId: r.mediaId.isNotEmpty ? r.mediaId : _mediaId(_fresh[r.id]),
+          thumbnailUrl: r.thumbnailUrl.isNotEmpty ? r.thumbnailUrl : _fresh[r.id]?.thumbnailUrl,
+        ),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        OpsToolbar(
+          filters: [
+            MamSegmented<String?>(
+              segments: [
+                MamSegment(value: null, label: l10n.pgAll),
+                MamSegment(value: 'Asset', label: l10n.pgAssets),
+                MamSegment(value: 'Bin', label: l10n.pgFolders),
+              ],
+              selected: _kind,
+              onChanged: (v) => setState(() {
+                _kind = v;
+                _offset = 0;
+              }),
+            ),
+            MamFilterInput(placeholder: l10n.pgColName, onChanged: _typed),
+            MamFormSelect<String>(
+              width: 160,
+              value: _sort,
+              semanticLabel: l10n.pgSortBy,
+              options: [MamOption('added', l10n.pgNewestFirst), MamOption('name', l10n.pgNameAZ)],
+              onChanged: (v) => setState(() {
+                _sort = v;
+                _offset = 0;
+              }),
+            ),
+          ],
+          trailing: [
+            MamPager(
+              offset: _offset,
+              limit: _page,
+              total: list.total,
+              busy: list.pending,
+              onOffset: (o) => setState(() => _offset = o),
+            ),
+          ],
+        ),
+        Expanded(
+          child: MamPageGrid<BookmarkRow>(
+            storageKey: 'saved.favorites',
+            exportName: 'bookmarks',
+            data: rows,
+            rowHeight: 38,
+            toolbar: false,
+            loading: list.pending && rows.isEmpty,
+            rowId: (r) => r.key,
+            onActivate: _open,
+            onDeleteKey: (list) => unawaited(_remove(list)),
+            columns: [
+              MamGridColumn(
+                id: 'thumb',
+                header: '',
+                label: l10n.pgThumbnail,
+                width: 72,
+                sortable: false,
+                resizable: false,
+                cell: (context, r) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(MamRadius.menuItem),
+                    child: SizedBox(
+                      width: 60,
+                      height: 34,
+                      child: ColoredBox(
+                        color: c.surface2,
+                        child: r.folder
+                            ? Icon(LucideIcons.folder, size: 20, color: c.warn.withValues(alpha: 0.9))
+                            : CloudThumbnail(
+                                asset:
+                                    _fresh[r.id] ??
+                                    r.asset ??
+                                    CloudAsset.fromJson({
+                                      'id_asset': r.id,
+                                      'name': r.name,
+                                      'type': r.type,
+                                      if (r.thumbnailUrl.isNotEmpty) 'thumbnailUrl': r.thumbnailUrl,
+                                    }),
+                                width: 160,
+                              ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              MamGridColumn(
+                id: 'name',
+                header: l10n.pgColName,
+                width: 320,
+                sortable: false,
+                value: (r) => r.name,
+                cell: (context, r) => Row(
+                  children: [
+                    Icon(LucideIcons.bookmark, size: 14, color: c.accent),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        r.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              MamGridColumn(
+                id: 'id',
+                header: l10n.pgColMediaId,
+                width: 140,
+                mono: true,
+                sortable: false,
+                value: (r) => r.folder ? '' : (r.mediaId.isNotEmpty ? r.mediaId : '${r.id}'),
+              ),
+              MamGridColumn(id: 'type', header: l10n.pgColType, width: 110, sortable: false, value: _typeLabel),
+              MamGridColumn(
+                id: 'added',
+                header: l10n.pgColAdded,
+                width: 150,
+                mono: true,
+                sortable: false,
+                value: (r) {
+                  final at = DateTime.tryParse(r.addedAt);
+                  return at == null ? '' : formatDateTime(at.toLocal(), seconds: false);
+                },
+              ),
+            ],
+            rowMenu: (r, sel) {
+              final list = sel.length > 1 ? sel : [r];
+              return [
+                if (list.length == 1) ...[
+                  MamMenuItem(label: l10n.pgOpen, icon: LucideIcons.externalLink, shortcut: '↩', onSelect: () => _open(r)),
+                  if (!r.folder)
+                    MamMenuItem(
+                      label: l10n.pgCopyMediaId,
+                      icon: LucideIcons.hash,
+                      onSelect: () => unawaited(
+                        Clipboard.setData(ClipboardData(text: r.mediaId.isNotEmpty ? r.mediaId : '${r.id}')),
+                      ),
+                    ),
+                  const MamMenuSeparator(),
+                ],
+                MamMenuItem(
+                  label: list.length > 1 ? l10n.pgRemoveNBookmarks(list.length) : l10n.pgRemoveBookmark,
+                  icon: LucideIcons.bookmarkMinus,
+                  shortcut: '⌫',
+                  onSelect: () => unawaited(_remove(list)),
+                ),
+              ];
+            },
+            empty: list.error
+                ? MamEmpty(title: l10n.pgCouldNotLoadBookmarks)
+                : _searchText.isNotEmpty || _kind != null
+                ? MamEmpty(title: l10n.pgNoMatchingBookmarks)
+                : MamEmpty(title: l10n.pgNoBookmarksTitle, body: l10n.pgNoBookmarksBody),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------- recent searches
+
+class _History extends ConsumerWidget {
+  const _History();
+
+  void _run(BuildContext context, WidgetRef ref, String query) {
+    unawaited(ref.read(cloudSearchProvider.notifier).go(SearchState.parse(query)));
+    context.go('/search');
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final c = context.mam;
+    final recent = ref.watch(searchLibraryProvider.select((s) => s.recent));
+    final rows = [
+      for (final (i, q) in recent.indexed) (order: i + 1, query: q, label: summarizeSearch(l10n, SearchState.parse(q))),
+    ];
+    return MamPageGrid<({int order, String query, String label})>(
+      storageKey: 'saved.history',
+      exportName: 'recent-searches',
+      data: rows,
+      rowHeight: 30,
+      rowId: (r) => r.query,
+      onActivate: (r) => _run(context, ref, r.query),
+      toolbarStart: MamButton(
+        label: l10n.pgClearHistory,
+        icon: LucideIcons.trash2,
+        size: MamButtonSize.xs,
+        variant: MamButtonVariant.ghost,
+        onPressed: rows.isEmpty ? null : () => ref.read(searchLibraryProvider.notifier).clearRecent(),
+      ),
+      columns: [
+        MamGridColumn(id: 'order', header: '#', width: 50, mono: true, align: TextAlign.right, value: (r) => r.order),
+        MamGridColumn(
+          id: 'search',
+          header: l10n.pgColSearch,
+          width: 560,
+          value: (r) => r.label,
+          cell: (context, r) => Row(
+            children: [
+              Icon(LucideIcons.clock, size: 14, color: c.fgFaint),
+              const SizedBox(width: 6),
+              Flexible(child: Text(r.label, maxLines: 1, overflow: TextOverflow.ellipsis)),
+            ],
+          ),
+        ),
+      ],
+      rowMenu: (r, _) => [
+        MamMenuItem(
+          label: l10n.pgRunSearch,
+          icon: LucideIcons.search,
+          shortcut: '↩',
+          onSelect: () => _run(context, ref, r.query),
+        ),
+      ],
+      empty: MamEmpty(title: l10n.pgNoRecent),
     );
   }
 }

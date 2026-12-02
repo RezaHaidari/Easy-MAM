@@ -17934,6 +17934,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thumbnail'**
   String get pgThumbnail;
+
+  /// No description provided for @pgShActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete this action. Check your access, media availability and link settings, then try again.'**
+  String get pgShActionFailed;
+
+  /// No description provided for @pgShUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'The service returned an unexpected response. Refresh the links to check the result.'**
+  String get pgShUnexpected;
+
+  /// No description provided for @pgShAddPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Add people'**
+  String get pgShAddPeople;
+
+  /// No description provided for @pgShAddPeoplePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add people by name or email'**
+  String get pgShAddPeoplePlaceholder;
+
+  /// No description provided for @pgShAnyoneWithLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with the link'**
+  String get pgShAnyoneWithLink;
+
+  /// No description provided for @pgShSelectedPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected people'**
+  String get pgShSelectedPeople;
+
+  /// No description provided for @pgShWhoCanOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can open it'**
+  String get pgShWhoCanOpen;
+
+  /// No description provided for @pgShLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get pgShLinkLabel;
+
+  /// No description provided for @pgShNPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} people'**
+  String pgShNPeople(int n);
+
+  /// No description provided for @pgShOnePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'1 person'**
+  String get pgShOnePerson;
+
+  /// No description provided for @pgShNoOne.
+  ///
+  /// In en, this message translates to:
+  /// **'No one: this link can\'t be opened'**
+  String get pgShNoOne;
+
+  /// No description provided for @pgShNoOneFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No one found'**
+  String get pgShNoOneFound;
+
+  /// No description provided for @pgShSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching…'**
+  String get pgShSearching;
+
+  /// No description provided for @pgShNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get pgShNoteLabel;
+
+  /// No description provided for @pgShNoLinksHere.
+  ///
+  /// In en, this message translates to:
+  /// **'No links here'**
+  String get pgShNoLinksHere;
+
+  /// No description provided for @pgShOnlyChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the people you choose can open it, after signing in with their Easy MAM account. Playback works once a preview is ready.'**
+  String get pgShOnlyChosen;
+
+  /// No description provided for @pgShOpenToAnyone.
+  ///
+  /// In en, this message translates to:
+  /// **'Open to anyone'**
+  String get pgShOpenToAnyone;
+
+  /// No description provided for @pgShOpenToAnyoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make this link open to anyone?'**
+  String get pgShOpenToAnyoneTitle;
+
+  /// No description provided for @pgShOpenToAnyoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with the link will be able to view it without signing in.'**
+  String get pgShOpenToAnyoneBody;
+
+  /// No description provided for @pgShPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get pgShPeople;
+
+  /// No description provided for @pgShPickSomeone.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one person.'**
+  String get pgShPickSomeone;
+
+  /// No description provided for @pgShRecipientsInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of these people can\'t receive links (their account is inactive or has no project). Remove them and try again.'**
+  String get pgShRecipientsInvalid;
+
+  /// No description provided for @pgShRemovePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String pgShRemovePerson(String name);
+
+  /// No description provided for @pgShSendToChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Send it to the people you chose. They sign in to open it.'**
+  String get pgShSendToChosen;
+
+  /// No description provided for @pgShUpToPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {n} people'**
+  String pgShUpToPeople(int n);
+
+  /// No description provided for @pgAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get pgAssets;
+
+  /// No description provided for @pgBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarks'**
+  String get pgBookmarks;
+
+  /// No description provided for @pgColAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get pgColAdded;
+
+  /// No description provided for @pgCouldNotLoadBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load bookmarks'**
+  String get pgCouldNotLoadBookmarks;
+
+  /// No description provided for @pgCouldNotRemoveBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove the bookmark'**
+  String get pgCouldNotRemoveBookmark;
+
+  /// No description provided for @pgFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get pgFolders;
+
+  /// No description provided for @pgNameAZ.
+  ///
+  /// In en, this message translates to:
+  /// **'Name A–Z'**
+  String get pgNameAZ;
+
+  /// No description provided for @pgNewestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get pgNewestFirst;
+
+  /// No description provided for @pgNoBookmarksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No bookmarks yet'**
+  String get pgNoBookmarksTitle;
+
+  /// No description provided for @pgNoBookmarksBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark assets with B, or choose Bookmark in the menu of an asset or folder, to find them here.'**
+  String get pgNoBookmarksBody;
+
+  /// No description provided for @pgNoMatchingBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching bookmarks'**
+  String get pgNoMatchingBookmarks;
+
+  /// No description provided for @pgRemoveBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove bookmark'**
+  String get pgRemoveBookmark;
+
+  /// No description provided for @pgRemoveNBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {n} bookmarks'**
+  String pgRemoveNBookmarks(int n);
+
+  /// No description provided for @pgSortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get pgSortBy;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
