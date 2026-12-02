@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/l10n.dart';
 import '../../core/json.dart';
 import '../../data/cloud/cloud_api.dart';
 import '../../data/cloud/cloud_api_features.dart';
@@ -14,12 +15,14 @@ import '../../data/cloud/cloud_api_more.dart';
 import '../../data/cloud/cloud_client.dart';
 import '../../data/cloud/cloud_models.dart';
 import '../../shared/ui/results/workspace.dart';
+import '../bulk/csv_export.dart';
 import '../../shared/ui/ui.dart';
 import '../library/media_import.dart';
 import 'cloud_account.dart';
 import 'cloud_actions.dart';
 import 'cloud_clipboard.dart';
 import 'cloud_folder.dart';
+import 'cloud_folder_follow.dart';
 import 'cloud_results.dart';
 import 'upload_dialog.dart';
 import '../../app/theme/mam_metrics.dart';
@@ -262,7 +265,11 @@ class CloudFolderActions {
     ref.invalidate(cloudBinsProvider);
   }
 
-  void togglePin(CloudBin b) {
+  /// Bookmarks the folder (it then shows on the start page), or removes the bookmark. Kept on
+  /// this device as a folder pinned to the start page, as the web does on servers without
+  /// bookmarks.
+  // TODO(ws6): the server's bookmarks (`UserFavorite/Add|Delete`) once they are read here.
+  void toggleBookmark(CloudBin b) {
     final ws = ref.read(workspaceProvider);
     final pins = asJsonList(ws.json['pinned_folders']).map(asJsonMap).toList();
     final on = !pins.any((f) => f['id'] == b.id);
@@ -273,11 +280,39 @@ class CloudFolderActions {
           ]
         : pins.where((f) => f['id'] != b.id).toList();
     unawaited(ref.setWorkspace({'pinned_folders': next}));
-    _say(on ? tr.libNPinnedToTheStartPage(b.name) : tr.libNUnpinned(b.name));
+    _say(on ? '${tr.browseNBookmarked(b.name)} ${tr.browseItShowsOnTheStartPage}' : tr.browseBookmarkOnNRemoved(b.name));
   }
 
-  void search(CloudBin b) =>
-      context.go(Uri(path: '/search', queryParameters: {'bin': '${b.id}', 'binName': b.name}).toString());
+  /// New files in a followed folder show under the bell and on the start page.
+  void toggleFollow(CloudBin b) {
+    final follows = ref.read(followsProvider.notifier);
+    if (follows.has(b.id)) {
+      follows.unfollow(b.id);
+      _say(tr.browseNoLongerFollowingN(b.name));
+    } else {
+      follows.follow(b.id, b.name);
+      _say('${tr.browseFollowingN(b.name)} ${tr.browseNewFilesInItWillShow}');
+    }
+  }
+
+  void search(CloudBin b) => context.go('/search?bin=${b.id}');
+
+  /// "Export as CSV": the folder's assets (up to 5000) in the CSV export.
+  Future<void> exportFolderCsv(CloudBin b) async {
+    try {
+      final first = await _api.assets(b.id, binName: b.name);
+      final assets = [...first.assets];
+      for (var page = 1; assets.length < first.total && assets.length < 5000; page++) {
+        final more = await _api.assets(b.id, binName: b.name, page: page);
+        if (more.assets.isEmpty) break;
+        assets.addAll(more.assets);
+      }
+      if (!context.mounted) return;
+      await openCsvExport(context, ref, title: b.name, assets: assets.take(5000).toList());
+    } on CloudException catch (e) {
+      _say('${tr.browseCouldNotReadTheFolder}: ${e.message}');
+    }
+  }
 
   Future<void> copyLink(CloudBin b) async {
     await Clipboard.setData(ClipboardData(text: 'easymam://library/${b.id}'));
@@ -305,11 +340,6 @@ class CloudFolderActions {
     ),
     MamMenuItem(
       label: tr.libFileProcessing,
-      icon: LucideIcons.slidersHorizontal,
-      onSelect: () => unawaited(showFolderSettings(context, id: b.id, name: b.name, tab: 'processing')),
-    ),
-    MamMenuItem(
-      label: tr.libTranscode,
       icon: LucideIcons.slidersHorizontal,
       onSelect: () => unawaited(showFolderSettings(context, id: b.id, name: b.name, tab: 'processing')),
     ),
@@ -342,10 +372,24 @@ class CloudFolderActions {
       ),
       MamMenuItem(label: tr.libSearchInThisFolder, icon: LucideIcons.search, onSelect: () => search(b)),
       MamMenuItem(
-        label: pinned ? tr.libUnpinFromStartPage : tr.libPinToStartPage,
-        icon: pinned ? LucideIcons.pinOff : LucideIcons.pin,
-        onSelect: () => togglePin(b),
+        label: context.l10n.contactSheetTitle,
+        icon: LucideIcons.fileImage,
+        onSelect: () => context.go('/contact-sheet?bin=${b.id}'),
       ),
+      MamMenuItem(
+        label: tr.browseExportAsCsv,
+        icon: LucideIcons.fileSpreadsheet,
+        onSelect: () => unawaited(exportFolderCsv(b)),
+      ),
+      MamMenuItem(
+        label: pinned ? tr.browseRemoveBookmark : tr.browseBookmark,
+        icon: pinned ? LucideIcons.bookmarkMinus : LucideIcons.bookmark,
+        onSelect: () => toggleBookmark(b),
+      ),
+      if (ref.read(followsProvider).any((f) => f.id == b.id))
+        MamMenuItem(label: tr.browseUnfollow, icon: LucideIcons.bellOff, onSelect: () => toggleFollow(b))
+      else
+        MamMenuItem(label: tr.browseFollowNewFiles, icon: LucideIcons.bellPlus, onSelect: () => toggleFollow(b)),
       const MamMenuSeparator(),
       MamMenuItem(label: tr.libNewFolderInside, icon: LucideIcons.folderPlus, onSelect: () => create(b)),
       MamMenuItem(label: tr.libUploadHere, icon: LucideIcons.upload, onSelect: () => unawaited(upload(b))),
@@ -371,6 +415,7 @@ class CloudFolderActions {
         items: [
           MamMenuItem(
             label: tr.libName,
+            icon: LucideIcons.type,
             onSelect: () => unawaited(Clipboard.setData(ClipboardData(text: b.name))),
           ),
           MamMenuItem(label: tr.libLink, icon: LucideIcons.link2, onSelect: () => unawaited(copyLink(b))),
@@ -379,6 +424,12 @@ class CloudFolderActions {
       if (canManage) ...[
         MamSubmenu(label: tr.libColour, icon: LucideIcons.palette, items: _colorEntries(b)),
         const MamMenuSeparator(),
+        // Queues jobs for the folder's files with its File processing preset.
+        MamMenuItem(
+          label: tr.browseTranscodeFolder,
+          icon: LucideIcons.repeat2,
+          onSelect: () => unawaited(showTranscodeFolder(context, id: b.id, name: b.name)),
+        ),
         MamSubmenu(label: tr.libFolderSettings, icon: LucideIcons.settings2, items: _settingsEntries(b)),
       ],
       const MamMenuSeparator(),

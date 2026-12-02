@@ -7,17 +7,17 @@ import 'package:go_router/go_router.dart';
 import '../../app/l10n.dart';
 import '../../app/theme.dart';
 import '../../core/formatters.dart';
-import '../../data/cloud/cloud_api_search.dart' show RecognisedPerson;
 import '../../data/cloud/cloud_models.dart';
-import '../../domain/entities/app_settings.dart' show FileLayout;
 import '../../l10n/app_localizations.dart';
 import '../../shared/layout/breakpoints.dart';
-import '../../shared/layout/app_frame.dart' show ShellChrome;
 import '../../shared/ui/results/asset_card.dart';
 import '../../shared/ui/ui.dart';
 import '../../shared/widgets/file_layout.dart';
 import 'cloud_account.dart';
+import '../../shared/ui/results/results_view.dart';
+import '../../shared/ui/results/workspace.dart' show ResultsMode, ResultsSort;
 import 'cloud_favorites.dart';
+import 'cloud_results.dart';
 import 'cloud_search.dart';
 import 'search/filter_panel.dart';
 import 'search/match_results.dart';
@@ -39,79 +39,143 @@ class SearchFiltersOpen extends Notifier<bool> {
   void set(bool open) => state = open;
 }
 
-/// Search, fully in the cloud, as the web's search page: the media type as tabs, the active
-/// filters as chips, the filter panel docked on the left (a sheet on iPhones), the results.
-/// Nothing searched yet: the start page. `?fp=1`: the matches of a find by media.
-class CloudSearchPage extends ConsumerWidget {
+/// Browse, fully in the cloud: `/start` is the start page in its chosen layout
+/// (`search/search-home.tsx`); `/search` the search page (`search/search-page.tsx`) with the
+/// search in its address, as the web keeps it (`/search?q=…&type=…`); `?fp=1` the matches of a
+/// find by media.
+class CloudSearchPage extends ConsumerStatefulWidget {
   const CloudSearchPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CloudSearchPage> createState() => _CloudSearchPageState();
+}
+
+class _CloudSearchPageState extends ConsumerState<CloudSearchPage> {
+  /// The query last taken from, or written to, the address.
+  String? _synced;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final uri = GoRouterState.of(context).uri;
+    if (uri.path != '/search' || uri.queryParameters['fp'] == '1') return;
+    // A bare `/search` (the search box, a link to the page) shows the search running here.
+    if (uri.query.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _mirror(ref.read(cloudSearchProvider).search.serialize()));
+      return;
+    }
+    final next = SearchState.parse(uri.query);
+    final query = next.serialize();
+    if (query == _synced) return;
+    _synced = query;
+    if (ref.read(cloudSearchProvider).search.serialize() != query) {
+      Future.microtask(() => ref.read(cloudSearchProvider.notifier).go(next));
+    }
+  }
+
+  /// Writes the search into the address (no page change).
+  void _mirror(String query) {
+    if (!mounted || query == _synced) return;
+    final uri = GoRouterState.of(context).uri;
+    if (uri.path != '/search' || uri.queryParameters['fp'] == '1') return;
+    _synced = query;
+    context.go(query.isEmpty ? '/search' : '/search?$query');
+  }
+
+  @override
+  Widget build(BuildContext context) {
     if (!ref.watch(cloudAccountProvider.select((s) => s.signedIn))) return const CloudSignInView();
-    if (GoRouterState.of(context).uri.queryParameters['fp'] == '1') return const MatchResults();
-    final home = ref.watch(cloudSearchProvider.select((s) => s.search.isEmpty && s.plan is NoPlan));
-    if (home && ref.watch(homeLayoutProvider) != HomeLayout.search) return const SearchHome();
+    final uri = GoRouterState.of(context).uri;
+    if (uri.path == '/start') return const SearchHome();
+    if (uri.queryParameters['fp'] == '1') return const MatchResults();
+    ref.listen(cloudSearchProvider.select((s) => s.search.serialize()), (_, q) => _mirror(q));
     return const CloudTextSearch();
   }
 }
 
-class CloudTextSearch extends ConsumerWidget {
+/// The filter sheet is open (tablets and phones): the search box's Filters button opens it
+/// (the web's `filterSheet`).
+final searchFilterSheetProvider = NotifierProvider<SearchFilterSheet, bool>(SearchFilterSheet.new);
+
+class SearchFilterSheet extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool open) => state = open;
+}
+
+/// The search page is on screen, so the search box shows its filters as pills and its Filters
+/// button opens the panel here (the web's `filterHost`).
+final searchFilterHostProvider = NotifierProvider<SearchFilterHost, bool>(SearchFilterHost.new);
+
+class SearchFilterHost extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool on) => state = on;
+}
+
+/// The search page (`search/search-page.tsx` TextSearch): the media type as tabs, the filter
+/// panel docked on desktops (a sheet below), and the shared results view.
+class CloudTextSearch extends ConsumerStatefulWidget {
   const CloudTextSearch({super.key});
 
-  Future<void> _save(BuildContext context, WidgetRef ref, SearchState s) async {
-    final l10n = context.l10n;
-    final name = await promptText(
-      context,
-      title: l10n.searchSaveSearch,
-      hint: l10n.searchSaveSearchExample,
-      initial: s.q,
-      confirmLabel: l10n.save,
-    );
-    if (name == null || name.isEmpty || !context.mounted) return;
-    ref.read(searchLibraryProvider.notifier).save(name, s.copyWith(view: null).serialize());
-    ScaffoldMessenger.maybeOf(context)
-        ?.showSnackBar(SnackBar(content: Text('${l10n.searchSaved} ${l10n.searchSavedText}')));
-  }
+  @override
+  ConsumerState<CloudTextSearch> createState() => _CloudTextSearchState();
+}
 
-  void _sheet(BuildContext context) {
-    final l10n = context.l10n;
-    unawaited(
-      showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        showDragHandle: true,
-        builder: (sheet) => SizedBox(
-          height: MediaQuery.sizeOf(sheet).height * 0.85,
-          child: Consumer(
-            builder: (context, ref, _) {
-              final state = ref.watch(cloudSearchProvider);
-              return CloudFilterPanel(
-                search: state.search,
-                onChange: (f) => unawaited(ref.read(cloudSearchProvider.notifier).update(f)),
-                footer: SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.all(Gap.md),
-                    child: MamButton.primary(
-                      label: l10n.searchShowResults(state.total),
-                      size: MamButtonSize.lg,
-                      expand: true,
-                      onPressed: () => Navigator.pop(sheet),
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      ),
-    );
+class _CloudTextSearchState extends ConsumerState<CloudTextSearch> {
+  late final SearchFilterHost _host = ref.read(searchFilterHostProvider.notifier);
+  late final SearchFilterSheet _sheetState = ref.read(searchFilterSheetProvider.notifier);
+  var _sheetShown = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() => _host.set(true));
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void dispose() {
+    // Leaving the page closes the sheet.
+    Future.microtask(() {
+      _host.set(false);
+      _sheetState.set(false);
+    });
+    super.dispose();
+  }
+
+  Future<void> _sheet() async {
+    if (_sheetShown) return;
+    _sheetShown = true;
     final l10n = context.l10n;
+    await showMamSheet<void>(
+      context,
+      title: l10n.searchFilters,
+      builder: (sheet) => Consumer(
+        builder: (context, ref, _) {
+          final state = ref.watch(cloudSearchProvider);
+          return CloudFilterPanel(
+            search: state.search,
+            onChange: (f) => unawaited(ref.read(cloudSearchProvider.notifier).update(f)),
+          );
+        },
+      ),
+      footer: [
+        Consumer(
+          builder: (context, ref, _) => MamButton.primary(
+            label: l10n.searchShowResults(ref.watch(cloudSearchProvider.select((s) => s.total))),
+            onPressed: () => Navigator.maybePop(context),
+          ),
+        ),
+      ],
+    );
+    _sheetShown = false;
+    if (mounted) _sheetState.set(false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final c = context.mam;
     final state = ref.watch(cloudSearchProvider);
     final s = state.search;
@@ -122,94 +186,20 @@ class CloudTextSearch extends ConsumerWidget {
         if (ref.read(cloudSearchProvider).plan is NoPlan) unawaited(search.refresh());
       });
     }
-    final labs = ref.watch(searchLabsProvider);
-    final schema = ref.watch(searchSchemaProvider).value;
-    final folder = s.bin == null ? null : ref.watch(searchFolderNameProvider(s.bin!)).value;
-    final people = (s.faces?.isNotEmpty ?? false) ? ref.watch(searchPeopleProvider).value : null;
-    // Filters of preview features that are off are not applied, so not shown either.
-    final chips = activeChips(
-      l10n,
-      s.withLabs(labs),
-      metaNames: schema?.names ?? const {},
-      folderName: folder,
-      personNames: {for (final p in people ?? const <RecognisedPerson>[]) p.id: p.name ?? l10n.searchUnknownPerson},
-    );
-    final desktop = WindowSize.of(context) == WindowSize.expanded;
-    final panelOpen = ref.watch(searchFiltersOpenProvider);
-    final docked = desktop && panelOpen;
-    final gutter = MediaQuery.sizeOf(context).width >= 768 ? 16.0 : 12.0;
+    final desktop = context.breakpoint == Breakpoint.desktop;
+    ref.listen(searchFilterSheetProvider, (_, open) {
+      if (open && !desktop) unawaited(_sheet());
+    });
+    final docked = desktop && ref.watch(searchFiltersOpenProvider);
     void change(SearchState Function(SearchState) f) => unawaited(search.update(f));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // On Macs and iPads the search box is in the window's toolbar.
-        if (!ShellChrome.hasToolbar(context))
-          Padding(padding: EdgeInsets.fromLTRB(gutter, 8, gutter, 8), child: const Omnibox()),
         _MediaTabs(
           value: s.type,
           onChanged: (type) => change((x) => x.copyWith(type: type)),
-          gutter: gutter,
-        ),
-        Container(
-          constraints: const BoxConstraints(minHeight: 40),
-          padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 6),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: c.line)),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    _FiltersButton(
-                      count: chips.length,
-                      filled: docked || chips.isNotEmpty,
-                      onTap: () =>
-                          desktop ? ref.read(searchFiltersOpenProvider.notifier).set(!panelOpen) : _sheet(context),
-                    ),
-                    for (final chip in chips) _Chip(chip: chip, onRemove: () => unawaited(search.go(chip.remove(s)))),
-                    if (chips.isNotEmpty)
-                      MamButton(
-                        label: l10n.clearFilters,
-                        variant: MamButtonVariant.ghost,
-                        size: MamButtonSize.sm,
-                        onPressed: () => unawaited(search.go(s.clearFilters())),
-                      ),
-                    if (s.q.trim().isNotEmpty && s.hasFilters)
-                      Tooltip(
-                        message: l10n.searchTextMatchesNamesTip,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(LucideIcons.info, size: 14, color: c.fgFaint),
-                            const SizedBox(width: 4),
-                            Text(
-                              l10n.cloudSearchTextNames,
-                              style: TextStyle(color: c.fgFaint, fontSize: MamType.xs),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              if (!s.isEmpty) ...[
-                const SizedBox(width: 6),
-                MamButton(
-                  icon: LucideIcons.bookmark,
-                  label: l10n.searchSaveSearch,
-                  variant: MamButtonVariant.ghost,
-                  size: MamButtonSize.sm,
-                  onPressed: () => unawaited(_save(context, ref, s)),
-                ),
-              ],
-            ],
-          ),
+          gutter: context.breakpoint.isPhone ? 12 : 16,
         ),
         Expanded(
           child: Row(
@@ -217,17 +207,17 @@ class CloudTextSearch extends ConsumerWidget {
             children: [
               if (docked)
                 Container(
-                  width: MediaQuery.sizeOf(context).width >= 1280 ? 288 : 256,
+                  width: 288,
                   decoration: BoxDecoration(
                     color: c.surface1,
-                    border: Border(right: BorderSide(color: c.line)),
+                    border: BorderDirectional(end: BorderSide(color: c.line)),
                   ),
                   child: CloudFilterPanel(search: s, onChange: change),
                 ),
               Expanded(
                 child: state.error != null && state.results.isEmpty
                     ? _ErrorState(error: state.error!, onRetry: () => unawaited(search.refresh()))
-                    : _results(context, ref, state),
+                    : _results(state),
               ),
             ],
           ),
@@ -237,22 +227,42 @@ class CloudTextSearch extends ConsumerWidget {
   }
 
   /// The results: the one place the shared results view goes.
-  Widget _results(BuildContext context, WidgetRef ref, CloudSearchState state) {
+  Widget _results(CloudSearchState state) {
+    final l10n = context.l10n;
+    final c = context.mam;
     final s = state.search;
     final search = ref.read(cloudSearchProvider.notifier);
-    return SearchResultsView(
-      matchText: s.marker ?? s.q,
-      items: sortResults(state.results, s.sort),
+    return ResultsView<CloudAsset>(
+      page: 'search',
+      items: state.results,
+      asset: cloudResultsOf(ref),
+      actions: CloudResultActions(context, ref),
+      media: CloudResultMedia(ref),
       total: state.total,
-      loading: state.loading,
+      loading: state.loading && state.results.isEmpty,
       fetchingMore: state.loadingMore,
       hasMore: state.hasMore,
       loadMore: () => unawaited(search.loadMore()),
-      view: s.effectiveView,
-      onView: (v) => unawaited(search.update((x) => x.copyWith(view: v), replace: true)),
-      sort: s.sort,
-      onSort: (sort) => unawaited(search.update((x) => x.copyWith(sort: sort), replace: true)),
       ranked: state.plan is TextPlan,
+      highlight: [s.q, ?s.name].where((x) => x.trim().isNotEmpty).join(' '),
+      mode: ResultsMode.values[s.effectiveView.index],
+      onMode: (m) => unawaited(search.update((x) => x.copyWith(view: ViewMode.values[m.index]), replace: true)),
+      sort: ResultsSort.values[s.sort.index],
+      onSort: (o) => unawaited(search.update((x) => x.copyWith(sort: SortKey.values[o.index]), replace: true)),
+      // What the search does with the words: beside the result count.
+      aside: s.q.trim().isNotEmpty && s.hasFilters
+          ? Tooltip(
+              message: l10n.searchTextMatchesNamesTip,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(LucideIcons.info, size: 14, color: c.fgFaint),
+                  const SizedBox(width: 4),
+                  Text(l10n.cloudSearchTextNames, style: TextStyle(color: c.fgFaint, fontSize: MamType.xs)),
+                ],
+              ),
+            )
+          : null,
       empty: s.isEmpty
           ? const _StartSearching()
           : _NoResults(search: s, onClear: () => unawaited(search.go(s.clearFilters()))),
@@ -344,147 +354,6 @@ class _TabState extends State<_Tab> {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Filters, with how many apply: opens the panel (docked) or the sheet (phones).
-class _FiltersButton extends StatefulWidget {
-  const _FiltersButton({required this.count, required this.filled, required this.onTap});
-  final int count;
-  final bool filled;
-  final VoidCallback onTap;
-
-  @override
-  State<_FiltersButton> createState() => _FiltersButtonState();
-}
-
-class _FiltersButtonState extends State<_FiltersButton> {
-  var _hover = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final c = context.mam;
-    final filled = widget.filled;
-    final fg = filled ? c.controlFg : (_hover ? c.fg : c.fgMuted);
-    return Tooltip(
-      message: l10n.searchFiltersShowHide,
-      child: Semantics(
-        button: true,
-        label: l10n.searchFilters,
-        child: MouseRegion(
-          onEnter: (_) => setState(() => _hover = true),
-          onExit: (_) => setState(() => _hover = false),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: widget.onTap,
-            child: Container(
-              height: MamSize.buttonSm,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              decoration: BoxDecoration(
-                color: filled ? (_hover ? c.controlHover : c.controlBg) : (_hover ? c.surface4 : null),
-                borderRadius: BorderRadius.circular(MamRadius.button),
-                boxShadow: filled ? c.controlEdge : null,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(LucideIcons.slidersHorizontal, size: MamSize.iconInButton, color: fg),
-                  const SizedBox(width: 6),
-                  Text(
-                    l10n.searchFilters,
-                    style: TextStyle(
-                      fontSize: isDesktopPlatform ? 12 : MamType.base,
-                      fontWeight: FontWeight.w500,
-                      color: fg,
-                    ),
-                  ),
-                  if (widget.count > 0) ...[
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      decoration: BoxDecoration(
-                        color: c.accent,
-                        borderRadius: BorderRadius.circular(MamRadius.capsule),
-                      ),
-                      child: Text('${widget.count}', style: MamType.mono(size: 10, color: Colors.white)),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// One active filter: its name, its value, and × to remove it.
-class _Chip extends StatefulWidget {
-  const _Chip({required this.chip, required this.onRemove});
-  final FilterChipData chip;
-  final VoidCallback onRemove;
-
-  @override
-  State<_Chip> createState() => _ChipState();
-}
-
-class _ChipState extends State<_Chip> {
-  var _hover = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final c = context.mam;
-    return Container(
-      height: isDesktopPlatform ? 24 : 32,
-      constraints: const BoxConstraints(maxWidth: 288),
-      padding: const EdgeInsets.only(left: 8, right: 2),
-      decoration: BoxDecoration(
-        color: c.surface3,
-        borderRadius: BorderRadius.circular(MamRadius.control),
-        border: Border.all(color: c.lineStrong),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            widget.chip.label,
-            style: TextStyle(color: c.fgFaint, fontSize: MamType.sm),
-          ),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Text(
-              widget.chip.value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: MamType.sm, color: c.fg),
-            ),
-          ),
-          Tooltip(
-            message: l10n.removeFilter,
-            child: Semantics(
-              button: true,
-              label: l10n.searchRemoveFilterNamed(widget.chip.label),
-              child: MouseRegion(
-                onEnter: (_) => setState(() => _hover = true),
-                onExit: (_) => setState(() => _hover = false),
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: widget.onRemove,
-                  child: SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: Icon(LucideIcons.x, size: 12, color: _hover ? c.danger : c.fgFaint),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -613,113 +482,6 @@ class _ErrorState extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// The search results, as the web's `ResultsView` is called (one call site; the shared results
-/// view takes its place): a header with the count, Save search and the sort, then the cards.
-class SearchResultsView extends StatelessWidget {
-  const SearchResultsView({
-    super.key,
-    required this.matchText,
-    required this.items,
-    required this.total,
-    required this.loading,
-    required this.fetchingMore,
-    required this.hasMore,
-    required this.loadMore,
-    required this.view,
-    required this.onView,
-    required this.sort,
-    required this.onSort,
-    required this.ranked,
-    required this.empty,
-  });
-
-  final String matchText;
-  final List<CloudAsset> items;
-  final int total;
-  final bool loading;
-  final bool fetchingMore;
-  final bool hasMore;
-  final VoidCallback loadMore;
-  final ViewMode view;
-  final ValueChanged<ViewMode> onView;
-  final SortKey sort;
-  final ValueChanged<SortKey> onSort;
-
-  /// The server's order is a ranking (best match first).
-  final bool ranked;
-  final Widget empty;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final c = context.mam;
-    if (loading && items.isEmpty) return const Center(child: CircularProgressIndicator());
-    if (items.isEmpty) return empty;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final pad = box.maxWidth >= 768 ? 16.0 : 12.0;
-        final grid = FileGridMetrics(
-          FileLayout.large,
-          box.maxWidth - 2 * pad,
-          compact: WindowSize.of(context).isCompact,
-        );
-        return NotificationListener<ScrollNotification>(
-          onNotification: (n) {
-            if (n.metrics.extentAfter < 600 && !fetchingMore && hasMore) loadMore();
-            return false;
-          },
-          child: CustomScrollView(
-            slivers: [
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(pad, 8, pad - 4, 8),
-                sliver: SliverToBoxAdapter(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l10n.cloudResultCount(total),
-                          style: TextStyle(color: c.fgFaint, fontSize: MamType.sm),
-                        ),
-                      ),
-                      MamMenuButton<SortKey>(
-                        tooltip: l10n.searchSort,
-                        onSelected: onSort,
-                        itemBuilder: (context) => [
-                          for (final k in SortKey.values)
-                            NativeMenuItem(value: k, checked: k == sort, label: sortLabel(l10n, k)),
-                        ],
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          child: Text(sortLabel(l10n, sort), style: TextStyle(color: c.fgMuted, fontSize: 12)),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(pad, 0, pad, pad),
-                sliver: SliverGrid.builder(
-                  gridDelegate: grid.delegate,
-                  itemCount: items.length,
-                  itemBuilder: (context, i) => CloudAssetCard(asset: items[i]),
-                ),
-              ),
-              if (fetchingMore)
-                const SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.all(Gap.lg),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                ),
-            ],
-          ),
-        );
-      },
     );
   }
 }

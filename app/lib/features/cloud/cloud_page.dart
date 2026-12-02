@@ -5,19 +5,23 @@ import '../../shared/ui/strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/l10n.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../data/cloud/cloud_api_features.dart';
+import '../../data/cloud/cloud_api_folders.dart';
 import '../../data/cloud/cloud_api_library.dart';
 import '../../data/cloud/cloud_api_more.dart';
 import '../../data/cloud/cloud_models.dart';
-import '../../shared/layout/navigation.dart' show localLibraryProvider;
+import '../../shared/layout/breakpoints.dart';
+import '../../shared/layout/navigation.dart' show libraryPlaceProvider, localLibraryProvider;
 import '../../shared/ui/lucide_glyph.dart';
 import '../../shared/ui/results/folder_items.dart';
 import '../../shared/ui/results/preview_panel.dart' show ToolIcon;
-import '../../shared/ui/results/result_cards.dart' show folderCardHeight;
+import '../../shared/ui/results/result_asset.dart' show relativeAge;
+import '../../shared/ui/results/result_cards.dart' show folderCardHeight, formatBytesWeb;
 import '../../shared/ui/inline_name.dart';
 import '../../shared/ui/results/results_view.dart';
 import '../../shared/ui/results/selection.dart';
@@ -29,15 +33,16 @@ import 'cloud_account.dart';
 import 'cloud_clipboard.dart';
 import 'cloud_drag.dart';
 import 'cloud_drive.dart';
-import 'cloud_favorites.dart';
 import 'cloud_folder.dart';
 import 'cloud_library.dart';
 import 'cloud_results.dart';
+import 'cloud_uploads.dart';
 import 'widgets/cloud_diagnostics.dart';
 import 'widgets/cloud_sign_in_view.dart';
-import 'widgets/cloud_widgets.dart';
 import '../../shared/layout/upload_button.dart';
 import 'widgets/library_dialogs.dart';
+import 'widgets/library_shortcuts.dart';
+import 'widgets/upload_cards.dart';
 import 'widgets/library_tree.dart';
 
 /// The library opens its first folder once per run; after that, "Library" is the top level.
@@ -53,35 +58,53 @@ class CloudPage extends ConsumerStatefulWidget {
 }
 
 class _CloudPageState extends ConsumerState<CloudPage> {
-  /// The open folder (null: the top level) and its path from the top (null while loading).
+  /// The open folder (null: the top level) and its path from the top (null while loading),
+  /// both from the address (`/library?bin=&sel=`).
   int? _bin;
   List<CloudBin>? _path;
-  String? _reveal;
+
+  /// The asset to select and reveal in the open folder (`sel`, "Show in folder").
+  int? _sel;
+
+  /// A path already known for the folder about to open (it was opened from the one on screen).
+  (int, List<CloudBin>)? _known;
+
+  /// The asset picked in the open folder, remembered with it.
+  int? _picked;
 
   CloudBin? get _current => _path?.lastOrNull;
 
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _takeReveal());
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final params = GoRouterState.of(context).uri.queryParameters;
+    final raw = int.tryParse(params['bin'] ?? '');
+    final bin = raw != null && raw > 0 ? raw : null;
+    final sel = int.tryParse(params['sel'] ?? '');
+    if (bin == _bin && _path != null) {
+      if (sel != null && sel != _sel) setState(() => _sel = sel);
+      return;
+    }
+    _show(bin, sel);
   }
 
-  void _takeReveal() {
-    if (!mounted) return;
-    final r = ref.read(cloudRevealProvider);
-    if (r == null) return;
-    ref.read(cloudRevealProvider.notifier).done();
-    _firstFolderOpened = true;
-    _openId(r.$1, reveal: 'a${r.$2}:0');
-  }
-
-  void _openId(int id, {String? reveal}) {
-    setState(() {
-      _bin = id;
-      _path = null;
-      _reveal = reveal;
+  void _show(int? bin, int? sel) {
+    if (bin != null) _firstFolderOpened = true;
+    final known = _known != null && _known!.$1 == bin ? _known!.$2 : null;
+    _known = null;
+    _bin = bin;
+    _sel = sel;
+    _picked = sel;
+    _path = bin == null ? const [] : known;
+    // A new folder waits only in the folder it was started in: going elsewhere drops it.
+    final edit = ref.read(folderEditProvider);
+    if (edit.creating != null && edit.creating != (bin ?? -1)) {
+      Future.microtask(() => ref.read(folderEditProvider.notifier).stop());
+    }
+    Future.microtask(() {
+      if (mounted && _bin == bin) ref.read(libraryScopeProvider.notifier).set(_current);
     });
-    unawaited(_loadPath(id));
+    if (bin != null && known == null) unawaited(_loadPath(bin));
   }
 
   Future<void> _loadPath(int id) async {
@@ -105,27 +128,18 @@ class _CloudPageState extends ConsumerState<CloudPage> {
         : at >= 0
         ? [...path!.take(at + 1), b]
         : (path != null && _bin != null && b.parentId == _bin ? [...path, b] : null);
-    setState(() {
-      _bin = b.id;
-      _path = known;
-      _reveal = null;
-    });
-    if (known == null) {
-      unawaited(_loadPath(b.id));
-    } else {
-      ref.read(libraryScopeProvider.notifier).set(b);
-    }
-    // A new folder waits only in the folder it was started in.
-    final edit = ref.read(folderEditProvider);
-    if (edit.creating != null && edit.creating != b.id) ref.read(folderEditProvider.notifier).stop();
+    if (known != null) _known = (b.id, known);
+    context.go('/library?bin=${b.id}');
   }
 
-  void _top() {
-    setState(() {
-      _bin = null;
-      _path = const [];
-    });
-    ref.read(libraryScopeProvider.notifier).set(null);
+  void _top() => context.go('/library');
+
+  /// Remembers the folder and its selected asset: "Library" in the navigation comes back here.
+  void _remember(int? asset) {
+    final bin = _bin;
+    if (bin == null || asset == _picked) return;
+    _picked = asset;
+    ref.read(libraryPlaceProvider.notifier).visit('/library?bin=$bin${asset != null ? '&sel=$asset' : ''}');
   }
 
   CloudFolderActions _actions() => CloudFolderActions(context, ref, open: _open, currentBin: _bin);
@@ -142,9 +156,6 @@ class _CloudPageState extends ConsumerState<CloudPage> {
         ],
       );
     }
-    ref.listen(cloudRevealProvider, (_, next) {
-      if (next != null) _takeReveal();
-    });
     // First visit: open the first top-level folder, as a file browser does.
     if (!_firstFolderOpened && _bin == null) {
       final top = ref.watch(cloudBinsProvider(null));
@@ -158,38 +169,23 @@ class _CloudPageState extends ConsumerState<CloudPage> {
       }
     }
     final ws = ref.watch(workspaceProvider);
-    final width = MediaQuery.sizeOf(context).width;
-    final desktop = width >= 1024;
+    // The tree is docked only on desktops (1280 px and wider); a sheet below.
+    final desktop = context.breakpoint == Breakpoint.desktop;
     final treeOpen = ws.flag('library.tree');
     final edit = ref.watch(folderEditProvider);
     final actions = _actions();
     final quota = account.quota;
 
-    final tree = LibraryTree(
-      selected: _bin,
-      expanded: _path == null ? null : [for (final b in _path!.take(_path!.isEmpty ? 0 : _path!.length - 1)) b.id],
-      onSelect: (b) {
-        _open(b);
-        if (!desktop) Navigator.maybePop(context);
-      },
-      menu: (b) => actions.menu(b, RenameWhere.tree),
-      renaming: edit.renamingIn(RenameWhere.tree),
-      onRename: (b, name) => unawaited(actions.commitRename(b, name)),
-      onCancelRename: ref.read(folderEditProvider.notifier).stop,
-      accepts: (b, items) => b.canWrite && !items.bins.contains(b.id),
-      onDrop: (b, items, copy) => unawaited(_transfer(items, b, copy: copy)),
-    );
-
     final page = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // The toolbar's Upload goes into the folder open here (the web's upload scope).
+        // The top bar's Upload goes into the folder open here (the web's upload scope).
         UploadScope(folder: _current == null ? null : (_current!.id, _current!.name), child: const SizedBox()),
         _Breadcrumbs(
           path: _path,
           bin: _bin,
           treeActive: desktop && treeOpen,
-          onTree: () => desktop ? unawaited(ref.setPagePref('library.tree', !treeOpen)) : unawaited(_treeSheet(tree)),
+          onTree: () => desktop ? unawaited(ref.setPagePref('library.tree', !treeOpen)) : unawaited(_treeSheet()),
           onTop: _top,
           onOpen: _open,
           actions: actions,
@@ -211,8 +207,9 @@ class _CloudPageState extends ConsumerState<CloudPage> {
                   current: _current,
                   actions: actions,
                   onOpen: _open,
-                  reveal: _reveal,
+                  reveal: _sel == null ? null : 'a$_sel:0',
                   onTransfer: _transfer,
+                  onPicked: _remember,
                 ),
         ),
       ],
@@ -224,14 +221,13 @@ class _CloudPageState extends ConsumerState<CloudPage> {
           final current = _current;
           if (current != null && !ref.read(cloudClipboardProvider).isEmpty) unawaited(actions.paste(current));
         },
-        primaryShortcut(LogicalKeyboardKey.keyU): () => unawaited(actions.upload(_current)),
       },
       child: desktop && treeOpen
           ? Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Container(
-                  width: width >= 1280 ? 288 : 256,
+                  width: 288,
                   decoration: BoxDecoration(
                     color: context.mam.surface1,
                     border: BorderDirectional(end: BorderSide(color: context.mam.line)),
@@ -253,7 +249,7 @@ class _CloudPageState extends ConsumerState<CloudPage> {
                           ],
                         ),
                       ),
-                      Expanded(child: tree),
+                      Expanded(child: _tree(actions, edit)),
                     ],
                   ),
                 ),
@@ -264,26 +260,37 @@ class _CloudPageState extends ConsumerState<CloudPage> {
     );
   }
 
-  Future<void> _treeSheet(Widget tree) => showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
-    builder: (sheet) => SizedBox(
-      height: MediaQuery.sizeOf(sheet).height * 0.7,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Text(
-              tr.libFolders,
-              style: TextStyle(fontSize: MamType.lg, fontWeight: FontWeight.w600),
-            ),
-          ),
-          Expanded(child: tree),
-        ],
+  /// The Bookmarks and Today rows over the folder tree; [onNavigate] closes the sheet.
+  Widget _tree(CloudFolderActions actions, FolderEdit edit, {VoidCallback? onNavigate}) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      LibraryShortcuts(onNavigate: onNavigate),
+      Expanded(
+        child: LibraryTree(
+          selected: _bin,
+          expanded: _path == null ? null : [for (final b in _path!.take(_path!.isEmpty ? 0 : _path!.length - 1)) b.id],
+          onSelect: (b) {
+            _open(b);
+            onNavigate?.call();
+          },
+          menu: (b) => actions.menu(b, RenameWhere.tree),
+          renaming: edit.renamingIn(RenameWhere.tree),
+          onRename: (b, name) => unawaited(actions.commitRename(b, name)),
+          onCancelRename: ref.read(folderEditProvider.notifier).stop,
+          accepts: (b, items) => b.canWrite && !items.bins.contains(b.id),
+          onDrop: (b, items, copy) => unawaited(_transfer(items, b, copy: copy)),
+        ),
       ),
+    ],
+  );
+
+  /// The folders in a sheet from the side (tablets and phones).
+  Future<void> _treeSheet() => showMamSheet<void>(
+    context,
+    title: tr.libFolders,
+    builder: (sheet) => Consumer(
+      builder: (context, ref, _) =>
+          _tree(_actions(), ref.watch(folderEditProvider), onNavigate: () => Navigator.maybePop(sheet)),
     ),
   );
 
@@ -477,14 +484,6 @@ class _Breadcrumbs extends ConsumerWidget {
               ),
             ),
           ],
-          const SizedBox(width: 6),
-          const UploadProgressChip(),
-          MamButton.primary(
-            icon: LucideIcons.uploadCloud,
-            label: sm ? tr.libUpload : null,
-            size: MamButtonSize.sm,
-            onPressed: () => unawaited(actions.upload(current)),
-          ),
         ],
       ),
     );
@@ -765,9 +764,12 @@ class _FolderContents extends ConsumerWidget {
     required this.actions,
     required this.onOpen,
     required this.onTransfer,
+    required this.onPicked,
     this.reveal,
   });
 
+  /// The one selected asset (null: none or several), remembered as the library's place.
+  final ValueChanged<int?> onPicked;
   final int bin;
   final CloudBin? current;
   final CloudFolderActions actions;
@@ -781,8 +783,6 @@ class _FolderContents extends ConsumerWidget {
     final folder = ref.watch(cloudFolderProvider(key));
     final edit = ref.watch(folderEditProvider);
     final here = current ?? CloudBin(id: bin, name: '');
-    final favorites = ref.watch(cloudFavoritesProvider);
-    final starred = {for (final f in favorites) f.id};
     if (folder.error != null && folder.bins.isEmpty && folder.assets.isEmpty) {
       final c = context.mam;
       return Center(
@@ -830,7 +830,7 @@ class _FolderContents extends ConsumerWidget {
     return ResultsView<CloudAsset>(
       page: 'library',
       items: folder.assets,
-      asset: (a) => cloudResult(a, favorite: starred.contains(a.id)),
+      asset: cloudResultsOf(ref),
       actions: assets,
       media: CloudResultMedia(ref),
       total: folder.total,
@@ -841,6 +841,14 @@ class _FolderContents extends ConsumerWidget {
       ranked: false,
       defaultSort: ResultsSort.name,
       initialFocus: reveal,
+      onSelectionChange: (list) => onPicked(list.length == 1 ? list.single.id : null),
+      aside: _FolderTotals(bin: bin),
+      // Files uploading into this folder: cards in the grid, like the assets they become.
+      leading: [
+        for (final u in uploadsInto(ref.watch(cloudUploadsProvider), bin))
+          if (!folder.assets.any((a) => a.name.toLowerCase() == u.name.toLowerCase()))
+            (label) => UploadGridCard(key: ValueKey('upload-${u.id}'), upload: u, showLabel: label),
+      ],
       folderItems: _folderItems(
         bins: folder.bins,
         actions: actions,
@@ -858,6 +866,57 @@ class _FolderContents extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// How many folder totals are asked for at a time (the web's `useProjectStatistics`).
+final folderTotalsProvider = FutureProvider.family<FolderTotals?, int>((ref, bin) async {
+  ref.watch(cloudAccountProvider.select((s) => s.project?.id));
+  return ref.read(cloudApiProvider).folderTotals(bin);
+});
+
+/// The folder's size at a glance, subfolders included: assets, running time and space used
+/// (`ProjectStatistics/Get` for the folder). Nothing while the server has no figures for it.
+class _FolderTotals extends ConsumerWidget {
+  const _FolderTotals({required this.bin});
+  final int bin;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final stats = ref.watch(folderTotalsProvider(bin)).value;
+    if (stats == null) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final duration = stats.videoDurationMs + stats.audioDurationMs;
+    final parts = [
+      l10n.browseNAssetsInAll(MaterialLocalizations.of(context).formatDecimal(stats.assetCount)),
+      if (duration > 0) formatTotalDuration(duration),
+      formatBytesWeb(stats.storageSizeBytes),
+    ];
+    final scope = bin > 0 ? l10n.browseThisFolderAndItsSubfolders : l10n.browseTheWholeLibrary;
+    final when = stats.calculatedAt;
+    return Flexible(
+      child: Tooltip(
+        message: when == null ? scope : '$scope · ${l10n.browseUpdatedWhen(relativeAge(when))}',
+        waitDuration: const Duration(milliseconds: 700),
+        child: Text(
+          '· ${parts.join(' · ')}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontSize: MamType.xs, color: context.mam.fgFaint),
+        ),
+      ),
+    );
+  }
+}
+
+/// A total running time in milliseconds, in words: "12 h 5 min", "3 min", "40 s", "0 min".
+String formatTotalDuration(int ms) {
+  if (ms < 0) return '—';
+  final minutes = (ms / 60000).round();
+  if (minutes == 0 && ms > 0) return '${(ms / 1000).round().clamp(1, 59)} s';
+  final h = minutes ~/ 60;
+  final m = minutes % 60;
+  if (h == 0) return '$m min';
+  return m > 0 ? '$h h $m min' : '$h h';
 }
 
 /// The Finder / Files folder was added but is still off: one line, with the way to turn it on.

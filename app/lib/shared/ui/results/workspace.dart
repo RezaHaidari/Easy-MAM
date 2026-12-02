@@ -12,6 +12,9 @@ enum ResultsMode { grid, justified, list, filmstrip }
 /// The web's sort orders (`lib/search/state.ts` SORTS), in its order.
 enum ResultsSort { relevance, newest, oldest, name, nameDesc, longest, shortest, largest }
 
+/// Colour by media type (Settings → Appearance; the web's `<html data-tint>`).
+enum TypeTint { off, subtle, strong }
+
 /// Minimum card widths of the grid view, by size step (`lib/workspace.ts` CARD_WIDTH).
 const cardWidth = {CardSize.s: 168.0, CardSize.m: 228.0, CardSize.l: 300.0, CardSize.xl: 400.0};
 
@@ -29,6 +32,12 @@ class Workspace {
   CardSize get cardSize => CardSize.values.asNameMap()[json['card_size']] ?? CardSize.m;
   bool get cardLabels => json['card_labels'] != false;
   bool get hoverPreview => json['hover_preview'] != false;
+
+  /// Cards and rows take a light tint of their media type (subtle unless set).
+  TypeTint get typeTint => TypeTint.values.asNameMap()[json['type_tint']] ?? TypeTint.subtle;
+
+  /// Results grouped under a heading per media type (off by default: items move as pages load).
+  bool get groupByType => json['group_by_type'] == true;
 
   /// A page's own value (`library.view`, `library.sort`, `library.tree`, `preview.tab` …).
   String? value(String key) => asJsonMap(json['pages'])[key] as String?;

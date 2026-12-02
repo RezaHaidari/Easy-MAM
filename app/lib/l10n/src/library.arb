@@ -1,2 +1,191 @@
 {
+  "browseShortcuts": "Shortcuts",
+  "browseBookmarks": "Bookmarks",
+  "browseToday": "Today",
+  "browseWhatsNew": "What's new",
+  "browseWhatsNewInFolders": "What's new in folders you follow",
+  "browseNNew": "{n} new",
+  "@browseNNew": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "browseNewSinceYouLastLooked": "New since you last looked",
+  "browseNAssetsInAll": "{n} assets in all",
+  "@browseNAssetsInAll": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "browseThisFolderAndItsSubfolders": "This folder and its subfolders",
+  "browseTheWholeLibrary": "The whole library",
+  "browseUpdatedWhen": "Updated {when}",
+  "@browseUpdatedWhen": {
+    "placeholders": {
+      "when": {
+        "type": "Object"
+      }
+    }
+  },
+  "browseNBookmarked": "“{name}” bookmarked",
+  "@browseNBookmarked": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "browseItShowsOnTheStartPage": "It shows on the start page.",
+  "browseBookmarkOnNRemoved": "Bookmark on “{name}” removed",
+  "@browseBookmarkOnNRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "browseNoLongerFollowingN": "No longer following “{name}”",
+  "@browseNoLongerFollowingN": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "browseFollowingN": "Following “{name}”",
+  "@browseFollowingN": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "browseNewFilesInItWillShow": "New files in it will show under the bell and on the start page.",
+  "browseExportAsCsv": "Export as CSV",
+  "browseRemoveBookmark": "Remove bookmark",
+  "browseBookmark": "Bookmark",
+  "browseUnfollow": "Unfollow",
+  "browseFollowNewFiles": "Follow new files",
+  "browseTranscodeFolder": "Transcode folder",
+  "browseOneTranscodeJobQueued": "1 transcode job queued",
+  "browseNTranscodeJobsQueued": "{n} transcode jobs queued",
+  "@browseNTranscodeJobsQueued": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "browseFilesInNAreTranscoded": "Files in “{folder}” are transcoded when a process server is free.",
+  "@browseFilesInNAreTranscoded": {
+    "placeholders": {
+      "folder": {
+        "type": "Object"
+      }
+    }
+  },
+  "browseNothingToTranscode": "Nothing to transcode",
+  "browseNoFileInNNeedsTranscoding": "No file in “{folder}” needs transcoding.",
+  "@browseNoFileInNNeedsTranscoding": {
+    "placeholders": {
+      "folder": {
+        "type": "Object"
+      }
+    }
+  },
+  "browseCheckingTheFoldersTranscodeSettings": "Checking the folder's transcode settings…",
+  "browseTheFoldersProcessingOptions": "the folder's processing options",
+  "browseThisFolderHasNoTranscodePreset": "This folder has no transcode preset",
+  "browseChooseOneInTheFoldersFileProcessing": "Choose one in the folder's File processing settings, then transcode again.",
+  "browseTranscodeSettings": "Transcode settings",
+  "browsePreset": "Preset",
+  "browseLoading": "Loading…",
+  "browsePresetN": "Preset #{id}",
+  "@browsePresetN": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "browsePriority": "Priority",
+  "browsePriorityHigh": "High",
+  "browsePriorityNormal": "Normal",
+  "browsePriorityLow": "Low",
+  "browsePriorityManual": "Manual",
+  "browseQueueATranscodeJobForEvery": "Queue a transcode job for every file in “{folder}”, with the folder's preset.",
+  "@browseQueueATranscodeJobForEvery": {
+    "placeholders": {
+      "folder": {
+        "type": "Object"
+      }
+    }
+  },
+  "browseChooseAPreset": "Choose a preset",
+  "browseQueuing": "Queuing…",
+  "browseTranscode": "Transcode",
+  "browseCouldNotReadTheFolder": "Could not read the folder",
+  "browseRatedNOf5": "Rated {n} of 5",
+  "@browseRatedNOf5": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "browseBookmarked": "Bookmarked",
+  "browseColourLabel": "{colour} label",
+  "@browseColourLabel": {
+    "placeholders": {
+      "colour": {
+        "type": "Object"
+      }
+    }
+  },
+  "browseRate": "Rate",
+  "browseMore": "More",
+  "browseEdit": "Edit",
+  "browseEditHint": "Tags, metadata, rating or names of the selection",
+  "browseSelection": "Selection",
+  "browseResults": "Results",
+  "browseContactSheetOfTheseN": "Contact sheet of these {n}",
+  "@browseContactSheetOfTheseN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "browseExportTheseNAsCsv": "Export these {n} as CSV",
+  "@browseExportTheseNAsCsv": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "browseGroupByMediaType": "Group by media type",
+  "browseStopGroupingByMediaType": "Stop grouping by media type",
+  "browseNoLabel": "No label",
+  "browseClearRating": "Clear rating",
+  "browseRateKeys": "1–5: rate, 0: clear",
+  "browseUploadFailed": "Upload failed",
+  "browsePaused": "Paused",
+  "browseWaiting": "Waiting…",
+  "browsePause": "Pause",
+  "browseResume": "Resume",
+  "browseRemoveFromTheList": "Remove from the list",
+  "browseUploading": "Uploading…",
+  "browseUploadingLeft": "Uploading · {left} left",
+  "@browseUploadingLeft": {
+    "placeholders": {
+      "left": {
+        "type": "Object"
+      }
+    }
+  }
 }

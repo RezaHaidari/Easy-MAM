@@ -6,6 +6,7 @@ import '../../../shared/ui/strings.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/formatters.dart';
+import '../color_labels.dart';
 import '../lucide_icons.dart';
 import 'asset_card.dart' show AssetTone, resolutionClass;
 import 'workspace.dart';
@@ -45,6 +46,8 @@ class ResultAsset {
     this.shortcut = false,
     this.archived = false,
     this.progress,
+    this.label,
+    this.rating,
   });
 
   /// Unique among the items of a view.
@@ -94,6 +97,12 @@ class ResultAsset {
   /// The bar of the file being worked on (null: none; NaN: unknown how far).
   final double? progress;
 
+  /// Its colour label (Finder-like marks kept per project).
+  final ColorLabel? label;
+
+  /// Stars out of five (the metadata field "Rating"); null: not rated.
+  final int? rating;
+
   bool get playable => kind == ResultKind.video || kind == ResultKind.audio;
   String get dimensions => width > 0 && height > 0 ? '$width×$height' : '';
   String get resolution => resolutionClass(width, height);
@@ -134,6 +143,18 @@ class ResultAsset {
   ResultKind.subtitle => (label: tr.libSubtitle, icon: LucideIcons.subtitles, color: (c) => c.typeCaption),
   ResultKind.captions => (label: tr.libCaptions, icon: LucideIcons.subtitles, color: (c) => c.typeCaption),
   ResultKind.file => (label: tr.libFile, icon: LucideIcons.file, color: (c) => c.fgFaint),
+};
+
+/// The index of [k]'s group in `typeGroups` (video, photos, audio, documents, graphics,
+/// captions, other files).
+int kindGroup(ResultKind k) => switch (k) {
+  ResultKind.video => 0,
+  ResultKind.image => 1,
+  ResultKind.audio => 2,
+  ResultKind.document => 3,
+  ResultKind.graphics => 4,
+  ResultKind.subtitle || ResultKind.captions => 5,
+  ResultKind.file => 6,
 };
 
 ResultKind resultKindOf(String type) => switch (type) {

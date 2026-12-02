@@ -6,7 +6,9 @@ import '../../../app/theme.dart';
 import '../lucide_glyph.dart';
 import '../lucide_icons.dart';
 import 'asset_card.dart' show MediaChip;
+import 'highlight.dart';
 import 'result_asset.dart';
+import 'workspace.dart';
 
 /// Fixed height under the picture of a card (`LABEL_H`), so grids place rows unmeasured.
 const cardLabelHeight = 54.0;
@@ -40,10 +42,30 @@ BoxDecoration cardDecoration(
   required bool hover,
   bool focused = false,
   bool over = false,
-}) => BoxDecoration(
-  color: selected ? c.surfaceSel : (hover ? c.cardHover : c.cardBg),
-  borderRadius: BorderRadius.circular(MamRadius.card),
-  border: Border.all(color: selected || over ? c.accent : c.hairline, width: over ? 2 : 1),
+  Color? tint,
+  TypeTint tinting = TypeTint.subtle,
+}) {
+  // Colour by media type (`[data-type-tint]`): a light mix of the type's colour, not on a
+  // selected card or a folder taking a drop.
+  final tinted = tint != null && tinting != TypeTint.off && !selected && !over;
+  final strong = tinting == TypeTint.strong;
+  final base = hover ? c.cardHover : c.cardBg;
+  final edge = hover ? c.lineStrong : c.line;
+  return BoxDecoration(
+    color: selected
+        ? c.surfaceSel
+        : tinted
+        ? Color.lerp(base, tint, hover ? (strong ? 0.21 : 0.12) : (strong ? 0.15 : 0.07))
+        : base,
+    borderRadius: BorderRadius.circular(MamRadius.card),
+    border: Border.all(
+      color: selected || over
+          ? c.accent
+          : tinted
+          ? Color.lerp(edge, tint, hover ? (strong ? 0.7 : 0.45) : (strong ? 0.55 : 0.3))!
+          : c.hairline,
+      width: over ? 2 : 1,
+    ),
   boxShadow: [
     if (selected)
       BoxShadow(color: c.accent, spreadRadius: 1.5)
@@ -53,7 +75,46 @@ BoxDecoration cardDecoration(
       BoxShadow(color: c.accent, spreadRadius: 1)
     else if (!c.isDark)
       const BoxShadow(color: Color(0x14000000), blurRadius: 1.5, offset: Offset(0, 0.5)),
-  ],
+    ],
+  );
+}
+
+/// How strongly the cards below are tinted by media type (Settings → Appearance).
+class TypeTintScope extends InheritedWidget {
+  const TypeTintScope({super.key, required this.tint, required super.child});
+
+  final TypeTint tint;
+
+  static TypeTint of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<TypeTintScope>()?.tint ?? TypeTint.subtle;
+
+  @override
+  bool updateShouldNotify(TypeTintScope old) => old.tint != tint;
+}
+
+/// A colour label: a 3-pt stripe down the card's leading edge (`[data-label]::before`).
+Widget labelStripe(Color color) => PositionedDirectional(
+  top: 0,
+  bottom: 0,
+  start: 0,
+  width: 3,
+  child: IgnorePointer(child: ColoredBox(color: color)),
+);
+
+/// The rating on a card's picture: a filled star and the number (`CardRating`).
+Widget ratingChip(MamColors c, int rating) => Tooltip(
+  message: tr.browseRatedNOf5(rating),
+  waitDuration: MamMotion.tooltip,
+  child: MediaChip(
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.star_rounded, size: 12, color: c.warn),
+        const SizedBox(width: 2),
+        Text('$rating', style: TextStyle(fontSize: MamType.xs2, fontWeight: FontWeight.w600, height: 1.2)),
+      ],
+    ),
+  ),
 );
 
 /// The select box over a picture's top-left corner: shown under the pointer, filled with
@@ -173,13 +234,24 @@ class _ResultCardState extends State<ResultCard> with _Hover {
     final a = widget.asset;
     final meta = kindMeta(a.kind);
     final facts = a.facts.join(' · ');
+    final tinting = TypeTintScope.of(context);
+    final tint = meta.color(c);
     return hoverable(
       AnimatedContainer(
         duration: MamMotion.of(context, MamMotion.card),
-        decoration: cardDecoration(c, selected: widget.selected, hover: hover, focused: widget.focused),
+        decoration: cardDecoration(
+          c,
+          selected: widget.selected,
+          hover: hover,
+          focused: widget.focused,
+          tint: tint,
+          tinting: tinting,
+        ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(MamRadius.card - 1),
-          child: Column(
+          child: Stack(
+            children: [
+              Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               AspectRatio(
@@ -210,12 +282,16 @@ class _ResultCardState extends State<ResultCard> with _Hover {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
+                            if (a.rating != null && a.rating! > 0) ...[ratingChip(c, a.rating!), const SizedBox(width: 4)],
                             if (a.favorite) ...[
-                              MediaChip(child: Icon(Icons.star_rounded, size: 12, color: c.warn)),
+                              Tooltip(
+                                message: tr.browseBookmarked,
+                                child: MediaChip(child: Icon(LucideIcons.bookmark, size: 12, color: c.accent)),
+                              ),
                               const SizedBox(width: 4),
                             ],
                             if (a.shortcut) ...[
-                              const MediaChip(child: Icon(LucideIcons.bookmark, size: 12)),
+                              const MediaChip(child: Icon(LucideIcons.cornerUpRight, size: 12)),
                               const SizedBox(width: 4),
                             ],
                             if (a.resolution.isNotEmpty) _chipText(a.resolution, weight: FontWeight.w600),
@@ -242,6 +318,9 @@ class _ResultCardState extends State<ResultCard> with _Hover {
                         ],
                       ),
                     ),
+                    // The picture sits on a band of the type's colour.
+                    if (tinting != TypeTint.off)
+                      Positioned(left: 0, right: 0, bottom: 0, height: 2, child: ColoredBox(color: tint)),
                     if (a.progress != null)
                       Positioned(
                         left: 0,
@@ -278,15 +357,17 @@ class _ResultCardState extends State<ResultCard> with _Hover {
                             ),
                             const SizedBox(width: 6),
                             Expanded(
-                              child: Text(
-                                a.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: MamType.sm,
-                                  fontWeight: FontWeight.w500,
-                                  color: c.fg,
-                                  height: 1.35,
+                              child: Tooltip(
+                                message: a.name,
+                                waitDuration: MamMotion.tooltip,
+                                child: HighlightText(
+                                  a.name,
+                                  style: TextStyle(
+                                    fontSize: MamType.sm,
+                                    fontWeight: FontWeight.w500,
+                                    color: c.fg,
+                                    height: 1.35,
+                                  ),
                                 ),
                               ),
                             ),
@@ -316,6 +397,9 @@ class _ResultCardState extends State<ResultCard> with _Hover {
                     ),
                   ),
                 ),
+            ],
+          ),
+              if (a.label != null) labelStripe(a.label!.of(context)),
             ],
           ),
         ),
@@ -481,14 +565,34 @@ class _ResultFilmRowState extends State<ResultFilmRow> with _Hover {
       if (a.createdBy.isNotEmpty) a.createdBy,
     ];
     return hoverable(
-      Container(
+      Stack(
+        children: [
+          Container(
         padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: widget.selected ? c.surfaceSel : (hover ? c.cardHover : c.cardBg),
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: widget.selected ? c.accent : c.line),
-          boxShadow: [if (widget.focused) BoxShadow(color: c.accent, spreadRadius: 1)],
-        ),
+        decoration: () {
+          final tinting = TypeTintScope.of(context);
+          final tinted = tinting != TypeTint.off && !widget.selected;
+          final strong = tinting == TypeTint.strong;
+          final tint = meta.color(c);
+          final base = hover ? c.cardHover : c.cardBg;
+          final edge = hover ? c.lineStrong : c.line;
+          return BoxDecoration(
+            color: widget.selected
+                ? c.surfaceSel
+                : tinted
+                ? Color.lerp(base, tint, hover ? (strong ? 0.21 : 0.12) : (strong ? 0.15 : 0.07))
+                : base,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(
+              color: widget.selected
+                  ? c.accent
+                  : tinted
+                  ? Color.lerp(edge, tint, hover ? (strong ? 0.7 : 0.45) : (strong ? 0.55 : 0.3))!
+                  : c.line,
+            ),
+            boxShadow: [if (widget.focused) BoxShadow(color: c.accent, spreadRadius: 1)],
+          );
+        }(),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -519,10 +623,8 @@ class _ResultFilmRowState extends State<ResultFilmRow> with _Hover {
                       Icon(meta.icon, size: 14, color: meta.color(c)),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(
+                        child: HighlightText(
                           a.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: MamType.md, fontWeight: FontWeight.w500, color: c.fg),
                         ),
                       ),
@@ -577,6 +679,9 @@ class _ResultFilmRowState extends State<ResultFilmRow> with _Hover {
             ),
           ],
         ),
+      ),
+          if (a.label != null) labelStripe(a.label!.of(context)),
+        ],
       ),
     );
   }
@@ -683,7 +788,15 @@ class _FolderCardViewState extends State<FolderCardView> with _Hover {
   Widget build(BuildContext context) {
     final c = context.mam;
     final color = widget.color ?? c.warn;
-    final deco = cardDecoration(c, selected: widget.selected, hover: hover, over: widget.over);
+    // A folder with a colour of its own tints its card with it, as assets do with their type's.
+    final deco = cardDecoration(
+      c,
+      selected: widget.selected,
+      hover: hover,
+      over: widget.over,
+      tint: widget.color,
+      tinting: TypeTintScope.of(context),
+    );
     if (widget.compact) {
       return hoverable(
         Container(

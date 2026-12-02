@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+export 'sections.dart' show ViewSection;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,12 +18,16 @@ import '../lucide_icons.dart';
 import '../mam_button.dart';
 import '../mam_menu.dart';
 import '../mam_segmented.dart';
+import '../swipe.dart';
 import 'asset_card.dart' show JustifiedLayout, JustifiedRow;
 import 'folder_items.dart';
 import 'preview_panel.dart';
 import 'quick_look.dart';
+import 'highlight.dart';
+import 'type_groups.dart';
 import 'result_asset.dart';
 import 'result_cards.dart';
+import 'sections.dart';
 import 'selection.dart';
 import 'workspace.dart';
 
@@ -52,6 +58,21 @@ abstract class ResultActions<T> {
 
   /// Wraps a card or row so it can be dragged (onto folders, out of the app).
   Widget draggable(T item, List<T> selection, Widget child) => child;
+
+  /// Edit: tags, metadata, rating or names of the selection (null: no Edit button).
+  VoidCallback? edit(List<T> items) => null;
+
+  /// The Rate button's menu (null: ratings are off here).
+  List<MamMenuEntry>? rateEntries(List<T> items) => null;
+
+  /// Rates [items] (Shift+1…5; null clears). Does nothing where ratings are off.
+  Future<void> rate(List<T> items, int? rating) async {}
+
+  /// The batch bar's "…" menu: contact sheet, CSV export.
+  List<MamMenuEntry> moreEntries(List<T> items) => const [];
+
+  /// On empty space, for everything listed: "Contact sheet of these N", "Export these N as CSV".
+  List<MamMenuEntry> resultsEntries(List<T> items) => const [];
 }
 
 /// The page's own content of the docked preview and quick look.
@@ -82,6 +103,7 @@ class ResultsView<T> extends ConsumerStatefulWidget {
     this.hasMore = false,
     this.loadMore,
     this.heading,
+    this.aside,
     this.before,
     this.ranked = true,
     this.initialFocus,
@@ -89,7 +111,36 @@ class ResultsView<T> extends ConsumerStatefulWidget {
     this.backgroundMenu,
     this.onSelectionChange,
     this.defaultSort = ResultsSort.relevance,
+    this.highlight,
+    this.mode,
+    this.onMode,
+    this.sort,
+    this.onSort,
+    this.leading = const [],
+    this.group,
+    this.onTopSection,
   });
+
+  /// Headings over runs of the (sorted) results, in every view, e.g. one per day (the web's
+  /// `group`). With it the results are not grouped by media type.
+  final List<ViewSection> Function(List<T> items)? group;
+
+  /// The heading at the top of the view changed (with [group]): its key.
+  final ValueChanged<String>? onTopSection;
+
+  /// Cards at the start of the grid, before the assets: files uploading into the folder on
+  /// screen (`uploadsInto`). Built with the label shown or not.
+  final List<Widget Function(bool showLabel)> leading;
+
+  /// The words searched for, marked in the names.
+  final String? highlight;
+
+  /// The view and sort when the page keeps them (the search, in its address); otherwise
+  /// they are remembered per [page].
+  final ResultsMode? mode;
+  final ValueChanged<ResultsMode>? onMode;
+  final ResultsSort? sort;
+  final ValueChanged<ResultsSort>? onSort;
 
   /// Where the view and sort are remembered (`library`, `favorites`, `search`).
   final String page;
@@ -106,6 +157,9 @@ class ResultsView<T> extends ConsumerStatefulWidget {
 
   /// Left part of the toolbar.
   final Widget? heading;
+
+  /// Notes and switches about this list, after the result count.
+  final Widget? aside;
 
   /// Above the results.
   final Widget? before;
@@ -131,6 +185,16 @@ class ResultsView<T> extends ConsumerStatefulWidget {
 const _gap = 12.0;
 const _pad = 16.0;
 const _gapWall = 6.0;
+
+/// Shift + these digits rate the selection (`0` clears).
+final _ratingKeys = {
+  LogicalKeyboardKey.digit0: 0,
+  LogicalKeyboardKey.digit1: 1,
+  LogicalKeyboardKey.digit2: 2,
+  LogicalKeyboardKey.digit3: 3,
+  LogicalKeyboardKey.digit4: 4,
+  LogicalKeyboardKey.digit5: 5,
+};
 
 /// The keys of the views (`1` … `4`).
 final _viewKeys = {
@@ -160,11 +224,26 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
   /// The current layout, for the keyboard (set while building).
   _Nav? _nav;
 
-  ResultsMode get _mode => ref.read(workspaceProvider).mode(widget.page);
-  ResultsSort get _sortValue => ref.read(workspaceProvider).sort(widget.page, fallback: widget.defaultSort);
+  ResultsMode get _mode => widget.mode ?? ref.read(workspaceProvider).mode(widget.page);
+  ResultsSort get _sortValue =>
+      widget.sort ?? ref.read(workspaceProvider).sort(widget.page, fallback: widget.defaultSort);
 
   late List<T> _items;
   late Map<String, int> _index;
+
+  /// The headings over runs of the results ([ResultsView.group], or one per media type while
+  /// grouped by type); empty: none.
+  List<ViewSection> _sections = const [];
+
+  /// Grouped by media type right now.
+  var _byType = false;
+
+  /// Where each section starts in the scroll view (set while laying out), for [onTopSection].
+  List<double> _sectionTops = const [];
+  String? _topSection;
+
+  /// More than one kind of media is loaded (the toolbar offers grouping only then).
+  bool _mixed = false;
 
   String _key(T item) => widget.asset(item).key;
 
@@ -172,6 +251,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
   void initState() {
     super.initState();
     _sel.addListener(_changed);
+    _scroll.addListener(_reportTopSection);
   }
 
   void _changed() {
@@ -302,12 +382,17 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
           _selectOnly(_items[j]);
           _nav?.reveal(j);
         },
+        onRate: widget.actions.rateEntries(_items) == null ? null : (a, n) => widget.actions.rate([a], n),
       ).then((_) => _focus.requestFocus()),
     );
   }
 
-  void _setMode(ResultsMode m) => unawaited(ref.setPagePref('${widget.page}.view', m.name));
-  void _setSort(ResultsSort s) => unawaited(ref.setPagePref('${widget.page}.sort', s.name));
+  void _toggleGrouped() => unawaited(ref.setWorkspace({'group_by_type': !ref.read(workspaceProvider).groupByType}));
+
+  void _setMode(ResultsMode m) =>
+      widget.onMode != null ? widget.onMode!(m) : unawaited(ref.setPagePref('${widget.page}.view', m.name));
+  void _setSort(ResultsSort s) =>
+      widget.onSort != null ? widget.onSort!(s) : unawaited(ref.setPagePref('${widget.page}.sort', s.name));
   void _setSize(CardSize s) => unawaited(ref.setWorkspace({'card_size': s.name}));
 
   KeyEventResult _onKey(FocusNode node, KeyEvent e) {
@@ -355,7 +440,12 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
       widget.actions.cut(selected);
     } else if (k == LogicalKeyboardKey.f2 && focus != null) {
       unawaited(widget.actions.rename(focus));
-    } else if (k == LogicalKeyboardKey.keyS && !ctrl && selected.isNotEmpty) {
+    } else if (keys.isShiftPressed && !ctrl && _ratingKeys.containsKey(k) && selected.isNotEmpty &&
+        widget.actions.rateEntries(selected) != null) {
+      // Shift+1…5 rates the selection, Shift+0 clears (plain numbers switch the view).
+      final n = _ratingKeys[k]!;
+      unawaited(widget.actions.rate(selected, n == 0 ? null : n));
+    } else if (k == LogicalKeyboardKey.keyB && !ctrl && selected.isNotEmpty) {
       widget.actions.toggleFavorite(selected);
     } else if ((k == LogicalKeyboardKey.delete || k == LogicalKeyboardKey.backspace) && selected.isNotEmpty) {
       unawaited(widget.actions.remove(selected));
@@ -427,6 +517,13 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
         checked: ws.cardLabels,
         onSelect: () => unawaited(ref.setWorkspace({'card_labels': !ws.cardLabels})),
       ),
+      if (widget.group == null)
+        MamMenuItem(
+          label: tr.browseGroupByMediaType,
+          icon: LucideIcons.layers,
+          checked: ws.groupByType,
+          onSelect: _toggleGrouped,
+        ),
       const MamMenuSeparator(),
       MamMenuItem(label: tr.libSelectAll, shortcut: 'Ctrl+A', disabled: _items.isEmpty, onSelect: _selectAll),
       if (_sel.isNotEmpty)
@@ -437,6 +534,10 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
         shortcut: 'I',
         onSelect: _togglePreview,
       ),
+      if (_items.isNotEmpty && widget.actions.resultsEntries(_items).isNotEmpty) ...[
+        const MamMenuSeparator(),
+        ...widget.actions.resultsEntries(_items),
+      ],
     ];
   }
 
@@ -452,11 +553,45 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => TypeTintScope(
+    tint: ref.watch(workspaceProvider.select((w) => w.typeTint)),
+    child: HighlightScope(text: widget.highlight, child: _build(context)),
+  );
+
+  Widget _build(BuildContext context) {
     final ws = ref.watch(workspaceProvider);
-    final mode = ws.mode(widget.page);
-    final sort = ws.sort(widget.page, fallback: widget.defaultSort);
+    final mode = widget.mode ?? ws.mode(widget.page);
+    final sort = widget.sort ?? ws.sort(widget.page, fallback: widget.defaultSort);
     _items = sortResults(widget.items, sort, widget.asset);
+    // "Group by media type": video, photos, documents … under their own headings. Not beside
+    // folders.
+    final folderList = widget.folderItems;
+    final canGroup =
+        widget.group == null &&
+        (folderList?.folders.isEmpty ?? true) &&
+        folderList?.draft == null &&
+        widget.leading.isEmpty;
+    final firstGroup = _items.isEmpty ? 0 : kindGroup(widget.asset(_items.first).kind);
+    _mixed = canGroup && _items.any((a) => kindGroup(widget.asset(a).kind) != firstGroup);
+    _byType = canGroup && ws.groupByType;
+    if (widget.group != null) {
+      _sections = widget.group!(_items);
+    } else if (_byType) {
+      final g = groupByMediaType(_items, (a) => typeGroups[kindGroup(widget.asset(a).kind)].types.first);
+      _items = g.items;
+      _sections = [
+        for (final r in g.runs)
+          ViewSection(
+            key: typeGroups[r.group].id,
+            start: r.start,
+            count: r.count,
+            label: _TypeHeading(kind: widget.asset(_items[r.start]).kind, label: typeGroups[r.group].label(context.l10n)),
+            detail: _thousands(r.count),
+          ),
+      ];
+    } else {
+      _sections = const [];
+    }
     _index = {for (final (i, a) in _items.indexed) _key(a): i};
 
     // Drop selected items that left the results (a new folder, a deletion).
@@ -489,7 +624,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
     final Widget body;
     if (widget.loading) {
       body = const _SkeletonGrid();
-    } else if (_items.isEmpty && !hasFolders) {
+    } else if (_items.isEmpty && !hasFolders && (widget.leading.isEmpty || mode != ResultsMode.grid)) {
       body = MamContextMenu(items: _backgroundEntries, child: widget.empty);
     } else {
       body = switch (mode) {
@@ -520,6 +655,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
         else
           _Toolbar(
             heading: widget.heading,
+            aside: widget.aside,
             total: widget.total ?? _items.length,
             loaded: _items.length,
             loading: widget.loading,
@@ -530,6 +666,8 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
             ranked: widget.ranked,
             previewOpen: _previewOpen,
             onPreview: _togglePreview,
+            grouped: widget.group != null ? null : (_mixed || _byType ? _byType : null),
+            onGrouped: _toggleGrouped,
             size: ws.cardSize,
             onSize: _setSize,
             selecting: !isDesktopPlatform && _sel.selecting,
@@ -563,7 +701,15 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
     return showPreview
         ? _PreviewSplit(
             results: content,
-            preview: PreviewPanel<T>(
+            // Touch screens: swipe left or right for the next or previous result.
+            preview: SwipePager(
+              onSwipe: (step) {
+                final next = _at((_index[_key(preview)] ?? -1) + step);
+                if (next == null) return;
+                _selectOnly(next);
+                setState(() => _previewKey = _key(next));
+              },
+              child: PreviewPanel<T>(
               key: ValueKey(_key(preview)),
               item: preview,
               asset: widget.asset(preview),
@@ -573,6 +719,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
               startAt: _startAt,
               onClose: () => setState(() => _previewOpen = false),
               onQuickLook: () => _quickLook(preview),
+            ),
             ),
           )
         : content;
@@ -603,7 +750,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
                   any ? () => unawaited(showMamMenuAt(b, entries: a.downloadEntries(selected))) : null,
                 ),
               ),
-              button(LucideIcons.star, tr.libFavorite, any ? () => a.toggleFavorite(selected) : null),
+              button(LucideIcons.bookmark, tr.browseBookmark, any ? () => a.toggleFavorite(selected) : null),
               button(LucideIcons.folderInput, tr.libMove, any ? () => unawaited(a.move(selected)) : null),
               button(LucideIcons.files, tr.libCopyTo, any ? () => unawaited(a.copyTo(selected)) : null),
               button(LucideIcons.trash2, tr.libDelete, any ? () => unawaited(a.remove(selected)) : null, danger: true),
@@ -711,6 +858,25 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
 
   // ------------------------------------------------------------------ grid
 
+  /// The sections to lay out: the real ones, or one unnamed run of everything.
+  List<ViewSection?> get _runsToLay => _sections.isEmpty ? [null] : _sections;
+
+  /// A section's heading, pinned at the top while its run scrolls under it.
+  Widget _pinnedHeading(ViewSection section, {double pad = _pad}) => SliverPersistentHeader(
+    pinned: true,
+    delegate: PinnedSectionHeader(section, pad: pad, background: Theme.of(context).scaffoldBackgroundColor),
+  );
+
+  /// Tells the page which heading is at the top (after a scroll or a new layout).
+  void _reportTopSection() {
+    final report = widget.onTopSection;
+    if (report == null || _sections.isEmpty || _sectionTops.length != _sections.length || !_scroll.hasClients) return;
+    final key = _sections[sectionAt(_sectionTops, _scroll.offset)].key;
+    if (key == _topSection) return;
+    _topSection = key;
+    report(key);
+  }
+
   Widget _grid(Workspace ws) => LayoutBuilder(
     builder: (context, box) {
       final width = box.maxWidth;
@@ -737,8 +903,23 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
           final rtl = Directionality.of(context) == TextDirection.rtl && step.abs() == 1 ? -1 : 1;
           return (i + step * rtl).clamp(0, _items.length - 1);
         },
-        reveal: (i) => _revealOffset(foldersHeight + _pad + (i ~/ cols) * rowH, h, box.maxHeight),
+        reveal: (i) {
+          final s = _sections.indexWhere((x) => i >= x.start && i < x.end);
+          if (s < 0) return _revealOffset(foldersHeight + _pad + (i ~/ cols) * rowH, h, box.maxHeight);
+          _revealOffset(_sectionTops[s] + SectionHeading.height + ((i - _sections[s].start) ~/ cols) * rowH, h, box.maxHeight);
+        },
       );
+      // Where each section starts: its heading, its rows, the padding under them.
+      var top = foldersHeight;
+      _sectionTops = [
+        for (final x in _sections)
+          (() {
+            final at = top;
+            top += SectionHeading.height + (x.count / cols).ceil() * rowH - _gap + _pad;
+            return at;
+          })(),
+      ];
+      WidgetsBinding.instance.addPostFrameCallback((_) => _reportTopSection());
       return _paged(
         CustomScrollView(
           controller: _scroll,
@@ -756,32 +937,40 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
                   delegate: SliverChildListDelegate(folders),
                 ),
               ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(_pad, _pad, _pad, _pad),
-              sliver: SliverGrid.builder(
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: cols,
-                  mainAxisSpacing: _gap,
-                  crossAxisSpacing: _gap,
-                  mainAxisExtent: h,
-                ),
-                itemCount: _items.length,
-                itemBuilder: (context, i) {
-                  final a = _items[i];
-                  final k = _key(a);
-                  return _tile(
-                    a,
-                    ResultCard(
-                      asset: widget.asset(a),
-                      selected: _sel.contains(k),
-                      focused: _focusKey == k,
-                      showLabel: ws.cardLabels,
-                      onToggle: isDesktopPlatform ? () => _toggle(a) : null,
+            for (final section in _runsToLay)
+              SliverMainAxisGroup(
+                slivers: [
+                  if (section != null) _pinnedHeading(section),
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(_pad, section != null ? 0 : _pad, _pad, _pad),
+                    sliver: SliverGrid.builder(
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: cols,
+                        mainAxisSpacing: _gap,
+                        crossAxisSpacing: _gap,
+                        mainAxisExtent: h,
+                      ),
+                      itemCount: (section?.count ?? _items.length) + (section == null ? widget.leading.length : 0),
+                      itemBuilder: (context, at) {
+                        final lead = section == null ? widget.leading.length : 0;
+                        if (at < lead) return widget.leading[at](ws.cardLabels);
+                        final a = _items[(section?.start ?? 0) + at - lead];
+                        final k = _key(a);
+                        return _tile(
+                          a,
+                          ResultCard(
+                            asset: widget.asset(a),
+                            selected: _sel.contains(k),
+                            focused: _focusKey == k,
+                            showLabel: ws.cardLabels,
+                            onToggle: isDesktopPlatform ? () => _toggle(a) : null,
+                          ),
+                        );
+                      },
                     ),
-                  );
-                },
+                  ),
+                ],
               ),
-            ),
             SliverToBoxAdapter(child: _footer()),
           ],
         ),
@@ -804,23 +993,56 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
   Widget _justified(Workspace ws) => LayoutBuilder(
     builder: (context, box) {
       final inner = math.max(0.0, box.maxWidth - _pad * 2);
-      final layout = JustifiedLayout(
-        width: inner,
-        target: rowHeight[ws.cardSize]!,
-        gap: _gapWall,
-        ratioAt: (i) => i < _items.length ? widget.asset(_items[i]).ratio : null,
-      );
-      final rows = <JustifiedRow>[];
-      for (var r = layout.row(0); r != null; r = layout.row(rows.length)) {
-        rows.add(r);
+      // Rows of each run (a section starts a new row), with item indexes into [_items].
+      final runs = <List<JustifiedRow>>[];
+      for (final section in _runsToLay) {
+        final from = section?.start ?? 0;
+        final count = section?.count ?? _items.length;
+        final layout = JustifiedLayout(
+          width: inner,
+          target: rowHeight[ws.cardSize]!,
+          gap: _gapWall,
+          ratioAt: (i) => i < count ? widget.asset(_items[from + i]).ratio : null,
+        );
+        final list = <JustifiedRow>[];
+        for (var r = layout.row(0); r != null; r = layout.row(list.length)) {
+          list.add(JustifiedRow(r.start + from, r.widths, r.height));
+        }
+        runs.add(list);
       }
+      final rows = [for (final r in runs) ...r];
       final folders = _folderCards(compact: false);
       final fcols = math.max(1, ((inner + _gap) / (200 + _gap)).floor());
       final fw = (inner - _gap * (fcols - 1)) / fcols;
       final folderH = folderCardHeight(fw);
       final foldersHeight = folders.isEmpty ? 0.0 : _pad + (folders.length / fcols).ceil() * (folderH + _gap) - _gap;
       int rowOf(int i) => rows.indexWhere((r) => i >= r.start && i < r.end);
-      double topOf(int r) => foldersHeight + _pad + rows.take(r).fold(0.0, (s, x) => s + x.height + _gapWall);
+      // Each run: its heading (sections) or the top padding, its rows, the padding under it.
+      final runTops = <double>[];
+      var y = foldersHeight;
+      for (final (n, list) in runs.indexed) {
+        runTops.add(y);
+        y += (_sections.isEmpty ? _pad : SectionHeading.height) +
+            list.fold(0.0, (s, x) => s + x.height + _gapWall) -
+            (list.isEmpty ? 0 : _gapWall) +
+            _pad;
+        if (n == runs.length - 1) break;
+      }
+      _sectionTops = _sections.isEmpty ? const [] : runTops;
+      double topOf(int r) {
+        var seen = 0;
+        for (final (n, list) in runs.indexed) {
+          if (r < seen + list.length) {
+            return runTops[n] +
+                (_sections.isEmpty ? _pad : SectionHeading.height) +
+                list.take(r - seen).fold(0.0, (s, x) => s + x.height + _gapWall);
+          }
+          seen += list.length;
+        }
+        return 0;
+      }
+
+      WidgetsBinding.instance.addPostFrameCallback((_) => _reportTopSection());
       _nav = _Nav(
         move: (i, k) {
           if (k == LogicalKeyboardKey.arrowLeft) return math.max(0, i - 1);
@@ -864,14 +1086,18 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
                   delegate: SliverChildListDelegate(folders),
                 ),
               ),
-            SliverPadding(
-              padding: const EdgeInsets.all(_pad),
+            for (final (n, section) in _runsToLay.indexed)
+              SliverMainAxisGroup(
+                slivers: [
+                  if (section != null) _pinnedHeading(section),
+                  SliverPadding(
+              padding: EdgeInsets.fromLTRB(_pad, section != null ? 0 : _pad, _pad, _pad),
               sliver: SliverList.builder(
-                itemCount: rows.length,
+                itemCount: runs[n].length,
                 itemBuilder: (context, r) {
-                  final row = rows[r];
+                  final row = runs[n][r];
                   return Padding(
-                    padding: EdgeInsets.only(bottom: r == rows.length - 1 ? 0 : _gapWall),
+                    padding: EdgeInsets.only(bottom: r == runs[n].length - 1 ? 0 : _gapWall),
                     child: SizedBox(
                       height: row.height,
                       child: Row(
@@ -905,6 +1131,8 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
                 },
               ),
             ),
+                ],
+              ),
             SliverToBoxAdapter(child: _footer()),
           ],
         ),
@@ -931,8 +1159,22 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
                       _ => 5,
                     })
                 .clamp(0, _items.length - 1),
-        reveal: (i) => _revealOffset(foldersHeight + 8 + i * row, row - 8, box.maxHeight),
+        reveal: (i) {
+          final s = _sections.indexWhere((x) => i >= x.start && i < x.end);
+          if (s < 0) return _revealOffset(foldersHeight + 8 + i * row, row - 8, box.maxHeight);
+          _revealOffset(_sectionTops[s] + SectionHeading.height + (i - _sections[s].start) * row, row - 8, box.maxHeight);
+        },
       );
+      var top = foldersHeight;
+      _sectionTops = [
+        for (final x in _sections)
+          (() {
+            final at = top;
+            top += SectionHeading.height + x.count * row + 8;
+            return at;
+          })(),
+      ];
+      WidgetsBinding.instance.addPostFrameCallback((_) => _reportTopSection());
       return _paged(
         CustomScrollView(
           controller: _scroll,
@@ -950,13 +1192,17 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
                   delegate: SliverChildListDelegate(folders),
                 ),
               ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            for (final section in _runsToLay)
+              SliverMainAxisGroup(
+                slivers: [
+                  if (section != null) _pinnedHeading(section, pad: 12),
+                  SliverPadding(
+              padding: EdgeInsets.fromLTRB(12, section != null ? 0 : 8, 12, 8),
               sliver: SliverFixedExtentList.builder(
                 itemExtent: row,
-                itemCount: _items.length,
-                itemBuilder: (context, i) {
-                  final a = _items[i];
+                itemCount: section?.count ?? _items.length,
+                itemBuilder: (context, j) {
+                  final a = _items[(section?.start ?? 0) + j];
                   final k = _key(a);
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 8),
@@ -968,6 +1214,8 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
                 },
               ),
             ),
+                ],
+              ),
             SliverToBoxAdapter(child: _footer()),
           ],
         ),
@@ -1008,22 +1256,39 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
         text: (a) => widget.asset(a).name,
         cell: (context, a) {
           final v = widget.asset(a);
+          final tinting = ref.read(workspaceProvider).typeTint;
           return Row(
             children: [
+              // A stripe in the colour of the media type.
+              if (tinting != TypeTint.off) ...[
+                Container(
+                  width: 3,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    color: kindMeta(v.kind).color(c),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(width: 6),
+              ],
               Container(
                 width: 6,
                 height: 6,
                 decoration: BoxDecoration(color: toneColor(c, v.tone), shape: BoxShape.circle),
               ),
               const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  v.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w500),
+              if (v.label != null) ...[
+                Semantics(
+                  label: tr.browseColourLabel(v.label!.label(context)),
+                  child: Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(color: v.label!.of(context), shape: BoxShape.circle),
+                  ),
                 ),
-              ),
+                const SizedBox(width: 6),
+              ],
+              Flexible(child: HighlightText(v.name, style: const TextStyle(fontWeight: FontWeight.w500))),
             ],
           );
         },
@@ -1209,6 +1474,9 @@ String sortLabel(ResultsSort s, {required bool ranked}) => switch (s) {
 class _Toolbar extends StatelessWidget {
   const _Toolbar({
     required this.heading,
+    required this.aside,
+    required this.grouped,
+    required this.onGrouped,
     required this.total,
     required this.loaded,
     required this.loading,
@@ -1226,6 +1494,11 @@ class _Toolbar extends StatelessWidget {
   });
 
   final Widget? heading;
+  final Widget? aside;
+
+  /// Grouped by media type (null: no button, nothing to group).
+  final bool? grouped;
+  final VoidCallback onGrouped;
   final int total;
   final int loaded;
   final bool loading;
@@ -1272,6 +1545,7 @@ class _Toolbar extends StatelessWidget {
                   style: MamType.mono(size: MamType.sm, color: c.fgMuted),
                   semanticsLabel: tr.libNResults2(total),
                 ),
+          if (aside != null) ...[const SizedBox(width: 8), aside!],
           const SizedBox(width: 8),
           // A narrow bar scrolls its controls, as the web's does.
           Expanded(
@@ -1330,10 +1604,22 @@ class _Toolbar extends StatelessWidget {
                     const SizedBox(width: 6),
                     _SizeSlider(value: size, onChanged: onSize),
                   ],
-                  if (width >= 768 && isDesktopPlatform) ...[
+                  if (grouped != null && width >= 768) ...[
                     const SizedBox(width: 6),
                     SizedBox.square(
-                      dimension: 28,
+                      dimension: isDesktopPlatform ? 28 : 36,
+                      child: MamButton.icon(
+                        icon: LucideIcons.layers,
+                        tooltip: grouped! ? tr.browseStopGroupingByMediaType : tr.browseGroupByMediaType,
+                        active: grouped!,
+                        onPressed: onGrouped,
+                      ),
+                    ),
+                  ],
+                  if (width >= 768) ...[
+                    const SizedBox(width: 6),
+                    SizedBox.square(
+                      dimension: isDesktopPlatform ? 28 : 36,
                       child: MamButton.icon(
                         icon: LucideIcons.eye,
                         tooltip: previewOpen ? tr.libHidePreviewI : tr.libShowPreviewI,
@@ -1421,8 +1707,13 @@ class _BatchBar<T> extends StatelessWidget {
   Widget _bar(BuildContext context, double width) {
     final c = context.mam;
     final share = assets.length == 1 ? actions.share(assets.single) : null;
-    final sm = width >= (share != null ? 900 : 820);
-    final lg = width >= (share != null ? 1010 : 930);
+    // Labels by window width, as the web's `sm:` / `lg:` (the bar scrolls when it is too narrow).
+    final window = MediaQuery.sizeOf(context).width;
+    final sm = window >= 640;
+    final lg = window >= 1024;
+    final edit = actions.edit(assets);
+    final rate = actions.rateEntries(assets);
+    final more = actions.moreEntries(assets);
     Widget button(IconData icon, String label, VoidCallback? onTap, {bool show = true, bool danger = false}) =>
         MamButton(
           icon: icon,
@@ -1474,6 +1765,12 @@ class _BatchBar<T> extends StatelessWidget {
                 children: [
                   for (final w in [
                     button(LucideIcons.eye, tr.libQuickLook, none ? null : onQuickLook, show: sm),
+                    if (edit != null)
+                      Tooltip(
+                        message: tr.browseEditHint,
+                        waitDuration: MamMotion.tooltip,
+                        child: button(LucideIcons.pencil, tr.browseEdit, none ? null : edit, show: sm),
+                      ),
                     Builder(
                       builder: (b) => MamButton(
                         icon: LucideIcons.download,
@@ -1502,11 +1799,29 @@ class _BatchBar<T> extends StatelessWidget {
                       show: sm,
                     ),
                     button(
-                      LucideIcons.star,
-                      tr.libFavorite,
+                      LucideIcons.bookmark,
+                      tr.browseBookmark,
                       none ? null : () => actions.toggleFavorite(assets),
                       show: lg,
                     ),
+                    if (rate != null)
+                      Builder(
+                        builder: (b) => button(
+                          LucideIcons.star,
+                          tr.browseRate,
+                          none ? null : () => unawaited(showMamMenuAt(b, entries: rate)),
+                          show: lg,
+                        ),
+                      ),
+                    if (more.isNotEmpty)
+                      Builder(
+                        builder: (b) => MamButton(
+                          icon: LucideIcons.moreHorizontal,
+                          tooltip: tr.browseMore,
+                          size: MamButtonSize.sm,
+                          onPressed: none ? null : () => unawaited(showMamMenuAt(b, entries: more, alignEnd: true)),
+                        ),
+                      ),
                     button(
                       LucideIcons.trash2,
                       tr.libDelete,
@@ -1638,3 +1953,24 @@ class _SkeletonGrid extends StatelessWidget {
 /// Debug name of a mode, for tests.
 @visibleForTesting
 String modeName(ResultsMode m) => m.name;
+
+/// The heading of a media type's section: its icon in the type's colour, and its name.
+class _TypeHeading extends StatelessWidget {
+  const _TypeHeading({required this.kind, required this.label});
+  final ResultKind kind;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mam;
+    final meta = kindMeta(kind);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(meta.icon, size: 16, color: meta.color(c)),
+        const SizedBox(width: 6),
+        Text(label, style: TextStyle(color: c.fg)),
+      ],
+    );
+  }
+}
