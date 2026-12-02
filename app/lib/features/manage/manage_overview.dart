@@ -35,6 +35,10 @@ class _ManageOverviewState extends ConsumerState<ManageOverview> {
   List<CloudJob>? _running;
   List<CloudJob>? _finished;
   int? _users, _groups, _fields, _metaGroups, _formats, _presets;
+
+  /// Server totals (null: the server has none, so the dashboard keeps its own counts).
+  StatisticsResult? _stats;
+  var _statsLoading = true;
   Timer? _again;
 
   @override
@@ -71,9 +75,20 @@ class _ManageOverviewState extends ConsumerState<ManageOverview> {
     }
   }
 
+  Future<void> _loadStats() async {
+    final stats = await _try(() => ref.read(cloudApiProvider).projectStatistics());
+    if (mounted) {
+      setState(() {
+        _stats = stats;
+        _statsLoading = false;
+      });
+    }
+  }
+
   Future<void> _load() async {
     final api = ref.read(cloudApiProvider);
     unawaited(_loadJobs());
+    unawaited(_loadStats());
     final mix = <_Mix>[];
     for (final t in _mixTypes) {
       final found = await _try(() => api.searchAdvanced({'type': t}, limit: 10));
@@ -102,7 +117,9 @@ class _ManageOverviewState extends ConsumerState<ManageOverview> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final c = context.mam;
-    final total = _mix?.fold<int>(0, (n, r) => n + r.count);
+    final stats = _stats?.stats;
+    final statsOn = _stats != null || _statsLoading;
+    final total = stats?.assets ?? _mix?.fold<int>(0, (n, r) => n + r.count);
     final max = (_mix ?? const []).fold<int>(1, (n, r) => r.count > n ? r.count : n);
     final active = _running?.where((j) => j.state == CloudJobState.active).length;
     final queued = _running?.where((j) => j.state == CloudJobState.pending).length;
@@ -120,7 +137,14 @@ class _ManageOverviewState extends ConsumerState<ManageOverview> {
     void activity() => context.go('/activity');
 
     final kpis = [
-      _Kpi(icon: LucideIcons.layers, label: l10n.pgOvAssets, value: total, loading: _mix == null, onTap: search),
+      _Kpi(
+        icon: LucideIcons.layers,
+        label: l10n.pgOvAssets,
+        value: total,
+        sub: stats == null ? null : l10n.mgFolders(formatCount(stats.folders)),
+        loading: _mix == null && stats == null,
+        onTap: search,
+      ),
       _Kpi(
         icon: LucideIcons.activity,
         label: l10n.pgOvJobsRunning,
@@ -138,6 +162,16 @@ class _ManageOverviewState extends ConsumerState<ManageOverview> {
         loading: _finished == null,
         onTap: activity,
       ),
+      if (statsOn)
+        _Kpi(
+          icon: LucideIcons.database,
+          label: l10n.mgStorageUsed,
+          value: null,
+          display: stats != null ? formatBytes(stats.storageBytes) : (_stats?.preparing ?? false ? l10n.mgPreparing : null),
+          sub: stats == null ? null : l10n.mgFiles(formatCount(stats.storageObjects)),
+          loading: _statsLoading,
+          onTap: () => context.go('/settings/license'),
+        ),
       _Kpi(
         icon: LucideIcons.users,
         label: l10n.pgOvUsers,
@@ -420,12 +454,21 @@ class _ManageOverviewState extends ConsumerState<ManageOverview> {
       ),
     );
 
+    // The web's breakpoints go by the window: 2 → 3 (md) → 6 (xl) figures, panels in two
+    // columns from xl.
+    final width = MediaQuery.sizeOf(context).width;
+    final panels = [
+      library,
+      if (statsOn) ...StatisticsPanels.build(context, _stats?.stats, onActivity: activity),
+      jobs,
+      setupPanel,
+      content,
+    ];
     return LayoutBuilder(
       builder: (context, box) {
-        final cols = box.maxWidth >= 1280 ? 6 : (box.maxWidth >= 768 ? 3 : 2);
-        final kpiWidth = (box.maxWidth - (cols - 1) * 12) / cols;
-        final two = box.maxWidth >= 1280;
-        final panels = [library, jobs, setupPanel, content];
+        final cols = width >= 1280 ? 6 : (width >= 768 ? 3 : 2);
+        final kpiWidth = ((box.maxWidth - (cols - 1) * 12) / cols).floorToDouble();
+        final two = width >= 1280;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -444,7 +487,7 @@ class _ManageOverviewState extends ConsumerState<ManageOverview> {
                     children: [
                       Expanded(child: panels[i]),
                       const SizedBox(width: 16),
-                      Expanded(child: panels[i + 1]),
+                      Expanded(child: i + 1 < panels.length ? panels[i + 1] : const SizedBox.shrink()),
                     ],
                   ),
                 ),
@@ -455,6 +498,278 @@ class _ManageOverviewState extends ConsumerState<ManageOverview> {
         );
       },
     );
+  }
+}
+
+/// What the server counts for the project (the web's `StatisticsPanels`): totals, durations,
+/// the space every kind of file takes, and the live job queue by job type. Until the first
+/// snapshot exists it says it is preparing rather than showing zeros.
+abstract final class StatisticsPanels {
+  static List<Widget> build(BuildContext context, ProjectStatistics? stats, {required VoidCallback onActivity}) {
+    final l10n = context.l10n;
+    final c = context.mam;
+    final at = stats?.calculatedAt;
+    final updated = at == null ? null : l10n.mgUpdated(relativeAge(at));
+    if (stats == null) {
+      return [
+        _Panel(
+          title: l10n.mgTotals,
+          subtitle: l10n.mgPreparing,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Row(
+              children: [
+                const MamSpinner(),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(l10n.mgPreparingBody, style: TextStyle(fontSize: MamType.sm, color: c.fgMuted)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ];
+    }
+    String n(int v) => formatCount(v);
+    final parts = [
+      (l10n.mgOriginals, stats.originalBytes, c.accent),
+      (l10n.mgTranscodes, stats.transcodeBytes, c.typeVideo),
+      (l10n.mgProxies, stats.proxyBytes, c.typeImage),
+      (l10n.mgThumbnails, stats.thumbnailBytes, c.typeAudio),
+      (l10n.mgPendingDeletion, stats.pendingDeletionBytes, c.cued),
+    ];
+    final whole = [stats.storageBytes, parts.fold<int>(0, (t, p) => t + p.$2), 1].reduce((a, b) => a > b ? a : b);
+    final figures = [
+      _Figure(label: l10n.pgOvAssets, value: n(stats.assets)),
+      _Figure(label: l10n.mgFoldersLabel, value: n(stats.folders)),
+      _Figure(label: l10n.mgArchived, value: n(stats.archived)),
+      _Figure(
+        label: l10n.mgVideo,
+        value: formatTotalDuration(stats.videoDuration),
+        detail: l10n.mgFiles(n(stats.videos)),
+      ),
+      _Figure(
+        label: l10n.mgAudio,
+        value: formatTotalDuration(stats.audioDuration),
+        detail: l10n.mgFiles(n(stats.audios)),
+      ),
+      _Figure(label: l10n.mgImages, value: n(stats.images)),
+      _Figure(
+        label: l10n.mgInRecycleBin,
+        value: n(stats.deletedAssets),
+        detail: l10n.mgFolders(n(stats.deletedFolders)),
+        onTap: () => context.go('/recycle-bin'),
+      ),
+    ];
+    final head = TextStyle(fontSize: 10, fontWeight: FontWeight.w500, color: c.fgMuted);
+    Widget cell(int v, [Color? tone]) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Text(
+        n(v),
+        textAlign: TextAlign.end,
+        style: MamType.mono(size: MamType.sm, color: v == 0 ? c.fgFaint : (tone ?? c.fg)),
+      ),
+    );
+    return [
+      _Panel(
+        title: l10n.mgTotals,
+        subtitle: updated,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final cols = MediaQuery.sizeOf(context).width >= 640 ? 3 : 2;
+            final w = ((box.maxWidth - (cols - 1) * 8) / cols).floorToDouble();
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [for (final f in figures) SizedBox(width: w, child: f)],
+            );
+          },
+        ),
+      ),
+      _Panel(
+        title: l10n.mgSpaceUsed,
+        subtitle: updated,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  formatBytes(stats.storageBytes),
+                  style: MamType.mono(size: MamType.xxl, color: c.fg, weight: FontWeight.w600),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  l10n.mgStoredFiles(n(stats.storageObjects)),
+                  style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: Container(
+                height: 10,
+                color: c.surface3,
+                child: Row(
+                  children: [
+                    for (final p in parts)
+                      if (p.$2 > 0) Expanded(flex: (p.$2 / whole * 10000).round(), child: ColoredBox(color: p.$3)),
+                    if (parts.fold<int>(0, (t, p) => t + p.$2) < whole)
+                      Expanded(
+                        flex: ((whole - parts.fold<int>(0, (t, p) => t + p.$2)) / whole * 10000).round(),
+                        child: const SizedBox.shrink(),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            for (final p in parts)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(color: p.$3, shape: BoxShape.circle),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        p.$1,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: MamType.sm, color: c.fg),
+                      ),
+                    ),
+                    Text(formatBytes(p.$2), style: MamType.mono(size: MamType.sm, color: c.fgMuted)),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.mgOriginalsOutputs(n(stats.originalFiles), n(stats.transcodeOutputs)),
+              style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+            ),
+          ],
+        ),
+      ),
+      _Panel(
+        title: l10n.mgByJobType,
+        subtitle: l10n.mgLive,
+        link: l10n.pgOvActivity,
+        onLink: onActivity,
+        child: stats.processing.isEmpty
+            ? Text(l10n.mgNoJobs, style: TextStyle(fontSize: MamType.sm, color: c.fgFaint))
+            : Table(
+                columnWidths: const {0: FlexColumnWidth(2)},
+                defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                children: [
+                  TableRow(
+                    children: [
+                      for (final (i, h) in [
+                        l10n.mgJobType,
+                        l10n.mgWaiting,
+                        l10n.pgOvRunning,
+                        l10n.pgOvDoneLabel,
+                        l10n.pgOvFailedLabel,
+                        l10n.mgCanceled,
+                        l10n.mgFilesDone,
+                      ].indexed)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Text(h.toUpperCase(), textAlign: i == 0 ? TextAlign.start : TextAlign.end, style: head),
+                        ),
+                    ],
+                  ),
+                  for (final p in stats.processing)
+                    TableRow(
+                      decoration: BoxDecoration(
+                        border: Border(top: BorderSide(color: c.line.withValues(alpha: 0.6))),
+                      ),
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Text(
+                            p.jobType is num ? l10n.mgJobTypeN('${p.jobType}') : formatToken('${p.jobType ?? ''}'),
+                            style: TextStyle(fontSize: MamType.sm, color: c.fg),
+                          ),
+                        ),
+                        cell(p.waiting, c.cued),
+                        cell(p.running, c.onair),
+                        cell(p.completed, c.ready),
+                        cell(p.failed, c.danger),
+                        cell(p.canceled),
+                        cell(p.filesDone),
+                      ],
+                    ),
+                ],
+              ),
+      ),
+    ];
+  }
+}
+
+/// "1,234" (the web's `toLocaleString`).
+String formatCount(int v) {
+  final s = v.abs().toString();
+  final out = StringBuffer(v < 0 ? '-' : '');
+  for (var i = 0; i < s.length; i++) {
+    if (i > 0 && (s.length - i) % 3 == 0) out.write(',');
+    out.write(s[i]);
+  }
+  return out.toString();
+}
+
+/// "12 h 5 min", "45 min", "30 s" (the web's `formatTotalDuration`).
+String formatTotalDuration(Duration d) {
+  final ms = d.inMilliseconds;
+  if (ms < 0) return '—';
+  final minutes = (ms / 60000).round();
+  if (minutes == 0 && ms > 0) return '${(ms / 1000).round().clamp(1, 59)} s';
+  final h = minutes ~/ 60;
+  final m = minutes % 60;
+  if (h == 0) return '$m min';
+  return m > 0 ? '${formatCount(h)} h $m min' : '${formatCount(h)} h';
+}
+
+class _Figure extends StatelessWidget {
+  const _Figure({required this.label, required this.value, this.detail, this.onTap});
+
+  final String label;
+  final String value;
+  final String? detail;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mam;
+    final body = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: c.surface2,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: c.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label.toUpperCase(), style: TextStyle(fontSize: 10, color: c.fgMuted)),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: MamType.mono(size: MamType.lg, color: c.fg, weight: FontWeight.w600).copyWith(height: 1.25),
+          ),
+          if (detail != null) Text(detail!, style: TextStyle(fontSize: MamType.xs, color: c.fgFaint)),
+        ],
+      ),
+    );
+    return onTap == null ? body : _Hover(onTap: onTap!, child: body);
   }
 }
 
@@ -497,11 +812,15 @@ class _Kpi extends StatelessWidget {
     this.sub,
     this.loading = false,
     this.danger = false,
+    this.display,
   });
 
   final IconData icon;
   final String label;
   final int? value;
+
+  /// Shown instead of [value] (a size, "Preparing").
+  final String? display;
   final String? sub;
   final bool loading;
   final bool danger;
@@ -544,7 +863,7 @@ class _Kpi extends StatelessWidget {
                 child: loading
                     ? const MamSpinner()
                     : Text(
-                        value == null ? '—' : '$value',
+                        display ?? (value == null ? '—' : formatCount(value!)),
                         style: MamType.mono(
                           size: MamType.xxl,
                           color: danger ? c.danger : c.fg,

@@ -15,11 +15,29 @@ import '../../shared/ui/ui.dart';
 import '../cloud/cloud_account.dart';
 import '../cloud/widgets/cloud_share.dart' show SharedLinksManager;
 import '../cloud/widgets/cloud_publish.dart' show SocialAccountsSection;
+import '../account/connect_ai.dart';
+import '../cloud/cloud_capabilities.dart';
 import '../settings/widgets/settings_frame.dart';
 import 'manage_overview.dart';
 import 'resource_section.dart';
 
-enum ManageSection { overview, users, groups, permissions, metadata, formats, presets, social, shares }
+enum ManageSection {
+  overview,
+  users,
+  groups,
+  permissions,
+  metadata,
+  formats,
+  presets,
+  social,
+  shares,
+  ai;
+
+  /// The web's `?section=` name.
+  String get id => this == presets ? 'transcode' : name;
+
+  static ManageSection? tryParse(String? id) => values.where((s) => s.id == id).firstOrNull;
+}
 
 /// Project administration (the web's `ManagePage`), laid out like a settings app: a grouped
 /// sidebar, one section at a time filling the window, sub-tabs where a section has several
@@ -35,8 +53,28 @@ class ManagePage extends ConsumerStatefulWidget {
 
 class _ManagePageState extends ConsumerState<ManagePage> {
   late var _section = widget.initial;
+  var _fromUrl = false;
 
   CloudApi get _api => ref.read(cloudApiProvider);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The section lives in the address (`/manage?section=users`), as on the web.
+    if (_fromUrl) return;
+    _fromUrl = true;
+    final id = GoRouter.maybeOf(context) == null ? null : GoRouterState.of(context).uri.queryParameters['section'];
+    final s = ManageSection.tryParse(id);
+    if (s != null) _section = s;
+  }
+
+  void _open(ManageSection s) {
+    setState(() => _section = s);
+    final router = GoRouter.maybeOf(context);
+    if (router != null && GoRouterState.of(context).uri.path == '/manage') {
+      router.go(s == ManageSection.overview ? '/manage' : '/manage?section=${s.id}');
+    }
+  }
 
   List<FrameSection<ManageSection>> _sections(BuildContext context) {
     final l10n = context.l10n;
@@ -103,6 +141,15 @@ class _ManagePageState extends ConsumerState<ManagePage> {
         icon: LucideIcons.link2,
         description: l10n.pgMgSharesDesc,
       ),
+      // Only where the server issues personal tokens for AI tools.
+      if (ref.watch(apiTokensAvailableProvider))
+        FrameSection(
+          id: ManageSection.ai,
+          group: l10n.mgIntegrations,
+          label: l10n.mgAi,
+          icon: LucideIcons.bot,
+          description: l10n.mgAiDesc,
+        ),
     ];
   }
 
@@ -123,12 +170,19 @@ class _ManagePageState extends ConsumerState<ManagePage> {
         ),
       );
     }
-    final scroll =
-        _section == ManageSection.overview || _section == ManageSection.social || _section == ManageSection.shares;
+    final sections = _sections(context);
+    if (!sections.any((s) => s.id == _section)) _section = ManageSection.overview;
+    final scroll = const {
+      ManageSection.overview,
+      ManageSection.social,
+      ManageSection.shares,
+      ManageSection.ai,
+    }.contains(_section);
+    final phone = MediaQuery.sizeOf(context).width < 768;
     final body = KeyedSubtree(
       key: ValueKey(_section),
       child: switch (_section) {
-        ManageSection.overview => ManageOverview(onOpen: (s) => setState(() => _section = s)),
+        ManageSection.overview => ManageOverview(onOpen: _open),
         ManageSection.users => ResourceSection(config: _users(context)),
         ManageSection.groups => ResourceSection(config: _groups(context)),
         ManageSection.permissions => const _PermissionsSection(),
@@ -142,18 +196,25 @@ class _ManagePageState extends ConsumerState<ManagePage> {
         ManageSection.formats => ResourceSection(config: _formats(context)),
         ManageSection.presets => ResourceSection(config: _presets(context)),
         ManageSection.social => const SocialAccountsSection(),
-        ManageSection.shares => const SharedLinksManager(),
+        ManageSection.shares => const Padding(padding: EdgeInsets.all(16), child: SharedLinksManager()),
+        ManageSection.ai => Align(
+          alignment: AlignmentDirectional.topStart,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 768),
+            child: const Padding(padding: EdgeInsets.all(16), child: ConnectAi()),
+          ),
+        ),
       },
     );
     return SectionFrame<ManageSection>(
       title: l10n.pgManageProject,
       titleIcon: LucideIcons.shieldCheck,
       subtitle: account.project?.name,
-      sections: _sections(context),
+      sections: sections,
       selected: _section,
-      onSelect: (s) => setState(() => _section = s),
+      onSelect: _open,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(phone ? 12 : 16),
         child: scroll
             ? SingleChildScrollView(
                 child: Align(
