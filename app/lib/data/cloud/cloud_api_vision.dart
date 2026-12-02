@@ -522,3 +522,115 @@ AssetJobState assetJobState({bool? active, Object? complateTime, String? result,
   if (_isTime(complateTime)) return AssetJobState.completed;
   return AssetJobState.pending;
 }
+
+// ---- the files of an asset and their streams ----------------------------------------------------
+
+/// Every file of an asset (`Asset/getAssetFileList`): its own file and its collection parts,
+/// each with its `mediaStreamList` (as the web's `getAssetFiles`).
+extension CloudAssetFilesApi on CloudApi {
+  Future<List<AssetFileStreams>> assetFiles(int assetId) async => [
+    for (final f in asJsonList(await client.get('Asset/getAssetFileList', query: {'id_asset': assetId})))
+      AssetFileStreams.fromJson(asJsonMap(f)),
+  ];
+}
+
+/// One stream of an original file (the web's `MediaStream`): technical metadata only.
+class MediaStreamInfo {
+  const MediaStreamInfo({
+    required this.type,
+    this.id,
+    this.fileId,
+    this.index = 0,
+    this.format,
+    this.codec,
+    this.aspect,
+    this.fps,
+    this.bitrate,
+    this.width,
+    this.height,
+    this.audioChannels,
+    this.language,
+  });
+
+  factory MediaStreamInfo.fromJson(JsonMap j) {
+    double? n(Object? v) => v is num && v.isFinite && v > 0 ? v.toDouble() : null;
+    String? s(Object? v) => v is String && v.trim().isNotEmpty ? v.trim() : null;
+    return MediaStreamInfo(
+      type: j['stream_type'] as String,
+      id: (j['id_media_stream'] as num?)?.toInt(),
+      fileId: (j['id_file'] as num?)?.toInt(),
+      index: asIntOr(j['stream_index'], 0),
+      format: s(j['format']),
+      codec: s(j['codec']),
+      aspect: s(j['aspect']),
+      fps: n(j['fps']),
+      bitrate: n(j['bitrate'])?.round(),
+      width: n(j['width'])?.round(),
+      height: n(j['height'])?.round(),
+      audioChannels: n(j['audio_channels'])?.round(),
+      language: s(j['language']),
+    );
+  }
+
+  /// "video", "audio", "image", "text" (subtitles); others may follow.
+  final String type;
+  final int? id;
+  final int? fileId;
+  final int index;
+  final String? format;
+  final String? codec;
+  final String? aspect;
+  final double? fps;
+
+  /// Bits a second (the asset's own `bitrate` is kb/s).
+  final int? bitrate;
+  final int? width;
+  final int? height;
+  final int? audioChannels;
+  final String? language;
+
+  /// The server's list as it came; null when it sent none (older servers).
+  static List<MediaStreamInfo>? listOf(Object? list) => list is List
+      ? [
+          for (final s in list)
+            if (s is Map && s['stream_type'] is String) MediaStreamInfo.fromJson(asJsonMap(s)),
+        ]
+      : null;
+}
+
+/// A file of an asset with its streams (null: the server does not report streams).
+class AssetFileStreams {
+  const AssetFileStreams({required this.key, required this.name, required this.streams});
+
+  factory AssetFileStreams.fromJson(JsonMap j) => AssetFileStreams(
+    key: '${j['id_file'] ?? 'asset-${j['id_asset']}'}',
+    name: '${j['name'] ?? ''}',
+    streams: MediaStreamInfo.listOf(j['mediaStreamList']),
+  );
+
+  /// The file the streams belong to.
+  final String key;
+  final String name;
+  final List<MediaStreamInfo>? streams;
+}
+
+/// The streams to show for an asset, one group per file (the web's `streamGroups`): the file
+/// list gives each collection part its own; without it (loading, an older server) the asset's
+/// own `mediaStreamList` ([asset] is its record as it came). Empty when nothing reports streams,
+/// or when a document, file or folder has none (it never will).
+List<AssetFileStreams> streamGroups(JsonMap asset, List<AssetFileStreams>? files) {
+  final groups = <AssetFileStreams>[];
+  final reported = [...?files?.where((f) => f.streams != null)];
+  if (reported.isNotEmpty) {
+    final seen = <String>{};
+    for (final f in reported) {
+      if (seen.add(f.key)) groups.add(f);
+    }
+  } else {
+    final own = MediaStreamInfo.listOf(asset['mediaStreamList']);
+    if (own != null) groups.add(AssetFileStreams.fromJson(asset));
+  }
+  const noStreams = {'Document', 'File', 'Bin'};
+  if (noStreams.contains(asset['type']) && groups.every((g) => g.streams?.isEmpty ?? true)) return const [];
+  return groups;
+}

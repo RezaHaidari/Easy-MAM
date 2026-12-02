@@ -1,0 +1,226 @@
+{
+  "assetPanelOutAfterIn": "The out point must be after the in point",
+  "assetPanelCouldNotSave": "Could not save",
+  "assetPanelRenamedTo": "Renamed to “{name}”",
+  "@assetPanelRenamedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelDeletedNamed": "Deleted “{name}”",
+  "@assetPanelDeletedNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelDeleteNMarkers": "Delete {n} markers?",
+  "@assetPanelDeleteNMarkers": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPanelDeleteNMarkersLabel": "Delete {n} markers",
+  "@assetPanelDeleteNMarkersLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPanelNDeleted": "{n} deleted",
+  "@assetPanelNDeleted": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPanelNNotDeleted": "{n} of {total} were not deleted",
+  "@assetPanelNNotDeleted": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPanelNoMetadataFields": "No metadata fields",
+  "assetPanelNoMetadataFieldsBody": "An administrator can add metadata groups to this project.",
+  "assetPanelTheMetadata": "the metadata",
+  "assetPanelCouldNotSaveMetadata": "Could not save metadata",
+  "assetPanelChangesStillHere": "Your changes are still here. {reason}",
+  "@assetPanelChangesStillHere": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelNothingToAdd": "Nothing to add",
+  "assetPanelTagRule": "Tags need at least 2 characters and can't repeat an existing tag.",
+  "assetPanelAddTagsHint": "Add tags, separated by commas",
+  "assetPanelNewTags": "New tags",
+  "assetPanelTagTooShort": "Tags need at least 2 characters",
+  "assetPanelSaveTag": "Save tag",
+  "assetPanelShowAllWithTag": "Show all with this tag",
+  "assetPanelCouldNotAddTag": "Could not add “{tag}”",
+  "@assetPanelCouldNotAddTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelSkippedTags": "Skipped {tags}",
+  "@assetPanelSkippedTags": {
+    "placeholders": {
+      "tags": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelTagChanged": "Tag changed to “{to}”",
+  "@assetPanelTagChanged": {
+    "placeholders": {
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelTagMerged": "“{from}” merged into “{to}”",
+  "@assetPanelTagMerged": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelCouldNotChangeTag": "Could not change “{tag}”",
+  "@assetPanelCouldNotChangeTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelCouldNotRemoveTag": "Could not remove “{tag}”",
+  "@assetPanelCouldNotRemoveTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelEditTag": "Edit tag {tag}",
+  "@assetPanelEditTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelRemoveTag": "Remove tag {tag}",
+  "@assetPanelRemoveTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelNewNameForTag": "New name for tag {tag}",
+  "@assetPanelNewNameForTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelTheCaptions": "the captions",
+  "assetPanelNoCaptions": "No captions yet",
+  "assetPanelNoCaptionsBody": "Add a Closed Caption or subtitle file above to read its lines here, in sync with the video.",
+  "assetPanelPlayThisLine": "Play this line",
+  "assetPanelCaptionTrack": "Caption track",
+  "assetPanelTrackN": "Track {id}",
+  "@assetPanelTrackN": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelNLines": "{n} lines",
+  "@assetPanelNLines": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPanelTheCollection": "the collection",
+  "assetPanelLanguage": "Language",
+  "assetPanelRelation": "Relation",
+  "assetPanelPartOfAsset": "Part of asset",
+  "assetPanelRelated": "Related",
+  "assetPanelPart": "Part",
+  "assetPanelConvertToSubtitle": "Convert to subtitle",
+  "assetPanelMakeClosedCaption": "Make this the Closed Caption",
+  "assetPanelCouldNotConvert": "Could not convert",
+  "assetPanelNowSubtitle": "“{name}” is now a subtitle",
+  "@assetPanelNowSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelNowClosedCaption": "“{name}” is now the Closed Caption",
+  "@assetPanelNowClosedCaption": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelCollectionProperties": "Collection properties",
+  "assetPanelRemoveFromCollection": "Remove from collection",
+  "assetPanelRemoveFromCollectionTitle": "Remove “{name}” from the collection?",
+  "@assetPanelRemoveFromCollectionTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelToRecycleBin": "The files move to the recycle bin.",
+  "assetPanelRemovedFromCollection": "Removed from the collection",
+  "assetPanelCouldNotRemove": "Could not remove",
+  "assetPanelNoLinkedFiles": "No linked files",
+  "assetPanelNoLinkedFilesEdit": "Add a Closed Caption or other files to this asset's collection.",
+  "assetPanelNoLinkedFilesView": "Caption files and other files attached to this asset are listed here.",
+  "assetPanelRelatedToAsset": "Related to the asset",
+  "assetPanelPartOfTheAsset": "Part of the asset",
+  "assetPanelPartNumber": "Part number",
+  "assetPanelPartNumberHint": "Order of parts when the asset is split across files.",
+  "assetPanelLanguageHint": "ISO code, e.g. en, fa, tr.",
+  "assetPanelDownloadFailed": "Download failed",
+  "assetPanelClosedCaptionExists": "This collection already has a Closed Caption. Convert it to a subtitle before adding another.",
+  "assetPanelTheVersions": "the versions",
+  "assetPanelOpenThisVersion": "Open this version",
+  "assetPanelOnlyOneVersion": "Only one version",
+  "assetPanelOnlyOneVersionBody": "Re-uploading a file over this asset creates a new version.",
+  "assetPanelQc": "QC",
+  "assetPanelStreams": "Streams",
+  "assetPanelNoStreamDetails": "No stream details yet. They appear once the file has been analysed.",
+  "assetPanelStream": "Stream"
+}
