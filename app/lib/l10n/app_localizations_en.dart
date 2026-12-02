@@ -10076,4 +10076,1053 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pgThumbnail => 'Thumbnail';
+
+  @override
+  String get cshA4Landscape => 'A4 landscape';
+
+  @override
+  String get cshA4Portrait => 'A4 portrait';
+
+  @override
+  String get cshBack => 'Back';
+
+  @override
+  String get cshCouldNotPrint => 'Could not make the PDF';
+
+  @override
+  String get cshDateAdded => 'Date added';
+
+  @override
+  String get cshDescription => 'Description';
+
+  @override
+  String get cshDuration => 'Duration';
+
+  @override
+  String get cshFrameSize => 'Frame size and file';
+
+  @override
+  String cshItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count items', one: '1 items');
+    return '$_temp0';
+  }
+
+  @override
+  String get cshLetterLandscape => 'Letter landscape';
+
+  @override
+  String get cshLetterPortrait => 'Letter portrait';
+
+  @override
+  String get cshName => 'Name';
+
+  @override
+  String get cshNothingToPrint => 'Nothing to print';
+
+  @override
+  String get cshNothingToPrintBody =>
+      'Open a contact sheet from a selection (its More menu), from the results, or from a folder\'s menu.';
+
+  @override
+  String cshOnlyFirst(int n) {
+    return 'Only the first $n items are on the sheet.';
+  }
+
+  @override
+  String get cshPaper => 'Paper';
+
+  @override
+  String cshPerRow(int n) {
+    return '$n per row';
+  }
+
+  @override
+  String get cshPrint => 'Print or save as PDF';
+
+  @override
+  String get cshRating => 'Rating';
+
+  @override
+  String get cshReadingTags => 'Reading tags…';
+
+  @override
+  String get cshSelection => 'Selection';
+
+  @override
+  String get cshShow => 'Show';
+
+  @override
+  String get cshTags => 'Tags';
+
+  @override
+  String get cshTitle => 'Contact sheet';
+
+  @override
+  String get dupAdded => 'Added';
+
+  @override
+  String get dupAlmostIdentical => 'Almost identical';
+
+  @override
+  String dupChecked(int n) {
+    return 'Checked $n files.';
+  }
+
+  @override
+  String get dupChoose => 'Choose';
+
+  @override
+  String get dupChooseKeep => 'Choose the one to keep.';
+
+  @override
+  String get dupCollection => 'Collection';
+
+  @override
+  String get dupCompare => 'Compare';
+
+  @override
+  String dupComparing(int done, int total) {
+    return 'Comparing $done of $total…';
+  }
+
+  @override
+  String dupCopiesAlike(int n, int p) {
+    return '$n copies · $p% alike';
+  }
+
+  @override
+  String get dupCouldNotMove => 'Could not move them to the recycle bin';
+
+  @override
+  String get dupDuration => 'Duration';
+
+  @override
+  String dupFailed(int n) {
+    return '$n could not be checked.';
+  }
+
+  @override
+  String get dupFile => 'File';
+
+  @override
+  String get dupFind => 'Find duplicates';
+
+  @override
+  String get dupFindIn => 'Find duplicates in';
+
+  @override
+  String get dupFolder => 'Folder';
+
+  @override
+  String get dupGroups => 'Groups of duplicates';
+
+  @override
+  String dupGroupsSoFar(int n) {
+    return '$n groups so far';
+  }
+
+  @override
+  String get dupHowSimilar => 'How similar';
+
+  @override
+  String dupIntroBoth(int n) {
+    return 'Video and audio are compared by their fingerprints, photos by how they look. Choose a folder, or scan the newest $n files of the library.';
+  }
+
+  @override
+  String dupIntroFingerprint(int n) {
+    return 'Video and audio are compared by their fingerprints (photos can\'t be compared on this server). Choose a folder, or scan the newest $n files.';
+  }
+
+  @override
+  String get dupIntroTitle => 'Find files that look the same';
+
+  @override
+  String dupIntroVisual(int n) {
+    return 'Photos are compared by how they look (video can\'t be compared on this server). Choose a folder, or scan the newest $n files.';
+  }
+
+  @override
+  String get dupKeep => 'Keep';
+
+  @override
+  String get dupKeepBinOther => 'Keep the chosen one, bin the other';
+
+  @override
+  String dupKeepBinOthers(int n) {
+    return 'Keep the chosen one, bin $n others';
+  }
+
+  @override
+  String dupKeepStays(String keep) {
+    return '“$keep” stays. You can restore the others from the recycle bin.';
+  }
+
+  @override
+  String get dupListing => 'Listing files…';
+
+  @override
+  String get dupLookIn => 'Look in';
+
+  @override
+  String get dupLookInWholeLibrary => 'Look in the whole library';
+
+  @override
+  String dupLookTheSame(int n) {
+    return '$n files look the same';
+  }
+
+  @override
+  String get dupLooking => 'Looking for look-alikes…';
+
+  @override
+  String get dupLookingBody => 'Groups appear here as they are found.';
+
+  @override
+  String get dupMarkedNot => 'Marked as not duplicates';
+
+  @override
+  String get dupMarkedNotBody => 'They will not be suggested again on this device.';
+
+  @override
+  String dupMoveMany(int n) {
+    return 'Move $n copies to the recycle bin?';
+  }
+
+  @override
+  String dupMoveOne(String name) {
+    return 'Move “$name” to the recycle bin?';
+  }
+
+  @override
+  String get dupMoveToBin => 'Move to recycle bin';
+
+  @override
+  String dupMovedMany(int n) {
+    return 'Moved $n copies to the recycle bin';
+  }
+
+  @override
+  String dupMovedOne(String name) {
+    return 'Moved “$name” to the recycle bin';
+  }
+
+  @override
+  String get dupNoneFound => 'No duplicates found';
+
+  @override
+  String dupNoneFoundBody(String level) {
+    return 'Nothing in this scan is $level to another file. Try a looser setting or another folder.';
+  }
+
+  @override
+  String get dupNotAvailable => 'Duplicate search is not available';
+
+  @override
+  String get dupNotAvailableBody =>
+      'This server compares neither fingerprints nor pictures, so look-alike files cannot be found.';
+
+  @override
+  String get dupNotDuplicates => 'Not duplicates';
+
+  @override
+  String dupOnlyNewest(String all, int n) {
+    return 'Only the newest $n of $all were included.';
+  }
+
+  @override
+  String dupOpen(String name) {
+    return 'Open $name';
+  }
+
+  @override
+  String get dupPhotos => 'Photos';
+
+  @override
+  String get dupScanAgain => 'Scan again';
+
+  @override
+  String get dupScanStopped => 'The scan stopped';
+
+  @override
+  String get dupSimilar => 'Similar';
+
+  @override
+  String get dupSize => 'Size';
+
+  @override
+  String get dupSkip => 'Skip';
+
+  @override
+  String dupSkipped(int n) {
+    return '$n could not be compared (documents, or no fingerprint yet).';
+  }
+
+  @override
+  String get dupStop => 'Stop';
+
+  @override
+  String get dupStopped => 'Stopped.';
+
+  @override
+  String get dupSuggested => 'Suggested';
+
+  @override
+  String get dupSuggestedWhy => 'Suggested: the largest and earliest copy';
+
+  @override
+  String get dupVerySimilar => 'Very similar';
+
+  @override
+  String get dupVideoAudio => 'Video & audio';
+
+  @override
+  String get dupWholeLibrary => 'The whole library';
+
+  @override
+  String iedAsNewIn(String folder) {
+    return 'As a new picture in “$folder”';
+  }
+
+  @override
+  String get iedBlackWhite => 'Black and white';
+
+  @override
+  String get iedBrightness => 'Brightness';
+
+  @override
+  String get iedCannotAdd => 'You cannot add files to this folder.';
+
+  @override
+  String get iedContrast => 'Contrast';
+
+  @override
+  String get iedCopyInfo => 'Copy tags and metadata';
+
+  @override
+  String iedCouldNotOpen(String why) {
+    return 'The original file could not be opened here: $why';
+  }
+
+  @override
+  String get iedCouldNotSave => 'Could not save the edited picture';
+
+  @override
+  String get iedCrop => 'Crop';
+
+  @override
+  String get iedCropFrame => 'Crop frame';
+
+  @override
+  String get iedCropHint => 'Drag the frame or its corners. Arrow keys move it.';
+
+  @override
+  String iedCropValue(int h, int w) {
+    return '$w% by $h% of the picture';
+  }
+
+  @override
+  String get iedEditPreview => 'Edit the preview copy instead (lower resolution)';
+
+  @override
+  String get iedEditedPicture => 'Edited picture';
+
+  @override
+  String get iedFlip => 'Flip';
+
+  @override
+  String get iedFree => 'Free';
+
+  @override
+  String get iedHoldToCompare => 'Hold to compare';
+
+  @override
+  String get iedHoldToCompareHint => 'Hold to see the original (or hold \\)';
+
+  @override
+  String get iedInCollection => 'In this picture\'s collection';
+
+  @override
+  String iedInfoCopied(String name) {
+    return 'Tags and metadata copied to “$name”';
+  }
+
+  @override
+  String get iedInfoNotCopied => 'It did not appear in the library in time, so its tags and metadata were not copied.';
+
+  @override
+  String get iedKeys => 'Keys';
+
+  @override
+  String get iedKeysHint => 'R / Shift+R turn · H mirror · V flip · C crop to original shape · hold \\ to compare';
+
+  @override
+  String get iedLeft => 'Left';
+
+  @override
+  String get iedLightColour => 'Light and colour';
+
+  @override
+  String get iedMirror => 'Mirror';
+
+  @override
+  String get iedOriginal => 'Original';
+
+  @override
+  String get iedOriginalStays => 'The original stays as it is. Location data (EXIF) is not kept in the copy.';
+
+  @override
+  String get iedPreviewWarning => 'Editing the preview copy: the saved picture has its lower resolution.';
+
+  @override
+  String get iedReset => 'Reset';
+
+  @override
+  String get iedRight => 'Right';
+
+  @override
+  String get iedRotateMirror => 'Rotate and mirror';
+
+  @override
+  String get iedSameFolder => 'the same folder';
+
+  @override
+  String get iedSaturation => 'Saturation';
+
+  @override
+  String get iedSave => 'Save';
+
+  @override
+  String get iedSaveCopy => 'Save copy';
+
+  @override
+  String get iedSaved => 'The edited copy is saved';
+
+  @override
+  String get iedSavedInfoFailed => 'The edited copy is saved, but its tags and metadata could not be copied';
+
+  @override
+  String iedSaving(String name) {
+    return 'Saving “$name”';
+  }
+
+  @override
+  String get iedSavingCollection => 'Added to the original\'s collection; the original is unchanged.';
+
+  @override
+  String get iedSavingCopy => 'A new picture next to the original; the original is unchanged.';
+
+  @override
+  String iedTitle(String name) {
+    return 'Edit “$name”';
+  }
+
+  @override
+  String get iedTools => 'Edit tools';
+
+  @override
+  String get pplAClip => 'a clip';
+
+  @override
+  String pplAddTo(int n, String name) {
+    return 'Add $n to $name';
+  }
+
+  @override
+  String pplAddedTo(String name) {
+    return 'Added to $name';
+  }
+
+  @override
+  String get pplAllFaces => 'All faces';
+
+  @override
+  String pplAllOn(String name) {
+    return 'All appearances are now on $name.';
+  }
+
+  @override
+  String get pplAnalyseMedia => 'Analyse media';
+
+  @override
+  String get pplAnalyseThenRest => 'Analyse them, then select the rest.';
+
+  @override
+  String get pplAnalyseToFind => 'Analyse media to find the people in it.';
+
+  @override
+  String pplAnalysing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Analysing $count media',
+      one: 'Analysing 1 media',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pplAppearanceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count appearances', one: '1 appearance');
+    return '$_temp0';
+  }
+
+  @override
+  String get pplAppearances => 'Appearances';
+
+  @override
+  String pplAtMostFaces(int n) {
+    return 'At most $n faces at a time';
+  }
+
+  @override
+  String pplAtMostMedia(int n) {
+    return 'At most $n media at a time';
+  }
+
+  @override
+  String get pplBalanced => 'Balanced';
+
+  @override
+  String get pplBalancedHint => 'The recommended balance';
+
+  @override
+  String get pplClear => 'Clear';
+
+  @override
+  String get pplCloseMatch => 'Close match';
+
+  @override
+  String get pplConfirmed => 'Confirmed';
+
+  @override
+  String get pplCouldNotAdd => 'Could not add them';
+
+  @override
+  String get pplCouldNotJoin => 'Could not join them';
+
+  @override
+  String get pplCouldNotRetry => 'Could not retry';
+
+  @override
+  String get pplCouldNotSave => 'Could not save';
+
+  @override
+  String get pplCouldNotSaveName => 'Could not save the name';
+
+  @override
+  String get pplCouldNotSelect => 'Could not select them';
+
+  @override
+  String get pplDropPhoto => 'Drop a photo to find the people in it';
+
+  @override
+  String get pplDropPhotoHint => 'Drop a JPEG, PNG or WebP photo to search with it';
+
+  @override
+  String get pplErrAlreadyAssigned =>
+      'Some of these faces are already on another person. Take them off there first (Not this person), or merge the two people.';
+
+  @override
+  String get pplErrAlreadyCompleted => 'This media was already analysed.';
+
+  @override
+  String get pplErrFaceDisabled => 'Face recognition is off for this project.';
+
+  @override
+  String get pplErrJobExists => 'This media is already being analysed.';
+
+  @override
+  String get pplErrNotFailed => 'Only a failed analysis can be retried.';
+
+  @override
+  String get pplErrQueryExpired => 'This photo search expired. Upload the photo again.';
+
+  @override
+  String get pplErrQueryNotReady => 'The photo is still being read. Try again in a moment.';
+
+  @override
+  String get pplErrQueueUnavailable => 'Analysis is not available right now. Try again later.';
+
+  @override
+  String get pplErrRejectionConflict =>
+      'Someone said earlier that some of these faces are not this person. Assign them one by one to override that.';
+
+  @override
+  String get pplEveryone => 'Everyone';
+
+  @override
+  String get pplEveryoneIdentified => 'Everyone is identified';
+
+  @override
+  String pplFaceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count faces', one: '1 face');
+    return '$_temp0';
+  }
+
+  @override
+  String pplFaceIn(String media, String tc) {
+    return 'Face in $media at $tc';
+  }
+
+  @override
+  String get pplFaceProgress => 'Face analysis progress';
+
+  @override
+  String pplFacesIn(String name) {
+    return 'Faces in $name';
+  }
+
+  @override
+  String get pplFacesLikeTheirs => 'Faces that look like them';
+
+  @override
+  String get pplFacesLikeThis => 'Faces like this one';
+
+  @override
+  String get pplFacesToIdentify => 'Faces to identify';
+
+  @override
+  String get pplFilterByMedia => 'Filter by media name';
+
+  @override
+  String get pplFindInArchive => 'Find in archive';
+
+  @override
+  String get pplFindLookalikes => 'Find faces that look like them';
+
+  @override
+  String get pplFindMedia => 'Find media by name';
+
+  @override
+  String get pplFindPeople => 'Find people';
+
+  @override
+  String get pplFindPerson => 'Find a person';
+
+  @override
+  String pplFindingFaces(int p) {
+    return 'Finding faces… $p%';
+  }
+
+  @override
+  String get pplFindingFacesFailed => 'Finding faces did not finish.';
+
+  @override
+  String pplFirstSelected(int n) {
+    return 'The first $n were selected';
+  }
+
+  @override
+  String get pplIntro => 'Found on screen across the archive. Name someone once and every clip with them can be found.';
+
+  @override
+  String get pplJoin => 'Join';
+
+  @override
+  String get pplJoined => 'Joined';
+
+  @override
+  String get pplLookMoreLoosely => 'Look more loosely';
+
+  @override
+  String get pplLooksLike => 'Looks like';
+
+  @override
+  String get pplLoose => 'Loose';
+
+  @override
+  String get pplLooseHint => 'More matches, more mistakes';
+
+  @override
+  String get pplMatching => 'Matching';
+
+  @override
+  String get pplMaybeAlsoThem => 'Maybe also them';
+
+  @override
+  String get pplMedia => 'Media';
+
+  @override
+  String pplMediaCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count media', one: '1 media');
+    return '$_temp0';
+  }
+
+  @override
+  String pplMediaId(int id) {
+    return 'Media $id';
+  }
+
+  @override
+  String pplMergeDescription(String name) {
+    return 'Every appearance of $name moves to the person you choose, who keeps their name and picture.';
+  }
+
+  @override
+  String get pplName => 'Name';
+
+  @override
+  String get pplNameShowsEverywhere => 'The name shows everywhere this person appears.';
+
+  @override
+  String pplNameThem(String name) {
+    return 'Name them “$name”';
+  }
+
+  @override
+  String pplNamed(String name) {
+    return 'Named $name';
+  }
+
+  @override
+  String get pplNewFacesAppear => 'New faces appear here after media is analysed.';
+
+  @override
+  String pplNewPerson(String name) {
+    return 'New person “$name”';
+  }
+
+  @override
+  String get pplNextPage => 'Next page';
+
+  @override
+  String get pplNoAppearances => 'No appearances';
+
+  @override
+  String pplNoFacesInMedia(String name) {
+    return 'No faces to identify in media named “$name”';
+  }
+
+  @override
+  String get pplNoFacesYouCanSee => 'This person has no faces you can see.';
+
+  @override
+  String pplNoMediaMatches(String q) {
+    return 'No media matches “$q”';
+  }
+
+  @override
+  String get pplNoMediaToAnalyse => 'No media to analyse';
+
+  @override
+  String get pplNoOtherFaces => 'No other faces like theirs';
+
+  @override
+  String pplNobodyMatches(String q) {
+    return 'Nobody matches “$q”';
+  }
+
+  @override
+  String get pplNobodyMatchesPlain => 'Nobody matches';
+
+  @override
+  String get pplNobodyYet => 'Nobody found yet';
+
+  @override
+  String get pplNotAvailable => 'Face recognition is not available in this project';
+
+  @override
+  String get pplNotAvailableBody =>
+      'Ask your administrator to turn it on. Once it is, people found in your media appear here.';
+
+  @override
+  String get pplNotNamedYet => 'Not named yet';
+
+  @override
+  String get pplNotThem => 'Not them';
+
+  @override
+  String get pplNothingAnalysed => 'Nothing analysed yet.';
+
+  @override
+  String get pplNothingStarted => 'Nothing was started';
+
+  @override
+  String pplOpenName(String name) {
+    return 'Open $name';
+  }
+
+  @override
+  String pplPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count people', one: '1 person');
+    return '$_temp0';
+  }
+
+  @override
+  String get pplPickTheOnes =>
+      'Pick the ones that are them. Faces already on another person need “Not this person” there first.';
+
+  @override
+  String get pplPickThenSay => 'Pick the faces of one person, then say who it is.';
+
+  @override
+  String get pplPictureChanged => 'Picture changed';
+
+  @override
+  String get pplPlayFromHere => 'Play from here';
+
+  @override
+  String get pplPossibleMatch => 'Possible match';
+
+  @override
+  String get pplPreviousPage => 'Previous page';
+
+  @override
+  String get pplProgressBelow => 'Progress shows below.';
+
+  @override
+  String get pplRecentAnalysis => 'Recent analysis';
+
+  @override
+  String pplRemovedFrom(String name) {
+    return 'Removed from $name';
+  }
+
+  @override
+  String get pplRename => 'Rename';
+
+  @override
+  String get pplRenameMessage =>
+      'The name shows everywhere this person appears. Two people with the same name stay two people: use “Same person as” to join them.';
+
+  @override
+  String get pplRenamePerson => 'Rename person';
+
+  @override
+  String get pplSameName => 'another file, same name';
+
+  @override
+  String get pplSameNameHint => 'Another file has the same name';
+
+  @override
+  String get pplSamePersonAs => 'Same person as';
+
+  @override
+  String get pplSave => 'Save';
+
+  @override
+  String get pplSaveName => 'Save name';
+
+  @override
+  String get pplSearchWithPhoto => 'Search with a photo';
+
+  @override
+  String get pplSearchWithPhotoHint => 'Find every clip with the people in a photo';
+
+  @override
+  String get pplSelectAllFromMedia => 'Select all from this media';
+
+  @override
+  String get pplSelectAllNotAnalysed => 'Select all not analysed';
+
+  @override
+  String get pplSelectAllNotAnalysedHere => 'Select all not analysed in these results';
+
+  @override
+  String get pplSelectAllShown => 'Select all shown';
+
+  @override
+  String get pplSelectFacesFirst => 'Select faces first';
+
+  @override
+  String pplSelectName(String name) {
+    return 'Select $name';
+  }
+
+  @override
+  String pplSelected(int n) {
+    return '$n selected';
+  }
+
+  @override
+  String get pplShowSimilar => 'Show similar';
+
+  @override
+  String get pplShownEverywhere => 'Shown everywhere they appear.';
+
+  @override
+  String get pplStateDone => 'Done';
+
+  @override
+  String get pplStateFailed => 'Failed';
+
+  @override
+  String get pplStateNone => 'Not analysed';
+
+  @override
+  String get pplStateRunning => 'Running';
+
+  @override
+  String get pplStateWaiting => 'Waiting';
+
+  @override
+  String get pplStrict => 'Strict';
+
+  @override
+  String get pplStrictHint => 'Fewer, surer matches';
+
+  @override
+  String get pplTheMostAtOnce => 'the most at once';
+
+  @override
+  String pplTheseFacesAre(String name) {
+    return 'These faces are $name';
+  }
+
+  @override
+  String get pplToIdentify => 'To identify';
+
+  @override
+  String get pplTryAnotherName => 'Try another name, or clear the filter.';
+
+  @override
+  String get pplTryPartOfName => 'Try part of the name.';
+
+  @override
+  String get pplTryingAgain => 'Trying again';
+
+  @override
+  String get pplUnknownPerson => 'Unknown person';
+
+  @override
+  String get pplUntitledMedia => 'Untitled media';
+
+  @override
+  String get pplUseAsPicture => 'Use as picture';
+
+  @override
+  String pplVideoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count videos', one: '1 video');
+    return '$_temp0';
+  }
+
+  @override
+  String get pplViews => 'People views';
+
+  @override
+  String get pplWaitingToFindFaces => 'Waiting to find faces…';
+
+  @override
+  String get pplWhatFacesToIdentify => 'the faces to identify';
+
+  @override
+  String get pplWhatJobs => 'the analysis jobs';
+
+  @override
+  String get pplWhatLookalikes => 'faces like theirs';
+
+  @override
+  String get pplWhatMedia => 'the media';
+
+  @override
+  String get pplWhatPeople => 'the people';
+
+  @override
+  String get pplWhatThisPerson => 'this person';
+
+  @override
+  String get pplWhoIsThis => 'Who is this?';
+
+  @override
+  String get pplYesThisIsThem => 'Yes, this is them';
+
+  @override
+  String get tmlAll => 'All';
+
+  @override
+  String get tmlAudio => 'Audio';
+
+  @override
+  String get tmlBackToToday => 'Back to today';
+
+  @override
+  String get tmlByDateAdded => 'By date added';
+
+  @override
+  String get tmlByDateAddedHint => 'Files are placed on the day they were added to the library.';
+
+  @override
+  String get tmlDays => 'Days';
+
+  @override
+  String get tmlDaysHint => 'A heading for every day';
+
+  @override
+  String get tmlDocuments => 'Documents';
+
+  @override
+  String tmlFromMonthBack(String month) {
+    return 'From $month back';
+  }
+
+  @override
+  String get tmlImages => 'Images';
+
+  @override
+  String tmlInFolder(String folder) {
+    return 'In $folder';
+  }
+
+  @override
+  String tmlItems(String num) {
+    return '$num items';
+  }
+
+  @override
+  String get tmlJumpToDate => 'Jump to a date';
+
+  @override
+  String get tmlMediaType => 'Media type';
+
+  @override
+  String tmlMonthItems(String month, String num) {
+    return '$month · $num items';
+  }
+
+  @override
+  String get tmlMonths => 'Months';
+
+  @override
+  String get tmlMonthsHint => 'A heading for every month';
+
+  @override
+  String get tmlNewestFirst => 'Newest first';
+
+  @override
+  String get tmlNoDate => 'No date';
+
+  @override
+  String tmlNothingBefore(String month) {
+    return 'Nothing was added in or before $month.';
+  }
+
+  @override
+  String get tmlNothingYet => 'Nothing here yet';
+
+  @override
+  String get tmlNothingYetBody => 'Files appear here on the day they are added to the library.';
+
+  @override
+  String get tmlOneItem => '1 item';
+
+  @override
+  String get tmlToday => 'Today';
+
+  @override
+  String get tmlVideo => 'Video';
+
+  @override
+  String get tmlWhat => 'the timeline';
+
+  @override
+  String get tmlWholeLibrary => 'Show the whole library';
+
+  @override
+  String tmlYearItems(String num, String year) {
+    return '$year · $num items';
+  }
+
+  @override
+  String get tmlYesterday => 'Yesterday';
 }

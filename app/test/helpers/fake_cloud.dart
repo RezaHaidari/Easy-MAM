@@ -276,6 +276,13 @@ class FakeCloud {
       return;
     }
 
+    // Face recognition (WS4): the People page's endpoints.
+    if (path.startsWith('/api/Face/') && authorized()) {
+      _face(request.method, path.substring(5), q, json, send);
+      await res.close();
+      return;
+    }
+
     switch ((request.method, path)) {
       case ('GET', '/api/Login/Capabilities'):
         send({
@@ -1088,5 +1095,146 @@ class FakeCloud {
         }
     }
     await res.close();
+  }
+
+  // ---- face recognition (WS4) ----------------------------------------------------------------
+
+  /// Whether `Face/capabilities` answers (the module is on).
+  bool faceEnabled = true;
+
+  /// Person cards (`id_person`, `name`).
+  final persons = <Map<String, Object?>>[
+    {'id_person': 1, 'name': 'Maya Torres'},
+    {'id_person': 2, 'name': 'Daniel Okafor'},
+    {'id_person': 50, 'name': null},
+  ];
+
+  /// Faces: who they are on ([id_person], null for nobody yet) and where.
+  final faces = <Map<String, Object?>>[
+    for (var i = 0; i < 8; i++)
+      {
+        'id_file_face': 900 + i,
+        'id_file': 300 + i ~/ 2,
+        'id_asset': 101 + i ~/ 2,
+        'name': 'clip${1 + i ~/ 2}.mp4',
+        'start_ms': 1000 * i,
+        'end_ms': 1000 * i + 800,
+        'quality': 100 + i,
+        'id_person': i < 2 ? 1 : (i < 3 ? 2 : (i == 3 ? 50 : null)),
+      },
+  ];
+  final faceFiles = <Map<String, Object?>>[
+    {'id_file': 300, 'filename': 'clip1.mp4', 'type': 'Video', 'completed': true},
+    {'id_file': 301, 'filename': 'clip2.mp4', 'type': 'Video', 'completed': false, 'state': null},
+    {'id_file': 302, 'filename': 'clip3.mp4', 'type': 'Video', 'completed': false, 'state': 'Failed', 'job_id': 7},
+  ];
+  final faceJobs = <Map<String, Object?>>[
+    {'id_archive_job': 7, 'id_file': 302, 'name': 'clip3.mp4', 'state': 'Failed', 'progress': 0},
+  ];
+
+  /// Face calls made (method and path under the API), for checks.
+  final faceCalls = <String>[];
+
+  void _face(
+    String method,
+    String ep,
+    Map<String, String> q,
+    Object? Function() json,
+    void Function(Object? data, {int status}) send,
+  ) {
+    faceCalls.add('$method $ep');
+    Map<String, Object?> view(Map<String, Object?> f) {
+      final p = persons.where((x) => x['id_person'] == f['id_person']).firstOrNull;
+      return {...f, 'person_name': p?['name'], 'match_status': f['id_person'] == null ? null : 'confirmed'};
+    }
+
+    Map<String, Object?> personView(Map<String, Object?> p) {
+      final mine = faces.where((f) => f['id_person'] == p['id_person']).toList();
+      return {
+        ...p,
+        'is_labelled': p['name'] != null,
+        'media_count': {for (final f in mine) f['id_file']}.length,
+        'video_count': {for (final f in mine) f['id_file']}.length,
+        'thumbnail_face_id': mine.isEmpty ? null : mine.first['id_file_face'],
+      };
+    }
+
+    Map<String, Object?> page(List<Map<String, Object?>> all) {
+      final offset = int.tryParse(q['offset'] ?? '') ?? 0;
+      final limit = int.tryParse(q['limit'] ?? '') ?? 30;
+      return {'total': all.length, 'items': all.skip(offset).take(limit).toList()};
+    }
+
+    final m = RegExp(r'^Face/(persons|faces|jobs)/(\d+)(?:/(\w+))?$').firstMatch(ep);
+    if (!faceEnabled) {
+      send({'code': 'face_disabled', 'detail': 'Face recognition is off.'}, status: 409);
+    } else if (ep == 'Face/capabilities') {
+      send({'enabled': true});
+    } else if (ep == 'Face/persons' && method == 'GET') {
+      final name = (q['q'] ?? '').toLowerCase();
+      send(page([
+        for (final p in persons)
+          if (name.isEmpty || '${p['name'] ?? ''}'.toLowerCase().contains(name)) personView(p),
+      ]));
+    } else if (ep == 'Face/faces' && method == 'GET') {
+      final media = (q['asset_name'] ?? '').toLowerCase();
+      send(page([
+        for (final f in faces)
+          if ((q['unassigned'] != 'true' || f['id_person'] == null) &&
+              (q['person_id'] == null || '${f['id_person']}' == q['person_id']) &&
+              (q['file_id'] == null || '${f['id_file']}' == q['file_id']) &&
+              (media.isEmpty || '${f['name']}'.toLowerCase().contains(media)))
+            view(f),
+      ]));
+    } else if (ep == 'Face/faces/assign') {
+      final body = (json()! as Map).cast<String, Object?>();
+      var pid = body['personId'] as int?;
+      if (pid == null) {
+        pid = 100 + persons.length;
+        persons.add({'id_person': pid, 'name': body['name']});
+      }
+      for (final f in faces) {
+        if ((body['faceIds']! as List).contains(f['id_file_face'])) f['id_person'] = pid;
+      }
+      send({'person_id': pid});
+    } else if (ep == 'Face/files') {
+      send(page(faceFiles));
+    } else if (ep == 'Face/jobs' && method == 'GET') {
+      send(page(faceJobs));
+    } else if (ep == 'Face/jobs' && method == 'POST') {
+      final ids = ((json()! as Map)['fileIds']! as List).cast<int>();
+      for (final f in faceFiles) {
+        if (ids.contains(f['id_file'])) f['state'] = 'Pending';
+      }
+      send({'job_ids': [for (final id in ids) 8000 + id]});
+    } else if (m != null && m[1] == 'persons' && method == 'PATCH') {
+      persons.firstWhere((p) => '${p['id_person']}' == m[2])['name'] = (json()! as Map)['name'];
+      send({});
+    } else if (m != null && m[1] == 'persons' && m[3] == 'merge') {
+      final target = (json()! as Map)['targetPersonId'];
+      for (final f in faces) {
+        if ('${f['id_person']}' == m[2]) f['id_person'] = target;
+      }
+      persons.removeWhere((p) => '${p['id_person']}' == m[2]);
+      send({});
+    } else if (m != null && m[1] == 'persons' && m[3] == 'search') {
+      send({'items': [for (final f in faces) if (f['id_person'] == null) view(f)], 'persons': <Object?>[]});
+    } else if (m != null && m[1] == 'faces' && m[3] == 'similar') {
+      send({
+        'items': [for (final f in faces) if (f['id_person'] == null) view(f)],
+        'persons': [
+          {'id_person': 1, 'name': 'Maya Torres', 'similarity': 0.78},
+        ],
+      });
+    } else if (m != null && m[1] == 'faces' && m[3] == 'review') {
+      final action = (json()! as Map)['action'];
+      final f = faces.firstWhere((x) => '${x['id_file_face']}' == m[2]);
+      if (action == 'reject') f['id_person'] = null;
+      send({});
+    } else if (m != null && m[1] == 'jobs' && m[3] == 'retry') {
+      send({});
+    } else {
+      send({'code': 'not_found', 'detail': 'No such face call.'}, status: 404);
+    }
   }
 }
