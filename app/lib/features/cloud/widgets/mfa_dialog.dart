@@ -1,14 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../data/cloud/cloud_api.dart';
+import '../../../data/cloud/cloud_api_manage.dart';
 import '../../../data/cloud/cloud_api_more.dart';
 import '../../../data/cloud/cloud_client.dart';
 import '../../../shared/ui/ui.dart';
+import '../../account/mfa.dart';
 
 /// Asks for an authenticator code to approve [scope] (the web's `mfa-dialog.tsx`): sets the
 /// authenticator up first (QR code and key) when [setUp], then takes a code from the next
@@ -40,14 +41,20 @@ class MfaDialog extends StatefulWidget {
 
 class _MfaDialogState extends State<MfaDialog> {
   final _code = TextEditingController();
+  final _focus = FocusNode();
   late var _phase = widget.setUp ? _Phase.checking : _Phase.verify;
-  ({String key, String uri})? _secret;
+  MfaSetup? _setup;
   String? _error;
   var _busy = false;
 
+  /// Set up in this dialog: the code that confirmed it cannot approve too.
+  var _enrolled = false;
+
   /// After a code was used, the next one is due at this time (codes last 30 s).
   DateTime? _nextCodeAt;
-  String? _lastCode;
+
+  /// Rate-limited until then.
+  DateTime? _retryAt;
   Timer? _tick;
 
   @override
@@ -55,7 +62,7 @@ class _MfaDialogState extends State<MfaDialog> {
     super.initState();
     if (widget.setUp) unawaited(_startSetup());
     _tick = Timer.periodic(const Duration(milliseconds: 500), (_) {
-      if (mounted && _nextCodeAt != null) setState(() {});
+      if (mounted && (_nextCodeAt != null || _retryAt != null)) setState(() {});
     });
   }
 
@@ -63,6 +70,7 @@ class _MfaDialogState extends State<MfaDialog> {
   void dispose() {
     _tick?.cancel();
     _code.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -73,38 +81,39 @@ class _MfaDialogState extends State<MfaDialog> {
       _busy = true;
     });
     try {
-      final secret = await widget.api.mfaSetup();
+      final setup = await widget.api.mfaSetupMaterial();
       if (mounted) {
         setState(() {
-          _secret = secret;
+          _setup = setup;
           _phase = _Phase.setup;
         });
       }
     } on CloudException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (!mounted) return;
+      if (e.code == 'mfa_already_enabled') {
+        setState(() => _phase = _Phase.verify);
+      } else {
+        setState(() {
+          _error = mfaErrorMessage(context.l10n, e, load: true);
+          _retryAt = mfaRetryAt(e);
+        });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
-  int get _wait {
-    final at = _nextCodeAt;
-    if (at == null || _phase != _Phase.verify) return 0;
-    return (at.difference(DateTime.now()).inMilliseconds / 1000).ceil().clamp(0, 60);
-  }
+  int _secondsUntil(DateTime? at) =>
+      at == null ? 0 : (at.difference(DateTime.now()).inMilliseconds / 1000).ceil().clamp(0, 3600);
 
-  Future<void> _submit() async {
+  int get _limited => _secondsUntil(_retryAt);
+  int get _nextCode => _phase == _Phase.verify ? _secondsUntil(_nextCodeAt) : 0;
+
+  Future<void> _submit([String? value]) async {
+    final code = value ?? _code.text;
+    if (code.length != 6 || _busy || _phase == _Phase.checking) return;
+    if (_limited > 0 || _nextCode > 0) return;
     final l10n = context.l10n;
-    final code = _code.text.trim();
-    if (!RegExp(r'^\d{6}$').hasMatch(code)) {
-      setState(() => _error = l10n.pgMfaSixDigits);
-      return;
-    }
-    if (_phase == _Phase.checking) return;
-    if (_phase == _Phase.verify && (_wait > 0 || code == _lastCode)) {
-      setState(() => _error = l10n.pgMfaWaitNext);
-      return;
-    }
     setState(() {
       _busy = true;
       _error = null;
@@ -112,27 +121,34 @@ class _MfaDialogState extends State<MfaDialog> {
     try {
       if (_phase == _Phase.setup) {
         await widget.api.mfaConfirm(code);
-        // The code that confirmed the setup cannot approve too: the next one does.
         final now = DateTime.now();
         setState(() {
           _phase = _Phase.verify;
-          _secret = null;
-          _lastCode = code;
+          _enrolled = true;
+          _setup = null;
           _nextCodeAt = now.add(Duration(milliseconds: 30000 - now.millisecondsSinceEpoch % 30000));
           _code.clear();
-          _busy = false;
         });
+        _focus.requestFocus();
         return;
       }
       final proof = await widget.api.mfaVerify(code, widget.scope);
       if (mounted) Navigator.pop(context, proof);
     } on CloudException catch (e) {
-      if (mounted) {
-        setState(() {
-          _error = e.message;
-          _busy = false;
-        });
+      if (!mounted) return;
+      if (e.code == 'mfa_setup_expired' || e.code == 'mfa_setup_required') {
+        unawaited(_startSetup());
+        setState(() => _error = mfaErrorMessage(l10n, e));
+        return;
       }
+      setState(() {
+        _retryAt = mfaRetryAt(e);
+        _error = e.status == 429 ? null : mfaErrorMessage(l10n, e);
+        _code.clear();
+      });
+      _focus.requestFocus();
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -140,31 +156,42 @@ class _MfaDialogState extends State<MfaDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final c = context.mam;
-    final secret = _secret;
-    final wait = _wait;
-    final submitButton = _phase == _Phase.checking && !_busy && _error != null
-        ? MamButton.primary(label: l10n.pgMfaTryAgain, onPressed: () => unawaited(_startSetup()))
-        : ValueListenableBuilder(
-            valueListenable: _code,
-            builder: (context, value, _) => MamButton(
-              label: _phase == _Phase.setup ? l10n.pgMfaConfirmSetup : l10n.pgMfaDeletePermanently,
-              variant: _phase == _Phase.verify ? MamButtonVariant.danger : MamButtonVariant.primary,
-              onPressed: _busy || _phase == _Phase.checking || value.text.trim().length != 6 || wait > 0
-                  ? null
-                  : () => unawaited(_submit()),
-            ),
-          );
+    final limited = _limited;
+    final nextCode = _nextCode;
+    final wait = limited > nextCode ? limited : nextCode;
+    final failedToLoad = _phase == _Phase.checking && !_busy && _error != null;
+    final showError = _error != null && limited == 0;
+    final help = nextCode > 0 && limited == 0
+        ? l10n.secMfaNextCode(formatWait(nextCode))
+        : _phase == _Phase.verify && limited == 0
+        ? l10n.secMfaOpenApp
+        : '';
     return MamDialog(
-      title: _phase == _Phase.setup || (_phase == _Phase.checking && widget.setUp)
-          ? l10n.pgMfaSetupTitle
-          : l10n.pgMfaApproveTitle,
+      title: _phase == _Phase.verify ? l10n.pgMfaApproveTitle : l10n.pgMfaSetupTitle,
       icon: LucideIcons.shieldCheck,
       iconColor: c.accent,
-      description: l10n.pgMfaDescription(widget.itemCount),
+      description: _phase == _Phase.verify
+          ? (widget.itemCount == 1 ? l10n.secMfaDeleteOne : l10n.pgMfaDescription(widget.itemCount))
+          : l10n.secMfaSetupBody,
       onClose: _busy ? () {} : null,
       actions: [
         MamButton(label: l10n.cancel, onPressed: _busy ? null : () => Navigator.pop(context)),
-        submitButton,
+        if (failedToLoad)
+          MamButton.primary(
+            label: l10n.pgMfaTryAgain,
+            onPressed: limited > 0 ? null : () => unawaited(_startSetup()),
+          )
+        else
+          ValueListenableBuilder(
+            valueListenable: _code,
+            builder: (context, value, _) => MamButton(
+              label: _phase == _Phase.verify ? l10n.pgMfaDeletePermanently : l10n.pgMfaConfirmSetup,
+              variant: _phase == _Phase.verify ? MamButtonVariant.solidDanger : MamButtonVariant.primary,
+              onPressed: _busy || _phase == _Phase.checking || value.text.length != 6 || wait > 0
+                  ? null
+                  : () => unawaited(_submit()),
+            ),
+          ),
       ],
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -181,73 +208,76 @@ class _MfaDialogState extends State<MfaDialog> {
                 ),
               ],
             ),
-          if (_phase == _Phase.setup && secret != null) ...[
-            Text(
-              l10n.pgMfaScan,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: MamType.sm, color: c.fgMuted),
-            ),
-            const SizedBox(height: 8),
-            Center(
-              child: QrCodeView(value: secret.uri, label: l10n.pgMfaQrLabel, size: 168),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Flexible(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(color: c.surface3, borderRadius: BorderRadius.circular(MamRadius.button)),
-                    child: SelectableText(
-                      secret.key,
-                      maxLines: 1,
-                      style: MamType.mono(size: MamType.xs, color: c.fg),
+          if (_phase == _Phase.setup && _setup != null) ...[
+            AuthenticatorSetup(setup: _setup!),
+            const SizedBox(height: 12),
+          ],
+          if (_phase == _Phase.verify && _enrolled) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: c.readyBg,
+                borderRadius: BorderRadius.circular(usesDesktopSizes ? 10 : 12),
+                border: Border.all(color: c.ready.withValues(alpha: 0.5)),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Icon(LucideIcons.checkCircle, size: 16, color: c.ready),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.secMfaEnrolled,
+                      style: TextStyle(fontSize: MamType.sm, color: c.ready),
                     ),
                   ),
-                ),
-                const SizedBox(width: 4),
-                MamButton.icon(
-                  icon: LucideIcons.copy,
-                  tooltip: l10n.pgMfaCopyKey,
-                  variant: MamButtonVariant.ghost,
-                  size: MamButtonSize.xs,
-                  onPressed: () => unawaited(Clipboard.setData(ClipboardData(text: secret.key))),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-          ],
-          if (_phase != _Phase.checking)
-            MamField(
-              label: l10n.pgMfaCode,
-              child: MamInput(
-                controller: _code,
-                autofocus: true,
-                mono: true,
-                textAlign: TextAlign.center,
-                fontSize: MamType.lg,
-                letterSpacing: 0.4 * MamType.lg,
-                height: isDesktopPlatform ? 30 : 40,
-                keyboardType: TextInputType.number,
-                autofillHints: const [AutofillHints.oneTimeCode],
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
-                semanticLabel: l10n.pgMfaCode,
-                onSubmitted: (_) => unawaited(_submit()),
+                ],
               ),
             ),
-          if (wait > 0) ...[
             const SizedBox(height: 12),
+          ],
+          if (_phase != _Phase.checking) ...[
+            Center(
+              child: OtpInput(
+                controller: _code,
+                focusNode: _focus,
+                autofocus: true,
+                label: l10n.pgMfaCode,
+                // Setup is not destructive: confirm as soon as the code is complete.
+                onComplete: _phase == _Phase.setup ? (v) => unawaited(_submit(v)) : null,
+                invalid: showError && _code.text.isEmpty,
+                disabled: _busy,
+              ),
+            ),
+            const SizedBox(height: 8),
             Text(
-              l10n.pgMfaNextCode(wait),
-              style: TextStyle(fontSize: MamType.xs, color: c.fgMuted),
+              help,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
             ),
           ],
-          if (_error != null) ...[
+          if (limited > 0) ...[
+            const SizedBox(height: 12),
+            Text(
+              l10n.secTooMany(formatWait(limited)),
+              style: TextStyle(fontSize: MamType.sm, color: c.warn),
+            ),
+          ],
+          if (showError) ...[
             const SizedBox(height: 12),
             Text(
               _error!,
               style: TextStyle(fontSize: MamType.sm, color: c.danger),
+            ),
+          ],
+          if (_phase == _Phase.verify) ...[
+            const SizedBox(height: 12),
+            Text(
+              l10n.secMfaLost,
+              style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
             ),
           ],
         ],
