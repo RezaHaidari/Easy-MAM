@@ -36,6 +36,8 @@ dependencies:
   ffi: ^2.1.4
   http: ^1.6.0
   intl: ^0.20.2
+  # Encodes the image editor's JPEG copies (dart:ui writes PNG only).
+  image: ^4.10.1
   path: ^1.9.1
   background_downloader: ^9.6.3
   cupertino_icons: ^1.0.9
