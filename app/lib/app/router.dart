@@ -49,7 +49,8 @@ String? _signInFirst(BuildContext context, GoRouterState state) {
   final container = ProviderScope.containerOf(context);
   if (!container.read(signInRequiredProvider)) return null;
   final at = state.uri.path;
-  if (at == '/setup') return null;
+  // The shared page opens without a session (a link for chosen people asks for one itself).
+  if (at == '/setup' || at == '/share') return null;
   final signedIn = container.read(cloudAccountProvider).signedIn;
   if (!signedIn && at != '/login') return '/login';
   if (signedIn && at == '/login') return '/ask';

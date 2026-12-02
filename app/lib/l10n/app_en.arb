@@ -5960,5 +5960,71 @@
   "pgWindowFailed": "Could not change the schedule",
   "pgWindowButton": "Window",
   "pgWindowMenu": "Processing window",
-  "pgColWindow": "Window"
+  "pgColWindow": "Window",
+  "pgPsSharedWithYou": "Shared with you",
+  "pgPsAvailableUntil": "Available until {date}",
+  "@pgPsAvailableUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pgPsSignOut": "Sign out",
+  "pgPsSignIn": "Sign in",
+  "pgPsSignInTitle": "Sign in to open this link",
+  "pgPsSignInBody": "This link is shared with specific people. Sign in with your Easy MAM account to open it.",
+  "pgPsNoAccessTitle": "You don't have access to this link",
+  "pgPsNoAccessNamed": "It isn't shared with {name}. Ask the person who shared it to add you, or sign in with another account.",
+  "@pgPsNoAccessNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pgPsNoAccessBody": "It isn't shared with this account. Ask the person who shared it to add you, or sign in with another account.",
+  "pgPsAnotherAccount": "Use another account",
+  "pgPsExpiredTitle": "This link has expired",
+  "pgPsExpiredBody": "Ask the person who shared it for a new one.",
+  "pgPsOriginTitle": "This shared content can't be opened here",
+  "pgPsOriginBody": "This site isn't allowed to open media of this link. Contact your administrator.",
+  "pgPsUnavailableTitle": "This shared content is no longer available.",
+  "pgPsUnavailableBody": "The link may have expired, been revoked, or reached its limit. Ask the person who shared it for a new one.",
+  "pgPsErrorTitle": "Unable to load shared content.",
+  "pgPsErrorBody": "Check your connection and try again.",
+  "pgPsTryAgain": "Try again",
+  "pgPsOpening": "Opening the shared link…",
+  "pgPsLoading": "Loading…",
+  "pgPsPlay": "Play",
+  "pgPsPause": "Pause",
+  "pgPsDownload": "Download",
+  "pgPsBack": "Back",
+  "pgPsNItems": "{n} items",
+  "@pgPsNItems": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pgPsEmptyFolder": "This folder is empty.",
+  "pgPsPrevious": "Previous",
+  "pgPsNext": "Next",
+  "pgPsPageOf": "Page {n} of {total}",
+  "@pgPsPageOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pgPsPlayLimit": "This link has reached its play limit.",
+  "pgPsDownloadLimit": "This link has reached its download limit.",
+  "pgPsDownloadNotAllowed": "Downloading is not allowed for this link.",
+  "pgPsProcessing": "This media is still being prepared. Try again in a few minutes.",
+  "pgPsMediaMissing": "This media is not available right now."
 }

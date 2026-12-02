@@ -10338,4 +10338,120 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pgColWindow => 'Window';
+
+  @override
+  String get pgPsSharedWithYou => 'Shared with you';
+
+  @override
+  String pgPsAvailableUntil(String date) {
+    return 'Available until $date';
+  }
+
+  @override
+  String get pgPsSignOut => 'Sign out';
+
+  @override
+  String get pgPsSignIn => 'Sign in';
+
+  @override
+  String get pgPsSignInTitle => 'Sign in to open this link';
+
+  @override
+  String get pgPsSignInBody =>
+      'This link is shared with specific people. Sign in with your Easy MAM account to open it.';
+
+  @override
+  String get pgPsNoAccessTitle => 'You don\'t have access to this link';
+
+  @override
+  String pgPsNoAccessNamed(String name) {
+    return 'It isn\'t shared with $name. Ask the person who shared it to add you, or sign in with another account.';
+  }
+
+  @override
+  String get pgPsNoAccessBody =>
+      'It isn\'t shared with this account. Ask the person who shared it to add you, or sign in with another account.';
+
+  @override
+  String get pgPsAnotherAccount => 'Use another account';
+
+  @override
+  String get pgPsExpiredTitle => 'This link has expired';
+
+  @override
+  String get pgPsExpiredBody => 'Ask the person who shared it for a new one.';
+
+  @override
+  String get pgPsOriginTitle => 'This shared content can\'t be opened here';
+
+  @override
+  String get pgPsOriginBody => 'This site isn\'t allowed to open media of this link. Contact your administrator.';
+
+  @override
+  String get pgPsUnavailableTitle => 'This shared content is no longer available.';
+
+  @override
+  String get pgPsUnavailableBody =>
+      'The link may have expired, been revoked, or reached its limit. Ask the person who shared it for a new one.';
+
+  @override
+  String get pgPsErrorTitle => 'Unable to load shared content.';
+
+  @override
+  String get pgPsErrorBody => 'Check your connection and try again.';
+
+  @override
+  String get pgPsTryAgain => 'Try again';
+
+  @override
+  String get pgPsOpening => 'Opening the shared link…';
+
+  @override
+  String get pgPsLoading => 'Loading…';
+
+  @override
+  String get pgPsPlay => 'Play';
+
+  @override
+  String get pgPsPause => 'Pause';
+
+  @override
+  String get pgPsDownload => 'Download';
+
+  @override
+  String get pgPsBack => 'Back';
+
+  @override
+  String pgPsNItems(int n) {
+    return '$n items';
+  }
+
+  @override
+  String get pgPsEmptyFolder => 'This folder is empty.';
+
+  @override
+  String get pgPsPrevious => 'Previous';
+
+  @override
+  String get pgPsNext => 'Next';
+
+  @override
+  String pgPsPageOf(int n, int total) {
+    return 'Page $n of $total';
+  }
+
+  @override
+  String get pgPsPlayLimit => 'This link has reached its play limit.';
+
+  @override
+  String get pgPsDownloadLimit => 'This link has reached its download limit.';
+
+  @override
+  String get pgPsDownloadNotAllowed => 'Downloading is not allowed for this link.';
+
+  @override
+  String get pgPsProcessing => 'This media is still being prepared. Try again in a few minutes.';
+
+  @override
+  String get pgPsMediaMissing => 'This media is not available right now.';
 }

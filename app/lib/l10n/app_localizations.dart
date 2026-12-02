@@ -18420,6 +18420,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Window'**
   String get pgColWindow;
+
+  /// No description provided for @pgPsSharedWithYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with you'**
+  String get pgPsSharedWithYou;
+
+  /// No description provided for @pgPsAvailableUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Available until {date}'**
+  String pgPsAvailableUntil(String date);
+
+  /// No description provided for @pgPsSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get pgPsSignOut;
+
+  /// No description provided for @pgPsSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get pgPsSignIn;
+
+  /// No description provided for @pgPsSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to open this link'**
+  String get pgPsSignInTitle;
+
+  /// No description provided for @pgPsSignInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This link is shared with specific people. Sign in with your Easy MAM account to open it.'**
+  String get pgPsSignInBody;
+
+  /// No description provided for @pgPsNoAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have access to this link'**
+  String get pgPsNoAccessTitle;
+
+  /// No description provided for @pgPsNoAccessNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'It isn\'t shared with {name}. Ask the person who shared it to add you, or sign in with another account.'**
+  String pgPsNoAccessNamed(String name);
+
+  /// No description provided for @pgPsNoAccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It isn\'t shared with this account. Ask the person who shared it to add you, or sign in with another account.'**
+  String get pgPsNoAccessBody;
+
+  /// No description provided for @pgPsAnotherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another account'**
+  String get pgPsAnotherAccount;
+
+  /// No description provided for @pgPsExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This link has expired'**
+  String get pgPsExpiredTitle;
+
+  /// No description provided for @pgPsExpiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the person who shared it for a new one.'**
+  String get pgPsExpiredBody;
+
+  /// No description provided for @pgPsOriginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This shared content can\'t be opened here'**
+  String get pgPsOriginTitle;
+
+  /// No description provided for @pgPsOriginBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This site isn\'t allowed to open media of this link. Contact your administrator.'**
+  String get pgPsOriginBody;
+
+  /// No description provided for @pgPsUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This shared content is no longer available.'**
+  String get pgPsUnavailableTitle;
+
+  /// No description provided for @pgPsUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The link may have expired, been revoked, or reached its limit. Ask the person who shared it for a new one.'**
+  String get pgPsUnavailableBody;
+
+  /// No description provided for @pgPsErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load shared content.'**
+  String get pgPsErrorTitle;
+
+  /// No description provided for @pgPsErrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get pgPsErrorBody;
+
+  /// No description provided for @pgPsTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get pgPsTryAgain;
+
+  /// No description provided for @pgPsOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the shared link…'**
+  String get pgPsOpening;
+
+  /// No description provided for @pgPsLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get pgPsLoading;
+
+  /// No description provided for @pgPsPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get pgPsPlay;
+
+  /// No description provided for @pgPsPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pgPsPause;
+
+  /// No description provided for @pgPsDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get pgPsDownload;
+
+  /// No description provided for @pgPsBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get pgPsBack;
+
+  /// No description provided for @pgPsNItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} items'**
+  String pgPsNItems(int n);
+
+  /// No description provided for @pgPsEmptyFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder is empty.'**
+  String get pgPsEmptyFolder;
+
+  /// No description provided for @pgPsPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get pgPsPrevious;
+
+  /// No description provided for @pgPsNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get pgPsNext;
+
+  /// No description provided for @pgPsPageOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {n} of {total}'**
+  String pgPsPageOf(int n, int total);
+
+  /// No description provided for @pgPsPlayLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'This link has reached its play limit.'**
+  String get pgPsPlayLimit;
+
+  /// No description provided for @pgPsDownloadLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'This link has reached its download limit.'**
+  String get pgPsDownloadLimit;
+
+  /// No description provided for @pgPsDownloadNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading is not allowed for this link.'**
+  String get pgPsDownloadNotAllowed;
+
+  /// No description provided for @pgPsProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'This media is still being prepared. Try again in a few minutes.'**
+  String get pgPsProcessing;
+
+  /// No description provided for @pgPsMediaMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This media is not available right now.'**
+  String get pgPsMediaMissing;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

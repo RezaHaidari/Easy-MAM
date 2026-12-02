@@ -15,6 +15,9 @@ import '../../shared/layout/status_strip.dart' show appVersion;
 import '../../shared/ui/ui.dart';
 import '../cloud/cloud_account.dart';
 
+/// The web's rem in the Modern skin (its `rem`-based spacing is drawn at 12.5 px).
+const _rem = 12.5;
+
 /// One release of the release notes (`assets/version/history.json`, oldest first in the file).
 class Release {
   const Release({
@@ -84,7 +87,7 @@ class _HelpPageState extends ConsumerState<HelpPage> {
     final server = ref.watch(cloudClientProvider.select((client) => client.server));
     final mod = isApplePlatform ? '⌘K' : 'Ctrl+K';
 
-    final about = MamCard(
+    final about = _Card(
       icon: LucideIcons.info,
       title: l10n.pgHelpAbout,
       children: [
@@ -98,7 +101,7 @@ class _HelpPageState extends ConsumerState<HelpPage> {
         ),
       ],
     );
-    final getAround = MamCard(
+    final getAround = _Card(
       icon: LucideIcons.sparkles,
       title: l10n.pgHelpGetAround,
       children: [
@@ -142,7 +145,7 @@ class _HelpPageState extends ConsumerState<HelpPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 0.75 * _rem, vertical: 0.375 * _rem),
               decoration: BoxDecoration(
                 color: c.surface2,
                 border: Border(bottom: BorderSide(color: c.line)),
@@ -214,9 +217,9 @@ class _HelpPageState extends ConsumerState<HelpPage> {
       child: SingleChildScrollView(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 896),
+            constraints: const BoxConstraints(maxWidth: 700 + 2 * _rem),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+              padding: const EdgeInsets.symmetric(horizontal: _rem, vertical: 1.25 * _rem),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -230,7 +233,7 @@ class _HelpPageState extends ConsumerState<HelpPage> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: _rem),
                   // The web's `md:grid-cols-2`: side by side from 768 px of window.
                   if (MediaQuery.sizeOf(context).width >= 768)
                     IntrinsicHeight(
@@ -238,17 +241,17 @@ class _HelpPageState extends ConsumerState<HelpPage> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Expanded(child: about),
-                          const SizedBox(width: 16),
+                          const SizedBox(width: _rem),
                           Expanded(child: getAround),
                         ],
                       ),
                     )
                   else ...[
                     about,
-                    const SizedBox(height: 16),
+                    const SizedBox(height: _rem),
                     getAround,
                   ],
-                  const SizedBox(height: 16),
+                  const SizedBox(height: _rem),
                   notes,
                 ],
               ),
@@ -338,7 +341,7 @@ class _ReleaseViewState extends State<_ReleaseView> {
                 onTap: () => widget.onToggle(!widget.open),
                 child: Container(
                   color: _hover ? c.surface3 : Colors.transparent,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 0.75 * _rem, vertical: 0.5 * _rem),
                   child: Row(
                     children: [
                       Text(
@@ -368,7 +371,7 @@ class _ReleaseViewState extends State<_ReleaseView> {
           ),
           if (widget.open)
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+              padding: const EdgeInsets.fromLTRB(0.75 * _rem, 0.25 * _rem, 0.75 * _rem, 0.75 * _rem),
               child: MediaQuery.sizeOf(context).width >= 768
                   ? Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -450,6 +453,59 @@ class _KbdButtonState extends State<_KbdButton> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The web's settings `Card`: a 28-px header strip with an icon, then the body.
+class _Card extends StatelessWidget {
+  const _Card({required this.icon, required this.title, required this.children});
+  final IconData icon;
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mam;
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: c.surface1,
+        borderRadius: BorderRadius.circular(MamRadius.card),
+        border: Border.all(color: c.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            height: 2.25 * _rem,
+            padding: const EdgeInsets.symmetric(horizontal: 0.75 * _rem),
+            decoration: BoxDecoration(
+              color: c.surface2,
+              border: Border(bottom: BorderSide(color: c.line)),
+            ),
+            child: Row(
+              children: [
+                Icon(icon, size: 14, color: c.fgFaint),
+                const SizedBox(width: 0.5 * _rem),
+                Text(
+                  title,
+                  style: TextStyle(fontSize: MamType.sm, fontWeight: FontWeight.w600, color: c.fg),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(_rem),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, w) in children.indexed) ...[if (i > 0) const SizedBox(height: 0.75 * _rem), w],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
