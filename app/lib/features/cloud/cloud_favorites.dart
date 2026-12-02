@@ -341,7 +341,7 @@ class Bookmarks extends Notifier<BookmarksState> {
       for (final (id, name) in pins) BookmarkRow(folder: true, id: id, name: name, type: 'Bin', addedAt: ''),
   ].where((r) => text.isEmpty || r.name.toLowerCase().contains(text)).toList();
   final dir = q.descending ? -1 : 1;
-  rows.sort((x, y) => dir * (q.sortBy == 'name' ? x.name.compareTo(y.name) : x.addedAt.compareTo(y.addedAt)));
+  rows.sort((x, y) => dir * (q.sortBy == 'name' ? x.name.toLowerCase().compareTo(y.name.toLowerCase()) : x.addedAt.compareTo(y.addedAt)));
   final start = q.pageIndex * q.pageSize;
   return (
     total: rows.length,
@@ -360,7 +360,8 @@ class BookmarkList {
 
 final _serverBookmarksProvider = FutureProvider.autoDispose.family<FavoritePage, (int, FavoriteQuery)>((ref, key) {
   final link = ref.keepAlive();
-  Timer(const Duration(seconds: 30), link.close);
+  final timer = Timer(const Duration(seconds: 30), link.close);
+  ref.onDispose(timer.cancel);
   return ref.read(cloudApiProvider).favorites(key.$2);
 });
 

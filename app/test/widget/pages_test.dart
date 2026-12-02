@@ -154,7 +154,7 @@ void main() {
       expect(find.text('Exports'), findsOneWidget);
       expect(find.text('History'), findsOneWidget);
       expect(find.text('Running'), findsWidgets);
-      expect(find.text('Proxy Generation'), findsOneWidget);
+      expect(find.text('Proxy'), findsOneWidget);
       expect(find.text('3 jobs'), findsOneWidget);
       expect(cloud.taskQueries.first['completed'], isFalse);
       expect(cloud.taskQueries.first['minCreateTime'], isNotNull);

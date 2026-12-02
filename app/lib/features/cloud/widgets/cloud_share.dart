@@ -1499,23 +1499,21 @@ class _ShareDialogState extends ConsumerState<_ShareDialog> {
       body: LayoutBuilder(
         // The web's `md:grid-cols-2` (two columns from 768 px of window).
         builder: (context, box) => MediaQuery.sizeOf(context).width >= 768
-            ? IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(child: left),
-                    const SizedBox(width: 20),
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsetsDirectional.only(start: 20),
-                        decoration: BoxDecoration(
-                          border: BorderDirectional(start: BorderSide(color: c.line)),
-                        ),
-                        child: right,
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: left),
+                  const SizedBox(width: 20),
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsetsDirectional.only(start: 20),
+                      decoration: BoxDecoration(
+                        border: BorderDirectional(start: BorderSide(color: c.line)),
                       ),
+                      child: right,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               )
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1569,7 +1567,8 @@ class _StateTabs extends StatelessWidget {
       LinkState.expired => l10n.pgShExpired,
       LinkState.revoked => l10n.pgShRevoked,
     };
-    return Row(
+    return Wrap(
+      runSpacing: 4,
       children: [
         for (final s in LinkState.values) tab(s, '${name(s)} (${counts[s] ?? 0})'),
         if (all != null) tab(null, '${l10n.pgAll} ($all)'),
