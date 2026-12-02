@@ -22,6 +22,7 @@ import 'preview_panel.dart';
 import 'quick_look.dart';
 import 'result_asset.dart';
 import 'result_cards.dart';
+import 'sections.dart';
 import 'selection.dart';
 import 'workspace.dart';
 
@@ -89,6 +90,8 @@ class ResultsView<T> extends ConsumerStatefulWidget {
     this.backgroundMenu,
     this.onSelectionChange,
     this.defaultSort = ResultsSort.relevance,
+    this.group,
+    this.onTopSection,
   });
 
   /// Where the view and sort are remembered (`library`, `favorites`, `search`).
@@ -124,6 +127,14 @@ class ResultsView<T> extends ConsumerStatefulWidget {
   final ValueChanged<List<T>>? onSelectionChange;
   final ResultsSort defaultSort;
 
+  /// Headings over runs of the items (a day on the timeline), in the grid, the photo wall and
+  /// the filmstrip; the items keep [defaultSort] (no sort menu) and the heading at the top stays
+  /// pinned while its items scroll under it.
+  final List<ViewSection> Function(List<T> items)? group;
+
+  /// The section at the top of the view changed (with [group]).
+  final ValueChanged<String>? onTopSection;
+
   @override
   ConsumerState<ResultsView<T>> createState() => ResultsViewState<T>();
 }
@@ -131,6 +142,9 @@ class ResultsView<T> extends ConsumerStatefulWidget {
 const _gap = 12.0;
 const _pad = 16.0;
 const _gapWall = 6.0;
+
+/// Height of a section heading row.
+const _headerH = 44.0;
 
 /// The keys of the views (`1` … `4`).
 final _viewKeys = {
@@ -166,13 +180,91 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
   late List<T> _items;
   late Map<String, int> _index;
 
+  /// The headings of [ResultsView.group] (null: none).
+  List<ViewSection>? _sections;
+
+  /// Tops of the rows of the sectioned view on screen, and which section each row is in.
+  List<double> _rowTops = const [];
+  List<int> _rowSection = const [];
+  List<bool> _rowHeader = const [];
+  final _pinned = ValueNotifier<ViewSection?>(null);
+  String? _topKey;
+
   String _key(T item) => widget.asset(item).key;
 
   @override
   void initState() {
     super.initState();
     _sel.addListener(_changed);
+    _scroll.addListener(_trackTop);
   }
+
+  /// The section whose rows are at the top: reported (the timeline's scrubber follows it) and
+  /// pinned while its heading has scrolled away, but not while the next heading comes in under it.
+  void _trackTop() {
+    final sections = _sections;
+    if (sections == null || _rowTops.isEmpty || !_scroll.hasClients) return;
+    final offset = _scroll.offset;
+    var r = 0;
+    while (r + 1 < _rowTops.length && _rowTops[r + 1] <= offset) {
+      r++;
+    }
+    final at = _rowSection[r];
+    if (at >= sections.length) return;
+    final key = sections[at].key;
+    if (key != _topKey) {
+      _topKey = key;
+      widget.onTopSection?.call(key);
+    }
+    var incoming = false;
+    for (var i = r + 1; i < _rowTops.length && _rowTops[i] < offset + _headerH; i++) {
+      if (_rowTops[i] > offset && _rowHeader[i]) incoming = true;
+    }
+    _pinned.value = _rowTops[r] < offset && !incoming ? sections[at] : null;
+  }
+
+  /// Records the rows of a sectioned view for [_trackTop].
+  void _setRows(List<double> heights, List<int> section, List<bool> header, double top) {
+    final tops = <double>[];
+    var y = top;
+    for (final h in heights) {
+      tops.add(y);
+      y += h;
+    }
+    _rowTops = tops;
+    _rowSection = section;
+    _rowHeader = header;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _trackTop();
+    });
+  }
+
+  /// A view with its pinned heading over it.
+  Widget _withPinned(Widget view, {double pad = _pad}) => Stack(
+    children: [
+      Positioned.fill(child: view),
+      ValueListenableBuilder<ViewSection?>(
+        valueListenable: _pinned,
+        builder: (context, section, _) => section == null
+            ? const SizedBox.shrink()
+            : Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                height: _headerH,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: context.mam.surface0,
+                      border: Border(bottom: BorderSide(color: context.mam.line)),
+                    ),
+                    child: SectionHeading(section: section, pad: pad),
+                  ),
+                ),
+              ),
+      ),
+    ],
+  );
 
   void _changed() {
     if (!mounted) return;
@@ -186,6 +278,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
       ..removeListener(_changed)
       ..dispose();
     _scroll.dispose();
+    _pinned.dispose();
     _focus.dispose();
     _gridFocus.dispose();
     super.dispose();
@@ -455,9 +548,11 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
   Widget build(BuildContext context) {
     final ws = ref.watch(workspaceProvider);
     final mode = ws.mode(widget.page);
-    final sort = ws.sort(widget.page, fallback: widget.defaultSort);
+    final sort = widget.group != null ? widget.defaultSort : ws.sort(widget.page, fallback: widget.defaultSort);
     _items = sortResults(widget.items, sort, widget.asset);
     _index = {for (final (i, a) in _items.indexed) _key(a): i};
+    _sections = widget.group?.call(_items);
+    if (_sections == null) _pinned.value = null;
 
     // Drop selected items that left the results (a new folder, a deletion).
     final shown = {
@@ -524,7 +619,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
             loaded: _items.length,
             loading: widget.loading,
             sort: sort,
-            onSort: _setSort,
+            onSort: widget.group != null ? null : _setSort,
             mode: mode,
             onMode: _setMode,
             ranked: widget.ranked,
@@ -723,6 +818,8 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
       final folders = _folderCards(compact: false);
       final foldersHeight = folders.isEmpty ? 0.0 : _pad + (folders.length / cols).ceil() * (folderH + _gap) - _gap;
       final rowH = h + _gap;
+      final sections = _sections;
+      if (sections != null) return _sectionedGrid(ws, sections, box, cols, h);
       _nav = _Nav(
         move: (i, k) {
           final page = math.max(1, (box.maxHeight / rowH).floor()) * cols;
@@ -789,6 +886,87 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
     },
   );
 
+  /// The grid in sections: a heading row before each run of cards (a day on the timeline).
+  Widget _sectionedGrid(Workspace ws, List<ViewSection> sections, BoxConstraints box, int cols, double h) {
+    final layout = sectionRows([for (final s in sections) (start: s.start, count: s.count)], cols);
+    final rows = layout.rows;
+    final rowOf = layout.rowOf;
+    final heights = [for (final r in rows) r.header ? _headerH : h + _gap];
+    _setRows(heights, [for (final r in rows) r.section], [for (final r in rows) r.header], 0);
+    double topOf(int r) => heights.take(r).fold(0.0, (s, x) => s + x);
+    _nav = _Nav(
+      move: (i, k) {
+        if (_items.isEmpty) return 0;
+        final rtl = Directionality.of(context) == TextDirection.rtl ? -1 : 1;
+        if (k == LogicalKeyboardKey.arrowLeft) return (i - rtl).clamp(0, _items.length - 1);
+        if (k == LogicalKeyboardKey.arrowRight) return (i + rtl).clamp(0, _items.length - 1);
+        final perPage = math.max(1, (box.maxHeight / (h + _gap)).floor());
+        final delta = switch (k) {
+          LogicalKeyboardKey.arrowUp => -1,
+          LogicalKeyboardKey.arrowDown => 1,
+          LogicalKeyboardKey.pageUp => -perPage,
+          _ => perPage,
+        };
+        return moveInRows(rows, rowOf, math.min(i, _items.length - 1), delta);
+      },
+      reveal: (i) => i < rowOf.length ? _revealOffset(topOf(rowOf[i]), h, box.maxHeight) : null,
+    );
+    return _withPinned(
+      _paged(
+        CustomScrollView(
+          controller: _scroll,
+          slivers: [
+            SliverList.builder(
+              itemCount: rows.length,
+              itemBuilder: (context, r) {
+                final row = rows[r];
+                if (row.header) {
+                  return SizedBox(height: _headerH, child: SectionHeading(section: sections[row.section]));
+                }
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(_pad, 0, _pad, _gap),
+                  child: SizedBox(
+                    height: h,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (var j = 0; j < cols; j++) ...[
+                          if (j > 0) const SizedBox(width: _gap),
+                          Expanded(
+                            child: row.from + j < row.to
+                                ? Builder(
+                                    builder: (context) {
+                                      final a = _items[row.from + j];
+                                      final k = _key(a);
+                                      return _tile(
+                                        a,
+                                        ResultCard(
+                                          asset: widget.asset(a),
+                                          selected: _sel.contains(k),
+                                          focused: _focusKey == k,
+                                          showLabel: ws.cardLabels,
+                                          onToggle: isDesktopPlatform ? () => _toggle(a) : null,
+                                        ),
+                                      );
+                                    },
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+            const SliverPadding(padding: EdgeInsets.only(bottom: _pad - _gap)),
+            SliverToBoxAdapter(child: _footer()),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _revealOffset(double top, double height, double viewport) {
     if (!_scroll.hasClients) return;
     final p = _scroll.position;
@@ -814,6 +992,8 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
       for (var r = layout.row(0); r != null; r = layout.row(rows.length)) {
         rows.add(r);
       }
+      final sections = _sections;
+      if (sections != null) return _sectionedWall(ws, sections, box, inner);
       final folders = _folderCards(compact: false);
       final fcols = math.max(1, ((inner + _gap) / (200 + _gap)).floor());
       final fw = (inner - _gap * (fcols - 1)) / fcols;
@@ -912,6 +1092,149 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
     },
   );
 
+  /// The photo wall in sections: a heading before each run, each run justified on its own.
+  Widget _sectionedWall(Workspace ws, List<ViewSection> sections, BoxConstraints box, double inner) {
+    // Rows of photos (start, widths, height) or headings (section).
+    final rows = <({int section, JustifiedRow? photos})>[];
+    for (final (si, s) in sections.indexed) {
+      rows.add((section: si, photos: null));
+      final layout = JustifiedLayout(
+        width: inner,
+        target: rowHeight[ws.cardSize]!,
+        gap: _gapWall,
+        ratioAt: (i) => i < s.count ? widget.asset(_items[s.start + i]).ratio : null,
+      );
+      var n = 0;
+      for (var r = layout.row(0); r != null; r = layout.row(++n)) {
+        rows.add((section: si, photos: r));
+      }
+    }
+    final heights = [for (final r in rows) r.photos == null ? _headerH : r.photos!.height + _gapWall];
+    _setRows(heights, [for (final r in rows) r.section], [for (final r in rows) r.photos == null], 0);
+    _nav = _Nav(
+      move: (i, k) => (i +
+              switch (k) {
+                LogicalKeyboardKey.arrowLeft || LogicalKeyboardKey.arrowUp => -1,
+                LogicalKeyboardKey.arrowRight || LogicalKeyboardKey.arrowDown => 1,
+                LogicalKeyboardKey.pageUp => -10,
+                _ => 10,
+              })
+          .clamp(0, math.max(0, _items.length - 1)),
+      reveal: (i) {},
+    );
+    return _withPinned(
+      _paged(
+        CustomScrollView(
+          controller: _scroll,
+          slivers: [
+            SliverList.builder(
+              itemCount: rows.length,
+              itemBuilder: (context, r) {
+                final row = rows[r];
+                final photos = row.photos;
+                if (photos == null) {
+                  return SizedBox(height: _headerH, child: SectionHeading(section: sections[row.section]));
+                }
+                final base = sections[row.section].start;
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(_pad, 0, _pad, _gapWall),
+                  child: SizedBox(
+                    height: photos.height,
+                    child: Row(
+                      children: [
+                        for (var j = 0; j < photos.length; j++) ...[
+                          if (j > 0) const SizedBox(width: _gapWall),
+                          SizedBox(
+                            width: photos.widths[j],
+                            child: Builder(
+                              builder: (context) {
+                                final a = _items[base + photos.start + j];
+                                final k = _key(a);
+                                return _tile(
+                                  a,
+                                  ResultPhoto(
+                                    asset: widget.asset(a),
+                                    selected: _sel.contains(k),
+                                    focused: _focusKey == k,
+                                    showLabel: ws.cardLabels,
+                                    onToggle: isDesktopPlatform ? () => _toggle(a) : null,
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+            const SliverPadding(padding: EdgeInsets.only(bottom: _pad)),
+            SliverToBoxAdapter(child: _footer()),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The filmstrip in sections: a heading before each run of rows.
+  Widget _sectionedFilmstrip(List<ViewSection> sections, BoxConstraints box) {
+    const row = ResultFilmRow.extent;
+    final rows = <({int section, int? index})>[
+      for (final (si, s) in sections.indexed) ...[
+        (section: si, index: null),
+        for (var i = s.start; i < s.start + s.count; i++) (section: si, index: i),
+      ],
+    ];
+    final heights = [for (final r in rows) r.index == null ? _headerH : row];
+    _setRows(heights, [for (final r in rows) r.section], [for (final r in rows) r.index == null], 0);
+    _nav = _Nav(
+      move: (i, k) =>
+          (i +
+                  switch (k) {
+                    LogicalKeyboardKey.arrowLeft || LogicalKeyboardKey.arrowUp => -1,
+                    LogicalKeyboardKey.arrowRight || LogicalKeyboardKey.arrowDown => 1,
+                    LogicalKeyboardKey.pageUp => -5,
+                    _ => 5,
+                  })
+              .clamp(0, math.max(0, _items.length - 1)),
+      reveal: (i) {},
+    );
+    return _withPinned(
+      _paged(
+        CustomScrollView(
+          controller: _scroll,
+          slivers: [
+            SliverList.builder(
+              itemCount: rows.length,
+              itemBuilder: (context, r) {
+                final x = rows[r];
+                if (x.index == null) {
+                  return SizedBox(height: _headerH, child: SectionHeading(section: sections[x.section], pad: 12));
+                }
+                final a = _items[x.index!];
+                final k = _key(a);
+                return SizedBox(
+                  height: row,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                    child: _tile(
+                      a,
+                      ResultFilmRow(asset: widget.asset(a), selected: _sel.contains(k), focused: _focusKey == k),
+                    ),
+                  ),
+                );
+              },
+            ),
+            SliverToBoxAdapter(child: _footer()),
+          ],
+        ),
+      ),
+      pad: 12,
+    );
+  }
+
   // ------------------------------------------------------------------ filmstrip
 
   Widget _filmstrip() => LayoutBuilder(
@@ -921,6 +1244,8 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
       final fcols = math.max(1, ((inner + 6) / (200 + 6)).floor());
       final foldersHeight = folders.isEmpty ? 0.0 : 8 + (folders.length / fcols).ceil() * 42.0 - 6;
       const row = ResultFilmRow.extent;
+      final sections = _sections;
+      if (sections != null) return _sectionedFilmstrip(sections, box);
       _nav = _Nav(
         move: (i, k) =>
             (i +
@@ -1230,7 +1555,7 @@ class _Toolbar extends StatelessWidget {
   final int loaded;
   final bool loading;
   final ResultsSort sort;
-  final ValueChanged<ResultsSort> onSort;
+  final ValueChanged<ResultsSort>? onSort;
   final ResultsMode mode;
   final ValueChanged<ResultsMode> onMode;
   final bool ranked;
@@ -1245,7 +1570,7 @@ class _Toolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.mam;
     final width = MediaQuery.sizeOf(context).width;
-    final partial = sort != ResultsSort.relevance && loaded < total;
+    final partial = onSort != null && sort != ResultsSort.relevance && loaded < total;
     return Container(
       height: usesDesktopSizes ? 40 : 44,
       padding: EdgeInsets.symmetric(horizontal: width >= 768 ? 16 : 12),
@@ -1289,13 +1614,14 @@ class _Toolbar extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                   ],
-                  MamSelect<ResultsSort>(
-                    value: sort,
-                    width: 160,
-                    tooltip: tr.libSort,
-                    options: [for (final s in ResultsSort.values) (s, sortLabel(s, ranked: ranked))],
-                    onChanged: onSort,
-                  ),
+                  if (onSort != null)
+                    MamSelect<ResultsSort>(
+                      value: sort,
+                      width: 160,
+                      tooltip: tr.libSort,
+                      options: [for (final s in ResultsSort.values) (s, sortLabel(s, ranked: ranked))],
+                      onChanged: onSort!,
+                    ),
                   if (partial) ...[
                     const SizedBox(width: 6),
                     Tooltip(
@@ -1638,3 +1964,34 @@ class _SkeletonGrid extends StatelessWidget {
 /// Debug name of a mode, for tests.
 @visibleForTesting
 String modeName(ResultsMode m) => m.name;
+
+/// A section's heading: its label (12-pt semibold) and a faint count, at the row's foot.
+class SectionHeading extends StatelessWidget {
+  const SectionHeading({super.key, required this.section, this.pad = _pad});
+  final ViewSection section;
+  final double pad;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mam;
+    return Semantics(
+      header: true,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(pad, 0, pad, 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            DefaultTextStyle.merge(
+              style: TextStyle(fontSize: MamType.sm, fontWeight: FontWeight.w600, color: c.fg),
+              child: section.label,
+            ),
+            if (section.detail != null) ...[
+              const SizedBox(width: 8),
+              Text(section.detail!, style: MamType.mono(size: MamType.xs, color: c.fgFaint)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
