@@ -508,7 +508,7 @@ class _AskPageState extends ConsumerState<AskPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final (i, turn) in topic.turns.indexed) ...[
-                if (i > 0) const SizedBox(height: 32),
+                if (i > 0) SizedBox(height: tw(32)),
                 KeyedSubtree(
                   key: _turnKeys.putIfAbsent(turn.id, GlobalKey.new),
                   child: AskTurnView(
@@ -532,15 +532,15 @@ class _AskPageState extends ConsumerState<AskPage> {
         // Phones: the tabs, the topic's title and New topic in the page's own row.
         if (phone)
           Container(
-            height: 48,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            height: tw(48),
+            padding: EdgeInsets.symmetric(horizontal: tw(12)),
             decoration: BoxDecoration(
               border: Border(bottom: BorderSide(color: c.line)),
             ),
             child: Row(
               children: [
                 const FindTabs(compact: true),
-                const SizedBox(width: 8),
+                SizedBox(width: tw(8)),
                 Expanded(
                   child: Text(
                     topic?.title ?? '',
@@ -550,11 +550,11 @@ class _AskPageState extends ConsumerState<AskPage> {
                     style: askText(MamType.sm, weight: FontWeight.w500, color: c.fg),
                   ),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: tw(8)),
                 AskButton(
                   icon: LucideIcons.plus,
                   variant: AskVariant.ghost,
-                  height: 24,
+                  height: tw(24),
                   tooltip: conversation ? l10n.askNewTopic : l10n.askNewTopicAlready,
                   semanticLabel: l10n.askNewTopic,
                   onPressed: conversation ? () => _open(null) : null,
@@ -572,7 +572,7 @@ class _AskPageState extends ConsumerState<AskPage> {
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 1400),
                     child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: phone ? 16 : 32, vertical: 24),
+                      padding: EdgeInsets.symmetric(horizontal: phone ? tw(16) : tw(32), vertical: tw(24)),
                       child: conversation ? content : SizedBox(height: box.maxHeight - 48, child: content),
                     ),
                   ),
@@ -612,24 +612,24 @@ class _AskPageState extends ConsumerState<AskPage> {
             Positioned.fill(
               child: IgnorePointer(
                 child: Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: EdgeInsets.all(tw(12)),
                   child: CustomPaint(
-                    foregroundPainter: DashedCapsule(c.accent, radius: 16, dash: 6, gap: 4),
+                    foregroundPainter: DashedCapsule(c.accent, radius: tw(16), dash: 6, gap: tw(4)),
                     child: Container(
                       decoration: BoxDecoration(
                         color: c.surface0.withValues(alpha: 0.85),
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(tw(16)),
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(LucideIcons.paperclip, size: 24, color: c.accent),
-                          const SizedBox(height: 8),
+                          Icon(LucideIcons.paperclip, size: tw(24), color: c.accent),
+                          SizedBox(height: tw(8)),
                           Text(
                             l10n.askDropToSearch,
                             style: askText(MamType.md, weight: FontWeight.w600, color: c.fg),
                           ),
-                          const SizedBox(height: 8),
+                          SizedBox(height: tw(8)),
                           Text(l10n.askDropHint, style: askText(MamType.sm, color: c.fgMuted)),
                         ],
                       ),

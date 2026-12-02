@@ -43,7 +43,9 @@ String technical(CloudAsset a) {
     final res = a.height >= 2160 ? '4K' : '${a.height}p';
     final fps = (a.fps * 100).round() / 100;
     final fpsText = fps == fps.roundToDouble() ? '${fps.toInt()}' : '$fps';
-    return a.fps > 0 ? '$res · $fpsText fps' : res;
+    // The server's own frame rate (the app's asset model assumes 25 when it has none).
+    final known = a.raw['fps'] is num && (a.raw['fps'] as num) > 0;
+    return known ? '$res · $fpsText fps' : res;
   }
   return assetType(a);
 }
@@ -212,15 +214,15 @@ class PickBox extends StatelessWidget {
           duration: MamMotion.of(context, MamMotion.fast),
           opacity: checked || visible || hover ? 1 : 0,
           child: Container(
-            width: 20,
-            height: 20,
+            width: tw(20),
+            height: tw(20),
             decoration: BoxDecoration(
               color: checked ? c.accent : Colors.black.withValues(alpha: hover ? 0.6 : 0.45),
               borderRadius: BorderRadius.circular(5),
               border: Border.all(color: checked ? c.accent : Colors.white.withValues(alpha: 0.7)),
               boxShadow: const [BoxShadow(color: Color(0x1A000000), offset: Offset(0, 1), blurRadius: 2)],
             ),
-            child: checked ? const Icon(LucideIcons.check, size: 14, color: Colors.white, weight: 700) : null,
+            child: checked ? Icon(LucideIcons.check, size: tw(14), color: Colors.white, weight: 700) : null,
           ),
         ),
       ),
@@ -323,32 +325,32 @@ class AskTile extends StatelessWidget {
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
-                            AskThumb(asset: a, fit: BoxFit.cover, width: 320, iconSize: 24),
+                            AskThumb(asset: a, fit: BoxFit.cover, width: tw(320), iconSize: tw(24)),
                             if (picked) ColoredBox(color: c.accent.withValues(alpha: 0.15)),
                             if (first != null)
                               Positioned(
-                                left: 6,
-                                top: 6,
-                                right: 32,
+                                left: tw(6),
+                                top: tw(6),
+                                right: tw(32),
                                 child: Align(
                                   alignment: Alignment.centerLeft,
                                   child: _Badge(
                                     icon: face != null
                                         ? FaceImage(url: face, size: 16, fallback: personName)
-                                        : evidenceLook(first, size: 12, color: Colors.white).icon,
+                                        : evidenceLook(first, size: tw(12), color: Colors.white).icon,
                                     text: personName ?? say(evidenceLook(first).title),
                                   ),
                                 ),
                               ),
                             if (duration.isNotEmpty)
                               Positioned(
-                                right: 6,
-                                bottom: 6,
+                                right: tw(6),
+                                bottom: tw(6),
                                 child: AnimatedOpacity(
                                   duration: MamMotion.of(context, MamMotion.fast),
                                   opacity: hover ? 0 : 1,
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                                    padding: EdgeInsets.symmetric(horizontal: tw(4)),
                                     decoration: BoxDecoration(
                                       color: Colors.black.withValues(alpha: 0.7),
                                       borderRadius: BorderRadius.circular(6),
@@ -366,7 +368,7 @@ class AskTile extends StatelessWidget {
                                   duration: MamMotion.of(context, MamMotion.fast),
                                   opacity: hover ? 1 : 0,
                                   child: Container(
-                                    padding: const EdgeInsets.fromLTRB(8, 20, 8, 6),
+                                    padding: EdgeInsets.fromLTRB(tw(8), tw(20), tw(8), tw(6)),
                                     decoration: const BoxDecoration(
                                       gradient: LinearGradient(
                                         begin: Alignment.bottomCenter,
@@ -387,9 +389,9 @@ class AskTile extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    SizedBox(height: tw(6)),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      padding: EdgeInsets.symmetric(horizontal: tw(2)),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -412,8 +414,8 @@ class AskTile extends StatelessWidget {
                   ],
                 ),
                 Positioned(
-                  right: 6,
-                  top: 6,
+                  right: tw(6),
+                  top: tw(6),
                   child: PickBox(checked: picked, onChange: onPick, say: say, visible: picking || hover),
                 ),
               ],
@@ -443,14 +445,14 @@ class _Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 20,
-    padding: const EdgeInsets.symmetric(horizontal: 6),
+    height: tw(20),
+    padding: EdgeInsets.symmetric(horizontal: tw(6)),
     decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.65), borderRadius: BorderRadius.circular(999)),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         icon,
-        const SizedBox(width: 4),
+        SizedBox(width: tw(4)),
         Flexible(
           child: Text(
             text,
@@ -494,7 +496,7 @@ class AskGrid extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => AutoGrid(min: 150, gapX: 12, gapY: 16, children: children);
+  Widget build(BuildContext context) => AutoGrid(min: 150, gapX: tw(12), gapY: tw(16), children: children);
 }
 
 /// The loading grid: twelve grey tiles.
@@ -516,11 +518,11 @@ class AskGridSkeleton extends StatelessWidget {
                   decoration: BoxDecoration(color: c.surface3, borderRadius: BorderRadius.circular(6)),
                 ),
               ),
-              const SizedBox(height: 6),
+              SizedBox(height: tw(6)),
               FractionallySizedBox(
                 widthFactor: 0.75,
                 child: Container(
-                  height: 12,
+                  height: tw(12),
                   decoration: BoxDecoration(color: c.surface3, borderRadius: BorderRadius.circular(6)),
                 ),
               ),
@@ -569,8 +571,8 @@ class AskStrip extends ConsumerWidget {
       children: [
         AutoGrid(
           min: 112,
-          gapX: 10,
-          gapY: 12,
+          gapX: tw(10),
+          gapY: tw(12),
           children: [
             for (final h in hits.take(shown))
               AskTile(
@@ -588,7 +590,7 @@ class AskStrip extends ConsumerWidget {
           ],
         ),
         if (hits.length > shown) ...[
-          const SizedBox(height: 8),
+          SizedBox(height: tw(8)),
           Hover(
             onTap: onMore,
             builder: (context, hover) => Text(
@@ -632,7 +634,7 @@ class MomentList extends ConsumerWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: c.surface1,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(tw(12)),
         border: Border.all(color: c.line),
       ),
       child: Column(
@@ -686,34 +688,34 @@ class _MomentRow extends StatelessWidget {
       onTap: () => onSelect(null),
       builder: (context, hover) => Container(
         color: active ? c.surfaceSel : (hover ? c.surface2 : null),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: EdgeInsets.symmetric(horizontal: tw(12), vertical: tw(10)),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.only(top: 2),
+              padding: EdgeInsets.only(top: tw(2)),
               child: Stack(
                 children: [
                   Container(
-                    width: 96,
-                    height: 56,
+                    width: tw(96),
+                    height: tw(56),
                     clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(color: c.mediaBg, borderRadius: BorderRadius.circular(6)),
                     foregroundDecoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(color: c.line),
                     ),
-                    child: AskThumb(asset: hit.asset, fit: BoxFit.cover, width: 192, iconSize: 20),
+                    child: AskThumb(asset: hit.asset, fit: BoxFit.cover, width: tw(192), iconSize: tw(20)),
                   ),
                   Positioned(
-                    left: 4,
-                    top: 4,
+                    left: tw(4),
+                    top: tw(4),
                     child: PickBox(checked: picked, onChange: onPick, say: say, visible: hover),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: tw(12)),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -726,23 +728,23 @@ class _MomentRow extends StatelessWidget {
                   ),
                   if (lines.isEmpty)
                     Padding(
-                      padding: const EdgeInsets.only(top: 4),
+                      padding: EdgeInsets.only(top: tw(4)),
                       child: Text(technical(hit.asset), style: askText(MamType.xs, color: c.fgFaint)),
                     ),
                   for (final e in lines)
                     Padding(
-                      padding: const EdgeInsets.only(top: 4),
+                      padding: EdgeInsets.only(top: tw(4)),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Padding(
-                            padding: const EdgeInsets.only(top: 2),
+                            padding: EdgeInsets.only(top: tw(2)),
                             child: Tooltip(
                               message: say(evidenceLook(e.kind).title),
                               child: evidenceLook(e.kind, color: c.fgFaint).icon,
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          SizedBox(width: tw(8)),
                           Expanded(
                             child: e.kind == EvidenceKind.marker
                                 ? Text(e.text, style: askText(MamType.sm, color: c.fgMuted))
@@ -758,7 +760,7 @@ class _MomentRow extends StatelessWidget {
                                   ),
                           ),
                           if (e.times.isNotEmpty) ...[
-                            const SizedBox(width: 8),
+                            SizedBox(width: tw(8)),
                             PlayChip(
                               label: clockAt(e.times.first),
                               semanticLabel: say('Play from {{time}}', {'time': clockAt(e.times.first)}),
@@ -815,7 +817,7 @@ class _MediaMatchesState extends State<MediaMatches> {
     final l10n = context.l10n;
     final shown = _all ? widget.hits : widget.hits.take(6).toList();
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 768),
+      constraints: BoxConstraints(maxWidth: tw(768)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -823,7 +825,7 @@ class _MediaMatchesState extends State<MediaMatches> {
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: c.surface1,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(tw(12)),
               border: Border.all(color: c.line),
             ),
             child: Column(
@@ -849,24 +851,24 @@ class _MediaMatchesState extends State<MediaMatches> {
               ],
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: tw(8)),
           Row(
             children: [
               if (widget.hits.length > 6)
                 AskButton(
                   label: _all ? l10n.askShowFewer : l10n.askShowAllN(widget.hits.length),
                   variant: AskVariant.ghost,
-                  height: 24,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  height: tw(24),
+                  padding: EdgeInsets.symmetric(horizontal: tw(8)),
                   onPressed: () => setState(() => _all = !_all),
                 ),
               const Spacer(),
               if (widget.onOpenResults != null)
                 AskButton(
-                  iconWidget: LucideIcon(LucideGlyph.scanSearch, size: 14, color: c.controlFg),
+                  iconWidget: LucideIcon(LucideGlyph.scanSearch, size: tw(14), color: c.controlFg),
                   label: l10n.askOpenMediaResults,
-                  height: 24,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  height: tw(24),
+                  padding: EdgeInsets.symmetric(horizontal: tw(8)),
                   onPressed: widget.onOpenResults,
                 ),
             ],
@@ -912,21 +914,21 @@ class _MatchRow extends StatelessWidget {
           label: hit.asset.name,
           child: Container(
             color: active ? c.surfaceSel : (hover ? c.surface2 : null),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            padding: EdgeInsets.symmetric(horizontal: tw(10), vertical: tw(8)),
             child: Row(
               children: [
                 Container(
-                  width: 72,
-                  height: 40,
+                  width: tw(72),
+                  height: tw(40),
                   clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(color: c.mediaBg, borderRadius: BorderRadius.circular(6)),
                   foregroundDecoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: c.line),
                   ),
-                  child: AskThumb(asset: hit.asset, fit: BoxFit.cover, width: 144, iconSize: 16),
+                  child: AskThumb(asset: hit.asset, fit: BoxFit.cover, width: tw(144), iconSize: tw(16)),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: tw(12)),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -948,8 +950,8 @@ class _MatchRow extends StatelessWidget {
                 ),
                 if (usesDesktopSizes)
                   Wrap(
-                    spacing: 4,
-                    runSpacing: 4,
+                    spacing: tw(4),
+                    runSpacing: tw(4),
                     children: [
                       for (final at in times.take(4))
                         PlayChip(
@@ -960,7 +962,7 @@ class _MatchRow extends StatelessWidget {
                     ],
                   ),
                 SizedBox(
-                  width: 40,
+                  width: tw(40),
                   child: Tooltip(
                     message: l10n.askMatch,
                     child: Text(
@@ -991,26 +993,26 @@ class PickedBar extends ConsumerWidget {
     final c = context.mam;
     final n = pickedHits(ref.watch(findSessionProvider.select((s) => s.picked))).length;
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: usesDesktopSizes ? 32 : 16),
+      padding: EdgeInsets.symmetric(horizontal: usesDesktopSizes ? tw(32) : tw(16)),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 920),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            padding: EdgeInsets.symmetric(horizontal: tw(8), vertical: tw(6)),
             decoration: BoxDecoration(
               color: c.accent.withValues(alpha: 0.07),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(tw(16)),
               border: Border.all(color: c.accent.withValues(alpha: 0.4)),
             ),
             child: Row(
               children: [
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    padding: EdgeInsets.symmetric(horizontal: tw(6)),
                     child: Row(
                       children: [
-                        Icon(LucideIcons.checkSquare, size: 16, color: c.accent),
-                        const SizedBox(width: 6),
+                        Icon(LucideIcons.checkSquare, size: tw(16), color: c.accent),
+                        SizedBox(width: tw(6)),
                         Text(
                           say('{{n}} selected', {'n': n}),
                           style: askText(MamType.sm, weight: FontWeight.w500, color: c.fg),
@@ -1023,17 +1025,17 @@ class PickedBar extends ConsumerWidget {
                   icon: LucideIcons.wand2,
                   label: say('Work on these'),
                   variant: AskVariant.primary,
-                  height: 24,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  height: tw(24),
+                  padding: EdgeInsets.symmetric(horizontal: tw(8)),
                   onPressed: onWork,
                 ),
-                const SizedBox(width: 4),
+                SizedBox(width: tw(4)),
                 AskButton(
                   icon: LucideIcons.x,
                   label: say('Clear'),
                   variant: AskVariant.ghost,
-                  height: 24,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  height: tw(24),
+                  padding: EdgeInsets.symmetric(horizontal: tw(8)),
                   semanticLabel: say('Clear the selection'),
                   onPressed: () => ref.read(findSessionProvider.notifier).clearPicked(),
                 ),

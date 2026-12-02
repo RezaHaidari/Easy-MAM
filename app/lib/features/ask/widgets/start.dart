@@ -104,14 +104,14 @@ class AskStart extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 28),
+                  SizedBox(height: tw(28)),
                   composer,
-                  const SizedBox(height: 20),
+                  SizedBox(height: tw(20)),
                   Semantics(
                     label: l10n.askExamples,
                     container: true,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      padding: EdgeInsets.symmetric(horizontal: tw(12)),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -154,16 +154,16 @@ class _Example extends StatelessWidget {
       child: Hover(
         onTap: onTap,
         builder: (context, hover) => Container(
-          height: 40,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(color: hover ? c.surface3 : null, borderRadius: BorderRadius.circular(8)),
+          height: tw(40),
+          padding: EdgeInsets.symmetric(horizontal: tw(8)),
+          decoration: BoxDecoration(color: hover ? c.surface3 : null, borderRadius: BorderRadius.circular(tw(8))),
           child: Row(
             children: [
               IconTheme(
-                data: IconThemeData(size: 16, color: c.fgFaint),
+                data: IconThemeData(size: tw(16), color: c.fgFaint),
                 child: icon,
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: tw(12)),
               Expanded(
                 child: ExcludeSemantics(
                   child: Text(

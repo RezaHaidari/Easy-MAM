@@ -140,7 +140,7 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
       Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          if (turn.media != null) ...[_SentMedia(media: turn.media!), const SizedBox(height: 6)],
+          if (turn.media != null) ...[_SentMedia(media: turn.media!), SizedBox(height: tw(6))],
           if (turn.prompt.isNotEmpty)
             FractionallySizedBox(
               widthFactor: 0.8,
@@ -148,14 +148,14 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
               child: Align(
                 alignment: Alignment.centerRight,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding: EdgeInsets.symmetric(horizontal: tw(14), vertical: tw(8)),
                   decoration: BoxDecoration(
                     color: c.surface3,
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(16),
-                      topRight: Radius.circular(16),
-                      bottomLeft: Radius.circular(16),
-                      bottomRight: Radius.circular(10),
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(tw(16)),
+                      topRight: Radius.circular(tw(16)),
+                      bottomLeft: Radius.circular(tw(16)),
+                      bottomRight: const Radius.circular(10),
                     ),
                   ),
                   child: SelectableText(turn.prompt, style: askText(MamType.sm, color: c.fg)),
@@ -163,7 +163,7 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
               ),
             ),
           if (command != null && turn.readAs != null) ...[
-            const SizedBox(height: 6),
+            SizedBox(height: tw(6)),
             _Note(
               children: [
                 const AiMark(),
@@ -173,10 +173,10 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
             ),
           ],
           if (turn.movedToWork == true && work) ...[
-            const SizedBox(height: 6),
+            SizedBox(height: tw(6)),
             _Note(
               children: [
-                Icon(LucideIcons.wand2, size: 12, color: c.fgFaint),
+                Icon(LucideIcons.wand2, size: tw(12), color: c.fgFaint),
                 Text(say('An action, so it moved to Work.'), style: askText(MamType.xs2, color: c.fgFaint)),
                 _Link(say('Back to Find'), size: MamType.xs2, onTap: () => widget.hooks.onMode(FindMode.find)),
               ],
@@ -193,20 +193,20 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
           label: l10n.askUnderstoodAs,
           container: true,
           child: Wrap(
-            spacing: 6,
-            runSpacing: 6,
+            spacing: tw(6),
+            runSpacing: tw(6),
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               if (turn.refined)
                 Tooltip(
                   message: say('Builds on the answer before it'),
                   child: Padding(
-                    padding: const EdgeInsets.only(right: 4),
+                    padding: EdgeInsets.only(right: tw(4)),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(LucideIcons.cornerDownRight, size: 12, color: c.fgFaint),
-                        const SizedBox(width: 4),
+                        Icon(LucideIcons.cornerDownRight, size: tw(12), color: c.fgFaint),
+                        SizedBox(width: tw(4)),
                         Text(say('Refined:'), style: askText(MamType.xs, color: c.fgFaint)),
                       ],
                     ),
@@ -223,14 +223,14 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
                               .where((p) => p.id == query.person!.id)
                               .firstOrNull
                               ?.thumbnailFaceId,
-                          size: 20,
+                          size: tw(20),
                         )
                       : null,
                   removeLabel: l10n.askRemoveWhat(chip.label),
                   onRemove: () => _removeChip(chip.key),
                 ),
               if (rereading)
-                SpinLine(say('Reading your request more closely…'), size: MamType.sm, color: c.accent, gap: 6),
+                SpinLine(say('Reading your request more closely…'), size: MamType.sm, color: c.accent, gap: tw(6)),
               if (empty && !rereading)
                 work && command == null
                     ? _NotSure(text: turn.prompt, say: say, onSearch: () => widget.hooks.onExact(turn.prompt))
@@ -270,7 +270,7 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
           _Note(
             start: true,
             children: [
-              Icon(LucideIcons.checkCheck, size: 14, color: c.accent),
+              Icon(LucideIcons.checkCheck, size: tw(14), color: c.accent),
               Text.rich(
                 TextSpan(
                   style: askText(MamType.xs, color: c.fgFaint),
@@ -335,7 +335,7 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (i, w) in children.indexed) ...[if (i > 0) SizedBox(height: i == 1 ? 12 : 12), w],
+          for (final (i, w) in children.indexed) ...[if (i > 0) SizedBox(height: tw(12)), w],
         ],
       ),
     );
@@ -387,7 +387,7 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
           SpinLine(
             say('Searching {{what}}…', {'what': sourcesText(plannedSources(query, ref.read(askEnginesProvider)), say)}),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: tw(8)),
           const AskGridSkeleton(),
         ],
       );
@@ -401,8 +401,8 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
         );
       }
       return Wrap(
-        spacing: 8,
-        runSpacing: 8,
+        spacing: tw(8),
+        runSpacing: tw(8),
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Semantics(
@@ -412,8 +412,8 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
           AskButton(
             icon: LucideIcons.refreshCw,
             label: say('Try again'),
-            height: 24,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            height: tw(24),
+            padding: EdgeInsets.symmetric(horizontal: tw(8)),
             onPressed: () => ref.invalidate(askAnswerProvider(query)),
           ),
         ],
@@ -422,8 +422,8 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
     final data = result.requireValue;
     final fetching = result.isLoading;
     final summaryRow = Wrap(
-      spacing: 12,
-      runSpacing: 4,
+      spacing: tw(12),
+      runSpacing: tw(4),
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(
@@ -442,8 +442,8 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
       ],
     );
     final tools = Wrap(
-      spacing: 8,
-      runSpacing: 4,
+      spacing: tw(8),
+      runSpacing: tw(4),
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         if (hits.isNotEmpty && !work)
@@ -451,10 +451,10 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
             icon: LucideIcons.wand2,
             label: pickedHere > 0 ? say('Work on {{n}} picked', {'n': pickedHere}) : say('Work on these'),
             variant: AskVariant.ghost,
-            height: 24,
+            height: tw(24),
             radius: 999,
             fontSize: MamType.xs,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            padding: EdgeInsets.symmetric(horizontal: tw(8)),
             foreground: c.accent,
             onPressed: () => widget.hooks.onMode(FindMode.work),
           ),
@@ -478,7 +478,7 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
           ),
         _Quiet(
           icon: LucideIcons.refreshCw,
-          iconSize: 12,
+          iconSize: tw(12),
           spinning: fetching,
           label: fetching
               ? say('Updating')
@@ -495,13 +495,13 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Flexible(child: summaryRow),
-                  const SizedBox(width: 12),
+                  SizedBox(width: tw(12)),
                   tools,
                 ],
               )
-            : Wrap(spacing: 12, runSpacing: 4, children: [summaryRow, tools]),
+            : Wrap(spacing: tw(12), runSpacing: tw(4), children: [summaryRow, tools]),
       ),
-      const SizedBox(height: 12),
+      SizedBox(height: tw(12)),
     ];
     if (hits.isEmpty) {
       body.add(_NoMatches(query: query, unfiltered: data.unfiltered, onRemove: _removeChip, say: say));
@@ -565,7 +565,7 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
       );
       if (hits.length > _shown) {
         body
-          ..add(const SizedBox(height: 12))
+          ..add(SizedBox(height: tw(12)))
           ..add(
             Align(
               alignment: Alignment.centerLeft,
@@ -578,7 +578,7 @@ class _AskTurnViewState extends ConsumerState<AskTurnView> {
       }
       if (turn.command == null) {
         body
-          ..add(const SizedBox(height: 12))
+          ..add(SizedBox(height: tw(12)))
           ..add(_Suggestions(query: query, lang: turn.lang, say: say, onPick: widget.hooks.onFollowUp));
       }
     }
@@ -596,7 +596,7 @@ class _Note extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Align(
     alignment: start ? Alignment.centerLeft : Alignment.centerRight,
-    child: Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: children),
+    child: Wrap(spacing: tw(6), runSpacing: tw(4), crossAxisAlignment: WrapCrossAlignment.center, children: children),
   );
 }
 
@@ -658,7 +658,7 @@ class _Quiet extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (spinning) Spin(size: iconSize, color: fg) else Icon(icon, size: iconSize, color: fg),
-                const SizedBox(width: 4),
+                SizedBox(width: tw(4)),
                 ExcludeSemantics(
                   child: Text(label, style: askText(MamType.xs, color: fg)),
                 ),
@@ -684,8 +684,8 @@ class _QueryChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.mam;
     return Container(
-      height: 24,
-      padding: EdgeInsets.only(left: avatar != null ? 2 : 10, right: 4),
+      height: tw(24),
+      padding: EdgeInsets.only(left: avatar != null ? tw(2) : tw(10), right: tw(4)),
       decoration: BoxDecoration(
         color: c.surface1,
         borderRadius: BorderRadius.circular(999),
@@ -694,19 +694,19 @@ class _QueryChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (avatar != null) ...[avatar!, const SizedBox(width: 4)],
+          if (avatar != null) ...[avatar!, SizedBox(width: tw(4))],
           Text(chip.label, style: askText(MamType.xs, color: avatar != null ? c.fg : c.fgMuted, height: 1.2)),
-          const SizedBox(width: 4),
+          SizedBox(width: tw(4)),
           Semantics(
             button: true,
             label: removeLabel,
             child: Hover(
               onTap: onRemove,
               builder: (context, hover) => Container(
-                width: 16,
-                height: 16,
+                width: tw(16),
+                height: tw(16),
                 decoration: BoxDecoration(color: hover ? c.surface4 : null, shape: BoxShape.circle),
-                child: Icon(LucideIcons.x, size: 12, color: hover ? c.fg : c.fgFaint),
+                child: Icon(LucideIcons.x, size: tw(12), color: hover ? c.fg : c.fgFaint),
               ),
             ),
           ),
@@ -745,18 +745,18 @@ class _WorkStub extends StatelessWidget {
     return Align(
       alignment: Alignment.centerLeft,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 768),
+        constraints: BoxConstraints(maxWidth: tw(768)),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          padding: EdgeInsets.symmetric(horizontal: tw(10), vertical: tw(6)),
           decoration: BoxDecoration(
             color: c.surface1,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(tw(8)),
             border: Border.all(color: c.line),
           ),
           child: Row(
             children: [
-              Icon(LucideIcons.wand2, size: 14, color: c.accent),
-              const SizedBox(width: 8),
+              Icon(LucideIcons.wand2, size: tw(14), color: c.accent),
+              SizedBox(width: tw(8)),
               Expanded(
                 child: Text(
                   o?.text ?? say('Ready to check and run in Work.'),
@@ -765,13 +765,13 @@ class _WorkStub extends StatelessWidget {
                   style: askText(MamType.xs, color: c.fgMuted),
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: tw(8)),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                padding: EdgeInsets.symmetric(horizontal: tw(8), vertical: tw(2)),
                 decoration: BoxDecoration(color: pill.bg, borderRadius: BorderRadius.circular(999)),
                 child: Text(state, style: askText(MamType.xs2, color: pill.fg)),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: tw(8)),
               Semantics(
                 button: true,
                 child: Hover(
@@ -821,16 +821,16 @@ class _NotSure extends ConsumerWidget {
                 : say('I am not sure what to do with that. Did you mean one of these?'),
             style: askText(MamType.sm, color: c.fgMuted),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: tw(8)),
           Wrap(
-            spacing: 6,
-            runSpacing: 6,
+            spacing: tw(6),
+            runSpacing: tw(6),
             children: [
               for (final x in list)
                 AskPill(
                   label: x.draft.replaceFirst('|', '').trim(),
-                  height: 28,
-                  padding: 12,
+                  height: tw(28),
+                  padding: tw(12),
                   onTap: () => ref.read(composerDraftProvider.notifier).put(x.draft),
                 ),
               if (onSearch != null)
@@ -838,10 +838,10 @@ class _NotSure extends ConsumerWidget {
                   icon: LucideIcons.search,
                   label: say('Search for it instead'),
                   variant: AskVariant.ghost,
-                  height: 28,
+                  height: tw(28),
                   radius: 999,
                   fontSize: MamType.xs,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  padding: EdgeInsets.symmetric(horizontal: tw(8)),
                   foreground: c.accent,
                   onPressed: onSearch,
                 ),
@@ -883,20 +883,20 @@ class _MediaProgressCard extends StatelessWidget {
     return Align(
       alignment: Alignment.centerLeft,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 448),
+        constraints: BoxConstraints(maxWidth: tw(448)),
         child: Semantics(
           liveRegion: true,
           child: Container(
-            padding: const EdgeInsets.all(10),
+            padding: EdgeInsets.all(tw(10)),
             decoration: BoxDecoration(
               color: c.surface1,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(tw(12)),
               border: Border.all(color: c.line),
             ),
             child: Row(
               children: [
-                _MediaThumb(media: media, size: 48),
-                const SizedBox(width: 12),
+                _MediaThumb(media: media, size: tw(48)),
+                SizedBox(width: tw(12)),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -912,11 +912,11 @@ class _MediaProgressCard extends StatelessWidget {
                           if (uploading) Text('$percent%', style: askMono(MamType.xs, color: c.fgFaint)),
                         ],
                       ),
-                      const SizedBox(height: 6),
+                      SizedBox(height: tw(6)),
                       ClipRRect(
                         borderRadius: BorderRadius.circular(999),
                         child: SizedBox(
-                          height: 4,
+                          height: tw(4),
                           child: LinearProgressIndicator(
                             value: uploading ? (percent < 2 ? 0.02 : percent / 100) : null,
                             backgroundColor: c.surface3,
@@ -924,7 +924,7 @@ class _MediaProgressCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      SizedBox(height: tw(6)),
                       Text(
                         media.name,
                         maxLines: 1,
@@ -954,7 +954,7 @@ class _MediaThumb extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.mam;
     final thumb = media.thumb;
-    Widget child = Icon(LucideIcons.music, size: 20, color: c.fgFaint);
+    Widget child = Icon(LucideIcons.music, size: tw(20), color: c.fgFaint);
     if (thumb != null && thumb.startsWith('data:')) {
       try {
         child = Image.memory(
@@ -969,7 +969,7 @@ class _MediaThumb extends StatelessWidget {
       width: size,
       height: size,
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(color: c.stage, borderRadius: BorderRadius.circular(8)),
+      decoration: BoxDecoration(color: c.stage, borderRadius: BorderRadius.circular(tw(8))),
       child: Center(child: child),
     );
   }
@@ -990,22 +990,22 @@ class _SentMedia extends StatelessWidget {
       child: Align(
         alignment: Alignment.centerRight,
         child: Container(
-          padding: const EdgeInsets.fromLTRB(6, 6, 12, 6),
+          padding: EdgeInsets.fromLTRB(tw(6), tw(6), tw(12), tw(6)),
           decoration: BoxDecoration(
             color: c.surface2,
             border: Border.all(color: c.line),
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(16),
-              topRight: Radius.circular(16),
-              bottomLeft: Radius.circular(16),
-              bottomRight: Radius.circular(10),
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(tw(16)),
+              topRight: Radius.circular(tw(16)),
+              bottomLeft: Radius.circular(tw(16)),
+              bottomRight: const Radius.circular(10),
             ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _MediaThumb(media: media, size: 40),
-              const SizedBox(width: 8),
+              _MediaThumb(media: media, size: tw(40)),
+              SizedBox(width: tw(8)),
               Flexible(
                 child: Text(
                   media.name,
@@ -1034,20 +1034,20 @@ class _AttachAgain extends StatelessWidget {
     final c = context.mam;
     final l10n = context.l10n;
     return CustomPaint(
-      foregroundPainter: DashedCapsule(c.line, radius: 8),
+      foregroundPainter: DashedCapsule(c.line, radius: tw(8)),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: EdgeInsets.symmetric(horizontal: tw(16), vertical: tw(12)),
         child: Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: tw(8),
+          runSpacing: tw(8),
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(l10n.askAttachAgainHint(media.name), style: askText(MamType.sm, color: c.fgMuted)),
             AskButton(
               icon: LucideIcons.paperclip,
               label: l10n.askAttachAgain,
-              height: 24,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              height: tw(24),
+              padding: EdgeInsets.symmetric(horizontal: tw(8)),
               onPressed: onAttach,
             ),
           ],
@@ -1089,12 +1089,12 @@ class _Suggestions extends ConsumerWidget {
         ? (query.said != null ? 'says "${english.trim()}"' : 'text "${english.trim()}"')
         : null;
     Widget row(String label, List<Widget> items) => Wrap(
-      spacing: 6,
-      runSpacing: 6,
+      spacing: tw(6),
+      runSpacing: tw(6),
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 80),
+          constraints: BoxConstraints(minWidth: tw(80)),
           child: Text(label, style: askText(MamType.xs, color: c.fgFaint)),
         ),
         ...items,
@@ -1107,7 +1107,7 @@ class _Suggestions extends ConsumerWidget {
           row(say('In English:'), [
             AskPill(label: alsoEnglish, dashed: true, icon: LucideIcons.languages, onTap: () => onPick(alsoEnglish)),
           ]),
-          const SizedBox(height: 6),
+          SizedBox(height: tw(6)),
         ],
         if (ideas.isNotEmpty)
           row(say('Narrow it:'), [
@@ -1132,9 +1132,9 @@ class _NoMatches extends StatelessWidget {
     const kept = {AskChipKey.person, AskChipKey.others, AskChipKey.scene, AskChipKey.said, AskChipKey.onScreen};
     final loosen = askChips(query).where((x) => !kept.contains(x.key)).toList();
     return CustomPaint(
-      foregroundPainter: DashedCapsule(c.line, radius: 8),
+      foregroundPainter: DashedCapsule(c.line, radius: tw(8)),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(tw(16)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1142,7 +1142,7 @@ class _NoMatches extends StatelessWidget {
               say('Nothing matched all of that.'),
               style: askText(MamType.sm, weight: FontWeight.w500, color: c.fg),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: tw(8)),
             Text(
               unfiltered > 0 && loosen.isNotEmpty
                   ? say('{{n}} results came close but not with every filter. Remove one to see them:', {
@@ -1152,10 +1152,10 @@ class _NoMatches extends StatelessWidget {
               style: askText(MamType.sm, color: c.fgMuted),
             ),
             if (loosen.isNotEmpty) ...[
-              const SizedBox(height: 8),
+              SizedBox(height: tw(8)),
               Wrap(
-                spacing: 6,
-                runSpacing: 6,
+                spacing: tw(6),
+                runSpacing: tw(6),
                 children: [
                   for (final x in loosen)
                     AskPill(

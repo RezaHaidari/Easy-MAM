@@ -3,6 +3,12 @@ import 'package:flutter/material.dart';
 import '../../../app/theme.dart';
 import '../../../shared/ui/ui.dart';
 
+/// A Tailwind length of the web, given in its 16 px-rem pixels: the web's root font size is the
+/// body text size (13 px, 15 px on phones), so every rem-based class (`p-2`, `h-6`, `size-4`,
+/// `rounded-lg`, `max-w-3xl`) is that much smaller. Arbitrary pixel values (`max-w-[920px]`) and
+/// the skin's pixel variables (text sizes, `rounded-xs`/`rounded-sm`) are not scaled.
+double tw(double px) => px * MamType.base / 16;
+
 /// Text in the web's type scale with Tailwind's line heights (text-xs 16/12, text-sm 20/14,
 /// text-base 24/16 of the size; the custom 2xs and md sizes inherit 1.5).
 TextStyle askText(
@@ -47,13 +53,13 @@ class AskButton extends StatefulWidget {
     this.iconWidget,
     required this.onPressed,
     this.variant = AskVariant.standard,
-    this.height = 28,
+    this.height,
     this.width,
-    this.padding = const EdgeInsets.symmetric(horizontal: 12),
+    this.padding,
     this.radius,
     this.fontSize,
-    this.iconSize = 14,
-    this.gap = 6,
+    this.iconSize,
+    this.gap,
     this.tooltip,
     this.semanticLabel,
     this.active = false,
@@ -68,13 +74,13 @@ class AskButton extends StatefulWidget {
   final Widget? iconWidget;
   final VoidCallback? onPressed;
   final AskVariant variant;
-  final double height;
+  final double? height;
   final double? width;
-  final EdgeInsets padding;
+  final EdgeInsets? padding;
   final double? radius;
   final double? fontSize;
-  final double iconSize;
-  final double gap;
+  final double? iconSize;
+  final double? gap;
   final String? tooltip;
   final String? semanticLabel;
   final bool active;
@@ -131,13 +137,14 @@ class _AskButtonState extends State<AskButton> {
     final size = widget.fontSize ?? MamType.sm;
     final iconOnly = widget.label == null;
     final icon =
-        widget.iconWidget ?? (widget.icon == null ? null : Icon(widget.icon, size: widget.iconSize, color: fg));
+        widget.iconWidget ??
+        (widget.icon == null ? null : Icon(widget.icon, size: widget.iconSize ?? tw(14), color: fg));
     Widget content = Row(
       mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: widget.alignStart ? MainAxisAlignment.start : MainAxisAlignment.center,
       children: [
         ?icon,
-        if (icon != null && widget.label != null) SizedBox(width: widget.gap),
+        if (icon != null && widget.label != null) SizedBox(width: widget.gap ?? tw(6)),
         if (widget.label != null)
           Flexible(
             child: Text(
@@ -150,9 +157,9 @@ class _AskButtonState extends State<AskButton> {
       ],
     );
     content = Container(
-      height: widget.height,
-      width: widget.width ?? (iconOnly ? widget.height : null),
-      padding: iconOnly ? EdgeInsets.zero : widget.padding,
+      height: widget.height ?? tw(28),
+      width: widget.width ?? (iconOnly ? widget.height ?? tw(28) : null),
+      padding: iconOnly ? EdgeInsets.zero : (widget.padding ?? EdgeInsets.symmetric(horizontal: tw(12))),
       decoration: BoxDecoration(color: bg, borderRadius: radius, boxShadow: enabled ? shadow : const []),
       foregroundDecoration: gloss == null ? null : BoxDecoration(gradient: gloss, borderRadius: radius),
       child: content,
@@ -217,10 +224,10 @@ class AskPill extends StatelessWidget {
     required this.onTap,
     this.icon,
     this.iconColor,
-    this.height = 24,
+    this.height,
     this.dashed = false,
     this.on = false,
-    this.padding = 10,
+    this.padding,
     this.semanticLabel,
     this.strike = false,
     this.trailing,
@@ -231,12 +238,12 @@ class AskPill extends StatelessWidget {
   final VoidCallback? onTap;
   final IconData? icon;
   final Color? iconColor;
-  final double height;
+  final double? height;
   final bool dashed;
 
   /// Chosen: accent border and tint.
   final bool on;
-  final double padding;
+  final double? padding;
   final String? semanticLabel;
   final bool strike;
   final Widget? trailing;
@@ -254,9 +261,9 @@ class AskPill extends StatelessWidget {
           final border = on ? c.accent.withValues(alpha: 0.5) : (hover ? c.accent : (dashed ? c.lineStrong : c.line));
           final fg = on || hover ? c.fg : (strike ? c.fgFaint : c.fgMuted);
           Widget box = Container(
-            height: height,
+            height: height ?? tw(24),
             constraints: maxWidth == null ? null : BoxConstraints(maxWidth: maxWidth!),
-            padding: EdgeInsets.symmetric(horizontal: padding),
+            padding: EdgeInsets.symmetric(horizontal: padding ?? tw(10)),
             decoration: BoxDecoration(
               color: on ? c.accent.withValues(alpha: 0.1) : null,
               borderRadius: BorderRadius.circular(MamRadius.capsule),
@@ -265,7 +272,7 @@ class AskPill extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (icon != null) ...[Icon(icon, size: 12, color: iconColor ?? c.accent), const SizedBox(width: 4)],
+                if (icon != null) ...[Icon(icon, size: tw(12), color: iconColor ?? c.accent), SizedBox(width: tw(4))],
                 Flexible(
                   child: Text(
                     label,
@@ -347,8 +354,8 @@ class PlayChip extends StatelessWidget {
       child: Hover(
         onTap: onTap,
         builder: (context, hover) => Container(
-          height: big ? null : height,
-          padding: EdgeInsets.symmetric(horizontal: big ? 6 : 4),
+          height: big ? null : tw(height),
+          padding: EdgeInsets.symmetric(horizontal: tw(big ? 6 : 4)),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(6),
             border: Border.all(color: hover ? c.accent : c.line),
@@ -356,8 +363,8 @@ class PlayChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(LucideIcons.play, size: big ? 12 : 10, color: c.accent),
-              SizedBox(width: big ? 4 : 2),
+              Icon(LucideIcons.play, size: tw(big ? 12 : 10), color: c.accent),
+              SizedBox(width: tw(big ? 4 : 2)),
               Text(label, style: askMono(big ? MamType.xs : MamType.xs2, color: c.accent)),
             ],
           ),
@@ -369,9 +376,9 @@ class PlayChip extends StatelessWidget {
 
 /// A spinning Loader2 (`animate-spin`).
 class Spin extends StatefulWidget {
-  const Spin({super.key, this.size = 14, this.color});
+  const Spin({super.key, this.size, this.color});
 
-  final double size;
+  final double? size;
   final Color? color;
 
   @override
@@ -402,19 +409,19 @@ class _SpinState extends State<Spin> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) => RotationTransition(
     turns: _turns,
-    child: Icon(LucideIcons.loader2, size: widget.size, color: widget.color ?? context.mam.fgFaint),
+    child: Icon(LucideIcons.loader2, size: widget.size ?? tw(14), color: widget.color ?? context.mam.fgFaint),
   );
 }
 
 /// A one-line status: a spinner and words (`flex items-center gap-2 text-xs text-faint`).
 class SpinLine extends StatelessWidget {
-  const SpinLine(this.text, {super.key, this.size, this.color, this.iconSize = 14, this.gap = 8});
+  const SpinLine(this.text, {super.key, this.size, this.color, this.iconSize, this.gap});
 
   final String text;
   final double? size;
   final Color? color;
-  final double iconSize;
-  final double gap;
+  final double? iconSize;
+  final double? gap;
 
   @override
   Widget build(BuildContext context) {
@@ -424,8 +431,8 @@ class SpinLine extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Spin(size: iconSize, color: color),
-          SizedBox(width: gap),
+          Spin(size: iconSize ?? tw(14), color: color),
+          SizedBox(width: gap ?? tw(8)),
           Flexible(
             child: Text(text, style: askText(size ?? MamType.xs, color: c.fgFaint)),
           ),

@@ -435,8 +435,8 @@ class _AskComposerState extends ConsumerState<AskComposer> {
       key: key,
       icon: icon,
       iconSize: 18,
-      height: 36,
-      radius: 18,
+      height: tw(36),
+      radius: 999,
       variant: variant,
       semanticLabel: label,
       tooltip: tooltip ?? label,
@@ -460,10 +460,10 @@ class _AskComposerState extends ConsumerState<AskComposer> {
         border: InputBorder.none,
         enabledBorder: InputBorder.none,
         focusedBorder: InputBorder.none,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 11),
+        contentPadding: EdgeInsets.symmetric(horizontal: tw(6), vertical: tw(11)),
         hintText: placeholder,
-        hintMaxLines: 1,
-        hintStyle: TextStyle(fontSize: 15, height: 22 / 15, color: c.fgFaint, overflow: TextOverflow.ellipsis),
+        hintMaxLines: 4,
+        hintStyle: TextStyle(fontSize: 15, height: 22 / 15, color: c.fgFaint),
       ),
     );
 
@@ -477,7 +477,7 @@ class _AskComposerState extends ConsumerState<AskComposer> {
                 link: _link,
                 targetAnchor: Alignment.topLeft,
                 followerAnchor: Alignment.bottomLeft,
-                offset: const Offset(40, -6),
+                offset: Offset(tw(40), -6),
                 child: Align(
                   alignment: Alignment.bottomLeft,
                   child: _Suggestions(
@@ -493,7 +493,7 @@ class _AskComposerState extends ConsumerState<AskComposer> {
               ),
         child: AnimatedContainer(
           duration: MamMotion.of(context, MamMotion.fast),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          padding: EdgeInsets.symmetric(horizontal: tw(10), vertical: tw(8)),
           decoration: BoxDecoration(
             color: c.surface2,
             borderRadius: BorderRadius.circular(22),
@@ -520,12 +520,12 @@ class _AskComposerState extends ConsumerState<AskComposer> {
                 Tooltip(
                   message: l10n.askContextOffHint,
                   child: Padding(
-                    padding: const EdgeInsets.only(left: 4),
+                    padding: EdgeInsets.only(left: tw(4)),
                     child: AskPill(
                       label: l10n.askContextOff,
                       icon: LucideIcons.link2Off,
                       iconColor: c.fgFaint,
-                      padding: 8,
+                      padding: tw(8),
                       onTap: () => ref.read(askTopicsProvider.notifier).setContext(true),
                     ),
                   ),
@@ -544,13 +544,13 @@ class _AskComposerState extends ConsumerState<AskComposer> {
               if (listening) ...[
                 Builder(
                   builder: (anchor) => Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    padding: EdgeInsets.symmetric(horizontal: tw(4)),
                     child: AskPill(
                       label: languageShort(_voice.lang.isEmpty ? 'auto' : _voice.lang),
                       icon: LucideIcons.languages,
                       iconColor: c.fgMuted,
-                      height: 28,
-                      padding: 8,
+                      height: tw(28),
+                      padding: tw(8),
                       semanticLabel: l10n.askVoiceLanguageIs(languageName(_voice.lang)),
                       onTap: () => unawaited(_voiceLanguages(anchor)),
                     ),
@@ -563,7 +563,7 @@ class _AskComposerState extends ConsumerState<AskComposer> {
                   variant: AskVariant.standard,
                   onTap: () => unawaited(_voice.cancel()),
                 ),
-                const SizedBox(width: 4),
+                SizedBox(width: tw(4)),
                 round(
                   LucideIcons.mic,
                   label: l10n.askSearchNow,
@@ -585,7 +585,7 @@ class _AskComposerState extends ConsumerState<AskComposer> {
                 ),
                 // Send appears once there is something to send.
                 if (text.trim().isNotEmpty) ...[
-                  const SizedBox(width: 4),
+                  SizedBox(width: tw(4)),
                   round(
                     LucideIcons.arrowUp,
                     label: l10n.askSend,
@@ -608,19 +608,24 @@ class _AskComposerState extends ConsumerState<AskComposer> {
 
     return Padding(
       padding: dock
-          ? EdgeInsets.fromLTRB(usesDesktopSizes ? 32 : 16, 8, usesDesktopSizes ? 32 : 16, 16)
+          ? EdgeInsets.fromLTRB(usesDesktopSizes ? tw(32) : tw(16), tw(8), usesDesktopSizes ? tw(32) : tw(16), tw(16))
           : EdgeInsets.zero,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (widget.above != null && text.isEmpty && !listening)
-            centered(Padding(padding: const EdgeInsets.only(bottom: 8), child: widget.above!)),
+            centered(
+              Padding(
+                padding: EdgeInsets.only(bottom: tw(8)),
+                child: widget.above!,
+              ),
+            ),
           centered(box),
           if (hint.isNotEmpty)
             centered(
               Padding(
-                padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                padding: EdgeInsets.fromLTRB(tw(4), tw(8), tw(4), 0),
                 child: Semantics(
                   liveRegion: _voice.error != null,
                   child: Text(
@@ -652,7 +657,13 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     crossAxisAlignment: CrossAxisAlignment.end,
     children: [
-      for (final w in children) w is Expanded ? w : Padding(padding: const EdgeInsets.only(bottom: 4), child: w),
+      for (final w in children)
+        w is Expanded
+            ? w
+            : Padding(
+                padding: EdgeInsets.only(bottom: tw(4)),
+                child: w,
+              ),
     ],
   );
 }
@@ -679,11 +690,11 @@ class _Suggestions extends StatelessWidget {
     return Material(
       type: MaterialType.transparency,
       child: Container(
-        width: 320,
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        width: tw(320),
+        padding: EdgeInsets.symmetric(vertical: tw(4)),
         decoration: BoxDecoration(
           color: c.surface2,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(tw(12)),
           border: Border.all(color: c.lineStrong),
           boxShadow: c.shadowPop,
         ),
@@ -693,7 +704,7 @@ class _Suggestions extends StatelessWidget {
           children: [
             if (title != null)
               Padding(
-                padding: const EdgeInsets.fromLTRB(10, 4, 10, 2),
+                padding: EdgeInsets.fromLTRB(tw(10), tw(4), tw(10), tw(2)),
                 child: Text(
                   title!,
                   style: askText(MamType.xs2, weight: FontWeight.w500, color: c.fgFaint),
@@ -707,10 +718,10 @@ class _Suggestions extends StatelessWidget {
                   onTapDown: (_) => onChoose(o),
                   child: Container(
                     color: i == pick ? c.surfaceSel : null,
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: EdgeInsets.symmetric(horizontal: tw(10), vertical: tw(6)),
                     child: Row(
                       children: [
-                        if (o.avatar != null) ...[o.avatar!, const SizedBox(width: 10)],
+                        if (o.avatar != null) ...[o.avatar!, SizedBox(width: tw(10))],
                         Expanded(
                           child: Text(
                             o.label,
@@ -720,13 +731,13 @@ class _Suggestions extends StatelessWidget {
                           ),
                         ),
                         if (o.hint != null) ...[
-                          const SizedBox(width: 10),
+                          SizedBox(width: tw(10)),
                           Text(o.hint!, style: askText(MamType.xs2, color: c.fgFaint)),
                         ],
                         if (i == pick) ...[
-                          const SizedBox(width: 10),
+                          SizedBox(width: tw(10)),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            padding: EdgeInsets.symmetric(horizontal: tw(4)),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(6),
                               border: Border.all(color: c.lineStrong),
@@ -780,29 +791,29 @@ class _RecordingState extends State<_Recording> with SingleTickerProviderStateMi
     final c = context.mam;
     final s = DateTime.now().difference(widget.since).inSeconds.clamp(0, 1 << 30);
     return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 13),
+      padding: EdgeInsets.only(left: tw(4), bottom: tw(13)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 8,
-            height: 8,
+            width: tw(8),
+            height: tw(8),
             decoration: BoxDecoration(color: widget.ready ? c.danger : c.fgFaint, shape: BoxShape.circle),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: tw(8)),
           SizedBox(
-            width: 32,
+            width: tw(32),
             child: Text('${s ~/ 60}:${'${s % 60}'.padLeft(2, '0')}', style: askMono(MamType.xs, color: c.fgMuted)),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: tw(8)),
           AnimatedBuilder(
             animation: _bars,
             builder: (context, _) => Row(
               children: [
                 for (var i = 0; i < 5; i++) ...[
-                  if (i > 0) const SizedBox(width: 3),
+                  if (i > 0) SizedBox(width: tw(3)),
                   Container(
-                    width: 3,
+                    width: tw(3),
                     height: widget.speaking
                         ? 4 +
                               10 *

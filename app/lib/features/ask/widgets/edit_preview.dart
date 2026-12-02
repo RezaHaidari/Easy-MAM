@@ -85,14 +85,14 @@ class _AskEditPreviewState extends ConsumerState<AskEditPreview> {
           children: [
             Container(
               height: 44,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: EdgeInsets.symmetric(horizontal: tw(12)),
               decoration: BoxDecoration(
                 border: Border(bottom: BorderSide(color: c.line)),
               ),
               child: Row(
                 children: [
-                  Icon(LucideIcons.image, size: 16, color: c.accent),
-                  const SizedBox(width: 8),
+                  Icon(LucideIcons.image, size: tw(16), color: c.accent),
+                  SizedBox(width: tw(8)),
                   Expanded(
                     child: Tooltip(
                       message: asset.name,
@@ -104,7 +104,7 @@ class _AskEditPreviewState extends ConsumerState<AskEditPreview> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: tw(8)),
                   Tooltip(
                     message: l10n.askHoldOriginal,
                     child: Listener(
@@ -116,17 +116,17 @@ class _AskEditPreviewState extends ConsumerState<AskEditPreview> {
                         label: l10n.askOriginal,
                         variant: AskVariant.ghost,
                         active: _original,
-                        height: 24,
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        height: tw(24),
+                        padding: EdgeInsets.symmetric(horizontal: tw(8)),
                         onPressed: () {},
                       ),
                     ),
                   ),
-                  const SizedBox(width: 4),
+                  SizedBox(width: tw(4)),
                   AskButton(
                     icon: LucideIcons.x,
                     variant: AskVariant.ghost,
-                    height: 28,
+                    height: tw(28),
                     tooltip: l10n.askCloseEsc,
                     semanticLabel: l10n.askClose,
                     onPressed: () => ref.read(editPreviewProvider.notifier).close(),
@@ -136,7 +136,7 @@ class _AskEditPreviewState extends ConsumerState<AskEditPreview> {
             ),
             Expanded(
               child: Container(
-                constraints: const BoxConstraints(minHeight: 320),
+                constraints: BoxConstraints(minHeight: tw(320)),
                 color: c.stage,
                 child: LayoutBuilder(
                   builder: (context, box) {
@@ -178,7 +178,7 @@ class _AskEditPreviewState extends ConsumerState<AskEditPreview> {
               ),
             ),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: EdgeInsets.symmetric(horizontal: tw(12), vertical: tw(8)),
               decoration: BoxDecoration(
                 border: Border(top: BorderSide(color: c.line)),
               ),

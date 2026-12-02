@@ -302,12 +302,17 @@ List<Map<Object?, Object?>> _faces(CloudAsset a) => [
     if (f is Map) f,
 ];
 
-/// A visual hit's asset, carrying its segments as the web's `visualMatches` (seconds).
+/// A visual hit's asset, carrying its segments as the web's `visualMatches` (seconds); a hit
+/// without segments (a picture) is one match of its own, as on the web.
 CloudAsset _withVisual(VisualHit h) => _withRaw(h.asset, {
-  'visualMatches': [
-    for (final (i, (start, end)) in h.segments.indexed)
-      {'start': start, 'end': end, 'score': i < h.scores.length ? h.scores[i] : h.score},
-  ],
+  'visualMatches': h.segments.isEmpty
+      ? [
+          {'start': 0.0, 'end': 0.0, 'score': h.score},
+        ]
+      : [
+          for (final (i, (start, end)) in h.segments.indexed)
+            {'start': start, 'end': end, 'score': i < h.scores.length ? h.scores[i] : h.score},
+        ],
 });
 
 /// A face search hit, its faces as the web reads them (`toMatch`: seconds, camelCase), named

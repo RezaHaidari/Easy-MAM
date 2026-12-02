@@ -142,12 +142,12 @@ class _AssistCardState extends ConsumerState<AssistCard> {
     return Align(
       alignment: Alignment.centerLeft,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 768),
+        constraints: BoxConstraints(maxWidth: tw(768)),
         child: Container(
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: c.surface1,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(tw(12)),
             border: Border.all(color: c.line),
             boxShadow: const [
               BoxShadow(color: Color(0x80000000), offset: Offset(0, 6), blurRadius: 24, spreadRadius: -14),
@@ -157,18 +157,18 @@ class _AssistCardState extends ConsumerState<AssistCard> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: EdgeInsets.symmetric(horizontal: tw(12), vertical: tw(10)),
                 decoration: BoxDecoration(
                   border: Border(bottom: BorderSide(color: c.line)),
                 ),
                 child: Row(
                   children: [
                     Container(
-                      width: 32,
-                      height: 32,
+                      width: tw(32),
+                      height: tw(32),
                       decoration: BoxDecoration(
                         color: (done ? c.ready : c.accent).withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(tw(8)),
                       ),
                       child: Icon(
                         switch (a.kind) {
@@ -177,11 +177,11 @@ class _AssistCardState extends ConsumerState<AssistCard> {
                           CommandKind.suggest => LucideIcons.sparkles,
                           _ => LucideIcons.listTree,
                         },
-                        size: 16,
+                        size: tw(16),
                         color: done ? c.ready : c.accent,
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    SizedBox(width: tw(10)),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -209,14 +209,14 @@ class _AssistCardState extends ConsumerState<AssistCard> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(12),
+                padding: EdgeInsets.all(tw(12)),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (choices.length > 1) ...[
                       Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
+                        spacing: tw(6),
+                        runSpacing: tw(6),
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(say('For'), style: askText(MamType.xs, color: c.fgFaint)),
@@ -228,7 +228,7 @@ class _AssistCardState extends ConsumerState<AssistCard> {
                             ),
                         ],
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: tw(12)),
                     ],
                     content,
                   ],
@@ -236,15 +236,15 @@ class _AssistCardState extends ConsumerState<AssistCard> {
               ),
               if (done)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: EdgeInsets.symmetric(horizontal: tw(12), vertical: tw(8)),
                   decoration: BoxDecoration(
                     color: c.surface2.withValues(alpha: 0.4),
                     border: Border(top: BorderSide(color: c.line)),
                   ),
                   child: Row(
                     children: [
-                      Icon(LucideIcons.checkCircle2, size: 14, color: c.ready),
-                      const SizedBox(width: 8),
+                      Icon(LucideIcons.checkCircle2, size: tw(14), color: c.ready),
+                      SizedBox(width: tw(8)),
                       Expanded(
                         child: Text(widget.turn.outcome!.text, style: askText(MamType.xs, color: c.fgMuted)),
                       ),
@@ -305,20 +305,20 @@ class _Lines extends StatelessWidget {
       children: [
         for (final l in lines)
           Padding(
-            padding: const EdgeInsets.only(bottom: 4),
+            padding: EdgeInsets.only(bottom: tw(4)),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (playable) ...[
                   Padding(
-                    padding: const EdgeInsets.only(top: 2),
+                    padding: EdgeInsets.only(top: tw(2)),
                     child: PlayChip(
                       label: clock(l.start),
                       semanticLabel: ctx.say('Play from {{time}}', {'time': clock(l.start)}),
                       onTap: () => ctx.play(ctx.hitOf(clip), l.start),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: tw(8)),
                 ],
                 Expanded(
                   child: Text(l.text, style: askText(MamType.sm, color: c.fg.withValues(alpha: 0.9))),
@@ -342,17 +342,17 @@ class _ClipHead extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 40,
-          height: 24,
+          width: tw(40),
+          height: tw(24),
           clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(color: c.mediaBg, borderRadius: BorderRadius.circular(4)),
+          decoration: BoxDecoration(color: c.mediaBg, borderRadius: BorderRadius.circular(tw(4))),
           foregroundDecoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(tw(4)),
             border: Border.all(color: c.line),
           ),
-          child: AskThumb(asset: clip.asset, fit: BoxFit.cover, width: 80, iconSize: 12),
+          child: AskThumb(asset: clip.asset, fit: BoxFit.cover, width: tw(80), iconSize: tw(12)),
         ),
-        const SizedBox(width: 8),
+        SizedBox(width: tw(8)),
         Expanded(
           child: Text(
             clip.asset.name,
@@ -422,10 +422,10 @@ class _SummaryState extends ConsumerState<_Summary> {
           children: [
             if (ready) ...[
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: EdgeInsets.all(tw(10)),
                 decoration: BoxDecoration(
                   color: c.accent.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(tw(8)),
                   border: Border.all(color: c.accent.withValues(alpha: 0.3)),
                 ),
                 child: Column(
@@ -434,39 +434,39 @@ class _SummaryState extends ConsumerState<_Summary> {
                     Row(
                       children: [
                         const AiMark(),
-                        const SizedBox(width: 6),
+                        SizedBox(width: tw(6)),
                         Text(
                           say('Summary'),
                           style: askText(MamType.xs2, weight: FontWeight.w500, color: c.fgMuted),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 4),
+                    SizedBox(height: tw(4)),
                     if (snap.connectionState != ConnectionState.done)
-                      SpinLine(say('Writing on this device…'), iconSize: 12)
+                      SpinLine(say('Writing on this device…'), iconSize: tw(12))
                     else if (snap.hasError)
                       Text('${snap.error}', style: askText(MamType.xs, color: c.fgFaint))
                     else
                       for (final l in bulletLines(written ?? ''))
                         Padding(
-                          padding: const EdgeInsets.only(left: 4, bottom: 2),
+                          padding: EdgeInsets.only(left: tw(4), bottom: tw(2)),
                           child: Text('•  $l', style: askText(MamType.sm, color: c.fg.withValues(alpha: 0.9))),
                         ),
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: tw(12)),
             ],
             if (one != null && instant != null) ...[
               if (!ready && instant.text.isNotEmpty) ...[
                 Text(instant.text, style: askText(MamType.sm, color: c.fg.withValues(alpha: 0.9))),
-                const SizedBox(height: 12),
+                SizedBox(height: tw(12)),
               ],
               Text(
                 say('Key lines'),
                 style: askText(MamType.xs2, weight: FontWeight.w500, color: c.fgFaint),
               ),
-              const SizedBox(height: 4),
+              SizedBox(height: tw(4)),
               _Lines(
                 ctx: widget.ctx,
                 clip: one,
@@ -475,7 +475,7 @@ class _SummaryState extends ConsumerState<_Summary> {
             ] else ...[
               for (final x in withWords) ...[
                 _ClipHead(clip: x),
-                const SizedBox(height: 4),
+                SizedBox(height: tw(4)),
                 _Lines(
                   ctx: widget.ctx,
                   clip: x,
@@ -483,7 +483,7 @@ class _SummaryState extends ConsumerState<_Summary> {
                     for (final m in instantSummary(x, 2).moments) TimedLine(text: m.text, start: m.start, end: m.end),
                   ],
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: tw(10)),
               ],
               if (widget.clips.length > withWords.length)
                 Text(
@@ -491,16 +491,16 @@ class _SummaryState extends ConsumerState<_Summary> {
                   style: askText(MamType.xs2, color: c.fgFaint),
                 ),
             ],
-            const SizedBox(height: 12),
+            SizedBox(height: tw(12)),
             Wrap(
-              spacing: 6,
-              runSpacing: 6,
+              spacing: tw(6),
+              runSpacing: tw(6),
               children: [
                 AskButton(
                   icon: LucideIcons.copy,
                   label: say('Copy'),
-                  height: 24,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  height: tw(24),
+                  padding: EdgeInsets.symmetric(horizontal: tw(8)),
                   onPressed: () => unawaited(
                     _copy(
                       context,
@@ -517,8 +517,8 @@ class _SummaryState extends ConsumerState<_Summary> {
                   AskButton(
                     icon: LucideIcons.check,
                     label: say('Use as description'),
-                    height: 24,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    height: tw(24),
+                    padding: EdgeInsets.symmetric(horizontal: tw(8)),
                     onPressed: () {
                       final text = written != null ? bulletLines(written).join(' ') : instant!.text;
                       unawaited(writeEach(context, ref, [(asset: one.asset, name: null, description: text)]));
@@ -614,33 +614,33 @@ class _TranslationState extends ConsumerState<_Translation> {
             Row(
               children: [
                 const AiMark(),
-                const SizedBox(width: 6),
+                SizedBox(width: tw(6)),
                 Text(
                   say('{{from}} → {{to}}', {'from': languageName(data.from), 'to': languageName(to)}),
                   style: askText(MamType.xs2, color: c.fgFaint),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            if (widget.clips.length > 1) ...[_ClipHead(clip: clip), const SizedBox(height: 8)],
+            SizedBox(height: tw(8)),
+            if (widget.clips.length > 1) ...[_ClipHead(clip: clip), SizedBox(height: tw(8))],
             ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 288),
+              constraints: BoxConstraints(maxHeight: tw(288)),
               child: SingleChildScrollView(
                 child: timed
                     ? _Lines(ctx: widget.ctx, clip: clip, lines: lines)
                     : Text(lines.first.text, style: askText(MamType.sm, color: c.fg.withValues(alpha: 0.9))),
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: tw(8)),
             Wrap(
-              spacing: 6,
-              runSpacing: 6,
+              spacing: tw(6),
+              runSpacing: tw(6),
               children: [
                 AskButton(
                   icon: LucideIcons.copy,
                   label: say('Copy'),
-                  height: 24,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  height: tw(24),
+                  padding: EdgeInsets.symmetric(horizontal: tw(8)),
                   onPressed: () => unawaited(
                     _copy(context, lines.map((l) => timed ? '${clock(l.start)}  ${l.text}' : l.text).join('\n'), say),
                   ),
@@ -649,8 +649,8 @@ class _TranslationState extends ConsumerState<_Translation> {
                   AskButton(
                     icon: LucideIcons.check,
                     label: what == TranslateWhat.title ? say('Use as name') : say('Use as description'),
-                    height: 24,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    height: tw(24),
+                    padding: EdgeInsets.symmetric(horizontal: tw(8)),
                     onPressed: () {
                       final text = lines.first.text;
                       unawaited(
@@ -746,17 +746,17 @@ class _TagIdeasState extends ConsumerState<_TagIdeas> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (ready && snap.connectionState != ConnectionState.done) ...[
-              SpinLine(say('Finding more on this device…'), size: MamType.xs2, iconSize: 12),
-              const SizedBox(height: 12),
+              SpinLine(say('Finding more on this device…'), size: MamType.xs2, iconSize: tw(12)),
+              SizedBox(height: tw(12)),
             ],
             for (final x in withWords) ...[
-              if (withWords.length > 1) ...[_ClipHead(clip: x), const SizedBox(height: 6)],
+              if (withWords.length > 1) ...[_ClipHead(clip: x), SizedBox(height: tw(6))],
               if (ideas(x).isEmpty)
                 Text(say('No new tags found in its words.'), style: askText(MamType.xs, color: c.fgFaint))
               else
                 Wrap(
-                  spacing: 4,
-                  runSpacing: 4,
+                  spacing: tw(4),
+                  runSpacing: tw(4),
                   children: [
                     for (final t in ideas(x))
                       AskPill(
@@ -765,8 +765,8 @@ class _TagIdeasState extends ConsumerState<_TagIdeas> {
                         strike: _off.contains(key(x, t)),
                         trailing: (fromModel[x.asset.id] ?? const []).contains(t)
                             ? Padding(
-                                padding: const EdgeInsets.only(left: 4),
-                                child: Icon(LucideIcons.sparkles, size: 10, color: c.accent),
+                                padding: EdgeInsets.only(left: tw(4)),
+                                child: Icon(LucideIcons.sparkles, size: tw(10), color: c.accent),
                               )
                             : null,
                         onTap: () => setState(() {
@@ -775,19 +775,19 @@ class _TagIdeasState extends ConsumerState<_TagIdeas> {
                       ),
                   ],
                 ),
-              const SizedBox(height: 12),
+              SizedBox(height: tw(12)),
             ],
             Wrap(
-              spacing: 6,
-              runSpacing: 6,
+              spacing: tw(6),
+              runSpacing: tw(6),
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 AskButton(
                   icon: LucideIcons.tag,
                   label: count == 1 ? say('Add 1 tag') : say('Add {{n}} tags', {'n': count}),
                   variant: AskVariant.primary,
-                  height: 24,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  height: tw(24),
+                  padding: EdgeInsets.symmetric(horizontal: tw(8)),
                   onPressed: count == 0
                       ? null
                       : () {
@@ -868,14 +868,14 @@ class _WriteIdeasState extends ConsumerState<_WriteIdeas> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (ready && snap.connectionState != ConnectionState.done) ...[
-              SpinLine(say('Writing more on this device…'), size: MamType.xs2, iconSize: 12),
-              const SizedBox(height: 12),
+              SpinLine(say('Writing more on this device…'), size: MamType.xs2, iconSize: tw(12)),
+              SizedBox(height: tw(12)),
             ],
             for (final x in withWords) ...[
-              if (withWords.length > 1) ...[_ClipHead(clip: x), const SizedBox(height: 6)],
+              if (withWords.length > 1) ...[_ClipHead(clip: x), SizedBox(height: tw(6))],
               for (final o in options(x))
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
+                  padding: EdgeInsets.only(bottom: tw(4)),
                   child: Semantics(
                     inMutuallyExclusiveGroup: true,
                     checked: choice(x) == o,
@@ -884,7 +884,7 @@ class _WriteIdeasState extends ConsumerState<_WriteIdeas> {
                       builder: (context, hover) {
                         final on = choice(x) == o;
                         return Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          padding: EdgeInsets.symmetric(horizontal: tw(10), vertical: tw(6)),
                           decoration: BoxDecoration(
                             color: on ? c.accent.withValues(alpha: 0.06) : null,
                             borderRadius: BorderRadius.circular(6),
@@ -896,19 +896,19 @@ class _WriteIdeasState extends ConsumerState<_WriteIdeas> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Padding(
-                                padding: const EdgeInsets.only(top: 3),
+                                padding: EdgeInsets.only(top: tw(3)),
                                 child: Icon(
                                   on ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                                  size: 14,
+                                  size: tw(14),
                                   color: on ? c.accent : c.fgFaint,
                                 ),
                               ),
-                              const SizedBox(width: 8),
+                              SizedBox(width: tw(8)),
                               Expanded(
                                 child: Text(o, style: askText(MamType.sm, color: c.fg)),
                               ),
                               if ((fromModel[x.asset.id] ?? const []).contains(o)) ...[
-                                const SizedBox(width: 6),
+                                SizedBox(width: tw(6)),
                                 const AiMark(),
                               ],
                             ],
@@ -918,7 +918,7 @@ class _WriteIdeasState extends ConsumerState<_WriteIdeas> {
                     ),
                   ),
                 ),
-              const SizedBox(height: 8),
+              SizedBox(height: tw(8)),
             ],
             Align(
               alignment: Alignment.centerLeft,
@@ -928,8 +928,8 @@ class _WriteIdeasState extends ConsumerState<_WriteIdeas> {
                     ? (list.length == 1 ? say('Use as name') : say('Use these names'))
                     : (list.length == 1 ? say('Use as description') : say('Use these descriptions')),
                 variant: AskVariant.primary,
-                height: 24,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+                height: tw(24),
+                padding: EdgeInsets.symmetric(horizontal: tw(8)),
                 onPressed: list.isEmpty
                     ? null
                     : () {
@@ -1005,15 +1005,15 @@ class _ChaptersState extends ConsumerState<_Chapters> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final x in points) ...[
-          if (timed.length > 1) ...[_ClipHead(clip: x.clip), const SizedBox(height: 4)],
+          if (timed.length > 1) ...[_ClipHead(clip: x.clip), SizedBox(height: tw(4))],
           for (final p in x.points)
             Padding(
-              padding: const EdgeInsets.only(bottom: 4),
+              padding: EdgeInsets.only(bottom: tw(4)),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(top: 3),
+                    padding: EdgeInsets.only(top: tw(3)),
                     child: Semantics(
                       checked: !_off.contains(key(x.clip, p)),
                       child: Hover(
@@ -1027,7 +1027,7 @@ class _ChaptersState extends ConsumerState<_Chapters> {
                             height: 14,
                             decoration: BoxDecoration(
                               color: on ? c.accent : c.controlBg,
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: BorderRadius.circular(tw(4)),
                               boxShadow: c.controlEdge,
                             ),
                             child: on ? const Icon(LucideIcons.check, size: 11, color: Colors.white) : null,
@@ -1036,22 +1036,22 @@ class _ChaptersState extends ConsumerState<_Chapters> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: tw(8)),
                   Padding(
-                    padding: const EdgeInsets.only(top: 2),
+                    padding: EdgeInsets.only(top: tw(2)),
                     child: PlayChip(
                       label: clock(p.start),
                       onTap: () => widget.ctx.play(widget.ctx.hitOf(x.clip), p.start),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: tw(8)),
                   Expanded(
                     child: Text(p.text, style: askText(MamType.sm, color: c.fg.withValues(alpha: 0.9))),
                   ),
                 ],
               ),
             ),
-          const SizedBox(height: 8),
+          SizedBox(height: tw(8)),
         ],
         Align(
           alignment: Alignment.centerLeft,
@@ -1059,8 +1059,8 @@ class _ChaptersState extends ConsumerState<_Chapters> {
             icon: LucideIcons.listTree,
             label: count == 1 ? say('Add 1 marker') : say('Add {{n}} markers', {'n': count}),
             variant: AskVariant.primary,
-            height: 24,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            height: tw(24),
+            padding: EdgeInsets.symmetric(horizontal: tw(8)),
             onPressed: count == 0
                 ? null
                 : () {

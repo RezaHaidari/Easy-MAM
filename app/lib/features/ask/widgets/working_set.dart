@@ -216,42 +216,42 @@ class _WorkingSetBarState extends ConsumerState<WorkingSetBar> {
       semanticLabel: text,
       tooltip: tooltip ?? (labels ? null : text),
       variant: AskVariant.ghost,
-      height: 28,
+      height: tw(28),
       width: labels ? null : 28,
       radius: 999,
       fontSize: MamType.xs,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      padding: EdgeInsets.symmetric(horizontal: tw(10)),
       foreground: on ? c.accent : c.fgMuted,
       hoverForeground: on ? c.accent : c.fg,
       onPressed: onTap,
     );
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: usesDesktopSizes ? 32 : 16),
+      padding: EdgeInsets.symmetric(horizontal: usesDesktopSizes ? tw(32) : tw(16)),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 920),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
+            padding: EdgeInsets.symmetric(vertical: tw(6)),
             child: Wrap(
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 4,
-              runSpacing: 4,
+              spacing: tw(4),
+              runSpacing: tw(4),
               children: [
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     SizedBox(
-                      width: 36 + (set.hits.take(3).length - 1).clamp(0, 2) * 28.0,
-                      height: 24,
+                      width: tw(36) + (set.hits.take(3).length - 1).clamp(0, 2) * tw(28),
+                      height: tw(24),
                       child: Stack(
                         children: [
                           for (final (i, h) in set.hits.take(3).indexed)
                             Positioned(
-                              left: i * 28.0,
+                              left: i * tw(28),
                               child: Container(
-                                width: 36,
-                                height: 24,
+                                width: tw(36),
+                                height: tw(24),
                                 clipBehavior: Clip.antiAlias,
                                 decoration: BoxDecoration(
                                   color: c.mediaBg,
@@ -262,23 +262,23 @@ class _WorkingSetBarState extends ConsumerState<WorkingSetBar> {
                                     strokeAlign: BorderSide.strokeAlignOutside,
                                   ),
                                 ),
-                                child: AskThumb(asset: h.asset, fit: BoxFit.cover, width: 72, iconSize: 12),
+                                child: AskThumb(asset: h.asset, fit: BoxFit.cover, width: tw(72), iconSize: tw(12)),
                               ),
                             ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: tw(8)),
                     Icon(
                       set.from == WorkingFrom.picked ? LucideIcons.checkSquare : LucideIcons.layers,
-                      size: 14,
+                      size: tw(14),
                       color: set.from == WorkingFrom.picked ? c.accent : c.fgMuted,
                     ),
-                    const SizedBox(width: 4),
+                    SizedBox(width: tw(4)),
                     Text(say('Working on'), style: askText(MamType.xs, color: c.fgMuted)),
-                    const SizedBox(width: 4),
+                    SizedBox(width: tw(4)),
                     ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 224),
+                      constraints: BoxConstraints(maxWidth: tw(224)),
                       child: Tooltip(
                         message: label,
                         child: Text(
@@ -290,9 +290,9 @@ class _WorkingSetBarState extends ConsumerState<WorkingSetBar> {
                       ),
                     ),
                     if (set.from == WorkingFrom.results && (widget.about?.isNotEmpty ?? false)) ...[
-                      const SizedBox(width: 4),
+                      SizedBox(width: tw(4)),
                       ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 192),
+                        constraints: BoxConstraints(maxWidth: tw(192)),
                         child: Tooltip(
                           message: widget.about!,
                           child: Text(
@@ -305,11 +305,11 @@ class _WorkingSetBarState extends ConsumerState<WorkingSetBar> {
                       ),
                     ],
                     if (set.from == WorkingFrom.picked || open) ...[
-                      const SizedBox(width: 4),
+                      SizedBox(width: tw(4)),
                       AskButton(
                         icon: LucideIcons.x,
-                        iconSize: 12,
-                        height: 20,
+                        iconSize: tw(12),
+                        height: tw(20),
                         radius: 10,
                         variant: AskVariant.ghost,
                         foreground: c.fgFaint,
@@ -337,7 +337,7 @@ class _WorkingSetBarState extends ConsumerState<WorkingSetBar> {
                             bookmarked ? say('Bookmarked') : say('Bookmark'),
                             _bookmarking ? null : () => unawaited(_bookmark(assets, bookmarked)),
                             on: bookmarked,
-                            iconWidget: _bookmarking ? Spin(size: 14, color: c.fgMuted) : null,
+                            iconWidget: _bookmarking ? Spin(size: tw(14), color: c.fgMuted) : null,
                             tooltip: bookmarked
                                 ? say('Remove from bookmarks')
                                 : assets.length > 1
@@ -350,8 +350,8 @@ class _WorkingSetBarState extends ConsumerState<WorkingSetBar> {
                         builder: (anchor) => AskButton(
                           icon: LucideIcons.moreHorizontal,
                           variant: AskVariant.ghost,
-                          height: 28,
-                          width: 28,
+                          height: tw(28),
+                          width: tw(28),
                           radius: 999,
                           semanticLabel: say('More actions'),
                           onPressed: () => unawaited(showMamMenuAt(anchor, entries: more, alignEnd: true)),

@@ -55,23 +55,23 @@ class _TopicListState extends ConsumerState<TopicList> {
         label: l10n.askTopics,
         container: true,
         child: Container(
-          width: 48,
-          padding: const EdgeInsets.only(top: 12),
+          width: tw(48),
+          padding: EdgeInsets.only(top: tw(12)),
           decoration: BoxDecoration(color: c.surface1, border: border),
           child: Column(
             children: [
               AskButton(
                 icon: LucideIcons.panelLeftOpen,
                 variant: AskVariant.ghost,
-                height: 32,
+                height: tw(32),
                 tooltip: l10n.askShowTopics,
                 onPressed: () => show(true),
               ),
-              const SizedBox(height: 4),
+              SizedBox(height: tw(4)),
               AskButton(
                 icon: LucideIcons.plus,
                 variant: AskVariant.ghost,
-                height: 32,
+                height: tw(32),
                 tooltip: widget.blank ? l10n.askNewTopicAlready : l10n.askNewTopic,
                 semanticLabel: l10n.askNewTopic,
                 onPressed: widget.blank ? null : () => widget.onOpen(null),
@@ -93,17 +93,17 @@ class _TopicListState extends ConsumerState<TopicList> {
       label: l10n.askTopics,
       container: true,
       child: Container(
-        width: 256,
+        width: tw(256),
         decoration: BoxDecoration(color: c.surface1, border: border),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 16, 8, 12),
+              padding: EdgeInsets.fromLTRB(tw(12), tw(16), tw(8), tw(12)),
               child: Row(
                 children: [
-                  Icon(LucideIcons.sparkles, size: 16, color: c.accent),
-                  const SizedBox(width: 8),
+                  Icon(LucideIcons.sparkles, size: tw(16), color: c.accent),
+                  SizedBox(width: tw(8)),
                   Expanded(
                     child: Semantics(
                       header: true,
@@ -116,7 +116,7 @@ class _TopicListState extends ConsumerState<TopicList> {
                   AskButton(
                     icon: LucideIcons.panelLeftClose,
                     variant: AskVariant.ghost,
-                    height: 28,
+                    height: tw(28),
                     tooltip: l10n.askHideTopics,
                     onPressed: () => show(false),
                   ),
@@ -124,7 +124,7 @@ class _TopicListState extends ConsumerState<TopicList> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+              padding: EdgeInsets.fromLTRB(tw(8), 0, tw(8), tw(8)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -138,7 +138,7 @@ class _TopicListState extends ConsumerState<TopicList> {
                     onPressed: widget.blank ? null : () => widget.onOpen(null),
                   ),
                   if (widget.topics.isNotEmpty) ...[
-                    const SizedBox(height: 8),
+                    SizedBox(height: tw(8)),
                     _TopicSearch(controller: _find, onChanged: () => setState(() {})),
                   ],
                 ],
@@ -147,20 +147,20 @@ class _TopicListState extends ConsumerState<TopicList> {
             Expanded(
               child: widget.topics.isEmpty
                   ? Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 8, 18, 8),
+                      padding: EdgeInsets.fromLTRB(tw(18), tw(8), tw(18), tw(8)),
                       child: Text(l10n.askNoTopicsYet, style: askText(MamType.xs, color: c.fgFaint)),
                     )
                   : listed.isEmpty
                   ? Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                      padding: EdgeInsets.fromLTRB(tw(16), tw(12), tw(16), tw(12)),
                       child: Text(l10n.askNoTopicMentions, style: askText(MamType.xs, color: c.fgFaint)),
                     )
                   : ListView(
-                      padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+                      padding: EdgeInsets.fromLTRB(tw(8), 0, tw(8), tw(12)),
                       children: [
                         for (final x in listed)
                           Padding(
-                            padding: const EdgeInsets.only(bottom: 2),
+                            padding: EdgeInsets.only(bottom: tw(2)),
                             child: _TopicRow(
                               topic: x,
                               active: x.id == widget.active,
@@ -212,8 +212,8 @@ class _TopicSearchState extends State<_TopicSearch> {
     final c = context.mam;
     final l10n = context.l10n;
     return Container(
-      height: 28,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      height: tw(28),
+      padding: EdgeInsets.symmetric(horizontal: tw(8)),
       decoration: BoxDecoration(
         color: c.surface0,
         borderRadius: BorderRadius.circular(MamRadius.field + 2),
@@ -221,8 +221,8 @@ class _TopicSearchState extends State<_TopicSearch> {
       ),
       child: Row(
         children: [
-          Icon(LucideIcons.search, size: 14, color: c.fgFaint),
-          const SizedBox(width: 6),
+          Icon(LucideIcons.search, size: tw(14), color: c.fgFaint),
+          SizedBox(width: tw(6)),
           Expanded(
             child: TextField(
               controller: widget.controller,
@@ -269,7 +269,7 @@ class _TopicRow extends StatelessWidget {
       child: Hover(
         onTap: onOpen,
         builder: (context, hover) => Container(
-          padding: const EdgeInsets.fromLTRB(10, 6, 6, 6),
+          padding: EdgeInsets.fromLTRB(tw(10), tw(6), tw(6), tw(6)),
           decoration: BoxDecoration(
             color: active ? c.surfaceSel : (hover ? c.surface4 : null),
             borderRadius: BorderRadius.circular(6),
@@ -285,9 +285,9 @@ class _TopicRow extends StatelessWidget {
                         if (topic.mode == AskMode.work) ...[
                           Tooltip(
                             message: l10n.workTab,
-                            child: Icon(LucideIcons.wand2, size: 12, color: c.accent, semanticLabel: l10n.workTab),
+                            child: Icon(LucideIcons.wand2, size: tw(12), color: c.accent, semanticLabel: l10n.workTab),
                           ),
-                          const SizedBox(width: 6),
+                          SizedBox(width: tw(6)),
                         ],
                         Expanded(
                           child: ExcludeSemantics(
@@ -306,14 +306,14 @@ class _TopicRow extends StatelessWidget {
                 ),
               ),
               SizedBox(
-                width: 24,
-                height: 24,
+                width: tw(24),
+                height: tw(24),
                 child: hover
                     ? AskButton(
                         icon: LucideIcons.trash2,
                         variant: AskVariant.ghost,
-                        height: 24,
-                        iconSize: 14,
+                        height: tw(24),
+                        iconSize: tw(14),
                         radius: 6,
                         hoverForeground: c.danger,
                         foreground: c.fgFaint,

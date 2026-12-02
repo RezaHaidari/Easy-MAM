@@ -83,15 +83,15 @@ class _AskDetailsState extends ConsumerState<AskDetails> {
     final fps = (a.fps * 100).round() / 100;
     final facts = [
       if (a.width > 0 && a.height > 0) '${a.width} × ${a.height}',
-      if (a.fps > 0) '${fps == fps.roundToDouble() ? fps.toInt() : fps} fps',
+      if (a.raw['fps'] is num && (a.raw['fps'] as num) > 0) '${fps == fps.roundToDouble() ? fps.toInt() : fps} fps',
       if (shortDuration(a.durationSec * 1000).isNotEmpty) shortDuration(a.durationSec * 1000),
       if (a.details.format.isNotEmpty) a.details.format.toUpperCase(),
       if (a.created != null) DateFormat('d MMM y').format(a.created!),
     ];
     final why = ListView(
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.all(tw(12)),
       children: [
-        if (hearable) ...[AboutClip(asset: a, fps: a.fps, onPlay: _seek), const SizedBox(height: 12)],
+        if (hearable) ...[AboutClip(asset: a, fps: a.fps, onPlay: _seek), SizedBox(height: tw(12))],
         if (groups.isEmpty)
           Text(
             l10n.askMatchesYourFilters(askChips(widget.open.query).map((x) => x.label).join(', ')),
@@ -103,7 +103,7 @@ class _AskDetailsState extends ConsumerState<AskDetails> {
             child: Row(
               children: [
                 evidenceLook(g.kind, color: c.accent).icon,
-                const SizedBox(width: 6),
+                SizedBox(width: tw(6)),
                 Text(
                   _evidenceTitle(l10n, g.kind),
                   style: askText(MamType.xs, weight: FontWeight.w600, color: c.fgMuted),
@@ -111,21 +111,21 @@ class _AskDetailsState extends ConsumerState<AskDetails> {
               ],
             ),
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: tw(6)),
           for (final e in mergeEvidence(g.items)) ...[
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: EdgeInsets.symmetric(horizontal: tw(10), vertical: tw(6)),
               decoration: BoxDecoration(color: c.surface2, borderRadius: BorderRadius.circular(MamRadius.field + 2)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SelectableText(_findingText(l10n, g.kind, e), style: askText(MamType.sm, color: c.fg)),
                   if (e.times.isNotEmpty) ...[
-                    const SizedBox(height: 4),
+                    SizedBox(height: tw(4)),
                     Wrap(
-                      spacing: 4,
-                      runSpacing: 4,
+                      spacing: tw(4),
+                      runSpacing: tw(4),
                       children: [
                         for (final at in e.times)
                           PlayChip(
@@ -140,9 +140,9 @@ class _AskDetailsState extends ConsumerState<AskDetails> {
                 ],
               ),
             ),
-            const SizedBox(height: 4),
+            SizedBox(height: tw(4)),
           ],
-          const SizedBox(height: 8),
+          SizedBox(height: tw(8)),
         ],
       ],
     );
@@ -152,11 +152,14 @@ class _AskDetailsState extends ConsumerState<AskDetails> {
         id: 'metadata',
         label: l10n.askMetadata,
         content: ListView(
-          padding: const EdgeInsets.all(12),
+          padding: EdgeInsets.all(tw(12)),
           children: [
             TagsPanel(assetId: a.id),
-            const SizedBox(height: 12),
-            SizedBox(height: 420, child: MetadataPanel(assetId: a.id)),
+            SizedBox(height: tw(12)),
+            SizedBox(
+              height: tw(420),
+              child: MetadataPanel(assetId: a.id),
+            ),
           ],
         ),
       ),
@@ -177,8 +180,8 @@ class _AskDetailsState extends ConsumerState<AskDetails> {
           children: [
             // The asset's actions beside Close, as icons, so the player gets the whole width.
             Container(
-              height: 40,
-              padding: const EdgeInsets.only(left: 12, right: 6),
+              height: tw(40),
+              padding: EdgeInsets.only(left: tw(12), right: tw(6)),
               decoration: BoxDecoration(
                 border: Border(bottom: BorderSide(color: c.line)),
               ),
@@ -215,7 +218,12 @@ class _AskDetailsState extends ConsumerState<AskDetails> {
                       onTap: ready ? () => _actions.share(a)?.call(anchor) : null,
                     ),
                   ),
-                  Container(width: 1, height: 16, margin: const EdgeInsets.symmetric(horizontal: 4), color: c.line),
+                  Container(
+                    width: 1,
+                    height: tw(16),
+                    margin: EdgeInsets.symmetric(horizontal: tw(4)),
+                    color: c.line,
+                  ),
                   _ToolIcon(
                     icon: LucideIcons.x,
                     tooltip: l10n.askCloseEsc,
@@ -234,7 +242,7 @@ class _AskDetailsState extends ConsumerState<AskDetails> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+              padding: EdgeInsets.fromLTRB(tw(12), tw(10), tw(12), tw(8)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -243,7 +251,7 @@ class _AskDetailsState extends ConsumerState<AskDetails> {
                     maxLines: 2,
                     style: askText(MamType.sm, weight: FontWeight.w600, color: c.fg, height: 1.375),
                   ),
-                  const SizedBox(height: 2),
+                  SizedBox(height: tw(2)),
                   Text(facts.join(' · '), style: askText(MamType.xs, color: c.fgFaint)),
                 ],
               ),
@@ -286,8 +294,8 @@ class _ToolIcon extends StatelessWidget {
   Widget build(BuildContext context) => AskButton(
     icon: icon,
     variant: AskVariant.toolbar,
-    height: 24,
-    iconSize: 14,
+    height: tw(24),
+    iconSize: tw(14),
     tooltip: tooltip,
     semanticLabel: label,
     onPressed: onTap,

@@ -77,18 +77,18 @@ class NameChips extends StatelessWidget {
       label: say('Suggested names'),
       container: true,
       child: Wrap(
-        spacing: 4,
-        runSpacing: 4,
+        spacing: tw(4),
+        runSpacing: tw(4),
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Icon(LucideIcons.sparkles, size: 12, color: c.accent),
+          Icon(LucideIcons.sparkles, size: tw(12), color: c.accent),
           for (final n in names)
             Tooltip(
               message: n,
               child: Hover(
                 onTap: () => onPick(n),
                 builder: (context, hover) => Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: EdgeInsets.symmetric(horizontal: tw(8), vertical: tw(2)),
                   decoration: BoxDecoration(
                     color: current == n ? c.accent.withValues(alpha: 0.1) : null,
                     borderRadius: BorderRadius.circular(999),

@@ -749,8 +749,8 @@ class _ActionCardState extends ConsumerState<ActionCard> {
     final body = <Widget>[
       if (choices.length > 1 && _status == _Status.idle)
         Wrap(
-          spacing: 8,
-          runSpacing: 6,
+          spacing: tw(8),
+          runSpacing: tw(6),
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(say('Apply to'), style: askText(MamType.xs, color: c.fgFaint)),
@@ -765,13 +765,13 @@ class _ActionCardState extends ConsumerState<ActionCard> {
       if (a is TagAction || a is UntagAction) _tagsEditor(c),
       if (a is MarkerAction || a is TrimAction || a is CutAction)
         Wrap(
-          spacing: 12,
-          runSpacing: 8,
+          spacing: tw(12),
+          runSpacing: tw(8),
           crossAxisAlignment: WrapCrossAlignment.end,
           children: [
             _Labelled(
               label: a is CutAction ? say('Clip name') : say('Name'),
-              minWidth: 160,
+              minWidth: tw(160),
               child: _Input(
                 controller: _named ? _name : TextEditingController(text: nameValue),
                 placeholder: _moments != null
@@ -825,10 +825,10 @@ class _ActionCardState extends ConsumerState<ActionCard> {
               selected: _output,
               onChanged: (v) => setState(() => _output = v),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: tw(8)),
             Wrap(
-              spacing: 16,
-              runSpacing: 6,
+              spacing: tw(16),
+              runSpacing: tw(6),
               children: [
                 _Check(
                   value: _keepTrim,
@@ -849,7 +849,7 @@ class _ActionCardState extends ConsumerState<ActionCard> {
                   ),
               ],
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: tw(8)),
             Text(
               sharing
                   ? say(
@@ -868,11 +868,11 @@ class _ActionCardState extends ConsumerState<ActionCard> {
             children: [
               for (var n = 1; n <= 5; n++)
                 Padding(
-                  padding: const EdgeInsets.only(right: 2),
-                  child: Icon(LucideIcons.star, size: 16, color: n <= (stars ?? 0) ? c.warn : c.fgFaint),
+                  padding: EdgeInsets.only(right: tw(2)),
+                  child: Icon(LucideIcons.star, size: tw(16), color: n <= (stars ?? 0) ? c.warn : c.fgFaint),
                 ),
               if (stars == null) ...[
-                const SizedBox(width: 8),
+                SizedBox(width: tw(8)),
                 Text(say('Clears the rating'), style: askText(MamType.xs, color: c.fgMuted)),
               ],
             ],
@@ -882,18 +882,18 @@ class _ActionCardState extends ConsumerState<ActionCard> {
       if (a is RenameAction) _renameEditor(c, renameRows),
       if (a is FieldAction)
         Wrap(
-          spacing: 12,
-          runSpacing: 8,
+          spacing: tw(12),
+          runSpacing: tw(8),
           crossAxisAlignment: WrapCrossAlignment.end,
           children: [
             _Labelled(
               label: say('Field'),
-              width: 160,
+              width: tw(160),
               child: _Input(controller: _fieldName),
             ),
             _Labelled(
               label: say('Value'),
-              minWidth: 192,
+              minWidth: tw(192),
               child: _Input(controller: _fieldValue, placeholder: say('Empty clears it')),
             ),
           ],
@@ -907,15 +907,15 @@ class _ActionCardState extends ConsumerState<ActionCard> {
         Row(
           children: [
             if (ColorLabel.tryParse(color) case final label?)
-              ColorLabelDot(label, size: 14)
+              ColorLabelDot(label, size: tw(14))
             else
-              Icon(LucideIcons.x, size: 14, color: c.fgFaint),
-            const SizedBox(width: 8),
+              Icon(LucideIcons.x, size: tw(14), color: c.fgFaint),
+            SizedBox(width: tw(8)),
             Text(
               ColorLabel.tryParse(color)?.label(context) ?? say('No colour'),
               style: askText(MamType.sm, color: c.fg),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: tw(8)),
             Flexible(
               child: Text(say('Colour labels are kept on this device.'), style: askText(MamType.xs2, color: c.fgFaint)),
             ),
@@ -937,12 +937,12 @@ class _ActionCardState extends ConsumerState<ActionCard> {
     return Align(
       alignment: Alignment.centerLeft,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 768),
+        constraints: BoxConstraints(maxWidth: tw(768)),
         child: Container(
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: c.surface1,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(tw(12)),
             border: Border.all(color: _status == _Status.failed ? c.danger.withValues(alpha: 0.5) : c.line),
             boxShadow: const [
               BoxShadow(color: Color(0x80000000), offset: Offset(0, 6), blurRadius: 24, spreadRadius: -14),
@@ -952,22 +952,22 @@ class _ActionCardState extends ConsumerState<ActionCard> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: EdgeInsets.symmetric(horizontal: tw(12), vertical: tw(10)),
                 decoration: BoxDecoration(
                   border: Border(bottom: BorderSide(color: c.line)),
                 ),
                 child: Row(
                   children: [
                     Container(
-                      width: 32,
-                      height: 32,
+                      width: tw(32),
+                      height: tw(32),
                       decoration: BoxDecoration(
                         color: (_status == _Status.done ? c.ready : c.accent).withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(tw(8)),
                       ),
-                      child: Icon(kindIcon(a.kind), size: 16, color: _status == _Status.done ? c.ready : c.accent),
+                      child: Icon(kindIcon(a.kind), size: tw(16), color: _status == _Status.done ? c.ready : c.accent),
                     ),
-                    const SizedBox(width: 10),
+                    SizedBox(width: tw(10)),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -987,36 +987,36 @@ class _ActionCardState extends ConsumerState<ActionCard> {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: tw(8)),
                     _StatusPill(status: _status, progress: _progress, say: say),
                   ],
                 ),
               ),
               if (!finished)
                 Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: EdgeInsets.all(tw(12)),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (final (i, w) in body.indexed) ...[if (i > 0) const SizedBox(height: 12), w],
+                      for (final (i, w) in body.indexed) ...[if (i > 0) SizedBox(height: tw(12)), w],
                     ],
                   ),
                 ),
               if (finished && outcome != null)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding: EdgeInsets.symmetric(horizontal: tw(12), vertical: tw(10)),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.only(top: 2),
+                        padding: EdgeInsets.only(top: tw(2)),
                         child: Icon(
                           _status == _Status.failed
                               ? LucideIcons.alertCircle
                               : _status == _Status.cancelled || _status == _Status.undone
                               ? LucideIcons.undo2
                               : LucideIcons.checkCircle2,
-                          size: 16,
+                          size: tw(16),
                           color: _status == _Status.failed
                               ? c.danger
                               : _status == _Status.cancelled || _status == _Status.undone
@@ -1024,7 +1024,7 @@ class _ActionCardState extends ConsumerState<ActionCard> {
                               : c.ready,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      SizedBox(width: tw(8)),
                       Expanded(
                         child: Text(
                           linksReady
@@ -1045,21 +1045,21 @@ class _ActionCardState extends ConsumerState<ActionCard> {
                 _ClipLinks(links: links!, live: sharingNow(widget.turn.id), say: say),
               if (_error != null)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                  padding: EdgeInsets.fromLTRB(tw(12), 0, tw(12), tw(8)),
                   child: Semantics(
                     liveRegion: true,
                     child: Text(_error!, style: askText(MamType.sm, color: c.danger)),
                   ),
                 ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: EdgeInsets.symmetric(horizontal: tw(12), vertical: tw(8)),
                 decoration: BoxDecoration(
                   color: c.surface2.withValues(alpha: 0.4),
                   border: Border(top: BorderSide(color: c.line)),
                 ),
                 child: Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
+                  spacing: tw(8),
+                  runSpacing: tw(6),
                   crossAxisAlignment: WrapCrossAlignment.center,
                   alignment: WrapAlignment.end,
                   children: [
@@ -1142,7 +1142,7 @@ class _ActionCardState extends ConsumerState<ActionCard> {
 
   Widget _footerText(String text, {double? size}) => LayoutBuilder(
     builder: (context, _) => ConstrainedBox(
-      constraints: const BoxConstraints(minWidth: 120, maxWidth: 520),
+      constraints: BoxConstraints(minWidth: tw(120), maxWidth: tw(520)),
       child: Text(text, style: askText(size ?? MamType.xs, color: context.mam.fgFaint)),
     ),
   );
@@ -1152,8 +1152,8 @@ class _ActionCardState extends ConsumerState<ActionCard> {
         label: label,
         icon: icon,
         variant: variant,
-        height: 24,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+        height: tw(24),
+        padding: EdgeInsets.symmetric(horizontal: tw(8)),
         onPressed: onTap,
       );
 
@@ -1166,14 +1166,14 @@ class _ActionCardState extends ConsumerState<ActionCard> {
     }
 
     return Wrap(
-      spacing: 6,
-      runSpacing: 6,
+      spacing: tw(6),
+      runSpacing: tw(6),
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         for (final x in _tags)
           Container(
-            height: 24,
-            padding: const EdgeInsets.only(left: 10, right: 4),
+            height: tw(24),
+            padding: EdgeInsets.only(left: tw(10), right: tw(4)),
             decoration: BoxDecoration(
               color: colors.accent.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(999),
@@ -1183,12 +1183,12 @@ class _ActionCardState extends ConsumerState<ActionCard> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text('#$x', style: askText(MamType.xs, color: colors.fg, height: 1.2)),
-                const SizedBox(width: 4),
+                SizedBox(width: tw(4)),
                 AskButton(
                   icon: LucideIcons.x,
-                  iconSize: 12,
-                  height: 16,
-                  radius: 8,
+                  iconSize: tw(12),
+                  height: tw(16),
+                  radius: tw(8),
                   variant: AskVariant.ghost,
                   semanticLabel: say('Remove {{what}}', {'what': x}),
                   onPressed: () => setState(
@@ -1202,15 +1202,15 @@ class _ActionCardState extends ConsumerState<ActionCard> {
             ),
           ),
         SizedBox(
-          width: 128,
-          height: 24,
+          width: tw(128),
+          height: tw(24),
           child: _Input(controller: _tagDraft, placeholder: say('Add a tag'), round: true, onSubmitted: (_) => add()),
         ),
         if (_tagDraft.text.trim().isNotEmpty)
           AskButton(
             icon: LucideIcons.plus,
             variant: AskVariant.ghost,
-            height: 24,
+            height: tw(24),
             semanticLabel: say('Add'),
             onPressed: add,
           ),
@@ -1245,8 +1245,8 @@ class _ActionCardState extends ConsumerState<ActionCard> {
         if (chosen != null)
           Row(
             children: [
-              Icon(LucideIcons.folder, size: 16, color: c.accent),
-              const SizedBox(width: 8),
+              Icon(LucideIcons.folder, size: tw(16), color: c.accent),
+              SizedBox(width: tw(8)),
               Flexible(
                 child: Tooltip(
                   message: chosen.path ?? chosen.name,
@@ -1258,36 +1258,36 @@ class _ActionCardState extends ConsumerState<ActionCard> {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: tw(8)),
               _small(say('Change'), () => unawaited(choose()), variant: AskVariant.ghost),
             ],
           )
         else if (looking)
-          SpinLine(say('Looking for “{{name}}”…', {'name': name}), iconSize: 12, gap: 6)
+          SpinLine(say('Looking for “{{name}}”…', {'name': name}), iconSize: tw(12), gap: tw(6))
         else if (matches.isNotEmpty)
           Text(say('Which folder?'), style: askText(MamType.xs, color: c.fgMuted))
         else if (name.isNotEmpty)
           Text(say('No folder is called “{{name}}”.', {'name': name}), style: askText(MamType.xs, color: c.warn)),
         if (_folder == null && matches.length > (sure != null ? 1 : 0)) ...[
-          const SizedBox(height: 6),
+          SizedBox(height: tw(6)),
           Wrap(
-            spacing: 4,
-            runSpacing: 4,
+            spacing: tw(4),
+            runSpacing: tw(4),
             children: [
               for (final x in matches.where((x) => x.id != sure?.id))
                 AskPill(
                   label: x.path,
                   icon: LucideIcons.folder,
                   iconColor: c.fgMuted,
-                  maxWidth: 288,
-                  padding: 8,
+                  maxWidth: tw(288),
+                  padding: tw(8),
                   onTap: () => setState(() => _folder = (id: x.id, name: x.name, path: x.path)),
                 ),
             ],
           ),
         ],
         if (chosen == null && !looking) ...[
-          const SizedBox(height: 6),
+          SizedBox(height: tw(6)),
           _small(say('Choose a folder'), () => unawaited(choose()), icon: LucideIcons.folderSearch),
         ],
       ],
@@ -1303,10 +1303,10 @@ class _ActionCardState extends ConsumerState<ActionCard> {
           label: say('New name'),
           child: _Input(controller: _pattern),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: tw(8)),
         Text(say('### numbers them, {name} keeps the old name.'), style: askText(MamType.xs2, color: c.fgFaint)),
         if (rows.isNotEmpty) ...[
-          const SizedBox(height: 8),
+          SizedBox(height: tw(8)),
           for (final r in rows.take(5))
             Row(
               children: [
@@ -1318,9 +1318,9 @@ class _ActionCardState extends ConsumerState<ActionCard> {
                     style: askText(MamType.xs, color: c.fgFaint),
                   ),
                 ),
-                const SizedBox(width: 6),
+                SizedBox(width: tw(6)),
                 Text('→', style: askText(MamType.xs, color: c.fgFaint)),
-                const SizedBox(width: 6),
+                SizedBox(width: tw(6)),
                 Flexible(
                   child: Text(
                     r.to,
@@ -1615,7 +1615,7 @@ class _Labelled extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(label, style: askText(MamType.xs, color: context.mam.fgFaint)),
-        const SizedBox(height: 4),
+        SizedBox(height: tw(4)),
         child,
       ],
     );
@@ -1665,7 +1665,7 @@ class _Input extends StatelessWidget {
           fillColor: c.surface3,
           hintText: placeholder,
           hintStyle: style.copyWith(color: c.fgFaint),
-          contentPadding: EdgeInsets.symmetric(horizontal: round ? 10 : 8, vertical: round ? 5 : 7),
+          contentPadding: EdgeInsets.symmetric(horizontal: round ? tw(10) : tw(8), vertical: round ? tw(5) : tw(7)),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(round ? 999 : 6),
             borderSide: BorderSide(color: invalid ? c.danger : c.lineStrong),
@@ -1694,7 +1694,7 @@ class _TimeField extends StatelessWidget {
     final c = context.mam;
     final bad = controller.text.trim().isNotEmpty && readTime(controller.text) == null;
     return SizedBox(
-      width: 112,
+      width: tw(112),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1713,7 +1713,7 @@ class _TimeField extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 4),
+          SizedBox(height: tw(4)),
           _Input(controller: controller, placeholder: '0:00', invalid: bad, mono: true),
         ],
       ),
@@ -1745,12 +1745,12 @@ class _Check extends StatelessWidget {
               height: 14,
               decoration: BoxDecoration(
                 color: value ? c.accent : c.controlBg,
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(tw(4)),
                 boxShadow: c.controlEdge,
               ),
               child: value ? const Icon(LucideIcons.check, size: 11, color: Colors.white) : null,
             ),
-            const SizedBox(width: 6),
+            SizedBox(width: tw(6)),
             if (label.isNotEmpty)
               ExcludeSemantics(
                 child: Text(label, style: askText(MamType.sm, color: c.fg)),
@@ -1783,18 +1783,22 @@ class _ImageControls extends StatelessWidget {
     Widget tool(IconData icon, String label, VoidCallback onTap, {bool on = false}) => AskButton(
       icon: icon,
       variant: AskVariant.ghost,
-      height: 32,
+      height: tw(32),
       semanticLabel: label,
       tooltip: label,
       active: on,
       onPressed: onTap,
     );
-    Widget divider() =>
-        Container(width: 1, height: 20, margin: const EdgeInsets.symmetric(horizontal: 4), color: c.line);
+    Widget divider() => Container(
+      width: 1,
+      height: tw(20),
+      margin: EdgeInsets.symmetric(horizontal: tw(4)),
+      color: c.line,
+    );
     Widget slider(String key, String label, int? value, ValueChanged<int?> set, {bool disabled = false}) => Row(
       children: [
         SizedBox(
-          width: 80,
+          width: tw(80),
           child: Text(label, style: askText(MamType.xs, color: c.fgMuted)),
         ),
         Expanded(
@@ -1811,7 +1815,7 @@ class _ImageControls extends StatelessWidget {
           ),
         ),
         SizedBox(
-          width: 28,
+          width: tw(28),
           child: Text(
             (value ?? 0) > 0 ? '+$value' : '${value ?? 0}',
             textAlign: TextAlign.end,
@@ -1824,8 +1828,8 @@ class _ImageControls extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Wrap(
-          spacing: 4,
-          runSpacing: 4,
+          spacing: tw(4),
+          runSpacing: tw(4),
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             tool(LucideIcons.rotateCcw, say('Rotate left'), () => turn(-1)),
@@ -1857,7 +1861,7 @@ class _ImageControls extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        SizedBox(height: tw(10)),
         LayoutBuilder(
           builder: (context, box) {
             final sliders = [
@@ -1874,7 +1878,7 @@ class _ImageControls extends StatelessWidget {
             if (box.maxWidth < 640) return Column(children: sliders);
             return Row(
               children: [
-                for (final (i, s) in sliders.indexed) ...[if (i > 0) const SizedBox(width: 16), Expanded(child: s)],
+                for (final (i, s) in sliders.indexed) ...[if (i > 0) SizedBox(width: tw(16)), Expanded(child: s)],
               ],
             );
           },
@@ -1929,8 +1933,8 @@ class _PreviewState extends State<_Preview> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Wrap(
-            spacing: 6,
-            runSpacing: 6,
+            spacing: tw(6),
+            runSpacing: tw(6),
             children: [
               for (final i in shown)
                 Semantics(
@@ -1944,7 +1948,7 @@ class _PreviewState extends State<_Preview> {
                         asset: i.hit.asset,
                         fit: image ? BoxFit.contain : BoxFit.cover,
                         width: big ? 384 : 192,
-                        iconSize: 16,
+                        iconSize: tw(16),
                       );
                       if (image) {
                         final s = turns.isOdd ? 0.56 : 1.0;
@@ -1988,8 +1992,8 @@ class _PreviewState extends State<_Preview> {
                   builder: (context, hover) => CustomPaint(
                     foregroundPainter: DashedCapsule(c.line, radius: 6),
                     child: SizedBox(
-                      width: 96,
-                      height: 56,
+                      width: tw(96),
+                      height: tw(56),
                       child: Center(
                         child: Text(
                           '+${rows.length - shown.length}',
@@ -2002,7 +2006,7 @@ class _PreviewState extends State<_Preview> {
             ],
           ),
           if (image && rows.any((i) => i.problem != null)) ...[
-            const SizedBox(height: 6),
+            SizedBox(height: tw(6)),
             Text(
               say('{{n}} are not pictures and are left out.', {'n': rows.where((i) => i.problem != null).length}),
               style: askText(MamType.xs2, color: c.fgFaint),
@@ -2015,7 +2019,7 @@ class _PreviewState extends State<_Preview> {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(tw(8)),
         border: Border.all(color: c.line),
       ),
       child: Column(
@@ -2025,21 +2029,21 @@ class _PreviewState extends State<_Preview> {
             Opacity(
               opacity: i.problem != null ? 0.6 : 1,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                padding: EdgeInsets.symmetric(horizontal: tw(8), vertical: tw(6)),
                 child: Row(
                   children: [
                     Container(
-                      width: 64,
-                      height: 36,
+                      width: tw(64),
+                      height: tw(36),
                       clipBehavior: Clip.antiAlias,
-                      decoration: BoxDecoration(color: c.mediaBg, borderRadius: BorderRadius.circular(4)),
+                      decoration: BoxDecoration(color: c.mediaBg, borderRadius: BorderRadius.circular(tw(4))),
                       foregroundDecoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(tw(4)),
                         border: Border.all(color: c.line),
                       ),
-                      child: AskThumb(asset: i.hit.asset, fit: BoxFit.cover, width: 128, iconSize: 14),
+                      child: AskThumb(asset: i.hit.asset, fit: BoxFit.cover, width: tw(128), iconSize: tw(14)),
                     ),
-                    const SizedBox(width: 10),
+                    SizedBox(width: tw(10)),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2068,8 +2072,8 @@ class _PreviewState extends State<_Preview> {
                         constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.3),
                         child: Wrap(
                           alignment: WrapAlignment.end,
-                          spacing: 4,
-                          runSpacing: 4,
+                          spacing: tw(4),
+                          runSpacing: tw(4),
                           children: [
                             for (final m in (marker ? i.points : i.ranges).take(4))
                               PlayChip(
@@ -2093,10 +2097,10 @@ class _PreviewState extends State<_Preview> {
           if (rows.length > shown.length || widget.loading) ...[
             Divider(height: 1, thickness: 1, color: c.line),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              padding: EdgeInsets.symmetric(horizontal: tw(8), vertical: tw(6)),
               child: Row(
                 children: [
-                  if (widget.loading) ...[Spin(size: 12, color: c.fgFaint), const SizedBox(width: 8)],
+                  if (widget.loading) ...[Spin(size: tw(12), color: c.fgFaint), SizedBox(width: tw(8))],
                   if (rows.length > shown.length)
                     Hover(
                       onTap: () => setState(() => _all = true),
@@ -2127,7 +2131,7 @@ class _StatusPill extends StatelessWidget {
     final c = context.mam;
     if (status == _Status.idle) {
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        padding: EdgeInsets.symmetric(horizontal: tw(8), vertical: tw(2)),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(999),
           border: Border.all(color: c.line),
@@ -2143,8 +2147,8 @@ class _StatusPill extends StatelessWidget {
             ? ClipRRect(
                 borderRadius: BorderRadius.circular(999),
                 child: SizedBox(
-                  width: 80,
-                  height: 4,
+                  width: tw(80),
+                  height: tw(4),
                   child: LinearProgressIndicator(
                     value: (p.$1 / p.$2).clamp(0.04, 1),
                     backgroundColor: c.surface3,
@@ -2152,7 +2156,7 @@ class _StatusPill extends StatelessWidget {
                   ),
                 ),
               )
-            : Spin(size: 14, color: c.fgFaint),
+            : Spin(size: tw(14), color: c.fgFaint),
       );
     }
     final label = switch (status) {
@@ -2168,7 +2172,7 @@ class _StatusPill extends StatelessWidget {
         ? (c.danger.withValues(alpha: 0.15), c.danger)
         : (c.surface3, c.fgFaint);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: EdgeInsets.symmetric(horizontal: tw(8), vertical: tw(2)),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
       child: Text(
         say(label),
@@ -2190,10 +2194,10 @@ class _ClipLinks extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.mam;
     return Container(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+      margin: EdgeInsets.fromLTRB(tw(12), 0, tw(12), tw(10)),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(tw(8)),
         border: Border.all(color: c.line),
       ),
       child: Column(
@@ -2201,8 +2205,8 @@ class _ClipLinks extends ConsumerWidget {
           for (final (i, link) in links.indexed) ...[
             if (i > 0) Divider(height: 1, thickness: 1, color: c.line),
             Container(
-              constraints: const BoxConstraints(minHeight: 36),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              constraints: BoxConstraints(minHeight: tw(36)),
+              padding: EdgeInsets.symmetric(horizontal: tw(10), vertical: tw(6)),
               child: Row(
                 children: [
                   Expanded(
@@ -2228,7 +2232,7 @@ class _ClipLinks extends ConsumerWidget {
                           ),
                           ClipLinkStatus.waiting => Row(
                             children: [
-                              if (live) ...[Spin(size: 12, color: c.fgFaint), const SizedBox(width: 6)],
+                              if (live) ...[Spin(size: tw(12), color: c.fgFaint), SizedBox(width: tw(6))],
                               Flexible(
                                 child: Text(
                                   live
@@ -2246,12 +2250,12 @@ class _ClipLinks extends ConsumerWidget {
                     ),
                   ),
                   if (link.status == ClipLinkStatus.ready && link.url != null) ...[
-                    const SizedBox(width: 8),
+                    SizedBox(width: tw(8)),
                     AskButton(
                       icon: LucideIcons.copy,
                       label: say('Copy link'),
-                      height: 24,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      height: tw(24),
+                      padding: EdgeInsets.symmetric(horizontal: tw(8)),
                       onPressed: () async {
                         await Clipboard.setData(ClipboardData(text: link.url!));
                         if (context.mounted) {
@@ -2260,13 +2264,13 @@ class _ClipLinks extends ConsumerWidget {
                       },
                     ),
                     if (link.assetId != null) ...[
-                      const SizedBox(width: 4),
+                      SizedBox(width: tw(4)),
                       AskButton(
                         icon: LucideIcons.share2,
                         label: say('Manage link'),
                         variant: AskVariant.ghost,
-                        height: 24,
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        height: tw(24),
+                        padding: EdgeInsets.symmetric(horizontal: tw(8)),
                         onPressed: () =>
                             unawaited(shareCloudItem(context, id: link.assetId!, folder: false, name: link.name)),
                       ),
