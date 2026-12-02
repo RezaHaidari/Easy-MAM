@@ -235,9 +235,13 @@ class _ManageOverviewState extends ConsumerState<ManageOverview> {
                               children: [
                                 Icon(look(r.type).$2, size: 14, color: look(r.type).$3),
                                 const SizedBox(width: 8),
-                                Text(
-                                  look(r.type).$1,
-                                  style: TextStyle(fontSize: MamType.sm, color: c.fg),
+                                Flexible(
+                                  child: Text(
+                                    look(r.type).$1,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(fontSize: MamType.sm, color: c.fg),
+                                  ),
                                 ),
                               ],
                             ),
@@ -574,14 +578,26 @@ abstract final class StatisticsPanels {
       _Panel(
         title: l10n.mgTotals,
         subtitle: updated,
-        child: LayoutBuilder(
-          builder: (context, box) {
+        // Two figures a row, three from 640 wide (no LayoutBuilder: the panels sit in rows of
+        // equal height).
+        child: Builder(
+          builder: (context) {
             final cols = MediaQuery.sizeOf(context).width >= 640 ? 3 : 2;
-            final w = ((box.maxWidth - (cols - 1) * 8) / cols).floorToDouble();
-            return Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [for (final f in figures) SizedBox(width: w, child: f)],
+            return Column(
+              children: [
+                for (var i = 0; i < figures.length; i += cols) ...[
+                  if (i > 0) const SizedBox(height: 8),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (var j = i; j < i + cols; j++) ...[
+                        if (j > i) const SizedBox(width: 8),
+                        Expanded(child: j < figures.length ? figures[j] : const SizedBox.shrink()),
+                      ],
+                    ],
+                  ),
+                ],
+              ],
             );
           },
         ),

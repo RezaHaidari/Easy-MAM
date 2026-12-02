@@ -41,6 +41,14 @@ void main() {
     await tester.pump();
   }
 
+  /// Lets requests still in flight (status refetches) finish before the fake server closes.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 10; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump(const Duration(seconds: 2));
+    }
+  }
+
   Future<void> frames(WidgetTester tester) async {
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 50));
@@ -121,14 +129,14 @@ void main() {
       // Set up again: the QR code and key, then the first code confirms it (on the sixth digit).
       await tester.tap(find.text('Set up authenticator'));
       await wait(tester, () => find.text('Setup key').evaluate().isNotEmpty);
-      expect(find.textContaining('JBSW'), findsOneWidget);
+      expect(find.byWidgetPredicate((w) => w is SelectableText && (w.data ?? '').startsWith('JBSW')), findsOneWidget);
       expect(find.byType(QrCodeView), findsOneWidget);
       await tester.enterText(find.descendant(of: find.byType(MamDialog), matching: find.byType(EditableText).last), '123456');
       await wait(tester, () => find.text('Authenticator is on').evaluate().isNotEmpty);
       expect(cloud.mfaOn, isTrue);
       await tester.tap(find.widgetWithText(MamButton, 'Done'));
       await wait(tester, () => find.text('Turn off').evaluate().isNotEmpty);
-      await tester.pump(const Duration(seconds: 20)); // toasts and idle connections go
+      await settle(tester); // toasts and idle connections go
     },
   );
 
@@ -148,7 +156,7 @@ void main() {
       await wait(tester, () => false, tries: 20);
       expect(sections(tester), ['Preferences', 'About']);
       expect(inSettings(find.text('Appearance')), findsOneWidget);
-      await tester.pump(const Duration(seconds: 20));
+      await settle(tester);
     },
   );
 
@@ -162,7 +170,7 @@ void main() {
       await wait(tester, () => find.text('Connect your AI assistant').evaluate().isNotEmpty);
       expect(find.text('1. Your token'), findsOneWidget);
       expect(find.textContaining('claude_desktop_config.json'), findsOneWidget);
-      expect(find.textContaining('"EASY_MAM_TOKEN": "emam_…"'), findsOneWidget);
+      expect(find.byWidgetPredicate((w) => w is SelectableText && (w.data ?? '').contains('"EASY_MAM_TOKEN": "emam_…"')), findsOneWidget);
 
       await tester.tap(find.text('Can also change'));
       await tester.tap(find.text('Create token'));
@@ -171,8 +179,11 @@ void main() {
       expect(cloud.apiTokens!.single['scope'], 'write');
       expect(cloud.apiTokens!.single['name'], 'AI tools (Claude)');
       final secret = cloud.apiTokens!.single['token']! as String;
-      expect(find.text(secret), findsOneWidget); // shown once …
-      expect(find.textContaining('"EASY_MAM_TOKEN": "$secret"'), findsOneWidget); // … and in the setup
+      expect(find.byWidgetPredicate((w) => w is SelectableText && w.data == secret), findsOneWidget); // shown once …
+      expect(
+        find.byWidgetPredicate((w) => w is SelectableText && (w.data ?? '').contains('"EASY_MAM_TOKEN": "$secret"')),
+        findsOneWidget,
+      ); // … and in the setup
 
       // ChatGPT: the MCP server's address, kept on this device.
       await tester.tap(find.text('ChatGPT'));
@@ -187,7 +198,7 @@ void main() {
       );
       await frames(tester);
       expect(containerOf(tester).read(settingsProvider).extra[mcpUrlKey], 'http://mcp.local:8765/mcp');
-      expect(find.text('http://mcp.local:8765/openapi.json'), findsOneWidget);
+      expect(find.byWidgetPredicate((w) => w is SelectableText && w.data == 'http://mcp.local:8765/openapi.json'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Revoke AI tools (Claude)'));
       await frames(tester);
@@ -199,15 +210,15 @@ void main() {
 
       // Manage: AI & API under Integrations; the Overview has the server's statistics.
       GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/manage');
-      await wait(tester, () => find.text('Library totals').evaluate().isNotEmpty);
-      expect(find.text('Space used'), findsOneWidget);
+      await wait(tester, () => find.text('Space used').evaluate().isNotEmpty);
+      expect(find.text('Library totals'), findsOneWidget);
       expect(find.text('Processing by job type'), findsOneWidget);
       expect(find.text('Storage used'), findsOneWidget);
       expect(find.text('Integrations'), findsOneWidget);
       await tester.tap(find.descendant(of: find.byType(ManagePage), matching: find.text('AI & API')));
       await wait(tester, () => find.text('1. Your token').evaluate().isNotEmpty);
       expect(GoRouter.of(tester.element(find.byType(ManagePage))).state.uri.toString(), '/manage?section=ai');
-      await tester.pump(const Duration(seconds: 20));
+      await settle(tester);
     },
   );
 
@@ -220,7 +231,7 @@ void main() {
       await wait(tester, () => find.textContaining('cannot issue tokens').evaluate().isNotEmpty);
       expect(find.text('Create token'), findsNothing);
       expect(find.textContaining('claude_desktop_config.json'), findsOneWidget);
-      await tester.pump(const Duration(seconds: 20));
+      await settle(tester);
     },
   );
 }

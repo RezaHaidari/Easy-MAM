@@ -230,7 +230,10 @@ class _MfaSetupDialogState extends ConsumerState<MfaSetupDialog> with _CodeForm 
   @override
   void initState() {
     super.initState();
-    unawaited(_fetch());
+    // After the first frame: the fetch reads the dialog's context.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_fetch());
+    });
   }
 
   @override
