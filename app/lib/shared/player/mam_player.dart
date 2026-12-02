@@ -11,15 +11,17 @@ import 'package:flutter/services.dart';
 import '../../app/l10n.dart';
 import '../../l10n/app_localizations.dart';
 import '../../app/theme.dart';
-import '../../core/formatters.dart';
 import '../../data/cloud/cloud_models.dart' show CloudMark;
 import '../../domain/services/media_player.dart';
 import '../../features/workspace/playback_clock.dart';
 import '../../platform/export_file.dart' show saveBytesAs;
+import '../ui/lucide_glyph.dart';
 import '../ui/lucide_icons.dart';
 import '../widgets/menu_entries.dart';
+import '../widgets/native_menu.dart';
 import 'audio_meter.dart';
 import 'player_parts.dart';
+import 'timecode.dart';
 
 /// Where the player's keys work: anywhere on the page (the asset page) or only while the
 /// player has focus (the preview panel).
@@ -32,6 +34,24 @@ class PlayerCaption {
   final double start;
   final double end;
   final String text;
+}
+
+/// One layer over the picture that can be switched on and off (face boxes, text boxes, the
+/// transcript as captions): listed in the player's Overlays menu and its right-click menu.
+@immutable
+class PlayerOverlayOption {
+  const PlayerOverlayOption({
+    required this.id,
+    required this.label,
+    required this.icon,
+    required this.on,
+    required this.onToggle,
+  });
+  final String id;
+  final String label;
+  final IconData icon;
+  final bool on;
+  final VoidCallback onToggle;
 }
 
 /// Frame-accurate preview player, as the web's `MediaPlayer` (components/media/player.tsx):
@@ -67,6 +87,9 @@ class MamPlayer extends StatefulWidget {
     this.onDuration,
     this.autofocus = false,
     this.fileName,
+    this.overlays = const [],
+    this.frameOverlay,
+    this.pictureSize,
   });
 
   final MediaPlayer player;
@@ -119,12 +142,28 @@ class MamPlayer extends StatefulWidget {
   /// For "Save frame as PNG": the file's name.
   final String? fileName;
 
+  /// What can be shown over the picture: one Overlays menu in the control bar switches each
+  /// on or off, as does the right-click menu.
+  final List<PlayerOverlayOption> overlays;
+
+  /// Drawn over the picture, sized to the stage; [picture] = where the video frame sits
+  /// (the video's size fitted in the stage, letterbox excluded), [time] = playhead seconds.
+  /// Taps fall through to the picture (play / pause) unless the drawing handles them.
+  final Widget Function(BuildContext context, Rect picture, double time)? frameOverlay;
+
+  /// The video's frame size when the player cannot tell it (from the asset record).
+  final Size? pictureSize;
+
   static const shuttleSpeeds = [1.0, 2.0, 4.0, 8.0];
   static const speeds = [0.25, 0.5, 1.0, 1.5, 2.0];
 
   @override
   State<MamPlayer> createState() => MamPlayerState();
 }
+
+/// Slower, normal or faster, at a glance in the speed menus (the web's snail / gauge / rabbit;
+/// the bundled icon font has neither animal).
+IconData _speedIcon(double rate) => rate < 1 ? LucideIcons.rewind : rate > 1 ? LucideIcons.fastForward : LucideIcons.gauge;
 
 String _rateText(double r) => '${r == r.roundToDouble() ? r.toStringAsFixed(0) : r}×';
 
@@ -456,7 +495,7 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
     final png = await _p.screenshot();
     if (png == null) return _toast(l10n.playerNoPicture);
     final base = (widget.fileName ?? 'frame').replaceFirst(RegExp(r'\.[a-z0-9]{2,4}$', caseSensitive: false), '');
-    final name = '$base ${timecode(_now, _fps).replaceAll(':', '-')}.png';
+    final name = '$base ${toTimecode(_now, _fps).replaceAll(':', '-')}.png';
     if (!mounted) return;
     try {
       await saveBytesAs(context, name, png);
@@ -470,7 +509,7 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
     final l10n = context.l10n;
     final now = _now;
     final paused = !_playing;
-    final tc = timecode(now, _fps);
+    final tc = toTimecode(now, _fps);
     final w = widget;
     return [
       MenuHeading(tc),
@@ -528,12 +567,20 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
       ],
       if (w.menu != null) ...[const MenuSeparator(), ...w.menu!(now)],
       const MenuSeparator(),
+      if (w.overlays.isNotEmpty)
+        MenuSub(
+          label: l10n.playerOverlays,
+          icon: LucideIcons.layers,
+          items: [
+            for (final o in w.overlays) MenuItem(label: o.label, icon: o.icon, checked: o.on, onSelect: o.onToggle),
+          ],
+        ),
       MenuSub(
         label: l10n.playerSpeed,
         icon: LucideIcons.gauge,
         items: [
           for (final s in MamPlayer.speeds)
-            MenuItem(label: _rateText(s), checked: s == _rate, onSelect: () => _setSpeed(s)),
+            MenuItem(label: _rateText(s), icon: _speedIcon(s), checked: s == _rate, onSelect: () => _setSpeed(s)),
         ],
       ),
       if (_tracks.length > 1)
@@ -542,7 +589,7 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
           icon: LucideIcons.music,
           items: [
             for (final t in _tracks)
-              MenuItem(label: t.label, checked: t.id == _track, onSelect: () => unawaited(_selectTrack(t.id))),
+              MenuItem(label: t.label, icon: LucideIcons.music, checked: t.id == _track, onSelect: () => unawaited(_selectTrack(t.id))),
           ],
         ),
       if (w.captions?.isNotEmpty ?? false)
@@ -594,7 +641,9 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
   Widget _player(BuildContext context) {
     final player = KeyedSubtree(
       key: _content,
-      child: LayoutBuilder(builder: (context, box) => _layout(context, box.maxWidth)),
+      child: LayoutBuilder(
+        builder: (context, box) => PlayerScope(width: box.maxWidth, child: _layout(context, box.maxWidth)),
+      ),
     );
     return Focus(
       focusNode: _focus,
@@ -687,6 +736,7 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
           ),
         if (_waiting && _error == null) const IgnorePointer(child: Center(child: PlayerSpinner())),
         if (_error != null) _errorView(context),
+        if (widget.frameOverlay != null && !widget.audio) Positioned.fill(child: _frameOverlay()),
         ?widget.overlay,
         if (rate != 1)
           Positioned(
@@ -698,13 +748,35 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
                 decoration: BoxDecoration(color: const Color(0xB3000000), borderRadius: BorderRadius.circular(6)),
                 child: Text(
                   '${rate < 0 ? '◀◀' : '▶▶'} ${_rateText(rate.abs())}',
-                  style: MamType.mono(size: 11, weight: FontWeight.w600, color: Colors.white),
+                  style: MamType.mono(size: MamType.xs, weight: FontWeight.w600, color: Colors.white),
                 ),
               ),
             ),
           ),
       ],
     );
+  }
+
+  /// The page's drawing over the picture: the stage's size, told where the frame sits.
+  Widget _frameOverlay() {
+    final draw = widget.frameOverlay!;
+    final source = widget.player is VideoSizeSource ? (widget.player as VideoSizeSource).videoSize : null;
+    Widget at(Size? natural) {
+      final size = natural ?? widget.pictureSize;
+      if (size == null || size.isEmpty) return const SizedBox.shrink();
+      return LayoutBuilder(
+        builder: (context, box) {
+          final picture = fittedRect(box.biggest, size);
+          return ValueListenableBuilder<double>(
+            valueListenable: _clock.position,
+            builder: (context, t, _) => draw(context, picture, t),
+          );
+        },
+      );
+    }
+
+    if (source == null) return at(null);
+    return ValueListenableBuilder<Size?>(valueListenable: source, builder: (context, natural, _) => at(natural));
   }
 
   Widget _errorView(BuildContext context) {
@@ -716,7 +788,7 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(_error!, style: const TextStyle(fontSize: 12, color: Colors.white)),
+            Text(_error!, style: TextStyle(fontSize: MamType.sm, color: Colors.white)),
             const SizedBox(height: 8),
             Hoverable(
               onTap: () async {
@@ -738,7 +810,7 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
                   children: [
                     const Icon(LucideIcons.refreshCw, size: 12, color: Colors.white),
                     const SizedBox(width: 4),
-                    Text(l10n.retry, style: const TextStyle(fontSize: 11, color: Colors.white)),
+                    Text(l10n.retry, style: TextStyle(fontSize: MamType.xs, color: Colors.white)),
                   ],
                 ),
               ),
@@ -801,19 +873,19 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
                   TextSpan(
                     children: [
                       TextSpan(
-                        text: timecode(t, _fps),
+                        text: toTimecode(t, _fps),
                         style: const TextStyle(color: Colors.white),
                       ),
                       if (width >= 440)
                         TextSpan(
-                          text: ' / ${timecode(_duration, _fps)}',
+                          text: ' / ${toTimecode(_duration, _fps)}',
                           style: const TextStyle(color: Color(0x73FFFFFF)),
                         ),
                     ],
                   ),
                   maxLines: 1,
                   softWrap: false,
-                  style: MamType.mono(size: 12),
+                  style: MamType.mono(size: MamType.sm),
                 ),
               ),
               // The logging group sits between two flexible gaps; when the bar is too narrow
@@ -844,17 +916,7 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
                             onMark: () => w.onMarkOut?.call(now()),
                             onGo: () => outP != null ? seek(outP) : null,
                           ),
-                          if (w.onAddTrim != null) ...[
-                            const SizedBox(width: 4),
-                            _LogButton(
-                              label: l10n.playerAddTrimKey,
-                              text: l10n.playerTrim,
-                              trim: true,
-                              wide: width >= 720,
-                              onTap: inP == null ? null : () => w.onAddTrim!(now()),
-                              icon: LucideIcons.scissors,
-                            ),
-                          ],
+                          // The out point also names and saves the trim: no Trim button.
                           if (w.onAddMarker != null) ...[
                             const SizedBox(width: 4),
                             _LogButton(
@@ -885,7 +947,7 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
                   label: _showCaptions ? l10n.playerHideCaptions : l10n.playerShowCaptions,
                   active: _showCaptions,
                   onTap: () => setState(() => _showCaptions = !_showCaptions),
-                  child: const Icon(LucideIcons.subtitles),
+                  child: const LucideIcon(LucideGlyph.captions),
                 ),
                 gap,
               ],
@@ -895,7 +957,7 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
                   entries: () => [
                     MenuHeading(l10n.playerAudioTrack),
                     for (final t in _tracks)
-                      MenuItem(label: t.label, checked: t.id == _track, onSelect: () => unawaited(_selectTrack(t.id))),
+                      MenuItem(label: t.label, icon: LucideIcons.music, checked: t.id == _track, onSelect: () => unawaited(_selectTrack(t.id))),
                   ],
                   children: [
                     const AudioLinesGlyph(color: PlayerChrome.text),
@@ -903,25 +965,26 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
                       const SizedBox(width: 4),
                       Text(
                         _tracks.where((t) => t.id == _track).firstOrNull?.label ?? '',
-                        style: const TextStyle(fontSize: 11),
+                        style: TextStyle(fontSize: MamType.xs),
                       ),
                     ],
                   ],
                 ),
                 gap,
               ],
+              if (w.overlays.isNotEmpty) ...[_OverlaysButton(overlays: w.overlays), gap],
               if (width >= 380) ...[
                 _BarMenu(
                   label: l10n.playbackSpeed,
                   entries: () => [
                     MenuHeading(l10n.playerSpeed),
                     for (final s in MamPlayer.speeds)
-                      MenuItem(label: _rateText(s), checked: s == _rate, onSelect: () => _setSpeed(s)),
+                      MenuItem(label: _rateText(s), icon: _speedIcon(s), checked: s == _rate, onSelect: () => _setSpeed(s)),
                   ],
                   children: [
                     const Icon(LucideIcons.gauge, size: 16, color: PlayerChrome.text),
                     const SizedBox(width: 4),
-                    Text(_rateText(_rate.abs()), style: MamType.mono(size: 11, color: PlayerChrome.text)),
+                    Text(_rateText(_rate.abs()), style: MamType.mono(size: MamType.xs, color: PlayerChrome.text)),
                   ],
                 ),
                 gap,
@@ -943,6 +1006,155 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
                 child: const Icon(LucideIcons.expand),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The Overlays menu of the control bar, as plain as the speed button: the icon turns the
+/// accent colour and shows how many are on; the menu stays open so several can be switched in
+/// one go.
+class _OverlaysButton extends StatelessWidget {
+  const _OverlaysButton({required this.overlays});
+  final List<PlayerOverlayOption> overlays;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mam;
+    final l10n = context.l10n;
+    final on = overlays.where((o) => o.on).length;
+    final color = on > 0 ? c.accent : PlayerChrome.text;
+    return PlayerTip(
+      message: l10n.playerOverlays,
+      child: Semantics(
+        button: true,
+        label: l10n.playerOverlays,
+        child: Builder(
+          builder: (anchor) => Hoverable(
+            onTap: () => unawaited(_open(anchor)),
+            builder: (context, hover) => Container(
+              height: 28,
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              decoration: BoxDecoration(
+                color: hover ? PlayerChrome.white10 : null,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(LucideIcons.layers, size: 16, color: color),
+                  if (on > 0) ...[
+                    const SizedBox(width: 4),
+                    Text('$on', style: MamType.mono(size: MamType.xs, color: color)),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Above the button, its right edge on the button's.
+  Future<void> _open(BuildContext anchor) async {
+    final overlay = Overlay.of(anchor).context.findRenderObject()! as RenderBox;
+    final box = anchor.findRenderObject()! as RenderBox;
+    final rect = box.localToGlobal(Offset.zero, ancestor: overlay) & box.size;
+    await showMenu<void>(
+      context: anchor,
+      position: RelativeRect.fromLTRB(rect.right - 1, rect.top - 2, overlay.size.width - rect.right, overlay.size.height - rect.top + 2),
+      constraints: const BoxConstraints(minWidth: 192),
+      items: [
+        _OverlaysHeading(anchor.l10n.playerShowOnPicture),
+        for (final o in overlays) _OverlayEntry(o),
+      ],
+    );
+  }
+}
+
+class _OverlaysHeading extends PopupMenuEntry<void> {
+  const _OverlaysHeading(this.label);
+  final String label;
+
+  @override
+  double get height => 22;
+  @override
+  bool represents(void value) => false;
+  @override
+  State<_OverlaysHeading> createState() => _OverlaysHeadingState();
+}
+
+class _OverlaysHeadingState extends State<_OverlaysHeading> {
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(8, 6, 8, 2),
+    child: Text(widget.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: MamType.label(context)),
+  );
+}
+
+/// One overlay in the menu: icon, label and a check when on. Choosing it switches it and
+/// leaves the menu open (the web's `keepOpen`).
+class _OverlayEntry extends PopupMenuEntry<void> {
+  const _OverlayEntry(this.option);
+  final PlayerOverlayOption option;
+
+  @override
+  double get height => NativeMenu.itemHeight;
+  @override
+  bool represents(void value) => false;
+  @override
+  State<_OverlayEntry> createState() => _OverlayEntryState();
+}
+
+class _OverlayEntryState extends State<_OverlayEntry> {
+  late bool _on = widget.option.on;
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mam;
+    final desktop = NativeMenu.desktop;
+    final fg = _hover && desktop ? Colors.white : c.fg;
+    return Semantics(
+      checked: _on,
+      label: widget.option.label,
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _hover = true),
+        onExit: (_) => setState(() => _hover = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            widget.option.onToggle();
+            setState(() => _on = !_on);
+          },
+          child: Container(
+            height: NativeMenu.itemHeight,
+            padding: EdgeInsets.symmetric(horizontal: desktop ? 8 : 14),
+            decoration: BoxDecoration(
+              color: _hover && desktop ? c.accent : Colors.transparent,
+              borderRadius: BorderRadius.circular(MamRadius.menuItem),
+            ),
+            child: Row(
+              children: [
+                Icon(widget.option.icon, size: desktop ? 14 : 20, color: _hover && desktop ? Colors.white : c.fgMuted),
+                SizedBox(width: desktop ? 7 : 12),
+                Expanded(
+                  child: Text(
+                    widget.option.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: fg, fontSize: desktop ? 13 : 16),
+                  ),
+                ),
+                if (_on) ...[
+                  const SizedBox(width: 12),
+                  Icon(Icons.check_rounded, size: desktop ? 13 : 18, color: _hover && desktop ? Colors.white : c.accent),
+                ],
+              ],
+            ),
           ),
         ),
       ),
@@ -974,6 +1186,8 @@ class _MarkButton extends StatelessWidget {
     final l10n = context.l10n;
     final set = value != null;
     final label = out ? l10n.playerMarkOutKey : l10n.playerMarkInKey;
+    // The out point also names and saves the trim.
+    final tip = '${out ? l10n.playerMarkOutSaveKey : l10n.playerMarkInKey}${set ? ' · ${toTimecode(value, fps)}' : ''}';
     final color = set ? c.cued : const Color(0xCCFFFFFF);
     return Container(
       height: 28,
@@ -989,7 +1203,7 @@ class _MarkButton extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             PlayerTip(
-              message: label,
+              message: tip,
               child: Semantics(
                 button: true,
                 label: label,
@@ -1033,7 +1247,7 @@ class _MarkButton extends StatelessWidget {
                       color: hover ? PlayerChrome.white10 : null,
                       border: Border(left: BorderSide(color: c.cued.withValues(alpha: 0.3))),
                     ),
-                    child: Text(timecode(value!, fps), style: MamType.mono(size: 11, color: c.cued)),
+                    child: Text(toTimecode(value!, fps), style: MamType.mono(size: MamType.xs, color: c.cued)),
                   ),
                 ),
               ),
@@ -1091,7 +1305,7 @@ class _LogButton extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       text,
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: tone),
+                      style: TextStyle(fontSize: MamType.xs, fontWeight: FontWeight.w500, color: tone),
                     ),
                   ],
                 ],
@@ -1231,8 +1445,8 @@ class _ScrubberState extends State<_Scrubber> {
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: Text(
-                                        timecode(_hover!, widget.fps),
-                                        style: MamType.mono(size: 10, color: Colors.white),
+                                        toTimecode(_hover!, widget.fps),
+                                        style: MamType.mono(size: MamType.xs2, color: Colors.white),
                                       ),
                                     ),
                                   ),
