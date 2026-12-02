@@ -66,10 +66,8 @@ class VisionViewController extends Notifier<VisionView> {
   @override
   VisionView build() => _kept;
 
-  void set({bool? showText, bool? showFaces}) => state = _kept = VisionView(
-    showText: showText ?? state.showText,
-    showFaces: showFaces ?? state.showFaces,
-  );
+  void set({bool? showText, bool? showFaces}) =>
+      state = _kept = VisionView(showText: showText ?? state.showText, showFaces: showFaces ?? state.showFaces);
 }
 
 /// How the transcript is shown (the web's `useTranscriptView`): keep the spoken segment in view
@@ -80,9 +78,7 @@ class TranscriptView {
   final bool onVideo;
 }
 
-final transcriptViewProvider = NotifierProvider<TranscriptViewController, TranscriptView>(
-  TranscriptViewController.new,
-);
+final transcriptViewProvider = NotifierProvider<TranscriptViewController, TranscriptView>(TranscriptViewController.new);
 
 class TranscriptViewController extends Notifier<TranscriptView> {
   static TranscriptView _kept = const TranscriptView();
@@ -106,8 +102,10 @@ String _fold(String s) => _stripMarks(s).toLowerCase();
 
 /// Accents off (é → e), as `normalize("NFD").replace(/\p{M}/gu, "")`.
 String _stripMarks(String s) {
-  const from = 'àáâãäåāăąçćčďèéêëēėęěğìíîïīįıłñńňòóôõöøōőřśşšťùúûüūůűųýÿžźżÀÁÂÃÄÅĀĂĄÇĆČĎÈÉÊËĒĖĘĚĞÌÍÎÏĪĮİŁÑŃŇÒÓÔÕÖØŌŐŘŚŞŠŤÙÚÛÜŪŮŰŲÝŸŽŹŻ';
-  const to = 'aaaaaaaaacccdeeeeeeeegiiiiiiilnnnoooooooorsssstuuuuuuuuyyzzzAAAAAAAAACCCDEEEEEEEEGIIIIIIILNNNOOOOOOOORSSSTUUUUUUUUYYZZZ';
+  const from =
+      'àáâãäåāăąçćčďèéêëēėęěğìíîïīįıłñńňòóôõöøōőřśşšťùúûüūůűųýÿžźżÀÁÂÃÄÅĀĂĄÇĆČĎÈÉÊËĒĖĘĚĞÌÍÎÏĪĮİŁÑŃŇÒÓÔÕÖØŌŐŘŚŞŠŤÙÚÛÜŪŮŰŲÝŸŽŹŻ';
+  const to =
+      'aaaaaaaaacccdeeeeeeeegiiiiiiilnnnoooooooorsssstuuuuuuuuyyzzzAAAAAAAAACCCDEEEEEEEEGIIIIIIILNNNOOOOOOOORSSSTUUUUUUUUYYZZZ';
   final b = StringBuffer();
   for (final r in s.runes) {
     if (r >= 0x300 && r <= 0x36f) continue;
@@ -145,7 +143,9 @@ int segmentAt(List<({double start, double end})> segments, double time) {
   return found >= 0 && time <= segments[found].end + 0.5 ? found : -1;
 }
 
-List<({double start, double end})> spans(List<TranscriptSegment> s) => [for (final x in s) (start: x.start, end: x.end)];
+List<({double start, double end})> spans(List<TranscriptSegment> s) => [
+  for (final x in s) (start: x.start, end: x.end),
+];
 
 const _line = 42;
 
@@ -193,7 +193,10 @@ List<Cue> toCues(List<TranscriptSegment> segments, {int maxChars = _line * 2}) {
     for (var i = 0; i < out.length; i++)
       (
         start: out[i].start,
-        end: math.min(math.max(out[i].end, out[i].start + 0.8), i + 1 < out.length ? out[i + 1].start : double.infinity),
+        end: math.min(
+          math.max(out[i].end, out[i].start + 0.8),
+          i + 1 < out.length ? out[i + 1].start : double.infinity,
+        ),
         text: out[i].text,
       ),
   ];
@@ -239,8 +242,10 @@ Rect fittedRect(Size container, Size media) {
 }
 
 /// Text lines on screen at [t].
-List<OcrSegment> linesAt(List<OcrSegment> lines, double t) =>
-    [for (final l in lines) if (t >= l.start && t <= math.max(l.end, l.start + 0.5)) l];
+List<OcrSegment> linesAt(List<OcrSegment> lines, double t) => [
+  for (final l in lines)
+    if (t >= l.start && t <= math.max(l.end, l.start + 0.5)) l,
+];
 
 typedef Span = ({double start, double end});
 

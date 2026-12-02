@@ -10076,4 +10076,1164 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pgThumbnail => 'Thumbnail';
+
+  @override
+  String assetRated(String name, int n) {
+    return 'Rated “$name” $n of 5';
+  }
+
+  @override
+  String assetRatingCleared(String name) {
+    return 'Rating cleared from “$name”';
+  }
+
+  @override
+  String get assetRatingNotSaved => 'Could not save the rating';
+
+  @override
+  String get assetUndo => 'Undo';
+
+  @override
+  String get assetEdit => 'Edit';
+
+  @override
+  String get assetFindSimilar => 'Find similar media';
+
+  @override
+  String get assetNoFingerprint => 'No fingerprint yet';
+
+  @override
+  String get assetStateMediaError => 'Media error';
+
+  @override
+  String get assetStateArchived => 'Archived';
+
+  @override
+  String get assetNoAssetSelected => 'No asset selected';
+
+  @override
+  String get assetOpening => 'Opening asset…';
+
+  @override
+  String get assetNotShareableYet => 'This upload is still being checked and cannot be shared yet';
+
+  @override
+  String get assetLinkCopied => 'Link copied';
+
+  @override
+  String get assetTabTranscript => 'Transcript';
+
+  @override
+  String get assetTabPeople => 'People';
+
+  @override
+  String get assetTabOcr => 'OCR';
+
+  @override
+  String get assetLanePeople => 'People';
+
+  @override
+  String get assetLaneSpeech => 'Speech';
+
+  @override
+  String get assetLaneOcr => 'OCR';
+
+  @override
+  String get assetUnknownPerson => 'Unknown person';
+
+  @override
+  String get assetShowInPeople => 'Show in People';
+
+  @override
+  String get assetEverywhereTheyAppear => 'Everywhere they appear';
+
+  @override
+  String get assetTrimsFromAppearances => 'Make trims from all appearances';
+
+  @override
+  String get assetShowInTranscript => 'Show in the transcript';
+
+  @override
+  String get assetCopyText => 'Copy the text';
+
+  @override
+  String get assetTrimOfLine => 'Make a trim of this line';
+
+  @override
+  String get assetTrimsWhereTextShows => 'Make trims wherever this text shows';
+
+  @override
+  String get assetOverlayText => 'Text (OCR)';
+
+  @override
+  String get assetOverlayTranscript => 'Transcript captions';
+
+  @override
+  String get assetPlayFromHere => 'Play from here';
+
+  @override
+  String get assetAddMarkerHere => 'Add marker here';
+
+  @override
+  String get assetClearInOut => 'Clear in and out';
+
+  @override
+  String get assetTrimInToOut => 'Make a trim from in to out';
+
+  @override
+  String get assetCopyTimecode => 'Copy timecode';
+
+  @override
+  String get assetZoomOut => 'Zoom out';
+
+  @override
+  String get assetZoomIn => 'Zoom in';
+
+  @override
+  String get assetActualPixels => 'Actual pixels';
+
+  @override
+  String get assetFit => 'Fit';
+
+  @override
+  String get assetCannotPreview => 'This file type cannot be previewed in the browser.';
+
+  @override
+  String get assetCannotPreviewApp => 'This file type cannot be previewed here.';
+
+  @override
+  String get assetFileUnreadable => 'The file could not be read.';
+
+  @override
+  String get assetQuickLook => 'Quick Look';
+
+  @override
+  String get assetImageEditorSoon => 'The image editor is not available yet.';
+
+  @override
+  String get assetOverlayFaces => 'Faces';
+
+  @override
+  String get assetThisAsset => 'this asset';
+
+  @override
+  String get ocrTab => 'OCR';
+
+  @override
+  String get ocrAlreadyHasJob => 'This file already has a text-reading job. It is shown here.';
+
+  @override
+  String get ocrNoAccess =>
+      'You cannot read the text of this file. Ask the project owner about the license or your access.';
+
+  @override
+  String get ocrStarted => 'Reading the text';
+
+  @override
+  String get ocrStartedBody => 'Progress shows here. You can keep working meanwhile.';
+
+  @override
+  String get ocrAlreadyBeingRead => 'Already being read';
+
+  @override
+  String get ocrCouldNotStart => 'Could not start reading the text';
+
+  @override
+  String get ocrTryingAgain => 'Trying again';
+
+  @override
+  String get ocrCouldNotRetry => 'Could not retry';
+
+  @override
+  String ocrMarkerAdded(String tc) {
+    return 'Marker added at $tc';
+  }
+
+  @override
+  String get ocrCouldNotAddMarker => 'Could not add the marker';
+
+  @override
+  String get ocrDescriptionUpdated => 'Description updated';
+
+  @override
+  String get ocrCouldNotUpdateDescription => 'Could not update the description';
+
+  @override
+  String get ocrNothingToRead => 'Nothing to read';
+
+  @override
+  String get ocrNoMediaFile => 'This asset has no media file.';
+
+  @override
+  String get ocrNotAvailableToYou => 'The text of this file is not available to you';
+
+  @override
+  String get ocrWhat => 'the text in the picture';
+
+  @override
+  String get ocrLoading => 'Loading the text…';
+
+  @override
+  String get ocrNoTextFound => 'No text found';
+
+  @override
+  String get ocrNothingReadable => 'Nothing readable was found in the picture.';
+
+  @override
+  String get ocrNotAnalysed => 'This file has not been analysed yet';
+
+  @override
+  String get ocrNotAnalysedBody =>
+      'Read the text that appears in the picture, such as names, headlines, signs and scoreboards, and find footage by it.';
+
+  @override
+  String get ocrReadTheText => 'Read the text';
+
+  @override
+  String get ocrColSure => 'Sure';
+
+  @override
+  String get ocrColSeen => 'Seen';
+
+  @override
+  String ocrPieces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pieces of text',
+      one: '1 piece of text',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ocrCopyAllTip => 'Copy all the text';
+
+  @override
+  String get ocrUseAsInOut => 'Use as in / out';
+
+  @override
+  String get ocrAddAsMarker => 'Add as marker';
+
+  @override
+  String get ocrUseAsDescription => 'Use as description';
+
+  @override
+  String get ocrFindElsewhere => 'Find elsewhere';
+
+  @override
+  String get ocrFindClips => 'Find clips showing this text';
+
+  @override
+  String ocrReadingProgress(int percent) {
+    return 'Reading the text… $percent%';
+  }
+
+  @override
+  String get ocrReadSoon => 'The text will be read soon…';
+
+  @override
+  String get ocrProgressLabel => 'Text reading progress';
+
+  @override
+  String get ocrDisabled =>
+      'Reading the text is switched off for this file\'s job. It starts when someone turns it on under Activity.';
+
+  @override
+  String get ocrFailed => 'Reading the text failed.';
+
+  @override
+  String get ocrCanceled => 'Reading the text was canceled.';
+
+  @override
+  String get assetPanelOutAfterIn => 'The out point must be after the in point';
+
+  @override
+  String get assetPanelCouldNotSave => 'Could not save';
+
+  @override
+  String assetPanelRenamedTo(String name) {
+    return 'Renamed to “$name”';
+  }
+
+  @override
+  String assetPanelDeletedNamed(String name) {
+    return 'Deleted “$name”';
+  }
+
+  @override
+  String assetPanelDeleteNMarkers(int n) {
+    return 'Delete $n markers?';
+  }
+
+  @override
+  String assetPanelDeleteNMarkersLabel(int n) {
+    return 'Delete $n markers';
+  }
+
+  @override
+  String assetPanelNDeleted(int n) {
+    return '$n deleted';
+  }
+
+  @override
+  String assetPanelNNotDeleted(int n, int total) {
+    return '$n of $total were not deleted';
+  }
+
+  @override
+  String get assetPanelNoMetadataFields => 'No metadata fields';
+
+  @override
+  String get assetPanelNoMetadataFieldsBody => 'An administrator can add metadata groups to this project.';
+
+  @override
+  String get assetPanelTheMetadata => 'the metadata';
+
+  @override
+  String get assetPanelCouldNotSaveMetadata => 'Could not save metadata';
+
+  @override
+  String assetPanelChangesStillHere(String reason) {
+    return 'Your changes are still here. $reason';
+  }
+
+  @override
+  String get assetPanelNothingToAdd => 'Nothing to add';
+
+  @override
+  String get assetPanelTagRule => 'Tags need at least 2 characters and can\'t repeat an existing tag.';
+
+  @override
+  String get assetPanelAddTagsHint => 'Add tags, separated by commas';
+
+  @override
+  String get assetPanelNewTags => 'New tags';
+
+  @override
+  String get assetPanelTagTooShort => 'Tags need at least 2 characters';
+
+  @override
+  String get assetPanelSaveTag => 'Save tag';
+
+  @override
+  String get assetPanelShowAllWithTag => 'Show all with this tag';
+
+  @override
+  String assetPanelCouldNotAddTag(String tag) {
+    return 'Could not add “$tag”';
+  }
+
+  @override
+  String assetPanelSkippedTags(String tags) {
+    return 'Skipped $tags';
+  }
+
+  @override
+  String assetPanelTagChanged(String to) {
+    return 'Tag changed to “$to”';
+  }
+
+  @override
+  String assetPanelTagMerged(String from, String to) {
+    return '“$from” merged into “$to”';
+  }
+
+  @override
+  String assetPanelCouldNotChangeTag(String tag) {
+    return 'Could not change “$tag”';
+  }
+
+  @override
+  String assetPanelCouldNotRemoveTag(String tag) {
+    return 'Could not remove “$tag”';
+  }
+
+  @override
+  String assetPanelEditTag(String tag) {
+    return 'Edit tag $tag';
+  }
+
+  @override
+  String assetPanelRemoveTag(String tag) {
+    return 'Remove tag $tag';
+  }
+
+  @override
+  String assetPanelNewNameForTag(String tag) {
+    return 'New name for tag $tag';
+  }
+
+  @override
+  String get assetPanelTheCaptions => 'the captions';
+
+  @override
+  String get assetPanelNoCaptions => 'No captions yet';
+
+  @override
+  String get assetPanelNoCaptionsBody =>
+      'Add a Closed Caption or subtitle file above to read its lines here, in sync with the video.';
+
+  @override
+  String get assetPanelPlayThisLine => 'Play this line';
+
+  @override
+  String get assetPanelCaptionTrack => 'Caption track';
+
+  @override
+  String assetPanelTrackN(String id) {
+    return 'Track $id';
+  }
+
+  @override
+  String assetPanelNLines(int n) {
+    return '$n lines';
+  }
+
+  @override
+  String get assetPanelTheCollection => 'the collection';
+
+  @override
+  String get assetPanelLanguage => 'Language';
+
+  @override
+  String get assetPanelRelation => 'Relation';
+
+  @override
+  String get assetPanelPartOfAsset => 'Part of asset';
+
+  @override
+  String get assetPanelRelated => 'Related';
+
+  @override
+  String get assetPanelPart => 'Part';
+
+  @override
+  String get assetPanelConvertToSubtitle => 'Convert to subtitle';
+
+  @override
+  String get assetPanelMakeClosedCaption => 'Make this the Closed Caption';
+
+  @override
+  String get assetPanelCouldNotConvert => 'Could not convert';
+
+  @override
+  String assetPanelNowSubtitle(String name) {
+    return '“$name” is now a subtitle';
+  }
+
+  @override
+  String assetPanelNowClosedCaption(String name) {
+    return '“$name” is now the Closed Caption';
+  }
+
+  @override
+  String get assetPanelCollectionProperties => 'Collection properties';
+
+  @override
+  String get assetPanelRemoveFromCollection => 'Remove from collection';
+
+  @override
+  String assetPanelRemoveFromCollectionTitle(String name) {
+    return 'Remove “$name” from the collection?';
+  }
+
+  @override
+  String get assetPanelToRecycleBin => 'The files move to the recycle bin.';
+
+  @override
+  String get assetPanelRemovedFromCollection => 'Removed from the collection';
+
+  @override
+  String get assetPanelCouldNotRemove => 'Could not remove';
+
+  @override
+  String get assetPanelNoLinkedFiles => 'No linked files';
+
+  @override
+  String get assetPanelNoLinkedFilesEdit => 'Add a Closed Caption or other files to this asset\'s collection.';
+
+  @override
+  String get assetPanelNoLinkedFilesView => 'Caption files and other files attached to this asset are listed here.';
+
+  @override
+  String get assetPanelRelatedToAsset => 'Related to the asset';
+
+  @override
+  String get assetPanelPartOfTheAsset => 'Part of the asset';
+
+  @override
+  String get assetPanelPartNumber => 'Part number';
+
+  @override
+  String get assetPanelPartNumberHint => 'Order of parts when the asset is split across files.';
+
+  @override
+  String get assetPanelLanguageHint => 'ISO code, e.g. en, fa, tr.';
+
+  @override
+  String get assetPanelDownloadFailed => 'Download failed';
+
+  @override
+  String get assetPanelClosedCaptionExists =>
+      'This collection already has a Closed Caption. Convert it to a subtitle before adding another.';
+
+  @override
+  String get assetPanelTheVersions => 'the versions';
+
+  @override
+  String get assetPanelOpenThisVersion => 'Open this version';
+
+  @override
+  String get assetPanelOnlyOneVersion => 'Only one version';
+
+  @override
+  String get assetPanelOnlyOneVersionBody => 'Re-uploading a file over this asset creates a new version.';
+
+  @override
+  String get assetPanelQc => 'QC';
+
+  @override
+  String get assetPanelStreams => 'Streams';
+
+  @override
+  String get assetPanelNoStreamDetails => 'No stream details yet. They appear once the file has been analysed.';
+
+  @override
+  String get assetPanelStream => 'Stream';
+
+  @override
+  String get assetPeopleFindingFaces => 'Finding faces';
+
+  @override
+  String get assetPeopleProgressHere => 'Progress shows here. You can keep working meanwhile.';
+
+  @override
+  String get assetPeopleCouldNotStart => 'Could not start finding faces';
+
+  @override
+  String get assetPeopleCouldNotRetry => 'Could not retry';
+
+  @override
+  String get assetPeopleNothingToAnalyse => 'Nothing to analyse';
+
+  @override
+  String get assetPeopleNoMediaFile => 'This asset has no media file.';
+
+  @override
+  String get assetPeopleWhat => 'the people in this clip';
+
+  @override
+  String get assetPeopleFindWho => 'Find who is in this clip';
+
+  @override
+  String get assetPeopleFindWhoBody =>
+      'Faces are found once. Name someone and they are found in every clip they appear in.';
+
+  @override
+  String get assetPeopleFindPeople => 'Find people';
+
+  @override
+  String get assetPeopleEditorCanStart => 'Someone who can edit this asset can start it.';
+
+  @override
+  String get assetPeopleNoFaces => 'No faces found in this clip';
+
+  @override
+  String get assetPeopleNoFacesBody => 'Nobody was recognisable on screen.';
+
+  @override
+  String get assetPeopleRenamePerson => 'Rename person';
+
+  @override
+  String get assetPeopleRenameBody => 'The name changes everywhere this person appears.';
+
+  @override
+  String get assetPeopleCouldNotSaveName => 'Could not save the name';
+
+  @override
+  String get assetPeopleYesThem => 'Yes, this is them';
+
+  @override
+  String get assetPeopleConfirmed => 'Confirmed';
+
+  @override
+  String get assetPeopleCouldNotConfirm => 'Could not confirm';
+
+  @override
+  String get assetPeopleNotThem => 'Not this person';
+
+  @override
+  String get assetPeopleSeparated => 'Separated';
+
+  @override
+  String get assetPeopleSeparatedBody => 'The faces are back among the faces to name.';
+
+  @override
+  String get assetPeopleCouldNotChangePerson => 'Could not change the person';
+
+  @override
+  String get assetPeopleUseAsPicture => 'Use this face as their picture';
+
+  @override
+  String get assetPeoplePictureChanged => 'Picture changed';
+
+  @override
+  String get assetPeopleCouldNotChangePicture => 'Could not change the picture';
+
+  @override
+  String get assetPeopleEverywhere => 'Everywhere they appear';
+
+  @override
+  String get assetPeopleFindClips => 'Find clips with this person';
+
+  @override
+  String assetPeopleSimilarAdded(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n similar faces added',
+      one: '1 similar face added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assetPeopleNoMoreLike => 'No more faces like these in this clip';
+
+  @override
+  String assetPeopleNameFaces(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: 'Name these $n faces', one: 'Name this face');
+    return '$_temp0';
+  }
+
+  @override
+  String get assetPeopleSelectLike => 'Select faces like this one';
+
+  @override
+  String get assetPeopleCopyTimecode => 'Copy the timecode';
+
+  @override
+  String get assetPeopleTimecodeCopied => 'Timecode copied';
+
+  @override
+  String assetPeopleCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n people', one: '1 person');
+    return '$_temp0';
+  }
+
+  @override
+  String get assetPeopleSomeToName => 'some to name';
+
+  @override
+  String get assetPeopleNotIdentified => 'Not identified yet';
+
+  @override
+  String assetPeopleFaces(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n faces', one: '1 face');
+    return '$_temp0';
+  }
+
+  @override
+  String get assetPeopleSimilarHint => 'Also pick the faces that look like the picked ones';
+
+  @override
+  String get assetPeoplePickFirst => 'Pick a face first';
+
+  @override
+  String get assetPeopleSelectSimilar => 'Select similar';
+
+  @override
+  String get assetPeopleClickHint => 'Click faces to pick them, then say who it is. Right-click for more.';
+
+  @override
+  String get assetPeopleTapHint => 'Tap faces to pick them, then say who it is. Touch and hold for more.';
+
+  @override
+  String get assetPeopleFacesNotIdentified => 'Faces not identified yet';
+
+  @override
+  String assetPeopleSelected(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n faces selected', one: '1 face selected');
+    return '$_temp0';
+  }
+
+  @override
+  String get assetPeopleWhoIsThis => 'Who is this?';
+
+  @override
+  String get assetPeoplePlayFirst => 'Play from their first appearance';
+
+  @override
+  String assetPeopleAppearances(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n appearances', one: '1 appearance');
+    return '$_temp0';
+  }
+
+  @override
+  String assetPeopleMoreFor(Object name) {
+    return 'More for $name';
+  }
+
+  @override
+  String get assetPeoplePrevious => 'Previous appearance';
+
+  @override
+  String get assetPeopleNext => 'Next appearance';
+
+  @override
+  String get assetPeopleAppearancesLabel => 'Appearances';
+
+  @override
+  String assetPeoplePlayFrom(Object tc) {
+    return 'Play from $tc';
+  }
+
+  @override
+  String assetPeopleAtMost(int n) {
+    return 'At most $n faces at a time';
+  }
+
+  @override
+  String assetPeopleFaceAt(Object media, Object tc) {
+    return 'Face in $media at $tc';
+  }
+
+  @override
+  String get assetPeopleAClip => 'a clip';
+
+  @override
+  String assetPeopleNamed(Object name) {
+    return 'Named $name';
+  }
+
+  @override
+  String get assetPeopleShownEverywhere => 'Shown everywhere they appear.';
+
+  @override
+  String get assetPeopleSaveName => 'Save name';
+
+  @override
+  String get assetPeopleSamePersonAs => 'Same person as';
+
+  @override
+  String assetPeopleMedia(int n) {
+    return '$n media';
+  }
+
+  @override
+  String assetPeopleNameThem(Object name) {
+    return 'Name them “$name”';
+  }
+
+  @override
+  String assetPeopleNewPerson(Object name) {
+    return 'New person “$name”';
+  }
+
+  @override
+  String assetPeopleFinding(int p) {
+    return 'Finding faces… $p%';
+  }
+
+  @override
+  String get assetPeopleWaiting => 'Waiting to find faces…';
+
+  @override
+  String get assetPeopleProgressLabel => 'Face analysis progress';
+
+  @override
+  String get assetPeopleDidNotFinish => 'Finding faces did not finish.';
+
+  @override
+  String get assetPeopleUnknown => 'Unknown';
+
+  @override
+  String get assetPeopleShowInPeople => 'Show in People';
+
+  @override
+  String get assetPeopleFacesOverlay => 'Faces';
+
+  @override
+  String get assetPeopleErrAlreadyAssigned =>
+      'Some of these faces are already on another person. Take them off there first (Not this person), or merge the two people.';
+
+  @override
+  String get assetPeopleErrRejectionConflict =>
+      'Someone said earlier that some of these faces are not this person. Assign them one by one to override that.';
+
+  @override
+  String get assetPeopleErrAlreadyCompleted => 'This media was already analysed.';
+
+  @override
+  String get assetPeopleErrJobExists => 'This media is already being analysed.';
+
+  @override
+  String get assetPeopleErrNotFailed => 'Only a failed analysis can be retried.';
+
+  @override
+  String get assetPeopleErrQueue => 'Analysis is not available right now. Try again later.';
+
+  @override
+  String get assetPeopleErrDisabled => 'Face recognition is off for this project.';
+
+  @override
+  String get assetPeopleOnScreen => 'People on screen';
+
+  @override
+  String get playerOverlays => 'Overlays';
+
+  @override
+  String get playerShowOnPicture => 'Show on the picture';
+
+  @override
+  String get playerMarkOutSaveKey => 'Mark out (O): name and save the trim';
+
+  @override
+  String get playerLogSameFrame => 'In and out are on the same frame';
+
+  @override
+  String get playerLogSameFrameHint => 'Move the playhead, then set the out point.';
+
+  @override
+  String playerLogTrimNotSaved(String name) {
+    return 'The trim “$name” was not saved';
+  }
+
+  @override
+  String playerLogMarkerNotSaved(String name) {
+    return 'The marker “$name” was not saved';
+  }
+
+  @override
+  String get playerLogOpenAgain => 'Open it again';
+
+  @override
+  String get playerLogSlow =>
+      'Still saving: the server is slow. You can keep working; the bar closes when it is saved.';
+
+  @override
+  String get playerLogTrimFailed => 'The trim was not saved.';
+
+  @override
+  String get playerLogMarkerFailed => 'The marker was not saved.';
+
+  @override
+  String get playerLogNameKept => 'Your name is kept; press Enter to try again.';
+
+  @override
+  String playerLogSaveAs(String name) {
+    return 'Save as “$name”';
+  }
+
+  @override
+  String get playerLogSaveShare => 'Save & share';
+
+  @override
+  String get playerLogSaveShareTip => 'Save the trim, then share it as a clip (saved as a new asset in the background)';
+
+  @override
+  String get playerLogSaveKey => 'Save (Enter)';
+
+  @override
+  String get playerLogTryAgainKey => 'Try again (Enter)';
+
+  @override
+  String get playerTrimsNothing => 'Nothing to trim here';
+
+  @override
+  String get playerTrimsNoLength => 'These appearances have no length on the timeline.';
+
+  @override
+  String playerTrimsConfirm(int n, String name) {
+    return 'Make $n trims of “$name”?';
+  }
+
+  @override
+  String get playerTrimsMake => 'Make trims';
+
+  @override
+  String playerTrimsMadeOne(String name) {
+    return 'Trim made: $name';
+  }
+
+  @override
+  String playerTrimsMade(int n) {
+    return '$n trims made';
+  }
+
+  @override
+  String get playerTrimsWhere => 'Find them under Markers; share or export them from there.';
+
+  @override
+  String playerTrimsPartial(int n, int total) {
+    return 'Only $n of $total trims were made';
+  }
+
+  @override
+  String get playerTrimsFailed => 'Could not make the trims';
+
+  @override
+  String get timelineResizeTip => 'Drag to resize · double-click to fit';
+
+  @override
+  String get timelineResize => 'Resize the timeline';
+
+  @override
+  String timelineItemsHere(int n) {
+    return '$n items here';
+  }
+
+  @override
+  String get transcriptNoLicenseTitle => 'Speech to text is not available in this project';
+
+  @override
+  String get transcriptNoLicenseBody =>
+      'The project\'s license does not include speech to text. Ask the project owner to add it.';
+
+  @override
+  String get transcriptNothingTitle => 'Nothing to transcribe';
+
+  @override
+  String get transcriptNoMediaBody => 'This asset has no media file.';
+
+  @override
+  String get transcriptNoMediaFile => 'This asset has no media file to transcribe.';
+
+  @override
+  String get transcriptQueued => 'Transcription queued';
+
+  @override
+  String get transcriptQueuedBody => 'Progress shows here and under Jobs.';
+
+  @override
+  String get transcriptStartFailed => 'Could not start the transcription';
+
+  @override
+  String get transcriptCorrected => 'Transcript corrected';
+
+  @override
+  String get transcriptSaveFailed => 'Could not save the correction';
+
+  @override
+  String get transcriptEditForbidden =>
+      'You can no longer edit this transcript: the asset may be locked, or your permissions changed.';
+
+  @override
+  String get transcriptSegmentGone => 'This segment is no longer in the transcript. It has been reloaded.';
+
+  @override
+  String get transcriptTextRequired => 'The text cannot be empty.';
+
+  @override
+  String get transcriptMarkDescription => 'From the transcript';
+
+  @override
+  String transcriptMarkerAdded(String tc) {
+    return 'Marker added at $tc';
+  }
+
+  @override
+  String transcriptTrimAdded(String a, String b) {
+    return 'Trim added: $a – $b';
+  }
+
+  @override
+  String get transcriptMarkerFailed => 'Could not add the marker';
+
+  @override
+  String get transcriptTrimFailed => 'Could not add the trim';
+
+  @override
+  String get transcriptCopyWhole => 'Copy the whole transcript';
+
+  @override
+  String get transcriptSetInOut => 'Set in and out to this segment';
+
+  @override
+  String get transcriptCorrect => 'Correct the text';
+
+  @override
+  String get transcriptDoubleClick => 'Double-click';
+
+  @override
+  String get transcriptAddMarkerHere => 'Add marker here';
+
+  @override
+  String get transcriptMakeTrimOf => 'Make a trim of this segment';
+
+  @override
+  String get transcriptCopyText => 'Copy the text';
+
+  @override
+  String get transcriptCopyQuote => 'Copy as a quote with timecodes';
+
+  @override
+  String get transcriptFindClips => 'Find clips where this is said';
+
+  @override
+  String get transcriptSrt => 'Subtitles (.srt)';
+
+  @override
+  String get transcriptVtt => 'Web captions (.vtt)';
+
+  @override
+  String get transcriptTxtTimecodes => 'Text with timecodes (.txt)';
+
+  @override
+  String get transcriptTxtPlain => 'Plain text (.txt)';
+
+  @override
+  String get transcriptJson => 'Segments and timings (.json)';
+
+  @override
+  String get transcriptWhat => 'the transcript';
+
+  @override
+  String get transcriptLoading => 'Loading the transcript…';
+
+  @override
+  String get transcriptNoneYet => 'No transcript yet';
+
+  @override
+  String get transcriptNoneYetBody =>
+      'Turn what is said into text you can read along with, search across the library, and export as captions.';
+
+  @override
+  String transcriptSegments(int n) {
+    final intl.NumberFormat nNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String nString = nNumberFormat.format(n);
+
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$nString segments', one: '$nString segment');
+    return '$_temp0';
+  }
+
+  @override
+  String transcriptTranscribedOn(String date) {
+    return 'Transcribed $date';
+  }
+
+  @override
+  String get transcriptLockedHint => 'The asset is locked: the transcript cannot be corrected.';
+
+  @override
+  String get transcriptFollowing => 'Following the playhead';
+
+  @override
+  String get transcriptFollowPlayhead => 'Follow the playhead';
+
+  @override
+  String get transcriptHideOnPicture => 'Hide the transcript on the picture';
+
+  @override
+  String get transcriptShowOnPicture => 'Show the transcript on the picture';
+
+  @override
+  String get transcriptMoreOptions => 'More transcript options';
+
+  @override
+  String get transcriptAgain => 'Transcribe again';
+
+  @override
+  String get transcriptNoMatch => 'No match';
+
+  @override
+  String get transcriptPrevMatch => 'Previous match';
+
+  @override
+  String get transcriptNextMatch => 'Next match';
+
+  @override
+  String get transcriptBackToPlayhead => 'Back to the playhead';
+
+  @override
+  String get transcriptSelectedText => 'Selected text';
+
+  @override
+  String get transcriptInOut => 'In / out';
+
+  @override
+  String get transcriptInOutHint => 'Set the in and out points to the selected segments';
+
+  @override
+  String get transcriptQuote => 'Quote';
+
+  @override
+  String transcriptRunning(int p) {
+    return 'Transcribing… $p%';
+  }
+
+  @override
+  String get transcriptWaiting => 'Waiting to transcribe…';
+
+  @override
+  String get transcriptStaysNote => 'The current transcript stays until the new one is ready.';
+
+  @override
+  String get transcriptProgress => 'Transcription progress';
+
+  @override
+  String get transcriptLastFailed => 'The last transcription failed.';
+
+  @override
+  String get transcriptKept => 'The transcript below was kept.';
+
+  @override
+  String transcriptCorrectAt(String tc) {
+    return 'Correct the text at $tc';
+  }
+
+  @override
+  String get transcriptEditHint => 'Enter to save · Esc to cancel';
+
+  @override
+  String get transcriptReplaceTitle => 'Replace the transcript?';
+
+  @override
+  String transcriptReplaceBody(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n segments', one: '$n segment');
+    return 'This clip already has a transcript ($_temp0). If the new transcription succeeds, it replaces the current one, including any corrections. If it fails, the current transcript stays.';
+  }
+
+  @override
+  String get transcriptShowOriginalHint => 'Show the original';
+
+  @override
+  String transcriptTranslateInto(String lang) {
+    return 'Translate into $lang';
+  }
+
+  @override
+  String get transcriptTranslate => 'Translate';
+
+  @override
+  String get transcriptHideSummary => 'Hide the summary';
+
+  @override
+  String get transcriptSummarize => 'Summarize';
+
+  @override
+  String get transcriptSummarizing => 'Summarizing…';
+
+  @override
+  String get transcriptCopySummary => 'Copy the summary';
+
+  @override
+  String transcriptTranslating(String lang, int done, int total) {
+    return 'Translating into $lang… $done of $total';
+  }
+
+  @override
+  String transcriptTranslated(String lang) {
+    return 'Translated into $lang';
+  }
+
+  @override
+  String get transcriptShowOriginal => 'Show original';
+
+  @override
+  String get transcriptTranslateFailed => 'Could not translate';
+
+  @override
+  String get transcriptSummarizeFailed => 'Could not summarize';
 }

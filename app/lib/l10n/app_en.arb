@@ -5830,5 +5830,768 @@
   "pgClearHistory": "Clear history",
   "pgSaveSearch": "Save search",
   "pgNoRecent": "No recent searches",
-  "pgThumbnail": "Thumbnail"
+  "pgThumbnail": "Thumbnail",
+  "assetRated": "Rated “{name}” {n} of 5",
+  "@assetRated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetRatingCleared": "Rating cleared from “{name}”",
+  "@assetRatingCleared": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assetRatingNotSaved": "Could not save the rating",
+  "assetUndo": "Undo",
+  "assetEdit": "Edit",
+  "assetFindSimilar": "Find similar media",
+  "assetNoFingerprint": "No fingerprint yet",
+  "assetStateMediaError": "Media error",
+  "assetStateArchived": "Archived",
+  "assetNoAssetSelected": "No asset selected",
+  "assetOpening": "Opening asset…",
+  "assetNotShareableYet": "This upload is still being checked and cannot be shared yet",
+  "assetLinkCopied": "Link copied",
+  "assetTabTranscript": "Transcript",
+  "assetTabPeople": "People",
+  "assetTabOcr": "OCR",
+  "assetLanePeople": "People",
+  "assetLaneSpeech": "Speech",
+  "assetLaneOcr": "OCR",
+  "assetUnknownPerson": "Unknown person",
+  "assetShowInPeople": "Show in People",
+  "assetEverywhereTheyAppear": "Everywhere they appear",
+  "assetTrimsFromAppearances": "Make trims from all appearances",
+  "assetShowInTranscript": "Show in the transcript",
+  "assetCopyText": "Copy the text",
+  "assetTrimOfLine": "Make a trim of this line",
+  "assetTrimsWhereTextShows": "Make trims wherever this text shows",
+  "assetOverlayText": "Text (OCR)",
+  "assetOverlayTranscript": "Transcript captions",
+  "assetPlayFromHere": "Play from here",
+  "assetAddMarkerHere": "Add marker here",
+  "assetClearInOut": "Clear in and out",
+  "assetTrimInToOut": "Make a trim from in to out",
+  "assetCopyTimecode": "Copy timecode",
+  "assetZoomOut": "Zoom out",
+  "assetZoomIn": "Zoom in",
+  "assetActualPixels": "Actual pixels",
+  "assetFit": "Fit",
+  "assetCannotPreview": "This file type cannot be previewed in the browser.",
+  "assetCannotPreviewApp": "This file type cannot be previewed here.",
+  "assetFileUnreadable": "The file could not be read.",
+  "assetQuickLook": "Quick Look",
+  "assetImageEditorSoon": "The image editor is not available yet.",
+  "assetOverlayFaces": "Faces",
+  "assetThisAsset": "this asset",
+  "ocrTab": "OCR",
+  "ocrAlreadyHasJob": "This file already has a text-reading job. It is shown here.",
+  "ocrNoAccess": "You cannot read the text of this file. Ask the project owner about the license or your access.",
+  "ocrStarted": "Reading the text",
+  "ocrStartedBody": "Progress shows here. You can keep working meanwhile.",
+  "ocrAlreadyBeingRead": "Already being read",
+  "ocrCouldNotStart": "Could not start reading the text",
+  "ocrTryingAgain": "Trying again",
+  "ocrCouldNotRetry": "Could not retry",
+  "ocrMarkerAdded": "Marker added at {tc}",
+  "@ocrMarkerAdded": {
+    "placeholders": {
+      "tc": {
+        "type": "String"
+      }
+    }
+  },
+  "ocrCouldNotAddMarker": "Could not add the marker",
+  "ocrDescriptionUpdated": "Description updated",
+  "ocrCouldNotUpdateDescription": "Could not update the description",
+  "ocrNothingToRead": "Nothing to read",
+  "ocrNoMediaFile": "This asset has no media file.",
+  "ocrNotAvailableToYou": "The text of this file is not available to you",
+  "ocrWhat": "the text in the picture",
+  "ocrLoading": "Loading the text…",
+  "ocrNoTextFound": "No text found",
+  "ocrNothingReadable": "Nothing readable was found in the picture.",
+  "ocrNotAnalysed": "This file has not been analysed yet",
+  "ocrNotAnalysedBody": "Read the text that appears in the picture, such as names, headlines, signs and scoreboards, and find footage by it.",
+  "ocrReadTheText": "Read the text",
+  "ocrColSure": "Sure",
+  "ocrColSeen": "Seen",
+  "ocrPieces": "{count, plural, =1{1 piece of text} other{{count} pieces of text}}",
+  "@ocrPieces": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ocrCopyAllTip": "Copy all the text",
+  "ocrUseAsInOut": "Use as in / out",
+  "ocrAddAsMarker": "Add as marker",
+  "ocrUseAsDescription": "Use as description",
+  "ocrFindElsewhere": "Find elsewhere",
+  "ocrFindClips": "Find clips showing this text",
+  "ocrReadingProgress": "Reading the text… {percent}%",
+  "@ocrReadingProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "ocrReadSoon": "The text will be read soon…",
+  "ocrProgressLabel": "Text reading progress",
+  "ocrDisabled": "Reading the text is switched off for this file's job. It starts when someone turns it on under Activity.",
+  "ocrFailed": "Reading the text failed.",
+  "ocrCanceled": "Reading the text was canceled.",
+  "assetPanelOutAfterIn": "The out point must be after the in point",
+  "assetPanelCouldNotSave": "Could not save",
+  "assetPanelRenamedTo": "Renamed to “{name}”",
+  "@assetPanelRenamedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelDeletedNamed": "Deleted “{name}”",
+  "@assetPanelDeletedNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelDeleteNMarkers": "Delete {n} markers?",
+  "@assetPanelDeleteNMarkers": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPanelDeleteNMarkersLabel": "Delete {n} markers",
+  "@assetPanelDeleteNMarkersLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPanelNDeleted": "{n} deleted",
+  "@assetPanelNDeleted": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPanelNNotDeleted": "{n} of {total} were not deleted",
+  "@assetPanelNNotDeleted": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPanelNoMetadataFields": "No metadata fields",
+  "assetPanelNoMetadataFieldsBody": "An administrator can add metadata groups to this project.",
+  "assetPanelTheMetadata": "the metadata",
+  "assetPanelCouldNotSaveMetadata": "Could not save metadata",
+  "assetPanelChangesStillHere": "Your changes are still here. {reason}",
+  "@assetPanelChangesStillHere": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelNothingToAdd": "Nothing to add",
+  "assetPanelTagRule": "Tags need at least 2 characters and can't repeat an existing tag.",
+  "assetPanelAddTagsHint": "Add tags, separated by commas",
+  "assetPanelNewTags": "New tags",
+  "assetPanelTagTooShort": "Tags need at least 2 characters",
+  "assetPanelSaveTag": "Save tag",
+  "assetPanelShowAllWithTag": "Show all with this tag",
+  "assetPanelCouldNotAddTag": "Could not add “{tag}”",
+  "@assetPanelCouldNotAddTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelSkippedTags": "Skipped {tags}",
+  "@assetPanelSkippedTags": {
+    "placeholders": {
+      "tags": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelTagChanged": "Tag changed to “{to}”",
+  "@assetPanelTagChanged": {
+    "placeholders": {
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelTagMerged": "“{from}” merged into “{to}”",
+  "@assetPanelTagMerged": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelCouldNotChangeTag": "Could not change “{tag}”",
+  "@assetPanelCouldNotChangeTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelCouldNotRemoveTag": "Could not remove “{tag}”",
+  "@assetPanelCouldNotRemoveTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelEditTag": "Edit tag {tag}",
+  "@assetPanelEditTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelRemoveTag": "Remove tag {tag}",
+  "@assetPanelRemoveTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelNewNameForTag": "New name for tag {tag}",
+  "@assetPanelNewNameForTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelTheCaptions": "the captions",
+  "assetPanelNoCaptions": "No captions yet",
+  "assetPanelNoCaptionsBody": "Add a Closed Caption or subtitle file above to read its lines here, in sync with the video.",
+  "assetPanelPlayThisLine": "Play this line",
+  "assetPanelCaptionTrack": "Caption track",
+  "assetPanelTrackN": "Track {id}",
+  "@assetPanelTrackN": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelNLines": "{n} lines",
+  "@assetPanelNLines": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPanelTheCollection": "the collection",
+  "assetPanelLanguage": "Language",
+  "assetPanelRelation": "Relation",
+  "assetPanelPartOfAsset": "Part of asset",
+  "assetPanelRelated": "Related",
+  "assetPanelPart": "Part",
+  "assetPanelConvertToSubtitle": "Convert to subtitle",
+  "assetPanelMakeClosedCaption": "Make this the Closed Caption",
+  "assetPanelCouldNotConvert": "Could not convert",
+  "assetPanelNowSubtitle": "“{name}” is now a subtitle",
+  "@assetPanelNowSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelNowClosedCaption": "“{name}” is now the Closed Caption",
+  "@assetPanelNowClosedCaption": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelCollectionProperties": "Collection properties",
+  "assetPanelRemoveFromCollection": "Remove from collection",
+  "assetPanelRemoveFromCollectionTitle": "Remove “{name}” from the collection?",
+  "@assetPanelRemoveFromCollectionTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelToRecycleBin": "The files move to the recycle bin.",
+  "assetPanelRemovedFromCollection": "Removed from the collection",
+  "assetPanelCouldNotRemove": "Could not remove",
+  "assetPanelNoLinkedFiles": "No linked files",
+  "assetPanelNoLinkedFilesEdit": "Add a Closed Caption or other files to this asset's collection.",
+  "assetPanelNoLinkedFilesView": "Caption files and other files attached to this asset are listed here.",
+  "assetPanelRelatedToAsset": "Related to the asset",
+  "assetPanelPartOfTheAsset": "Part of the asset",
+  "assetPanelPartNumber": "Part number",
+  "assetPanelPartNumberHint": "Order of parts when the asset is split across files.",
+  "assetPanelLanguageHint": "ISO code, e.g. en, fa, tr.",
+  "assetPanelDownloadFailed": "Download failed",
+  "assetPanelClosedCaptionExists": "This collection already has a Closed Caption. Convert it to a subtitle before adding another.",
+  "assetPanelTheVersions": "the versions",
+  "assetPanelOpenThisVersion": "Open this version",
+  "assetPanelOnlyOneVersion": "Only one version",
+  "assetPanelOnlyOneVersionBody": "Re-uploading a file over this asset creates a new version.",
+  "assetPanelQc": "QC",
+  "assetPanelStreams": "Streams",
+  "assetPanelNoStreamDetails": "No stream details yet. They appear once the file has been analysed.",
+  "assetPanelStream": "Stream",
+  "assetPeopleFindingFaces": "Finding faces",
+  "assetPeopleProgressHere": "Progress shows here. You can keep working meanwhile.",
+  "assetPeopleCouldNotStart": "Could not start finding faces",
+  "assetPeopleCouldNotRetry": "Could not retry",
+  "assetPeopleNothingToAnalyse": "Nothing to analyse",
+  "assetPeopleNoMediaFile": "This asset has no media file.",
+  "assetPeopleWhat": "the people in this clip",
+  "assetPeopleFindWho": "Find who is in this clip",
+  "assetPeopleFindWhoBody": "Faces are found once. Name someone and they are found in every clip they appear in.",
+  "assetPeopleFindPeople": "Find people",
+  "assetPeopleEditorCanStart": "Someone who can edit this asset can start it.",
+  "assetPeopleNoFaces": "No faces found in this clip",
+  "assetPeopleNoFacesBody": "Nobody was recognisable on screen.",
+  "assetPeopleRenamePerson": "Rename person",
+  "assetPeopleRenameBody": "The name changes everywhere this person appears.",
+  "assetPeopleCouldNotSaveName": "Could not save the name",
+  "assetPeopleYesThem": "Yes, this is them",
+  "assetPeopleConfirmed": "Confirmed",
+  "assetPeopleCouldNotConfirm": "Could not confirm",
+  "assetPeopleNotThem": "Not this person",
+  "assetPeopleSeparated": "Separated",
+  "assetPeopleSeparatedBody": "The faces are back among the faces to name.",
+  "assetPeopleCouldNotChangePerson": "Could not change the person",
+  "assetPeopleUseAsPicture": "Use this face as their picture",
+  "assetPeoplePictureChanged": "Picture changed",
+  "assetPeopleCouldNotChangePicture": "Could not change the picture",
+  "assetPeopleEverywhere": "Everywhere they appear",
+  "assetPeopleFindClips": "Find clips with this person",
+  "assetPeopleSimilarAdded": "{n, plural, =1{1 similar face added} other{{n} similar faces added}}",
+  "@assetPeopleSimilarAdded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleNoMoreLike": "No more faces like these in this clip",
+  "assetPeopleNameFaces": "{n, plural, =1{Name this face} other{Name these {n} faces}}",
+  "@assetPeopleNameFaces": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleSelectLike": "Select faces like this one",
+  "assetPeopleCopyTimecode": "Copy the timecode",
+  "assetPeopleTimecodeCopied": "Timecode copied",
+  "assetPeopleCount": "{n, plural, =1{1 person} other{{n} people}}",
+  "@assetPeopleCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleSomeToName": "some to name",
+  "assetPeopleNotIdentified": "Not identified yet",
+  "assetPeopleFaces": "{n, plural, =1{1 face} other{{n} faces}}",
+  "@assetPeopleFaces": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleSimilarHint": "Also pick the faces that look like the picked ones",
+  "assetPeoplePickFirst": "Pick a face first",
+  "assetPeopleSelectSimilar": "Select similar",
+  "assetPeopleClickHint": "Click faces to pick them, then say who it is. Right-click for more.",
+  "assetPeopleTapHint": "Tap faces to pick them, then say who it is. Touch and hold for more.",
+  "assetPeopleFacesNotIdentified": "Faces not identified yet",
+  "assetPeopleSelected": "{n, plural, =1{1 face selected} other{{n} faces selected}}",
+  "@assetPeopleSelected": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleWhoIsThis": "Who is this?",
+  "assetPeoplePlayFirst": "Play from their first appearance",
+  "assetPeopleAppearances": "{n, plural, =1{1 appearance} other{{n} appearances}}",
+  "@assetPeopleAppearances": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleMoreFor": "More for {name}",
+  "@assetPeopleMoreFor": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "assetPeoplePrevious": "Previous appearance",
+  "assetPeopleNext": "Next appearance",
+  "assetPeopleAppearancesLabel": "Appearances",
+  "assetPeoplePlayFrom": "Play from {tc}",
+  "@assetPeoplePlayFrom": {
+    "placeholders": {
+      "tc": {}
+    }
+  },
+  "assetPeopleAtMost": "At most {n} faces at a time",
+  "@assetPeopleAtMost": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleFaceAt": "Face in {media} at {tc}",
+  "@assetPeopleFaceAt": {
+    "placeholders": {
+      "media": {},
+      "tc": {}
+    }
+  },
+  "assetPeopleAClip": "a clip",
+  "assetPeopleNamed": "Named {name}",
+  "@assetPeopleNamed": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "assetPeopleShownEverywhere": "Shown everywhere they appear.",
+  "assetPeopleSaveName": "Save name",
+  "assetPeopleSamePersonAs": "Same person as",
+  "assetPeopleMedia": "{n} media",
+  "@assetPeopleMedia": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleNameThem": "Name them “{name}”",
+  "@assetPeopleNameThem": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "assetPeopleNewPerson": "New person “{name}”",
+  "@assetPeopleNewPerson": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "assetPeopleFinding": "Finding faces… {p}%",
+  "@assetPeopleFinding": {
+    "placeholders": {
+      "p": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleWaiting": "Waiting to find faces…",
+  "assetPeopleProgressLabel": "Face analysis progress",
+  "assetPeopleDidNotFinish": "Finding faces did not finish.",
+  "assetPeopleUnknown": "Unknown",
+  "assetPeopleShowInPeople": "Show in People",
+  "assetPeopleFacesOverlay": "Faces",
+  "assetPeopleErrAlreadyAssigned": "Some of these faces are already on another person. Take them off there first (Not this person), or merge the two people.",
+  "assetPeopleErrRejectionConflict": "Someone said earlier that some of these faces are not this person. Assign them one by one to override that.",
+  "assetPeopleErrAlreadyCompleted": "This media was already analysed.",
+  "assetPeopleErrJobExists": "This media is already being analysed.",
+  "assetPeopleErrNotFailed": "Only a failed analysis can be retried.",
+  "assetPeopleErrQueue": "Analysis is not available right now. Try again later.",
+  "assetPeopleErrDisabled": "Face recognition is off for this project.",
+  "assetPeopleOnScreen": "People on screen",
+  "playerOverlays": "Overlays",
+  "playerShowOnPicture": "Show on the picture",
+  "playerMarkOutSaveKey": "Mark out (O): name and save the trim",
+  "playerLogSameFrame": "In and out are on the same frame",
+  "playerLogSameFrameHint": "Move the playhead, then set the out point.",
+  "playerLogTrimNotSaved": "The trim “{name}” was not saved",
+  "@playerLogTrimNotSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playerLogMarkerNotSaved": "The marker “{name}” was not saved",
+  "@playerLogMarkerNotSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playerLogOpenAgain": "Open it again",
+  "playerLogSlow": "Still saving: the server is slow. You can keep working; the bar closes when it is saved.",
+  "playerLogTrimFailed": "The trim was not saved.",
+  "playerLogMarkerFailed": "The marker was not saved.",
+  "playerLogNameKept": "Your name is kept; press Enter to try again.",
+  "playerLogSaveAs": "Save as “{name}”",
+  "@playerLogSaveAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playerLogSaveShare": "Save & share",
+  "playerLogSaveShareTip": "Save the trim, then share it as a clip (saved as a new asset in the background)",
+  "playerLogSaveKey": "Save (Enter)",
+  "playerLogTryAgainKey": "Try again (Enter)",
+  "playerTrimsNothing": "Nothing to trim here",
+  "playerTrimsNoLength": "These appearances have no length on the timeline.",
+  "playerTrimsConfirm": "Make {n} trims of “{name}”?",
+  "@playerTrimsConfirm": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playerTrimsMake": "Make trims",
+  "playerTrimsMadeOne": "Trim made: {name}",
+  "@playerTrimsMadeOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playerTrimsMade": "{n} trims made",
+  "@playerTrimsMade": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playerTrimsWhere": "Find them under Markers; share or export them from there.",
+  "playerTrimsPartial": "Only {n} of {total} trims were made",
+  "@playerTrimsPartial": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "playerTrimsFailed": "Could not make the trims",
+  "timelineResizeTip": "Drag to resize · double-click to fit",
+  "timelineResize": "Resize the timeline",
+  "timelineItemsHere": "{n} items here",
+  "@timelineItemsHere": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "transcriptNoLicenseTitle": "Speech to text is not available in this project",
+  "transcriptNoLicenseBody": "The project's license does not include speech to text. Ask the project owner to add it.",
+  "transcriptNothingTitle": "Nothing to transcribe",
+  "transcriptNoMediaBody": "This asset has no media file.",
+  "transcriptNoMediaFile": "This asset has no media file to transcribe.",
+  "transcriptQueued": "Transcription queued",
+  "transcriptQueuedBody": "Progress shows here and under Jobs.",
+  "transcriptStartFailed": "Could not start the transcription",
+  "transcriptCorrected": "Transcript corrected",
+  "transcriptSaveFailed": "Could not save the correction",
+  "transcriptEditForbidden": "You can no longer edit this transcript: the asset may be locked, or your permissions changed.",
+  "transcriptSegmentGone": "This segment is no longer in the transcript. It has been reloaded.",
+  "transcriptTextRequired": "The text cannot be empty.",
+  "transcriptMarkDescription": "From the transcript",
+  "transcriptMarkerAdded": "Marker added at {tc}",
+  "@transcriptMarkerAdded": {
+    "placeholders": {
+      "tc": {
+        "type": "String"
+      }
+    }
+  },
+  "transcriptTrimAdded": "Trim added: {a} – {b}",
+  "@transcriptTrimAdded": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "transcriptMarkerFailed": "Could not add the marker",
+  "transcriptTrimFailed": "Could not add the trim",
+  "transcriptCopyWhole": "Copy the whole transcript",
+  "transcriptSetInOut": "Set in and out to this segment",
+  "transcriptCorrect": "Correct the text",
+  "transcriptDoubleClick": "Double-click",
+  "transcriptAddMarkerHere": "Add marker here",
+  "transcriptMakeTrimOf": "Make a trim of this segment",
+  "transcriptCopyText": "Copy the text",
+  "transcriptCopyQuote": "Copy as a quote with timecodes",
+  "transcriptFindClips": "Find clips where this is said",
+  "transcriptSrt": "Subtitles (.srt)",
+  "transcriptVtt": "Web captions (.vtt)",
+  "transcriptTxtTimecodes": "Text with timecodes (.txt)",
+  "transcriptTxtPlain": "Plain text (.txt)",
+  "transcriptJson": "Segments and timings (.json)",
+  "transcriptWhat": "the transcript",
+  "transcriptLoading": "Loading the transcript…",
+  "transcriptNoneYet": "No transcript yet",
+  "transcriptNoneYetBody": "Turn what is said into text you can read along with, search across the library, and export as captions.",
+  "transcriptSegments": "{n, plural, =1{{n} segment} other{{n} segments}}",
+  "@transcriptSegments": {
+    "placeholders": {
+      "n": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "transcriptTranscribedOn": "Transcribed {date}",
+  "@transcriptTranscribedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "transcriptLockedHint": "The asset is locked: the transcript cannot be corrected.",
+  "transcriptFollowing": "Following the playhead",
+  "transcriptFollowPlayhead": "Follow the playhead",
+  "transcriptHideOnPicture": "Hide the transcript on the picture",
+  "transcriptShowOnPicture": "Show the transcript on the picture",
+  "transcriptMoreOptions": "More transcript options",
+  "transcriptAgain": "Transcribe again",
+  "transcriptNoMatch": "No match",
+  "transcriptPrevMatch": "Previous match",
+  "transcriptNextMatch": "Next match",
+  "transcriptBackToPlayhead": "Back to the playhead",
+  "transcriptSelectedText": "Selected text",
+  "transcriptInOut": "In / out",
+  "transcriptInOutHint": "Set the in and out points to the selected segments",
+  "transcriptQuote": "Quote",
+  "transcriptRunning": "Transcribing… {p}%",
+  "@transcriptRunning": {
+    "placeholders": {
+      "p": {
+        "type": "int"
+      }
+    }
+  },
+  "transcriptWaiting": "Waiting to transcribe…",
+  "transcriptStaysNote": "The current transcript stays until the new one is ready.",
+  "transcriptProgress": "Transcription progress",
+  "transcriptLastFailed": "The last transcription failed.",
+  "transcriptKept": "The transcript below was kept.",
+  "transcriptCorrectAt": "Correct the text at {tc}",
+  "@transcriptCorrectAt": {
+    "placeholders": {
+      "tc": {
+        "type": "String"
+      }
+    }
+  },
+  "transcriptEditHint": "Enter to save · Esc to cancel",
+  "transcriptReplaceTitle": "Replace the transcript?",
+  "transcriptReplaceBody": "This clip already has a transcript ({n, plural, =1{{n} segment} other{{n} segments}}). If the new transcription succeeds, it replaces the current one, including any corrections. If it fails, the current transcript stays.",
+  "@transcriptReplaceBody": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "transcriptShowOriginalHint": "Show the original",
+  "transcriptTranslateInto": "Translate into {lang}",
+  "@transcriptTranslateInto": {
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      }
+    }
+  },
+  "transcriptTranslate": "Translate",
+  "transcriptHideSummary": "Hide the summary",
+  "transcriptSummarize": "Summarize",
+  "transcriptSummarizing": "Summarizing…",
+  "transcriptCopySummary": "Copy the summary",
+  "transcriptTranslating": "Translating into {lang}… {done} of {total}",
+  "@transcriptTranslating": {
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "transcriptTranslated": "Translated into {lang}",
+  "@transcriptTranslated": {
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      }
+    }
+  },
+  "transcriptShowOriginal": "Show original",
+  "transcriptTranslateFailed": "Could not translate",
+  "transcriptSummarizeFailed": "Could not summarize"
 }

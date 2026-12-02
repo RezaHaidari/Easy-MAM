@@ -17934,6 +17934,2022 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thumbnail'**
   String get pgThumbnail;
+
+  /// No description provided for @assetRated.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated “{name}” {n} of 5'**
+  String assetRated(String name, int n);
+
+  /// No description provided for @assetRatingCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating cleared from “{name}”'**
+  String assetRatingCleared(String name);
+
+  /// No description provided for @assetRatingNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the rating'**
+  String get assetRatingNotSaved;
+
+  /// No description provided for @assetUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get assetUndo;
+
+  /// No description provided for @assetEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get assetEdit;
+
+  /// No description provided for @assetFindSimilar.
+  ///
+  /// In en, this message translates to:
+  /// **'Find similar media'**
+  String get assetFindSimilar;
+
+  /// No description provided for @assetNoFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'No fingerprint yet'**
+  String get assetNoFingerprint;
+
+  /// No description provided for @assetStateMediaError.
+  ///
+  /// In en, this message translates to:
+  /// **'Media error'**
+  String get assetStateMediaError;
+
+  /// No description provided for @assetStateArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get assetStateArchived;
+
+  /// No description provided for @assetNoAssetSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'No asset selected'**
+  String get assetNoAssetSelected;
+
+  /// No description provided for @assetOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening asset…'**
+  String get assetOpening;
+
+  /// No description provided for @assetNotShareableYet.
+  ///
+  /// In en, this message translates to:
+  /// **'This upload is still being checked and cannot be shared yet'**
+  String get assetNotShareableYet;
+
+  /// No description provided for @assetLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get assetLinkCopied;
+
+  /// No description provided for @assetTabTranscript.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcript'**
+  String get assetTabTranscript;
+
+  /// No description provided for @assetTabPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get assetTabPeople;
+
+  /// No description provided for @assetTabOcr.
+  ///
+  /// In en, this message translates to:
+  /// **'OCR'**
+  String get assetTabOcr;
+
+  /// No description provided for @assetLanePeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get assetLanePeople;
+
+  /// No description provided for @assetLaneSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech'**
+  String get assetLaneSpeech;
+
+  /// No description provided for @assetLaneOcr.
+  ///
+  /// In en, this message translates to:
+  /// **'OCR'**
+  String get assetLaneOcr;
+
+  /// No description provided for @assetUnknownPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown person'**
+  String get assetUnknownPerson;
+
+  /// No description provided for @assetShowInPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in People'**
+  String get assetShowInPeople;
+
+  /// No description provided for @assetEverywhereTheyAppear.
+  ///
+  /// In en, this message translates to:
+  /// **'Everywhere they appear'**
+  String get assetEverywhereTheyAppear;
+
+  /// No description provided for @assetTrimsFromAppearances.
+  ///
+  /// In en, this message translates to:
+  /// **'Make trims from all appearances'**
+  String get assetTrimsFromAppearances;
+
+  /// No description provided for @assetShowInTranscript.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in the transcript'**
+  String get assetShowInTranscript;
+
+  /// No description provided for @assetCopyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the text'**
+  String get assetCopyText;
+
+  /// No description provided for @assetTrimOfLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a trim of this line'**
+  String get assetTrimOfLine;
+
+  /// No description provided for @assetTrimsWhereTextShows.
+  ///
+  /// In en, this message translates to:
+  /// **'Make trims wherever this text shows'**
+  String get assetTrimsWhereTextShows;
+
+  /// No description provided for @assetOverlayText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text (OCR)'**
+  String get assetOverlayText;
+
+  /// No description provided for @assetOverlayTranscript.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcript captions'**
+  String get assetOverlayTranscript;
+
+  /// No description provided for @assetPlayFromHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Play from here'**
+  String get assetPlayFromHere;
+
+  /// No description provided for @assetAddMarkerHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Add marker here'**
+  String get assetAddMarkerHere;
+
+  /// No description provided for @assetClearInOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear in and out'**
+  String get assetClearInOut;
+
+  /// No description provided for @assetTrimInToOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a trim from in to out'**
+  String get assetTrimInToOut;
+
+  /// No description provided for @assetCopyTimecode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy timecode'**
+  String get assetCopyTimecode;
+
+  /// No description provided for @assetZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get assetZoomOut;
+
+  /// No description provided for @assetZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get assetZoomIn;
+
+  /// No description provided for @assetActualPixels.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual pixels'**
+  String get assetActualPixels;
+
+  /// No description provided for @assetFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit'**
+  String get assetFit;
+
+  /// No description provided for @assetCannotPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'This file type cannot be previewed in the browser.'**
+  String get assetCannotPreview;
+
+  /// No description provided for @assetCannotPreviewApp.
+  ///
+  /// In en, this message translates to:
+  /// **'This file type cannot be previewed here.'**
+  String get assetCannotPreviewApp;
+
+  /// No description provided for @assetFileUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be read.'**
+  String get assetFileUnreadable;
+
+  /// No description provided for @assetQuickLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Look'**
+  String get assetQuickLook;
+
+  /// No description provided for @assetImageEditorSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'The image editor is not available yet.'**
+  String get assetImageEditorSoon;
+
+  /// No description provided for @assetOverlayFaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Faces'**
+  String get assetOverlayFaces;
+
+  /// No description provided for @assetThisAsset.
+  ///
+  /// In en, this message translates to:
+  /// **'this asset'**
+  String get assetThisAsset;
+
+  /// No description provided for @ocrTab.
+  ///
+  /// In en, this message translates to:
+  /// **'OCR'**
+  String get ocrTab;
+
+  /// No description provided for @ocrAlreadyHasJob.
+  ///
+  /// In en, this message translates to:
+  /// **'This file already has a text-reading job. It is shown here.'**
+  String get ocrAlreadyHasJob;
+
+  /// No description provided for @ocrNoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot read the text of this file. Ask the project owner about the license or your access.'**
+  String get ocrNoAccess;
+
+  /// No description provided for @ocrStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the text'**
+  String get ocrStarted;
+
+  /// No description provided for @ocrStartedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress shows here. You can keep working meanwhile.'**
+  String get ocrStartedBody;
+
+  /// No description provided for @ocrAlreadyBeingRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Already being read'**
+  String get ocrAlreadyBeingRead;
+
+  /// No description provided for @ocrCouldNotStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start reading the text'**
+  String get ocrCouldNotStart;
+
+  /// No description provided for @ocrTryingAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Trying again'**
+  String get ocrTryingAgain;
+
+  /// No description provided for @ocrCouldNotRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not retry'**
+  String get ocrCouldNotRetry;
+
+  /// No description provided for @ocrMarkerAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Marker added at {tc}'**
+  String ocrMarkerAdded(String tc);
+
+  /// No description provided for @ocrCouldNotAddMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add the marker'**
+  String get ocrCouldNotAddMarker;
+
+  /// No description provided for @ocrDescriptionUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Description updated'**
+  String get ocrDescriptionUpdated;
+
+  /// No description provided for @ocrCouldNotUpdateDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the description'**
+  String get ocrCouldNotUpdateDescription;
+
+  /// No description provided for @ocrNothingToRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to read'**
+  String get ocrNothingToRead;
+
+  /// No description provided for @ocrNoMediaFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This asset has no media file.'**
+  String get ocrNoMediaFile;
+
+  /// No description provided for @ocrNotAvailableToYou.
+  ///
+  /// In en, this message translates to:
+  /// **'The text of this file is not available to you'**
+  String get ocrNotAvailableToYou;
+
+  /// No description provided for @ocrWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'the text in the picture'**
+  String get ocrWhat;
+
+  /// No description provided for @ocrLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the text…'**
+  String get ocrLoading;
+
+  /// No description provided for @ocrNoTextFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No text found'**
+  String get ocrNoTextFound;
+
+  /// No description provided for @ocrNothingReadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing readable was found in the picture.'**
+  String get ocrNothingReadable;
+
+  /// No description provided for @ocrNotAnalysed.
+  ///
+  /// In en, this message translates to:
+  /// **'This file has not been analysed yet'**
+  String get ocrNotAnalysed;
+
+  /// No description provided for @ocrNotAnalysedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the text that appears in the picture, such as names, headlines, signs and scoreboards, and find footage by it.'**
+  String get ocrNotAnalysedBody;
+
+  /// No description provided for @ocrReadTheText.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the text'**
+  String get ocrReadTheText;
+
+  /// No description provided for @ocrColSure.
+  ///
+  /// In en, this message translates to:
+  /// **'Sure'**
+  String get ocrColSure;
+
+  /// No description provided for @ocrColSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen'**
+  String get ocrColSeen;
+
+  /// No description provided for @ocrPieces.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 piece of text} other{{count} pieces of text}}'**
+  String ocrPieces(int count);
+
+  /// No description provided for @ocrCopyAllTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy all the text'**
+  String get ocrCopyAllTip;
+
+  /// No description provided for @ocrUseAsInOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as in / out'**
+  String get ocrUseAsInOut;
+
+  /// No description provided for @ocrAddAsMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Add as marker'**
+  String get ocrAddAsMarker;
+
+  /// No description provided for @ocrUseAsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as description'**
+  String get ocrUseAsDescription;
+
+  /// No description provided for @ocrFindElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Find elsewhere'**
+  String get ocrFindElsewhere;
+
+  /// No description provided for @ocrFindClips.
+  ///
+  /// In en, this message translates to:
+  /// **'Find clips showing this text'**
+  String get ocrFindClips;
+
+  /// No description provided for @ocrReadingProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the text… {percent}%'**
+  String ocrReadingProgress(int percent);
+
+  /// No description provided for @ocrReadSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'The text will be read soon…'**
+  String get ocrReadSoon;
+
+  /// No description provided for @ocrProgressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Text reading progress'**
+  String get ocrProgressLabel;
+
+  /// No description provided for @ocrDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the text is switched off for this file\'s job. It starts when someone turns it on under Activity.'**
+  String get ocrDisabled;
+
+  /// No description provided for @ocrFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the text failed.'**
+  String get ocrFailed;
+
+  /// No description provided for @ocrCanceled.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the text was canceled.'**
+  String get ocrCanceled;
+
+  /// No description provided for @assetPanelOutAfterIn.
+  ///
+  /// In en, this message translates to:
+  /// **'The out point must be after the in point'**
+  String get assetPanelOutAfterIn;
+
+  /// No description provided for @assetPanelCouldNotSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save'**
+  String get assetPanelCouldNotSave;
+
+  /// No description provided for @assetPanelRenamedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Renamed to “{name}”'**
+  String assetPanelRenamedTo(String name);
+
+  /// No description provided for @assetPanelDeletedNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted “{name}”'**
+  String assetPanelDeletedNamed(String name);
+
+  /// No description provided for @assetPanelDeleteNMarkers.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {n} markers?'**
+  String assetPanelDeleteNMarkers(int n);
+
+  /// No description provided for @assetPanelDeleteNMarkersLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {n} markers'**
+  String assetPanelDeleteNMarkersLabel(int n);
+
+  /// No description provided for @assetPanelNDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} deleted'**
+  String assetPanelNDeleted(int n);
+
+  /// No description provided for @assetPanelNNotDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {total} were not deleted'**
+  String assetPanelNNotDeleted(int n, int total);
+
+  /// No description provided for @assetPanelNoMetadataFields.
+  ///
+  /// In en, this message translates to:
+  /// **'No metadata fields'**
+  String get assetPanelNoMetadataFields;
+
+  /// No description provided for @assetPanelNoMetadataFieldsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'An administrator can add metadata groups to this project.'**
+  String get assetPanelNoMetadataFieldsBody;
+
+  /// No description provided for @assetPanelTheMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'the metadata'**
+  String get assetPanelTheMetadata;
+
+  /// No description provided for @assetPanelCouldNotSaveMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save metadata'**
+  String get assetPanelCouldNotSaveMetadata;
+
+  /// No description provided for @assetPanelChangesStillHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes are still here. {reason}'**
+  String assetPanelChangesStillHere(String reason);
+
+  /// No description provided for @assetPanelNothingToAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to add'**
+  String get assetPanelNothingToAdd;
+
+  /// No description provided for @assetPanelTagRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags need at least 2 characters and can\'t repeat an existing tag.'**
+  String get assetPanelTagRule;
+
+  /// No description provided for @assetPanelAddTagsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add tags, separated by commas'**
+  String get assetPanelAddTagsHint;
+
+  /// No description provided for @assetPanelNewTags.
+  ///
+  /// In en, this message translates to:
+  /// **'New tags'**
+  String get assetPanelNewTags;
+
+  /// No description provided for @assetPanelTagTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags need at least 2 characters'**
+  String get assetPanelTagTooShort;
+
+  /// No description provided for @assetPanelSaveTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Save tag'**
+  String get assetPanelSaveTag;
+
+  /// No description provided for @assetPanelShowAllWithTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all with this tag'**
+  String get assetPanelShowAllWithTag;
+
+  /// No description provided for @assetPanelCouldNotAddTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add “{tag}”'**
+  String assetPanelCouldNotAddTag(String tag);
+
+  /// No description provided for @assetPanelSkippedTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped {tags}'**
+  String assetPanelSkippedTags(String tags);
+
+  /// No description provided for @assetPanelTagChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag changed to “{to}”'**
+  String assetPanelTagChanged(String to);
+
+  /// No description provided for @assetPanelTagMerged.
+  ///
+  /// In en, this message translates to:
+  /// **'“{from}” merged into “{to}”'**
+  String assetPanelTagMerged(String from, String to);
+
+  /// No description provided for @assetPanelCouldNotChangeTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change “{tag}”'**
+  String assetPanelCouldNotChangeTag(String tag);
+
+  /// No description provided for @assetPanelCouldNotRemoveTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove “{tag}”'**
+  String assetPanelCouldNotRemoveTag(String tag);
+
+  /// No description provided for @assetPanelEditTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit tag {tag}'**
+  String assetPanelEditTag(String tag);
+
+  /// No description provided for @assetPanelRemoveTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove tag {tag}'**
+  String assetPanelRemoveTag(String tag);
+
+  /// No description provided for @assetPanelNewNameForTag.
+  ///
+  /// In en, this message translates to:
+  /// **'New name for tag {tag}'**
+  String assetPanelNewNameForTag(String tag);
+
+  /// No description provided for @assetPanelTheCaptions.
+  ///
+  /// In en, this message translates to:
+  /// **'the captions'**
+  String get assetPanelTheCaptions;
+
+  /// No description provided for @assetPanelNoCaptions.
+  ///
+  /// In en, this message translates to:
+  /// **'No captions yet'**
+  String get assetPanelNoCaptions;
+
+  /// No description provided for @assetPanelNoCaptionsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a Closed Caption or subtitle file above to read its lines here, in sync with the video.'**
+  String get assetPanelNoCaptionsBody;
+
+  /// No description provided for @assetPanelPlayThisLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Play this line'**
+  String get assetPanelPlayThisLine;
+
+  /// No description provided for @assetPanelCaptionTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Caption track'**
+  String get assetPanelCaptionTrack;
+
+  /// No description provided for @assetPanelTrackN.
+  ///
+  /// In en, this message translates to:
+  /// **'Track {id}'**
+  String assetPanelTrackN(String id);
+
+  /// No description provided for @assetPanelNLines.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} lines'**
+  String assetPanelNLines(int n);
+
+  /// No description provided for @assetPanelTheCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'the collection'**
+  String get assetPanelTheCollection;
+
+  /// No description provided for @assetPanelLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get assetPanelLanguage;
+
+  /// No description provided for @assetPanelRelation.
+  ///
+  /// In en, this message translates to:
+  /// **'Relation'**
+  String get assetPanelRelation;
+
+  /// No description provided for @assetPanelPartOfAsset.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of asset'**
+  String get assetPanelPartOfAsset;
+
+  /// No description provided for @assetPanelRelated.
+  ///
+  /// In en, this message translates to:
+  /// **'Related'**
+  String get assetPanelRelated;
+
+  /// No description provided for @assetPanelPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Part'**
+  String get assetPanelPart;
+
+  /// No description provided for @assetPanelConvertToSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Convert to subtitle'**
+  String get assetPanelConvertToSubtitle;
+
+  /// No description provided for @assetPanelMakeClosedCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Make this the Closed Caption'**
+  String get assetPanelMakeClosedCaption;
+
+  /// No description provided for @assetPanelCouldNotConvert.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not convert'**
+  String get assetPanelCouldNotConvert;
+
+  /// No description provided for @assetPanelNowSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is now a subtitle'**
+  String assetPanelNowSubtitle(String name);
+
+  /// No description provided for @assetPanelNowClosedCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is now the Closed Caption'**
+  String assetPanelNowClosedCaption(String name);
+
+  /// No description provided for @assetPanelCollectionProperties.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection properties'**
+  String get assetPanelCollectionProperties;
+
+  /// No description provided for @assetPanelRemoveFromCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from collection'**
+  String get assetPanelRemoveFromCollection;
+
+  /// No description provided for @assetPanelRemoveFromCollectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove “{name}” from the collection?'**
+  String assetPanelRemoveFromCollectionTitle(String name);
+
+  /// No description provided for @assetPanelToRecycleBin.
+  ///
+  /// In en, this message translates to:
+  /// **'The files move to the recycle bin.'**
+  String get assetPanelToRecycleBin;
+
+  /// No description provided for @assetPanelRemovedFromCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from the collection'**
+  String get assetPanelRemovedFromCollection;
+
+  /// No description provided for @assetPanelCouldNotRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove'**
+  String get assetPanelCouldNotRemove;
+
+  /// No description provided for @assetPanelNoLinkedFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'No linked files'**
+  String get assetPanelNoLinkedFiles;
+
+  /// No description provided for @assetPanelNoLinkedFilesEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a Closed Caption or other files to this asset\'s collection.'**
+  String get assetPanelNoLinkedFilesEdit;
+
+  /// No description provided for @assetPanelNoLinkedFilesView.
+  ///
+  /// In en, this message translates to:
+  /// **'Caption files and other files attached to this asset are listed here.'**
+  String get assetPanelNoLinkedFilesView;
+
+  /// No description provided for @assetPanelRelatedToAsset.
+  ///
+  /// In en, this message translates to:
+  /// **'Related to the asset'**
+  String get assetPanelRelatedToAsset;
+
+  /// No description provided for @assetPanelPartOfTheAsset.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of the asset'**
+  String get assetPanelPartOfTheAsset;
+
+  /// No description provided for @assetPanelPartNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Part number'**
+  String get assetPanelPartNumber;
+
+  /// No description provided for @assetPanelPartNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Order of parts when the asset is split across files.'**
+  String get assetPanelPartNumberHint;
+
+  /// No description provided for @assetPanelLanguageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'ISO code, e.g. en, fa, tr.'**
+  String get assetPanelLanguageHint;
+
+  /// No description provided for @assetPanelDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed'**
+  String get assetPanelDownloadFailed;
+
+  /// No description provided for @assetPanelClosedCaptionExists.
+  ///
+  /// In en, this message translates to:
+  /// **'This collection already has a Closed Caption. Convert it to a subtitle before adding another.'**
+  String get assetPanelClosedCaptionExists;
+
+  /// No description provided for @assetPanelTheVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'the versions'**
+  String get assetPanelTheVersions;
+
+  /// No description provided for @assetPanelOpenThisVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this version'**
+  String get assetPanelOpenThisVersion;
+
+  /// No description provided for @assetPanelOnlyOneVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one version'**
+  String get assetPanelOnlyOneVersion;
+
+  /// No description provided for @assetPanelOnlyOneVersionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-uploading a file over this asset creates a new version.'**
+  String get assetPanelOnlyOneVersionBody;
+
+  /// No description provided for @assetPanelQc.
+  ///
+  /// In en, this message translates to:
+  /// **'QC'**
+  String get assetPanelQc;
+
+  /// No description provided for @assetPanelStreams.
+  ///
+  /// In en, this message translates to:
+  /// **'Streams'**
+  String get assetPanelStreams;
+
+  /// No description provided for @assetPanelNoStreamDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'No stream details yet. They appear once the file has been analysed.'**
+  String get assetPanelNoStreamDetails;
+
+  /// No description provided for @assetPanelStream.
+  ///
+  /// In en, this message translates to:
+  /// **'Stream'**
+  String get assetPanelStream;
+
+  /// No description provided for @assetPeopleFindingFaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding faces'**
+  String get assetPeopleFindingFaces;
+
+  /// No description provided for @assetPeopleProgressHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress shows here. You can keep working meanwhile.'**
+  String get assetPeopleProgressHere;
+
+  /// No description provided for @assetPeopleCouldNotStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start finding faces'**
+  String get assetPeopleCouldNotStart;
+
+  /// No description provided for @assetPeopleCouldNotRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not retry'**
+  String get assetPeopleCouldNotRetry;
+
+  /// No description provided for @assetPeopleNothingToAnalyse.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to analyse'**
+  String get assetPeopleNothingToAnalyse;
+
+  /// No description provided for @assetPeopleNoMediaFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This asset has no media file.'**
+  String get assetPeopleNoMediaFile;
+
+  /// No description provided for @assetPeopleWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'the people in this clip'**
+  String get assetPeopleWhat;
+
+  /// No description provided for @assetPeopleFindWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Find who is in this clip'**
+  String get assetPeopleFindWho;
+
+  /// No description provided for @assetPeopleFindWhoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Faces are found once. Name someone and they are found in every clip they appear in.'**
+  String get assetPeopleFindWhoBody;
+
+  /// No description provided for @assetPeopleFindPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Find people'**
+  String get assetPeopleFindPeople;
+
+  /// No description provided for @assetPeopleEditorCanStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone who can edit this asset can start it.'**
+  String get assetPeopleEditorCanStart;
+
+  /// No description provided for @assetPeopleNoFaces.
+  ///
+  /// In en, this message translates to:
+  /// **'No faces found in this clip'**
+  String get assetPeopleNoFaces;
+
+  /// No description provided for @assetPeopleNoFacesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody was recognisable on screen.'**
+  String get assetPeopleNoFacesBody;
+
+  /// No description provided for @assetPeopleRenamePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename person'**
+  String get assetPeopleRenamePerson;
+
+  /// No description provided for @assetPeopleRenameBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The name changes everywhere this person appears.'**
+  String get assetPeopleRenameBody;
+
+  /// No description provided for @assetPeopleCouldNotSaveName.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the name'**
+  String get assetPeopleCouldNotSaveName;
+
+  /// No description provided for @assetPeopleYesThem.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, this is them'**
+  String get assetPeopleYesThem;
+
+  /// No description provided for @assetPeopleConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get assetPeopleConfirmed;
+
+  /// No description provided for @assetPeopleCouldNotConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm'**
+  String get assetPeopleCouldNotConfirm;
+
+  /// No description provided for @assetPeopleNotThem.
+  ///
+  /// In en, this message translates to:
+  /// **'Not this person'**
+  String get assetPeopleNotThem;
+
+  /// No description provided for @assetPeopleSeparated.
+  ///
+  /// In en, this message translates to:
+  /// **'Separated'**
+  String get assetPeopleSeparated;
+
+  /// No description provided for @assetPeopleSeparatedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The faces are back among the faces to name.'**
+  String get assetPeopleSeparatedBody;
+
+  /// No description provided for @assetPeopleCouldNotChangePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change the person'**
+  String get assetPeopleCouldNotChangePerson;
+
+  /// No description provided for @assetPeopleUseAsPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this face as their picture'**
+  String get assetPeopleUseAsPicture;
+
+  /// No description provided for @assetPeoplePictureChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture changed'**
+  String get assetPeoplePictureChanged;
+
+  /// No description provided for @assetPeopleCouldNotChangePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change the picture'**
+  String get assetPeopleCouldNotChangePicture;
+
+  /// No description provided for @assetPeopleEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Everywhere they appear'**
+  String get assetPeopleEverywhere;
+
+  /// No description provided for @assetPeopleFindClips.
+  ///
+  /// In en, this message translates to:
+  /// **'Find clips with this person'**
+  String get assetPeopleFindClips;
+
+  /// No description provided for @assetPeopleSimilarAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 similar face added} other{{n} similar faces added}}'**
+  String assetPeopleSimilarAdded(int n);
+
+  /// No description provided for @assetPeopleNoMoreLike.
+  ///
+  /// In en, this message translates to:
+  /// **'No more faces like these in this clip'**
+  String get assetPeopleNoMoreLike;
+
+  /// No description provided for @assetPeopleNameFaces.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Name this face} other{Name these {n} faces}}'**
+  String assetPeopleNameFaces(int n);
+
+  /// No description provided for @assetPeopleSelectLike.
+  ///
+  /// In en, this message translates to:
+  /// **'Select faces like this one'**
+  String get assetPeopleSelectLike;
+
+  /// No description provided for @assetPeopleCopyTimecode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the timecode'**
+  String get assetPeopleCopyTimecode;
+
+  /// No description provided for @assetPeopleTimecodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Timecode copied'**
+  String get assetPeopleTimecodeCopied;
+
+  /// No description provided for @assetPeopleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 person} other{{n} people}}'**
+  String assetPeopleCount(int n);
+
+  /// No description provided for @assetPeopleSomeToName.
+  ///
+  /// In en, this message translates to:
+  /// **'some to name'**
+  String get assetPeopleSomeToName;
+
+  /// No description provided for @assetPeopleNotIdentified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not identified yet'**
+  String get assetPeopleNotIdentified;
+
+  /// No description provided for @assetPeopleFaces.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 face} other{{n} faces}}'**
+  String assetPeopleFaces(int n);
+
+  /// No description provided for @assetPeopleSimilarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Also pick the faces that look like the picked ones'**
+  String get assetPeopleSimilarHint;
+
+  /// No description provided for @assetPeoplePickFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a face first'**
+  String get assetPeoplePickFirst;
+
+  /// No description provided for @assetPeopleSelectSimilar.
+  ///
+  /// In en, this message translates to:
+  /// **'Select similar'**
+  String get assetPeopleSelectSimilar;
+
+  /// No description provided for @assetPeopleClickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Click faces to pick them, then say who it is. Right-click for more.'**
+  String get assetPeopleClickHint;
+
+  /// No description provided for @assetPeopleTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap faces to pick them, then say who it is. Touch and hold for more.'**
+  String get assetPeopleTapHint;
+
+  /// No description provided for @assetPeopleFacesNotIdentified.
+  ///
+  /// In en, this message translates to:
+  /// **'Faces not identified yet'**
+  String get assetPeopleFacesNotIdentified;
+
+  /// No description provided for @assetPeopleSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 face selected} other{{n} faces selected}}'**
+  String assetPeopleSelected(int n);
+
+  /// No description provided for @assetPeopleWhoIsThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is this?'**
+  String get assetPeopleWhoIsThis;
+
+  /// No description provided for @assetPeoplePlayFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Play from their first appearance'**
+  String get assetPeoplePlayFirst;
+
+  /// No description provided for @assetPeopleAppearances.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 appearance} other{{n} appearances}}'**
+  String assetPeopleAppearances(int n);
+
+  /// No description provided for @assetPeopleMoreFor.
+  ///
+  /// In en, this message translates to:
+  /// **'More for {name}'**
+  String assetPeopleMoreFor(Object name);
+
+  /// No description provided for @assetPeoplePrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous appearance'**
+  String get assetPeoplePrevious;
+
+  /// No description provided for @assetPeopleNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next appearance'**
+  String get assetPeopleNext;
+
+  /// No description provided for @assetPeopleAppearancesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearances'**
+  String get assetPeopleAppearancesLabel;
+
+  /// No description provided for @assetPeoplePlayFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Play from {tc}'**
+  String assetPeoplePlayFrom(Object tc);
+
+  /// No description provided for @assetPeopleAtMost.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {n} faces at a time'**
+  String assetPeopleAtMost(int n);
+
+  /// No description provided for @assetPeopleFaceAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Face in {media} at {tc}'**
+  String assetPeopleFaceAt(Object media, Object tc);
+
+  /// No description provided for @assetPeopleAClip.
+  ///
+  /// In en, this message translates to:
+  /// **'a clip'**
+  String get assetPeopleAClip;
+
+  /// No description provided for @assetPeopleNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Named {name}'**
+  String assetPeopleNamed(Object name);
+
+  /// No description provided for @assetPeopleShownEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown everywhere they appear.'**
+  String get assetPeopleShownEverywhere;
+
+  /// No description provided for @assetPeopleSaveName.
+  ///
+  /// In en, this message translates to:
+  /// **'Save name'**
+  String get assetPeopleSaveName;
+
+  /// No description provided for @assetPeopleSamePersonAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Same person as'**
+  String get assetPeopleSamePersonAs;
+
+  /// No description provided for @assetPeopleMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} media'**
+  String assetPeopleMedia(int n);
+
+  /// No description provided for @assetPeopleNameThem.
+  ///
+  /// In en, this message translates to:
+  /// **'Name them “{name}”'**
+  String assetPeopleNameThem(Object name);
+
+  /// No description provided for @assetPeopleNewPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'New person “{name}”'**
+  String assetPeopleNewPerson(Object name);
+
+  /// No description provided for @assetPeopleFinding.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding faces… {p}%'**
+  String assetPeopleFinding(int p);
+
+  /// No description provided for @assetPeopleWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to find faces…'**
+  String get assetPeopleWaiting;
+
+  /// No description provided for @assetPeopleProgressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Face analysis progress'**
+  String get assetPeopleProgressLabel;
+
+  /// No description provided for @assetPeopleDidNotFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding faces did not finish.'**
+  String get assetPeopleDidNotFinish;
+
+  /// No description provided for @assetPeopleUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get assetPeopleUnknown;
+
+  /// No description provided for @assetPeopleShowInPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in People'**
+  String get assetPeopleShowInPeople;
+
+  /// No description provided for @assetPeopleFacesOverlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Faces'**
+  String get assetPeopleFacesOverlay;
+
+  /// No description provided for @assetPeopleErrAlreadyAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of these faces are already on another person. Take them off there first (Not this person), or merge the two people.'**
+  String get assetPeopleErrAlreadyAssigned;
+
+  /// No description provided for @assetPeopleErrRejectionConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone said earlier that some of these faces are not this person. Assign them one by one to override that.'**
+  String get assetPeopleErrRejectionConflict;
+
+  /// No description provided for @assetPeopleErrAlreadyCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This media was already analysed.'**
+  String get assetPeopleErrAlreadyCompleted;
+
+  /// No description provided for @assetPeopleErrJobExists.
+  ///
+  /// In en, this message translates to:
+  /// **'This media is already being analysed.'**
+  String get assetPeopleErrJobExists;
+
+  /// No description provided for @assetPeopleErrNotFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a failed analysis can be retried.'**
+  String get assetPeopleErrNotFailed;
+
+  /// No description provided for @assetPeopleErrQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis is not available right now. Try again later.'**
+  String get assetPeopleErrQueue;
+
+  /// No description provided for @assetPeopleErrDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Face recognition is off for this project.'**
+  String get assetPeopleErrDisabled;
+
+  /// No description provided for @assetPeopleOnScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'People on screen'**
+  String get assetPeopleOnScreen;
+
+  /// No description provided for @playerOverlays.
+  ///
+  /// In en, this message translates to:
+  /// **'Overlays'**
+  String get playerOverlays;
+
+  /// No description provided for @playerShowOnPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Show on the picture'**
+  String get playerShowOnPicture;
+
+  /// No description provided for @playerMarkOutSaveKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark out (O): name and save the trim'**
+  String get playerMarkOutSaveKey;
+
+  /// No description provided for @playerLogSameFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'In and out are on the same frame'**
+  String get playerLogSameFrame;
+
+  /// No description provided for @playerLogSameFrameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the playhead, then set the out point.'**
+  String get playerLogSameFrameHint;
+
+  /// No description provided for @playerLogTrimNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The trim “{name}” was not saved'**
+  String playerLogTrimNotSaved(String name);
+
+  /// No description provided for @playerLogMarkerNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The marker “{name}” was not saved'**
+  String playerLogMarkerNotSaved(String name);
+
+  /// No description provided for @playerLogOpenAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Open it again'**
+  String get playerLogOpenAgain;
+
+  /// No description provided for @playerLogSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Still saving: the server is slow. You can keep working; the bar closes when it is saved.'**
+  String get playerLogSlow;
+
+  /// No description provided for @playerLogTrimFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The trim was not saved.'**
+  String get playerLogTrimFailed;
+
+  /// No description provided for @playerLogMarkerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The marker was not saved.'**
+  String get playerLogMarkerFailed;
+
+  /// No description provided for @playerLogNameKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name is kept; press Enter to try again.'**
+  String get playerLogNameKept;
+
+  /// No description provided for @playerLogSaveAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as “{name}”'**
+  String playerLogSaveAs(String name);
+
+  /// No description provided for @playerLogSaveShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & share'**
+  String get playerLogSaveShare;
+
+  /// No description provided for @playerLogSaveShareTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the trim, then share it as a clip (saved as a new asset in the background)'**
+  String get playerLogSaveShareTip;
+
+  /// No description provided for @playerLogSaveKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Save (Enter)'**
+  String get playerLogSaveKey;
+
+  /// No description provided for @playerLogTryAgainKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again (Enter)'**
+  String get playerLogTryAgainKey;
+
+  /// No description provided for @playerTrimsNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to trim here'**
+  String get playerTrimsNothing;
+
+  /// No description provided for @playerTrimsNoLength.
+  ///
+  /// In en, this message translates to:
+  /// **'These appearances have no length on the timeline.'**
+  String get playerTrimsNoLength;
+
+  /// No description provided for @playerTrimsConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Make {n} trims of “{name}”?'**
+  String playerTrimsConfirm(int n, String name);
+
+  /// No description provided for @playerTrimsMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Make trims'**
+  String get playerTrimsMake;
+
+  /// No description provided for @playerTrimsMadeOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim made: {name}'**
+  String playerTrimsMadeOne(String name);
+
+  /// No description provided for @playerTrimsMade.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} trims made'**
+  String playerTrimsMade(int n);
+
+  /// No description provided for @playerTrimsWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Find them under Markers; share or export them from there.'**
+  String get playerTrimsWhere;
+
+  /// No description provided for @playerTrimsPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {n} of {total} trims were made'**
+  String playerTrimsPartial(int n, int total);
+
+  /// No description provided for @playerTrimsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not make the trims'**
+  String get playerTrimsFailed;
+
+  /// No description provided for @timelineResizeTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to resize · double-click to fit'**
+  String get timelineResizeTip;
+
+  /// No description provided for @timelineResize.
+  ///
+  /// In en, this message translates to:
+  /// **'Resize the timeline'**
+  String get timelineResize;
+
+  /// No description provided for @timelineItemsHere.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} items here'**
+  String timelineItemsHere(int n);
+
+  /// No description provided for @transcriptNoLicenseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech to text is not available in this project'**
+  String get transcriptNoLicenseTitle;
+
+  /// No description provided for @transcriptNoLicenseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The project\'s license does not include speech to text. Ask the project owner to add it.'**
+  String get transcriptNoLicenseBody;
+
+  /// No description provided for @transcriptNothingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to transcribe'**
+  String get transcriptNothingTitle;
+
+  /// No description provided for @transcriptNoMediaBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This asset has no media file.'**
+  String get transcriptNoMediaBody;
+
+  /// No description provided for @transcriptNoMediaFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This asset has no media file to transcribe.'**
+  String get transcriptNoMediaFile;
+
+  /// No description provided for @transcriptQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcription queued'**
+  String get transcriptQueued;
+
+  /// No description provided for @transcriptQueuedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress shows here and under Jobs.'**
+  String get transcriptQueuedBody;
+
+  /// No description provided for @transcriptStartFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start the transcription'**
+  String get transcriptStartFailed;
+
+  /// No description provided for @transcriptCorrected.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcript corrected'**
+  String get transcriptCorrected;
+
+  /// No description provided for @transcriptSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the correction'**
+  String get transcriptSaveFailed;
+
+  /// No description provided for @transcriptEditForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You can no longer edit this transcript: the asset may be locked, or your permissions changed.'**
+  String get transcriptEditForbidden;
+
+  /// No description provided for @transcriptSegmentGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This segment is no longer in the transcript. It has been reloaded.'**
+  String get transcriptSegmentGone;
+
+  /// No description provided for @transcriptTextRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'The text cannot be empty.'**
+  String get transcriptTextRequired;
+
+  /// No description provided for @transcriptMarkDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'From the transcript'**
+  String get transcriptMarkDescription;
+
+  /// No description provided for @transcriptMarkerAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Marker added at {tc}'**
+  String transcriptMarkerAdded(String tc);
+
+  /// No description provided for @transcriptTrimAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim added: {a} – {b}'**
+  String transcriptTrimAdded(String a, String b);
+
+  /// No description provided for @transcriptMarkerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add the marker'**
+  String get transcriptMarkerFailed;
+
+  /// No description provided for @transcriptTrimFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add the trim'**
+  String get transcriptTrimFailed;
+
+  /// No description provided for @transcriptCopyWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the whole transcript'**
+  String get transcriptCopyWhole;
+
+  /// No description provided for @transcriptSetInOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Set in and out to this segment'**
+  String get transcriptSetInOut;
+
+  /// No description provided for @transcriptCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct the text'**
+  String get transcriptCorrect;
+
+  /// No description provided for @transcriptDoubleClick.
+  ///
+  /// In en, this message translates to:
+  /// **'Double-click'**
+  String get transcriptDoubleClick;
+
+  /// No description provided for @transcriptAddMarkerHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Add marker here'**
+  String get transcriptAddMarkerHere;
+
+  /// No description provided for @transcriptMakeTrimOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a trim of this segment'**
+  String get transcriptMakeTrimOf;
+
+  /// No description provided for @transcriptCopyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the text'**
+  String get transcriptCopyText;
+
+  /// No description provided for @transcriptCopyQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as a quote with timecodes'**
+  String get transcriptCopyQuote;
+
+  /// No description provided for @transcriptFindClips.
+  ///
+  /// In en, this message translates to:
+  /// **'Find clips where this is said'**
+  String get transcriptFindClips;
+
+  /// No description provided for @transcriptSrt.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles (.srt)'**
+  String get transcriptSrt;
+
+  /// No description provided for @transcriptVtt.
+  ///
+  /// In en, this message translates to:
+  /// **'Web captions (.vtt)'**
+  String get transcriptVtt;
+
+  /// No description provided for @transcriptTxtTimecodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Text with timecodes (.txt)'**
+  String get transcriptTxtTimecodes;
+
+  /// No description provided for @transcriptTxtPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain text (.txt)'**
+  String get transcriptTxtPlain;
+
+  /// No description provided for @transcriptJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Segments and timings (.json)'**
+  String get transcriptJson;
+
+  /// No description provided for @transcriptWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'the transcript'**
+  String get transcriptWhat;
+
+  /// No description provided for @transcriptLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the transcript…'**
+  String get transcriptLoading;
+
+  /// No description provided for @transcriptNoneYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No transcript yet'**
+  String get transcriptNoneYet;
+
+  /// No description provided for @transcriptNoneYetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn what is said into text you can read along with, search across the library, and export as captions.'**
+  String get transcriptNoneYetBody;
+
+  /// No description provided for @transcriptSegments.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{{n} segment} other{{n} segments}}'**
+  String transcriptSegments(int n);
+
+  /// No description provided for @transcriptTranscribedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribed {date}'**
+  String transcriptTranscribedOn(String date);
+
+  /// No description provided for @transcriptLockedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The asset is locked: the transcript cannot be corrected.'**
+  String get transcriptLockedHint;
+
+  /// No description provided for @transcriptFollowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Following the playhead'**
+  String get transcriptFollowing;
+
+  /// No description provided for @transcriptFollowPlayhead.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the playhead'**
+  String get transcriptFollowPlayhead;
+
+  /// No description provided for @transcriptHideOnPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the transcript on the picture'**
+  String get transcriptHideOnPicture;
+
+  /// No description provided for @transcriptShowOnPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the transcript on the picture'**
+  String get transcriptShowOnPicture;
+
+  /// No description provided for @transcriptMoreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More transcript options'**
+  String get transcriptMoreOptions;
+
+  /// No description provided for @transcriptAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribe again'**
+  String get transcriptAgain;
+
+  /// No description provided for @transcriptNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No match'**
+  String get transcriptNoMatch;
+
+  /// No description provided for @transcriptPrevMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous match'**
+  String get transcriptPrevMatch;
+
+  /// No description provided for @transcriptNextMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Next match'**
+  String get transcriptNextMatch;
+
+  /// No description provided for @transcriptBackToPlayhead.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the playhead'**
+  String get transcriptBackToPlayhead;
+
+  /// No description provided for @transcriptSelectedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected text'**
+  String get transcriptSelectedText;
+
+  /// No description provided for @transcriptInOut.
+  ///
+  /// In en, this message translates to:
+  /// **'In / out'**
+  String get transcriptInOut;
+
+  /// No description provided for @transcriptInOutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the in and out points to the selected segments'**
+  String get transcriptInOutHint;
+
+  /// No description provided for @transcriptQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote'**
+  String get transcriptQuote;
+
+  /// No description provided for @transcriptRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribing… {p}%'**
+  String transcriptRunning(int p);
+
+  /// No description provided for @transcriptWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to transcribe…'**
+  String get transcriptWaiting;
+
+  /// No description provided for @transcriptStaysNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The current transcript stays until the new one is ready.'**
+  String get transcriptStaysNote;
+
+  /// No description provided for @transcriptProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcription progress'**
+  String get transcriptProgress;
+
+  /// No description provided for @transcriptLastFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The last transcription failed.'**
+  String get transcriptLastFailed;
+
+  /// No description provided for @transcriptKept.
+  ///
+  /// In en, this message translates to:
+  /// **'The transcript below was kept.'**
+  String get transcriptKept;
+
+  /// No description provided for @transcriptCorrectAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct the text at {tc}'**
+  String transcriptCorrectAt(String tc);
+
+  /// No description provided for @transcriptEditHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter to save · Esc to cancel'**
+  String get transcriptEditHint;
+
+  /// No description provided for @transcriptReplaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the transcript?'**
+  String get transcriptReplaceTitle;
+
+  /// No description provided for @transcriptReplaceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This clip already has a transcript ({n, plural, =1{{n} segment} other{{n} segments}}). If the new transcription succeeds, it replaces the current one, including any corrections. If it fails, the current transcript stays.'**
+  String transcriptReplaceBody(int n);
+
+  /// No description provided for @transcriptShowOriginalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the original'**
+  String get transcriptShowOriginalHint;
+
+  /// No description provided for @transcriptTranslateInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate into {lang}'**
+  String transcriptTranslateInto(String lang);
+
+  /// No description provided for @transcriptTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate'**
+  String get transcriptTranslate;
+
+  /// No description provided for @transcriptHideSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the summary'**
+  String get transcriptHideSummary;
+
+  /// No description provided for @transcriptSummarize.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize'**
+  String get transcriptSummarize;
+
+  /// No description provided for @transcriptSummarizing.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarizing…'**
+  String get transcriptSummarizing;
+
+  /// No description provided for @transcriptCopySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the summary'**
+  String get transcriptCopySummary;
+
+  /// No description provided for @transcriptTranslating.
+  ///
+  /// In en, this message translates to:
+  /// **'Translating into {lang}… {done} of {total}'**
+  String transcriptTranslating(String lang, int done, int total);
+
+  /// No description provided for @transcriptTranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'Translated into {lang}'**
+  String transcriptTranslated(String lang);
+
+  /// No description provided for @transcriptShowOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Show original'**
+  String get transcriptShowOriginal;
+
+  /// No description provided for @transcriptTranslateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not translate'**
+  String get transcriptTranslateFailed;
+
+  /// No description provided for @transcriptSummarizeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not summarize'**
+  String get transcriptSummarizeFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
