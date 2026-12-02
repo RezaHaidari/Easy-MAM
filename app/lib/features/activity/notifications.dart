@@ -272,6 +272,8 @@ Future<void> showNotifications(BuildContext anchor) async {
     // The web's `w-[min(420px,calc(100vw-16px))]`.
     width: size.width - 16 < 420 ? size.width - 16 : 420,
     maxHeight: (size.height - 80).clamp(0, 560),
+    // The web keeps the bell's popover on phones too.
+    sheetOnPhones: false,
     builder: (_) => const NotificationPanel(),
   );
   container.read(notificationsProvider.notifier).markRead();
