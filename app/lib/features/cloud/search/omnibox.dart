@@ -10,7 +10,10 @@ import 'package:go_router/go_router.dart';
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../shared/ui/ui.dart';
+import '../../../shared/layout/breakpoints.dart';
 import '../cloud_search.dart';
+import '../cloud_search_page.dart' show searchFilterHostProvider, searchFilterSheetProvider, searchFiltersOpenProvider;
+import 'chips.dart';
 import 'media_search.dart';
 import 'search_library.dart';
 
@@ -288,6 +291,21 @@ class _OmniboxState extends ConsumerState<Omnibox> {
     final scoped = !hero && search.bin != null;
     final focused = _focus.hasFocus;
     final open = _portal.isShowing;
+    // On the results page the active filters are pills in front of the text, and the Filters
+    // button opens the panel there (the web's `filterHost`).
+    final host = !hero && ref.watch(searchFilterHostProvider);
+    final chips = host ? ref.watchSearchChips(l10n, search) : const <FilterChipData>[];
+    final desktopLayout = context.breakpoint == Breakpoint.desktop;
+    final docked = host && desktopLayout && ref.watch(searchFiltersOpenProvider);
+    void showFilters({bool toggle = false}) {
+      if (desktopLayout) {
+        ref.read(searchFiltersOpenProvider.notifier).set(toggle && host ? !ref.read(searchFiltersOpenProvider) : true);
+      } else {
+        ref.read(searchFilterSheetProvider.notifier).set(true);
+      }
+      // Anywhere else it opens the results page with the panel.
+      if (!host) context.go('/search');
+    }
 
     Widget iconButton(IconData icon, String tip, VoidCallback onTap, {bool on = false, double? size}) =>
         _BoxButton(icon: icon, tooltip: tip, onTap: onTap, on: on, size: size ?? (hero ? 36 : 28), hoverFill: true);
@@ -313,7 +331,8 @@ class _OmniboxState extends ConsumerState<Omnibox> {
           ],
         ],
       ),
-      child: Row(
+      child: LayoutBuilder(
+        builder: (context, box) => Row(
         children: [
           Icon(LucideIcons.search, size: hero ? 20 : 16, color: c.fgFaint),
           SizedBox(width: hero ? 8 : 4),
@@ -321,6 +340,14 @@ class _OmniboxState extends ConsumerState<Omnibox> {
             _ScopeChip(bin: search.bin!, onTap: () => setState(() => _useScope = false)),
             const SizedBox(width: 4),
           ],
+          if (chips.isNotEmpty)
+            _FilterPills(
+              chips: chips,
+              room: _FilterPills.roomFor(box.maxWidth),
+              onOpen: showFilters,
+              onRemove: (chip) => unawaited(ref.read(cloudSearchProvider.notifier).go(chip.remove(search))),
+              onClearAll: () => unawaited(ref.read(cloudSearchProvider.notifier).go(search.clearFilters())),
+            ),
           Expanded(
             child: Semantics(
               textField: true,
@@ -374,10 +401,17 @@ class _OmniboxState extends ConsumerState<Omnibox> {
                   : l10n.searchFindByMediaVisualTip,
               () => unawaited(findByMedia(context, ref)),
             ),
+          if (!hero)
+            _FiltersButton(
+              count: chips.length,
+              docked: docked,
+              tooltip: docked ? l10n.searchHideTheFilters : l10n.searchFiltersTooltip,
+              onTap: () => showFilters(toggle: true),
+            ),
           if (hero) ...[
             const SizedBox(width: 8),
             _HeroSubmit(onTap: _submit),
-          ] else if (desktop)
+          ] else if (desktop && !host)
             Container(
               margin: const EdgeInsets.only(right: 4, left: 2),
               padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -388,6 +422,7 @@ class _OmniboxState extends ConsumerState<Omnibox> {
               child: Text('/', style: MamType.mono(size: 10, color: c.fgFaint)),
             ),
         ],
+      ),
       ),
     );
 
@@ -733,6 +768,210 @@ class _BoxButtonState extends State<_BoxButton> {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+
+/// The Filters button at the end of the box: how many filters apply; pressed while the panel is
+/// docked (`omnibox-filters`).
+class _FiltersButton extends StatefulWidget {
+  const _FiltersButton({required this.count, required this.docked, required this.tooltip, required this.onTap});
+  final int count;
+  final bool docked;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  State<_FiltersButton> createState() => _FiltersButtonState();
+}
+
+class _FiltersButtonState extends State<_FiltersButton> {
+  var _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mam;
+    final l10n = context.l10n;
+    final strong = widget.docked || widget.count > 0;
+    return Tooltip(
+      message: widget.tooltip,
+      waitDuration: MamMotion.tooltip,
+      child: Semantics(
+        button: true,
+        toggled: widget.docked,
+        label: l10n.searchFilters,
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) => setState(() => _hover = true),
+          onExit: (_) => setState(() => _hover = false),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: widget.onTap,
+            child: Container(
+              height: 28,
+              constraints: const BoxConstraints(minWidth: 28),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              decoration: BoxDecoration(
+                color: widget.docked || _hover ? c.surface4 : Colors.transparent,
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(LucideIcons.slidersHorizontal, size: 16, color: strong || _hover ? c.fg : c.fgMuted),
+                  if (widget.count > 0) ...[
+                    const SizedBox(width: 4),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      decoration: BoxDecoration(color: c.accent, borderRadius: BorderRadius.circular(999)),
+                      child: Text('${widget.count}', style: MamType.mono(size: MamType.xs2, color: Colors.white)),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The active filters as pills in front of the text (as many as fit; the rest behind "+N").
+/// A pill opens the filters; its × removes it.
+class _FilterPills extends StatelessWidget {
+  const _FilterPills({
+    required this.chips,
+    required this.room,
+    required this.onOpen,
+    required this.onRemove,
+    required this.onClearAll,
+  });
+  final List<FilterChipData> chips;
+
+  /// How many pills fit.
+  final int room;
+  final VoidCallback onOpen;
+  final ValueChanged<FilterChipData> onRemove;
+  final VoidCallback onClearAll;
+
+  /// How many pills the box shows for its width, leaving room to type (`pillRoom`).
+  static int roomFor(double width) => width >= 780 ? 3 : (width >= 600 ? 2 : (width >= 440 ? 1 : 0));
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mam;
+    final l10n = context.l10n;
+    final n = room.clamp(0, chips.length);
+    final pills = chips.take(n).toList();
+    final more = chips.skip(n).toList();
+    final h = usesDesktopSizes ? 24.0 : 32.0;
+    return Semantics(
+      container: true,
+      label: l10n.searchActiveFilters,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(end: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final chip in pills) ...[
+              Container(
+                height: h,
+                constraints: const BoxConstraints(maxWidth: 144),
+                decoration: BoxDecoration(
+                  color: c.accent.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: c.accent.withValues(alpha: 0.4)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Tooltip(
+                        message: '${chip.label}: ${chip.value}',
+                        child: GestureDetector(
+                          onTap: onOpen,
+                          child: Padding(
+                            padding: const EdgeInsetsDirectional.only(start: 8, end: 2),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (chip.id == 'bin') ...[
+                                  Icon(LucideIcons.folder, size: 12, color: c.fgFaint),
+                                  const SizedBox(width: 4),
+                                ],
+                                Flexible(
+                                  child: Text(
+                                    chip.value,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(fontSize: MamType.xs, color: c.fg),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Tooltip(
+                      message: l10n.removeFilter,
+                      child: Semantics(
+                        button: true,
+                        label: l10n.searchRemoveFilterNamed(chip.label),
+                        child: GestureDetector(
+                          onTap: () => onRemove(chip),
+                          child: SizedBox(
+                            width: usesDesktopSizes ? 20 : 36,
+                            height: h,
+                            child: Icon(LucideIcons.x, size: 12, color: c.fgFaint),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 4),
+            ],
+            if (more.isNotEmpty)
+              Builder(
+                builder: (b) => Semantics(
+                  button: true,
+                  label: l10n.searchNMoreFilters(more.length),
+                  child: GestureDetector(
+                    onTap: () => unawaited(
+                      showMamMenuAt(
+                        b,
+                        entries: [
+                          for (final chip in more)
+                            MamMenuItem(
+                              label: '${chip.label}: ${chip.value}',
+                              icon: LucideIcons.x,
+                              onSelect: () => onRemove(chip),
+                            ),
+                          const MamMenuSeparator(),
+                          MamMenuItem(label: l10n.clearFilters, onSelect: onClearAll),
+                        ],
+                      ),
+                    ),
+                    child: Container(
+                      height: h,
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: c.lineStrong),
+                      ),
+                      child: Text('+${more.length}', style: MamType.mono(size: MamType.xs, color: c.fgMuted)),
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );

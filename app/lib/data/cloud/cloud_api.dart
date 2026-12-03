@@ -110,7 +110,9 @@ class CloudApi {
   }
 
   Future<CloudAsset> asset(int id) async {
-    final data = await client.post('Asset/getAsset', query: {'id_asset': id});
+    var data = await client.post('Asset/getAsset', query: {'id_asset': id});
+    // Servers answer with the record, or a list holding it.
+    if (data is List) data = data.isEmpty ? null : data.first;
     if (data is! Map) throw const CloudException('This file is no longer in the cloud.', status: 404);
     return CloudAsset.fromJson(asJsonMap(data));
   }

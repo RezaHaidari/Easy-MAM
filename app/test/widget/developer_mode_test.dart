@@ -20,10 +20,10 @@ void main() {
     await tester.pump();
     expect(find.text('Space used by the app'), findsOneWidget);
 
-    // The search filters what is left.
-    await tester.enterText(find.byType(TextField).last, 'theme');
+    // The search (the app's own, with the on-device library) filters what is left.
+    await tester.enterText(find.byType(TextField).last, 'cache');
     await tester.pump();
-    expect(find.text('Theme'), findsOneWidget);
+    expect(find.text('Clear analysis cache'), findsOneWidget);
     expect(find.text('Space used by the app'), findsNothing);
 
     await tester.enterText(find.byType(TextField).last, 'EMS Developer ');

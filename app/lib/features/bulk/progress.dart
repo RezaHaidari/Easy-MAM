@@ -105,7 +105,9 @@ Future<BulkRun<T>> runBulkWithProgress<T>(ScaffoldMessengerState messenger, Bulk
   final signal = BulkSignal();
   final total = job.items.length;
   final finished = ValueNotifier(0);
-  final progress = _toast(
+  // The progress is the toast on screen (earlier ones make way), so it can be taken down.
+  messenger.clearSnackBars();
+  _toast(
     messenger,
     tone: _Tone.loading,
     title: Text(job.title),
@@ -124,7 +126,7 @@ Future<BulkRun<T>> runBulkWithProgress<T>(ScaffoldMessengerState messenger, Bulk
     onProgress: (i, _) => finished.value = i,
   );
   await job.onSettled?.call();
-  progress.close();
+  messenger.removeCurrentSnackBar();
   _summarize(messenger, job, run);
   return run;
 }
@@ -181,10 +183,11 @@ void _summarize<T>(ScaffoldMessengerState messenger, BulkJob<T> job, BulkRun<T> 
 }
 
 Future<void> _undoRun<T>(ScaffoldMessengerState messenger, BulkJob<T> job, BulkRun<T> run) async {
-  final busy = _toast(messenger, tone: _Tone.loading, title: Text(tr.bulkUndoing), duration: const Duration(days: 1));
+  messenger.clearSnackBars();
+  _toast(messenger, tone: _Tone.loading, title: Text(tr.bulkUndoing), duration: const Duration(days: 1));
   final failed = await replayUndo(run.undo);
   await job.onSettled?.call();
-  busy.close();
+  messenger.removeCurrentSnackBar();
   if (failed > 0) {
     _toast(messenger, tone: _Tone.error, title: Text(tr.bulkCouldNotUndo(failed)));
   } else {

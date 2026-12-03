@@ -4,21 +4,19 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
+import '../../../data/cloud/cloud_api_favorites.dart' show FavoriteQuery;
 import '../../../data/cloud/cloud_api_folders.dart';
 import '../../../shared/ui/lucide_icons.dart';
-import '../../../shared/ui/results/workspace.dart';
 import '../cloud_account.dart';
 import '../cloud_favorites.dart';
-import '../cloud_library.dart' show pinnedFolders;
 import '../search/search_query.dart';
 
-/// How many bookmarks there are. Servers without the bookmarks API (and this app until the
-/// server's list is read here) keep them on this device: starred assets and the folders
-/// pinned to the start page, as the web's `localBookmarks`.
-// TODO(ws6): the server's total from `UserFavorite/GetAll` (cloud_api_favorites.dart).
-final bookmarkCountProvider = Provider<int>(
-  (ref) => ref.watch(cloudFavoritesProvider).length + pinnedFolders(ref.watch(workspaceProvider)).length,
-);
+/// How many bookmarks there are (the server's total, or this device's on servers without
+/// bookmarks); 0 while loading.
+final bookmarkCountProvider = Provider.autoDispose<int>((ref) {
+  final list = ref.watch(bookmarkListProvider(const FavoriteQuery(pageSize: 1)));
+  return list.pending ? 0 : list.total;
+});
 
 /// What came in today: Browse filtered to today, newest first.
 const todaySearch = SearchState(created: 'today', sort: SortKey.newest);
@@ -27,7 +25,11 @@ const todaySearch = SearchState(created: 'today', sort: SortKey.newest);
 final todayCountProvider = FutureProvider<int>((ref) async {
   ref.watch(cloudAccountProvider.select((s) => s.project?.id));
   if (!ref.read(cloudAccountProvider).signedIn) return 0;
-  return ref.read(cloudApiProvider).searchCount(structuredBody(todaySearch));
+  try {
+    return await ref.read(cloudApiProvider).searchCount(structuredBody(todaySearch));
+  } on Object {
+    return 0;
+  }
 });
 
 /// Rows above the folder tree: the user's bookmarks, and what came in today

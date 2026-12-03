@@ -12,6 +12,7 @@ import '../../features/cloud/upload_progress.dart';
 import '../../features/library/library_controller.dart';
 import '../../features/settings/settings_controller.dart';
 import '../../features/library/media_import.dart';
+import '../../features/cloud/upload_drop.dart';
 import '../../features/library/widgets/drop_zone.dart';
 import '../../app/providers.dart';
 import '../layout/app_frame.dart';
@@ -159,6 +160,10 @@ class _ImportDropTargetState extends ConsumerState<_ImportDropTarget> {
   @override
   Widget build(BuildContext context) {
     final platform = ref.watch(platformServicesProvider);
+    // Fully in the cloud: the web's drop overlay and upload dialog.
+    if (!ref.watch(settingsProvider.select((s) => s.localLibrary))) {
+      return UploadDropTarget(nativeDragging: platform.isMobile ? platform.dragging : null, child: widget.child);
+    }
     return VideoDropTarget(
       hint: context.l10n.dropHint,
       nativeDragging: platform.isMobile ? platform.dragging : null,

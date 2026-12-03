@@ -8,46 +8,377 @@
     "only: 'web' | 'app' shoots one side; viewports: [names] limits a route to those viewports."
   ],
   "viewports": [
-    { "name": "1024x768", "width": 1024, "height": 768, "dpr": 1 },
-    { "name": "1280x800", "width": 1280, "height": 800, "dpr": 1 },
-    { "name": "1440x900", "width": 1440, "height": 900, "dpr": 1 },
-    { "name": "393x852", "width": 393, "height": 852, "dpr": 3, "phone": true }
+    {
+      "name": "1024x768",
+      "width": 1024,
+      "height": 768,
+      "dpr": 1
+    },
+    {
+      "name": "1280x800",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1
+    },
+    {
+      "name": "1440x900",
+      "width": 1440,
+      "height": 900,
+      "dpr": 1
+    },
+    {
+      "name": "393x852",
+      "width": 393,
+      "height": 852,
+      "dpr": 3,
+      "phone": true
+    }
   ],
-  "themes": ["light", "dark"],
+  "themes": [
+    "light",
+    "dark"
+  ],
   "routes": [
-    { "name": "start", "path": "/start" },
-    { "name": "ask", "path": "/ask" },
-    { "name": "library", "path": "/library" },
-    { "name": "library-folder", "path": "/library?bin=11" },
+    {
+      "name": "start",
+      "path": "/start"
+    },
+    {
+      "name": "ask",
+      "path": "/ask"
+    },
+    {
+      "name": "library",
+      "path": "/library"
+    },
+    {
+      "name": "library-folder",
+      "path": "/library?bin=11"
+    },
     {
       "name": "library-select",
       "path": "/library?bin=11",
-      "webSteps": [{ "click": { "css": "[data-asset]", "nth": 0 } }],
-      "appSteps": [{ "click": { "label": "asset 0" } }]
+      "webSteps": [
+        {
+          "click": {
+            "css": "[data-asset]",
+            "nth": 0
+          }
+        }
+      ],
+      "appSteps": [
+        {
+          "click": {
+            "label": "asset 0"
+          }
+        }
+      ]
     },
-    { "name": "search", "path": "/search" },
-    { "name": "search-query", "path": "/search?q=goal" },
-    { "name": "search-list", "path": "/search?q=goal&view=list" },
+    {
+      "name": "search",
+      "path": "/search"
+    },
+    {
+      "name": "search-query",
+      "path": "/search?q=goal"
+    },
+    {
+      "name": "search-list",
+      "path": "/search?q=goal&view=list"
+    },
     {
       "name": "search-filters",
       "path": "/search?q=goal",
-      "steps": [{ "click": { "role": "button", "name": "Filters", "exact": true } }]
+      "steps": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Filters",
+            "exact": true
+          }
+        }
+      ]
     },
-    { "name": "asset", "path": "/asset?id=1110" },
-    { "name": "timeline", "path": "/timeline" },
-    { "name": "saved", "path": "/saved" },
-    { "name": "saved-bookmarks", "path": "/saved?tab=favorites" },
-    { "name": "saved-history", "path": "/saved?tab=history" },
-    { "name": "uploads", "path": "/uploads" },
-    { "name": "activity", "path": "/activity" },
-    { "name": "recycle-bin", "path": "/recycle-bin" },
-    { "name": "people", "path": "/people" },
-    { "name": "settings", "path": "/settings" },
-    { "name": "settings-preferences", "path": "/settings/preferences" },
-    { "name": "settings-security", "path": "/settings/security" },
-    { "name": "settings-members", "path": "/settings/members" },
-    { "name": "settings-license", "path": "/settings/license" },
-    { "name": "manage", "path": "/manage" },
-    { "name": "help", "path": "/help" }
+    {
+      "name": "asset",
+      "path": "/asset?id=1110"
+    },
+    {
+      "name": "timeline",
+      "path": "/timeline"
+    },
+    {
+      "name": "saved",
+      "path": "/saved"
+    },
+    {
+      "name": "saved-bookmarks",
+      "path": "/saved?tab=favorites"
+    },
+    {
+      "name": "saved-history",
+      "path": "/saved?tab=history"
+    },
+    {
+      "name": "uploads",
+      "path": "/uploads"
+    },
+    {
+      "name": "activity",
+      "path": "/activity"
+    },
+    {
+      "name": "recycle-bin",
+      "path": "/recycle-bin"
+    },
+    {
+      "name": "people",
+      "path": "/people"
+    },
+    {
+      "name": "settings",
+      "path": "/settings"
+    },
+    {
+      "name": "settings-preferences",
+      "path": "/settings/preferences"
+    },
+    {
+      "name": "settings-security",
+      "path": "/settings/security"
+    },
+    {
+      "name": "settings-members",
+      "path": "/settings/members"
+    },
+    {
+      "name": "settings-license",
+      "path": "/settings/license"
+    },
+    {
+      "name": "manage",
+      "path": "/manage"
+    },
+    {
+      "name": "help",
+      "path": "/help"
+    },
+    {
+      "name": "activity-exports",
+      "path": "/activity?tab=exports"
+    },
+    {
+      "name": "activity-history",
+      "path": "/activity?tab=history"
+    },
+    {
+      "name": "share-unavailable",
+      "path": "/share?p=1&t=missing.link"
+    },
+    {
+      "name": "share-invalid",
+      "path": "/share"
+    },
+    {
+      "name": "notifications",
+      "path": "/saved",
+      "steps": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Notifications"
+          }
+        }
+      ]
+    },
+    {
+      "name": "manage-users",
+      "path": "/manage?section=users"
+    },
+    {
+      "name": "manage-groups",
+      "path": "/manage?section=groups"
+    },
+    {
+      "name": "manage-permissions",
+      "path": "/manage?section=permissions"
+    },
+    {
+      "name": "manage-metadata",
+      "path": "/manage?section=metadata"
+    },
+    {
+      "name": "manage-formats",
+      "path": "/manage?section=formats"
+    },
+    {
+      "name": "manage-transcode",
+      "path": "/manage?section=transcode"
+    },
+    {
+      "name": "manage-social",
+      "path": "/manage?section=social"
+    },
+    {
+      "name": "manage-shares",
+      "path": "/manage?section=shares"
+    },
+    {
+      "name": "manage-ai",
+      "path": "/manage?section=ai"
+    },
+    {
+      "name": "connect-ai",
+      "path": "/settings/preferences",
+      "viewports": [
+        "1024x768",
+        "1280x800",
+        "1440x900"
+      ],
+      "steps": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Connect AI",
+            "exact": true
+          }
+        },
+        {
+          "wait": 400
+        }
+      ]
+    },
+    {
+      "name": "settings-mfa-setup",
+      "path": "/settings/security",
+      "steps": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Set up authenticator",
+            "exact": true
+          }
+        },
+        {
+          "waitFor": {
+            "text": "Setup key"
+          }
+        },
+        {
+          "wait": 300
+        }
+      ]
+    },
+    {
+      "name": "timeline-images",
+      "path": "/timeline?type=image"
+    },
+    {
+      "name": "contact-sheet",
+      "path": "/contact-sheet"
+    },
+    {
+      "name": "contact-sheet-folder",
+      "path": "/contact-sheet?bin=11"
+    },
+    {
+      "name": "people-identify",
+      "path": "/people?view=identify"
+    },
+    {
+      "name": "people-analyse",
+      "path": "/people?view=analyse"
+    },
+    {
+      "name": "people-person",
+      "path": "/people?id=1"
+    },
+    {
+      "name": "people-merge",
+      "path": "/people?id=1",
+      "steps": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Same person as",
+            "exact": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset-image",
+      "path": "/asset?id=1120"
+    },
+    {
+      "name": "asset-audio",
+      "path": "/asset?id=1190"
+    },
+    {
+      "name": "asset-document",
+      "path": "/asset?id=1202"
+    },
+    {
+      "name": "asset-tab-markers",
+      "path": "/asset?id=1110&tab=markers"
+    },
+    {
+      "name": "asset-tab-info",
+      "path": "/asset?id=1110&tab=info"
+    },
+    {
+      "name": "asset-tab-metadata",
+      "path": "/asset?id=1110&tab=metadata"
+    },
+    {
+      "name": "asset-tab-transcript",
+      "path": "/asset?id=1110&tab=transcript"
+    },
+    {
+      "name": "asset-tab-people",
+      "path": "/asset?id=1110&tab=people"
+    },
+    {
+      "name": "asset-tab-text",
+      "path": "/asset?id=1110&tab=text"
+    },
+    {
+      "name": "asset-tab-collection",
+      "path": "/asset?id=1110&tab=collection"
+    },
+    {
+      "name": "asset-tab-versions",
+      "path": "/asset?id=1110&tab=versions"
+    },
+    {
+      "name": "asset-image-people",
+      "path": "/asset?id=1120&tab=people"
+    },
+    {
+      "name": "asset-image-ocr",
+      "path": "/asset?id=1120&tab=text"
+    },
+    {
+      "name": "ask-work",
+      "path": "/ask?mode=work"
+    },
+    {
+      "name": "ask-answer",
+      "path": "/ask",
+      "steps": [
+        {
+          "fill": {
+            "label": "Describe what you are looking for"
+          },
+          "value": "goal"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "wait": 4000
+        }
+      ]
+    }
   ]
 }

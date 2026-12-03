@@ -9,7 +9,7 @@ import 'package:media_kit_video/media_kit_video.dart';
 import '../../domain/services/media_player.dart';
 
 /// [MediaPlayer] backed by media_kit (libmpv): hardware decoding on every desktop OS.
-class MediaKitPlayer implements MediaPlayer {
+class MediaKitPlayer implements MediaPlayer, VideoSizeSource {
   MediaKitPlayer() : _player = Player(configuration: const PlayerConfiguration(bufferSize: 64 * 1024 * 1024)) {
     _controller = VideoController(_player);
     final native = _player.platform;
@@ -39,10 +39,20 @@ class MediaKitPlayer implements MediaPlayer {
         if (!_tracks.isClosed) _tracks.add(tracks);
       }),
       _player.stream.audioParams.listen((p) => _channels = p.channelCount ?? _channels),
+      _player.stream.width.listen((_) => _readSize()),
+      _player.stream.height.listen((_) => _readSize()),
     ];
   }
 
   final Player _player;
+
+  @override
+  final ValueNotifier<Size?> videoSize = ValueNotifier(null);
+
+  void _readSize() {
+    final w = _player.state.width, h = _player.state.height;
+    videoSize.value = w != null && h != null && w > 0 && h > 0 ? Size(w.toDouble(), h.toDouble()) : null;
+  }
   late final VideoController _controller;
   late final List<StreamSubscription<Object?>> _subs;
   final _levels = StreamController<AudioLevels>.broadcast();
@@ -192,5 +202,6 @@ class MediaKitPlayer implements MediaPlayer {
     await _levels.close();
     await _tracks.close();
     await _player.dispose();
+    videoSize.dispose();
   }
 }

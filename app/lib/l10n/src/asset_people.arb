@@ -1,0 +1,174 @@
+{
+  "assetPeopleFindingFaces": "Finding faces",
+  "assetPeopleProgressHere": "Progress shows here. You can keep working meanwhile.",
+  "assetPeopleCouldNotStart": "Could not start finding faces",
+  "assetPeopleCouldNotRetry": "Could not retry",
+  "assetPeopleNothingToAnalyse": "Nothing to analyse",
+  "assetPeopleNoMediaFile": "This asset has no media file.",
+  "assetPeopleWhat": "the people in this clip",
+  "assetPeopleFindWho": "Find who is in this clip",
+  "assetPeopleFindWhoBody": "Faces are found once. Name someone and they are found in every clip they appear in.",
+  "assetPeopleFindPeople": "Find people",
+  "assetPeopleEditorCanStart": "Someone who can edit this asset can start it.",
+  "assetPeopleNoFaces": "No faces found in this clip",
+  "assetPeopleNoFacesBody": "Nobody was recognisable on screen.",
+  "assetPeopleRenamePerson": "Rename person",
+  "assetPeopleRenameBody": "The name changes everywhere this person appears.",
+  "assetPeopleCouldNotSaveName": "Could not save the name",
+  "assetPeopleYesThem": "Yes, this is them",
+  "assetPeopleConfirmed": "Confirmed",
+  "assetPeopleCouldNotConfirm": "Could not confirm",
+  "assetPeopleNotThem": "Not this person",
+  "assetPeopleSeparated": "Separated",
+  "assetPeopleSeparatedBody": "The faces are back among the faces to name.",
+  "assetPeopleCouldNotChangePerson": "Could not change the person",
+  "assetPeopleUseAsPicture": "Use this face as their picture",
+  "assetPeoplePictureChanged": "Picture changed",
+  "assetPeopleCouldNotChangePicture": "Could not change the picture",
+  "assetPeopleEverywhere": "Everywhere they appear",
+  "assetPeopleFindClips": "Find clips with this person",
+  "assetPeopleSimilarAdded": "{n, plural, =1{1 similar face added} other{{n} similar faces added}}",
+  "@assetPeopleSimilarAdded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleNoMoreLike": "No more faces like these in this clip",
+  "assetPeopleNameFaces": "{n, plural, =1{Name this face} other{Name these {n} faces}}",
+  "@assetPeopleNameFaces": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleSelectLike": "Select faces like this one",
+  "assetPeopleCopyTimecode": "Copy the timecode",
+  "assetPeopleTimecodeCopied": "Timecode copied",
+  "assetPeopleCount": "{n, plural, =1{1 person} other{{n} people}}",
+  "@assetPeopleCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleSomeToName": "some to name",
+  "assetPeopleNotIdentified": "Not identified yet",
+  "assetPeopleFaces": "{n, plural, =1{1 face} other{{n} faces}}",
+  "@assetPeopleFaces": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleSimilarHint": "Also pick the faces that look like the picked ones",
+  "assetPeoplePickFirst": "Pick a face first",
+  "assetPeopleSelectSimilar": "Select similar",
+  "assetPeopleClickHint": "Click faces to pick them, then say who it is. Right-click for more.",
+  "assetPeopleTapHint": "Tap faces to pick them, then say who it is. Touch and hold for more.",
+  "assetPeopleFacesNotIdentified": "Faces not identified yet",
+  "assetPeopleSelected": "{n, plural, =1{1 face selected} other{{n} faces selected}}",
+  "@assetPeopleSelected": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleWhoIsThis": "Who is this?",
+  "assetPeoplePlayFirst": "Play from their first appearance",
+  "assetPeopleAppearances": "{n, plural, =1{1 appearance} other{{n} appearances}}",
+  "@assetPeopleAppearances": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleMoreFor": "More for {name}",
+  "@assetPeopleMoreFor": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "assetPeoplePrevious": "Previous appearance",
+  "assetPeopleNext": "Next appearance",
+  "assetPeopleAppearancesLabel": "Appearances",
+  "assetPeoplePlayFrom": "Play from {tc}",
+  "@assetPeoplePlayFrom": {
+    "placeholders": {
+      "tc": {}
+    }
+  },
+  "assetPeopleAtMost": "At most {n} faces at a time",
+  "@assetPeopleAtMost": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleFaceAt": "Face in {media} at {tc}",
+  "@assetPeopleFaceAt": {
+    "placeholders": {
+      "media": {},
+      "tc": {}
+    }
+  },
+  "assetPeopleAClip": "a clip",
+  "assetPeopleNamed": "Named {name}",
+  "@assetPeopleNamed": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "assetPeopleShownEverywhere": "Shown everywhere they appear.",
+  "assetPeopleSaveName": "Save name",
+  "assetPeopleSamePersonAs": "Same person as",
+  "assetPeopleMedia": "{n} media",
+  "@assetPeopleMedia": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleNameThem": "Name them “{name}”",
+  "@assetPeopleNameThem": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "assetPeopleNewPerson": "New person “{name}”",
+  "@assetPeopleNewPerson": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "assetPeopleFinding": "Finding faces… {p}%",
+  "@assetPeopleFinding": {
+    "placeholders": {
+      "p": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleWaiting": "Waiting to find faces…",
+  "assetPeopleProgressLabel": "Face analysis progress",
+  "assetPeopleDidNotFinish": "Finding faces did not finish.",
+  "assetPeopleUnknown": "Unknown",
+  "assetPeopleShowInPeople": "Show in People",
+  "assetPeopleFacesOverlay": "Faces",
+  "assetPeopleErrAlreadyAssigned": "Some of these faces are already on another person. Take them off there first (Not this person), or merge the two people.",
+  "assetPeopleErrRejectionConflict": "Someone said earlier that some of these faces are not this person. Assign them one by one to override that.",
+  "assetPeopleErrAlreadyCompleted": "This media was already analysed.",
+  "assetPeopleErrJobExists": "This media is already being analysed.",
+  "assetPeopleErrNotFailed": "Only a failed analysis can be retried.",
+  "assetPeopleErrQueue": "Analysis is not available right now. Try again later.",
+  "assetPeopleErrDisabled": "Face recognition is off for this project.",
+  "assetPeopleOnScreen": "People on screen"
+}

@@ -21,7 +21,10 @@ enum ColorLabel {
   final Color dark;
   final Color light;
 
-  Color of(BuildContext context) => context.mam.isDark ? dark : light;
+  /// The colours chosen in Settings → Preferences → Colours (null: the default).
+  static Color? Function(BuildContext context, ColorLabel label)? override;
+
+  Color of(BuildContext context) => override?.call(context, this) ?? (context.mam.isDark ? dark : light);
 
   String label(BuildContext context) {
     final l10n = context.l10n;

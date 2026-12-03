@@ -35,8 +35,9 @@ class CloudSettings extends ConsumerWidget {
       title: l10n.cloudServerTitle,
       description: Uri.tryParse(server)?.host ?? server,
       keywords: const ['server', 'address', 'url', 'cloud'],
-      control: Row(
-        mainAxisSize: MainAxisSize.min,
+      // Wraps under itself in narrow windows (phones) rather than overflowing.
+      control: Wrap(
+        alignment: WrapAlignment.end,
         children: [
           TextButton(onPressed: () => unawaited(showCloudDiagnostics(context)), child: Text(l10n.cloudCheckConnection)),
           TextButton(onPressed: () => unawaited(editCloudServer(context, ref)), child: Text(l10n.change)),

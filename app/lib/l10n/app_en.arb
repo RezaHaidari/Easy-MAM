@@ -5831,6 +5831,1129 @@
   "pgSaveSearch": "Save search",
   "pgNoRecent": "No recent searches",
   "pgThumbnail": "Thumbnail",
+  "askGuidePeople": "People",
+  "askGuideSaid": "What is said",
+  "askGuideText": "Text in the picture",
+  "askGuideLooks": "How it looks",
+  "askGuideTags": "Tags",
+  "askGuideMarkers": "Markers",
+  "askGuideTrims": "Trims",
+  "askGuideCut": "Cut and export",
+  "askGuidePictures": "Pictures",
+  "askGuideFolders": "Folders",
+  "askGuideNames": "Names and fields",
+  "askGuideLabels": "Labels and bookmarks",
+  "askGuideLists": "Lists and sheets",
+  "askGuideIdeas": "Summaries and ideas",
+  "askGuideTranslate": "Translate",
+  "askGuideRatings": "Ratings and more",
+  "askWhatWorkCanDo": "What Work can do",
+  "askWhatFindCanDo": "What Find can do",
+  "askGuideWorkIntro": "Say what to do. Actions work on the picked results, the open one, or the last answer; you see what will change before it runs, and most changes can be undone. Summaries and ideas come from what is said and written in the clips.",
+  "askGuideFindIntro": "Describe what you are looking for: who, what is said or written, how it looks, the format. To act on the results, switch to Work.",
+  "askStartTagLabel": "Tag what you find",
+  "askStartTagText": "Find interviews from last week and tag them |",
+  "askStartCutLabel": "Cut the moments something is said",
+  "askStartCutText": "Find interviews about the election and cut where they say |",
+  "askStartMoveLabel": "Move files to a folder",
+  "askStartMoveText": "Move today's uploads to |",
+  "askStartSummaryLabel": "Summarise a clip",
+  "askStartSummaryText": "Find interviews about climate and summarise them|",
+  "askStartPerson": "{name} in an HD 16:9 video",
+  "@askStartPerson": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "askStartSmiling": "Someone smiling, close-up",
+  "askStartDrone": "Drone shots at sunset in 4K",
+  "askStartElection": "Interviews that mention the election",
+  "askStartBreaking": "Photos with text “breaking news”",
+  "askExamples": "Examples",
+  "askTopics": "Topics",
+  "askShowTopics": "Show topics",
+  "askHideTopics": "Hide topics",
+  "askNewTopic": "New topic",
+  "askNewTopicAlready": "This is a new topic already",
+  "askNoTopicsYet": "No topics yet",
+  "askNoTopicMentions": "No topic mentions that.",
+  "askSearchTopics": "Search topics",
+  "askDeleteTopic": "Delete topic {name}",
+  "@askDeleteTopic": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "askInTheLibraryN": "in the library · {n}",
+  "@askInTheLibraryN": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "askInTheLibrary": "in the library",
+  "askRecent": "recent",
+  "askOnTheseClips": "on these clips",
+  "askYourSearch": "your search",
+  "askInTheClip": "in the clip",
+  "askNMedia": "{n} media",
+  "@askNMedia": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "askTags": "Tags",
+  "askSuggestedNames": "Suggested names",
+  "askPeople": "People",
+  "askNames": "Names",
+  "askSearchWithMedia": "Search with a photo, video or sound",
+  "askUseContext": "Use context",
+  "askUseContextHint": "Follow-ups refine the answer before them",
+  "askVoiceLanguage": "Voice language",
+  "askAuto": "Auto",
+  "askAdd": "Add",
+  "askContextOff": "Context off",
+  "askContextOffHint": "Every message is a search of its own. Click to let follow-ups refine the answer before them.",
+  "askSpeakNowWork": "Speak now. It sends when you pause.",
+  "askSpeakNowFind": "Speak now. It searches when you pause.",
+  "askStartingMicrophone": "Starting the microphone…",
+  "askWorkPlaceholderN": "What should we do with these {n}? e.g. “tag them archive”",
+  "@askWorkPlaceholderN": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "askWorkPlaceholder": "Say what to do, e.g. “find interviews from last week and tag them archive”",
+  "askRefinePlaceholder": "Refine it, or ask something new, e.g. “only 4K”",
+  "askFindPlaceholder": "Describe what you are looking for, e.g. someone smiling in a 60 fps video",
+  "askListeningWork": "Listening in {language}. It sends when you pause, and waits for you to run it. Esc cancels.",
+  "@askListeningWork": {
+    "placeholders": {
+      "language": {}
+    }
+  },
+  "askListeningFind": "Listening in {language}. It searches when you pause. Esc cancels.",
+  "@askListeningFind": {
+    "placeholders": {
+      "language": {}
+    }
+  },
+  "askSayWhatToDo": "Say what to do",
+  "askDescribeWhat": "Describe what you are looking for",
+  "askVoiceLanguageIs": "Voice language: {language}",
+  "@askVoiceLanguageIs": {
+    "placeholders": {
+      "language": {}
+    }
+  },
+  "askCancelVoice": "Cancel voice search",
+  "askCancelEsc": "Cancel (Esc)",
+  "askSearchNow": "Search now",
+  "askSearchByVoice": "Search by voice",
+  "askVoiceUnavailable": "Voice search needs on-device speech recognition, which this device does not have",
+  "askVoiceNeedsModel": "Voice search needs the on-device speech model. Set it up in Settings.",
+  "askSend": "Send",
+  "askWhyItMatched": "Why it matched",
+  "askUnselect": "Unselect",
+  "askSelect": "Select",
+  "askPlayFrom": "Play from {time}",
+  "@askPlayFrom": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "askShowFewer": "Show fewer",
+  "askShowAllN": "Show all {n}",
+  "@askShowAllN": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "askOpenMediaResults": "Open media search results",
+  "askSameFootage": "Same footage",
+  "askLooksLikeYourFile": "Looks like your file",
+  "askMatch": "Match",
+  "askMatchesYourFilters": "Matches your filters: {list}.",
+  "@askMatchesYourFilters": {
+    "placeholders": {
+      "list": {}
+    }
+  },
+  "askMetadata": "Metadata",
+  "askTrims": "Trims",
+  "askOpenAt": "Open at {time}",
+  "@askOpenAt": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "askOpen": "Open",
+  "askDownload": "Download",
+  "askShare": "Share",
+  "askShareNotYet": "This upload is still being checked and cannot be shared yet",
+  "askCloseEsc": "Close (Esc)",
+  "askClose": "Close",
+  "askContainsFootage": "Contains footage from {file} ({n}% match)",
+  "@askContainsFootage": {
+    "placeholders": {
+      "file": {},
+      "n": {}
+    }
+  },
+  "askStrengthFor": "{strength} for {file}",
+  "@askStrengthFor": {
+    "placeholders": {
+      "strength": {},
+      "file": {}
+    }
+  },
+  "askStrengthForWords": "{strength} for “{what}”",
+  "@askStrengthForWords": {
+    "placeholders": {
+      "strength": {},
+      "what": {}
+    }
+  },
+  "askEvidencePeople": "People",
+  "askEvidenceVisual": "Visual match",
+  "askEvidenceTranscript": "Transcript",
+  "askEvidenceOcr": "Text in picture",
+  "askEvidenceTitle": "Title",
+  "askEvidenceDescription": "Description",
+  "askEvidenceTags": "Tags",
+  "askEvidenceMarkers": "Markers",
+  "askStrongMatch": "Strong match",
+  "askGoodMatch": "Good match",
+  "askPossibleMatch": "Possible match",
+  "askUnderstoodAs": "Understood as",
+  "askRemoveWhat": "Remove {what}",
+  "@askRemoveWhat": {
+    "placeholders": {
+      "what": {}
+    }
+  },
+  "askUploading": "Uploading",
+  "askFindingMatches": "Finding matches",
+  "askAttachAgainHint": "Files are not kept after the app restarts. Attach {name} again to search with it.",
+  "@askAttachAgainHint": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "askAttachAgain": "Attach again",
+  "askEditPreview": "Preview of the edit",
+  "askHoldOriginal": "Hold to see the original",
+  "askOriginal": "Original",
+  "askTheOriginal": "The original",
+  "askEditPreviewNote": "A preview: the copy is saved next to the original when you run it. The original is not changed.",
+  "askCannotSearchFile": "This file cannot be searched.",
+  "askDropToSearch": "Drop to search with this file",
+  "askDropHint": "It searches at once for the same footage and look-alikes.",
+  "aiNotSetUp": "On-device AI is not set up on this device. You can set it up in Settings → Preferences.",
+  "aiUnavailableWhat": "{what} is not available on this device.",
+  "@aiUnavailableWhat": {
+    "description": "A capability (Translation, Summaries …) cannot run here",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "aiWhatTranslation": "Translation",
+  "aiWhatDetection": "Language detection",
+  "aiWhatSummaries": "Summaries",
+  "aiWhatModel": "The on-device language model",
+  "aiCouldNotFinish": "On-device AI could not finish",
+  "aiOpenSettings": "Settings",
+  "aiMarkTip": "Made on this device by on-device AI. Check it before you use it.",
+  "aiMarkLabel": "Made by on-device AI",
+  "aiThisDevice": "{lang} (this device)",
+  "@aiThisDevice": {
+    "description": "The device's own language in a language picker",
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      }
+    }
+  },
+  "aiAboutClip": "About this clip",
+  "aiPlayFrom": "Play from {time}",
+  "@aiPlayFrom": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "aiWriteShortSummary": "Write a short summary",
+  "aiCouldNotSummarize": "Could not summarize",
+  "aiCouldNotSuggestTags": "Could not suggest tags",
+  "aiCouldNotAddTag": "Could not add “{tag}”",
+  "@aiCouldNotAddTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "aiAddingTags": "Adding tags",
+  "aiTagsAdded": "{count, plural, =1{1 tag added} other{{count} tags added}}",
+  "@aiTagsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiUndo": "Undo",
+  "aiSuggestTags": "Suggest tags from the clip",
+  "aiSuggested": "Suggested",
+  "aiTopicsTip": "Topics from on-device AI",
+  "aiMore": "More",
+  "aiAddAll": "Add all",
+  "aiCloseSuggestions": "Close the suggestions",
+  "aiNothingNew": "Nothing new to suggest: the clip's main names and topics are already tagged.",
+  "aiCouldNotDescribe": "Could not write a description",
+  "aiSuggestAnotherDescription": "Suggest another description",
+  "aiSuggestDescription": "Suggest a description",
+  "aiWriting": "Writing…",
+  "aiWrittenNote": "Written by on-device AI from what the clip says. Check it before saving.",
+  "aiKeyLinesNote": "The clip's key lines, in its own words.",
+  "aiRewriteAsProse": "Rewrite as prose",
+  "aiDiscard": "Discard",
+  "aiAddToIt": "Add to it",
+  "aiReplace": "Replace",
+  "aiUse": "Use",
+  "aiCouldNotSuggestTitle": "Could not suggest a title",
+  "aiSuggestTitle": "Suggest a title",
+  "aiBetterTitles": "Better titles",
+  "aiClose": "Close",
+  "aiCouldNotTranslate": "Could not translate",
+  "aiShowTheOriginal": "Show the original",
+  "aiTranslateInto": "Translate into {lang}",
+  "@aiTranslateInto": {
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      }
+    }
+  },
+  "aiTranslate": "Translate",
+  "aiHideSummary": "Hide the summary",
+  "aiSummarize": "Summarize",
+  "aiSummarizing": "Summarizing…",
+  "aiCopySummary": "Copy the summary",
+  "aiCopied": "Copied",
+  "aiTranslatingProgress": "Translating into {lang}… {done} of {total}",
+  "@aiTranslatingProgress": {
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "aiTranslatedInto": "Translated into {lang}",
+  "@aiTranslatedInto": {
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      }
+    }
+  },
+  "aiShowOriginal": "Show original",
+  "aiCardTitle": "On-device AI",
+  "aiPrivacy": "Runs on this device with its own AI models. Text never leaves it, and it works offline once downloaded.",
+  "aiUseOnDevice": "Use on-device AI",
+  "aiUnsupported": "Not available on this device.",
+  "aiTranslateIntoLabel": "Translate into",
+  "aiTranslateIntoHint": "Summaries and answers to requests in other languages are written in this language.",
+  "aiAbilityTranslate": "Translate",
+  "aiAbilityTranslateHint": "Lets Find understand requests in other languages and answer in them.",
+  "aiAbilityDetect": "Detect language",
+  "aiAbilityDetectHint": "Knows which language a text or a request is in, so translation is offered only when it helps.",
+  "aiAbilityModel": "Language model",
+  "aiAbilityModelHint": "Writes summaries as prose, better chapter titles, tags and titles, and reads chatty Find requests. Key moments, chapters, tags and descriptions work without it.",
+  "aiReady": "Ready",
+  "aiDownload": "Download",
+  "aiDownloadingPct": "Downloading {pct}%",
+  "@aiDownloadingPct": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "aiWaitingForDownload": "Waiting for the download",
+  "aiNotAvailableHere": "Not available here",
+  "assetRated": "Rated “{name}” {n} of 5",
+  "@assetRated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetRatingCleared": "Rating cleared from “{name}”",
+  "@assetRatingCleared": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assetRatingNotSaved": "Could not save the rating",
+  "assetUndo": "Undo",
+  "assetEdit": "Edit",
+  "assetFindSimilar": "Find similar media",
+  "assetNoFingerprint": "No fingerprint yet",
+  "assetStateMediaError": "Media error",
+  "assetStateArchived": "Archived",
+  "assetNoAssetSelected": "No asset selected",
+  "assetOpening": "Opening asset…",
+  "assetNotShareableYet": "This upload is still being checked and cannot be shared yet",
+  "assetLinkCopied": "Link copied",
+  "assetTabTranscript": "Transcript",
+  "assetTabPeople": "People",
+  "assetTabOcr": "OCR",
+  "assetLanePeople": "People",
+  "assetLaneSpeech": "Speech",
+  "assetLaneOcr": "OCR",
+  "assetUnknownPerson": "Unknown person",
+  "assetShowInPeople": "Show in People",
+  "assetEverywhereTheyAppear": "Everywhere they appear",
+  "assetTrimsFromAppearances": "Make trims from all appearances",
+  "assetShowInTranscript": "Show in the transcript",
+  "assetCopyText": "Copy the text",
+  "assetTrimOfLine": "Make a trim of this line",
+  "assetTrimsWhereTextShows": "Make trims wherever this text shows",
+  "assetOverlayText": "Text (OCR)",
+  "assetOverlayTranscript": "Transcript captions",
+  "assetPlayFromHere": "Play from here",
+  "assetAddMarkerHere": "Add marker here",
+  "assetClearInOut": "Clear in and out",
+  "assetTrimInToOut": "Make a trim from in to out",
+  "assetCopyTimecode": "Copy timecode",
+  "assetZoomOut": "Zoom out",
+  "assetZoomIn": "Zoom in",
+  "assetActualPixels": "Actual pixels",
+  "assetFit": "Fit",
+  "assetCannotPreview": "This file type cannot be previewed in the browser.",
+  "assetCannotPreviewApp": "This file type cannot be previewed here.",
+  "assetFileUnreadable": "The file could not be read.",
+  "assetQuickLook": "Quick Look",
+  "assetImageEditorSoon": "The image editor is not available yet.",
+  "assetOverlayFaces": "Faces",
+  "assetThisAsset": "this asset",
+  "assetPreviewUnavailable": "The preview is currently unavailable.",
+  "ocrTab": "OCR",
+  "ocrAlreadyHasJob": "This file already has a text-reading job. It is shown here.",
+  "ocrNoAccess": "You cannot read the text of this file. Ask the project owner about the license or your access.",
+  "ocrStarted": "Reading the text",
+  "ocrStartedBody": "Progress shows here. You can keep working meanwhile.",
+  "ocrAlreadyBeingRead": "Already being read",
+  "ocrCouldNotStart": "Could not start reading the text",
+  "ocrTryingAgain": "Trying again",
+  "ocrCouldNotRetry": "Could not retry",
+  "ocrMarkerAdded": "Marker added at {tc}",
+  "@ocrMarkerAdded": {
+    "placeholders": {
+      "tc": {
+        "type": "String"
+      }
+    }
+  },
+  "ocrCouldNotAddMarker": "Could not add the marker",
+  "ocrDescriptionUpdated": "Description updated",
+  "ocrCouldNotUpdateDescription": "Could not update the description",
+  "ocrNothingToRead": "Nothing to read",
+  "ocrNoMediaFile": "This asset has no media file.",
+  "ocrNotAvailableToYou": "The text of this file is not available to you",
+  "ocrWhat": "the text in the picture",
+  "ocrLoading": "Loading the text…",
+  "ocrNoTextFound": "No text found",
+  "ocrNothingReadable": "Nothing readable was found in the picture.",
+  "ocrNotAnalysed": "This file has not been analysed yet",
+  "ocrNotAnalysedBody": "Read the text that appears in the picture, such as names, headlines, signs and scoreboards, and find footage by it.",
+  "ocrReadTheText": "Read the text",
+  "ocrColSure": "Sure",
+  "ocrColSeen": "Seen",
+  "ocrPieces": "{count, plural, =1{1 piece of text} other{{count} pieces of text}}",
+  "@ocrPieces": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ocrCopyAllTip": "Copy all the text",
+  "ocrUseAsInOut": "Use as in / out",
+  "ocrAddAsMarker": "Add as marker",
+  "ocrUseAsDescription": "Use as description",
+  "ocrFindElsewhere": "Find elsewhere",
+  "ocrFindClips": "Find clips showing this text",
+  "ocrReadingProgress": "Reading the text… {percent}%",
+  "@ocrReadingProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "ocrReadSoon": "The text will be read soon…",
+  "ocrProgressLabel": "Text reading progress",
+  "ocrDisabled": "Reading the text is switched off for this file's job. It starts when someone turns it on under Activity.",
+  "ocrFailed": "Reading the text failed.",
+  "ocrCanceled": "Reading the text was canceled.",
+  "assetPanelOutAfterIn": "The out point must be after the in point",
+  "assetPanelCouldNotSave": "Could not save",
+  "assetPanelRenamedTo": "Renamed to “{name}”",
+  "@assetPanelRenamedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelDeletedNamed": "Deleted “{name}”",
+  "@assetPanelDeletedNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelDeleteNMarkers": "Delete {n} markers?",
+  "@assetPanelDeleteNMarkers": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPanelDeleteNMarkersLabel": "Delete {n} markers",
+  "@assetPanelDeleteNMarkersLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPanelNDeleted": "{n} deleted",
+  "@assetPanelNDeleted": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPanelNNotDeleted": "{n} of {total} were not deleted",
+  "@assetPanelNNotDeleted": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPanelNoMetadataFields": "No metadata fields",
+  "assetPanelNoMetadataFieldsBody": "An administrator can add metadata groups to this project.",
+  "assetPanelTheMetadata": "the metadata",
+  "assetPanelCouldNotSaveMetadata": "Could not save metadata",
+  "assetPanelChangesStillHere": "Your changes are still here. {reason}",
+  "@assetPanelChangesStillHere": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelNothingToAdd": "Nothing to add",
+  "assetPanelTagRule": "Tags need at least 2 characters and can't repeat an existing tag.",
+  "assetPanelAddTagsHint": "Add tags, separated by commas",
+  "assetPanelNewTags": "New tags",
+  "assetPanelTagTooShort": "Tags need at least 2 characters",
+  "assetPanelSaveTag": "Save tag",
+  "assetPanelShowAllWithTag": "Show all with this tag",
+  "assetPanelCouldNotAddTag": "Could not add “{tag}”",
+  "@assetPanelCouldNotAddTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelSkippedTags": "Skipped {tags}",
+  "@assetPanelSkippedTags": {
+    "placeholders": {
+      "tags": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelTagChanged": "Tag changed to “{to}”",
+  "@assetPanelTagChanged": {
+    "placeholders": {
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelTagMerged": "“{from}” merged into “{to}”",
+  "@assetPanelTagMerged": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelCouldNotChangeTag": "Could not change “{tag}”",
+  "@assetPanelCouldNotChangeTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelCouldNotRemoveTag": "Could not remove “{tag}”",
+  "@assetPanelCouldNotRemoveTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelEditTag": "Edit tag {tag}",
+  "@assetPanelEditTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelRemoveTag": "Remove tag {tag}",
+  "@assetPanelRemoveTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelNewNameForTag": "New name for tag {tag}",
+  "@assetPanelNewNameForTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelTheCaptions": "the captions",
+  "assetPanelNoCaptions": "No captions yet",
+  "assetPanelNoCaptionsBody": "Add a Closed Caption or subtitle file above to read its lines here, in sync with the video.",
+  "assetPanelPlayThisLine": "Play this line",
+  "assetPanelCaptionTrack": "Caption track",
+  "assetPanelTrackN": "Track {id}",
+  "@assetPanelTrackN": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelNLines": "{n} lines",
+  "@assetPanelNLines": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPanelTheCollection": "the collection",
+  "assetPanelLanguage": "Language",
+  "assetPanelRelation": "Relation",
+  "assetPanelPartOfAsset": "Part of asset",
+  "assetPanelRelated": "Related",
+  "assetPanelPart": "Part",
+  "assetPanelConvertToSubtitle": "Convert to subtitle",
+  "assetPanelMakeClosedCaption": "Make this the Closed Caption",
+  "assetPanelCouldNotConvert": "Could not convert",
+  "assetPanelNowSubtitle": "“{name}” is now a subtitle",
+  "@assetPanelNowSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelNowClosedCaption": "“{name}” is now the Closed Caption",
+  "@assetPanelNowClosedCaption": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelCollectionProperties": "Collection properties",
+  "assetPanelRemoveFromCollection": "Remove from collection",
+  "assetPanelRemoveFromCollectionTitle": "Remove “{name}” from the collection?",
+  "@assetPanelRemoveFromCollectionTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPanelToRecycleBin": "The files move to the recycle bin.",
+  "assetPanelRemovedFromCollection": "Removed from the collection",
+  "assetPanelCouldNotRemove": "Could not remove",
+  "assetPanelNoLinkedFiles": "No linked files",
+  "assetPanelNoLinkedFilesEdit": "Add a Closed Caption or other files to this asset's collection.",
+  "assetPanelNoLinkedFilesView": "Caption files and other files attached to this asset are listed here.",
+  "assetPanelRelatedToAsset": "Related to the asset",
+  "assetPanelPartOfTheAsset": "Part of the asset",
+  "assetPanelPartNumber": "Part number",
+  "assetPanelPartNumberHint": "Order of parts when the asset is split across files.",
+  "assetPanelLanguageHint": "ISO code, e.g. en, fa, tr.",
+  "assetPanelDownloadFailed": "Download failed",
+  "assetPanelClosedCaptionExists": "This collection already has a Closed Caption. Convert it to a subtitle before adding another.",
+  "assetPanelTheVersions": "the versions",
+  "assetPanelOpenThisVersion": "Open this version",
+  "assetPanelOnlyOneVersion": "Only one version",
+  "assetPanelOnlyOneVersionBody": "Re-uploading a file over this asset creates a new version.",
+  "assetPanelQc": "QC",
+  "assetPanelStreams": "Streams",
+  "assetPanelNoStreamDetails": "No stream details yet. They appear once the file has been analysed.",
+  "assetPanelStream": "Stream",
+  "assetPeopleFindingFaces": "Finding faces",
+  "assetPeopleProgressHere": "Progress shows here. You can keep working meanwhile.",
+  "assetPeopleCouldNotStart": "Could not start finding faces",
+  "assetPeopleCouldNotRetry": "Could not retry",
+  "assetPeopleNothingToAnalyse": "Nothing to analyse",
+  "assetPeopleNoMediaFile": "This asset has no media file.",
+  "assetPeopleWhat": "the people in this clip",
+  "assetPeopleFindWho": "Find who is in this clip",
+  "assetPeopleFindWhoBody": "Faces are found once. Name someone and they are found in every clip they appear in.",
+  "assetPeopleFindPeople": "Find people",
+  "assetPeopleEditorCanStart": "Someone who can edit this asset can start it.",
+  "assetPeopleNoFaces": "No faces found in this clip",
+  "assetPeopleNoFacesBody": "Nobody was recognisable on screen.",
+  "assetPeopleRenamePerson": "Rename person",
+  "assetPeopleRenameBody": "The name changes everywhere this person appears.",
+  "assetPeopleCouldNotSaveName": "Could not save the name",
+  "assetPeopleYesThem": "Yes, this is them",
+  "assetPeopleConfirmed": "Confirmed",
+  "assetPeopleCouldNotConfirm": "Could not confirm",
+  "assetPeopleNotThem": "Not this person",
+  "assetPeopleSeparated": "Separated",
+  "assetPeopleSeparatedBody": "The faces are back among the faces to name.",
+  "assetPeopleCouldNotChangePerson": "Could not change the person",
+  "assetPeopleUseAsPicture": "Use this face as their picture",
+  "assetPeoplePictureChanged": "Picture changed",
+  "assetPeopleCouldNotChangePicture": "Could not change the picture",
+  "assetPeopleEverywhere": "Everywhere they appear",
+  "assetPeopleFindClips": "Find clips with this person",
+  "assetPeopleSimilarAdded": "{n, plural, =1{1 similar face added} other{{n} similar faces added}}",
+  "@assetPeopleSimilarAdded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleNoMoreLike": "No more faces like these in this clip",
+  "assetPeopleNameFaces": "{n, plural, =1{Name this face} other{Name these {n} faces}}",
+  "@assetPeopleNameFaces": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleSelectLike": "Select faces like this one",
+  "assetPeopleCopyTimecode": "Copy the timecode",
+  "assetPeopleTimecodeCopied": "Timecode copied",
+  "assetPeopleCount": "{n, plural, =1{1 person} other{{n} people}}",
+  "@assetPeopleCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleSomeToName": "some to name",
+  "assetPeopleNotIdentified": "Not identified yet",
+  "assetPeopleFaces": "{n, plural, =1{1 face} other{{n} faces}}",
+  "@assetPeopleFaces": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleSimilarHint": "Also pick the faces that look like the picked ones",
+  "assetPeoplePickFirst": "Pick a face first",
+  "assetPeopleSelectSimilar": "Select similar",
+  "assetPeopleClickHint": "Click faces to pick them, then say who it is. Right-click for more.",
+  "assetPeopleTapHint": "Tap faces to pick them, then say who it is. Touch and hold for more.",
+  "assetPeopleFacesNotIdentified": "Faces not identified yet",
+  "assetPeopleSelected": "{n, plural, =1{1 face selected} other{{n} faces selected}}",
+  "@assetPeopleSelected": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleWhoIsThis": "Who is this?",
+  "assetPeoplePlayFirst": "Play from their first appearance",
+  "assetPeopleAppearances": "{n, plural, =1{1 appearance} other{{n} appearances}}",
+  "@assetPeopleAppearances": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleMoreFor": "More for {name}",
+  "@assetPeopleMoreFor": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "assetPeoplePrevious": "Previous appearance",
+  "assetPeopleNext": "Next appearance",
+  "assetPeopleAppearancesLabel": "Appearances",
+  "assetPeoplePlayFrom": "Play from {tc}",
+  "@assetPeoplePlayFrom": {
+    "placeholders": {
+      "tc": {}
+    }
+  },
+  "assetPeopleAtMost": "At most {n} faces at a time",
+  "@assetPeopleAtMost": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleFaceAt": "Face in {media} at {tc}",
+  "@assetPeopleFaceAt": {
+    "placeholders": {
+      "media": {},
+      "tc": {}
+    }
+  },
+  "assetPeopleAClip": "a clip",
+  "assetPeopleNamed": "Named {name}",
+  "@assetPeopleNamed": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "assetPeopleShownEverywhere": "Shown everywhere they appear.",
+  "assetPeopleSaveName": "Save name",
+  "assetPeopleSamePersonAs": "Same person as",
+  "assetPeopleMedia": "{n} media",
+  "@assetPeopleMedia": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleNameThem": "Name them “{name}”",
+  "@assetPeopleNameThem": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "assetPeopleNewPerson": "New person “{name}”",
+  "@assetPeopleNewPerson": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "assetPeopleFinding": "Finding faces… {p}%",
+  "@assetPeopleFinding": {
+    "placeholders": {
+      "p": {
+        "type": "int"
+      }
+    }
+  },
+  "assetPeopleWaiting": "Waiting to find faces…",
+  "assetPeopleProgressLabel": "Face analysis progress",
+  "assetPeopleDidNotFinish": "Finding faces did not finish.",
+  "assetPeopleUnknown": "Unknown",
+  "assetPeopleShowInPeople": "Show in People",
+  "assetPeopleFacesOverlay": "Faces",
+  "assetPeopleErrAlreadyAssigned": "Some of these faces are already on another person. Take them off there first (Not this person), or merge the two people.",
+  "assetPeopleErrRejectionConflict": "Someone said earlier that some of these faces are not this person. Assign them one by one to override that.",
+  "assetPeopleErrAlreadyCompleted": "This media was already analysed.",
+  "assetPeopleErrJobExists": "This media is already being analysed.",
+  "assetPeopleErrNotFailed": "Only a failed analysis can be retried.",
+  "assetPeopleErrQueue": "Analysis is not available right now. Try again later.",
+  "assetPeopleErrDisabled": "Face recognition is off for this project.",
+  "assetPeopleOnScreen": "People on screen",
+  "playerOverlays": "Overlays",
+  "playerShowOnPicture": "Show on the picture",
+  "playerMarkOutSaveKey": "Mark out (O): name and save the trim",
+  "playerLogSameFrame": "In and out are on the same frame",
+  "playerLogSameFrameHint": "Move the playhead, then set the out point.",
+  "playerLogTrimNotSaved": "The trim “{name}” was not saved",
+  "@playerLogTrimNotSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playerLogMarkerNotSaved": "The marker “{name}” was not saved",
+  "@playerLogMarkerNotSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playerLogOpenAgain": "Open it again",
+  "playerLogSlow": "Still saving: the server is slow. You can keep working; the bar closes when it is saved.",
+  "playerLogTrimFailed": "The trim was not saved.",
+  "playerLogMarkerFailed": "The marker was not saved.",
+  "playerLogNameKept": "Your name is kept; press Enter to try again.",
+  "playerLogSaveAs": "Save as “{name}”",
+  "@playerLogSaveAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playerLogSaveShare": "Save & share",
+  "playerLogSaveShareTip": "Save the trim, then share it as a clip (saved as a new asset in the background)",
+  "playerLogSaveKey": "Save (Enter)",
+  "playerLogTryAgainKey": "Try again (Enter)",
+  "playerTrimsNothing": "Nothing to trim here",
+  "playerTrimsNoLength": "These appearances have no length on the timeline.",
+  "playerTrimsConfirm": "Make {n} trims of “{name}”?",
+  "@playerTrimsConfirm": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playerTrimsMake": "Make trims",
+  "playerTrimsMadeOne": "Trim made: {name}",
+  "@playerTrimsMadeOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playerTrimsMade": "{n} trims made",
+  "@playerTrimsMade": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playerTrimsWhere": "Find them under Markers; share or export them from there.",
+  "playerTrimsPartial": "Only {n} of {total} trims were made",
+  "@playerTrimsPartial": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "playerTrimsFailed": "Could not make the trims",
+  "timelineResizeTip": "Drag to resize · double-click to fit",
+  "timelineResize": "Resize the timeline",
+  "timelineItemsHere": "{n} items here",
+  "@timelineItemsHere": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "transcriptNoLicenseTitle": "Speech to text is not available in this project",
+  "transcriptNoLicenseBody": "The project's license does not include speech to text. Ask the project owner to add it.",
+  "transcriptNothingTitle": "Nothing to transcribe",
+  "transcriptNoMediaBody": "This asset has no media file.",
+  "transcriptNoMediaFile": "This asset has no media file to transcribe.",
+  "transcriptQueued": "Transcription queued",
+  "transcriptQueuedBody": "Progress shows here and under Jobs.",
+  "transcriptStartFailed": "Could not start the transcription",
+  "transcriptCorrected": "Transcript corrected",
+  "transcriptSaveFailed": "Could not save the correction",
+  "transcriptEditForbidden": "You can no longer edit this transcript: the asset may be locked, or your permissions changed.",
+  "transcriptSegmentGone": "This segment is no longer in the transcript. It has been reloaded.",
+  "transcriptTextRequired": "The text cannot be empty.",
+  "transcriptMarkDescription": "From the transcript",
+  "transcriptMarkerAdded": "Marker added at {tc}",
+  "@transcriptMarkerAdded": {
+    "placeholders": {
+      "tc": {
+        "type": "String"
+      }
+    }
+  },
+  "transcriptTrimAdded": "Trim added: {a} – {b}",
+  "@transcriptTrimAdded": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "transcriptMarkerFailed": "Could not add the marker",
+  "transcriptTrimFailed": "Could not add the trim",
+  "transcriptCopyWhole": "Copy the whole transcript",
+  "transcriptSetInOut": "Set in and out to this segment",
+  "transcriptCorrect": "Correct the text",
+  "transcriptDoubleClick": "Double-click",
+  "transcriptAddMarkerHere": "Add marker here",
+  "transcriptMakeTrimOf": "Make a trim of this segment",
+  "transcriptCopyText": "Copy the text",
+  "transcriptCopyQuote": "Copy as a quote with timecodes",
+  "transcriptFindClips": "Find clips where this is said",
+  "transcriptSrt": "Subtitles (.srt)",
+  "transcriptVtt": "Web captions (.vtt)",
+  "transcriptTxtTimecodes": "Text with timecodes (.txt)",
+  "transcriptTxtPlain": "Plain text (.txt)",
+  "transcriptJson": "Segments and timings (.json)",
+  "transcriptWhat": "the transcript",
+  "transcriptLoading": "Loading the transcript…",
+  "transcriptNoneYet": "No transcript yet",
+  "transcriptNoneYetBody": "Turn what is said into text you can read along with, search across the library, and export as captions.",
+  "transcriptSegments": "{n, plural, =1{{n} segment} other{{n} segments}}",
+  "@transcriptSegments": {
+    "placeholders": {
+      "n": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "transcriptTranscribedOn": "Transcribed {date}",
+  "@transcriptTranscribedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "transcriptLockedHint": "The asset is locked: the transcript cannot be corrected.",
+  "transcriptFollowing": "Following the playhead",
+  "transcriptFollowPlayhead": "Follow the playhead",
+  "transcriptHideOnPicture": "Hide the transcript on the picture",
+  "transcriptShowOnPicture": "Show the transcript on the picture",
+  "transcriptMoreOptions": "More transcript options",
+  "transcriptAgain": "Transcribe again",
+  "transcriptNoMatch": "No match",
+  "transcriptPrevMatch": "Previous match",
+  "transcriptNextMatch": "Next match",
+  "transcriptBackToPlayhead": "Back to the playhead",
+  "transcriptSelectedText": "Selected text",
+  "transcriptInOut": "In / out",
+  "transcriptInOutHint": "Set the in and out points to the selected segments",
+  "transcriptQuote": "Quote",
+  "transcriptRunning": "Transcribing… {p}%",
+  "@transcriptRunning": {
+    "placeholders": {
+      "p": {
+        "type": "int"
+      }
+    }
+  },
+  "transcriptWaiting": "Waiting to transcribe…",
+  "transcriptStaysNote": "The current transcript stays until the new one is ready.",
+  "transcriptProgress": "Transcription progress",
+  "transcriptLastFailed": "The last transcription failed.",
+  "transcriptKept": "The transcript below was kept.",
+  "transcriptCorrectAt": "Correct the text at {tc}",
+  "@transcriptCorrectAt": {
+    "placeholders": {
+      "tc": {
+        "type": "String"
+      }
+    }
+  },
+  "transcriptEditHint": "Enter to save · Esc to cancel",
+  "transcriptReplaceTitle": "Replace the transcript?",
+  "transcriptReplaceBody": "This clip already has a transcript ({n, plural, =1{{n} segment} other{{n} segments}}). If the new transcription succeeds, it replaces the current one, including any corrections. If it fails, the current transcript stays.",
+  "@transcriptReplaceBody": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "transcriptShowOriginalHint": "Show the original",
+  "transcriptTranslateInto": "Translate into {lang}",
+  "@transcriptTranslateInto": {
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      }
+    }
+  },
+  "transcriptTranslate": "Translate",
+  "transcriptHideSummary": "Hide the summary",
+  "transcriptSummarize": "Summarize",
+  "transcriptSummarizing": "Summarizing…",
+  "transcriptCopySummary": "Copy the summary",
+  "transcriptTranslating": "Translating into {lang}… {done} of {total}",
+  "@transcriptTranslating": {
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "transcriptTranslated": "Translated into {lang}",
+  "@transcriptTranslated": {
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      }
+    }
+  },
+  "transcriptShowOriginal": "Show original",
+  "transcriptTranslateFailed": "Could not translate",
+  "transcriptSummarizeFailed": "Could not summarize",
   "browseShortcuts": "Shortcuts",
   "browseBookmarks": "Bookmarks",
   "browseToday": "Today",
@@ -6017,6 +7140,39 @@
     "placeholders": {
       "left": {
         "type": "Object"
+      }
+    }
+  },
+  "browseRemovedFromBookmarks": "Removed from bookmarks",
+  "browseNAssetsBookmarked": "{n} assets bookmarked",
+  "@browseNAssetsBookmarked": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "browseCouldNotRemoveTheBookmark": "Could not remove the bookmark",
+  "browseCouldNotBookmark": "Could not bookmark",
+  "browseNOfTotalWereNotChanged": "{n} of {total} were not changed.",
+  "@browseNOfTotalWereNotChanged": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "searchHideTheFilters": "Hide the filters",
+  "searchFiltersTooltip": "Filters: narrow by date, duration, people, tags and more",
+  "searchActiveFilters": "Active filters",
+  "searchNMoreFilters": "{n} more filters",
+  "@searchNMoreFilters": {
+    "placeholders": {
+      "n": {
+        "type": "int"
       }
     }
   },
@@ -6630,5 +7786,1225 @@
   "ratingNotEditable": "You cannot change the metadata of this asset.",
   "ratingNoField": "This asset has no Rating field.",
   "ratingFieldNotCreated": "The Rating field could not be created.",
-  "ratingGroupNotCreated": "The Review group could not be created."
+  "ratingGroupNotCreated": "The Review group could not be created.",
+  "pgShActionFailed": "Could not complete this action. Check your access, media availability and link settings, then try again.",
+  "pgShUnexpected": "The service returned an unexpected response. Refresh the links to check the result.",
+  "pgShAddPeople": "Add people",
+  "pgShAddPeoplePlaceholder": "Add people by name or email",
+  "pgShAnyoneWithLink": "Anyone with the link",
+  "pgShSelectedPeople": "Selected people",
+  "pgShWhoCanOpen": "Who can open it",
+  "pgShLinkLabel": "Link",
+  "pgShNPeople": "{n} people",
+  "@pgShNPeople": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pgShOnePerson": "1 person",
+  "pgShNoOne": "No one: this link can't be opened",
+  "pgShNoOneFound": "No one found",
+  "pgShSearching": "Searching…",
+  "pgShNoteLabel": "Note",
+  "pgShNoLinksHere": "No links here",
+  "pgShOnlyChosen": "Only the people you choose can open it, after signing in with their Easy MAM account. Playback works once a preview is ready.",
+  "pgShOpenToAnyone": "Open to anyone",
+  "pgShOpenToAnyoneTitle": "Make this link open to anyone?",
+  "pgShOpenToAnyoneBody": "Anyone with the link will be able to view it without signing in.",
+  "pgShPeople": "People",
+  "pgShPickSomeone": "Pick at least one person.",
+  "pgShRecipientsInvalid": "Some of these people can't receive links (their account is inactive or has no project). Remove them and try again.",
+  "pgShRemovePerson": "Remove {name}",
+  "@pgShRemovePerson": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pgShSendToChosen": "Send it to the people you chose. They sign in to open it.",
+  "pgShUpToPeople": "Up to {n} people",
+  "@pgShUpToPeople": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pgAssets": "Assets",
+  "pgBookmarks": "Bookmarks",
+  "pgColAdded": "Added",
+  "pgCouldNotLoadBookmarks": "Could not load bookmarks",
+  "pgCouldNotRemoveBookmark": "Could not remove the bookmark",
+  "pgFolders": "Folders",
+  "pgNameAZ": "Name A–Z",
+  "pgNewestFirst": "Newest first",
+  "pgNoBookmarksTitle": "No bookmarks yet",
+  "pgNoBookmarksBody": "Bookmark assets with B, or choose Bookmark in the menu of an asset or folder, to find them here.",
+  "pgNoMatchingBookmarks": "No matching bookmarks",
+  "pgRemoveBookmark": "Remove bookmark",
+  "pgRemoveNBookmarks": "Remove {n} bookmarks",
+  "@pgRemoveNBookmarks": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pgSortBy": "Sort by",
+  "pgHelpAbout": "About",
+  "pgHelpAppVersion": "App version",
+  "pgHelpDeployment": "Deployment",
+  "pgHelpApi": "API",
+  "pgHelpGetAround": "Get around",
+  "pgHelpGetAroundBody": "Every action has a keyboard shortcut, and the command palette finds any command by name.",
+  "pgHelpShortcuts": "Keyboard shortcuts",
+  "pgHelpPalette": "Command palette",
+  "pgHelpSettings": "Settings",
+  "pgHelpReleaseNotes": "Release notes",
+  "pgHelpSearchNotes": "Search the release notes",
+  "pgHelpNotesWhat": "the release notes",
+  "pgHelpNoMatch": "No release mentions “{q}”.",
+  "@pgHelpNoMatch": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "pgHelpNoNotes": "No release notes yet.",
+  "pgHelpThisVersion": "This version",
+  "pgHelpNNotes": "{n} notes",
+  "@pgHelpNNotes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pgHelpFeatures": "Features",
+  "pgHelpImprovements": "Improvements",
+  "pgHelpFixes": "Fixes",
+  "pgJobTypeThumbnail": "Thumbnail",
+  "pgJobTypeProxy": "Proxy",
+  "pgJobTypeTranscode": "Transcode",
+  "pgJobTypeQuality": "Quality check",
+  "pgJobTypeVisual": "Visual search index",
+  "pgJobTypeSpeech": "Speech to text",
+  "pgJobTypeFingerprint": "Fingerprint",
+  "pgJobTypeFace": "Face recognition",
+  "pgJobTypeOcr": "Text in picture (OCR)",
+  "pgJobSucceeded": "Succeeded",
+  "pgJobCanceled": "Canceled",
+  "pgWindowTitle": "Processing window",
+  "pgWindowBody": "{n} jobs run only between these times each day (server time). Use it to keep heavy work out of busy hours.",
+  "@pgWindowBody": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pgWindowFrom": "From",
+  "pgWindowTo": "Until",
+  "pgWindowAnyTime": "Any time",
+  "pgWindowSave": "Save window",
+  "pgWindowSet": "Processing window set",
+  "pgWindowCleared": "Processing window cleared",
+  "pgWindowFailed": "Could not change the schedule",
+  "pgWindowButton": "Window",
+  "pgWindowMenu": "Processing window",
+  "pgColWindow": "Window",
+  "pgPsSharedWithYou": "Shared with you",
+  "pgPsAvailableUntil": "Available until {date}",
+  "@pgPsAvailableUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pgPsSignOut": "Sign out",
+  "pgPsSignIn": "Sign in",
+  "pgPsSignInTitle": "Sign in to open this link",
+  "pgPsSignInBody": "This link is shared with specific people. Sign in with your Easy MAM account to open it.",
+  "pgPsNoAccessTitle": "You don't have access to this link",
+  "pgPsNoAccessNamed": "It isn't shared with {name}. Ask the person who shared it to add you, or sign in with another account.",
+  "@pgPsNoAccessNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pgPsNoAccessBody": "It isn't shared with this account. Ask the person who shared it to add you, or sign in with another account.",
+  "pgPsAnotherAccount": "Use another account",
+  "pgPsExpiredTitle": "This link has expired",
+  "pgPsExpiredBody": "Ask the person who shared it for a new one.",
+  "pgPsOriginTitle": "This shared content can't be opened here",
+  "pgPsOriginBody": "This site isn't allowed to open media of this link. Contact your administrator.",
+  "pgPsUnavailableTitle": "This shared content is no longer available.",
+  "pgPsUnavailableBody": "The link may have expired, been revoked, or reached its limit. Ask the person who shared it for a new one.",
+  "pgPsErrorTitle": "Unable to load shared content.",
+  "pgPsErrorBody": "Check your connection and try again.",
+  "pgPsTryAgain": "Try again",
+  "pgPsOpening": "Opening the shared link…",
+  "pgPsLoading": "Loading…",
+  "pgPsPlay": "Play",
+  "pgPsPause": "Pause",
+  "pgPsDownload": "Download",
+  "pgPsBack": "Back",
+  "pgPsNItems": "{n} items",
+  "@pgPsNItems": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pgPsEmptyFolder": "This folder is empty.",
+  "pgPsPrevious": "Previous",
+  "pgPsNext": "Next",
+  "pgPsPageOf": "Page {n} of {total}",
+  "@pgPsPageOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pgPsPlayLimit": "This link has reached its play limit.",
+  "pgPsDownloadLimit": "This link has reached its download limit.",
+  "pgPsDownloadNotAllowed": "Downloading is not allowed for this link.",
+  "pgPsProcessing": "This media is still being prepared. Try again in a few minutes.",
+  "pgPsMediaMissing": "This media is not available right now.",
+  "pgDropTo": "Drop to upload to",
+  "pgDropChooseNext": "Drop to upload. You choose the folder next.",
+  "pgDropKeepStructure": "Folders keep their structure · drop on a folder to upload into it",
+  "pgDropFilesAndFolders": "Files and folders",
+  "secSection": "Security",
+  "secSectionDesc": "Your authenticator app, which approves sensitive actions.",
+  "secErrInvalidCode": "That code was not accepted. Enter a new current code from your authenticator.",
+  "secErrRateLimited": "Too many attempts. Wait a moment before trying again.",
+  "secErrSetupExpired": "The setup code expired. Scan the new QR code and enter the code it shows.",
+  "secErrSetupRequired": "Set up your authenticator first.",
+  "secAlreadyOn": "Your authenticator is already set up.",
+  "secAlreadyOff": "Your authenticator is already off.",
+  "secErrSessionChanged": "The project session changed. Start again.",
+  "secErrProofInvalid": "Approval expired or was rejected. Use a new authenticator code to approve again.",
+  "secErrProofReused": "That approval has already been used. Use a new authenticator code to approve again.",
+  "secErrRequired": "Approval is required again. Use a new authenticator code.",
+  "secErrUnreachable": "The authenticator service could not be reached. Check the connection and try again.",
+  "secErrSession": "Your session could not be verified. Sign in again, then retry.",
+  "secErrForbidden": "You are not allowed to approve this action in this project.",
+  "secErrNoService": "This server does not offer authenticator approval (the MFA service was not found). Ask your administrator to check the API gateway.",
+  "secErrServer": "The authenticator service had a problem (HTTP {status}). Try again in a moment.",
+  "@secErrServer": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "secErrFailed": "Could not complete this action.",
+  "secSetupStep1": "Open an authenticator app on your phone, such as Google Authenticator, Microsoft Authenticator, 1Password or Authy.",
+  "secSetupStep2": "Scan this QR code with the app. If you can't scan it, enter the setup key instead.",
+  "secSetupStep2Touch": "Add Easy MAM to the app with the button below, or by entering the setup key.",
+  "secSetupStep3": "Enter the six-digit code the app shows for Easy MAM.",
+  "secOpenInApp": "Open in authenticator app",
+  "secSetupKey": "Setup key",
+  "secKeyCopied": "Setup key copied",
+  "secSetupValid": "This setup code is valid for {time}.",
+  "@secSetupValid": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "secSetupRenewing": "Getting a new setup code…",
+  "secTooMany": "Too many attempts. Try again in {time}.",
+  "@secTooMany": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "secUnavailable": "Authenticator approval is not available",
+  "secUnavailableBody": "This server does not offer authenticator approval. Ask your administrator if you expected it.",
+  "secAuthenticatorApp": "Authenticator app",
+  "secAuthenticator": "Authenticator",
+  "secIntro": "Sensitive actions are approved with a six-digit code from an authenticator app on your phone, so nobody else can do them with just your session.",
+  "secSetUpOn": "Set up on {date}.",
+  "@secSetUpOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "secSetUpDone": "Set up.",
+  "secNotSetUp": "Not set up yet. You can do it now, or the first time an action asks for it.",
+  "secNewPhone": "Got a new phone? Turn the authenticator off with a code from your current phone, then set it up again on the new one.",
+  "secSetUpButton": "Set up authenticator",
+  "secNeedApproval": "Actions that need approval",
+  "secPurge": "Permanently deleting from the Recycle Bin",
+  "secPurgeHint": "Always asks for a current code, because it cannot be undone.",
+  "secOnTitle": "Authenticator is on",
+  "secOnBody": "From now on, actions that need approval ask for a code from your authenticator app.",
+  "secKeepApp": "Keep the app on your phone. If you lose it, ask your project administrator for help.",
+  "secPreparing": "Preparing your setup code…",
+  "secTurnOffTitle": "Turn off the authenticator?",
+  "secTurnOffBody": "Enter a current code from your authenticator app to confirm. The next action that needs approval will ask you to set one up again.",
+  "secMfaDeleteOne": "Permanently deleting this item cannot be undone. Approve it with a code from your authenticator app.",
+  "secMfaSetupBody": "Permanently deleting is approved with a code from an authenticator app. Set one up once; after that, a code is all it takes.",
+  "secMfaEnrolled": "Your authenticator is set up. Each code works once, so enter the next code your app shows to approve the deletion.",
+  "secMfaOpenApp": "Open your authenticator app and enter the code for Easy MAM.",
+  "secMfaLost": "Lost access to your authenticator? Ask your project administrator for help.",
+  "secMfaNextCode": "Next code in {time}",
+  "@secMfaNextCode": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "caiTitle": "Connect your AI assistant",
+  "caiIntro": "Let your AI assistant search, log trims, find people and share from this library. It works through the Easy MAM MCP server, with a token that acts as you.",
+  "caiToken": "Token",
+  "caiStepToken": "1. Your token",
+  "caiNoTokenApi": "This server cannot issue tokens yet. Ask your administrator for one, then put it in the setup below.",
+  "caiAccess": "Token access",
+  "caiSearchRead": "Search and read",
+  "caiCanChange": "Can also change",
+  "caiCreate": "Create token",
+  "caiCreateFailed": "Could not create the token",
+  "caiCopyNow": "Copy it now: it is shown only once. It is already in the setup below.",
+  "caiScopeWrite": "Can change",
+  "caiScopeRead": "Read only",
+  "caiNoExpiry": "no expiry",
+  "caiUntil": "until {date}",
+  "@caiUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "caiRevokeName": "Revoke {name}",
+  "@caiRevokeName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "caiRevokeTitle": "Revoke this token?",
+  "caiRevokeBody": "AI tools using it stop working at once.",
+  "caiRevoke": "Revoke",
+  "caiRevokeFailed": "Could not revoke the token",
+  "caiSetup": "Setup",
+  "caiStepAssistant": "2. Your assistant",
+  "caiClaudeDesktop": "Claude Desktop: add to claude_desktop_config.json",
+  "caiClaudeCode": "Claude Code: run once",
+  "caiMcpAddress": "MCP server address",
+  "caiMcpHint": "Where the Easy MAM MCP server runs in HTTP mode (node server.mjs --http 8765).",
+  "caiTest": "Test",
+  "caiMcpOk": "The MCP server answers.",
+  "caiMcpFail": "No answer from the MCP server at this address.",
+  "caiChatGpt": "ChatGPT → Settings → Connectors → Add: server URL (bearer token: your MCP_HTTP_TOKEN)",
+  "caiCustomGpt": "Custom GPT → Actions → Import from URL",
+  "caiGemini": "Gemini CLI: add to ~/.gemini/settings.json",
+  "caiExample": "Then ask, for example: “Find interviews with Osman from last month and make trims of only his parts.”",
+  "caiCopy": "Copy",
+  "setThumbSize": "Thumbnail size",
+  "setCardLabels": "Names under thumbnails",
+  "setTypeTint": "Colour by media type",
+  "setTypeTintHint": "Cards and rows take a light tint of their type: video, photos, audio, documents. Change the colours under Colours.",
+  "setTintOff": "Off",
+  "setTintSubtle": "Subtle",
+  "setTintStrong": "Strong",
+  "setGroupByType": "Group results by media type",
+  "setGroupByTypeHint": "Video, photos and documents under their own headings.",
+  "setBrowsing": "Browsing",
+  "setHoverPlay": "Play video on hover",
+  "setHoverPlayHint": "Muted preview when the pointer rests on a video; move across the card to scrub.",
+  "setFilterPanel": "Filter panel",
+  "setFilterPanelHint": "Docked beside the results on wide screens.",
+  "setPaging": "Loading results",
+  "setPagingScroll": "Infinite scroll",
+  "setPagingButton": "Load more button",
+  "setMediaMatch": "Find by media: minimum match",
+  "setMediaMatchHint": "Results must match at least this much: fingerprint matches and pictures that look alike. Lower finds more, higher finds closer matches.",
+  "setMediaMatchDefault": "{n}% (default)",
+  "@setMediaMatchDefault": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "setOnDeviceAi": "On-device AI",
+  "setOnDeviceAiPrivacy": "Runs on this computer with the app's own models. Media never leaves it, and it works offline once downloaded.",
+  "setUseOnDeviceAi": "Use on-device AI",
+  "setColours": "Colours ({theme} theme)",
+  "@setColours": {
+    "placeholders": {
+      "theme": {
+        "type": "String"
+      }
+    }
+  },
+  "setDark": "dark",
+  "setLight": "light",
+  "setResetColours": "Reset colours",
+  "setLiveUpdates": "Live updates",
+  "setNotAvailable": "Not available",
+  "setResetSettings": "Reset settings",
+  "setResetSettingsHint": "Back to the defaults; the models you chose and developer mode stay.",
+  "setReset": "Reset",
+  "mgIntegrations": "Integrations",
+  "mgAi": "AI & API",
+  "mgAiDesc": "Connect ChatGPT, Claude or Gemini; API tokens for AI tools.",
+  "mgFolders": "{n} folders",
+  "@mgFolders": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mgFoldersLabel": "Folders",
+  "mgFiles": "{n} files",
+  "@mgFiles": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mgStoredFiles": "{n} stored files",
+  "@mgStoredFiles": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mgStorageUsed": "Storage used",
+  "mgPreparing": "Preparing",
+  "mgPreparingBody": "Preparing statistics. The first figures appear within a few minutes.",
+  "mgUpdated": "Updated {when}",
+  "@mgUpdated": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "mgTotals": "Library totals",
+  "mgArchived": "Archived",
+  "mgVideo": "Video",
+  "mgAudio": "Audio",
+  "mgImages": "Images",
+  "mgInRecycleBin": "In the recycle bin",
+  "mgSpaceUsed": "Space used",
+  "mgOriginals": "Originals",
+  "mgTranscodes": "Transcodes",
+  "mgProxies": "Proxies (HLS included)",
+  "mgThumbnails": "Thumbnails",
+  "mgPendingDeletion": "Waiting to be deleted",
+  "mgOriginalsOutputs": "{n} original files · {m} transcoded outputs",
+  "@mgOriginalsOutputs": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "mgByJobType": "Processing by job type",
+  "mgLive": "Live",
+  "mgNoJobs": "No processing jobs yet.",
+  "mgJobType": "Job type",
+  "mgJobTypeN": "Job type {type}",
+  "@mgJobTypeN": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "mgWaiting": "Waiting",
+  "mgCanceled": "Canceled",
+  "mgFilesDone": "Files done",
+  "setMobileData": "Mobile data",
+  "cshA4Landscape": "A4 landscape",
+  "cshA4Portrait": "A4 portrait",
+  "cshBack": "Back",
+  "cshCouldNotPrint": "Could not make the PDF",
+  "cshDateAdded": "Date added",
+  "cshDescription": "Description",
+  "cshDuration": "Duration",
+  "cshFrameSize": "Frame size and file",
+  "cshItems": "{count, plural, =1{1 items} other{{count} items}}",
+  "@cshItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cshLetterLandscape": "Letter landscape",
+  "cshLetterPortrait": "Letter portrait",
+  "cshName": "Name",
+  "cshNothingToPrint": "Nothing to print",
+  "cshNothingToPrintBody": "Open a contact sheet from a selection (its More menu), from the results, or from a folder's menu.",
+  "cshOnlyFirst": "Only the first {n} items are on the sheet.",
+  "@cshOnlyFirst": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "cshPaper": "Paper",
+  "cshPerRow": "{n} per row",
+  "@cshPerRow": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "cshPrint": "Print or save as PDF",
+  "cshRating": "Rating",
+  "cshReadingTags": "Reading tags…",
+  "cshSelection": "Selection",
+  "cshShow": "Show",
+  "cshTags": "Tags",
+  "cshTitle": "Contact sheet",
+  "dupAdded": "Added",
+  "dupAlmostIdentical": "Almost identical",
+  "dupChecked": "Checked {n} files.",
+  "@dupChecked": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dupChoose": "Choose",
+  "dupChooseKeep": "Choose the one to keep.",
+  "dupCollection": "Collection",
+  "dupCompare": "Compare",
+  "dupComparing": "Comparing {done} of {total}…",
+  "@dupComparing": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dupCopiesAlike": "{n} copies · {p}% alike",
+  "@dupCopiesAlike": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "p": {
+        "type": "int"
+      }
+    }
+  },
+  "dupCouldNotMove": "Could not move them to the recycle bin",
+  "dupDuration": "Duration",
+  "dupFailed": "{n} could not be checked.",
+  "@dupFailed": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dupFile": "File",
+  "dupFind": "Find duplicates",
+  "dupFindIn": "Find duplicates in",
+  "dupFolder": "Folder",
+  "dupGroups": "Groups of duplicates",
+  "dupGroupsSoFar": "{n} groups so far",
+  "@dupGroupsSoFar": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dupHowSimilar": "How similar",
+  "dupIntroBoth": "Video and audio are compared by their fingerprints, photos by how they look. Choose a folder, or scan the newest {n} files of the library.",
+  "@dupIntroBoth": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dupIntroFingerprint": "Video and audio are compared by their fingerprints (photos can't be compared on this server). Choose a folder, or scan the newest {n} files.",
+  "@dupIntroFingerprint": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dupIntroTitle": "Find files that look the same",
+  "dupIntroVisual": "Photos are compared by how they look (video can't be compared on this server). Choose a folder, or scan the newest {n} files.",
+  "@dupIntroVisual": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dupKeep": "Keep",
+  "dupKeepBinOther": "Keep the chosen one, bin the other",
+  "dupKeepBinOthers": "Keep the chosen one, bin {n} others",
+  "@dupKeepBinOthers": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dupKeepStays": "“{keep}” stays. You can restore the others from the recycle bin.",
+  "@dupKeepStays": {
+    "placeholders": {
+      "keep": {
+        "type": "String"
+      }
+    }
+  },
+  "dupListing": "Listing files…",
+  "dupLookIn": "Look in",
+  "dupLookInWholeLibrary": "Look in the whole library",
+  "dupLookTheSame": "{n} files look the same",
+  "@dupLookTheSame": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dupLooking": "Looking for look-alikes…",
+  "dupLookingBody": "Groups appear here as they are found.",
+  "dupMarkedNot": "Marked as not duplicates",
+  "dupMarkedNotBody": "They will not be suggested again on this device.",
+  "dupMoveMany": "Move {n} copies to the recycle bin?",
+  "@dupMoveMany": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dupMoveOne": "Move “{name}” to the recycle bin?",
+  "@dupMoveOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dupMoveToBin": "Move to recycle bin",
+  "dupMovedMany": "Moved {n} copies to the recycle bin",
+  "@dupMovedMany": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dupMovedOne": "Moved “{name}” to the recycle bin",
+  "@dupMovedOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dupNoneFound": "No duplicates found",
+  "dupNoneFoundBody": "Nothing in this scan is {level} to another file. Try a looser setting or another folder.",
+  "@dupNoneFoundBody": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "dupNotAvailable": "Duplicate search is not available",
+  "dupNotAvailableBody": "This server compares neither fingerprints nor pictures, so look-alike files cannot be found.",
+  "dupNotDuplicates": "Not duplicates",
+  "dupOnlyNewest": "Only the newest {n} of {all} were included.",
+  "@dupOnlyNewest": {
+    "placeholders": {
+      "all": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dupOpen": "Open {name}",
+  "@dupOpen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dupPhotos": "Photos",
+  "dupScanAgain": "Scan again",
+  "dupScanStopped": "The scan stopped",
+  "dupSimilar": "Similar",
+  "dupSize": "Size",
+  "dupSkip": "Skip",
+  "dupSkipped": "{n} could not be compared (documents, or no fingerprint yet).",
+  "@dupSkipped": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dupStop": "Stop",
+  "dupStopped": "Stopped.",
+  "dupSuggested": "Suggested",
+  "dupSuggestedWhy": "Suggested: the largest and earliest copy",
+  "dupVerySimilar": "Very similar",
+  "dupVideoAudio": "Video & audio",
+  "dupWholeLibrary": "The whole library",
+  "iedAsNewIn": "As a new picture in “{folder}”",
+  "@iedAsNewIn": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "iedBlackWhite": "Black and white",
+  "iedBrightness": "Brightness",
+  "iedCannotAdd": "You cannot add files to this folder.",
+  "iedContrast": "Contrast",
+  "iedCopyInfo": "Copy tags and metadata",
+  "iedCouldNotOpen": "The original file could not be opened here: {why}",
+  "@iedCouldNotOpen": {
+    "placeholders": {
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "iedCouldNotSave": "Could not save the edited picture",
+  "iedCrop": "Crop",
+  "iedCropFrame": "Crop frame",
+  "iedCropHint": "Drag the frame or its corners. Arrow keys move it.",
+  "iedCropValue": "{w}% by {h}% of the picture",
+  "@iedCropValue": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "w": {
+        "type": "int"
+      }
+    }
+  },
+  "iedEditPreview": "Edit the preview copy instead (lower resolution)",
+  "iedEditedPicture": "Edited picture",
+  "iedFlip": "Flip",
+  "iedFree": "Free",
+  "iedHoldToCompare": "Hold to compare",
+  "iedHoldToCompareHint": "Hold to see the original (or hold \\)",
+  "iedInCollection": "In this picture's collection",
+  "iedInfoCopied": "Tags and metadata copied to “{name}”",
+  "@iedInfoCopied": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "iedInfoNotCopied": "It did not appear in the library in time, so its tags and metadata were not copied.",
+  "iedKeys": "Keys",
+  "iedKeysHint": "R / Shift+R turn · H mirror · V flip · C crop to original shape · hold \\ to compare",
+  "iedLeft": "Left",
+  "iedLightColour": "Light and colour",
+  "iedMirror": "Mirror",
+  "iedOriginal": "Original",
+  "iedOriginalStays": "The original stays as it is. Location data (EXIF) is not kept in the copy.",
+  "iedPreviewWarning": "Editing the preview copy: the saved picture has its lower resolution.",
+  "iedReset": "Reset",
+  "iedRight": "Right",
+  "iedRotateMirror": "Rotate and mirror",
+  "iedSameFolder": "the same folder",
+  "iedSaturation": "Saturation",
+  "iedSave": "Save",
+  "iedSaveCopy": "Save copy",
+  "iedSaved": "The edited copy is saved",
+  "iedSavedInfoFailed": "The edited copy is saved, but its tags and metadata could not be copied",
+  "iedSaving": "Saving “{name}”",
+  "@iedSaving": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "iedSavingCollection": "Added to the original's collection; the original is unchanged.",
+  "iedSavingCopy": "A new picture next to the original; the original is unchanged.",
+  "iedTitle": "Edit “{name}”",
+  "@iedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "iedTools": "Edit tools",
+  "pplAClip": "a clip",
+  "pplAddTo": "Add {n} to {name}",
+  "@pplAddTo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplAddedTo": "Added to {name}",
+  "@pplAddedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplAllFaces": "All faces",
+  "pplAllOn": "All appearances are now on {name}.",
+  "@pplAllOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplAnalyseMedia": "Analyse media",
+  "pplAnalyseThenRest": "Analyse them, then select the rest.",
+  "pplAnalyseToFind": "Analyse media to find the people in it.",
+  "pplAnalysing": "{count, plural, =1{Analysing 1 media} other{Analysing {count} media}}",
+  "@pplAnalysing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pplAppearanceCount": "{count, plural, =1{1 appearance} other{{count} appearances}}",
+  "@pplAppearanceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pplAppearances": "Appearances",
+  "pplAtMostFaces": "At most {n} faces at a time",
+  "@pplAtMostFaces": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pplAtMostMedia": "At most {n} media at a time",
+  "@pplAtMostMedia": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pplBalanced": "Balanced",
+  "pplBalancedHint": "The recommended balance",
+  "pplClear": "Clear",
+  "pplCloseMatch": "Close match",
+  "pplConfirmed": "Confirmed",
+  "pplCouldNotAdd": "Could not add them",
+  "pplCouldNotJoin": "Could not join them",
+  "pplCouldNotRetry": "Could not retry",
+  "pplCouldNotSave": "Could not save",
+  "pplCouldNotSaveName": "Could not save the name",
+  "pplCouldNotSelect": "Could not select them",
+  "pplDropPhoto": "Drop a photo to find the people in it",
+  "pplDropPhotoHint": "Drop a JPEG, PNG or WebP photo to search with it",
+  "pplErrAlreadyAssigned": "Some of these faces are already on another person. Take them off there first (Not this person), or merge the two people.",
+  "pplErrAlreadyCompleted": "This media was already analysed.",
+  "pplErrFaceDisabled": "Face recognition is off for this project.",
+  "pplErrJobExists": "This media is already being analysed.",
+  "pplErrNotFailed": "Only a failed analysis can be retried.",
+  "pplErrQueryExpired": "This photo search expired. Upload the photo again.",
+  "pplErrQueryNotReady": "The photo is still being read. Try again in a moment.",
+  "pplErrQueueUnavailable": "Analysis is not available right now. Try again later.",
+  "pplErrRejectionConflict": "Someone said earlier that some of these faces are not this person. Assign them one by one to override that.",
+  "pplEveryone": "Everyone",
+  "pplEveryoneIdentified": "Everyone is identified",
+  "pplFaceCount": "{count, plural, =1{1 face} other{{count} faces}}",
+  "@pplFaceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pplFaceIn": "Face in {media} at {tc}",
+  "@pplFaceIn": {
+    "placeholders": {
+      "media": {
+        "type": "String"
+      },
+      "tc": {
+        "type": "String"
+      }
+    }
+  },
+  "pplFaceProgress": "Face analysis progress",
+  "pplFacesIn": "Faces in {name}",
+  "@pplFacesIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplFacesLikeTheirs": "Faces that look like them",
+  "pplFacesLikeThis": "Faces like this one",
+  "pplFacesToIdentify": "Faces to identify",
+  "pplFilterByMedia": "Filter by media name",
+  "pplFindInArchive": "Find in archive",
+  "pplFindLookalikes": "Find faces that look like them",
+  "pplFindMedia": "Find media by name",
+  "pplFindPeople": "Find people",
+  "pplFindPerson": "Find a person",
+  "pplFindingFaces": "Finding faces… {p}%",
+  "@pplFindingFaces": {
+    "placeholders": {
+      "p": {
+        "type": "int"
+      }
+    }
+  },
+  "pplFindingFacesFailed": "Finding faces did not finish.",
+  "pplFirstSelected": "The first {n} were selected",
+  "@pplFirstSelected": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pplIntro": "Found on screen across the archive. Name someone once and every clip with them can be found.",
+  "pplJoin": "Join",
+  "pplJoined": "Joined",
+  "pplLookMoreLoosely": "Look more loosely",
+  "pplLooksLike": "Looks like",
+  "pplLoose": "Loose",
+  "pplLooseHint": "More matches, more mistakes",
+  "pplMatching": "Matching",
+  "pplMaybeAlsoThem": "Maybe also them",
+  "pplMedia": "Media",
+  "pplMediaCount": "{count, plural, =1{1 media} other{{count} media}}",
+  "@pplMediaCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pplMediaId": "Media {id}",
+  "@pplMediaId": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "pplMergeDescription": "Every appearance of {name} moves to the person you choose, who keeps their name and picture.",
+  "@pplMergeDescription": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplName": "Name",
+  "pplNameShowsEverywhere": "The name shows everywhere this person appears.",
+  "pplNameThem": "Name them “{name}”",
+  "@pplNameThem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplNamed": "Named {name}",
+  "@pplNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplNewFacesAppear": "New faces appear here after media is analysed.",
+  "pplNewPerson": "New person “{name}”",
+  "@pplNewPerson": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplNextPage": "Next page",
+  "pplNoAppearances": "No appearances",
+  "pplNoFacesInMedia": "No faces to identify in media named “{name}”",
+  "@pplNoFacesInMedia": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplNoFacesYouCanSee": "This person has no faces you can see.",
+  "pplNoMediaMatches": "No media matches “{q}”",
+  "@pplNoMediaMatches": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "pplNoMediaToAnalyse": "No media to analyse",
+  "pplNoOtherFaces": "No other faces like theirs",
+  "pplNobodyMatches": "Nobody matches “{q}”",
+  "@pplNobodyMatches": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "pplNobodyMatchesPlain": "Nobody matches",
+  "pplNobodyYet": "Nobody found yet",
+  "pplNotAvailable": "Face recognition is not available in this project",
+  "pplNotAvailableBody": "Ask your administrator to turn it on. Once it is, people found in your media appear here.",
+  "pplNotNamedYet": "Not named yet",
+  "pplNotThem": "Not them",
+  "pplNothingAnalysed": "Nothing analysed yet.",
+  "pplNothingStarted": "Nothing was started",
+  "pplOpenName": "Open {name}",
+  "@pplOpenName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplPeopleCount": "{count, plural, =1{1 person} other{{count} people}}",
+  "@pplPeopleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pplPickTheOnes": "Pick the ones that are them. Faces already on another person need “Not this person” there first.",
+  "pplPickThenSay": "Pick the faces of one person, then say who it is.",
+  "pplPictureChanged": "Picture changed",
+  "pplPlayFromHere": "Play from here",
+  "pplPossibleMatch": "Possible match",
+  "pplPreviousPage": "Previous page",
+  "pplProgressBelow": "Progress shows below.",
+  "pplRecentAnalysis": "Recent analysis",
+  "pplRemovedFrom": "Removed from {name}",
+  "@pplRemovedFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplRename": "Rename",
+  "pplRenameMessage": "The name shows everywhere this person appears. Two people with the same name stay two people: use “Same person as” to join them.",
+  "pplRenamePerson": "Rename person",
+  "pplSameName": "another file, same name",
+  "pplSameNameHint": "Another file has the same name",
+  "pplSamePersonAs": "Same person as",
+  "pplSave": "Save",
+  "pplSaveName": "Save name",
+  "pplSearchWithPhoto": "Search with a photo",
+  "pplSearchWithPhotoHint": "Find every clip with the people in a photo",
+  "pplSelectAllFromMedia": "Select all from this media",
+  "pplSelectAllNotAnalysed": "Select all not analysed",
+  "pplSelectAllNotAnalysedHere": "Select all not analysed in these results",
+  "pplSelectAllShown": "Select all shown",
+  "pplSelectFacesFirst": "Select faces first",
+  "pplSelectName": "Select {name}",
+  "@pplSelectName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplSelected": "{n} selected",
+  "@pplSelected": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pplShowSimilar": "Show similar",
+  "pplShownEverywhere": "Shown everywhere they appear.",
+  "pplStateDone": "Done",
+  "pplStateFailed": "Failed",
+  "pplStateNone": "Not analysed",
+  "pplStateRunning": "Running",
+  "pplStateWaiting": "Waiting",
+  "pplStrict": "Strict",
+  "pplStrictHint": "Fewer, surer matches",
+  "pplTheMostAtOnce": "the most at once",
+  "pplTheseFacesAre": "These faces are {name}",
+  "@pplTheseFacesAre": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplToIdentify": "To identify",
+  "pplTryAnotherName": "Try another name, or clear the filter.",
+  "pplTryPartOfName": "Try part of the name.",
+  "pplTryingAgain": "Trying again",
+  "pplUnknownPerson": "Unknown person",
+  "pplUntitledMedia": "Untitled media",
+  "pplUseAsPicture": "Use as picture",
+  "pplVideoCount": "{count, plural, =1{1 video} other{{count} videos}}",
+  "@pplVideoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pplViews": "People views",
+  "pplWaitingToFindFaces": "Waiting to find faces…",
+  "pplWhatFacesToIdentify": "the faces to identify",
+  "pplWhatJobs": "the analysis jobs",
+  "pplWhatLookalikes": "faces like theirs",
+  "pplWhatMedia": "the media",
+  "pplWhatPeople": "the people",
+  "pplWhatThisPerson": "this person",
+  "pplWhoIsThis": "Who is this?",
+  "pplYesThisIsThem": "Yes, this is them",
+  "tmlAll": "All",
+  "tmlAudio": "Audio",
+  "tmlBackToToday": "Back to today",
+  "tmlByDateAdded": "By date added",
+  "tmlByDateAddedHint": "Files are placed on the day they were added to the library.",
+  "tmlDays": "Days",
+  "tmlDaysHint": "A heading for every day",
+  "tmlDocuments": "Documents",
+  "tmlFromMonthBack": "From {month} back",
+  "@tmlFromMonthBack": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "tmlImages": "Images",
+  "tmlInFolder": "In {folder}",
+  "@tmlInFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "tmlItems": "{num} items",
+  "@tmlItems": {
+    "placeholders": {
+      "num": {
+        "type": "String"
+      }
+    }
+  },
+  "tmlJumpToDate": "Jump to a date",
+  "tmlMediaType": "Media type",
+  "tmlMonthItems": "{month} · {num} items",
+  "@tmlMonthItems": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "num": {
+        "type": "String"
+      }
+    }
+  },
+  "tmlMonths": "Months",
+  "tmlMonthsHint": "A heading for every month",
+  "tmlNewestFirst": "Newest first",
+  "tmlNoDate": "No date",
+  "tmlNothingBefore": "Nothing was added in or before {month}.",
+  "@tmlNothingBefore": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "tmlNothingYet": "Nothing here yet",
+  "tmlNothingYetBody": "Files appear here on the day they are added to the library.",
+  "tmlOneItem": "1 item",
+  "tmlToday": "Today",
+  "tmlVideo": "Video",
+  "tmlWhat": "the timeline",
+  "tmlWholeLibrary": "Show the whole library",
+  "tmlYearItems": "{year} · {num} items",
+  "@tmlYearItems": {
+    "placeholders": {
+      "num": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "tmlYesterday": "Yesterday"
 }

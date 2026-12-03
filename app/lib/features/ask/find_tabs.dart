@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/l10n.dart';
 import '../../app/theme.dart';
+import 'ask_state.dart';
+import 'logic/topics.dart';
 
 /// The two views of the Find page (the web's `AskMode`).
 enum FindMode { find, work }
@@ -11,24 +14,38 @@ enum FindMode { find, work }
 /// search box (the web's `isFindPath`).
 bool isFindPath(String path) => path == '/' || path.startsWith('/ask');
 
-/// Find or Work from the address (`?mode=work`), as the web's `useFindMode` reads it when no
-/// topic is open.
-FindMode findModeOf(Uri uri) => uri.queryParameters['mode'] == 'work' ? FindMode.work : FindMode.find;
+/// Find or Work (the web's `useFindMode`): the open topic's own tab, else `?mode=work`.
+FindMode findModeOf(Uri uri, [AskTopicsState? topics]) {
+  final topic = topics?.byId(uri.queryParameters['topic']);
+  if (topic != null) return topic.mode == AskMode.work ? FindMode.work : FindMode.find;
+  return uri.queryParameters['mode'] == 'work' ? FindMode.work : FindMode.find;
+}
 
-/// Switches the Find page to [mode] (the address only; an open topic keeps its own mode).
-void setFindMode(BuildContext context, FindMode mode) =>
-    context.replace(mode == FindMode.work ? '/ask?mode=work' : '/ask');
+/// Switches the Find page to [mode]. An open topic keeps its results and changes its own tab
+/// (so "tag these" still works); an empty page just changes the address.
+void setFindMode(BuildContext context, WidgetRef ref, FindMode mode) {
+  final uri = GoRouterState.of(context).uri;
+  final topicId = uri.queryParameters['topic'];
+  final store = ref.read(askTopicsProvider.notifier);
+  if (topicId != null && ref.read(askTopicsProvider).byId(topicId) != null) {
+    return store.setMode(topicId, mode == FindMode.work ? AskMode.work : AskMode.find);
+  }
+  context.replace(mode == FindMode.work ? '/ask?mode=work' : '/ask');
+}
 
 /// Find | Work: the two views of the Find page, in the top bar where the search box is on other
-/// pages (`components/ask/find-tabs.tsx`): a 36 px capsule track, the chosen tab raised.
-class FindTabs extends StatelessWidget {
-  const FindTabs({super.key});
+/// pages (`components/ask/find-tabs.tsx`): a 36 px capsule track, the chosen tab raised; 32 px in
+/// the phone's row ([compact]).
+class FindTabs extends ConsumerWidget {
+  const FindTabs({super.key, this.compact = false});
+
+  final bool compact;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.mam;
     final l10n = context.l10n;
-    final mode = findModeOf(GoRouterState.of(context).uri);
+    final mode = findModeOf(GoRouterState.of(context).uri, ref.watch(askTopicsProvider));
     Widget tab(FindMode value, String label, String hint) {
       final on = mode == value;
       return Tooltip(
@@ -37,7 +54,7 @@ class FindTabs extends StatelessWidget {
           selected: on,
           button: true,
           child: GestureDetector(
-            onTap: () => setFindMode(context, value),
+            onTap: () => setFindMode(context, ref, value),
             child: MouseRegion(
               cursor: SystemMouseCursors.click,
               child: AnimatedContainer(
@@ -50,7 +67,9 @@ class FindTabs extends StatelessWidget {
                   color: on ? c.surface1 : Colors.transparent,
                   borderRadius: BorderRadius.circular(MamRadius.capsule),
                   border: on ? Border.all(color: c.line) : null,
-                  boxShadow: on ? const [BoxShadow(color: Color(0x2E000000), offset: Offset(0, 1), blurRadius: 3)] : null,
+                  boxShadow: on
+                      ? const [BoxShadow(color: Color(0x2E000000), offset: Offset(0, 1), blurRadius: 3)]
+                      : null,
                 ),
                 child: Text(
                   label,
@@ -67,7 +86,7 @@ class FindTabs extends StatelessWidget {
       label: l10n.findOrWork,
       container: true,
       child: Container(
-        height: 36,
+        height: compact ? 32 : 36,
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(color: c.surface3, borderRadius: BorderRadius.circular(MamRadius.capsule)),
         child: Row(

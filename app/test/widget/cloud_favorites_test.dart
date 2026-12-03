@@ -63,9 +63,11 @@ void main() {
       await wait(tester, () => find.text('clip1.mp4').evaluate().isNotEmpty);
       await tester.tap(find.text('clip1.mp4'), buttons: kSecondaryButton);
       await settle(tester, steps: 15);
-      await tester.tap(find.text('Add to favorites'));
-      await settle(tester, steps: 5);
+      await tester.tap(find.text('Bookmark').last);
+      // (Servers without UserFavorite keep bookmarks on this device.)
+      await wait(tester, () => c.read(cloudFavoritesProvider).isNotEmpty);
       expect(c.read(cloudFavoritesProvider).map((a) => a.name), ['clip1.mp4']);
+      expect(c.read(bookmarksProvider).mode, BookmarkMode.local);
 
       GoRouter.of(tester.element(find.text('Saved').first)).go('/saved?tab=favorites');
       await settle(tester, steps: 10);
@@ -73,9 +75,9 @@ void main() {
       expect(find.text('clip1.mp4'), findsOneWidget);
       await tester.tap(find.text('clip1.mp4'), buttons: kSecondaryButton);
       await settle(tester, steps: 15);
-      await tester.tap(find.text('Remove from favorites'));
-      await settle(tester, steps: 5);
-      expect(find.text('No favorites yet'), findsOneWidget);
+      await tester.tap(find.text('Remove bookmark'));
+      await wait(tester, () => find.text('No bookmarks yet').evaluate().isNotEmpty);
+      expect(find.text('No bookmarks yet'), findsOneWidget);
       // The app goes, then its idle connections close.
       await tester.pumpWidget(const SizedBox());
       await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 1))); // requests in flight end

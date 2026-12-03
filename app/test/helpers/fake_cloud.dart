@@ -113,6 +113,10 @@ class FakeCloud {
   final searches = <Map<String, Object?>>[];
   final searchQueries = <Map<String, String>>[];
 
+  /// Tags of assets (Find | Work), by asset id.
+  final assetTags = <int, List<Map<String, Object?>>>{};
+  var _tagIds = 0;
+
   /// Words searched (Asset/search).
   final textSearches = <String>[];
 
@@ -141,6 +145,37 @@ class FakeCloud {
 
   /// Permanent deletion asks for an authenticator approval first (428 mfa_required).
   bool purgeNeedsApproval = true;
+
+  /// Login/Capabilities: invitations (Members), license linking (Plan & billing), personal API
+  /// tokens (Connect AI, Manage → AI & API).
+  bool invitationEnabled = true;
+  bool licenseLinkingEnabled = true;
+  bool apiTokensEnabled = true;
+
+  /// The server has no MFA service (every Mfa/* call answers 404).
+  bool mfaMissing = false;
+
+  /// Personal API tokens (ApiToken/list|create|revoke); null: the server has no token API (404).
+  List<Map<String, Object?>>? apiTokens = [];
+  var _tokenIds = 0;
+
+  /// ProjectStatistics/Get: the snapshot, or "Preparing" (202), or 404 when [statistics] is null.
+  Map<String, Object?>? statistics = {
+    'asset_count': 75,
+    'bin_count': 2,
+    'video_count': 38,
+    'image_count': 37,
+    'storage_size_bytes': 5000000000,
+    'storage_object_count': 1234,
+    'original_size_bytes': 4000000000,
+    'proxy_size_bytes': 600000000,
+    'video_duration_ms': 3900000,
+    'calculated_at': '2026-11-24T09:00:00Z',
+    'processing': [
+      {'job_type': 'Transcode', 'running_job_count': 2, 'completed_job_count': 40, 'failed_job_count': 1},
+    ],
+  };
+  bool statisticsPreparing = false;
   final purged = <int>[];
   final copies = <(int, int)>[];
   final createdJobs = <Map<String, Object?>>[];
@@ -282,6 +317,18 @@ class FakeCloud {
       return;
     }
 
+    if (_ws6(request.method, path, q, json, send, authorized)) {
+      await res.close();
+      return;
+    }
+
+    // Face recognition (WS4): the People page's endpoints.
+    if (path.startsWith('/api/Face/') && authorized()) {
+      _face(request.method, path.substring(5), q, json, send);
+      await res.close();
+      return;
+    }
+
     switch ((request.method, path)) {
       case ('GET', '/api/Login/Capabilities'):
         send({
@@ -296,6 +343,9 @@ class FakeCloud {
           'searchEnabled': true,
           'vectorSearchEnabled': visualSearch,
           'fingerprintEnabled': fingerprinting,
+          'invitationEnabled': invitationEnabled,
+          'licenseLinkingEnabled': licenseLinkingEnabled,
+          'apiTokensEnabled': apiTokensEnabled,
         });
       case ('GET', '/api/Login/Login' || '/api/Login/Register' || '/api/Login/ForceLogin'):
         final callback = q['callbackUrl'] ?? '';
@@ -516,6 +566,72 @@ class FakeCloud {
             purged.addAll(ids);
             deleted.removeWhere((a) => ids.contains(a['id_asset']));
             send(ids.length);
+          }
+        }
+      case ('GET' || 'POST', final p) when mfaMissing && p.startsWith('/api/Mfa/'):
+        send({'title': 'Not Found', 'status': 404}, status: 404);
+      case ('POST', '/api/Mfa/setup'):
+        if (authorized()) {
+          if (mfaOn) {
+            send({'status': 409, 'code': 'mfa_already_enabled'}, status: 409);
+          } else {
+            send({
+              'manualEntryKey': 'JBSWY3DPEHPK3PXPJBSWY3DP',
+              'otpAuthUri': 'otpauth://totp/EasyMAM:test?secret=JBSWY3DPEHPK3PXPJBSWY3DP&issuer=EasyMAM',
+              'expiresAtUtc': DateTime.now().toUtc().add(const Duration(minutes: 10)).toIso8601String(),
+            });
+          }
+        }
+      case ('POST', '/api/Mfa/setup/confirm'):
+        if (authorized()) {
+          if ((json()! as Map)['code'] != '123456') {
+            send({'code': 'mfa_invalid_code', 'detail': 'That code is not right.'}, status: 400);
+          } else {
+            mfaOn = true;
+            send({'enabled': true, 'confirmedAtUtc': DateTime.now().toUtc().toIso8601String()});
+          }
+        }
+      case ('GET', '/api/ApiToken/list'):
+        if (authorized()) {
+          final list = apiTokens;
+          if (list == null) {
+            send({'detail': 'Not found'}, status: 404);
+          } else {
+            send([
+              for (final t in list) {...t}..remove('token'),
+            ]);
+          }
+        }
+      case ('POST', '/api/ApiToken/create'):
+        if (authorized()) {
+          final body = json()! as Map;
+          final days = body['days'] as int?;
+          final t = <String, Object?>{
+            'id': ++_tokenIds,
+            'name': body['name'],
+            'scope': body['scope'],
+            'createdAt': '2026-12-01T10:00:00Z',
+            'expiresAt': days == null ? null : '2027-03-01T10:00:00Z',
+            'lastUsedAt': null,
+            'token': 'emam_${'0123456789abcdef' * 2}',
+          };
+          apiTokens?.add(t);
+          send(t);
+        }
+      case ('POST', final p) when p.startsWith('/api/ApiToken/revoke/'):
+        if (authorized()) {
+          final id = int.parse(p.split('/').last);
+          apiTokens?.removeWhere((t) => t['id'] == id);
+          send(1);
+        }
+      case ('GET', '/api/ProjectStatistics/Get'):
+        if (authorized()) {
+          if (statistics == null) {
+            send({'detail': 'Not found'}, status: 404);
+          } else if (statisticsPreparing) {
+            send({'status': 'Preparing'}, status: 202);
+          } else {
+            send(statistics);
           }
         }
       case ('GET', '/api/Mfa/status'):
@@ -774,6 +890,11 @@ class FakeCloud {
           final found = [
             for (final a in assets)
               if ((f['type'] == null || a['type'] == f['type']) &&
+                  // Dated assets follow the date filter (the timeline's months).
+                  (a['createDate'] == null ||
+                      ((f['create_date_min'] == null || '${a['createDate']}'.compareTo('${f['create_date_min']}') >= 0) &&
+                          (f['create_date_max'] == null ||
+                              '${a['createDate']}'.compareTo('${f['create_date_max']}') <= 0))) &&
                   (f['asset_name'] == null ||
                       '${a['name']}'.toLowerCase().contains('${f['asset_name']}'.toLowerCase())))
                 a,
@@ -1045,6 +1166,22 @@ class FakeCloud {
       case ('PUT', final p) when p.startsWith('/storage/'):
         stored[p] = utf8.encode(body);
         res.headers.set('etag', '"${p.hashCode}"');
+      // Find | Work (ws1): an asset's tags.
+      case ('GET', '/api/AssetMetadata/getAssetTagList'):
+        if (authorized()) send(assetTags[int.parse(q['id_asset']!)] ?? const []);
+      case ('POST', '/api/AssetMetadata/addAssetTag'):
+        if (authorized()) {
+          final id = ++_tagIds + 1;
+          assetTags.putIfAbsent(int.parse(q['id_asset']!), () => []).add({'id_tag': id, 'value': q['tag_string']});
+          send(id);
+        }
+      case ('POST', '/api/AssetMetadata/deleteAssetTag'):
+        if (authorized()) {
+          for (final list in assetTags.values) {
+            list.removeWhere((t) => '${t['id_tag']}' == q['id_tag']);
+          }
+          send(1);
+        }
       default:
         final part = RegExp(r'^/api/FileUpload/direct-upload/([^/]+)/parts/(\d+)$').firstMatch(path);
         final complete = RegExp(r'^/api/FileUpload/direct-upload/([^/]+)/complete$').firstMatch(path);
@@ -1095,14 +1232,294 @@ class FakeCloud {
     }
     await res.close();
   }
+
+  // ---- bookmarks and shared links (WS6) ------------------------------------------------------
+
+  /// Whether the server keeps bookmarks (`UserFavorite/*`); off, it answers 404 as older ones.
+  bool favoritesApi = false;
+
+  /// Bookmarks: `a:<id_asset>` / `b:<id_bin>` → when added.
+  final favorites = <String, String>{};
+
+  /// Shared links as the server lists them (with their token).
+  final shareLinks = <Map<String, Object?>>[];
+
+  /// People links can be shared with (`Shared/recipients`).
+  final shareRecipients = <Map<String, Object?>>[
+    {'idGlobalUser': 101, 'name': 'Alice', 'lastname': 'Martin', 'email': 'alice@example.com', 'username': 'alice'},
+    {'idGlobalUser': 102, 'name': 'Bob', 'lastname': 'Chen', 'email': 'bob@example.com', 'username': 'bob'},
+  ];
+
+  bool _ws6(
+    String method,
+    String path,
+    Map<String, String> q,
+    Object? Function() json,
+    void Function(Object? data, {int status}) send,
+    bool Function() authorized,
+  ) {
+    if (path.startsWith('/api/UserFavorite/')) {
+      if (!favoritesApi) {
+        send({'detail': 'Not found'}, status: 404);
+        return true;
+      }
+      if (!authorized()) return true;
+      final b = (json() as Map?)?.cast<String, Object?>() ?? const {};
+      String key() => b['id_asset'] != null ? 'a:${b['id_asset']}' : 'b:${b['id_bin']}';
+      switch (path) {
+        case '/api/UserFavorite/Add':
+          favorites[key()] = DateTime.now().toUtc().toIso8601String();
+          send({});
+        case '/api/UserFavorite/Delete':
+          favorites.remove(key());
+          send({});
+        default:
+          final text = '${b['SearchText'] ?? ''}'.toLowerCase();
+          final items = [
+            for (final MapEntry(:key, :value) in favorites.entries)
+              if (key.startsWith('a:'))
+                {
+                  'id_user_favorite': key.hashCode,
+                  'id_asset': int.parse(key.substring(2)),
+                  'name': assets.firstWhere((a) => '${a['id_asset']}' == key.substring(2), orElse: () => {})['name'] ?? '',
+                  'type': 'Video',
+                  'created_at': value,
+                }
+              else
+                {
+                  'id_user_favorite': key.hashCode,
+                  'id_bin': int.parse(key.substring(2)),
+                  'name': bins.firstWhere((x) => '${x['id_bin']}' == key.substring(2), orElse: () => {})['name'] ?? '',
+                  'type': 'Bin',
+                  'created_at': value,
+                },
+          ].where((i) => '${i['name']}'.toLowerCase().contains(text)).toList();
+          send({'pageIndex': b['PageIndex'] ?? 0, 'totalItem': items.length, 'items': items});
+      }
+      return true;
+    }
+    if (path == '/api/Shared/list' && method == 'GET') {
+      if (authorized()) send([for (final l in shareLinks) {...l}..remove('token')]);
+      return true;
+    }
+    if (path == '/api/Shared/recipients' && method == 'GET') {
+      if (authorized()) {
+        final text = (q['search'] ?? '').toLowerCase();
+        send([
+          for (final r in shareRecipients)
+            if (r.values.any((v) => '$v'.toLowerCase().contains(text))) r,
+        ]);
+      }
+      return true;
+    }
+    if (path == '/api/Shared/create' && method == 'POST') {
+      if (!authorized()) return true;
+      final b = (json()! as Map).cast<String, Object?>();
+      final id = shareLinks.length + 1;
+      final link = <String, Object?>{
+        'idSharedLink': id,
+        'token': '$id.token$id',
+        'accessType': b['accessType'] ?? 'Public',
+        'recipientGlobalUserIds': b['recipientGlobalUserIds'] ?? const <int>[],
+        'targetType': b['idBin'] != null ? 'Folder' : 'Asset',
+        'idAsset': b['idAsset'],
+        'idBin': b['idBin'],
+        'targetName': 'clip1.mp4',
+        'allowDownload': b['allowDownload'] ?? false,
+        'revoked': false,
+        'policyVersion': 1,
+        'createdAtUtc': DateTime.now().toUtc().toIso8601String(),
+        'expiresAtUtc': b['expiresAtUtc'],
+        'playbackSessionCount': 0,
+        'downloadCount': 0,
+        'maxPlaybackSessions': b['maxPlaybackSessions'],
+        'maxDownloads': b['maxDownloads'],
+        'description': b['description'],
+      };
+      shareLinks.add(link);
+      send({...link, 'publicUrl': '/share/1/$id.token$id'}..remove('token'));
+      return true;
+    }
+    final public = RegExp(r'^/api/Shared/public/([^/]+)(.*)$').firstMatch(path);
+    if (public != null) {
+      final link = shareLinks.where((l) => l['token'] == Uri.decodeComponent(public[1]!)).firstOrNull;
+      if (link == null || link['revoked'] == true) {
+        send({'code': 'share_unavailable'}, status: 404);
+      } else if (DateTime.parse('${link['expiresAtUtc']}').isBefore(DateTime.now())) {
+        send({'code': 'shared_link_expired'}, status: 410);
+      } else if (link['accessType'] == 'SelectedUsers' && !authorized()) {
+        // (authorized() answered 401.)
+      } else {
+        send({
+          'targetType': link['targetType'],
+          'idAsset': link['idAsset'],
+          'idBin': link['idBin'],
+          'accessType': link['accessType'],
+          'targetName': link['targetName'],
+          'assetType': 'Video',
+          'duration': 65000,
+          'expiresAtUtc': link['expiresAtUtc'],
+          'playbackMode': 'Progressive',
+          'canPlay': true,
+          'canDownload': link['allowDownload'],
+          'thumbnailUrl': null,
+        });
+      }
+      return true;
+    }
+    return false;
+  }
+
+  // ---- face recognition (WS4) ----------------------------------------------------------------
+
+  /// Whether `Face/capabilities` answers (the module is on).
+  bool faceEnabled = true;
+
+  /// Person cards (`id_person`, `name`).
+  final persons = <Map<String, Object?>>[
+    {'id_person': 1, 'name': 'Maya Torres'},
+    {'id_person': 2, 'name': 'Daniel Okafor'},
+    {'id_person': 50, 'name': null},
+  ];
+
+  /// Faces: who they are on ([id_person], null for nobody yet) and where.
+  final faces = <Map<String, Object?>>[
+    for (var i = 0; i < 8; i++)
+      {
+        'id_file_face': 900 + i,
+        'id_file': 300 + i ~/ 2,
+        'id_asset': 101 + i ~/ 2,
+        'name': 'clip${1 + i ~/ 2}.mp4',
+        'start_ms': 1000 * i,
+        'end_ms': 1000 * i + 800,
+        'quality': 100 + i,
+        'id_person': i < 2 ? 1 : (i < 3 ? 2 : (i == 3 ? 50 : null)),
+      },
+  ];
+  final faceFiles = <Map<String, Object?>>[
+    {'id_file': 300, 'filename': 'clip1.mp4', 'type': 'Video', 'completed': true},
+    {'id_file': 301, 'filename': 'clip2.mp4', 'type': 'Video', 'completed': false, 'state': null},
+    {'id_file': 302, 'filename': 'clip3.mp4', 'type': 'Video', 'completed': false, 'state': 'Failed', 'job_id': 7},
+  ];
+  final faceJobs = <Map<String, Object?>>[
+    {'id_archive_job': 7, 'id_file': 302, 'name': 'clip3.mp4', 'state': 'Failed', 'progress': 0},
+  ];
+
+  /// Face calls made (method and path under the API), for checks.
+  final faceCalls = <String>[];
+
+  void _face(
+    String method,
+    String ep,
+    Map<String, String> q,
+    Object? Function() json,
+    void Function(Object? data, {int status}) send,
+  ) {
+    faceCalls.add('$method $ep');
+    Map<String, Object?> view(Map<String, Object?> f) {
+      final p = persons.where((x) => x['id_person'] == f['id_person']).firstOrNull;
+      return {...f, 'person_name': p?['name'], 'match_status': f['id_person'] == null ? null : 'confirmed'};
+    }
+
+    Map<String, Object?> personView(Map<String, Object?> p) {
+      final mine = faces.where((f) => f['id_person'] == p['id_person']).toList();
+      return {
+        ...p,
+        'is_labelled': p['name'] != null,
+        'media_count': {for (final f in mine) f['id_file']}.length,
+        'video_count': {for (final f in mine) f['id_file']}.length,
+        'thumbnail_face_id': mine.isEmpty ? null : mine.first['id_file_face'],
+      };
+    }
+
+    Map<String, Object?> page(List<Map<String, Object?>> all) {
+      final offset = int.tryParse(q['offset'] ?? '') ?? 0;
+      final limit = int.tryParse(q['limit'] ?? '') ?? 30;
+      return {'total': all.length, 'items': all.skip(offset).take(limit).toList()};
+    }
+
+    final m = RegExp(r'^Face/(persons|faces|jobs)/(\d+)(?:/(\w+))?$').firstMatch(ep);
+    if (!faceEnabled) {
+      send({'code': 'face_disabled', 'detail': 'Face recognition is off.'}, status: 409);
+    } else if (ep == 'Face/capabilities') {
+      send({'enabled': true});
+    } else if (ep == 'Face/persons' && method == 'GET') {
+      final name = (q['q'] ?? '').toLowerCase();
+      send(page([
+        for (final p in persons)
+          if (name.isEmpty || '${p['name'] ?? ''}'.toLowerCase().contains(name)) personView(p),
+      ]));
+    } else if (ep == 'Face/faces' && method == 'GET') {
+      final media = (q['asset_name'] ?? '').toLowerCase();
+      send(page([
+        for (final f in faces)
+          if ((q['unassigned'] != 'true' || f['id_person'] == null) &&
+              (q['person_id'] == null || '${f['id_person']}' == q['person_id']) &&
+              (q['file_id'] == null || '${f['id_file']}' == q['file_id']) &&
+              (media.isEmpty || '${f['name']}'.toLowerCase().contains(media)))
+            view(f),
+      ]));
+    } else if (ep == 'Face/faces/assign') {
+      final body = (json()! as Map).cast<String, Object?>();
+      var pid = body['personId'] as int?;
+      if (pid == null) {
+        pid = 100 + persons.length;
+        persons.add({'id_person': pid, 'name': body['name']});
+      }
+      for (final f in faces) {
+        if ((body['faceIds']! as List).contains(f['id_file_face'])) f['id_person'] = pid;
+      }
+      send({'person_id': pid});
+    } else if (ep == 'Face/files') {
+      send(page(faceFiles));
+    } else if (ep == 'Face/jobs' && method == 'GET') {
+      send(page(faceJobs));
+    } else if (ep == 'Face/jobs' && method == 'POST') {
+      final ids = ((json()! as Map)['fileIds']! as List).cast<int>();
+      for (final f in faceFiles) {
+        if (ids.contains(f['id_file'])) f['state'] = 'Pending';
+      }
+      send({'job_ids': [for (final id in ids) 8000 + id]});
+    } else if (m != null && m[1] == 'persons' && method == 'PATCH') {
+      persons.firstWhere((p) => '${p['id_person']}' == m[2])['name'] = (json()! as Map)['name'];
+      send({});
+    } else if (m != null && m[1] == 'persons' && m[3] == 'merge') {
+      final target = (json()! as Map)['targetPersonId'];
+      for (final f in faces) {
+        if ('${f['id_person']}' == m[2]) f['id_person'] = target;
+      }
+      persons.removeWhere((p) => '${p['id_person']}' == m[2]);
+      send({});
+    } else if (m != null && m[1] == 'persons' && m[3] == 'search') {
+      send({'items': [for (final f in faces) if (f['id_person'] == null) view(f)], 'persons': <Object?>[]});
+    } else if (m != null && m[1] == 'faces' && m[3] == 'similar') {
+      send({
+        'items': [for (final f in faces) if (f['id_person'] == null) view(f)],
+        'persons': [
+          {'id_person': 1, 'name': 'Maya Torres', 'similarity': 0.78},
+        ],
+      });
+    } else if (m != null && m[1] == 'faces' && m[3] == 'review') {
+      final action = (json()! as Map)['action'];
+      final f = faces.firstWhere((x) => '${x['id_file_face']}' == m[2]);
+      if (action == 'reject') f['id_person'] = null;
+      send({});
+    } else if (m != null && m[1] == 'jobs' && m[3] == 'retry') {
+      send({});
+    } else {
+      send({'code': 'not_found', 'detail': 'No such face call.'}, status: 404);
+    }
+  }
 }
 
 // ---- bulk tools: tags and an asset's metadata values -----------------------------------------
 
 /// What the bulk tools change: each asset's tags and metadata values.
 class FakeBulkData {
-  /// Asset id → its tags (`id_tag`, `id_asset`, `value`).
-  final tags = <int, List<Map<String, Object?>>>{};
+  FakeBulkData(this.tags);
+
+  /// Asset id → its tags (`id_tag`, `id_asset`, `value`): the fake server's own [FakeCloud.assetTags].
+  final Map<int, List<Map<String, Object?>>> tags;
 
   /// Asset id → metadata values by field (relation id).
   final values = <int, Map<int, Object?>>{};
@@ -1123,7 +1540,7 @@ class FakeBulkData {
 final _bulkData = Expando<FakeBulkData>();
 
 extension FakeCloudBulk on FakeCloud {
-  FakeBulkData get bulk => _bulkData[this] ??= FakeBulkData();
+  FakeBulkData get bulk => _bulkData[this] ??= FakeBulkData(assetTags);
 
   /// The metadata schema with [asset]'s values.
   List<Map<String, Object?>> _pagesOf(int asset) => [

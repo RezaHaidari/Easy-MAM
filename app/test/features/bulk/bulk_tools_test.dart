@@ -123,11 +123,12 @@ void main() {
     await tester.enterText(field('Tags to remove').first, 'DRAFT');
     await tester.pump();
     expect(
-      find.text('Adds “flood”, “aerial” and removes “draft” on 2 assets. Assets that already match are left as they are.'),
+      find.text('Adds “flood”, “aerial” and removes “DRAFT” on 2 assets. Assets that already match are left as they are.'),
       findsOneWidget,
     );
     await tester.tap(apply);
     await wait(tester, () => find.textContaining('Tags updated on 2 assets').evaluate().isNotEmpty);
+    await tester.pump(const Duration(milliseconds: 600)); // the panel slides away
     expect(find.text('Edit 2 assets'), findsNothing);
     expect(cloud.bulk.tagsOf(101), ['news', 'flood', 'aerial']);
     expect(cloud.bulk.tagsOf(102), ['flood', 'aerial']);
@@ -230,6 +231,7 @@ void main() {
     expect(cloud.bulk.tagsOf(101), ['flood']);
     expect(cloud.bulk.tagsOf(102), ['flood']);
     expect(cloud.bulk.tagsOf(104), ['flood']);
+    await tester.pump(const Duration(seconds: 40)); // toasts end, idle connections close
   });
 
   testWidgets('the tag tool finds a tag across the library and removes it', variant: TargetPlatformVariant.only(TargetPlatform.macOS), (
@@ -256,6 +258,7 @@ void main() {
     await tester.tap(find.widgetWithText(MamButton, 'Find'));
     await wait(tester, () => find.text('No asset has the tag “news”.').evaluate().isNotEmpty);
     expect(find.text('No asset has the tag “news”.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 40)); // toasts end, idle connections close
   });
 
   testWidgets('CSV export reads tags and metadata for each asset and hands the file over', variant: TargetPlatformVariant.only(TargetPlatform.macOS), (
@@ -285,10 +288,11 @@ void main() {
       ..tag(101, 'aerial')
       ..values[102] = {1: 'Sam, Jr'};
     await tester.tap(find.text('Open'));
-    await wait(tester, () => find.text('Story').evaluate().isEmpty && find.text('Reporter').evaluate().isNotEmpty);
+    final reporter = find.text('Reporter · Story', findRichText: true);
+    await wait(tester, () => reporter.evaluate().isNotEmpty);
     expect(find.text('Export 2 assets as CSV'), findsOneWidget);
     expect(find.text('Tags and metadata are read for each asset, which takes a moment for long lists.'), findsOneWidget);
-    await tester.tap(find.text('Reporter'));
+    await tester.tap(reporter);
     await tester.tap(find.text('Link'));
     await tester.pump();
     await tester.tap(find.widgetWithText(MamButton, 'Export'));
@@ -299,9 +303,11 @@ void main() {
     expect(files.single.path, endsWith('News Raw ${_today()}.csv'));
     final text = files.single.readAsStringSync();
     final lines = text.split('\r\n');
-    expect(lines.first, '﻿Name,Media ID,Type,Duration,Width,Height,Format,Size (MB),Added,Folder,Tags,Reporter');
-    expect(lines[1], 'clip1.mp4,101,Video,,,,MP4,0,,Projects,"flood, aerial",');
-    expect(lines[2], 'clip2.mp4,102,Image,,,,MP4,0,,Projects,,"Sam, Jr"');
+    // A byte order mark first, for Excel (the decoder drops it).
+    expect(files.single.readAsBytesSync().take(3), [0xEF, 0xBB, 0xBF]);
+    expect(lines.first.replaceFirst('\ufeff', ''), 'Name,Media ID,Type,Duration,Width,Height,Format,Size (MB),Added,Folder,Tags,Reporter');
+    expect(lines[1], 'clip1.mp4,101,Video,,,,,0,,Projects,"flood, aerial",');
+    expect(lines[2], 'clip2.mp4,102,Image,,,,,0,,Projects,,"Sam, Jr"');
   });
 }
 

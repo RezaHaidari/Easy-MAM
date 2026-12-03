@@ -337,21 +337,25 @@ void main() {
     test('starts from the labelled assets when the label stands alone', () {
       const alone = SearchState(label: ColorLabel.red);
       final a = withLabel(alone, planSearch(alone), [7, 30]) as LabelledPlan;
-      expect((a.ids, a.type, a.within), ([7, 30], null, null));
+      expect(a.ids, [7, 30]);
+      expect((a.type, a.within), (null, null));
       const photos = SearchState(label: ColorLabel.red, type: MediaTab.image);
       final b = withLabel(photos, planSearch(photos), [7, 30]) as LabelledPlan;
-      expect((b.ids, b.type, b.within), ([7, 30], MediaTab.image, null));
+      expect(b.ids, [7, 30]);
+      expect((b.type, b.within), (MediaTab.image, null));
       // No labelled asset: nothing to search in.
       const words = SearchState(q: 'goal', label: ColorLabel.red);
       final c = withLabel(words, planSearch(words), []) as LabelledPlan;
-      expect((c.ids, c.within), (isEmpty, null));
+      expect(c.ids, isEmpty);
+      expect(c.within, isNull);
     });
 
     test('keeps the labelled results of the search when there are words or filters', () {
       const words = SearchState(q: 'goal', label: ColorLabel.red);
       final plan = planSearch(words);
       final a = withLabel(words, plan, [7, 30]) as LabelledPlan;
-      expect((a.ids, a.within), ([7, 30], same(plan)));
+      expect(a.ids, [7, 30]);
+      expect(a.within, same(plan));
       const filtered = SearchState(res: 'uhd', label: ColorLabel.red);
       expect((withLabel(filtered, planSearch(filtered), [7]) as LabelledPlan).within, isA<StructuredPlan>());
       // Without a label the plan is untouched.
@@ -424,11 +428,13 @@ void main() {
       ]);
       expect(nameTerms(const SearchState(q: 'storm stormy')), ['stormy']);
       final m = nameMatch(const SearchState(q: 'goal "final whistle"'));
-      expect((m.name, m.rest), ('final whistle', ['goal']));
+      expect(m.name, 'final whistle');
+      expect(m.rest, ['goal']);
       expect(nameHasTerms('Final Whistle - GOAL.mp4', ['goal', 'final whistle']), isTrue);
       expect(nameHasTerms('Final.mp4', ['goal']), isFalse);
       final plan = planSearch(const SearchState(q: 'storm river', type: MediaTab.video)) as StructuredPlan;
-      expect((plan.body['asset_name'], plan.nameTerms), ('storm', ['river']));
+      expect(plan.body['asset_name'], 'storm');
+      expect(plan.nameTerms, ['river']);
     });
   });
 }

@@ -21,6 +21,7 @@ import '../library/media_import.dart';
 import 'cloud_account.dart';
 import 'cloud_actions.dart';
 import 'cloud_clipboard.dart';
+import 'cloud_favorites.dart';
 import 'cloud_folder.dart';
 import 'cloud_folder_follow.dart';
 import 'cloud_results.dart';
@@ -265,22 +266,16 @@ class CloudFolderActions {
     ref.invalidate(cloudBinsProvider);
   }
 
-  /// Bookmarks the folder (it then shows on the start page), or removes the bookmark. Kept on
-  /// this device as a folder pinned to the start page, as the web does on servers without
-  /// bookmarks.
-  // TODO(ws6): the server's bookmarks (`UserFavorite/Add|Delete`) once they are read here.
-  void toggleBookmark(CloudBin b) {
-    final ws = ref.read(workspaceProvider);
-    final pins = asJsonList(ws.json['pinned_folders']).map(asJsonMap).toList();
-    final on = !pins.any((f) => f['id'] == b.id);
-    final next = on
-        ? [
-            ...pins,
-            {'id': b.id, 'name': b.name, 'color': ?b.color},
-          ]
-        : pins.where((f) => f['id'] != b.id).toList();
-    unawaited(ref.setWorkspace({'pinned_folders': next}));
-    _say(on ? '${tr.browseNBookmarked(b.name)} ${tr.browseItShowsOnTheStartPage}' : tr.browseBookmarkOnNRemoved(b.name));
+  /// Bookmarks the folder (it then shows on the start page), or removes the bookmark.
+  Future<void> toggleBookmark(CloudBin b) async {
+    final bookmarks = ref.read(bookmarksProvider.notifier);
+    final on = !bookmarks.folder(b.id);
+    try {
+      await bookmarks.setFolders([(id: b.id, name: b.name)], on);
+      _say(on ? '${tr.browseNBookmarked(b.name)} ${tr.browseItShowsOnTheStartPage}' : tr.browseBookmarkOnNRemoved(b.name));
+    } on BookmarkError {
+      _say(on ? tr.browseCouldNotBookmark : tr.browseCouldNotRemoveTheBookmark);
+    }
   }
 
   /// New files in a followed folder show under the bell and on the start page.
@@ -362,7 +357,7 @@ class CloudFolderActions {
 
   /// A folder's menu; [where] is where its name is shown, so Rename edits it there.
   List<MamMenuEntry> menu(CloudBin b, RenameWhere where) {
-    final pinned = pinnedFolders(ref.read(workspaceProvider)).any((f) => f.id == b.id);
+    final pinned = ref.read(bookmarksProvider.notifier).folder(b.id);
     return [
       MamMenuItem(label: tr.libOpen, icon: LucideIcons.folder, shortcut: 'Enter', onSelect: () => open(b)),
       MamMenuItem(
@@ -384,7 +379,7 @@ class CloudFolderActions {
       MamMenuItem(
         label: pinned ? tr.browseRemoveBookmark : tr.browseBookmark,
         icon: pinned ? LucideIcons.bookmarkMinus : LucideIcons.bookmark,
-        onSelect: () => toggleBookmark(b),
+        onSelect: () => unawaited(toggleBookmark(b)),
       ),
       if (ref.read(followsProvider).any((f) => f.id == b.id))
         MamMenuItem(label: tr.browseUnfollow, icon: LucideIcons.bellOff, onSelect: () => toggleFollow(b))

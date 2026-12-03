@@ -20,6 +20,25 @@ String initialsOf(String name) {
   return s.isEmpty ? '?' : s.characters.take(2).toString().toUpperCase();
 }
 
+/// Who is signed in, with each thing said once (the web's `lib/auth/account-lines.ts`). An
+/// account without a name shows its email as the name, and a personal cloud project is often
+/// named after its owner's email: the same address would otherwise appear two or three times.
+({String name, String? email, String? project}) accountLines({
+  required String displayName,
+  required String username,
+  String? email,
+  required String projectName,
+}) {
+  bool same(String x, String y) => x.trim().toLowerCase() == y.trim().toLowerCase();
+  final name = displayName.trim().isNotEmpty ? displayName.trim() : username.trim();
+  final mail = email != null && email.trim().isNotEmpty && !same(email, name) ? email.trim() : null;
+  final project =
+      projectName.trim().isNotEmpty && !same(projectName, name) && !(email != null && same(projectName, email))
+      ? projectName.trim()
+      : null;
+  return (name: name, email: mail, project: project);
+}
+
 /// The account button of the toolbar and its panel (the web's `AccountMenu`): who, which
 /// project, the plan, storage, and the account's actions.
 class AccountButton extends ConsumerStatefulWidget {
@@ -42,7 +61,14 @@ class _AccountButtonState extends ConsumerState<AccountButton> {
     final account = ref.watch(cloudAccountProvider);
     final user = account.user;
     if (!account.signedIn || user == null) return const SizedBox.shrink();
-    final name = user.displayName;
+    final who = accountLines(
+      displayName: user.displayName,
+      username: user.username,
+      email: account.session?.profile?.email ?? (user.username.contains('@') ? user.username : null),
+      projectName: account.project?.name ?? '',
+    );
+    final name = who.name;
+    final under = who.project ?? who.email;
     final wide = MediaQuery.sizeOf(context).width >= 1280;
     return Builder(
       builder: (anchor) => Semantics(
@@ -90,12 +116,13 @@ class _AccountButtonState extends ConsumerState<AccountButton> {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(fontSize: MamType.sm, height: 1.25, color: c.fg),
                           ),
-                          Text(
-                            account.project?.name ?? '',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: MamType.xs2, height: 1.25, color: c.fgFaint),
-                          ),
+                          if (under != null)
+                            Text(
+                              under,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: MamType.xs2, height: 1.25, color: c.fgFaint),
+                            ),
                         ],
                       ),
                     ),
@@ -125,8 +152,15 @@ class AccountPanel extends ConsumerWidget {
     final plan = ref.watch(planProvider);
     final user = account.user;
     final project = account.project;
-    final name = user?.displayName ?? '';
-    final email = account.session?.profile?.email ?? (user?.username.contains('@') ?? false ? user!.username : null);
+    // Each of name, email and project is shown once: an email is often all three.
+    final who = accountLines(
+      displayName: user?.displayName ?? '',
+      username: user?.username ?? '',
+      email: account.session?.profile?.email ?? (user?.username.contains('@') ?? false ? user!.username : null),
+      projectName: project?.name ?? '',
+    );
+    final name = who.name;
+    final email = who.email;
     final router = GoRouter.of(context);
     void close() => Navigator.of(context).maybePop();
     void go(String route) {
@@ -178,15 +212,17 @@ class AccountPanel extends ConsumerWidget {
                       const SizedBox(height: 2),
                       Row(
                         children: [
-                          Flexible(
-                            child: Text(
-                              project?.name ?? '',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: MamType.xs2, color: c.fgFaint),
+                          if (who.project != null) ...[
+                            Flexible(
+                              child: Text(
+                                who.project!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: MamType.xs2, color: c.fgFaint),
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 6),
+                            const SizedBox(width: 6),
+                          ],
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 4),
                             decoration: BoxDecoration(

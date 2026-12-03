@@ -163,7 +163,11 @@ class _CloudPageState extends ConsumerState<CloudPage> {
         _firstFolderOpened = true;
         if (value.isNotEmpty && ref.read(folderEditProvider).creating != -1) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted && _bin == null) _open(value.first);
+            // Only while the Library is still what is on screen (not after going elsewhere).
+            final now = GoRouter.of(context).routeInformationProvider.value.uri;
+            if (mounted && _bin == null && now.path == '/library' && now.queryParameters['bin'] == null) {
+              _open(value.first);
+            }
           });
         }
       }
@@ -868,10 +872,15 @@ class _FolderContents extends ConsumerWidget {
   }
 }
 
-/// How many folder totals are asked for at a time (the web's `useProjectStatistics`).
+/// A folder's totals (the web's `useProjectStatistics`).
 final folderTotalsProvider = FutureProvider.family<FolderTotals?, int>((ref, bin) async {
   ref.watch(cloudAccountProvider.select((s) => s.project?.id));
-  return ref.read(cloudApiProvider).folderTotals(bin);
+  // Figures are a nicety: none when the server cannot give them.
+  try {
+    return await ref.read(cloudApiProvider).folderTotals(bin);
+  } on Object {
+    return null;
+  }
 });
 
 /// The folder's size at a glance, subfolders included: assets, running time and space used

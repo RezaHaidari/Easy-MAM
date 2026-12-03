@@ -101,7 +101,9 @@ class SearchFilterSheet extends Notifier<bool> {
   @override
   bool build() => false;
 
-  void set(bool open) => state = open;
+  void set(bool open) {
+    if (ref.mounted) state = open;
+  }
 }
 
 /// The search page is on screen, so the search box shows its filters as pills and its Filters
@@ -112,7 +114,9 @@ class SearchFilterHost extends Notifier<bool> {
   @override
   bool build() => false;
 
-  void set(bool on) => state = on;
+  void set(bool on) {
+    if (ref.mounted) state = on;
+  }
 }
 
 /// The search page (`search/search-page.tsx` TextSearch): the media type as tabs, the filter
@@ -125,13 +129,16 @@ class CloudTextSearch extends ConsumerStatefulWidget {
 }
 
 class _CloudTextSearchState extends ConsumerState<CloudTextSearch> {
-  late final SearchFilterHost _host = ref.read(searchFilterHostProvider.notifier);
-  late final SearchFilterSheet _sheetState = ref.read(searchFilterSheetProvider.notifier);
+  late final SearchFilterHost _host;
+  late final SearchFilterSheet _sheetState;
   var _sheetShown = false;
 
   @override
   void initState() {
     super.initState();
+    // Kept for dispose, where the ref may no longer be used.
+    _host = ref.read(searchFilterHostProvider.notifier);
+    _sheetState = ref.read(searchFilterSheetProvider.notifier);
     Future.microtask(() => _host.set(true));
   }
 

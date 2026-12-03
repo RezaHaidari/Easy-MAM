@@ -318,3 +318,15 @@ class _ClippedFlex extends RenderFlex {
     super.dispose();
   }
 }
+
+/// The player's width, for what is drawn inside it and sizes by it (the web's container
+/// queries on the player, such as the logging bar's).
+class PlayerScope extends InheritedWidget {
+  const PlayerScope({super.key, required this.width, required super.child});
+  final double width;
+
+  static double? widthOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<PlayerScope>()?.width;
+
+  @override
+  bool updateShouldNotify(PlayerScope oldWidget) => oldWidget.width != width;
+}

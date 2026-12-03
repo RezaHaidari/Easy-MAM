@@ -31,7 +31,8 @@ void main() {
 
     test('leaves out a type without items', () {
       final empty = groupByMediaType(<String>[], (a) => a);
-      expect((empty.items, empty.runs), (isEmpty, isEmpty));
+      expect(empty.items, isEmpty);
+      expect(empty.runs, isEmpty);
       expect(groupByMediaType(['Audio'], (a) => a).runs, [(group: typeGroupOf('Audio'), start: 0, count: 1)]);
     });
   });

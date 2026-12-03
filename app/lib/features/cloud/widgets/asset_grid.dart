@@ -82,13 +82,43 @@ class _AssetGridState<T> extends State<AssetGrid<T>> {
   final _filter = TextEditingController();
   final _focus = FocusNode();
   final _scroll = ScrollController();
+  final _rowScroll = ScrollController();
 
   @override
   void dispose() {
     _filter.dispose();
     _focus.dispose();
     _scroll.dispose();
+    _rowScroll.dispose();
     super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.selected != null) WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(widget.selected!));
+  }
+
+  @override
+  void didUpdateWidget(AssetGrid<T> old) {
+    super.didUpdateWidget(old);
+    // A newly selected row out of view is scrolled to (picked elsewhere, as the web's DataGrid).
+    if (widget.selected != null && widget.selected != old.selected) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(widget.selected!));
+    }
+  }
+
+  void _reveal(String id) {
+    if (!mounted || !_rowScroll.hasClients) return;
+    final i = _shown.indexWhere((r) => widget.rowId(r) == id);
+    if (i < 0) return;
+    final p = _rowScroll.position;
+    final top = i * widget.rowHeight, bottom = top + widget.rowHeight;
+    if (top < p.pixels) {
+      _rowScroll.jumpTo(top.clamp(p.minScrollExtent, p.maxScrollExtent));
+    } else if (bottom > p.pixels + p.viewportDimension) {
+      _rowScroll.jumpTo((bottom - p.viewportDimension).clamp(p.minScrollExtent, p.maxScrollExtent));
+    }
   }
 
   List<T> get _shown {
@@ -316,6 +346,7 @@ class _AssetGridState<T> extends State<AssetGrid<T>> {
                                   : rows.isEmpty
                                   ? SizedBox(width: box.maxWidth, child: widget.empty ?? const SizedBox.shrink())
                                   : ListView.builder(
+                                      controller: _rowScroll,
                                       itemExtent: widget.rowHeight,
                                       itemCount: rows.length,
                                       itemBuilder: (context, i) => row(i, rows[i]),

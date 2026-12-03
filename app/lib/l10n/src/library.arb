@@ -187,5 +187,38 @@
         "type": "Object"
       }
     }
+  },
+  "browseRemovedFromBookmarks": "Removed from bookmarks",
+  "browseNAssetsBookmarked": "{n} assets bookmarked",
+  "@browseNAssetsBookmarked": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "browseCouldNotRemoveTheBookmark": "Could not remove the bookmark",
+  "browseCouldNotBookmark": "Could not bookmark",
+  "browseNOfTotalWereNotChanged": "{n} of {total} were not changed.",
+  "@browseNOfTotalWereNotChanged": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "searchHideTheFilters": "Hide the filters",
+  "searchFiltersTooltip": "Filters: narrow by date, duration, people, tags and more",
+  "searchActiveFilters": "Active filters",
+  "searchNMoreFilters": "{n} more filters",
+  "@searchNMoreFilters": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   }
 }

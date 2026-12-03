@@ -3,6 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../app/theme.dart';
 import '../../../shared/ui/ui.dart';
 
+/// The web's rem: its root font size is `--text-base`, 13 px on desktops and 15 px on phones,
+/// so Tailwind's `w-60`, `p-4`, `h-8` … are 13/16 (15/16) of their nominal pixels.
+double rem(BuildContext context, double nominal) =>
+    nominal * (MediaQuery.sizeOf(context).width < 768 ? 15 : 13) / 16;
+
 /// One section of a settings-style page (Settings, Manage project).
 class FrameSection<T> {
   const FrameSection({
@@ -83,14 +88,14 @@ class SectionFrame<T> extends StatelessWidget {
           children: [
             if (header)
               Container(
-                padding: EdgeInsets.symmetric(horizontal: wide ? 24 : 16, vertical: 10),
+                padding: EdgeInsets.symmetric(horizontal: rem(context, wide ? 24 : 16), vertical: rem(context, 10)),
                 decoration: BoxDecoration(
                   border: Border(bottom: BorderSide(color: c.line)),
                 ),
                 child: Row(
                   children: [
-                    Icon(active.icon, size: 20, color: c.accent),
-                    const SizedBox(width: 12),
+                    Icon(active.icon, size: rem(context, 20), color: c.accent),
+                    SizedBox(width: rem(context, 12)),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -127,15 +132,15 @@ class SectionFrame<T> extends StatelessWidget {
                     color: c.surface1,
                     border: Border(bottom: BorderSide(color: c.line)),
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  padding: EdgeInsets.all(rem(context, 8)),
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
-                        for (final s in sections) ...[item(s), const SizedBox(width: 4)],
+                        for (final s in sections) ...[item(s), SizedBox(width: rem(context, 4))],
                         for (final l in links) ...[
                           _NavRow(label: l.label, icon: l.icon, on: false, external: true, onTap: l.onTap),
-                          const SizedBox(width: 4),
+                          SizedBox(width: rem(context, 4)),
                         ],
                       ],
                     ),
@@ -152,7 +157,7 @@ class SectionFrame<T> extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(
-                width: 240,
+                width: rem(context, 240),
                 decoration: BoxDecoration(
                   color: c.surface1,
                   border: Border(right: BorderSide(color: c.line)),
@@ -161,7 +166,7 @@ class SectionFrame<T> extends StatelessWidget {
                   padding: EdgeInsets.zero,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                      padding: EdgeInsets.fromLTRB(rem(context, 16), rem(context, 16), rem(context, 16), rem(context, 12)),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -174,45 +179,50 @@ class SectionFrame<T> extends StatelessWidget {
                             ),
                           Row(
                             children: [
-                              Icon(titleIcon, size: 16, color: c.accent),
-                              const SizedBox(width: 8),
-                              Text(
-                                title,
-                                style: TextStyle(fontSize: MamType.md, fontWeight: FontWeight.w600, color: c.fg),
+                              Icon(titleIcon, size: rem(context, 16), color: c.accent),
+                              SizedBox(width: rem(context, 8)),
+                              Flexible(
+                                child: Text(
+                                  title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(fontSize: MamType.md, fontWeight: FontWeight.w600, color: c.fg),
+                                ),
                               ),
                             ],
                           ),
                         ],
                       ),
                     ),
-                    if (sidebarTop != null) Padding(padding: const EdgeInsets.fromLTRB(8, 0, 8, 8), child: sidebarTop),
+                    if (sidebarTop != null)
+                      Padding(padding: EdgeInsets.fromLTRB(rem(context, 8), 0, rem(context, 8), rem(context, 8)), child: sidebarTop),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      padding: EdgeInsets.symmetric(horizontal: rem(context, 8)),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           for (final g in groups)
                             Padding(
-                              padding: EdgeInsets.only(bottom: groups.length > 1 ? 12 : 0),
+                              padding: EdgeInsets.only(bottom: groups.length > 1 ? rem(context, 12) : 0),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   if (g.isNotEmpty)
                                     Padding(
-                                      padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
+                                      padding: EdgeInsets.symmetric(horizontal: rem(context, 10), vertical: rem(context, 4)),
                                       child: Text(g, style: MamType.label(context)),
                                     ),
                                   for (final s in sections.where((s) => s.group == g)) ...[
                                     item(s),
-                                    const SizedBox(height: 2),
+                                    SizedBox(height: rem(context, 2)),
                                   ],
                                 ],
                               ),
                             ),
                           if (links.isNotEmpty)
                             Container(
-                              margin: const EdgeInsets.only(top: 12),
-                              padding: const EdgeInsets.only(top: 12),
+                              margin: EdgeInsets.only(top: rem(context, 12)),
+                              padding: EdgeInsets.only(top: rem(context, 12)),
                               decoration: BoxDecoration(
                                 border: Border(top: BorderSide(color: c.line)),
                               ),
@@ -220,7 +230,7 @@ class SectionFrame<T> extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   for (final l in links)
-                                    _NavRow(label: l.label, icon: l.icon, on: false, external: true, onTap: l.onTap),
+                                    _NavRow(label: l.label, icon: l.icon, on: false, external: true, fill: true, onTap: l.onTap),
                                 ],
                               ),
                             ),
@@ -246,12 +256,16 @@ class _NavRow extends StatefulWidget {
     required this.on,
     required this.onTap,
     this.external = false,
+    this.fill = false,
   });
 
   final String label;
   final IconData icon;
   final bool on;
   final bool external;
+
+  /// As wide as the sidebar, the external-link mark at its end (`ms-auto`).
+  final bool fill;
   final VoidCallback onTap;
 
   @override
@@ -275,17 +289,17 @@ class _NavRowState extends State<_NavRow> {
           behavior: HitTestBehavior.opaque,
           onTap: widget.onTap,
           child: Container(
-            height: isDesktopPlatform ? 32 : 40,
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            height: rem(context, 32),
+            padding: EdgeInsets.symmetric(horizontal: rem(context, 10)),
             decoration: BoxDecoration(
               color: on ? c.surfaceSel : (_hover ? c.surface4 : Colors.transparent),
-              borderRadius: BorderRadius.circular(MamRadius.button),
+              borderRadius: BorderRadius.circular(6),
             ),
             child: Row(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisSize: widget.fill ? MainAxisSize.max : MainAxisSize.min,
               children: [
-                Icon(widget.icon, size: 16, color: on ? c.accent : c.fgFaint),
-                const SizedBox(width: 8),
+                Icon(widget.icon, size: rem(context, 16), color: on ? c.accent : c.fgFaint),
+                SizedBox(width: rem(context, 8)),
                 Flexible(
                   child: Text(
                     widget.label,
@@ -299,8 +313,8 @@ class _NavRowState extends State<_NavRow> {
                   ),
                 ),
                 if (widget.external) ...[
-                  const SizedBox(width: 8),
-                  Icon(LucideIcons.externalLink, size: 12, color: c.fgFaint),
+                  if (widget.fill) const Spacer() else SizedBox(width: rem(context, 8)),
+                  Icon(LucideIcons.externalLink, size: rem(context, 12), color: c.fgFaint),
                 ],
               ],
             ),

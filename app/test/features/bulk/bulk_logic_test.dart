@@ -82,10 +82,14 @@ void main() {
         return (add: p.add, remove: [for (final t in p.remove) t.id]);
       }
 
-      expect(plan([tag(1, 'flod'), tag(2, 'news')], 'flod', 'flood'), (add: true, remove: [1]));
-      expect(plan([tag(1, 'flod'), tag(2, 'flood')], 'flod', 'flood'), (add: false, remove: [1]));
-      expect(plan([tag(1, 'Flood')], 'flood', 'flood'), (add: true, remove: [1]));
-      expect(plan([tag(2, 'news')], 'flod', 'flood'), (add: false, remove: <int>[]));
+      expect(plan([tag(1, 'flod'), tag(2, 'news')], 'flod', 'flood').add, true);
+      expect(plan([tag(1, 'flod'), tag(2, 'news')], 'flod', 'flood').remove, [1]);
+      expect(plan([tag(1, 'flod'), tag(2, 'flood')], 'flod', 'flood').add, false);
+      expect(plan([tag(1, 'flod'), tag(2, 'flood')], 'flod', 'flood').remove, [1]);
+      expect(plan([tag(1, 'Flood')], 'flood', 'flood').add, true);
+      expect(plan([tag(1, 'Flood')], 'flood', 'flood').remove, [1]);
+      expect(plan([tag(2, 'news')], 'flod', 'flood').add, false);
+      expect(plan([tag(2, 'news')], 'flod', 'flood').remove, <int>[]);
     });
 
     test('batch-edits tags without duplicates', () {

@@ -186,13 +186,13 @@ class _CopiedMetadata extends Notifier<CopiedMetadata?> {
 /// [cloudResult] with what this device knows of [a]: bookmark, colour label and rating
 /// (`useAssetBookmarked`, `useLabelOf`, `CardRating`).
 ResultAsset Function(CloudAsset a) cloudResultsOf(WidgetRef ref) {
-  final starred = {for (final f in ref.watch(cloudFavoritesProvider)) f.id};
+  final bookmarks = ref.watch(bookmarksProvider);
   final labels = ref.watch(labelStoreProvider);
   final ratings = ref.watch(ratingStoreProvider);
   final field = ref.watch(ratingFieldProvider).field;
   return (a) => cloudResult(
     a,
-    favorite: starred.contains(a.id),
+    favorite: bookmarks.asset(a.id, isFavorite: isFavoriteFlag(a.raw)),
     colorLabel: labelOfAsset(a, labels),
     rating: ratings.containsKey(a.id)
         ? ratings[a.id]
@@ -426,15 +426,29 @@ class CloudResultActions extends ResultActions<CloudAsset> {
     ];
   }
 
+  /// Whether every one of [items] is bookmarked.
+  bool _allBookmarked(List<CloudAsset> items) {
+    final s = ref.read(bookmarksProvider);
+    return items.every((a) => s.asset(a.id, isFavorite: isFavoriteFlag(a.raw)));
+  }
+
   @override
   void toggleFavorite(List<CloudAsset> items) {
-    final favorites = ref.read(cloudFavoritesProvider.notifier);
-    final allOn = items.every((a) => favorites.has(a.id));
-    favorites.set(items, !allOn);
-    _say(
-      allOn
-          ? tr.libRemovedFromFavorites
-          : (items.length == 1 ? tr.libAddedToFavorites : tr.libNAssetsAddedToFavorites(items.length)),
+    final allOn = _allBookmarked(items);
+    unawaited(
+      ref.read(bookmarksProvider.notifier).setAssets(items, !allOn).then(
+        (_) => _say(
+          allOn
+              ? tr.browseRemovedFromBookmarks
+              : (items.length == 1 ? tr.browseBookmarked : tr.browseNAssetsBookmarked(items.length)),
+        ),
+        onError: (Object e) => _say(
+          [
+            allOn ? tr.browseCouldNotRemoveTheBookmark : tr.browseCouldNotBookmark,
+            if (e is BookmarkError && items.length > 1) tr.browseNOfTotalWereNotChanged(e.failed, items.length),
+          ].join(' '),
+        ),
+      ),
     );
   }
 
@@ -621,8 +635,7 @@ class CloudResultActions extends ResultActions<CloudAsset> {
   List<MamMenuEntry> menu(CloudAsset asset, List<CloudAsset> selection, {VoidCallback? quickLook}) {
     final list = selection.length > 1 && selection.any((a) => a.id == asset.id) ? selection : [asset];
     final many = list.length > 1;
-    final favorites = ref.read(cloudFavoritesProvider.notifier);
-    final starred = list.every((a) => favorites.has(a.id));
+    final starred = _allBookmarked(list);
     final hasProxy = list.any((a) => a.hasPreview);
     final metadata = ref.read(copiedMetadataProvider);
     return [

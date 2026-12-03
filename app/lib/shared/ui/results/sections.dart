@@ -1,92 +1,64 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
-import '../../../app/theme.dart';
-
-/// A heading over a run of the (sorted) results, in every view (the web's `ViewSection`): one
-/// per day on the timeline, one per media type when grouped.
+/// A heading over a run of results (a day on the timeline): the web's `ViewSection`.
 class ViewSection {
   const ViewSection({required this.key, required this.start, required this.count, required this.label, this.detail});
 
   final String key;
 
-  /// The index of the run's first item, and how many it has.
+  /// Index of the section's first item in the list, and how many it has.
   final int start;
   final int count;
   final Widget label;
-
-  /// Faint, after the label (how many, a total).
   final String? detail;
-
-  int get end => start + count;
 }
 
-/// The heading row of a section (`SectionHeading`): 44 pt high, the label at the bottom.
-class SectionHeading extends StatelessWidget {
-  const SectionHeading({super.key, required this.section, this.pad = 16, this.background});
+/// A row of a sectioned grid: a section's heading, or a run of its cards.
+class GridRow {
+  const GridRow.header(this.section) : from = 0, to = 0, header = true;
+  const GridRow.cards(this.section, this.from, this.to) : header = false;
+  final bool header;
+  final int section;
+  final int from;
+  final int to;
+}
 
-  final ViewSection section;
-  final double pad;
-
-  /// Behind the heading while it is pinned at the top.
-  final Color? background;
-
-  static const height = 44.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.mam;
-    return Container(
-      height: height,
-      color: background,
-      alignment: AlignmentDirectional.bottomStart,
-      padding: EdgeInsets.fromLTRB(pad, 0, pad, 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          DefaultTextStyle.merge(
-            style: TextStyle(fontSize: MamType.sm, fontWeight: FontWeight.w600, color: c.fg),
-            child: section.label,
-          ),
-          if (section.detail != null) ...[
-            const SizedBox(width: 8),
-            Text(section.detail!, style: MamType.mono(size: MamType.xs, color: c.fgFaint)),
-          ],
-        ],
-      ),
-    );
+/// Rows of a grid split into sections: a header row, then the section's cards [cols] per row.
+/// `rowOf[i]` is the row that holds asset i (for keyboard navigation and reveal).
+({List<GridRow> rows, List<int> rowOf}) sectionRows(List<({int start, int count})> sections, int cols) {
+  final rows = <GridRow>[];
+  final total = sections.fold(0, (n, s) => n > s.start + s.count ? n : s.start + s.count);
+  final rowOf = List.filled(total, 0);
+  final c = cols < 1 ? 1 : cols;
+  for (final (si, s) in sections.indexed) {
+    rows.add(GridRow.header(si));
+    for (var from = s.start; from < s.start + s.count; from += c) {
+      final to = (from + c) < s.start + s.count ? from + c : s.start + s.count;
+      for (var i = from; i < to; i++) {
+        rowOf[i] = rows.length;
+      }
+      rows.add(GridRow.cards(si, from, to));
+    }
   }
+  return (rows: rows, rowOf: rowOf);
 }
 
-/// Keeps a section's heading at the top while its run scrolls under it (`PinnedHeading`).
-class PinnedSectionHeader extends SliverPersistentHeaderDelegate {
-  PinnedSectionHeader(this.section, {this.pad = 16, required this.background});
-
-  final ViewSection section;
-  final double pad;
-  final Color background;
-
-  @override
-  double get minExtent => SectionHeading.height;
-  @override
-  double get maxExtent => SectionHeading.height;
-
-  @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) =>
-      SectionHeading(section: section, pad: pad, background: background);
-
-  @override
-  bool shouldRebuild(PinnedSectionHeader old) =>
-      old.section.key != section.key ||
-      old.section.count != section.count ||
-      old.section.detail != section.detail ||
-      old.background != background;
-}
-
-/// The section at scroll offset [offset], given where each section starts ([tops], same order).
-int sectionAt(List<double> tops, double offset) {
-  var at = 0;
-  for (var i = 0; i < tops.length; i++) {
-    if (tops[i] <= offset + 1) at = i;
+/// Up and down move through the rows on screen (sections end in short rows), keeping the
+/// column where the next row is long enough.
+int moveInRows(List<GridRow> rows, List<int> rowOf, int index, int delta) {
+  if (index < 0 || index >= rowOf.length) return index;
+  final at = rows[rowOf[index]];
+  if (at.header) return index;
+  final col = index - at.from;
+  var r = rowOf[index];
+  var left = delta.abs();
+  final step = delta.sign;
+  while (left > 0) {
+    r += step;
+    if (r < 0 || r >= rows.length) return index;
+    if (!rows[r].header) left--;
   }
-  return at;
+  final row = rows[r];
+  return row.to - 1 < row.from + col ? row.to - 1 : row.from + col;
 }
+

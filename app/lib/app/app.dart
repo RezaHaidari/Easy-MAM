@@ -18,6 +18,7 @@ import '../features/setup/setup_controller.dart';
 import '../l10n/app_localizations.dart';
 import 'providers.dart';
 import 'router.dart';
+import '../features/settings/ui_colors.dart';
 import 'theme.dart';
 
 class EasyMamApp extends ConsumerStatefulWidget {
@@ -116,6 +117,7 @@ class _EasyMamAppState extends ConsumerState<EasyMamApp> with WidgetsBindingObse
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,
       routerConfig: _router,
+      builder: (context, child) => UiColorScope(child: child ?? const SizedBox.shrink()),
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,

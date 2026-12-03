@@ -1,5 +1,5 @@
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 /// The peak level of each side of the decoded audio, in dBFS (−∞ … 0): taken before the
@@ -24,6 +24,14 @@ class PlayerAudioTrack {
   bool operator ==(Object other) => other is PlayerAudioTrack && other.id == id && other.label == label;
   @override
   int get hashCode => Object.hash(id, label);
+}
+
+/// A player that knows the size of its video's frames (to place drawings on the picture, as
+/// the web reads `videoWidth` / `videoHeight`). Optional: players without it fall back to the
+/// size the asset record gives.
+abstract interface class VideoSizeSource {
+  /// The decoded frame size, once known (null before, and for audio).
+  ValueListenable<Size?> get videoSize;
 }
 
 /// Minimal video player abstraction so the UI does not depend on a specific
