@@ -479,7 +479,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (i, w) in shown.indexed) ...[if (i > 0) const SizedBox(height: 20), w],
+          for (final (i, w) in shown.indexed) ...[if (i > 0) SizedBox(height: rem(context, 20)), w],
         ],
       ),
     );
@@ -519,7 +519,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           ),
       ],
       child: SingleChildScrollView(
-        padding: EdgeInsets.all(phone ? 12 : 16),
+        padding: EdgeInsets.all(rem(context, phone ? 12 : 16)),
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
@@ -527,7 +527,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (phone && searchField != null) ...[searchField, const SizedBox(height: 12)],
+                if (phone && searchField != null) ...[searchField, SizedBox(height: rem(context, 12))],
                 column,
               ],
             ),

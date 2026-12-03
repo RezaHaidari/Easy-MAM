@@ -14,6 +14,7 @@ import '../../data/cloud/cloud_client.dart';
 import '../../shared/ui/ui.dart';
 import '../cloud/cloud_account.dart';
 import '../settings/settings_controller.dart';
+import '../settings/widgets/settings_frame.dart' show rem;
 
 /// Connect AI (`components/ai/connect-ai.tsx`): one place to let ChatGPT, Claude or Gemini
 /// work with this library through the Easy MAM MCP server: a personal token, then a ready
@@ -68,8 +69,8 @@ class ConnectAiSheet extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Container(
-                  height: 40,
-                  padding: const EdgeInsetsDirectional.only(start: 12, end: 4),
+                  height: rem(context, 40),
+                  padding: EdgeInsetsDirectional.only(start: rem(context, 12), end: rem(context, 4)),
                   decoration: BoxDecoration(
                     color: c.surface2,
                     border: Border(bottom: BorderSide(color: c.line)),
@@ -86,8 +87,8 @@ class ConnectAiSheet extends StatelessWidget {
                       ),
                       IconButton(
                         tooltip: context.l10n.close,
-                        iconSize: 16,
-                        constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                        iconSize: rem(context, 16),
+                        constraints: BoxConstraints.tightFor(width: rem(context, 32), height: rem(context, 32)),
                         padding: EdgeInsets.zero,
                         color: c.fgFaint,
                         onPressed: () => Navigator.of(context).pop(),
@@ -96,8 +97,8 @@ class ConnectAiSheet extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Expanded(
-                  child: SingleChildScrollView(padding: EdgeInsets.all(16), child: ConnectAi()),
+                Expanded(
+                  child: SingleChildScrollView(padding: EdgeInsets.all(rem(context, 16)), child: const ConnectAi()),
                 ),
               ],
             ),
@@ -121,7 +122,7 @@ const mcpUrlKey = 'ai.mcpUrl';
 
 /// The environment the Easy MAM MCP server is started with.
 Map<String, String> mcpEnv({required String server, int? project, String? token}) => {
-  'EASY_MAM_API': '$server/api',
+  'EASY_MAM_API': server,
   'EASY_MAM_UI': server,
   if (project != null) 'EASY_MAM_PROJECT': '$project',
   'EASY_MAM_TOKEN': token ?? 'emam_…',
@@ -256,8 +257,8 @@ class _ConnectAiState extends ConsumerState<ConnectAi> {
     final caps = TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: c.fgFaint);
     Widget heading(IconData icon, String text) => Row(
       children: [
-        Icon(icon, size: 14, color: c.fgFaint),
-        const SizedBox(width: 6),
+        Icon(icon, size: rem(context, 14), color: c.fgFaint),
+        SizedBox(width: rem(context, 6)),
         Text(text, style: caps),
       ],
     );
@@ -266,7 +267,7 @@ class _ConnectAiState extends ConsumerState<ConnectAi> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l10n.caiIntro, style: TextStyle(fontSize: MamType.sm, color: c.fgMuted, height: 1.45)),
-        const SizedBox(height: 16),
+        SizedBox(height: rem(context, 16)),
         Semantics(
           container: true,
           label: l10n.caiToken,
@@ -274,10 +275,10 @@ class _ConnectAiState extends ConsumerState<ConnectAi> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               heading(LucideIcons.keyRound, l10n.caiStepToken),
-              const SizedBox(height: 8),
+              SizedBox(height: rem(context, 8)),
               if (tokens case AsyncData(value: null))
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: EdgeInsets.all(rem(context, 10)),
                   decoration: BoxDecoration(
                     color: c.surface2,
                     borderRadius: radius,
@@ -311,11 +312,11 @@ class _ConnectAiState extends ConsumerState<ConnectAi> {
                   ],
                 ),
                 if (_secret != null) ...[
-                  const SizedBox(height: 8),
+                  SizedBox(height: rem(context, 8)),
                   Semantics(
                     liveRegion: true,
                     child: Container(
-                      padding: const EdgeInsets.all(8),
+                      padding: EdgeInsets.all(rem(context, 8)),
                       decoration: BoxDecoration(
                         color: c.readyBg,
                         borderRadius: radius,
@@ -325,7 +326,7 @@ class _ConnectAiState extends ConsumerState<ConnectAi> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(l10n.caiCopyNow, style: TextStyle(fontSize: MamType.xs, color: c.fg)),
-                          const SizedBox(height: 4),
+                          SizedBox(height: rem(context, 4)),
                           SelectableText(_secret!, style: MamType.mono(size: MamType.xs, color: c.fg)),
                         ],
                       ),
@@ -333,7 +334,7 @@ class _ConnectAiState extends ConsumerState<ConnectAi> {
                   ),
                 ],
                 if (tokens.value case final list? when list.isNotEmpty) ...[
-                  const SizedBox(height: 8),
+                  SizedBox(height: rem(context, 8)),
                   Container(
                     decoration: BoxDecoration(
                       borderRadius: radius,
@@ -343,7 +344,7 @@ class _ConnectAiState extends ConsumerState<ConnectAi> {
                       children: [
                         for (final (i, t) in list.indexed)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                            padding: EdgeInsets.symmetric(horizontal: rem(context, 8), vertical: rem(context, 6)),
                             decoration: BoxDecoration(
                               border: i == 0 ? null : Border(top: BorderSide(color: c.line)),
                             ),
@@ -357,19 +358,19 @@ class _ConnectAiState extends ConsumerState<ConnectAi> {
                                     style: TextStyle(fontSize: MamType.xs, color: c.fg),
                                   ),
                                 ),
-                                const SizedBox(width: 8),
+                                SizedBox(width: rem(context, 8)),
                                 Text(
                                   t.scope == 'write' ? l10n.caiScopeWrite : l10n.caiScopeRead,
                                   style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
                                 ),
-                                const SizedBox(width: 8),
+                                SizedBox(width: rem(context, 8)),
                                 Text(
                                   t.expiresAt == null
                                       ? l10n.caiNoExpiry
                                       : l10n.caiUntil(formatDateTime(t.expiresAt!.toLocal(), seconds: false)),
                                   style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
                                 ),
-                                const SizedBox(width: 8),
+                                SizedBox(width: rem(context, 8)),
                                 MamButton.icon(
                                   icon: LucideIcons.trash2,
                                   tooltip: l10n.caiRevokeName(t.name),
@@ -388,7 +389,7 @@ class _ConnectAiState extends ConsumerState<ConnectAi> {
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: rem(context, 16)),
         Semantics(
           container: true,
           label: l10n.caiSetup,
@@ -396,11 +397,11 @@ class _ConnectAiState extends ConsumerState<ConnectAi> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               heading(LucideIcons.bot, l10n.caiStepAssistant),
-              const SizedBox(height: 8),
+              SizedBox(height: rem(context, 8)),
               Row(
                 children: [
                   for (final (i, a) in AiClient.values.indexed) ...[
-                    if (i > 0) const SizedBox(width: 4),
+                    if (i > 0) SizedBox(width: rem(context, 4)),
                     _ClientTab(
                       label: switch (a) {
                         AiClient.claude => 'Claude',
@@ -413,11 +414,11 @@ class _ConnectAiState extends ConsumerState<ConnectAi> {
                   ],
                 ],
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: rem(context, 8)),
               ...switch (_client) {
                 AiClient.claude => [
                   Snippet(label: l10n.caiClaudeDesktop, text: mcpConfig(env)),
-                  const SizedBox(height: 8),
+                  SizedBox(height: rem(context, 8)),
                   Snippet(label: l10n.caiClaudeCode, text: claudeCodeCommand(env)),
                 ],
                 AiClient.chatgpt => [
@@ -436,7 +437,7 @@ class _ConnectAiState extends ConsumerState<ConnectAi> {
                             onChanged: _setMcp,
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        SizedBox(width: rem(context, 8)),
                         MamButton(
                           label: l10n.caiTest,
                           icon: LucideIcons.plugZap,
@@ -447,21 +448,21 @@ class _ConnectAiState extends ConsumerState<ConnectAi> {
                     ),
                   ),
                   if (_health == _Health.ok) ...[
-                    const SizedBox(height: 8),
+                    SizedBox(height: rem(context, 8)),
                     Text(l10n.caiMcpOk, style: TextStyle(fontSize: MamType.xs, color: c.ready)),
                   ],
                   if (_health == _Health.fail) ...[
-                    const SizedBox(height: 8),
+                    SizedBox(height: rem(context, 8)),
                     Text(l10n.caiMcpFail, style: TextStyle(fontSize: MamType.xs, color: c.danger)),
                   ],
-                  const SizedBox(height: 8),
+                  SizedBox(height: rem(context, 8)),
                   ValueListenableBuilder(
                     valueListenable: _mcp,
                     builder: (context, v, _) => Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Snippet(label: l10n.caiChatGpt, text: v.text),
-                        const SizedBox(height: 8),
+                        SizedBox(height: rem(context, 8)),
                         Snippet(label: l10n.caiCustomGpt, text: '${mcpBase(v.text)}/openapi.json'),
                       ],
                     ),
@@ -469,7 +470,7 @@ class _ConnectAiState extends ConsumerState<ConnectAi> {
                 ],
                 AiClient.gemini => [Snippet(label: l10n.caiGemini, text: mcpConfig(env))],
               },
-              const SizedBox(height: 8),
+              SizedBox(height: rem(context, 8)),
               Text(l10n.caiExample, style: TextStyle(fontSize: MamType.xs, color: c.fgFaint)),
             ],
           ),
@@ -508,8 +509,8 @@ class _ClientTabState extends State<_ClientTab> {
         child: GestureDetector(
           onTap: widget.onTap,
           child: Container(
-            height: 32,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            height: rem(context, 32),
+            padding: EdgeInsets.symmetric(horizontal: rem(context, 12)),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: widget.on ? c.accent : c.surface3,
@@ -579,10 +580,10 @@ class _SnippetState extends State<Snippet> {
             ),
           ],
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: rem(context, 4)),
         Container(
-          constraints: const BoxConstraints(maxHeight: 192),
-          padding: const EdgeInsets.all(8),
+          constraints: BoxConstraints(maxHeight: rem(context, 192)),
+          padding: EdgeInsets.all(rem(context, 8)),
           decoration: BoxDecoration(
             color: c.surface3,
             borderRadius: BorderRadius.circular(6),

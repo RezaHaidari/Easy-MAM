@@ -128,7 +128,7 @@ class _ManageOverviewState extends ConsumerState<ManageOverview> {
     void search() => context.go('/search');
     (String, IconData, Color) look(String type) => switch (type) {
       'Video' => (l10n.pgTypeVideo, LucideIcons.film, c.typeVideo),
-      'Image' => (l10n.pgTypeImage, LucideIcons.image, c.typeImage),
+      'Image' => (l10n.mgImages, LucideIcons.image, c.typeImage),
       'Audio' => (l10n.pgTypeAudio, LucideIcons.music, c.typeAudio),
       'Document' => (l10n.pgTypeDocuments, LucideIcons.fileText, c.typeDoc),
       'CG_Item' => (l10n.pgTypeGraphics, LucideIcons.layers, c.typeCg),
@@ -630,6 +630,7 @@ abstract final class StatisticsPanels {
                 height: 10,
                 color: c.surface3,
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (final p in parts)
                       if (p.$2 > 0) Expanded(flex: (p.$2 / whole * 10000).round(), child: ColoredBox(color: p.$3)),
@@ -682,7 +683,9 @@ abstract final class StatisticsPanels {
         child: stats.processing.isEmpty
             ? Text(l10n.mgNoJobs, style: TextStyle(fontSize: MamType.sm, color: c.fgFaint))
             : Table(
-                columnWidths: const {0: FlexColumnWidth(2)},
+                // The job type takes what is left; the counts as wide as their headings.
+                columnWidths: const {0: FlexColumnWidth()},
+                defaultColumnWidth: const IntrinsicColumnWidth(),
                 defaultVerticalAlignment: TableCellVerticalAlignment.middle,
                 children: [
                   TableRow(
@@ -698,7 +701,16 @@ abstract final class StatisticsPanels {
                       ].indexed)
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 4),
-                          child: Text(h.toUpperCase(), textAlign: i == 0 ? TextAlign.start : TextAlign.end, style: head),
+                          child: Padding(
+                            padding: EdgeInsets.only(left: i == 0 ? 0 : 12),
+                            child: Text(
+                              h.toUpperCase(),
+                              maxLines: 1,
+                              softWrap: false,
+                              textAlign: i == 0 ? TextAlign.start : TextAlign.end,
+                              style: head,
+                            ),
+                          ),
                         ),
                     ],
                   ),

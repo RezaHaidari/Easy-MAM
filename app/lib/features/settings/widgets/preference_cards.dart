@@ -483,7 +483,7 @@ class ConnectionCard extends ConsumerWidget {
             (
               l10n.pgConnApi,
               Text(
-                '$server/api',
+                server,
                 style: MamType.mono(size: MamType.sm, color: c.fg),
               ),
             ),

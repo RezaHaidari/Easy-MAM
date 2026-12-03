@@ -136,7 +136,7 @@ void main() {
     test('builds the setup with the token made here, or a placeholder', () {
       final env = mcpEnv(server: 'https://mam.example.com', project: 7);
       expect(env, {
-        'EASY_MAM_API': 'https://mam.example.com/api',
+        'EASY_MAM_API': 'https://mam.example.com',
         'EASY_MAM_UI': 'https://mam.example.com',
         'EASY_MAM_PROJECT': '7',
         'EASY_MAM_TOKEN': 'emam_…',

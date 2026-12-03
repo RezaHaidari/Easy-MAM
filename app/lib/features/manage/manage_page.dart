@@ -196,12 +196,12 @@ class _ManagePageState extends ConsumerState<ManagePage> {
         ManageSection.formats => ResourceSection(config: _formats(context)),
         ManageSection.presets => ResourceSection(config: _presets(context)),
         ManageSection.social => const SocialAccountsSection(),
-        ManageSection.shares => const Padding(padding: EdgeInsets.all(16), child: SharedLinksManager()),
+        ManageSection.shares => Padding(padding: EdgeInsets.all(rem(context, 16)), child: const SharedLinksManager()),
         ManageSection.ai => Align(
           alignment: AlignmentDirectional.topStart,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 768),
-            child: const Padding(padding: EdgeInsets.all(16), child: ConnectAi()),
+            constraints: BoxConstraints(maxWidth: rem(context, 768)),
+            child: Padding(padding: EdgeInsets.all(rem(context, 16)), child: const ConnectAi()),
           ),
         ),
       },
@@ -214,7 +214,7 @@ class _ManagePageState extends ConsumerState<ManagePage> {
       selected: _section,
       onSelect: _open,
       child: Padding(
-        padding: EdgeInsets.all(phone ? 12 : 16),
+        padding: EdgeInsets.all(rem(context, phone ? 12 : 16)),
         child: scroll
             ? SingleChildScrollView(
                 child: Align(
