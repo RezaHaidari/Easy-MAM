@@ -17934,6 +17934,726 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thumbnail'**
   String get pgThumbnail;
+
+  /// No description provided for @pgShActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete this action. Check your access, media availability and link settings, then try again.'**
+  String get pgShActionFailed;
+
+  /// No description provided for @pgShUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'The service returned an unexpected response. Refresh the links to check the result.'**
+  String get pgShUnexpected;
+
+  /// No description provided for @pgShAddPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Add people'**
+  String get pgShAddPeople;
+
+  /// No description provided for @pgShAddPeoplePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add people by name or email'**
+  String get pgShAddPeoplePlaceholder;
+
+  /// No description provided for @pgShAnyoneWithLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with the link'**
+  String get pgShAnyoneWithLink;
+
+  /// No description provided for @pgShSelectedPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected people'**
+  String get pgShSelectedPeople;
+
+  /// No description provided for @pgShWhoCanOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can open it'**
+  String get pgShWhoCanOpen;
+
+  /// No description provided for @pgShLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get pgShLinkLabel;
+
+  /// No description provided for @pgShNPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} people'**
+  String pgShNPeople(int n);
+
+  /// No description provided for @pgShOnePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'1 person'**
+  String get pgShOnePerson;
+
+  /// No description provided for @pgShNoOne.
+  ///
+  /// In en, this message translates to:
+  /// **'No one: this link can\'t be opened'**
+  String get pgShNoOne;
+
+  /// No description provided for @pgShNoOneFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No one found'**
+  String get pgShNoOneFound;
+
+  /// No description provided for @pgShSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching…'**
+  String get pgShSearching;
+
+  /// No description provided for @pgShNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get pgShNoteLabel;
+
+  /// No description provided for @pgShNoLinksHere.
+  ///
+  /// In en, this message translates to:
+  /// **'No links here'**
+  String get pgShNoLinksHere;
+
+  /// No description provided for @pgShOnlyChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the people you choose can open it, after signing in with their Easy MAM account. Playback works once a preview is ready.'**
+  String get pgShOnlyChosen;
+
+  /// No description provided for @pgShOpenToAnyone.
+  ///
+  /// In en, this message translates to:
+  /// **'Open to anyone'**
+  String get pgShOpenToAnyone;
+
+  /// No description provided for @pgShOpenToAnyoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make this link open to anyone?'**
+  String get pgShOpenToAnyoneTitle;
+
+  /// No description provided for @pgShOpenToAnyoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with the link will be able to view it without signing in.'**
+  String get pgShOpenToAnyoneBody;
+
+  /// No description provided for @pgShPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get pgShPeople;
+
+  /// No description provided for @pgShPickSomeone.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one person.'**
+  String get pgShPickSomeone;
+
+  /// No description provided for @pgShRecipientsInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of these people can\'t receive links (their account is inactive or has no project). Remove them and try again.'**
+  String get pgShRecipientsInvalid;
+
+  /// No description provided for @pgShRemovePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String pgShRemovePerson(String name);
+
+  /// No description provided for @pgShSendToChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Send it to the people you chose. They sign in to open it.'**
+  String get pgShSendToChosen;
+
+  /// No description provided for @pgShUpToPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {n} people'**
+  String pgShUpToPeople(int n);
+
+  /// No description provided for @pgAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get pgAssets;
+
+  /// No description provided for @pgBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarks'**
+  String get pgBookmarks;
+
+  /// No description provided for @pgColAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get pgColAdded;
+
+  /// No description provided for @pgCouldNotLoadBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load bookmarks'**
+  String get pgCouldNotLoadBookmarks;
+
+  /// No description provided for @pgCouldNotRemoveBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove the bookmark'**
+  String get pgCouldNotRemoveBookmark;
+
+  /// No description provided for @pgFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get pgFolders;
+
+  /// No description provided for @pgNameAZ.
+  ///
+  /// In en, this message translates to:
+  /// **'Name A–Z'**
+  String get pgNameAZ;
+
+  /// No description provided for @pgNewestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get pgNewestFirst;
+
+  /// No description provided for @pgNoBookmarksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No bookmarks yet'**
+  String get pgNoBookmarksTitle;
+
+  /// No description provided for @pgNoBookmarksBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark assets with B, or choose Bookmark in the menu of an asset or folder, to find them here.'**
+  String get pgNoBookmarksBody;
+
+  /// No description provided for @pgNoMatchingBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching bookmarks'**
+  String get pgNoMatchingBookmarks;
+
+  /// No description provided for @pgRemoveBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove bookmark'**
+  String get pgRemoveBookmark;
+
+  /// No description provided for @pgRemoveNBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {n} bookmarks'**
+  String pgRemoveNBookmarks(int n);
+
+  /// No description provided for @pgSortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get pgSortBy;
+
+  /// No description provided for @pgHelpAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get pgHelpAbout;
+
+  /// No description provided for @pgHelpAppVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'App version'**
+  String get pgHelpAppVersion;
+
+  /// No description provided for @pgHelpDeployment.
+  ///
+  /// In en, this message translates to:
+  /// **'Deployment'**
+  String get pgHelpDeployment;
+
+  /// No description provided for @pgHelpApi.
+  ///
+  /// In en, this message translates to:
+  /// **'API'**
+  String get pgHelpApi;
+
+  /// No description provided for @pgHelpGetAround.
+  ///
+  /// In en, this message translates to:
+  /// **'Get around'**
+  String get pgHelpGetAround;
+
+  /// No description provided for @pgHelpGetAroundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every action has a keyboard shortcut, and the command palette finds any command by name.'**
+  String get pgHelpGetAroundBody;
+
+  /// No description provided for @pgHelpShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard shortcuts'**
+  String get pgHelpShortcuts;
+
+  /// No description provided for @pgHelpPalette.
+  ///
+  /// In en, this message translates to:
+  /// **'Command palette'**
+  String get pgHelpPalette;
+
+  /// No description provided for @pgHelpSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get pgHelpSettings;
+
+  /// No description provided for @pgHelpReleaseNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Release notes'**
+  String get pgHelpReleaseNotes;
+
+  /// No description provided for @pgHelpSearchNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the release notes'**
+  String get pgHelpSearchNotes;
+
+  /// No description provided for @pgHelpNotesWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'the release notes'**
+  String get pgHelpNotesWhat;
+
+  /// No description provided for @pgHelpNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No release mentions “{q}”.'**
+  String pgHelpNoMatch(String q);
+
+  /// No description provided for @pgHelpNoNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No release notes yet.'**
+  String get pgHelpNoNotes;
+
+  /// No description provided for @pgHelpThisVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'This version'**
+  String get pgHelpThisVersion;
+
+  /// No description provided for @pgHelpNNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} notes'**
+  String pgHelpNNotes(int n);
+
+  /// No description provided for @pgHelpFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Features'**
+  String get pgHelpFeatures;
+
+  /// No description provided for @pgHelpImprovements.
+  ///
+  /// In en, this message translates to:
+  /// **'Improvements'**
+  String get pgHelpImprovements;
+
+  /// No description provided for @pgHelpFixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixes'**
+  String get pgHelpFixes;
+
+  /// No description provided for @pgJobTypeThumbnail.
+  ///
+  /// In en, this message translates to:
+  /// **'Thumbnail'**
+  String get pgJobTypeThumbnail;
+
+  /// No description provided for @pgJobTypeProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy'**
+  String get pgJobTypeProxy;
+
+  /// No description provided for @pgJobTypeTranscode.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcode'**
+  String get pgJobTypeTranscode;
+
+  /// No description provided for @pgJobTypeQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality check'**
+  String get pgJobTypeQuality;
+
+  /// No description provided for @pgJobTypeVisual.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual search index'**
+  String get pgJobTypeVisual;
+
+  /// No description provided for @pgJobTypeSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech to text'**
+  String get pgJobTypeSpeech;
+
+  /// No description provided for @pgJobTypeFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint'**
+  String get pgJobTypeFingerprint;
+
+  /// No description provided for @pgJobTypeFace.
+  ///
+  /// In en, this message translates to:
+  /// **'Face recognition'**
+  String get pgJobTypeFace;
+
+  /// No description provided for @pgJobTypeOcr.
+  ///
+  /// In en, this message translates to:
+  /// **'Text in picture (OCR)'**
+  String get pgJobTypeOcr;
+
+  /// No description provided for @pgJobSucceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Succeeded'**
+  String get pgJobSucceeded;
+
+  /// No description provided for @pgJobCanceled.
+  ///
+  /// In en, this message translates to:
+  /// **'Canceled'**
+  String get pgJobCanceled;
+
+  /// No description provided for @pgWindowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing window'**
+  String get pgWindowTitle;
+
+  /// No description provided for @pgWindowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} jobs run only between these times each day (server time). Use it to keep heavy work out of busy hours.'**
+  String pgWindowBody(int n);
+
+  /// No description provided for @pgWindowFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get pgWindowFrom;
+
+  /// No description provided for @pgWindowTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Until'**
+  String get pgWindowTo;
+
+  /// No description provided for @pgWindowAnyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Any time'**
+  String get pgWindowAnyTime;
+
+  /// No description provided for @pgWindowSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save window'**
+  String get pgWindowSave;
+
+  /// No description provided for @pgWindowSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing window set'**
+  String get pgWindowSet;
+
+  /// No description provided for @pgWindowCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing window cleared'**
+  String get pgWindowCleared;
+
+  /// No description provided for @pgWindowFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change the schedule'**
+  String get pgWindowFailed;
+
+  /// No description provided for @pgWindowButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Window'**
+  String get pgWindowButton;
+
+  /// No description provided for @pgWindowMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing window'**
+  String get pgWindowMenu;
+
+  /// No description provided for @pgColWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Window'**
+  String get pgColWindow;
+
+  /// No description provided for @pgPsSharedWithYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with you'**
+  String get pgPsSharedWithYou;
+
+  /// No description provided for @pgPsAvailableUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Available until {date}'**
+  String pgPsAvailableUntil(String date);
+
+  /// No description provided for @pgPsSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get pgPsSignOut;
+
+  /// No description provided for @pgPsSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get pgPsSignIn;
+
+  /// No description provided for @pgPsSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to open this link'**
+  String get pgPsSignInTitle;
+
+  /// No description provided for @pgPsSignInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This link is shared with specific people. Sign in with your Easy MAM account to open it.'**
+  String get pgPsSignInBody;
+
+  /// No description provided for @pgPsNoAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have access to this link'**
+  String get pgPsNoAccessTitle;
+
+  /// No description provided for @pgPsNoAccessNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'It isn\'t shared with {name}. Ask the person who shared it to add you, or sign in with another account.'**
+  String pgPsNoAccessNamed(String name);
+
+  /// No description provided for @pgPsNoAccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It isn\'t shared with this account. Ask the person who shared it to add you, or sign in with another account.'**
+  String get pgPsNoAccessBody;
+
+  /// No description provided for @pgPsAnotherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another account'**
+  String get pgPsAnotherAccount;
+
+  /// No description provided for @pgPsExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This link has expired'**
+  String get pgPsExpiredTitle;
+
+  /// No description provided for @pgPsExpiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the person who shared it for a new one.'**
+  String get pgPsExpiredBody;
+
+  /// No description provided for @pgPsOriginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This shared content can\'t be opened here'**
+  String get pgPsOriginTitle;
+
+  /// No description provided for @pgPsOriginBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This site isn\'t allowed to open media of this link. Contact your administrator.'**
+  String get pgPsOriginBody;
+
+  /// No description provided for @pgPsUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This shared content is no longer available.'**
+  String get pgPsUnavailableTitle;
+
+  /// No description provided for @pgPsUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The link may have expired, been revoked, or reached its limit. Ask the person who shared it for a new one.'**
+  String get pgPsUnavailableBody;
+
+  /// No description provided for @pgPsErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load shared content.'**
+  String get pgPsErrorTitle;
+
+  /// No description provided for @pgPsErrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get pgPsErrorBody;
+
+  /// No description provided for @pgPsTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get pgPsTryAgain;
+
+  /// No description provided for @pgPsOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the shared link…'**
+  String get pgPsOpening;
+
+  /// No description provided for @pgPsLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get pgPsLoading;
+
+  /// No description provided for @pgPsPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get pgPsPlay;
+
+  /// No description provided for @pgPsPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pgPsPause;
+
+  /// No description provided for @pgPsDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get pgPsDownload;
+
+  /// No description provided for @pgPsBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get pgPsBack;
+
+  /// No description provided for @pgPsNItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} items'**
+  String pgPsNItems(int n);
+
+  /// No description provided for @pgPsEmptyFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder is empty.'**
+  String get pgPsEmptyFolder;
+
+  /// No description provided for @pgPsPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get pgPsPrevious;
+
+  /// No description provided for @pgPsNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get pgPsNext;
+
+  /// No description provided for @pgPsPageOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {n} of {total}'**
+  String pgPsPageOf(int n, int total);
+
+  /// No description provided for @pgPsPlayLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'This link has reached its play limit.'**
+  String get pgPsPlayLimit;
+
+  /// No description provided for @pgPsDownloadLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'This link has reached its download limit.'**
+  String get pgPsDownloadLimit;
+
+  /// No description provided for @pgPsDownloadNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading is not allowed for this link.'**
+  String get pgPsDownloadNotAllowed;
+
+  /// No description provided for @pgPsProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'This media is still being prepared. Try again in a few minutes.'**
+  String get pgPsProcessing;
+
+  /// No description provided for @pgPsMediaMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This media is not available right now.'**
+  String get pgPsMediaMissing;
+
+  /// No description provided for @pgDropTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop to upload to'**
+  String get pgDropTo;
+
+  /// No description provided for @pgDropChooseNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop to upload. You choose the folder next.'**
+  String get pgDropChooseNext;
+
+  /// No description provided for @pgDropKeepStructure.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders keep their structure · drop on a folder to upload into it'**
+  String get pgDropKeepStructure;
+
+  /// No description provided for @pgDropFilesAndFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Files and folders'**
+  String get pgDropFilesAndFolders;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

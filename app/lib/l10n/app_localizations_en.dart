@@ -10076,4 +10076,394 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pgThumbnail => 'Thumbnail';
+
+  @override
+  String get pgShActionFailed =>
+      'Could not complete this action. Check your access, media availability and link settings, then try again.';
+
+  @override
+  String get pgShUnexpected => 'The service returned an unexpected response. Refresh the links to check the result.';
+
+  @override
+  String get pgShAddPeople => 'Add people';
+
+  @override
+  String get pgShAddPeoplePlaceholder => 'Add people by name or email';
+
+  @override
+  String get pgShAnyoneWithLink => 'Anyone with the link';
+
+  @override
+  String get pgShSelectedPeople => 'Selected people';
+
+  @override
+  String get pgShWhoCanOpen => 'Who can open it';
+
+  @override
+  String get pgShLinkLabel => 'Link';
+
+  @override
+  String pgShNPeople(int n) {
+    return '$n people';
+  }
+
+  @override
+  String get pgShOnePerson => '1 person';
+
+  @override
+  String get pgShNoOne => 'No one: this link can\'t be opened';
+
+  @override
+  String get pgShNoOneFound => 'No one found';
+
+  @override
+  String get pgShSearching => 'Searching…';
+
+  @override
+  String get pgShNoteLabel => 'Note';
+
+  @override
+  String get pgShNoLinksHere => 'No links here';
+
+  @override
+  String get pgShOnlyChosen =>
+      'Only the people you choose can open it, after signing in with their Easy MAM account. Playback works once a preview is ready.';
+
+  @override
+  String get pgShOpenToAnyone => 'Open to anyone';
+
+  @override
+  String get pgShOpenToAnyoneTitle => 'Make this link open to anyone?';
+
+  @override
+  String get pgShOpenToAnyoneBody => 'Anyone with the link will be able to view it without signing in.';
+
+  @override
+  String get pgShPeople => 'People';
+
+  @override
+  String get pgShPickSomeone => 'Pick at least one person.';
+
+  @override
+  String get pgShRecipientsInvalid =>
+      'Some of these people can\'t receive links (their account is inactive or has no project). Remove them and try again.';
+
+  @override
+  String pgShRemovePerson(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get pgShSendToChosen => 'Send it to the people you chose. They sign in to open it.';
+
+  @override
+  String pgShUpToPeople(int n) {
+    return 'Up to $n people';
+  }
+
+  @override
+  String get pgAssets => 'Assets';
+
+  @override
+  String get pgBookmarks => 'Bookmarks';
+
+  @override
+  String get pgColAdded => 'Added';
+
+  @override
+  String get pgCouldNotLoadBookmarks => 'Could not load bookmarks';
+
+  @override
+  String get pgCouldNotRemoveBookmark => 'Could not remove the bookmark';
+
+  @override
+  String get pgFolders => 'Folders';
+
+  @override
+  String get pgNameAZ => 'Name A–Z';
+
+  @override
+  String get pgNewestFirst => 'Newest first';
+
+  @override
+  String get pgNoBookmarksTitle => 'No bookmarks yet';
+
+  @override
+  String get pgNoBookmarksBody =>
+      'Bookmark assets with B, or choose Bookmark in the menu of an asset or folder, to find them here.';
+
+  @override
+  String get pgNoMatchingBookmarks => 'No matching bookmarks';
+
+  @override
+  String get pgRemoveBookmark => 'Remove bookmark';
+
+  @override
+  String pgRemoveNBookmarks(int n) {
+    return 'Remove $n bookmarks';
+  }
+
+  @override
+  String get pgSortBy => 'Sort by';
+
+  @override
+  String get pgHelpAbout => 'About';
+
+  @override
+  String get pgHelpAppVersion => 'App version';
+
+  @override
+  String get pgHelpDeployment => 'Deployment';
+
+  @override
+  String get pgHelpApi => 'API';
+
+  @override
+  String get pgHelpGetAround => 'Get around';
+
+  @override
+  String get pgHelpGetAroundBody =>
+      'Every action has a keyboard shortcut, and the command palette finds any command by name.';
+
+  @override
+  String get pgHelpShortcuts => 'Keyboard shortcuts';
+
+  @override
+  String get pgHelpPalette => 'Command palette';
+
+  @override
+  String get pgHelpSettings => 'Settings';
+
+  @override
+  String get pgHelpReleaseNotes => 'Release notes';
+
+  @override
+  String get pgHelpSearchNotes => 'Search the release notes';
+
+  @override
+  String get pgHelpNotesWhat => 'the release notes';
+
+  @override
+  String pgHelpNoMatch(String q) {
+    return 'No release mentions “$q”.';
+  }
+
+  @override
+  String get pgHelpNoNotes => 'No release notes yet.';
+
+  @override
+  String get pgHelpThisVersion => 'This version';
+
+  @override
+  String pgHelpNNotes(int n) {
+    return '$n notes';
+  }
+
+  @override
+  String get pgHelpFeatures => 'Features';
+
+  @override
+  String get pgHelpImprovements => 'Improvements';
+
+  @override
+  String get pgHelpFixes => 'Fixes';
+
+  @override
+  String get pgJobTypeThumbnail => 'Thumbnail';
+
+  @override
+  String get pgJobTypeProxy => 'Proxy';
+
+  @override
+  String get pgJobTypeTranscode => 'Transcode';
+
+  @override
+  String get pgJobTypeQuality => 'Quality check';
+
+  @override
+  String get pgJobTypeVisual => 'Visual search index';
+
+  @override
+  String get pgJobTypeSpeech => 'Speech to text';
+
+  @override
+  String get pgJobTypeFingerprint => 'Fingerprint';
+
+  @override
+  String get pgJobTypeFace => 'Face recognition';
+
+  @override
+  String get pgJobTypeOcr => 'Text in picture (OCR)';
+
+  @override
+  String get pgJobSucceeded => 'Succeeded';
+
+  @override
+  String get pgJobCanceled => 'Canceled';
+
+  @override
+  String get pgWindowTitle => 'Processing window';
+
+  @override
+  String pgWindowBody(int n) {
+    return '$n jobs run only between these times each day (server time). Use it to keep heavy work out of busy hours.';
+  }
+
+  @override
+  String get pgWindowFrom => 'From';
+
+  @override
+  String get pgWindowTo => 'Until';
+
+  @override
+  String get pgWindowAnyTime => 'Any time';
+
+  @override
+  String get pgWindowSave => 'Save window';
+
+  @override
+  String get pgWindowSet => 'Processing window set';
+
+  @override
+  String get pgWindowCleared => 'Processing window cleared';
+
+  @override
+  String get pgWindowFailed => 'Could not change the schedule';
+
+  @override
+  String get pgWindowButton => 'Window';
+
+  @override
+  String get pgWindowMenu => 'Processing window';
+
+  @override
+  String get pgColWindow => 'Window';
+
+  @override
+  String get pgPsSharedWithYou => 'Shared with you';
+
+  @override
+  String pgPsAvailableUntil(String date) {
+    return 'Available until $date';
+  }
+
+  @override
+  String get pgPsSignOut => 'Sign out';
+
+  @override
+  String get pgPsSignIn => 'Sign in';
+
+  @override
+  String get pgPsSignInTitle => 'Sign in to open this link';
+
+  @override
+  String get pgPsSignInBody =>
+      'This link is shared with specific people. Sign in with your Easy MAM account to open it.';
+
+  @override
+  String get pgPsNoAccessTitle => 'You don\'t have access to this link';
+
+  @override
+  String pgPsNoAccessNamed(String name) {
+    return 'It isn\'t shared with $name. Ask the person who shared it to add you, or sign in with another account.';
+  }
+
+  @override
+  String get pgPsNoAccessBody =>
+      'It isn\'t shared with this account. Ask the person who shared it to add you, or sign in with another account.';
+
+  @override
+  String get pgPsAnotherAccount => 'Use another account';
+
+  @override
+  String get pgPsExpiredTitle => 'This link has expired';
+
+  @override
+  String get pgPsExpiredBody => 'Ask the person who shared it for a new one.';
+
+  @override
+  String get pgPsOriginTitle => 'This shared content can\'t be opened here';
+
+  @override
+  String get pgPsOriginBody => 'This site isn\'t allowed to open media of this link. Contact your administrator.';
+
+  @override
+  String get pgPsUnavailableTitle => 'This shared content is no longer available.';
+
+  @override
+  String get pgPsUnavailableBody =>
+      'The link may have expired, been revoked, or reached its limit. Ask the person who shared it for a new one.';
+
+  @override
+  String get pgPsErrorTitle => 'Unable to load shared content.';
+
+  @override
+  String get pgPsErrorBody => 'Check your connection and try again.';
+
+  @override
+  String get pgPsTryAgain => 'Try again';
+
+  @override
+  String get pgPsOpening => 'Opening the shared link…';
+
+  @override
+  String get pgPsLoading => 'Loading…';
+
+  @override
+  String get pgPsPlay => 'Play';
+
+  @override
+  String get pgPsPause => 'Pause';
+
+  @override
+  String get pgPsDownload => 'Download';
+
+  @override
+  String get pgPsBack => 'Back';
+
+  @override
+  String pgPsNItems(int n) {
+    return '$n items';
+  }
+
+  @override
+  String get pgPsEmptyFolder => 'This folder is empty.';
+
+  @override
+  String get pgPsPrevious => 'Previous';
+
+  @override
+  String get pgPsNext => 'Next';
+
+  @override
+  String pgPsPageOf(int n, int total) {
+    return 'Page $n of $total';
+  }
+
+  @override
+  String get pgPsPlayLimit => 'This link has reached its play limit.';
+
+  @override
+  String get pgPsDownloadLimit => 'This link has reached its download limit.';
+
+  @override
+  String get pgPsDownloadNotAllowed => 'Downloading is not allowed for this link.';
+
+  @override
+  String get pgPsProcessing => 'This media is still being prepared. Try again in a few minutes.';
+
+  @override
+  String get pgPsMediaMissing => 'This media is not available right now.';
+
+  @override
+  String get pgDropTo => 'Drop to upload to';
+
+  @override
+  String get pgDropChooseNext => 'Drop to upload. You choose the folder next.';
+
+  @override
+  String get pgDropKeepStructure => 'Folders keep their structure · drop on a folder to upload into it';
+
+  @override
+  String get pgDropFilesAndFolders => 'Files and folders';
 }

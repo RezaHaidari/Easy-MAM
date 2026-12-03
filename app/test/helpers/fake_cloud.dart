@@ -276,6 +276,11 @@ class FakeCloud {
       return;
     }
 
+    if (_ws6(request.method, path, q, json, send, authorized)) {
+      await res.close();
+      return;
+    }
+
     switch ((request.method, path)) {
       case ('GET', '/api/Login/Capabilities'):
         send({
@@ -1088,5 +1093,142 @@ class FakeCloud {
         }
     }
     await res.close();
+  }
+
+  // ---- bookmarks and shared links (WS6) ------------------------------------------------------
+
+  /// Whether the server keeps bookmarks (`UserFavorite/*`); off, it answers 404 as older ones.
+  bool favoritesApi = false;
+
+  /// Bookmarks: `a:<id_asset>` / `b:<id_bin>` → when added.
+  final favorites = <String, String>{};
+
+  /// Shared links as the server lists them (with their token).
+  final shareLinks = <Map<String, Object?>>[];
+
+  /// People links can be shared with (`Shared/recipients`).
+  final shareRecipients = <Map<String, Object?>>[
+    {'idGlobalUser': 101, 'name': 'Alice', 'lastname': 'Martin', 'email': 'alice@example.com', 'username': 'alice'},
+    {'idGlobalUser': 102, 'name': 'Bob', 'lastname': 'Chen', 'email': 'bob@example.com', 'username': 'bob'},
+  ];
+
+  bool _ws6(
+    String method,
+    String path,
+    Map<String, String> q,
+    Object? Function() json,
+    void Function(Object? data, {int status}) send,
+    bool Function() authorized,
+  ) {
+    if (path.startsWith('/api/UserFavorite/')) {
+      if (!favoritesApi) {
+        send({'detail': 'Not found'}, status: 404);
+        return true;
+      }
+      if (!authorized()) return true;
+      final b = (json() as Map?)?.cast<String, Object?>() ?? const {};
+      String key() => b['id_asset'] != null ? 'a:${b['id_asset']}' : 'b:${b['id_bin']}';
+      switch (path) {
+        case '/api/UserFavorite/Add':
+          favorites[key()] = DateTime.now().toUtc().toIso8601String();
+          send({});
+        case '/api/UserFavorite/Delete':
+          favorites.remove(key());
+          send({});
+        default:
+          final text = '${b['SearchText'] ?? ''}'.toLowerCase();
+          final items = [
+            for (final MapEntry(:key, :value) in favorites.entries)
+              if (key.startsWith('a:'))
+                {
+                  'id_user_favorite': key.hashCode,
+                  'id_asset': int.parse(key.substring(2)),
+                  'name': assets.firstWhere((a) => '${a['id_asset']}' == key.substring(2), orElse: () => {})['name'] ?? '',
+                  'type': 'Video',
+                  'created_at': value,
+                }
+              else
+                {
+                  'id_user_favorite': key.hashCode,
+                  'id_bin': int.parse(key.substring(2)),
+                  'name': bins.firstWhere((x) => '${x['id_bin']}' == key.substring(2), orElse: () => {})['name'] ?? '',
+                  'type': 'Bin',
+                  'created_at': value,
+                },
+          ].where((i) => '${i['name']}'.toLowerCase().contains(text)).toList();
+          send({'pageIndex': b['PageIndex'] ?? 0, 'totalItem': items.length, 'items': items});
+      }
+      return true;
+    }
+    if (path == '/api/Shared/list' && method == 'GET') {
+      if (authorized()) send([for (final l in shareLinks) {...l}..remove('token')]);
+      return true;
+    }
+    if (path == '/api/Shared/recipients' && method == 'GET') {
+      if (authorized()) {
+        final text = (q['search'] ?? '').toLowerCase();
+        send([
+          for (final r in shareRecipients)
+            if (r.values.any((v) => '$v'.toLowerCase().contains(text))) r,
+        ]);
+      }
+      return true;
+    }
+    if (path == '/api/Shared/create' && method == 'POST') {
+      if (!authorized()) return true;
+      final b = (json()! as Map).cast<String, Object?>();
+      final id = shareLinks.length + 1;
+      final link = <String, Object?>{
+        'idSharedLink': id,
+        'token': '$id.token$id',
+        'accessType': b['accessType'] ?? 'Public',
+        'recipientGlobalUserIds': b['recipientGlobalUserIds'] ?? const <int>[],
+        'targetType': b['idBin'] != null ? 'Folder' : 'Asset',
+        'idAsset': b['idAsset'],
+        'idBin': b['idBin'],
+        'targetName': 'clip1.mp4',
+        'allowDownload': b['allowDownload'] ?? false,
+        'revoked': false,
+        'policyVersion': 1,
+        'createdAtUtc': DateTime.now().toUtc().toIso8601String(),
+        'expiresAtUtc': b['expiresAtUtc'],
+        'playbackSessionCount': 0,
+        'downloadCount': 0,
+        'maxPlaybackSessions': b['maxPlaybackSessions'],
+        'maxDownloads': b['maxDownloads'],
+        'description': b['description'],
+      };
+      shareLinks.add(link);
+      send({...link, 'publicUrl': '/share/1/$id.token$id'}..remove('token'));
+      return true;
+    }
+    final public = RegExp(r'^/api/Shared/public/([^/]+)(.*)$').firstMatch(path);
+    if (public != null) {
+      final link = shareLinks.where((l) => l['token'] == Uri.decodeComponent(public[1]!)).firstOrNull;
+      if (link == null || link['revoked'] == true) {
+        send({'code': 'share_unavailable'}, status: 404);
+      } else if (DateTime.parse('${link['expiresAtUtc']}').isBefore(DateTime.now())) {
+        send({'code': 'shared_link_expired'}, status: 410);
+      } else if (link['accessType'] == 'SelectedUsers' && !authorized()) {
+        // (authorized() answered 401.)
+      } else {
+        send({
+          'targetType': link['targetType'],
+          'idAsset': link['idAsset'],
+          'idBin': link['idBin'],
+          'accessType': link['accessType'],
+          'targetName': link['targetName'],
+          'assetType': 'Video',
+          'duration': 65000,
+          'expiresAtUtc': link['expiresAtUtc'],
+          'playbackMode': 'Progressive',
+          'canPlay': true,
+          'canDownload': link['allowDownload'],
+          'thumbnailUrl': null,
+        });
+      }
+      return true;
+    }
+    return false;
   }
 }

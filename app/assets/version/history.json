@@ -1,0 +1,388 @@
+[
+  {
+    "version": "2.0.0 beta 12",
+    "date": "October 9, 2023",
+    "features": [
+      "New advanced search",
+      "Table view asset list",
+      "Proxy/Original download",
+      "Added Button switch between Card/Table asset list"
+    ],
+    "improvements": [
+      "Improved Assets cards layout",
+      "Sort assets by folder",
+      "Add fingerprint / advanced search icon on right input",
+      "Improve all button icon size",
+      "Improve dropdown options list"
+    ],
+    "fixes": ["Many fixes and improvements"]
+  },
+  {
+    "version": "2.0.0 beta 13",
+    "date": "October 10, 2023",
+    "features": [
+      "Multi select assets feature",
+      "Added Changelog history Page",
+      "Multi copy / move assets",
+      "Multi download assets",
+      "Multi delete assets"
+    ],
+    "improvements": [
+      "Improved Asset Card",
+      "Improved copy/move/delete fetch methods"
+    ],
+    "fixes": ["Fix advanced search filters issues", "Fix card size issue"]
+  },
+  {
+    "version": "2.0.0 beta 14",
+    "date": "October 12, 2023",
+    "features": [
+      "Support Audio assets",
+      "Added Multi select for table view",
+      "Added copy bin",
+      "Added move bin ",
+      "Added delete bin"
+    ],
+    "improvements": [
+      "Added right click option (menu options) on tree view list",
+      "Improved performance home page",
+      "Sync tree list bin items with asset list view",
+      "Close Expanded tree list",
+      "Improved advanced search component and styles",
+      "Improved context menu component",
+      "Show assets image in full size"
+    ],
+    "fixes": [
+      "Only show layout icon on home page",
+      "Fixed hover advanced search close issue",
+      "Fixed logout issue",
+      "Many fixes and improvements"
+    ]
+  },
+  {
+    "version": "2.0.0 beta 15",
+    "date": "October 15, 2023",
+    "features": [
+      "Search By Video Trimpoint",
+      "Added Metadata for Video Trimpoint items"
+    ],
+    "improvements": [
+      "Download proxy and original files by direct links",
+      "Improved Search method",
+      "Improved Video player layout",
+      "Improve home page styles"
+    ],
+    "fixes": [
+      "Fix tree view list events conflict",
+      "prevent display copy/move bin on asset context menu"
+    ]
+  },
+  {
+    "version": "2.0.0 beta 16",
+    "date": "October 18, 2023",
+    "features": [
+      "Added aging feature",
+      "Added direct download for assets and export as file",
+      "Added lef/right speaker audio option",
+      "Added Right click menu for assets empty area",
+      "Added Past / New Bin Item to right click options"
+    ],
+    "improvements": [
+      "Improved preview video player",
+      "Fetch and go to root bins when click on home (logo icon)",
+      "Improved metadata admin section",
+      "support multiline metatype (textarea)"
+    ],
+    "fixes": [
+      "Keep state tree list when route changed",
+      "Fixed Cleanup selected assets state when route changed",
+      "Some bug fixes and improvements"
+    ]
+  },
+  {
+    "version": "2.0.0 beta 17",
+    "date": "October 24, 2023",
+    "features": [
+      "Added Pause/Resume Uploader",
+      "Added Upload process section",
+      "Added past option for right-click Bins",
+      "Check existence file before uploading",
+      "Added Rewrite existing file uploading",
+      "Added create new asset from existing file",
+      "Added new assets list layout",
+      "Added export logs feature",
+      "Added cancel/active process jobs"
+    ],
+    "improvements": [
+      "Improve tree list view",
+      "improve help page versioning",
+      "When select trim point item then skip the video to first frame of trim point",
+      "Improved drag and drop uploader",
+      "Improved context menu style",
+      "Added tooltips for all elements"
+    ],
+    "fixes": [
+      "Remove history tree list when home click",
+      "Fixed player skip time issue that not change time and progress ",
+      "Fixed menu context in light mode",
+      "Handle not selected bin before upload"
+    ]
+  },
+
+  {
+    "version": "2.0.0 beta 20",
+    "date": "November 18, 2023",
+    "features": [
+      "Implemented UI video editor",
+      "New Media viewer",
+      "Added sorting asset list",
+      "Added enable/disable disable bins",
+      "Added search bar for tree-list bins",
+      "Added Live PDF and document reader",
+      "Change trimpoints and mark-ins position by drag and drop",
+      "Advanced timeline viewer for media files",
+      "Added playback speed options for video and audio",
+      "Added zoom in and zoom out for timeline",
+      "Added back buttons for all none-home pages",
+      "Easy add metadata for trimpoints",
+      "Added Authorization settings for bins",
+      "Added watching settings for bins",
+      "Added File processing settings for bins",
+      "Added General options for bins",
+      "Added transcode for bins",
+      "enable/disable watching",
+      "Added srt (subtitle) file support for video files"
+    ],
+    "improvements": [
+      "Show more info formation media assets",
+      "Improved authorization in management settings",
+      "Improved performance list",
+      "Improved menu bin settings",
+      "Improved collection list table"
+    ],
+    "fixes": ["Many fixes and improvements"]
+  },
+  {
+    "version": "2.0.0 beta 21",
+    "date": "November 23, 2023",
+    "features": [
+      "Added Shortcuts for timeline and player",
+      "Multi file uploading",
+      "Transfer file to archive/file servers",
+      "Display transcode list (management)"
+    ],
+    "improvements": [
+      "Improved sorting assets",
+      "Improved assets cards",
+      "Added Show users password field option",
+      "Improve mobile responsive home page",
+      "Refresh list when uploading is done"
+    ],
+    "fixes": [
+      "Fix refresh assets bug",
+      "Fix player set NaN value when press space many time",
+      "Many fixes and improvements"
+    ]
+  },
+
+  {
+    "version": "2.0.0 beta 22",
+    "date": "November 27, 2023",
+    "features": [
+      "Implemented Mobile/Tablet responsive version",
+      "Added create/edit/delete transcode preset (management)",
+      "Added sort actions to assets table list"
+    ],
+    "improvements": [
+      "Added touch events support for timeline editor",
+      "Improved advanced search for touch devices",
+      "Improved login page for small devices"
+    ],
+    "fixes": [
+      "Fixed sort bug when sort option not selected",
+      "Fixed timeline cursor skip when timeline is horizontally is scrolled",
+      "Fix preview player for portrait display",
+      "Many fixes and improvements"
+    ]
+  },
+  {
+    "version": "2.0.0 beta 23",
+    "date": "November 30, 2023",
+    "features": ["Added audio vu-meter for video editor"],
+    "improvements": [
+      "Added create bin option for small devices",
+      "Added multi asset transfer option",
+      "Improved home page responsive",
+      "Improved editor's assets lists responsive",
+      "Prevent entry to the management section for non-admin users",
+      "Improved editor timeline responsive"
+    ],
+    "fixes": [
+      "Prevented call servers/target list api when a user enters to home page",
+      "Fixed listen to shortcuts event when then user types inputs",
+      "Some minor bug fixes"
+    ]
+  },
+
+  {
+    "version": "2.0.0 beta 24",
+    "date": "December 6, 2023",
+    "features": [],
+    "improvements": [
+      "Added Created and Update date fields to advanced search",
+      "Improved advanced search performance"
+    ],
+    "fixes": [
+      "Fixed delete dynamic filter search item issue",
+      "Fixed redirect advanced search for none-admin users",
+      "Fixed some minor bugs"
+    ]
+  },
+  {
+    "version": "2.0.0 beta 25",
+    "date": "December 8, 2023",
+    "features": [],
+    "improvements": [
+      "Improved Advanced search",
+      "Refresh asset list after deleting and creating folders",
+      "Added Reset advanced search filters",
+      "Delete metadata item list",
+      "Improved process list section"
+    ],
+    "fixes": [
+      "fixed duplicate filter in advanced search",
+      "Fixed open right click menu issue on bottom of page"
+    ]
+  },
+
+  {
+    "version": "2.0.0 beta 26",
+    "date": "December 24, 2023",
+    "features": [
+      "Added main sound controller for video editor",
+      "Added file config API"
+    ],
+    "improvements": [
+      "Added arrow for overflowed tabs",
+      "Implemented vertical tab component",
+      "Improved Admin (management) tabs and added icon for all tabs"
+    ],
+    "fixes": ["Fixed some filter search issues", "Fixed minor bugs"]
+  },
+  {
+    "version": "2.0.0 beta 27",
+    "date": "Jan 10, 2024",
+    "features": [
+      "Added Transcript section",
+      "Easy creating trimpoint by selecting text in transcript",
+      "Added Quick search by selecting transcript text",
+      "Easy add tags by selecting transcript text"
+    ],
+    "improvements": [
+      "Added context menu options (right click or hold touch) for video player",
+      "Added context menu options (right click or hold touch) for timeline",
+      "Added context menu options (right click or hold touch) for all tables",
+      "Added some improvements"
+    ],
+    "fixes": ["Fixed minor bugs"]
+  },
+  {
+    "version": "2.0.0 beta 28",
+    "date": "Feb 1, 2024",
+    "features": [
+      "Added loop action for video player editor",
+      "Added preview window for video and image and sound files",
+      "Added delete and preview actions for collections"
+    ],
+
+    "improvements": [
+      "Improved subtitle text for transcript",
+      "Added date filter range for archive jobs (process list)",
+      "Improved process list section",
+      "Improved complete process list section",
+      "Improved transfer job section",
+      "Improved filter history list section",
+      "Improved uploads list section",
+      "Improved Text element in timeline and improve text preview editor"
+    ],
+    "fixes": [
+      "Fixed when open the video from results of search and come back to search section",
+      "Fixed search input for users tables",
+      "Fixed issue when update authorization user go bottom of list",
+      "Fixed issue when doesn't show user in authorization list when added",
+      "Fixed error toString of undefined when click archive server"
+    ]
+  },
+  {
+    "version": "2.0.0 beta 29",
+    "date": "March 25, 2024",
+    "features": [],
+
+    "improvements": [],
+    "fixes": ["Handle video player error when proxy file not found"]
+  },
+
+  {
+    "version": "2.0.0 rc 2",
+    "date": "April 18, 2024",
+    "features": [
+      "Copy and move assets to another bin by drag and drop",
+      "Added assets to timeline by drag and drop",
+      "New search method",
+      "Added file manager for editor"
+    ],
+
+    "improvements": [
+      "Improved home page styles",
+      "Improved main search and improved display search result",
+      "Improved search by trimpoint",
+      "Improved search by tags",
+      "Load offline fonts files"
+    ],
+    "fixes": ["Many bug fixes and improvements"]
+  },
+  {
+    "version": "2.0.0 rc 3",
+    "date": "April 22, 2024",
+    "features": [],
+
+    "improvements": [],
+    "fixes": ["Fixed timeline cursor issue"]
+  },
+  {
+    "version": "2.0.0 rc 4",
+    "date": "May 26, 2024",
+    "features": [],
+
+    "improvements": [],
+    "fixes": ["Fixed popup menu issue", "Fixed dynamic presets fetch list "]
+  },
+  {
+    "version": "3.0.0",
+    "date": "November 17, 2026",
+    "features": [
+      "New search-first interface: one search box, media-type tabs, filter chips and an advanced filter panel",
+      "Library with folder tree, grid, justified, list and filmstrip views, docked preview and quick look",
+      "Asset page with player, markers and trims, metadata, tags, collections and closed captions",
+      "Uploads queue with pause, resume and retry, and a clear choice when a file is already in the library",
+      "Transcode a whole folder with its File processing preset",
+      "Import users from Active Directory in Manage project",
+      "Activity: process and transfer jobs and the project's history in one place",
+      "Help page with app and API versions and these release notes"
+    ],
+    "improvements": [
+      "Shortcuts move and copy as shortcuts; selecting a shortcut no longer selects its original",
+      "Frame rates reported ×1000 (25000, 29970) are read correctly for timecode",
+      "Fingerprint search lists every match, not only the first page",
+      "Tags can be added several at a time, separated by commas",
+      "Downloads of several files are spaced so the browser keeps them all"
+    ],
+    "fixes": [
+      "On-Prem servers under a path (for example /mam) work",
+      "Signing out ends the project session on the server again",
+      "A brief network or server error during a token refresh no longer signs you out",
+      "Retrying an upload whose session expired starts a new session",
+      "Closed Captions added on Cloud object-storage projects keep their CC flag"
+    ]
+  }
+]

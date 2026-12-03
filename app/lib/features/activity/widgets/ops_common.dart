@@ -48,22 +48,36 @@ class OpsToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.mam;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      // `px-3 py-1.5` at the Modern skin's 12.5-px rem.
+      padding: const EdgeInsets.symmetric(horizontal: 9.5, vertical: 4.5),
       decoration: BoxDecoration(
         color: c.surface1,
         border: Border(bottom: BorderSide(color: c.line)),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Wrap(spacing: 12, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: filters),
-          ),
-          if (trailing.isNotEmpty) ...[
-            const SizedBox(width: 12),
-            Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: trailing),
-          ],
-        ],
-      ),
+      // The web's `flex-wrap`: on a phone every control takes the line it needs.
+      child: MediaQuery.sizeOf(context).width < 768
+          ? Wrap(
+              spacing: 12,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [...filters, ...trailing],
+            )
+          : Row(
+              children: [
+                Expanded(
+                  child: Wrap(
+                    spacing: 12,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: filters,
+                  ),
+                ),
+                if (trailing.isNotEmpty) ...[
+                  const SizedBox(width: 12),
+                  Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: trailing),
+                ],
+              ],
+            ),
     );
   }
 }

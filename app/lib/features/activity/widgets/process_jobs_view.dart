@@ -7,10 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../core/formatters.dart';
+import '../../../data/cloud/cloud_api_activity.dart';
 import '../../../data/cloud/cloud_api_more.dart';
 import '../../../data/cloud/cloud_client.dart';
 import '../../../shared/ui/ui.dart';
 import '../../cloud/cloud_account.dart';
+import 'job_result.dart';
 import 'ops_common.dart';
 
 /// Proxy, thumbnail, fingerprint and other jobs of the cloud's process servers (the web's
@@ -25,10 +27,10 @@ class ProcessJobsView extends ConsumerStatefulWidget {
 class _ProcessJobsViewState extends ConsumerState<ProcessJobsView> {
   var _finished = false;
   var _range = OpsRange.last(const Duration(hours: 24));
-  CloudJobState? _state;
+  JobState? _state;
   var _text = '';
   var _sel = <String>{};
-  List<CloudJob>? _jobs;
+  List<ProcessJob>? _jobs;
   String? _error;
   var _forbidden = false;
   var _fetching = false;
@@ -56,7 +58,7 @@ class _ProcessJobsViewState extends ConsumerState<ProcessJobsView> {
     setState(() => _fetching = true);
     final (from, to) = _range.query;
     try {
-      final jobs = await ref.read(cloudApiProvider).jobs(finished: _finished, from: from, to: to);
+      final jobs = await ref.read(cloudApiProvider).processJobs(finished: _finished, from: from, to: to);
       if (mounted) {
         setState(() {
           _jobs = jobs;
@@ -78,7 +80,7 @@ class _ProcessJobsViewState extends ConsumerState<ProcessJobsView> {
 
   void _say(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
-  Future<void> _toggle(List<CloudJob> list, bool active) async {
+  Future<void> _toggle(List<ProcessJob> list, bool active) async {
     final l10n = context.l10n;
     setState(() => _busy = true);
     try {
@@ -92,7 +94,7 @@ class _ProcessJobsViewState extends ConsumerState<ProcessJobsView> {
     await _load();
   }
 
-  Future<void> _retry(List<CloudJob> list, {required bool force}) async {
+  Future<void> _retry(List<ProcessJob> list, {required bool force}) async {
     final l10n = context.l10n;
     final api = ref.read(cloudApiProvider);
     var ok = 0, failed = 0;
@@ -113,21 +115,32 @@ class _ProcessJobsViewState extends ConsumerState<ProcessJobsView> {
     await _load();
   }
 
-  String _stateLabel(CloudJobState s) {
+  Future<void> _schedule(List<ProcessJob> list) async {
+    final api = ref.read(cloudApiProvider);
+    final changed = await showScheduleDialog(
+      context,
+      ids: [for (final j in list) j.id],
+      initial: list.length == 1 ? list.single.window : null,
+      save: ({int? start, int? end}) => api.setJobSchedule([for (final j in list) j.id], start: start, end: end),
+    );
+    if (changed) await _load();
+  }
+
+  String _stateLabel(JobState s) {
     final l10n = context.l10n;
     return switch (s) {
-      CloudJobState.active => l10n.pgJobRunning,
-      CloudJobState.pending => l10n.pgJobQueued,
-      CloudJobState.completed => l10n.pgJobDone,
-      CloudJobState.failed => l10n.pgJobFailed,
+      JobState.active => l10n.pgJobRunning,
+      JobState.pending => l10n.pgJobQueued,
+      JobState.completed => l10n.pgJobDone,
+      JobState.failed => l10n.pgJobFailed,
     };
   }
 
-  static Tone _tone(CloudJobState s) => switch (s) {
-    CloudJobState.active => Tone.onair,
-    CloudJobState.pending => Tone.cued,
-    CloudJobState.completed => Tone.ready,
-    CloudJobState.failed => Tone.danger,
+  static Tone _tone(JobState s) => switch (s) {
+    JobState.active => Tone.onair,
+    JobState.pending => Tone.cued,
+    JobState.completed => Tone.ready,
+    JobState.failed => Tone.danger,
   };
 
   @override
@@ -135,8 +148,8 @@ class _ProcessJobsViewState extends ConsumerState<ProcessJobsView> {
     final l10n = context.l10n;
     final c = context.mam;
     ref.listen(cloudAccountProvider.select((a) => a.project?.id), (_, _) => unawaited(_load()));
-    final all = _jobs ?? const <CloudJob>[];
-    const states = [CloudJobState.active, CloudJobState.pending, CloudJobState.failed, CloudJobState.completed];
+    final all = _jobs ?? const <ProcessJob>[];
+    const states = [JobState.active, JobState.pending, JobState.failed, JobState.completed];
     final q = _text.trim().toLowerCase();
     final rows = [
       for (final j in all)
@@ -148,10 +161,10 @@ class _ProcessJobsViewState extends ConsumerState<ProcessJobsView> {
       for (final j in rows)
         if (_sel.contains('${j.id}')) j,
     ];
-    final failedSelected = selected.where((j) => j.state == CloudJobState.failed).toList();
+    final failedSelected = selected.where((j) => j.state == JobState.failed).toList();
     final now = DateTime.now();
 
-    final columns = <MamGridColumn<CloudJob>>[
+    final columns = <MamGridColumn<ProcessJob>>[
       MamGridColumn(
         id: 'state',
         header: l10n.pgColStatus,
@@ -159,10 +172,16 @@ class _ProcessJobsViewState extends ConsumerState<ProcessJobsView> {
         value: (j) => j.state.name,
         cell: (context, j) => j.paused
             ? ToneBadge(l10n.pgJobPaused, tone: Tone.warn)
-            : ToneBadge(_stateLabel(j.state), tone: _tone(j.state), dot: j.state == CloudJobState.active),
+            : ToneBadge(_stateLabel(j.state), tone: _tone(j.state), dot: j.state == JobState.active),
       ),
       MamGridColumn(id: 'file', header: l10n.pgColFile, width: 320, value: (j) => j.file),
-      MamGridColumn(id: 'type', header: l10n.pgColJob, width: 170, value: (j) => formatToken(j.typeToken)),
+      MamGridColumn(
+        id: 'type',
+        header: l10n.pgColJob,
+        width: 190,
+        value: (j) => jobTypeText(l10n, j.typeToken),
+        cell: (context, j) => JobTypeLabel(type: j.typeToken),
+      ),
       MamGridColumn(
         id: 'server',
         header: l10n.pgColServer,
@@ -187,16 +206,16 @@ class _ProcessJobsViewState extends ConsumerState<ProcessJobsView> {
         width: 170,
         value: (j) => j.progress,
         cell: (context, j) {
-          final p = j.state == CloudJobState.completed ? 100 : j.progress.clamp(0, 100).round();
+          final p = j.percent;
           return Row(
             children: [
               Expanded(
                 child: MamMeter(
                   value: p.toDouble(),
                   max: 100,
-                  tone: j.state == CloudJobState.failed
+                  tone: j.state == JobState.failed
                       ? Tone.danger
-                      : (j.state == CloudJobState.completed ? Tone.ready : Tone.info),
+                      : (j.state == JobState.completed ? Tone.ready : Tone.info),
                 ),
               ),
               const SizedBox(width: 8),
@@ -212,7 +231,13 @@ class _ProcessJobsViewState extends ConsumerState<ProcessJobsView> {
           );
         },
       ),
-      MamGridColumn(id: 'result', header: l10n.pgColResult, width: 160, value: (j) => j.result),
+      MamGridColumn(
+        id: 'result',
+        header: l10n.pgColResult,
+        width: 220,
+        value: (j) => jobResultText(j.result),
+        cell: (context, j) => JobResultText(result: j.result),
+      ),
       MamGridColumn(
         id: 'priority',
         header: l10n.pgColPriority,
@@ -220,12 +245,19 @@ class _ProcessJobsViewState extends ConsumerState<ProcessJobsView> {
         value: (j) => j.priority ?? 0,
         cell: (context, j) => Text(_priority(context, j.priority)),
       ),
+      MamGridColumn(
+        id: 'window',
+        header: l10n.pgColWindow,
+        width: 110,
+        mono: true,
+        value: (j) => formatWindow(j.window),
+      ),
     ];
 
-    List<MamMenuEntry> rowMenu(CloudJob row, List<CloudJob> list) {
+    List<MamMenuEntry> rowMenu(ProcessJob row, List<ProcessJob> list) {
       final target = list.isEmpty ? [row] : list;
-      final failed = target.where((j) => j.state == CloudJobState.failed).toList();
-      final done = target.where((j) => j.state == CloudJobState.completed).toList();
+      final failed = target.where((j) => j.state == JobState.failed).toList();
+      final done = target.where((j) => j.state == JobState.completed).toList();
       return [
         if (!_finished) ...[
           MamMenuItem(
@@ -237,6 +269,12 @@ class _ProcessJobsViewState extends ConsumerState<ProcessJobsView> {
             label: l10n.pgJobResume,
             icon: LucideIcons.play,
             onSelect: () => unawaited(_toggle(target, true)),
+          ),
+          const MamMenuSeparator(),
+          MamMenuItem(
+            label: l10n.pgWindowMenu,
+            icon: LucideIcons.clock,
+            onSelect: () => unawaited(_schedule(target)),
           ),
           const MamMenuSeparator(),
         ],
@@ -299,7 +337,7 @@ class _ProcessJobsViewState extends ConsumerState<ProcessJobsView> {
         ),
         OpsToolbar(
           filters: [
-            MamSegmented<CloudJobState?>(
+            MamSegmented<JobState?>(
               segments: [
                 MamSegment(value: null, label: l10n.pgAll, count: all.length),
                 for (final s in states)
@@ -329,6 +367,12 @@ class _ProcessJobsViewState extends ConsumerState<ProcessJobsView> {
                 tooltip: selected.isEmpty ? l10n.pgSelectJobsFirst : null,
                 onPressed: selected.isEmpty || _busy ? null : () => unawaited(_toggle(selected, true)),
               ),
+              MamButton(
+                label: l10n.pgWindowButton,
+                icon: LucideIcons.clock,
+                tooltip: selected.isEmpty ? l10n.pgSelectJobsFirst : null,
+                onPressed: selected.isEmpty ? null : () => unawaited(_schedule(selected)),
+              ),
             ],
             MamButton(
               label: l10n.pgJobRetry,
@@ -346,7 +390,7 @@ class _ProcessJobsViewState extends ConsumerState<ProcessJobsView> {
                   forbidden: _forbidden,
                   onRetry: () => unawaited(_load()),
                 )
-              : MamPageGrid<CloudJob>(
+              : MamPageGrid<ProcessJob>(
                   storageKey: 'jobs.process',
                   exportName: 'process-jobs',
                   data: rows,

@@ -15,8 +15,9 @@ Future<T?> showMamPopover<T>(
   double width = 320,
   double? maxHeight,
   bool alignEnd = true,
+  bool sheetOnPhones = true,
 }) {
-  if (isTouchPlatform(anchor) && MediaQuery.sizeOf(anchor).shortestSide < 600) {
+  if (sheetOnPhones && isTouchPlatform(anchor) && MediaQuery.sizeOf(anchor).shortestSide < 600) {
     return showModalBottomSheet<T>(
       context: anchor,
       useRootNavigator: true,

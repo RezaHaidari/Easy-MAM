@@ -5830,5 +5830,205 @@
   "pgClearHistory": "Clear history",
   "pgSaveSearch": "Save search",
   "pgNoRecent": "No recent searches",
-  "pgThumbnail": "Thumbnail"
+  "pgThumbnail": "Thumbnail",
+  "pgShActionFailed": "Could not complete this action. Check your access, media availability and link settings, then try again.",
+  "pgShUnexpected": "The service returned an unexpected response. Refresh the links to check the result.",
+  "pgShAddPeople": "Add people",
+  "pgShAddPeoplePlaceholder": "Add people by name or email",
+  "pgShAnyoneWithLink": "Anyone with the link",
+  "pgShSelectedPeople": "Selected people",
+  "pgShWhoCanOpen": "Who can open it",
+  "pgShLinkLabel": "Link",
+  "pgShNPeople": "{n} people",
+  "@pgShNPeople": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pgShOnePerson": "1 person",
+  "pgShNoOne": "No one: this link can't be opened",
+  "pgShNoOneFound": "No one found",
+  "pgShSearching": "Searching…",
+  "pgShNoteLabel": "Note",
+  "pgShNoLinksHere": "No links here",
+  "pgShOnlyChosen": "Only the people you choose can open it, after signing in with their Easy MAM account. Playback works once a preview is ready.",
+  "pgShOpenToAnyone": "Open to anyone",
+  "pgShOpenToAnyoneTitle": "Make this link open to anyone?",
+  "pgShOpenToAnyoneBody": "Anyone with the link will be able to view it without signing in.",
+  "pgShPeople": "People",
+  "pgShPickSomeone": "Pick at least one person.",
+  "pgShRecipientsInvalid": "Some of these people can't receive links (their account is inactive or has no project). Remove them and try again.",
+  "pgShRemovePerson": "Remove {name}",
+  "@pgShRemovePerson": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pgShSendToChosen": "Send it to the people you chose. They sign in to open it.",
+  "pgShUpToPeople": "Up to {n} people",
+  "@pgShUpToPeople": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pgAssets": "Assets",
+  "pgBookmarks": "Bookmarks",
+  "pgColAdded": "Added",
+  "pgCouldNotLoadBookmarks": "Could not load bookmarks",
+  "pgCouldNotRemoveBookmark": "Could not remove the bookmark",
+  "pgFolders": "Folders",
+  "pgNameAZ": "Name A–Z",
+  "pgNewestFirst": "Newest first",
+  "pgNoBookmarksTitle": "No bookmarks yet",
+  "pgNoBookmarksBody": "Bookmark assets with B, or choose Bookmark in the menu of an asset or folder, to find them here.",
+  "pgNoMatchingBookmarks": "No matching bookmarks",
+  "pgRemoveBookmark": "Remove bookmark",
+  "pgRemoveNBookmarks": "Remove {n} bookmarks",
+  "@pgRemoveNBookmarks": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pgSortBy": "Sort by",
+  "pgHelpAbout": "About",
+  "pgHelpAppVersion": "App version",
+  "pgHelpDeployment": "Deployment",
+  "pgHelpApi": "API",
+  "pgHelpGetAround": "Get around",
+  "pgHelpGetAroundBody": "Every action has a keyboard shortcut, and the command palette finds any command by name.",
+  "pgHelpShortcuts": "Keyboard shortcuts",
+  "pgHelpPalette": "Command palette",
+  "pgHelpSettings": "Settings",
+  "pgHelpReleaseNotes": "Release notes",
+  "pgHelpSearchNotes": "Search the release notes",
+  "pgHelpNotesWhat": "the release notes",
+  "pgHelpNoMatch": "No release mentions “{q}”.",
+  "@pgHelpNoMatch": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "pgHelpNoNotes": "No release notes yet.",
+  "pgHelpThisVersion": "This version",
+  "pgHelpNNotes": "{n} notes",
+  "@pgHelpNNotes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pgHelpFeatures": "Features",
+  "pgHelpImprovements": "Improvements",
+  "pgHelpFixes": "Fixes",
+  "pgJobTypeThumbnail": "Thumbnail",
+  "pgJobTypeProxy": "Proxy",
+  "pgJobTypeTranscode": "Transcode",
+  "pgJobTypeQuality": "Quality check",
+  "pgJobTypeVisual": "Visual search index",
+  "pgJobTypeSpeech": "Speech to text",
+  "pgJobTypeFingerprint": "Fingerprint",
+  "pgJobTypeFace": "Face recognition",
+  "pgJobTypeOcr": "Text in picture (OCR)",
+  "pgJobSucceeded": "Succeeded",
+  "pgJobCanceled": "Canceled",
+  "pgWindowTitle": "Processing window",
+  "pgWindowBody": "{n} jobs run only between these times each day (server time). Use it to keep heavy work out of busy hours.",
+  "@pgWindowBody": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pgWindowFrom": "From",
+  "pgWindowTo": "Until",
+  "pgWindowAnyTime": "Any time",
+  "pgWindowSave": "Save window",
+  "pgWindowSet": "Processing window set",
+  "pgWindowCleared": "Processing window cleared",
+  "pgWindowFailed": "Could not change the schedule",
+  "pgWindowButton": "Window",
+  "pgWindowMenu": "Processing window",
+  "pgColWindow": "Window",
+  "pgPsSharedWithYou": "Shared with you",
+  "pgPsAvailableUntil": "Available until {date}",
+  "@pgPsAvailableUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pgPsSignOut": "Sign out",
+  "pgPsSignIn": "Sign in",
+  "pgPsSignInTitle": "Sign in to open this link",
+  "pgPsSignInBody": "This link is shared with specific people. Sign in with your Easy MAM account to open it.",
+  "pgPsNoAccessTitle": "You don't have access to this link",
+  "pgPsNoAccessNamed": "It isn't shared with {name}. Ask the person who shared it to add you, or sign in with another account.",
+  "@pgPsNoAccessNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pgPsNoAccessBody": "It isn't shared with this account. Ask the person who shared it to add you, or sign in with another account.",
+  "pgPsAnotherAccount": "Use another account",
+  "pgPsExpiredTitle": "This link has expired",
+  "pgPsExpiredBody": "Ask the person who shared it for a new one.",
+  "pgPsOriginTitle": "This shared content can't be opened here",
+  "pgPsOriginBody": "This site isn't allowed to open media of this link. Contact your administrator.",
+  "pgPsUnavailableTitle": "This shared content is no longer available.",
+  "pgPsUnavailableBody": "The link may have expired, been revoked, or reached its limit. Ask the person who shared it for a new one.",
+  "pgPsErrorTitle": "Unable to load shared content.",
+  "pgPsErrorBody": "Check your connection and try again.",
+  "pgPsTryAgain": "Try again",
+  "pgPsOpening": "Opening the shared link…",
+  "pgPsLoading": "Loading…",
+  "pgPsPlay": "Play",
+  "pgPsPause": "Pause",
+  "pgPsDownload": "Download",
+  "pgPsBack": "Back",
+  "pgPsNItems": "{n} items",
+  "@pgPsNItems": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pgPsEmptyFolder": "This folder is empty.",
+  "pgPsPrevious": "Previous",
+  "pgPsNext": "Next",
+  "pgPsPageOf": "Page {n} of {total}",
+  "@pgPsPageOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pgPsPlayLimit": "This link has reached its play limit.",
+  "pgPsDownloadLimit": "This link has reached its download limit.",
+  "pgPsDownloadNotAllowed": "Downloading is not allowed for this link.",
+  "pgPsProcessing": "This media is still being prepared. Try again in a few minutes.",
+  "pgPsMediaMissing": "This media is not available right now.",
+  "pgDropTo": "Drop to upload to",
+  "pgDropChooseNext": "Drop to upload. You choose the folder next.",
+  "pgDropKeepStructure": "Folders keep their structure · drop on a folder to upload into it",
+  "pgDropFilesAndFolders": "Files and folders"
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../shared/layout/breakpoints.dart';
@@ -21,8 +22,6 @@ import '../cloud/cloud_account.dart';
 import 'widgets/export_jobs_view.dart';
 import 'widgets/history_log_view.dart';
 import 'widgets/process_jobs_view.dart';
-import 'notifications.dart';
-import '../../shared/layout/app_frame.dart' show ShellChrome;
 
 enum _Tab { overview, processes, engine, cloudJobs, cloudHistory, cloudExports }
 
@@ -106,12 +105,27 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
     // Everyone but developers: the web's Activity page (processing jobs, exports and the
     // project's history), with what was done on this device when on-device work is on.
     if (!settings.developerMode) {
+      // The web's Exports tab: Cloud object-storage projects only.
+      final exports = ref.watch(cloudAccountProvider.select((a) => a.project?.objectStorage ?? false));
       final tabs = [
-        if (cloud) ...[_Tab.cloudJobs, _Tab.cloudExports, _Tab.cloudHistory],
+        if (cloud) ...[_Tab.cloudJobs, if (exports) _Tab.cloudExports, _Tab.cloudHistory],
         // What was done on this device (the overview first when there is no cloud).
         if (settings.localLibrary || !cloud) ...[_Tab.overview, _Tab.processes],
       ];
-      final tab = tabs.contains(_tab) ? _tab : tabs.first;
+      // The tab lives in the address (`?tab=processes|exports|history`), as on the web.
+      final requested = switch (GoRouterState.of(context).uri.queryParameters['tab']) {
+        'processes' => _Tab.cloudJobs,
+        'exports' => _Tab.cloudExports,
+        'history' => _Tab.cloudHistory,
+        _ => null,
+      };
+      final tab = tabs.contains(requested) ? requested! : (tabs.contains(_tab) && requested == null ? _tab : tabs.first);
+      String? query(_Tab t) => switch (t) {
+        _Tab.cloudJobs => 'processes',
+        _Tab.cloudExports => 'exports',
+        _Tab.cloudHistory => 'history',
+        _ => null,
+      };
       String label(_Tab t) => switch (t) {
         _Tab.cloudJobs => l10n.pgTabProcessing,
         _Tab.cloudExports => l10n.pgTabExports,
@@ -128,8 +142,6 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
               title: l10n.pgActivityTitle,
               icon: LucideIcons.activity,
               actions: [
-                // (Macs and iPads have the bell in the toolbar.)
-                if (!ShellChrome.hasToolbar(context)) const NotificationBell(),
                 if (canClear && tab == _Tab.processes)
                   MamButton(label: l10n.activityClearHistory, onPressed: _clearHistory),
               ],
@@ -137,7 +149,11 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
             MamTabStrip(
               labels: [for (final t in tabs) label(t)],
               selected: tabs.indexOf(tab),
-              onSelected: (i) => setState(() => _tab = tabs[i]),
+              onSelected: (i) {
+                setState(() => _tab = tabs[i]);
+                final q = query(tabs[i]);
+                if (q != null) context.replace('/activity?tab=$q');
+              },
             ),
             Expanded(
               child: switch (tab) {
