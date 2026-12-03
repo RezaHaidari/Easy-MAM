@@ -9,13 +9,14 @@ import '../../library/library_controller.dart';
 class FilterLayout {
   const FilterLayout({this.order = defaultOrder, this.custom = false, this.hidden = const [], this.open = const {}});
 
-  /// Name, description & format first: the most used way to narrow a search by hand.
+  /// Media filters first, then metadata groups, then the team's own marks (rating, colour
+  /// label); who and when come last. Name, description & format first: the most used way to
+  /// narrow a search by hand.
   static const defaultOrder = [
     'text',
     'faces',
-    'ocr',
-    'speech',
     'duration',
+    'size',
     'resolution',
     'minw',
     'fps',
@@ -24,6 +25,8 @@ class FilterLayout {
     'audio',
     'state',
     'metadata',
+    'rating',
+    'label',
     'created',
     'people',
     'updated',

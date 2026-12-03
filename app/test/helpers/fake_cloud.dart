@@ -276,6 +276,12 @@ class FakeCloud {
       return;
     }
 
+    // The bulk tools' endpoints (tags, an asset's metadata values): see [FakeCloudBulk].
+    if (handleBulk(request.method, path, q, json, send, authorized)) {
+      await res.close();
+      return;
+    }
+
     switch ((request.method, path)) {
       case ('GET', '/api/Login/Capabilities'):
         send({
@@ -1088,5 +1094,114 @@ class FakeCloud {
         }
     }
     await res.close();
+  }
+}
+
+// ---- bulk tools: tags and an asset's metadata values -----------------------------------------
+
+/// What the bulk tools change: each asset's tags and metadata values.
+class FakeBulkData {
+  /// Asset id → its tags (`id_tag`, `id_asset`, `value`).
+  final tags = <int, List<Map<String, Object?>>>{};
+
+  /// Asset id → metadata values by field (relation id).
+  final values = <int, Map<int, Object?>>{};
+
+  /// Assets whose metadata may not be changed (pages answer `canEdit: false`).
+  final readOnly = <int>{};
+
+  /// Metadata pages saved: the asset and the body.
+  final saved = <(int, Map<String, Object?>)>[];
+  var _nextTag = 5000;
+
+  void tag(int asset, String value) =>
+      tags.putIfAbsent(asset, () => []).add({'id_tag': ++_nextTag, 'id_asset': asset, 'value': value});
+
+  List<String> tagsOf(int asset) => [for (final t in tags[asset] ?? const <Map<String, Object?>>[]) '${t['value']}'];
+}
+
+final _bulkData = Expando<FakeBulkData>();
+
+extension FakeCloudBulk on FakeCloud {
+  FakeBulkData get bulk => _bulkData[this] ??= FakeBulkData();
+
+  /// The metadata schema with [asset]'s values.
+  List<Map<String, Object?>> _pagesOf(int asset) => [
+    for (final g in metaGroups)
+      {
+        'id_metadata_group': g['id_metadata_group'],
+        'title': g['name'],
+        'canEdit': !bulk.readOnly.contains(asset),
+        'metaFieldList': [
+          for (final (i, (group, field)) in metaRelations.indexed)
+            if (group == g['id_metadata_group'])
+              for (final f in metaFields.where((f) => f['id_metadata'] == field))
+                {
+                  'id_metadata_group_relation': i + 1,
+                  'id_metadata': f['id_metadata'],
+                  'name': f['name'],
+                  'metatype': f['metatype'],
+                  'value': bulk.values[asset]?[i + 1],
+                },
+        ],
+      },
+  ];
+
+  /// Answers the bulk tools' calls; false for any other.
+  bool handleBulk(
+    String method,
+    String path,
+    Map<String, String> q,
+    Object? Function() json,
+    void Function(Object? data, {int status}) send,
+    bool Function() authorized,
+  ) {
+    final asset = int.tryParse(q['id_asset'] ?? '');
+    switch ((method, path)) {
+      case ('GET', '/api/AssetMetadata/getAssetTagList'):
+        if (authorized()) send(bulk.tags[asset] ?? const []);
+      case ('POST', '/api/AssetMetadata/addAssetTag'):
+        if (authorized()) {
+          bulk.tag(asset!, q['tag_string']!);
+          send(bulk.tags[asset]!.last['id_tag']);
+        }
+      case ('POST', '/api/AssetMetadata/deleteAssetTag'):
+        if (authorized()) {
+          for (final list in bulk.tags.values) {
+            list.removeWhere((t) => '${t['id_tag']}' == q['id_tag']);
+          }
+          send(1);
+        }
+      case ('GET', '/api/AssetMetadata/getMetadataPageList') when asset != null:
+        if (authorized()) send(_pagesOf(asset));
+      case ('POST', '/api/AssetMetadata/updateAssetMetadata'):
+        if (authorized()) {
+          final b = (json()! as Map).cast<String, Object?>();
+          bulk.saved.add((asset!, b));
+          final values = bulk.values.putIfAbsent(asset, () => {});
+          for (final f in (b['metaFieldList']! as List).cast<Map<String, Object?>>()) {
+            values[f['id_metadata_group_relation']! as int] = f['value'];
+          }
+          send(1);
+        }
+      case ('POST', '/api/Asset/getAssetList3') when (json() as Map?)?['tag'] != null:
+        // As the server: the tag filter matches parts of tags ("news" finds "breaking news").
+        if (authorized()) {
+          final f = (json()! as Map).cast<String, Object?>();
+          searches.add(f);
+          searchQueries.add(q);
+          final words = '${f['tag']}'.toLowerCase();
+          final found = [
+            for (final a in assets)
+              if (bulk.tagsOf(a['id_asset']! as int).any((t) => t.toLowerCase().contains(words))) a,
+          ];
+          final limit = int.parse(q['limit'] ?? '40');
+          final index = int.parse(q['index'] ?? '0');
+          send({'assetList': found.skip(index * limit).take(limit).toList(), 'totalCount': found.length});
+        }
+      default:
+        return false;
+    }
+    return true;
   }
 }

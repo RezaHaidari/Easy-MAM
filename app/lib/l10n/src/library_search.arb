@@ -1,0 +1,52 @@
+{
+  "@@locale": "en",
+  "searchSizeUnder100MB": "Under 100 MB",
+  "searchSize100MBTo1GB": "100 MB – 1 GB",
+  "searchSize1To10GB": "1 – 10 GB",
+  "searchSizeOver10GB": "Over 10 GB",
+  "searchBookmarked": "Bookmarked",
+  "searchNotBookmarked": "Not bookmarked",
+  "searchChipRating": "Rating",
+  "searchChipLabel": "Label",
+  "searchRatingOrMore": "{stars} or more",
+  "@searchRatingOrMore": {
+    "description": "A rating filter of at least this many stars, e.g. ★★★ or more",
+    "placeholders": {
+      "stars": {
+        "type": "String"
+      }
+    }
+  },
+  "searchRatedOrMore": "Rated {n} or more",
+  "@searchRatedOrMore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "searchColourLabel": "Colour label",
+  "searchNobodyFoundYet": "Nobody found yet. Analyse media from the People page.",
+  "searchNobodyMatches": "Nobody matches “{query}”",
+  "@searchNobodyMatches": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchPersonOnItsOwn": "A person search shows every clip they appear in, on its own.",
+  "refineOnlyVideos": "Only videos",
+  "refineOnlyPhotos": "Only photos",
+  "refineOnlyDocuments": "Only documents",
+  "refineOnly4K": "Only 4K",
+  "refineLongerThan10Min": "Longer than 10 min",
+  "refineShorterThan1Min": "Shorter than 1 min",
+  "refineLast7Days": "From the last 7 days",
+  "refineBiggerThan1GB": "Bigger than 1 GB",
+  "typeGroupOtherFiles": "Other files",
+  "ratingNotEditable": "You cannot change the metadata of this asset.",
+  "ratingNoField": "This asset has no Rating field.",
+  "ratingFieldNotCreated": "The Rating field could not be created.",
+  "ratingGroupNotCreated": "The Review group could not be created."
+}

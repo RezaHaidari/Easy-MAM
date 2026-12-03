@@ -8,6 +8,7 @@ import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../data/cloud/cloud_api_features.dart';
 import '../../../data/cloud/cloud_models.dart';
+import '../../../shared/ui/results/labels.dart';
 import '../../../shared/ui/ui.dart';
 import '../../search/widgets/search_filters.dart';
 import '../cloud_account.dart';
@@ -19,12 +20,13 @@ import 'filter_layout.dart';
 const filterSectionsByTab = <MediaTab, List<String>>{
   MediaTab.all: [
     'faces',
-    'ocr',
-    'speech',
+    'rating',
+    'label',
     'created',
     'people',
     'updated',
     'duration',
+    'size',
     'resolution',
     'tags',
     'state',
@@ -32,12 +34,13 @@ const filterSectionsByTab = <MediaTab, List<String>>{
   ],
   MediaTab.video: [
     'faces',
-    'ocr',
-    'speech',
+    'rating',
+    'label',
     'created',
     'people',
     'updated',
     'duration',
+    'size',
     'resolution',
     'fps',
     'tags',
@@ -48,10 +51,12 @@ const filterSectionsByTab = <MediaTab, List<String>>{
   ],
   MediaTab.image: [
     'faces',
-    'ocr',
+    'rating',
+    'label',
     'created',
     'people',
     'updated',
+    'size',
     'resolution',
     'minw',
     'tags',
@@ -59,10 +64,10 @@ const filterSectionsByTab = <MediaTab, List<String>>{
     'state',
     'text',
   ],
-  MediaTab.audio: ['speech', 'created', 'people', 'updated', 'duration', 'audio', 'tags', 'state', 'text'],
-  MediaTab.document: ['created', 'people', 'updated', 'tags', 'state', 'text'],
-  MediaTab.graphics: ['created', 'people', 'updated', 'resolution', 'tags', 'state', 'text'],
-  MediaTab.caption: ['created', 'people', 'updated', 'tags', 'state', 'text'],
+  MediaTab.audio: ['rating', 'label', 'created', 'people', 'updated', 'duration', 'size', 'audio', 'tags', 'state', 'text'],
+  MediaTab.document: ['rating', 'label', 'created', 'people', 'updated', 'size', 'tags', 'state', 'text'],
+  MediaTab.graphics: ['rating', 'label', 'created', 'people', 'updated', 'size', 'resolution', 'tags', 'state', 'text'],
+  MediaTab.caption: ['rating', 'label', 'created', 'people', 'updated', 'size', 'tags', 'state', 'text'],
 };
 
 typedef SearchChange = void Function(SearchState Function(SearchState s) change);
@@ -377,13 +382,27 @@ class _CloudFilterPanelState extends ConsumerState<CloudFilterPanel> {
     final labs = ref.watch(searchLabsProvider);
     final schema = ref.watch(searchSchemaProvider);
     final groups = <String, List<MetadataField>>{};
+    final ratingField = [
+      for (final page in schema.value?.pages ?? const <MetadataPage>[]) ...page.fields,
+    ].where((f) => f.name.trim().toLowerCase() == 'rating').firstOrNull;
     for (final page in schema.value?.pages ?? const <MetadataPage>[]) {
       for (final f in page.fields) {
         // Static text and components are not values to filter by.
         if (f.type == MetaType.staticText || f.type < 0 || f.type > MetaType.relationalList) continue;
+        // The Rating field has its own section with stars.
+        if (identical(f, ratingField)) continue;
         groups.putIfAbsent(page.title.isEmpty ? l10n.searchMetadata : page.title, () => []).add(f);
       }
     }
+    // Bookmarks are kept on this device here, not by the server: the filter shows only while
+    // a search has it.
+    const bookmarksOnServer = false;
+    // Colour labels: only the ones in use, and nothing at all until an asset has one.
+    final labelsUsed = labelsInUse(ref.watch(labelStoreProvider)).split(',');
+    final labelIds = [
+      for (final l in ColorLabel.values)
+        if (labelsUsed.contains(l.name) || l == s.label) l,
+    ];
     void setMeta(String id, String? value) => _set((x) {
       final meta = {...x.meta}..remove(id);
       if (value != null && value.isNotEmpty) meta[id] = value;
@@ -391,39 +410,38 @@ class _CloudFilterPanelState extends ConsumerState<CloudFilterPanel> {
     });
 
     return [
-      // Preview features: present only while switched on.
+      // People: where the server has face recognition (a person search stands on its own).
       if (labs.faces)
         FilterSection(
           'faces',
           l10n.searchPeopleOnScreen,
-          s.faces?.isNotEmpty ?? false,
+          s.face != null,
           _PeopleOnScreen(
-            value: s.faces,
-            onChanged: (faces) => _set((x) => x.copyWith(faces: faces)),
+            value: s.face,
+            onChanged: (face) => _set((x) => x.copyWith(face: face)),
           ),
         ),
-      if (labs.ocr)
+      if (ratingField != null)
         FilterSection(
-          'ocr',
-          l10n.searchTextInPicture,
-          s.ocr != null,
-          FilterTextField(
-            label: l10n.searchWordsOnScreen,
-            value: s.ocr,
-            placeholder: l10n.searchWordsOnScreenExample,
-            onChanged: (v) => _set((x) => x.copyWith(ocr: v)),
+          'rating',
+          l10n.searchChipRating,
+          s.rating != null,
+          FilterChoices(
+            value: s.rating?.toString(),
+            options: [for (final n in const [5, 4, 3, 2, 1]) ('$n', n == 5 ? '★★★★★' : '${'★' * n}+')],
+            hints: {for (final n in const [5, 4, 3, 2, 1]) '$n': n == 5 ? l10n.ratingOf5(5) : l10n.searchRatedOrMore(n)},
+            onChanged: (v) => _set((x) => x.copyWith(rating: v == null ? null : int.parse(v))),
           ),
         ),
-      if (labs.speech)
+      if (labelIds.isNotEmpty)
         FilterSection(
-          'speech',
-          l10n.searchSpokenWords,
-          s.speech != null,
-          FilterTextField(
-            label: l10n.searchSaidInClip,
-            value: s.speech,
-            placeholder: l10n.searchSaidInClipExample,
-            onChanged: (v) => _set((x) => x.copyWith(speech: v)),
+          'label',
+          l10n.searchColourLabel,
+          s.label != null,
+          _LabelChoices(
+            value: s.label,
+            options: labelIds,
+            onChanged: (v) => _set((x) => x.copyWith(label: v)),
           ),
         ),
       FilterSection(
@@ -481,6 +499,17 @@ class _CloudFilterPanelState extends ConsumerState<CloudFilterPanel> {
             ),
           ],
         ),
+      ),
+      FilterSection(
+        'size',
+        l10n.libFileSize,
+        s.size != null,
+        FilterOptions<String>(
+          value: s.size,
+          options: [for (final b in sizeBuckets) (b.value, b.label(l10n))],
+          onChanged: (v) => _set((x) => x.copyWith(size: v)),
+        ),
+        collapsed: true,
       ),
       FilterSection(
         'resolution',
@@ -565,7 +594,9 @@ class _CloudFilterPanelState extends ConsumerState<CloudFilterPanel> {
         s.has.isNotEmpty,
         Column(
           children: [
-            for (final (i, flag) in hasFlags.indexed) ...[
+            for (final (i, flag) in hasFlags
+                .where((f) => f != 'bookmarked' || bookmarksOnServer || s.has.any((h) => h.endsWith('bookmarked')))
+                .indexed) ...[
               if (i > 0) const SizedBox(height: 4),
               FilterTriState(
                 label: hasFlagLabel(l10n, flag),
@@ -972,11 +1003,12 @@ class _MetadataSlot extends ConsumerWidget {
   }
 }
 
-/// People recognised on screen: pick one or more; results show clips with all of them.
+/// People recognised on screen: one person at a time; a person search shows every clip they
+/// appear in, on its own.
 class _PeopleOnScreen extends ConsumerStatefulWidget {
   const _PeopleOnScreen({required this.value, required this.onChanged});
-  final List<int>? value;
-  final ValueChanged<List<int>?> onChanged;
+  final int? value;
+  final ValueChanged<int?> onChanged;
 
   @override
   ConsumerState<_PeopleOnScreen> createState() => _PeopleOnScreenState();
@@ -984,7 +1016,6 @@ class _PeopleOnScreen extends ConsumerStatefulWidget {
 
 class _PeopleOnScreenState extends ConsumerState<_PeopleOnScreen> {
   final _find = TextEditingController();
-  var _all = false;
 
   @override
   void initState() {
@@ -1004,7 +1035,8 @@ class _PeopleOnScreenState extends ConsumerState<_PeopleOnScreen> {
     final c = context.mam;
     final people = ref.watch(searchPeopleProvider);
     final style = TextStyle(fontSize: MamType.xs, color: c.fgFaint);
-    if (people.isLoading) {
+    final typed = _find.text.trim();
+    if (people.isLoading && typed.isEmpty) {
       return Row(
         children: [
           const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.5)),
@@ -1014,92 +1046,165 @@ class _PeopleOnScreenState extends ConsumerState<_PeopleOnScreen> {
       );
     }
     final everyone = people.value ?? const [];
-    if (everyone.isEmpty) return Text(l10n.searchNobodyRecognised, style: style);
-    final chosen = widget.value ?? const <int>[];
-    final q = _find.text.trim().toLowerCase();
+    if (everyone.isEmpty && typed.isEmpty) return Text(l10n.searchNobodyFoundYet, style: style);
+    final q = typed.toLowerCase();
+    // Named people first (the server's order); one person at a time.
     final list = [
       for (final p in everyone)
         if (q.isEmpty || (p.name ?? l10n.searchUnknownPerson).toLowerCase().contains(q)) p,
-    ];
-    final shown = _all || q.isNotEmpty ? list : list.take(8).toList();
-    void toggle(int id) {
-      final next = chosen.contains(id) ? chosen.where((x) => x != id).toList() : [...chosen, id];
-      widget.onChanged(next.isEmpty ? null : next);
-    }
+    ].take(q.isEmpty ? 8 : 20).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (everyone.length > 8 || q.isNotEmpty) ...[
-          FilterInput(controller: _find, placeholder: l10n.searchFindPerson, semanticLabel: l10n.searchFindPerson),
-          const SizedBox(height: 6),
-        ],
-        for (final p in shown)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 2),
-            child: Semantics(
-              checked: chosen.contains(p.id),
-              button: true,
-              child: Material(
-                color: chosen.contains(p.id) ? c.accent.withValues(alpha: 0.15) : Colors.transparent,
-                borderRadius: BorderRadius.circular(MamRadius.control),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(MamRadius.control),
-                  hoverColor: c.surface3,
-                  onTap: () => toggle(p.id),
-                  child: SizedBox(
-                    height: 32,
-                    child: Row(
-                      children: [
-                        const SizedBox(width: 6),
-                        CircleAvatar(
-                          radius: 11,
-                          backgroundColor: c.surface4,
-                          backgroundImage: p.avatarUrl == null
-                              ? null
-                              : NetworkImage(ref.read(cloudClientProvider).absolute(p.avatarUrl!)),
-                          child: p.avatarUrl == null
-                              ? Text(
-                                  (p.name ?? '?').characters.first.toUpperCase(),
-                                  style: TextStyle(fontSize: 10, color: c.fgMuted),
-                                )
-                              : null,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            p.name ?? l10n.searchUnknownPerson,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: MamType.sm,
-                              fontStyle: p.name == null ? FontStyle.italic : null,
-                              color: chosen.contains(p.id) ? c.fg : c.fgMuted,
-                            ),
+        FilterInput(controller: _find, placeholder: l10n.searchFindPerson, semanticLabel: l10n.searchFindPerson),
+        const SizedBox(height: 6),
+        Semantics(
+          label: l10n.searchPeopleOnScreen,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final p in list)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 2),
+                  child: Semantics(
+                    inMutuallyExclusiveGroup: true,
+                    checked: widget.value == p.id,
+                    button: true,
+                    child: Material(
+                      color: widget.value == p.id ? c.accent.withValues(alpha: 0.15) : Colors.transparent,
+                      borderRadius: BorderRadius.circular(MamRadius.control),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(MamRadius.control),
+                        hoverColor: c.surface3,
+                        onTap: () => widget.onChanged(widget.value == p.id ? null : p.id),
+                        child: SizedBox(
+                          height: 32,
+                          child: Row(
+                            children: [
+                              const SizedBox(width: 6),
+                              CircleAvatar(
+                                radius: 11,
+                                backgroundColor: c.surface4,
+                                backgroundImage: p.avatarUrl == null
+                                    ? null
+                                    : NetworkImage(ref.read(cloudClientProvider).absolute(p.avatarUrl!)),
+                                child: p.avatarUrl == null
+                                    ? Text(
+                                        (p.name ?? '?').characters.first.toUpperCase(),
+                                        style: TextStyle(fontSize: 10, color: c.fgMuted),
+                                      )
+                                    : null,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  p.name ?? l10n.searchUnknownPerson,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: MamType.sm,
+                                    fontStyle: p.name == null ? FontStyle.italic : null,
+                                    color: widget.value == p.id ? c.fg : c.fgMuted,
+                                  ),
+                                ),
+                              ),
+                              Text('${p.assets}', style: style),
+                              const SizedBox(width: 6),
+                            ],
                           ),
                         ),
-                        Text('${p.assets}', style: style),
-                        const SizedBox(width: 6),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
+              if (q.isNotEmpty && list.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Text(people.isLoading ? l10n.libLoading : l10n.searchNobodyMatches(typed), style: style),
+                ),
+            ],
           ),
-        if (q.isEmpty && list.length > 8)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: GestureDetector(
-              onTap: () => setState(() => _all = !_all),
-              child: Text(
-                _all ? l10n.searchShowFewer : l10n.searchShowAllN(list.length),
-                style: TextStyle(fontSize: MamType.xs, color: c.accent),
-              ),
-            ),
-          ),
-        if (chosen.length > 1) Text(l10n.searchClipsWithAll, style: style),
+        ),
+        const SizedBox(height: 6),
+        Text(l10n.searchPersonOnItsOwn, style: style),
       ],
+    );
+  }
+}
+
+/// The colour labels in use, as capsules with their colour; the chosen one again clears it.
+class _LabelChoices extends StatelessWidget {
+  const _LabelChoices({required this.value, required this.options, required this.onChanged});
+  final ColorLabel? value;
+  final List<ColorLabel> options;
+  final ValueChanged<ColorLabel?> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 4,
+    runSpacing: 4,
+    children: [
+      for (final l in options)
+        _LabelCapsule(label: l, on: l == value, onTap: () => onChanged(l == value ? null : l)),
+    ],
+  );
+}
+
+class _LabelCapsule extends StatefulWidget {
+  const _LabelCapsule({required this.label, required this.on, required this.onTap});
+  final ColorLabel label;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  State<_LabelCapsule> createState() => _LabelCapsuleState();
+}
+
+class _LabelCapsuleState extends State<_LabelCapsule> {
+  var _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mam;
+    final on = widget.on;
+    final fg = on ? Colors.white : (_hover ? c.fg : c.fgMuted);
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: on,
+      button: true,
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _hover = true),
+        onExit: (_) => setState(() => _hover = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: Container(
+            height: isDesktopPlatform ? 28 : 34,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: BoxDecoration(
+              color: on ? c.accent : c.fg.withValues(alpha: _hover ? 0.12 : 0.07),
+              borderRadius: BorderRadius.circular(MamRadius.capsule),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: widget.label.of(context),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.4)),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(widget.label.label(context), style: TextStyle(fontSize: MamType.sm, color: fg)),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
