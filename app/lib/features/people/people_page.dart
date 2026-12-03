@@ -1785,8 +1785,13 @@ class _PersonViewState extends ConsumerState<PersonView> {
     for (final f in faces.data ?? const <FaceCard>[]) {
       if (f.status != 'rejected') (byFile[f.fileId] ??= []).add(f);
     }
-    final byMedia = [for (final list in byFile.values) list..sort((a, b) => a.start.compareTo(b.start))]
-      ..sort((a, b) => b.length.compareTo(a.length));
+    // The media with most faces first; equal ones keep their order (a stable sort, as the web's).
+    final order = [for (final list in byFile.values) list..sort((a, b) => a.start.compareTo(b.start))];
+    final byMedia = [for (final (i, list) in order.indexed) (i, list)]
+      ..sort((a, b) {
+        final c = b.$2.length.compareTo(a.$2.length);
+        return c != 0 ? c : a.$1.compareTo(b.$1);
+      });
     final fresh = [for (final f in _lookalikes.data ?? const <FaceCard>[]) if (f.personId != widget.id) f];
 
     final header = Wrap(
@@ -1856,7 +1861,7 @@ class _PersonViewState extends ConsumerState<PersonView> {
         min: 250,
         gap: 12,
         children: [
-          for (final list in byMedia)
+          for (final (_, list) in byMedia)
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(

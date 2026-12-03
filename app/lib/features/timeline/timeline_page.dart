@@ -91,6 +91,7 @@ class _TimelinePageState extends ConsumerState<TimelinePage> {
         _pages.add(page);
         _loading = false;
       });
+      _fill();
     } on Object catch (e) {
       if (mine != _seq || !mounted) return;
       setState(() {
@@ -98,6 +99,12 @@ class _TimelinePageState extends ConsumerState<TimelinePage> {
         _loading = false;
       });
     }
+  }
+
+  /// Loads on while less than a page is shown (the web's list asks for more while its end is
+  /// in view; a few small days would otherwise leave the view half empty).
+  void _fill() {
+    if (mounted && _next != null && _items.length < CloudTimelineApi.timelinePage) unawaited(_more());
   }
 
   TimelineCursor? get _next => _pages.isEmpty ? null : nextCursor(_pages.last, CloudTimelineApi.timelinePage);
@@ -111,6 +118,7 @@ class _TimelinePageState extends ConsumerState<TimelinePage> {
       final page = await ref.read(cloudApiProvider).timelinePageAt(_filter, next);
       if (mine != _seq || !mounted) return;
       setState(() => _pages.add(page));
+      WidgetsBinding.instance.addPostFrameCallback((_) => _fill());
     } on Object catch (_) {
       // The next scroll tries again.
     } finally {
