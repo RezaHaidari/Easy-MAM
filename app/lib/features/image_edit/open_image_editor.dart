@@ -29,6 +29,10 @@ class EditorPreset {
   final String? aspect;
 }
 
+/// Whether the editor can open [asset]: a picture the platform can decode, its upload done.
+bool isEditableAsset(CloudAsset asset) =>
+    asset.kind == CloudMediaKind.image && asset.ready && isEditableImage('Image', asset.extension, asset.name);
+
 /// Opens the image editor (the web's `components/image-edit/image-editor.tsx`) for [asset]:
 /// crop, turn, mirror, light and colour; saved as a new picture next to the original or in its
 /// collection, with its tags and metadata.

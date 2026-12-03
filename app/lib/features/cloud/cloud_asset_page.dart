@@ -1372,7 +1372,7 @@ class _AssetHeader extends ConsumerWidget {
               ),
             ],
           ],
-          if (sm && isEditableImage(asset)) ...[
+          if (sm && isEditableAsset(asset)) ...[
             gap,
             MamButton(
               label: l10n.assetEdit,
