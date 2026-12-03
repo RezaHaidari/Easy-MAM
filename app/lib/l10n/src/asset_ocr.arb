@@ -1,0 +1,61 @@
+{
+  "ocrTab": "OCR",
+  "ocrAlreadyHasJob": "This file already has a text-reading job. It is shown here.",
+  "ocrNoAccess": "You cannot read the text of this file. Ask the project owner about the license or your access.",
+  "ocrStarted": "Reading the text",
+  "ocrStartedBody": "Progress shows here. You can keep working meanwhile.",
+  "ocrAlreadyBeingRead": "Already being read",
+  "ocrCouldNotStart": "Could not start reading the text",
+  "ocrTryingAgain": "Trying again",
+  "ocrCouldNotRetry": "Could not retry",
+  "ocrMarkerAdded": "Marker added at {tc}",
+  "@ocrMarkerAdded": {
+    "placeholders": {
+      "tc": {
+        "type": "String"
+      }
+    }
+  },
+  "ocrCouldNotAddMarker": "Could not add the marker",
+  "ocrDescriptionUpdated": "Description updated",
+  "ocrCouldNotUpdateDescription": "Could not update the description",
+  "ocrNothingToRead": "Nothing to read",
+  "ocrNoMediaFile": "This asset has no media file.",
+  "ocrNotAvailableToYou": "The text of this file is not available to you",
+  "ocrWhat": "the text in the picture",
+  "ocrLoading": "Loading the text…",
+  "ocrNoTextFound": "No text found",
+  "ocrNothingReadable": "Nothing readable was found in the picture.",
+  "ocrNotAnalysed": "This file has not been analysed yet",
+  "ocrNotAnalysedBody": "Read the text that appears in the picture, such as names, headlines, signs and scoreboards, and find footage by it.",
+  "ocrReadTheText": "Read the text",
+  "ocrColSure": "Sure",
+  "ocrColSeen": "Seen",
+  "ocrPieces": "{count, plural, =1{1 piece of text} other{{count} pieces of text}}",
+  "@ocrPieces": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ocrCopyAllTip": "Copy all the text",
+  "ocrUseAsInOut": "Use as in / out",
+  "ocrAddAsMarker": "Add as marker",
+  "ocrUseAsDescription": "Use as description",
+  "ocrFindElsewhere": "Find elsewhere",
+  "ocrFindClips": "Find clips showing this text",
+  "ocrReadingProgress": "Reading the text… {percent}%",
+  "@ocrReadingProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "ocrReadSoon": "The text will be read soon…",
+  "ocrProgressLabel": "Text reading progress",
+  "ocrDisabled": "Reading the text is switched off for this file's job. It starts when someone turns it on under Activity.",
+  "ocrFailed": "Reading the text failed.",
+  "ocrCanceled": "Reading the text was canceled."
+}

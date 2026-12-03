@@ -305,6 +305,58 @@
           }
         }
       ]
+    },
+    {
+      "name": "asset-image",
+      "path": "/asset?id=1120"
+    },
+    {
+      "name": "asset-audio",
+      "path": "/asset?id=1190"
+    },
+    {
+      "name": "asset-document",
+      "path": "/asset?id=1202"
+    },
+    {
+      "name": "asset-tab-markers",
+      "path": "/asset?id=1110&tab=markers"
+    },
+    {
+      "name": "asset-tab-info",
+      "path": "/asset?id=1110&tab=info"
+    },
+    {
+      "name": "asset-tab-metadata",
+      "path": "/asset?id=1110&tab=metadata"
+    },
+    {
+      "name": "asset-tab-transcript",
+      "path": "/asset?id=1110&tab=transcript"
+    },
+    {
+      "name": "asset-tab-people",
+      "path": "/asset?id=1110&tab=people"
+    },
+    {
+      "name": "asset-tab-text",
+      "path": "/asset?id=1110&tab=text"
+    },
+    {
+      "name": "asset-tab-collection",
+      "path": "/asset?id=1110&tab=collection"
+    },
+    {
+      "name": "asset-tab-versions",
+      "path": "/asset?id=1110&tab=versions"
+    },
+    {
+      "name": "asset-image-people",
+      "path": "/asset?id=1120&tab=people"
+    },
+    {
+      "name": "asset-image-ocr",
+      "path": "/asset?id=1120&tab=text"
     }
   ]
 }

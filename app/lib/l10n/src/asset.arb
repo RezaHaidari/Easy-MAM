@@ -1,2 +1,65 @@
 {
+  "assetRated": "Rated “{name}” {n} of 5",
+  "@assetRated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "assetRatingCleared": "Rating cleared from “{name}”",
+  "@assetRatingCleared": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assetRatingNotSaved": "Could not save the rating",
+  "assetUndo": "Undo",
+  "assetEdit": "Edit",
+  "assetFindSimilar": "Find similar media",
+  "assetNoFingerprint": "No fingerprint yet",
+  "assetStateMediaError": "Media error",
+  "assetStateArchived": "Archived",
+  "assetNoAssetSelected": "No asset selected",
+  "assetOpening": "Opening asset…",
+  "assetNotShareableYet": "This upload is still being checked and cannot be shared yet",
+  "assetLinkCopied": "Link copied",
+  "assetTabTranscript": "Transcript",
+  "assetTabPeople": "People",
+  "assetTabOcr": "OCR",
+  "assetLanePeople": "People",
+  "assetLaneSpeech": "Speech",
+  "assetLaneOcr": "OCR",
+  "assetUnknownPerson": "Unknown person",
+  "assetShowInPeople": "Show in People",
+  "assetEverywhereTheyAppear": "Everywhere they appear",
+  "assetTrimsFromAppearances": "Make trims from all appearances",
+  "assetShowInTranscript": "Show in the transcript",
+  "assetCopyText": "Copy the text",
+  "assetTrimOfLine": "Make a trim of this line",
+  "assetTrimsWhereTextShows": "Make trims wherever this text shows",
+  "assetOverlayText": "Text (OCR)",
+  "assetOverlayTranscript": "Transcript captions",
+  "assetPlayFromHere": "Play from here",
+  "assetAddMarkerHere": "Add marker here",
+  "assetClearInOut": "Clear in and out",
+  "assetTrimInToOut": "Make a trim from in to out",
+  "assetCopyTimecode": "Copy timecode",
+  "assetZoomOut": "Zoom out",
+  "assetZoomIn": "Zoom in",
+  "assetActualPixels": "Actual pixels",
+  "assetFit": "Fit",
+  "assetCannotPreview": "This file type cannot be previewed in the browser.",
+  "assetCannotPreviewApp": "This file type cannot be previewed here.",
+  "assetFileUnreadable": "The file could not be read.",
+  "assetQuickLook": "Quick Look",
+  "assetImageEditorSoon": "The image editor is not available yet.",
+  "assetOverlayFaces": "Faces",
+  "assetThisAsset": "this asset",
+  "assetPreviewUnavailable": "The preview is currently unavailable."
 }

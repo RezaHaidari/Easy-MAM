@@ -68,7 +68,9 @@ void main() {
     );
     expect(find.byType(AudioMeter), findsOneWidget);
     expect(find.text('IN'), findsOneWidget);
-    expect(find.text('Trim'), findsOneWidget);
+    // As the web: the out point names and saves the trim, so there is no Trim button.
+    expect(find.text('Trim'), findsNothing);
+    expect(find.text('Marker'), findsOneWidget);
     expect(find.textContaining('00:00:00:00 / 00:05:00:00', findRichText: true), findsOneWidget);
 
     // Keys anywhere on the page: I marks in, M drops a marker, L plays, K stops.
@@ -125,6 +127,7 @@ void main() {
     addTearDown(time.dispose);
     final seeks = <double>[];
     final selected = <int>[];
+    final picked = <String>[];
     await _pump(
       tester,
       Align(
@@ -138,6 +141,7 @@ void main() {
           outPoint: 40,
           onSeek: seeks.add,
           onSelectMark: (m) => selected.add(m.id),
+          onSelectItem: (lane, item) => picked.add('$lane:${item.id}'),
           lanes: const [
             TimelineLane(
               id: 'people',
@@ -161,9 +165,61 @@ void main() {
     await tester.tap(find.text('Interview'));
     await tester.pump(const Duration(milliseconds: 400));
     expect(selected, [2]);
+    // A lane item seeks there and tells the page which lane it was.
+    await tester.tap(find.text('Ada'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(picked, ['people:1']);
+    expect(seeks.last, 5);
     await tester.tap(find.byTooltip('Zoom in'));
     await tester.pump();
     await tester.pump();
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the Overlays menu: count in the bar, switches stay open, frame overlay on the picture', (tester) async {
+    final player = FakeMediaPlayer();
+    final clock = PlaybackClock(player, vsync: const TestVSync(), duration: 300);
+    addTearDown(clock.dispose);
+    var faces = false;
+    var text = true;
+    Rect? picture;
+    await _pump(
+      tester,
+      StatefulBuilder(
+        builder: (context, setState) => MamPlayer(
+          player: player,
+          clock: clock,
+          duration: 300,
+          fps: 25,
+          pictureSize: const Size(1920, 1080),
+          overlays: [
+            PlayerOverlayOption(id: 'faces', label: 'Faces', icon: Icons.face, on: faces, onToggle: () => setState(() => faces = !faces)),
+            PlayerOverlayOption(id: 'text', label: 'Text (OCR)', icon: Icons.text_fields, on: text, onToggle: () => setState(() => text = !text)),
+          ],
+          frameOverlay: (context, rect, time) {
+            picture = rect;
+            return const SizedBox(key: Key('frame-overlay'));
+          },
+        ),
+      ),
+      width: 1200,
+    );
+    expect(find.byKey(const Key('frame-overlay')), findsOneWidget);
+    // 16:9 fitted in the picture (letterbox excluded).
+    expect(picture!.width / picture!.height, closeTo(16 / 9, 0.01));
+    // One overlay on: the count shows next to the icon.
+    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.byTooltip('Overlays'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Show on the picture'), findsOneWidget);
+    await tester.tap(find.text('Faces'));
+    await tester.pump();
+    expect(faces, isTrue);
+    // The menu stays open, so a second one can be switched at once.
+    expect(find.text('Show on the picture'), findsOneWidget);
+    await tester.tap(find.text('Text (OCR)'));
+    await tester.pump();
+    expect(text, isFalse);
   });
 }
