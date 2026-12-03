@@ -6030,5 +6030,265 @@
   "pgDropTo": "Drop to upload to",
   "pgDropChooseNext": "Drop to upload. You choose the folder next.",
   "pgDropKeepStructure": "Folders keep their structure · drop on a folder to upload into it",
-  "pgDropFilesAndFolders": "Files and folders"
+  "pgDropFilesAndFolders": "Files and folders",
+  "secSection": "Security",
+  "secSectionDesc": "Your authenticator app, which approves sensitive actions.",
+  "secErrInvalidCode": "That code was not accepted. Enter a new current code from your authenticator.",
+  "secErrRateLimited": "Too many attempts. Wait a moment before trying again.",
+  "secErrSetupExpired": "The setup code expired. Scan the new QR code and enter the code it shows.",
+  "secErrSetupRequired": "Set up your authenticator first.",
+  "secAlreadyOn": "Your authenticator is already set up.",
+  "secAlreadyOff": "Your authenticator is already off.",
+  "secErrSessionChanged": "The project session changed. Start again.",
+  "secErrProofInvalid": "Approval expired or was rejected. Use a new authenticator code to approve again.",
+  "secErrProofReused": "That approval has already been used. Use a new authenticator code to approve again.",
+  "secErrRequired": "Approval is required again. Use a new authenticator code.",
+  "secErrUnreachable": "The authenticator service could not be reached. Check the connection and try again.",
+  "secErrSession": "Your session could not be verified. Sign in again, then retry.",
+  "secErrForbidden": "You are not allowed to approve this action in this project.",
+  "secErrNoService": "This server does not offer authenticator approval (the MFA service was not found). Ask your administrator to check the API gateway.",
+  "secErrServer": "The authenticator service had a problem (HTTP {status}). Try again in a moment.",
+  "@secErrServer": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "secErrFailed": "Could not complete this action.",
+  "secSetupStep1": "Open an authenticator app on your phone, such as Google Authenticator, Microsoft Authenticator, 1Password or Authy.",
+  "secSetupStep2": "Scan this QR code with the app. If you can't scan it, enter the setup key instead.",
+  "secSetupStep2Touch": "Add Easy MAM to the app with the button below, or by entering the setup key.",
+  "secSetupStep3": "Enter the six-digit code the app shows for Easy MAM.",
+  "secOpenInApp": "Open in authenticator app",
+  "secSetupKey": "Setup key",
+  "secKeyCopied": "Setup key copied",
+  "secSetupValid": "This setup code is valid for {time}.",
+  "@secSetupValid": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "secSetupRenewing": "Getting a new setup code…",
+  "secTooMany": "Too many attempts. Try again in {time}.",
+  "@secTooMany": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "secUnavailable": "Authenticator approval is not available",
+  "secUnavailableBody": "This server does not offer authenticator approval. Ask your administrator if you expected it.",
+  "secAuthenticatorApp": "Authenticator app",
+  "secAuthenticator": "Authenticator",
+  "secIntro": "Sensitive actions are approved with a six-digit code from an authenticator app on your phone, so nobody else can do them with just your session.",
+  "secSetUpOn": "Set up on {date}.",
+  "@secSetUpOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "secSetUpDone": "Set up.",
+  "secNotSetUp": "Not set up yet. You can do it now, or the first time an action asks for it.",
+  "secNewPhone": "Got a new phone? Turn the authenticator off with a code from your current phone, then set it up again on the new one.",
+  "secSetUpButton": "Set up authenticator",
+  "secNeedApproval": "Actions that need approval",
+  "secPurge": "Permanently deleting from the Recycle Bin",
+  "secPurgeHint": "Always asks for a current code, because it cannot be undone.",
+  "secOnTitle": "Authenticator is on",
+  "secOnBody": "From now on, actions that need approval ask for a code from your authenticator app.",
+  "secKeepApp": "Keep the app on your phone. If you lose it, ask your project administrator for help.",
+  "secPreparing": "Preparing your setup code…",
+  "secTurnOffTitle": "Turn off the authenticator?",
+  "secTurnOffBody": "Enter a current code from your authenticator app to confirm. The next action that needs approval will ask you to set one up again.",
+  "secMfaDeleteOne": "Permanently deleting this item cannot be undone. Approve it with a code from your authenticator app.",
+  "secMfaSetupBody": "Permanently deleting is approved with a code from an authenticator app. Set one up once; after that, a code is all it takes.",
+  "secMfaEnrolled": "Your authenticator is set up. Each code works once, so enter the next code your app shows to approve the deletion.",
+  "secMfaOpenApp": "Open your authenticator app and enter the code for Easy MAM.",
+  "secMfaLost": "Lost access to your authenticator? Ask your project administrator for help.",
+  "secMfaNextCode": "Next code in {time}",
+  "@secMfaNextCode": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "caiTitle": "Connect your AI assistant",
+  "caiIntro": "Let your AI assistant search, log trims, find people and share from this library. It works through the Easy MAM MCP server, with a token that acts as you.",
+  "caiToken": "Token",
+  "caiStepToken": "1. Your token",
+  "caiNoTokenApi": "This server cannot issue tokens yet. Ask your administrator for one, then put it in the setup below.",
+  "caiAccess": "Token access",
+  "caiSearchRead": "Search and read",
+  "caiCanChange": "Can also change",
+  "caiCreate": "Create token",
+  "caiCreateFailed": "Could not create the token",
+  "caiCopyNow": "Copy it now: it is shown only once. It is already in the setup below.",
+  "caiScopeWrite": "Can change",
+  "caiScopeRead": "Read only",
+  "caiNoExpiry": "no expiry",
+  "caiUntil": "until {date}",
+  "@caiUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "caiRevokeName": "Revoke {name}",
+  "@caiRevokeName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "caiRevokeTitle": "Revoke this token?",
+  "caiRevokeBody": "AI tools using it stop working at once.",
+  "caiRevoke": "Revoke",
+  "caiRevokeFailed": "Could not revoke the token",
+  "caiSetup": "Setup",
+  "caiStepAssistant": "2. Your assistant",
+  "caiClaudeDesktop": "Claude Desktop: add to claude_desktop_config.json",
+  "caiClaudeCode": "Claude Code: run once",
+  "caiMcpAddress": "MCP server address",
+  "caiMcpHint": "Where the Easy MAM MCP server runs in HTTP mode (node server.mjs --http 8765).",
+  "caiTest": "Test",
+  "caiMcpOk": "The MCP server answers.",
+  "caiMcpFail": "No answer from the MCP server at this address.",
+  "caiChatGpt": "ChatGPT → Settings → Connectors → Add: server URL (bearer token: your MCP_HTTP_TOKEN)",
+  "caiCustomGpt": "Custom GPT → Actions → Import from URL",
+  "caiGemini": "Gemini CLI: add to ~/.gemini/settings.json",
+  "caiExample": "Then ask, for example: “Find interviews with Osman from last month and make trims of only his parts.”",
+  "caiCopy": "Copy",
+  "setThumbSize": "Thumbnail size",
+  "setCardLabels": "Names under thumbnails",
+  "setTypeTint": "Colour by media type",
+  "setTypeTintHint": "Cards and rows take a light tint of their type: video, photos, audio, documents. Change the colours under Colours.",
+  "setTintOff": "Off",
+  "setTintSubtle": "Subtle",
+  "setTintStrong": "Strong",
+  "setGroupByType": "Group results by media type",
+  "setGroupByTypeHint": "Video, photos and documents under their own headings.",
+  "setBrowsing": "Browsing",
+  "setHoverPlay": "Play video on hover",
+  "setHoverPlayHint": "Muted preview when the pointer rests on a video; move across the card to scrub.",
+  "setFilterPanel": "Filter panel",
+  "setFilterPanelHint": "Docked beside the results on wide screens.",
+  "setPaging": "Loading results",
+  "setPagingScroll": "Infinite scroll",
+  "setPagingButton": "Load more button",
+  "setMediaMatch": "Find by media: minimum match",
+  "setMediaMatchHint": "Results must match at least this much: fingerprint matches and pictures that look alike. Lower finds more, higher finds closer matches.",
+  "setMediaMatchDefault": "{n}% (default)",
+  "@setMediaMatchDefault": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "setOnDeviceAi": "On-device AI",
+  "setOnDeviceAiPrivacy": "Runs on this computer with the app's own models. Media never leaves it, and it works offline once downloaded.",
+  "setUseOnDeviceAi": "Use on-device AI",
+  "setColours": "Colours ({theme} theme)",
+  "@setColours": {
+    "placeholders": {
+      "theme": {
+        "type": "String"
+      }
+    }
+  },
+  "setDark": "dark",
+  "setLight": "light",
+  "setResetColours": "Reset colours",
+  "setLiveUpdates": "Live updates",
+  "setNotAvailable": "Not available",
+  "setResetSettings": "Reset settings",
+  "setResetSettingsHint": "Back to the defaults; the models you chose and developer mode stay.",
+  "setReset": "Reset",
+  "mgIntegrations": "Integrations",
+  "mgAi": "AI & API",
+  "mgAiDesc": "Connect ChatGPT, Claude or Gemini; API tokens for AI tools.",
+  "mgFolders": "{n} folders",
+  "@mgFolders": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mgFoldersLabel": "Folders",
+  "mgFiles": "{n} files",
+  "@mgFiles": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mgStoredFiles": "{n} stored files",
+  "@mgStoredFiles": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mgStorageUsed": "Storage used",
+  "mgPreparing": "Preparing",
+  "mgPreparingBody": "Preparing statistics. The first figures appear within a few minutes.",
+  "mgUpdated": "Updated {when}",
+  "@mgUpdated": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "mgTotals": "Library totals",
+  "mgArchived": "Archived",
+  "mgVideo": "Video",
+  "mgAudio": "Audio",
+  "mgImages": "Images",
+  "mgInRecycleBin": "In the recycle bin",
+  "mgSpaceUsed": "Space used",
+  "mgOriginals": "Originals",
+  "mgTranscodes": "Transcodes",
+  "mgProxies": "Proxies (HLS included)",
+  "mgThumbnails": "Thumbnails",
+  "mgPendingDeletion": "Waiting to be deleted",
+  "mgOriginalsOutputs": "{n} original files · {m} transcoded outputs",
+  "@mgOriginalsOutputs": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "mgByJobType": "Processing by job type",
+  "mgLive": "Live",
+  "mgNoJobs": "No processing jobs yet.",
+  "mgJobType": "Job type",
+  "mgJobTypeN": "Job type {type}",
+  "@mgJobTypeN": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "mgWaiting": "Waiting",
+  "mgCanceled": "Canceled",
+  "mgFilesDone": "Files done",
+  "setMobileData": "Mobile data"
 }

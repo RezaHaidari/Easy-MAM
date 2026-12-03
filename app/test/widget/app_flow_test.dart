@@ -224,7 +224,10 @@ void main() {
     await tester.tap(find.text('Dark'));
     await tester.pump();
     expect(h.settingsRepo.settings.themeMode, ThemeMode.dark);
-    await tester.tap(find.text('Reset to defaults'));
+    // Reset is with the app's own Storage section (the web's Appearance has none).
+    await tester.tap(find.text('Storage').first);
+    await tester.pump();
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Reset'));
     await tester.pump();
     expect(h.settingsRepo.settings.themeMode, ThemeMode.system);
   });

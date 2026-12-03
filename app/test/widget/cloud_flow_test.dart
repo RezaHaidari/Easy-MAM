@@ -183,8 +183,9 @@ void main() {
     await tester.tap(find.text('Preferences').first);
     await frames(tester);
     // Check connection: each service with its request; a failing one is named.
-    await tester.scrollUntilVisible(find.text('Check connection'), -200, scrollable: find.byType(Scrollable).first);
-    await tester.tap(find.text('Check connection'));
+    // (After the web's Preferences cards: the app's own cloud card.)
+    // The row is the last of the page, under the upload tray from above: pressed directly.
+    tester.widget<TextButton>(find.ancestor(of: find.text('Check connection'), matching: find.byType(TextButton))).onPressed!();
     await wait(tester, () => find.text('Everything answers normally.').evaluate().isNotEmpty);
     expect(find.text('Everything answers normally.'), findsOneWidget);
     cloud.unavailable['/api/Bin/getSubBinList'] = 1;

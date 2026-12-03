@@ -18654,6 +18654,918 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Files and folders'**
   String get pgDropFilesAndFolders;
+
+  /// No description provided for @secSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get secSection;
+
+  /// No description provided for @secSectionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your authenticator app, which approves sensitive actions.'**
+  String get secSectionDesc;
+
+  /// No description provided for @secErrInvalidCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That code was not accepted. Enter a new current code from your authenticator.'**
+  String get secErrInvalidCode;
+
+  /// No description provided for @secErrRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a moment before trying again.'**
+  String get secErrRateLimited;
+
+  /// No description provided for @secErrSetupExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The setup code expired. Scan the new QR code and enter the code it shows.'**
+  String get secErrSetupExpired;
+
+  /// No description provided for @secErrSetupRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your authenticator first.'**
+  String get secErrSetupRequired;
+
+  /// No description provided for @secAlreadyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your authenticator is already set up.'**
+  String get secAlreadyOn;
+
+  /// No description provided for @secAlreadyOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Your authenticator is already off.'**
+  String get secAlreadyOff;
+
+  /// No description provided for @secErrSessionChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The project session changed. Start again.'**
+  String get secErrSessionChanged;
+
+  /// No description provided for @secErrProofInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval expired or was rejected. Use a new authenticator code to approve again.'**
+  String get secErrProofInvalid;
+
+  /// No description provided for @secErrProofReused.
+  ///
+  /// In en, this message translates to:
+  /// **'That approval has already been used. Use a new authenticator code to approve again.'**
+  String get secErrProofReused;
+
+  /// No description provided for @secErrRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval is required again. Use a new authenticator code.'**
+  String get secErrRequired;
+
+  /// No description provided for @secErrUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'The authenticator service could not be reached. Check the connection and try again.'**
+  String get secErrUnreachable;
+
+  /// No description provided for @secErrSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session could not be verified. Sign in again, then retry.'**
+  String get secErrSession;
+
+  /// No description provided for @secErrForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not allowed to approve this action in this project.'**
+  String get secErrForbidden;
+
+  /// No description provided for @secErrNoService.
+  ///
+  /// In en, this message translates to:
+  /// **'This server does not offer authenticator approval (the MFA service was not found). Ask your administrator to check the API gateway.'**
+  String get secErrNoService;
+
+  /// No description provided for @secErrServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The authenticator service had a problem (HTTP {status}). Try again in a moment.'**
+  String secErrServer(int status);
+
+  /// No description provided for @secErrFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete this action.'**
+  String get secErrFailed;
+
+  /// No description provided for @secSetupStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Open an authenticator app on your phone, such as Google Authenticator, Microsoft Authenticator, 1Password or Authy.'**
+  String get secSetupStep1;
+
+  /// No description provided for @secSetupStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan this QR code with the app. If you can\'t scan it, enter the setup key instead.'**
+  String get secSetupStep2;
+
+  /// No description provided for @secSetupStep2Touch.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Easy MAM to the app with the button below, or by entering the setup key.'**
+  String get secSetupStep2Touch;
+
+  /// No description provided for @secSetupStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the six-digit code the app shows for Easy MAM.'**
+  String get secSetupStep3;
+
+  /// No description provided for @secOpenInApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in authenticator app'**
+  String get secOpenInApp;
+
+  /// No description provided for @secSetupKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup key'**
+  String get secSetupKey;
+
+  /// No description provided for @secKeyCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup key copied'**
+  String get secKeyCopied;
+
+  /// No description provided for @secSetupValid.
+  ///
+  /// In en, this message translates to:
+  /// **'This setup code is valid for {time}.'**
+  String secSetupValid(String time);
+
+  /// No description provided for @secSetupRenewing.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting a new setup code…'**
+  String get secSetupRenewing;
+
+  /// No description provided for @secTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again in {time}.'**
+  String secTooMany(String time);
+
+  /// No description provided for @secUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticator approval is not available'**
+  String get secUnavailable;
+
+  /// No description provided for @secUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This server does not offer authenticator approval. Ask your administrator if you expected it.'**
+  String get secUnavailableBody;
+
+  /// No description provided for @secAuthenticatorApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticator app'**
+  String get secAuthenticatorApp;
+
+  /// No description provided for @secAuthenticator.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticator'**
+  String get secAuthenticator;
+
+  /// No description provided for @secIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensitive actions are approved with a six-digit code from an authenticator app on your phone, so nobody else can do them with just your session.'**
+  String get secIntro;
+
+  /// No description provided for @secSetUpOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up on {date}.'**
+  String secSetUpOn(String date);
+
+  /// No description provided for @secSetUpDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up.'**
+  String get secSetUpDone;
+
+  /// No description provided for @secNotSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set up yet. You can do it now, or the first time an action asks for it.'**
+  String get secNotSetUp;
+
+  /// No description provided for @secNewPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Got a new phone? Turn the authenticator off with a code from your current phone, then set it up again on the new one.'**
+  String get secNewPhone;
+
+  /// No description provided for @secSetUpButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up authenticator'**
+  String get secSetUpButton;
+
+  /// No description provided for @secNeedApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions that need approval'**
+  String get secNeedApproval;
+
+  /// No description provided for @secPurge.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently deleting from the Recycle Bin'**
+  String get secPurge;
+
+  /// No description provided for @secPurgeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Always asks for a current code, because it cannot be undone.'**
+  String get secPurgeHint;
+
+  /// No description provided for @secOnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticator is on'**
+  String get secOnTitle;
+
+  /// No description provided for @secOnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'From now on, actions that need approval ask for a code from your authenticator app.'**
+  String get secOnBody;
+
+  /// No description provided for @secKeepApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the app on your phone. If you lose it, ask your project administrator for help.'**
+  String get secKeepApp;
+
+  /// No description provided for @secPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing your setup code…'**
+  String get secPreparing;
+
+  /// No description provided for @secTurnOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off the authenticator?'**
+  String get secTurnOffTitle;
+
+  /// No description provided for @secTurnOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a current code from your authenticator app to confirm. The next action that needs approval will ask you to set one up again.'**
+  String get secTurnOffBody;
+
+  /// No description provided for @secMfaDeleteOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently deleting this item cannot be undone. Approve it with a code from your authenticator app.'**
+  String get secMfaDeleteOne;
+
+  /// No description provided for @secMfaSetupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently deleting is approved with a code from an authenticator app. Set one up once; after that, a code is all it takes.'**
+  String get secMfaSetupBody;
+
+  /// No description provided for @secMfaEnrolled.
+  ///
+  /// In en, this message translates to:
+  /// **'Your authenticator is set up. Each code works once, so enter the next code your app shows to approve the deletion.'**
+  String get secMfaEnrolled;
+
+  /// No description provided for @secMfaOpenApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your authenticator app and enter the code for Easy MAM.'**
+  String get secMfaOpenApp;
+
+  /// No description provided for @secMfaLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost access to your authenticator? Ask your project administrator for help.'**
+  String get secMfaLost;
+
+  /// No description provided for @secMfaNextCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Next code in {time}'**
+  String secMfaNextCode(String time);
+
+  /// No description provided for @caiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your AI assistant'**
+  String get caiTitle;
+
+  /// No description provided for @caiIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Let your AI assistant search, log trims, find people and share from this library. It works through the Easy MAM MCP server, with a token that acts as you.'**
+  String get caiIntro;
+
+  /// No description provided for @caiToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Token'**
+  String get caiToken;
+
+  /// No description provided for @caiStepToken.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Your token'**
+  String get caiStepToken;
+
+  /// No description provided for @caiNoTokenApi.
+  ///
+  /// In en, this message translates to:
+  /// **'This server cannot issue tokens yet. Ask your administrator for one, then put it in the setup below.'**
+  String get caiNoTokenApi;
+
+  /// No description provided for @caiAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Token access'**
+  String get caiAccess;
+
+  /// No description provided for @caiSearchRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Search and read'**
+  String get caiSearchRead;
+
+  /// No description provided for @caiCanChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Can also change'**
+  String get caiCanChange;
+
+  /// No description provided for @caiCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create token'**
+  String get caiCreate;
+
+  /// No description provided for @caiCreateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the token'**
+  String get caiCreateFailed;
+
+  /// No description provided for @caiCopyNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy it now: it is shown only once. It is already in the setup below.'**
+  String get caiCopyNow;
+
+  /// No description provided for @caiScopeWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Can change'**
+  String get caiScopeWrite;
+
+  /// No description provided for @caiScopeRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read only'**
+  String get caiScopeRead;
+
+  /// No description provided for @caiNoExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'no expiry'**
+  String get caiNoExpiry;
+
+  /// No description provided for @caiUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'until {date}'**
+  String caiUntil(String date);
+
+  /// No description provided for @caiRevokeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke {name}'**
+  String caiRevokeName(String name);
+
+  /// No description provided for @caiRevokeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke this token?'**
+  String get caiRevokeTitle;
+
+  /// No description provided for @caiRevokeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'AI tools using it stop working at once.'**
+  String get caiRevokeBody;
+
+  /// No description provided for @caiRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get caiRevoke;
+
+  /// No description provided for @caiRevokeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not revoke the token'**
+  String get caiRevokeFailed;
+
+  /// No description provided for @caiSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup'**
+  String get caiSetup;
+
+  /// No description provided for @caiStepAssistant.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Your assistant'**
+  String get caiStepAssistant;
+
+  /// No description provided for @caiClaudeDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Claude Desktop: add to claude_desktop_config.json'**
+  String get caiClaudeDesktop;
+
+  /// No description provided for @caiClaudeCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Claude Code: run once'**
+  String get caiClaudeCode;
+
+  /// No description provided for @caiMcpAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'MCP server address'**
+  String get caiMcpAddress;
+
+  /// No description provided for @caiMcpHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the Easy MAM MCP server runs in HTTP mode (node server.mjs --http 8765).'**
+  String get caiMcpHint;
+
+  /// No description provided for @caiTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get caiTest;
+
+  /// No description provided for @caiMcpOk.
+  ///
+  /// In en, this message translates to:
+  /// **'The MCP server answers.'**
+  String get caiMcpOk;
+
+  /// No description provided for @caiMcpFail.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer from the MCP server at this address.'**
+  String get caiMcpFail;
+
+  /// No description provided for @caiChatGpt.
+  ///
+  /// In en, this message translates to:
+  /// **'ChatGPT → Settings → Connectors → Add: server URL (bearer token: your MCP_HTTP_TOKEN)'**
+  String get caiChatGpt;
+
+  /// No description provided for @caiCustomGpt.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom GPT → Actions → Import from URL'**
+  String get caiCustomGpt;
+
+  /// No description provided for @caiGemini.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini CLI: add to ~/.gemini/settings.json'**
+  String get caiGemini;
+
+  /// No description provided for @caiExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Then ask, for example: “Find interviews with Osman from last month and make trims of only his parts.”'**
+  String get caiExample;
+
+  /// No description provided for @caiCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get caiCopy;
+
+  /// No description provided for @setThumbSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Thumbnail size'**
+  String get setThumbSize;
+
+  /// No description provided for @setCardLabels.
+  ///
+  /// In en, this message translates to:
+  /// **'Names under thumbnails'**
+  String get setCardLabels;
+
+  /// No description provided for @setTypeTint.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour by media type'**
+  String get setTypeTint;
+
+  /// No description provided for @setTypeTintHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards and rows take a light tint of their type: video, photos, audio, documents. Change the colours under Colours.'**
+  String get setTypeTintHint;
+
+  /// No description provided for @setTintOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get setTintOff;
+
+  /// No description provided for @setTintSubtle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtle'**
+  String get setTintSubtle;
+
+  /// No description provided for @setTintStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong'**
+  String get setTintStrong;
+
+  /// No description provided for @setGroupByType.
+  ///
+  /// In en, this message translates to:
+  /// **'Group results by media type'**
+  String get setGroupByType;
+
+  /// No description provided for @setGroupByTypeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Video, photos and documents under their own headings.'**
+  String get setGroupByTypeHint;
+
+  /// No description provided for @setBrowsing.
+  ///
+  /// In en, this message translates to:
+  /// **'Browsing'**
+  String get setBrowsing;
+
+  /// No description provided for @setHoverPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play video on hover'**
+  String get setHoverPlay;
+
+  /// No description provided for @setHoverPlayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted preview when the pointer rests on a video; move across the card to scrub.'**
+  String get setHoverPlayHint;
+
+  /// No description provided for @setFilterPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter panel'**
+  String get setFilterPanel;
+
+  /// No description provided for @setFilterPanelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Docked beside the results on wide screens.'**
+  String get setFilterPanelHint;
+
+  /// No description provided for @setPaging.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading results'**
+  String get setPaging;
+
+  /// No description provided for @setPagingScroll.
+  ///
+  /// In en, this message translates to:
+  /// **'Infinite scroll'**
+  String get setPagingScroll;
+
+  /// No description provided for @setPagingButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more button'**
+  String get setPagingButton;
+
+  /// No description provided for @setMediaMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Find by media: minimum match'**
+  String get setMediaMatch;
+
+  /// No description provided for @setMediaMatchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Results must match at least this much: fingerprint matches and pictures that look alike. Lower finds more, higher finds closer matches.'**
+  String get setMediaMatchHint;
+
+  /// No description provided for @setMediaMatchDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}% (default)'**
+  String setMediaMatchDefault(int n);
+
+  /// No description provided for @setOnDeviceAi.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device AI'**
+  String get setOnDeviceAi;
+
+  /// No description provided for @setOnDeviceAiPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs on this computer with the app\'s own models. Media never leaves it, and it works offline once downloaded.'**
+  String get setOnDeviceAiPrivacy;
+
+  /// No description provided for @setUseOnDeviceAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Use on-device AI'**
+  String get setUseOnDeviceAi;
+
+  /// No description provided for @setColours.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours ({theme} theme)'**
+  String setColours(String theme);
+
+  /// No description provided for @setDark.
+  ///
+  /// In en, this message translates to:
+  /// **'dark'**
+  String get setDark;
+
+  /// No description provided for @setLight.
+  ///
+  /// In en, this message translates to:
+  /// **'light'**
+  String get setLight;
+
+  /// No description provided for @setResetColours.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset colours'**
+  String get setResetColours;
+
+  /// No description provided for @setLiveUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Live updates'**
+  String get setLiveUpdates;
+
+  /// No description provided for @setNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available'**
+  String get setNotAvailable;
+
+  /// No description provided for @setResetSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset settings'**
+  String get setResetSettings;
+
+  /// No description provided for @setResetSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the defaults; the models you chose and developer mode stay.'**
+  String get setResetSettingsHint;
+
+  /// No description provided for @setReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get setReset;
+
+  /// No description provided for @mgIntegrations.
+  ///
+  /// In en, this message translates to:
+  /// **'Integrations'**
+  String get mgIntegrations;
+
+  /// No description provided for @mgAi.
+  ///
+  /// In en, this message translates to:
+  /// **'AI & API'**
+  String get mgAi;
+
+  /// No description provided for @mgAiDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect ChatGPT, Claude or Gemini; API tokens for AI tools.'**
+  String get mgAiDesc;
+
+  /// No description provided for @mgFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} folders'**
+  String mgFolders(String n);
+
+  /// No description provided for @mgFoldersLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get mgFoldersLabel;
+
+  /// No description provided for @mgFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} files'**
+  String mgFiles(String n);
+
+  /// No description provided for @mgStoredFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} stored files'**
+  String mgStoredFiles(String n);
+
+  /// No description provided for @mgStorageUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage used'**
+  String get mgStorageUsed;
+
+  /// No description provided for @mgPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing'**
+  String get mgPreparing;
+
+  /// No description provided for @mgPreparingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing statistics. The first figures appear within a few minutes.'**
+  String get mgPreparingBody;
+
+  /// No description provided for @mgUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {when}'**
+  String mgUpdated(String when);
+
+  /// No description provided for @mgTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'Library totals'**
+  String get mgTotals;
+
+  /// No description provided for @mgArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get mgArchived;
+
+  /// No description provided for @mgVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get mgVideo;
+
+  /// No description provided for @mgAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get mgAudio;
+
+  /// No description provided for @mgImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Images'**
+  String get mgImages;
+
+  /// No description provided for @mgInRecycleBin.
+  ///
+  /// In en, this message translates to:
+  /// **'In the recycle bin'**
+  String get mgInRecycleBin;
+
+  /// No description provided for @mgSpaceUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Space used'**
+  String get mgSpaceUsed;
+
+  /// No description provided for @mgOriginals.
+  ///
+  /// In en, this message translates to:
+  /// **'Originals'**
+  String get mgOriginals;
+
+  /// No description provided for @mgTranscodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcodes'**
+  String get mgTranscodes;
+
+  /// No description provided for @mgProxies.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxies (HLS included)'**
+  String get mgProxies;
+
+  /// No description provided for @mgThumbnails.
+  ///
+  /// In en, this message translates to:
+  /// **'Thumbnails'**
+  String get mgThumbnails;
+
+  /// No description provided for @mgPendingDeletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to be deleted'**
+  String get mgPendingDeletion;
+
+  /// No description provided for @mgOriginalsOutputs.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} original files · {m} transcoded outputs'**
+  String mgOriginalsOutputs(String n, String m);
+
+  /// No description provided for @mgByJobType.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing by job type'**
+  String get mgByJobType;
+
+  /// No description provided for @mgLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get mgLive;
+
+  /// No description provided for @mgNoJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'No processing jobs yet.'**
+  String get mgNoJobs;
+
+  /// No description provided for @mgJobType.
+  ///
+  /// In en, this message translates to:
+  /// **'Job type'**
+  String get mgJobType;
+
+  /// No description provided for @mgJobTypeN.
+  ///
+  /// In en, this message translates to:
+  /// **'Job type {type}'**
+  String mgJobTypeN(String type);
+
+  /// No description provided for @mgWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get mgWaiting;
+
+  /// No description provided for @mgCanceled.
+  ///
+  /// In en, this message translates to:
+  /// **'Canceled'**
+  String get mgCanceled;
+
+  /// No description provided for @mgFilesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Files done'**
+  String get mgFilesDone;
+
+  /// No description provided for @setMobileData.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile data'**
+  String get setMobileData;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

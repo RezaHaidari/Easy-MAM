@@ -10466,4 +10466,505 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pgDropFilesAndFolders => 'Files and folders';
+
+  @override
+  String get secSection => 'Security';
+
+  @override
+  String get secSectionDesc => 'Your authenticator app, which approves sensitive actions.';
+
+  @override
+  String get secErrInvalidCode => 'That code was not accepted. Enter a new current code from your authenticator.';
+
+  @override
+  String get secErrRateLimited => 'Too many attempts. Wait a moment before trying again.';
+
+  @override
+  String get secErrSetupExpired => 'The setup code expired. Scan the new QR code and enter the code it shows.';
+
+  @override
+  String get secErrSetupRequired => 'Set up your authenticator first.';
+
+  @override
+  String get secAlreadyOn => 'Your authenticator is already set up.';
+
+  @override
+  String get secAlreadyOff => 'Your authenticator is already off.';
+
+  @override
+  String get secErrSessionChanged => 'The project session changed. Start again.';
+
+  @override
+  String get secErrProofInvalid => 'Approval expired or was rejected. Use a new authenticator code to approve again.';
+
+  @override
+  String get secErrProofReused => 'That approval has already been used. Use a new authenticator code to approve again.';
+
+  @override
+  String get secErrRequired => 'Approval is required again. Use a new authenticator code.';
+
+  @override
+  String get secErrUnreachable => 'The authenticator service could not be reached. Check the connection and try again.';
+
+  @override
+  String get secErrSession => 'Your session could not be verified. Sign in again, then retry.';
+
+  @override
+  String get secErrForbidden => 'You are not allowed to approve this action in this project.';
+
+  @override
+  String get secErrNoService =>
+      'This server does not offer authenticator approval (the MFA service was not found). Ask your administrator to check the API gateway.';
+
+  @override
+  String secErrServer(int status) {
+    return 'The authenticator service had a problem (HTTP $status). Try again in a moment.';
+  }
+
+  @override
+  String get secErrFailed => 'Could not complete this action.';
+
+  @override
+  String get secSetupStep1 =>
+      'Open an authenticator app on your phone, such as Google Authenticator, Microsoft Authenticator, 1Password or Authy.';
+
+  @override
+  String get secSetupStep2 => 'Scan this QR code with the app. If you can\'t scan it, enter the setup key instead.';
+
+  @override
+  String get secSetupStep2Touch => 'Add Easy MAM to the app with the button below, or by entering the setup key.';
+
+  @override
+  String get secSetupStep3 => 'Enter the six-digit code the app shows for Easy MAM.';
+
+  @override
+  String get secOpenInApp => 'Open in authenticator app';
+
+  @override
+  String get secSetupKey => 'Setup key';
+
+  @override
+  String get secKeyCopied => 'Setup key copied';
+
+  @override
+  String secSetupValid(String time) {
+    return 'This setup code is valid for $time.';
+  }
+
+  @override
+  String get secSetupRenewing => 'Getting a new setup code…';
+
+  @override
+  String secTooMany(String time) {
+    return 'Too many attempts. Try again in $time.';
+  }
+
+  @override
+  String get secUnavailable => 'Authenticator approval is not available';
+
+  @override
+  String get secUnavailableBody =>
+      'This server does not offer authenticator approval. Ask your administrator if you expected it.';
+
+  @override
+  String get secAuthenticatorApp => 'Authenticator app';
+
+  @override
+  String get secAuthenticator => 'Authenticator';
+
+  @override
+  String get secIntro =>
+      'Sensitive actions are approved with a six-digit code from an authenticator app on your phone, so nobody else can do them with just your session.';
+
+  @override
+  String secSetUpOn(String date) {
+    return 'Set up on $date.';
+  }
+
+  @override
+  String get secSetUpDone => 'Set up.';
+
+  @override
+  String get secNotSetUp => 'Not set up yet. You can do it now, or the first time an action asks for it.';
+
+  @override
+  String get secNewPhone =>
+      'Got a new phone? Turn the authenticator off with a code from your current phone, then set it up again on the new one.';
+
+  @override
+  String get secSetUpButton => 'Set up authenticator';
+
+  @override
+  String get secNeedApproval => 'Actions that need approval';
+
+  @override
+  String get secPurge => 'Permanently deleting from the Recycle Bin';
+
+  @override
+  String get secPurgeHint => 'Always asks for a current code, because it cannot be undone.';
+
+  @override
+  String get secOnTitle => 'Authenticator is on';
+
+  @override
+  String get secOnBody => 'From now on, actions that need approval ask for a code from your authenticator app.';
+
+  @override
+  String get secKeepApp => 'Keep the app on your phone. If you lose it, ask your project administrator for help.';
+
+  @override
+  String get secPreparing => 'Preparing your setup code…';
+
+  @override
+  String get secTurnOffTitle => 'Turn off the authenticator?';
+
+  @override
+  String get secTurnOffBody =>
+      'Enter a current code from your authenticator app to confirm. The next action that needs approval will ask you to set one up again.';
+
+  @override
+  String get secMfaDeleteOne =>
+      'Permanently deleting this item cannot be undone. Approve it with a code from your authenticator app.';
+
+  @override
+  String get secMfaSetupBody =>
+      'Permanently deleting is approved with a code from an authenticator app. Set one up once; after that, a code is all it takes.';
+
+  @override
+  String get secMfaEnrolled =>
+      'Your authenticator is set up. Each code works once, so enter the next code your app shows to approve the deletion.';
+
+  @override
+  String get secMfaOpenApp => 'Open your authenticator app and enter the code for Easy MAM.';
+
+  @override
+  String get secMfaLost => 'Lost access to your authenticator? Ask your project administrator for help.';
+
+  @override
+  String secMfaNextCode(String time) {
+    return 'Next code in $time';
+  }
+
+  @override
+  String get caiTitle => 'Connect your AI assistant';
+
+  @override
+  String get caiIntro =>
+      'Let your AI assistant search, log trims, find people and share from this library. It works through the Easy MAM MCP server, with a token that acts as you.';
+
+  @override
+  String get caiToken => 'Token';
+
+  @override
+  String get caiStepToken => '1. Your token';
+
+  @override
+  String get caiNoTokenApi =>
+      'This server cannot issue tokens yet. Ask your administrator for one, then put it in the setup below.';
+
+  @override
+  String get caiAccess => 'Token access';
+
+  @override
+  String get caiSearchRead => 'Search and read';
+
+  @override
+  String get caiCanChange => 'Can also change';
+
+  @override
+  String get caiCreate => 'Create token';
+
+  @override
+  String get caiCreateFailed => 'Could not create the token';
+
+  @override
+  String get caiCopyNow => 'Copy it now: it is shown only once. It is already in the setup below.';
+
+  @override
+  String get caiScopeWrite => 'Can change';
+
+  @override
+  String get caiScopeRead => 'Read only';
+
+  @override
+  String get caiNoExpiry => 'no expiry';
+
+  @override
+  String caiUntil(String date) {
+    return 'until $date';
+  }
+
+  @override
+  String caiRevokeName(String name) {
+    return 'Revoke $name';
+  }
+
+  @override
+  String get caiRevokeTitle => 'Revoke this token?';
+
+  @override
+  String get caiRevokeBody => 'AI tools using it stop working at once.';
+
+  @override
+  String get caiRevoke => 'Revoke';
+
+  @override
+  String get caiRevokeFailed => 'Could not revoke the token';
+
+  @override
+  String get caiSetup => 'Setup';
+
+  @override
+  String get caiStepAssistant => '2. Your assistant';
+
+  @override
+  String get caiClaudeDesktop => 'Claude Desktop: add to claude_desktop_config.json';
+
+  @override
+  String get caiClaudeCode => 'Claude Code: run once';
+
+  @override
+  String get caiMcpAddress => 'MCP server address';
+
+  @override
+  String get caiMcpHint => 'Where the Easy MAM MCP server runs in HTTP mode (node server.mjs --http 8765).';
+
+  @override
+  String get caiTest => 'Test';
+
+  @override
+  String get caiMcpOk => 'The MCP server answers.';
+
+  @override
+  String get caiMcpFail => 'No answer from the MCP server at this address.';
+
+  @override
+  String get caiChatGpt => 'ChatGPT → Settings → Connectors → Add: server URL (bearer token: your MCP_HTTP_TOKEN)';
+
+  @override
+  String get caiCustomGpt => 'Custom GPT → Actions → Import from URL';
+
+  @override
+  String get caiGemini => 'Gemini CLI: add to ~/.gemini/settings.json';
+
+  @override
+  String get caiExample =>
+      'Then ask, for example: “Find interviews with Osman from last month and make trims of only his parts.”';
+
+  @override
+  String get caiCopy => 'Copy';
+
+  @override
+  String get setThumbSize => 'Thumbnail size';
+
+  @override
+  String get setCardLabels => 'Names under thumbnails';
+
+  @override
+  String get setTypeTint => 'Colour by media type';
+
+  @override
+  String get setTypeTintHint =>
+      'Cards and rows take a light tint of their type: video, photos, audio, documents. Change the colours under Colours.';
+
+  @override
+  String get setTintOff => 'Off';
+
+  @override
+  String get setTintSubtle => 'Subtle';
+
+  @override
+  String get setTintStrong => 'Strong';
+
+  @override
+  String get setGroupByType => 'Group results by media type';
+
+  @override
+  String get setGroupByTypeHint => 'Video, photos and documents under their own headings.';
+
+  @override
+  String get setBrowsing => 'Browsing';
+
+  @override
+  String get setHoverPlay => 'Play video on hover';
+
+  @override
+  String get setHoverPlayHint => 'Muted preview when the pointer rests on a video; move across the card to scrub.';
+
+  @override
+  String get setFilterPanel => 'Filter panel';
+
+  @override
+  String get setFilterPanelHint => 'Docked beside the results on wide screens.';
+
+  @override
+  String get setPaging => 'Loading results';
+
+  @override
+  String get setPagingScroll => 'Infinite scroll';
+
+  @override
+  String get setPagingButton => 'Load more button';
+
+  @override
+  String get setMediaMatch => 'Find by media: minimum match';
+
+  @override
+  String get setMediaMatchHint =>
+      'Results must match at least this much: fingerprint matches and pictures that look alike. Lower finds more, higher finds closer matches.';
+
+  @override
+  String setMediaMatchDefault(int n) {
+    return '$n% (default)';
+  }
+
+  @override
+  String get setOnDeviceAi => 'On-device AI';
+
+  @override
+  String get setOnDeviceAiPrivacy =>
+      'Runs on this computer with the app\'s own models. Media never leaves it, and it works offline once downloaded.';
+
+  @override
+  String get setUseOnDeviceAi => 'Use on-device AI';
+
+  @override
+  String setColours(String theme) {
+    return 'Colours ($theme theme)';
+  }
+
+  @override
+  String get setDark => 'dark';
+
+  @override
+  String get setLight => 'light';
+
+  @override
+  String get setResetColours => 'Reset colours';
+
+  @override
+  String get setLiveUpdates => 'Live updates';
+
+  @override
+  String get setNotAvailable => 'Not available';
+
+  @override
+  String get setResetSettings => 'Reset settings';
+
+  @override
+  String get setResetSettingsHint => 'Back to the defaults; the models you chose and developer mode stay.';
+
+  @override
+  String get setReset => 'Reset';
+
+  @override
+  String get mgIntegrations => 'Integrations';
+
+  @override
+  String get mgAi => 'AI & API';
+
+  @override
+  String get mgAiDesc => 'Connect ChatGPT, Claude or Gemini; API tokens for AI tools.';
+
+  @override
+  String mgFolders(String n) {
+    return '$n folders';
+  }
+
+  @override
+  String get mgFoldersLabel => 'Folders';
+
+  @override
+  String mgFiles(String n) {
+    return '$n files';
+  }
+
+  @override
+  String mgStoredFiles(String n) {
+    return '$n stored files';
+  }
+
+  @override
+  String get mgStorageUsed => 'Storage used';
+
+  @override
+  String get mgPreparing => 'Preparing';
+
+  @override
+  String get mgPreparingBody => 'Preparing statistics. The first figures appear within a few minutes.';
+
+  @override
+  String mgUpdated(String when) {
+    return 'Updated $when';
+  }
+
+  @override
+  String get mgTotals => 'Library totals';
+
+  @override
+  String get mgArchived => 'Archived';
+
+  @override
+  String get mgVideo => 'Video';
+
+  @override
+  String get mgAudio => 'Audio';
+
+  @override
+  String get mgImages => 'Images';
+
+  @override
+  String get mgInRecycleBin => 'In the recycle bin';
+
+  @override
+  String get mgSpaceUsed => 'Space used';
+
+  @override
+  String get mgOriginals => 'Originals';
+
+  @override
+  String get mgTranscodes => 'Transcodes';
+
+  @override
+  String get mgProxies => 'Proxies (HLS included)';
+
+  @override
+  String get mgThumbnails => 'Thumbnails';
+
+  @override
+  String get mgPendingDeletion => 'Waiting to be deleted';
+
+  @override
+  String mgOriginalsOutputs(String n, String m) {
+    return '$n original files · $m transcoded outputs';
+  }
+
+  @override
+  String get mgByJobType => 'Processing by job type';
+
+  @override
+  String get mgLive => 'Live';
+
+  @override
+  String get mgNoJobs => 'No processing jobs yet.';
+
+  @override
+  String get mgJobType => 'Job type';
+
+  @override
+  String mgJobTypeN(String type) {
+    return 'Job type $type';
+  }
+
+  @override
+  String get mgWaiting => 'Waiting';
+
+  @override
+  String get mgCanceled => 'Canceled';
+
+  @override
+  String get mgFilesDone => 'Files done';
+
+  @override
+  String get setMobileData => 'Mobile data';
 }

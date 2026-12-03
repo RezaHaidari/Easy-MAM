@@ -2,23 +2,19 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:emai_engine/emai_engine.dart' show AnalysisDepth;
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../shared/layout/breakpoints.dart';
 import '../../app/l10n.dart';
 import '../../app/providers.dart';
-import '../../app/theme.dart';
 import '../../core/json.dart';
-import '../../domain/entities/search_label.dart';
 import '../script/widgets/script_panel.dart' show depthLabel;
-import '../../shared/widgets/page_header.dart';
 import '../../core/formatters.dart';
 import '../../shared/widgets/section_card.dart';
 import '../cloud/cloud_account.dart';
+import '../cloud/cloud_capabilities.dart';
 import 'settings_controller.dart';
 import 'widgets/memory_usage.dart';
 import 'widgets/proxy_settings.dart';
@@ -26,6 +22,7 @@ import 'widgets/cloud_settings.dart';
 import 'widgets/cloud_team_settings.dart' show CloudUploadSettings;
 import 'widgets/license_section.dart';
 import 'widgets/members_section.dart';
+import 'widgets/security_section.dart';
 import 'widgets/preference_cards.dart';
 import 'widgets/settings_frame.dart';
 import 'widgets/source_settings.dart';
@@ -47,10 +44,15 @@ class SettingsPage extends ConsumerStatefulWidget {
 class _SettingsPageState extends ConsumerState<SettingsPage> {
   final _search = TextEditingController();
   String _query = '';
-  late var _tab = widget.section ?? SettingsTab.license;
+  /// The open section (null: Plan & billing where the project has a plan, else Preferences,
+  /// as the web's `/settings/`).
+  late SettingsTab? _tab = widget.section;
 
-  /// iPhone: the section open (null: the list of sections).
-  SettingsTab? _phoneSection;
+  @override
+  void didUpdateWidget(SettingsPage old) {
+    super.didUpdateWidget(old);
+    if (old.section != widget.section) _tab = widget.section;
+  }
 
   @override
   void dispose() {
@@ -130,114 +132,51 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     String seconds(double v) => l10n.secondsShort(v.toStringAsFixed(v.truncateToDouble() == v ? 0 : 1));
     final role = cloud.project?.role;
     final manager = cloud.signedIn && const ['Owner', 'Admin'].contains(role);
+    final caps = cloud.signedIn ? ref.watch(cloudCapabilitiesProvider).value : null;
+    // Offered where the server has the MFA service (it answers 404 where it has none).
+    final mfa = cloud.signedIn ? ref.watch(mfaStatusProvider) : null;
+    final security =
+        cloud.signedIn &&
+        (_tab == SettingsTab.security || (mfa?.hasValue ?? false) || (mfa?.hasError == true && !mfaUnavailable(mfa?.error)));
+    final local = settings.localLibrary;
     final tabs = [
       for (final t in SettingsTab.values)
         if (switch (t) {
-          SettingsTab.license => cloud.signedIn,
-          SettingsTab.members => manager,
-          // (Library sources and video script settings are for on-device work.)
-          SettingsTab.library => settings.localLibrary,
+          // The plan first: what you have, how long it lasts, and the way up.
+          SettingsTab.license => caps?.licenseLinkingEnabled ?? false,
+          SettingsTab.preferences => true,
+          SettingsTab.security => security,
+          SettingsTab.members => (caps?.invitationEnabled ?? false) && manager,
+          // The app's own sections, for on-device work (About always).
+          SettingsTab.library || SettingsTab.storage => local,
           SettingsTab.analysis => settings.localAiOn,
           SettingsTab.advanced => dev,
-          _ => true,
+          SettingsTab.about => true,
         })
           t,
     ];
     final tab = tabs.contains(_tab)
-        ? _tab
+        ? _tab!
         : (tabs.contains(SettingsTab.license) ? SettingsTab.license : SettingsTab.preferences);
-    // iPhone: the sections as a grouped list; each opens on its own (Back returns to it).
-    final phone = isTouchPlatform(context) && WindowSize.of(context).isCompact;
-    final section = _phoneSection;
     final cards = <Widget>[
-      // Fully in the cloud by default; on-device work only when asked for.
-      SectionCard(
-        key: const ValueKey((SettingsTab.preferences, 0)),
-        title: l10n.localSection,
-        description: l10n.localSectionText,
-        children: [
-          SettingRow(
-            title: l10n.localAiTitle,
-            description: l10n.localAiText,
-            keywords: const ['ai', 'local', 'models', 'analysis', 'offline'],
-            control: MamSwitch(
-              value: settings.localAiOn,
-              onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(localAi: v))),
-            ),
-          ),
-          SettingRow(
-            title: l10n.localProcessingTitle,
-            description: l10n.localProcessingText,
-            keywords: const ['thumbnail', 'proxy', 'local', 'processing'],
-            control: MamSwitch(
-              value: settings.localProcessingOn,
-              onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(localProcessing: v))),
-            ),
-          ),
-        ],
-      ),
-      // The web's Appearance card.
-      _Searchable(
-        key: const ValueKey((SettingsTab.preferences, 1)),
-        keywords: [l10n.pgAppearance, l10n.pgTheme, l10n.cellularDownloads, l10n.defaultMode, l10n.resetDefaults],
-        child: MamCard(
-          title: l10n.pgAppearance,
-          icon: LucideIcons.monitor,
-          trailing: MamButton(
-            label: l10n.resetDefaults,
-            size: MamButtonSize.xs,
-            variant: MamButtonVariant.ghost,
-            onPressed: () => unawaited(ctrl.resetToDefaults()),
-          ),
-          children: [
-            MamField(
-              label: l10n.pgTheme,
-              child: MamSegmented<ThemeMode>(
-                segments: [
-                  MamSegment(value: ThemeMode.dark, label: l10n.themeDark),
-                  MamSegment(value: ThemeMode.light, label: l10n.themeLight),
-                  MamSegment(value: ThemeMode.system, label: l10n.themeSystem),
-                ],
-                selected: settings.themeMode,
-                onChanged: (s) => unawaited(ctrl.update((x) => x.copyWith(themeMode: s))),
-              ),
-            ),
-            if (ref.watch(platformServicesProvider).isMobile)
-              MamField(
-                label: l10n.cellularDownloads,
-                hint: l10n.cellularDownloadsDescription,
-                child: MamSwitch(
-                  value: settings.cellularDownloads,
-                  onChanged: (v) => unawaited(ctrl.update((x) => x.copyWith(cellularDownloads: v))),
-                ),
-              ),
-            // (The library's own search, with on-device AI.)
-            if (settings.localAiOn)
-              MamField(
-                label: l10n.defaultMode,
-                hint: l10n.defaultModeDescription,
-                child: MamSegmented<SearchMode>(
-                  segments: [
-                    MamSegment(value: SearchMode.fast, label: l10n.modeFast),
-                    MamSegment(value: SearchMode.accurate, label: l10n.modeAccurate),
-                  ],
-                  selected: settings.defaultMode,
-                  onChanged: (s) => unawaited(ctrl.update((x) => x.copyWith(defaultMode: s))),
-                ),
-              ),
-          ],
-        ),
-      ),
+      // The web's Preferences: Appearance, Browsing, On-device AI, Colours, Connection.
+      const AppearanceCard(key: ValueKey((SettingsTab.preferences, 0))),
+      const BrowsingCard(key: ValueKey((SettingsTab.preferences, 1))),
+      const AiSettingsCard(key: ValueKey((SettingsTab.preferences, 2))),
+      const ColorCard(key: ValueKey((SettingsTab.preferences, 3))),
+      if (cloud.signedIn)
+        ConnectionCard(key: const ValueKey((SettingsTab.preferences, 4)), version: version['emai']?.toString() ?? '—'),
+      // The app's own: mobile data, uploads from this device, the Finder / Files folder, the
+      // account.
+      if (ref.watch(platformServicesProvider).isMobile) const MobileDataCard(key: ValueKey((SettingsTab.preferences, 7))),
+      if (cloud.signedIn) const CloudUploadSettings(key: ValueKey((SettingsTab.preferences, 5))),
+      const CloudSettings(key: ValueKey((SettingsTab.preferences, 6))),
       if (cloud.signedIn) ...[
-        const SecurityCard(key: ValueKey((SettingsTab.preferences, 2))),
-        const CloudUploadSettings(key: ValueKey((SettingsTab.preferences, 20))),
+        const SecuritySection(key: ValueKey((SettingsTab.security, 20))),
         const LicenseSection(key: ValueKey((SettingsTab.license, 21))),
         // Only owners and admins manage people, as on the web.
         if (manager) const MembersSection(key: ValueKey((SettingsTab.members, 22))),
       ],
-      const CloudSettings(key: ValueKey((SettingsTab.preferences, 23))),
-      if (cloud.signedIn)
-        ConnectionCard(key: const ValueKey((SettingsTab.preferences, 24)), version: version['emai']?.toString() ?? '—'),
       const SourceSettings(key: ValueKey((SettingsTab.library, 3))),
       SectionCard(
         key: const ValueKey((SettingsTab.analysis, 4)),
@@ -475,6 +414,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               ),
             ),
           SettingRow(
+            title: l10n.setResetSettings,
+            description: l10n.setResetSettingsHint,
+            control: OutlinedButton(onPressed: () => unawaited(ctrl.resetToDefaults()), child: Text(l10n.setReset)),
+          ),
+          SettingRow(
             title: l10n.clearCache,
             description: l10n.clearCacheDescription,
             control: OutlinedButton(onPressed: () => _clearCache(context, ref), child: Text(l10n.clear)),
@@ -523,73 +467,38 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         ),
     ];
     // One section at a time; a search looks through all of them (its matching rows).
-    final q = _query.trim().toLowerCase();
+
     final shown = _query.isEmpty
         ? _visible(tab, cards)
         : [
             for (final w in cards)
-              if (w is SectionCard || (w is _Searchable && SettingsQuery.matches(q, w.keywords))) w,
+              if (w is SectionCard) w,
           ];
     final column = SettingsQuery(
       query: _query,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (i, w) in shown.indexed) ...[if (i > 0) const SizedBox(height: 20), w],
+          for (final (i, w) in shown.indexed) ...[if (i > 0) SizedBox(height: rem(context, 20)), w],
         ],
       ),
     );
-    final searchField = MamInput(
-      controller: _search,
-      icon: LucideIcons.search,
-      placeholder: l10n.pgSearchSettings,
-      clearable: true,
-      semanticLabel: l10n.pgSearchSettings,
-      onChanged: _onSearch,
-      onSubmitted: _onSearch,
-    );
-
-    if (phone) {
-      final page = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (section != null && _query.isEmpty)
-            PageHeader(
-              leading: CupertinoNavigationBarBackButton(
-                previousPageTitle: l10n.navSettings,
-                onPressed: () => setState(() => _phoneSection = null),
-              ),
-              title: section.label(context),
-            )
-          else
-            PageHeader(title: l10n.navSettings),
-          Padding(padding: EdgeInsets.fromLTRB(context.gutter, 0, context.gutter, Gap.lg), child: searchField),
-          Expanded(
-            child: section == null && _query.isEmpty
-                ? _SectionList(
-                    tabs: tabs,
-                    onSelect: (t) => setState(() {
-                      _tab = t;
-                      _phoneSection = t;
-                    }),
-                  )
-                : SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(context.gutter, 0, context.gutter, Gap.xxl),
-                    child: column,
-                  ),
-          ),
-        ],
-      );
-      if (section == null) return page;
-      return PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) setState(() => _phoneSection = null);
-        },
-        child: page,
-      );
-    }
-    // Macs and iPads: the web's settings frame (sections beside the open one).
+    // The web has no settings search; the app keeps one for its own sections (and the phrase
+    // that turns developer mode on) while the on-device library is on.
+    final searchField = local
+        ? MamInput(
+            controller: _search,
+            icon: LucideIcons.search,
+            placeholder: l10n.pgSearchSettings,
+            clearable: true,
+            semanticLabel: l10n.pgSearchSettings,
+            onChanged: _onSearch,
+            onSubmitted: _onSearch,
+          )
+        : null;
+    final phone = MediaQuery.sizeOf(context).width < 768;
+    // The web's settings frame: the sections beside the open one, a strip across the top on
+    // phones.
     return SectionFrame<SettingsTab>(
       title: l10n.pgSettings,
       titleIcon: LucideIcons.settings,
@@ -610,10 +519,19 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           ),
       ],
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(rem(context, phone ? 12 : 16)),
         child: Align(
           alignment: Alignment.topCenter,
-          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1500), child: column),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1500),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (phone && searchField != null) ...[searchField, SizedBox(height: rem(context, 12))],
+                column,
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -634,73 +552,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   ];
 }
 
-/// A card the settings search finds by [keywords] (cards that are not [SectionCard]s).
-class _Searchable extends StatelessWidget {
-  const _Searchable({super.key, required this.keywords, required this.child});
-
-  final List<String> keywords;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => child;
-}
-
-/// iPhone: the sections of settings as an inset grouped list, as in the Settings app.
-class _SectionList extends StatelessWidget {
-  const _SectionList({required this.tabs, required this.onSelect});
-  final List<SettingsTab> tabs;
-  final ValueChanged<SettingsTab> onSelect;
-
-  static Color _tint(SettingsTab t) => switch (t) {
-    SettingsTab.license => const Color(0xFF34C759),
-    SettingsTab.preferences => const Color(0xFF8E8E93),
-    SettingsTab.members => const Color(0xFF32ADE6),
-    SettingsTab.library => const Color(0xFF007AFF),
-    SettingsTab.analysis => const Color(0xFFAF52DE),
-    SettingsTab.storage => const Color(0xFF34C759),
-    SettingsTab.advanced => const Color(0xFFFF9500),
-    SettingsTab.about => const Color(0xFF8E8E93),
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.mam;
-    return ListView(
-      padding: EdgeInsets.fromLTRB(context.gutter, Gap.sm, context.gutter, Gap.xxl),
-      children: [
-        CupertinoListSection.insetGrouped(
-          margin: EdgeInsets.zero,
-          backgroundColor: Colors.transparent,
-          decoration: BoxDecoration(color: c.surface1, borderRadius: BorderRadius.circular(MamRadius.card)),
-          separatorColor: c.line,
-          children: [
-            for (final t in tabs)
-              CupertinoListTile(
-                leading: Container(
-                  width: 30,
-                  height: 30,
-                  decoration: BoxDecoration(color: _tint(t), borderRadius: BorderRadius.circular(7)),
-                  child: Icon(t.icon, size: 18, color: Colors.white),
-                ),
-                title: Text(t.label(context), style: TextStyle(color: c.fg)),
-                trailing: const CupertinoListTileChevron(),
-                onTap: () => onSelect(t),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-/// The sections of settings (the web's Plan & billing, Preferences and Members, then what
-/// is about this device).
-enum SettingsTab { license, preferences, members, library, analysis, storage, advanced, about }
+/// The sections of settings: the web's Plan & billing, Preferences, Security and Members, then
+/// the app's own, about this device.
+enum SettingsTab { license, preferences, security, members, library, analysis, storage, advanced, about }
 
 extension on SettingsTab {
   IconData get icon => switch (this) {
     SettingsTab.license => LucideIcons.creditCard,
     SettingsTab.preferences => LucideIcons.slidersHorizontal,
+    SettingsTab.security => LucideIcons.keyRound,
     SettingsTab.members => LucideIcons.users,
     SettingsTab.library => LucideIcons.library,
     SettingsTab.analysis => LucideIcons.sparkles,
@@ -714,6 +574,7 @@ extension on SettingsTab {
     return switch (this) {
       SettingsTab.license => l10n.pgSecPlan,
       SettingsTab.preferences => l10n.pgSecPreferences,
+      SettingsTab.security => l10n.secSection,
       SettingsTab.members => l10n.pgSecMembers,
       SettingsTab.library => l10n.settingsTabLibrary,
       SettingsTab.analysis => l10n.sectionAnalysis,
@@ -728,6 +589,7 @@ extension on SettingsTab {
     return switch (this) {
       SettingsTab.license => l10n.pgSecPlanDesc,
       SettingsTab.preferences => l10n.pgSecPreferencesDesc,
+      SettingsTab.security => l10n.secSectionDesc,
       SettingsTab.members => l10n.pgSecMembersDesc,
       SettingsTab.library => l10n.pgSecLibraryDesc,
       SettingsTab.analysis => l10n.pgSecAnalysisDesc,
