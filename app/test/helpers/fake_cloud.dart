@@ -113,6 +113,10 @@ class FakeCloud {
   final searches = <Map<String, Object?>>[];
   final searchQueries = <Map<String, String>>[];
 
+  /// Tags of assets (Find | Work), by asset id.
+  final assetTags = <int, List<Map<String, Object?>>>{};
+  var _tagIds = 0;
+
   /// Words searched (Asset/search).
   final textSearches = <String>[];
 
@@ -1156,6 +1160,22 @@ class FakeCloud {
       case ('PUT', final p) when p.startsWith('/storage/'):
         stored[p] = utf8.encode(body);
         res.headers.set('etag', '"${p.hashCode}"');
+      // Find | Work (ws1): an asset's tags.
+      case ('GET', '/api/AssetMetadata/getAssetTagList'):
+        if (authorized()) send(assetTags[int.parse(q['id_asset']!)] ?? const []);
+      case ('POST', '/api/AssetMetadata/addAssetTag'):
+        if (authorized()) {
+          final id = ++_tagIds + 1;
+          assetTags.putIfAbsent(int.parse(q['id_asset']!), () => []).add({'id_tag': id, 'value': q['tag_string']});
+          send(id);
+        }
+      case ('POST', '/api/AssetMetadata/deleteAssetTag'):
+        if (authorized()) {
+          for (final list in assetTags.values) {
+            list.removeWhere((t) => '${t['id_tag']}' == q['id_tag']);
+          }
+          send(1);
+        }
       default:
         final part = RegExp(r'^/api/FileUpload/direct-upload/([^/]+)/parts/(\d+)$').firstMatch(path);
         final complete = RegExp(r'^/api/FileUpload/direct-upload/([^/]+)/complete$').firstMatch(path);

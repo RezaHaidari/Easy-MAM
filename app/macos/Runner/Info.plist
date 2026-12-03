@@ -35,5 +35,7 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Easy MAM listens when you dictate a request in Find or Work. Speech is turned into text on this device.</string>
 </dict>
 </plist>

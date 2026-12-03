@@ -10078,6 +10078,667 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pgThumbnail => 'Thumbnail';
 
   @override
+  String get askGuidePeople => 'People';
+
+  @override
+  String get askGuideSaid => 'What is said';
+
+  @override
+  String get askGuideText => 'Text in the picture';
+
+  @override
+  String get askGuideLooks => 'How it looks';
+
+  @override
+  String get askGuideTags => 'Tags';
+
+  @override
+  String get askGuideMarkers => 'Markers';
+
+  @override
+  String get askGuideTrims => 'Trims';
+
+  @override
+  String get askGuideCut => 'Cut and export';
+
+  @override
+  String get askGuidePictures => 'Pictures';
+
+  @override
+  String get askGuideFolders => 'Folders';
+
+  @override
+  String get askGuideNames => 'Names and fields';
+
+  @override
+  String get askGuideLabels => 'Labels and bookmarks';
+
+  @override
+  String get askGuideLists => 'Lists and sheets';
+
+  @override
+  String get askGuideIdeas => 'Summaries and ideas';
+
+  @override
+  String get askGuideTranslate => 'Translate';
+
+  @override
+  String get askGuideRatings => 'Ratings and more';
+
+  @override
+  String get askWhatWorkCanDo => 'What Work can do';
+
+  @override
+  String get askWhatFindCanDo => 'What Find can do';
+
+  @override
+  String get askGuideWorkIntro =>
+      'Say what to do. Actions work on the picked results, the open one, or the last answer; you see what will change before it runs, and most changes can be undone. Summaries and ideas come from what is said and written in the clips.';
+
+  @override
+  String get askGuideFindIntro =>
+      'Describe what you are looking for: who, what is said or written, how it looks, the format. To act on the results, switch to Work.';
+
+  @override
+  String get askStartTagLabel => 'Tag what you find';
+
+  @override
+  String get askStartTagText => 'Find interviews from last week and tag them |';
+
+  @override
+  String get askStartCutLabel => 'Cut the moments something is said';
+
+  @override
+  String get askStartCutText => 'Find interviews about the election and cut where they say |';
+
+  @override
+  String get askStartMoveLabel => 'Move files to a folder';
+
+  @override
+  String get askStartMoveText => 'Move today\'s uploads to |';
+
+  @override
+  String get askStartSummaryLabel => 'Summarise a clip';
+
+  @override
+  String get askStartSummaryText => 'Find interviews about climate and summarise them|';
+
+  @override
+  String askStartPerson(Object name) {
+    return '$name in an HD 16:9 video';
+  }
+
+  @override
+  String get askStartSmiling => 'Someone smiling, close-up';
+
+  @override
+  String get askStartDrone => 'Drone shots at sunset in 4K';
+
+  @override
+  String get askStartElection => 'Interviews that mention the election';
+
+  @override
+  String get askStartBreaking => 'Photos with text “breaking news”';
+
+  @override
+  String get askExamples => 'Examples';
+
+  @override
+  String get askTopics => 'Topics';
+
+  @override
+  String get askShowTopics => 'Show topics';
+
+  @override
+  String get askHideTopics => 'Hide topics';
+
+  @override
+  String get askNewTopic => 'New topic';
+
+  @override
+  String get askNewTopicAlready => 'This is a new topic already';
+
+  @override
+  String get askNoTopicsYet => 'No topics yet';
+
+  @override
+  String get askNoTopicMentions => 'No topic mentions that.';
+
+  @override
+  String get askSearchTopics => 'Search topics';
+
+  @override
+  String askDeleteTopic(Object name) {
+    return 'Delete topic $name';
+  }
+
+  @override
+  String askInTheLibraryN(Object n) {
+    return 'in the library · $n';
+  }
+
+  @override
+  String get askInTheLibrary => 'in the library';
+
+  @override
+  String get askRecent => 'recent';
+
+  @override
+  String get askOnTheseClips => 'on these clips';
+
+  @override
+  String get askYourSearch => 'your search';
+
+  @override
+  String get askInTheClip => 'in the clip';
+
+  @override
+  String askNMedia(Object n) {
+    return '$n media';
+  }
+
+  @override
+  String get askTags => 'Tags';
+
+  @override
+  String get askSuggestedNames => 'Suggested names';
+
+  @override
+  String get askPeople => 'People';
+
+  @override
+  String get askNames => 'Names';
+
+  @override
+  String get askSearchWithMedia => 'Search with a photo, video or sound';
+
+  @override
+  String get askUseContext => 'Use context';
+
+  @override
+  String get askUseContextHint => 'Follow-ups refine the answer before them';
+
+  @override
+  String get askVoiceLanguage => 'Voice language';
+
+  @override
+  String get askAuto => 'Auto';
+
+  @override
+  String get askAdd => 'Add';
+
+  @override
+  String get askContextOff => 'Context off';
+
+  @override
+  String get askContextOffHint =>
+      'Every message is a search of its own. Click to let follow-ups refine the answer before them.';
+
+  @override
+  String get askSpeakNowWork => 'Speak now. It sends when you pause.';
+
+  @override
+  String get askSpeakNowFind => 'Speak now. It searches when you pause.';
+
+  @override
+  String get askStartingMicrophone => 'Starting the microphone…';
+
+  @override
+  String askWorkPlaceholderN(Object n) {
+    return 'What should we do with these $n? e.g. “tag them archive”';
+  }
+
+  @override
+  String get askWorkPlaceholder => 'Say what to do, e.g. “find interviews from last week and tag them archive”';
+
+  @override
+  String get askRefinePlaceholder => 'Refine it, or ask something new, e.g. “only 4K”';
+
+  @override
+  String get askFindPlaceholder => 'Describe what you are looking for, e.g. someone smiling in a 60 fps video';
+
+  @override
+  String askListeningWork(Object language) {
+    return 'Listening in $language. It sends when you pause, and waits for you to run it. Esc cancels.';
+  }
+
+  @override
+  String askListeningFind(Object language) {
+    return 'Listening in $language. It searches when you pause. Esc cancels.';
+  }
+
+  @override
+  String get askSayWhatToDo => 'Say what to do';
+
+  @override
+  String get askDescribeWhat => 'Describe what you are looking for';
+
+  @override
+  String askVoiceLanguageIs(Object language) {
+    return 'Voice language: $language';
+  }
+
+  @override
+  String get askCancelVoice => 'Cancel voice search';
+
+  @override
+  String get askCancelEsc => 'Cancel (Esc)';
+
+  @override
+  String get askSearchNow => 'Search now';
+
+  @override
+  String get askSearchByVoice => 'Search by voice';
+
+  @override
+  String get askVoiceUnavailable => 'Voice search needs on-device speech recognition, which this device does not have';
+
+  @override
+  String get askVoiceNeedsModel => 'Voice search needs the on-device speech model. Set it up in Settings.';
+
+  @override
+  String get askSend => 'Send';
+
+  @override
+  String get askWhyItMatched => 'Why it matched';
+
+  @override
+  String get askUnselect => 'Unselect';
+
+  @override
+  String get askSelect => 'Select';
+
+  @override
+  String askPlayFrom(Object time) {
+    return 'Play from $time';
+  }
+
+  @override
+  String get askShowFewer => 'Show fewer';
+
+  @override
+  String askShowAllN(Object n) {
+    return 'Show all $n';
+  }
+
+  @override
+  String get askOpenMediaResults => 'Open media search results';
+
+  @override
+  String get askSameFootage => 'Same footage';
+
+  @override
+  String get askLooksLikeYourFile => 'Looks like your file';
+
+  @override
+  String get askMatch => 'Match';
+
+  @override
+  String askMatchesYourFilters(Object list) {
+    return 'Matches your filters: $list.';
+  }
+
+  @override
+  String get askMetadata => 'Metadata';
+
+  @override
+  String get askTrims => 'Trims';
+
+  @override
+  String askOpenAt(Object time) {
+    return 'Open at $time';
+  }
+
+  @override
+  String get askOpen => 'Open';
+
+  @override
+  String get askDownload => 'Download';
+
+  @override
+  String get askShare => 'Share';
+
+  @override
+  String get askShareNotYet => 'This upload is still being checked and cannot be shared yet';
+
+  @override
+  String get askCloseEsc => 'Close (Esc)';
+
+  @override
+  String get askClose => 'Close';
+
+  @override
+  String askContainsFootage(Object file, Object n) {
+    return 'Contains footage from $file ($n% match)';
+  }
+
+  @override
+  String askStrengthFor(Object strength, Object file) {
+    return '$strength for $file';
+  }
+
+  @override
+  String askStrengthForWords(Object strength, Object what) {
+    return '$strength for “$what”';
+  }
+
+  @override
+  String get askEvidencePeople => 'People';
+
+  @override
+  String get askEvidenceVisual => 'Visual match';
+
+  @override
+  String get askEvidenceTranscript => 'Transcript';
+
+  @override
+  String get askEvidenceOcr => 'Text in picture';
+
+  @override
+  String get askEvidenceTitle => 'Title';
+
+  @override
+  String get askEvidenceDescription => 'Description';
+
+  @override
+  String get askEvidenceTags => 'Tags';
+
+  @override
+  String get askEvidenceMarkers => 'Markers';
+
+  @override
+  String get askStrongMatch => 'Strong match';
+
+  @override
+  String get askGoodMatch => 'Good match';
+
+  @override
+  String get askPossibleMatch => 'Possible match';
+
+  @override
+  String get askUnderstoodAs => 'Understood as';
+
+  @override
+  String askRemoveWhat(Object what) {
+    return 'Remove $what';
+  }
+
+  @override
+  String get askUploading => 'Uploading';
+
+  @override
+  String get askFindingMatches => 'Finding matches';
+
+  @override
+  String askAttachAgainHint(Object name) {
+    return 'Files are not kept after the app restarts. Attach $name again to search with it.';
+  }
+
+  @override
+  String get askAttachAgain => 'Attach again';
+
+  @override
+  String get askEditPreview => 'Preview of the edit';
+
+  @override
+  String get askHoldOriginal => 'Hold to see the original';
+
+  @override
+  String get askOriginal => 'Original';
+
+  @override
+  String get askTheOriginal => 'The original';
+
+  @override
+  String get askEditPreviewNote =>
+      'A preview: the copy is saved next to the original when you run it. The original is not changed.';
+
+  @override
+  String get askCannotSearchFile => 'This file cannot be searched.';
+
+  @override
+  String get askDropToSearch => 'Drop to search with this file';
+
+  @override
+  String get askDropHint => 'It searches at once for the same footage and look-alikes.';
+
+  @override
+  String get aiNotSetUp => 'On-device AI is not set up on this device. You can set it up in Settings → Preferences.';
+
+  @override
+  String aiUnavailableWhat(String what) {
+    return '$what is not available on this device.';
+  }
+
+  @override
+  String get aiWhatTranslation => 'Translation';
+
+  @override
+  String get aiWhatDetection => 'Language detection';
+
+  @override
+  String get aiWhatSummaries => 'Summaries';
+
+  @override
+  String get aiWhatModel => 'The on-device language model';
+
+  @override
+  String get aiCouldNotFinish => 'On-device AI could not finish';
+
+  @override
+  String get aiOpenSettings => 'Settings';
+
+  @override
+  String get aiMarkTip => 'Made on this device by on-device AI. Check it before you use it.';
+
+  @override
+  String get aiMarkLabel => 'Made by on-device AI';
+
+  @override
+  String aiThisDevice(String lang) {
+    return '$lang (this device)';
+  }
+
+  @override
+  String get aiAboutClip => 'About this clip';
+
+  @override
+  String aiPlayFrom(String time) {
+    return 'Play from $time';
+  }
+
+  @override
+  String get aiWriteShortSummary => 'Write a short summary';
+
+  @override
+  String get aiCouldNotSummarize => 'Could not summarize';
+
+  @override
+  String get aiCouldNotSuggestTags => 'Could not suggest tags';
+
+  @override
+  String aiCouldNotAddTag(String tag) {
+    return 'Could not add “$tag”';
+  }
+
+  @override
+  String get aiAddingTags => 'Adding tags';
+
+  @override
+  String aiTagsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count tags added', one: '1 tag added');
+    return '$_temp0';
+  }
+
+  @override
+  String get aiUndo => 'Undo';
+
+  @override
+  String get aiSuggestTags => 'Suggest tags from the clip';
+
+  @override
+  String get aiSuggested => 'Suggested';
+
+  @override
+  String get aiTopicsTip => 'Topics from on-device AI';
+
+  @override
+  String get aiMore => 'More';
+
+  @override
+  String get aiAddAll => 'Add all';
+
+  @override
+  String get aiCloseSuggestions => 'Close the suggestions';
+
+  @override
+  String get aiNothingNew => 'Nothing new to suggest: the clip\'s main names and topics are already tagged.';
+
+  @override
+  String get aiCouldNotDescribe => 'Could not write a description';
+
+  @override
+  String get aiSuggestAnotherDescription => 'Suggest another description';
+
+  @override
+  String get aiSuggestDescription => 'Suggest a description';
+
+  @override
+  String get aiWriting => 'Writing…';
+
+  @override
+  String get aiWrittenNote => 'Written by on-device AI from what the clip says. Check it before saving.';
+
+  @override
+  String get aiKeyLinesNote => 'The clip\'s key lines, in its own words.';
+
+  @override
+  String get aiRewriteAsProse => 'Rewrite as prose';
+
+  @override
+  String get aiDiscard => 'Discard';
+
+  @override
+  String get aiAddToIt => 'Add to it';
+
+  @override
+  String get aiReplace => 'Replace';
+
+  @override
+  String get aiUse => 'Use';
+
+  @override
+  String get aiCouldNotSuggestTitle => 'Could not suggest a title';
+
+  @override
+  String get aiSuggestTitle => 'Suggest a title';
+
+  @override
+  String get aiBetterTitles => 'Better titles';
+
+  @override
+  String get aiClose => 'Close';
+
+  @override
+  String get aiCouldNotTranslate => 'Could not translate';
+
+  @override
+  String get aiShowTheOriginal => 'Show the original';
+
+  @override
+  String aiTranslateInto(String lang) {
+    return 'Translate into $lang';
+  }
+
+  @override
+  String get aiTranslate => 'Translate';
+
+  @override
+  String get aiHideSummary => 'Hide the summary';
+
+  @override
+  String get aiSummarize => 'Summarize';
+
+  @override
+  String get aiSummarizing => 'Summarizing…';
+
+  @override
+  String get aiCopySummary => 'Copy the summary';
+
+  @override
+  String get aiCopied => 'Copied';
+
+  @override
+  String aiTranslatingProgress(String lang, int done, int total) {
+    return 'Translating into $lang… $done of $total';
+  }
+
+  @override
+  String aiTranslatedInto(String lang) {
+    return 'Translated into $lang';
+  }
+
+  @override
+  String get aiShowOriginal => 'Show original';
+
+  @override
+  String get aiCardTitle => 'On-device AI';
+
+  @override
+  String get aiPrivacy =>
+      'Runs on this device with its own AI models. Text never leaves it, and it works offline once downloaded.';
+
+  @override
+  String get aiUseOnDevice => 'Use on-device AI';
+
+  @override
+  String get aiUnsupported => 'Not available on this device.';
+
+  @override
+  String get aiTranslateIntoLabel => 'Translate into';
+
+  @override
+  String get aiTranslateIntoHint =>
+      'Summaries and answers to requests in other languages are written in this language.';
+
+  @override
+  String get aiAbilityTranslate => 'Translate';
+
+  @override
+  String get aiAbilityTranslateHint => 'Lets Find understand requests in other languages and answer in them.';
+
+  @override
+  String get aiAbilityDetect => 'Detect language';
+
+  @override
+  String get aiAbilityDetectHint =>
+      'Knows which language a text or a request is in, so translation is offered only when it helps.';
+
+  @override
+  String get aiAbilityModel => 'Language model';
+
+  @override
+  String get aiAbilityModelHint =>
+      'Writes summaries as prose, better chapter titles, tags and titles, and reads chatty Find requests. Key moments, chapters, tags and descriptions work without it.';
+
+  @override
+  String get aiReady => 'Ready';
+
+  @override
+  String get aiDownload => 'Download';
+
+  @override
+  String aiDownloadingPct(int pct) {
+    return 'Downloading $pct%';
+  }
+
+  @override
+  String get aiWaitingForDownload => 'Waiting for the download';
+
+  @override
+  String get aiNotAvailableHere => 'Not available here';
+
+  @override
   String assetRated(String name, int n) {
     return 'Rated “$name” $n of 5';
   }

@@ -1,2 +1,361 @@
 {
+  "askGuidePeople": "People",
+  "askGuideSaid": "What is said",
+  "askGuideText": "Text in the picture",
+  "askGuideLooks": "How it looks",
+  "askGuideTags": "Tags",
+  "askGuideMarkers": "Markers",
+  "askGuideTrims": "Trims",
+  "askGuideCut": "Cut and export",
+  "askGuidePictures": "Pictures",
+  "askGuideFolders": "Folders",
+  "askGuideNames": "Names and fields",
+  "askGuideLabels": "Labels and bookmarks",
+  "askGuideLists": "Lists and sheets",
+  "askGuideIdeas": "Summaries and ideas",
+  "askGuideTranslate": "Translate",
+  "askGuideRatings": "Ratings and more",
+  "askWhatWorkCanDo": "What Work can do",
+  "askWhatFindCanDo": "What Find can do",
+  "askGuideWorkIntro": "Say what to do. Actions work on the picked results, the open one, or the last answer; you see what will change before it runs, and most changes can be undone. Summaries and ideas come from what is said and written in the clips.",
+  "askGuideFindIntro": "Describe what you are looking for: who, what is said or written, how it looks, the format. To act on the results, switch to Work.",
+  "askStartTagLabel": "Tag what you find",
+  "askStartTagText": "Find interviews from last week and tag them |",
+  "askStartCutLabel": "Cut the moments something is said",
+  "askStartCutText": "Find interviews about the election and cut where they say |",
+  "askStartMoveLabel": "Move files to a folder",
+  "askStartMoveText": "Move today's uploads to |",
+  "askStartSummaryLabel": "Summarise a clip",
+  "askStartSummaryText": "Find interviews about climate and summarise them|",
+  "askStartPerson": "{name} in an HD 16:9 video",
+  "@askStartPerson": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "askStartSmiling": "Someone smiling, close-up",
+  "askStartDrone": "Drone shots at sunset in 4K",
+  "askStartElection": "Interviews that mention the election",
+  "askStartBreaking": "Photos with text “breaking news”",
+  "askExamples": "Examples",
+  "askTopics": "Topics",
+  "askShowTopics": "Show topics",
+  "askHideTopics": "Hide topics",
+  "askNewTopic": "New topic",
+  "askNewTopicAlready": "This is a new topic already",
+  "askNoTopicsYet": "No topics yet",
+  "askNoTopicMentions": "No topic mentions that.",
+  "askSearchTopics": "Search topics",
+  "askDeleteTopic": "Delete topic {name}",
+  "@askDeleteTopic": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "askInTheLibraryN": "in the library · {n}",
+  "@askInTheLibraryN": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "askInTheLibrary": "in the library",
+  "askRecent": "recent",
+  "askOnTheseClips": "on these clips",
+  "askYourSearch": "your search",
+  "askInTheClip": "in the clip",
+  "askNMedia": "{n} media",
+  "@askNMedia": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "askTags": "Tags",
+  "askSuggestedNames": "Suggested names",
+  "askPeople": "People",
+  "askNames": "Names",
+  "askSearchWithMedia": "Search with a photo, video or sound",
+  "askUseContext": "Use context",
+  "askUseContextHint": "Follow-ups refine the answer before them",
+  "askVoiceLanguage": "Voice language",
+  "askAuto": "Auto",
+  "askAdd": "Add",
+  "askContextOff": "Context off",
+  "askContextOffHint": "Every message is a search of its own. Click to let follow-ups refine the answer before them.",
+  "askSpeakNowWork": "Speak now. It sends when you pause.",
+  "askSpeakNowFind": "Speak now. It searches when you pause.",
+  "askStartingMicrophone": "Starting the microphone…",
+  "askWorkPlaceholderN": "What should we do with these {n}? e.g. “tag them archive”",
+  "@askWorkPlaceholderN": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "askWorkPlaceholder": "Say what to do, e.g. “find interviews from last week and tag them archive”",
+  "askRefinePlaceholder": "Refine it, or ask something new, e.g. “only 4K”",
+  "askFindPlaceholder": "Describe what you are looking for, e.g. someone smiling in a 60 fps video",
+  "askListeningWork": "Listening in {language}. It sends when you pause, and waits for you to run it. Esc cancels.",
+  "@askListeningWork": {
+    "placeholders": {
+      "language": {}
+    }
+  },
+  "askListeningFind": "Listening in {language}. It searches when you pause. Esc cancels.",
+  "@askListeningFind": {
+    "placeholders": {
+      "language": {}
+    }
+  },
+  "askSayWhatToDo": "Say what to do",
+  "askDescribeWhat": "Describe what you are looking for",
+  "askVoiceLanguageIs": "Voice language: {language}",
+  "@askVoiceLanguageIs": {
+    "placeholders": {
+      "language": {}
+    }
+  },
+  "askCancelVoice": "Cancel voice search",
+  "askCancelEsc": "Cancel (Esc)",
+  "askSearchNow": "Search now",
+  "askSearchByVoice": "Search by voice",
+  "askVoiceUnavailable": "Voice search needs on-device speech recognition, which this device does not have",
+  "askVoiceNeedsModel": "Voice search needs the on-device speech model. Set it up in Settings.",
+  "askSend": "Send",
+  "askWhyItMatched": "Why it matched",
+  "askUnselect": "Unselect",
+  "askSelect": "Select",
+  "askPlayFrom": "Play from {time}",
+  "@askPlayFrom": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "askShowFewer": "Show fewer",
+  "askShowAllN": "Show all {n}",
+  "@askShowAllN": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "askOpenMediaResults": "Open media search results",
+  "askSameFootage": "Same footage",
+  "askLooksLikeYourFile": "Looks like your file",
+  "askMatch": "Match",
+  "askMatchesYourFilters": "Matches your filters: {list}.",
+  "@askMatchesYourFilters": {
+    "placeholders": {
+      "list": {}
+    }
+  },
+  "askMetadata": "Metadata",
+  "askTrims": "Trims",
+  "askOpenAt": "Open at {time}",
+  "@askOpenAt": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "askOpen": "Open",
+  "askDownload": "Download",
+  "askShare": "Share",
+  "askShareNotYet": "This upload is still being checked and cannot be shared yet",
+  "askCloseEsc": "Close (Esc)",
+  "askClose": "Close",
+  "askContainsFootage": "Contains footage from {file} ({n}% match)",
+  "@askContainsFootage": {
+    "placeholders": {
+      "file": {},
+      "n": {}
+    }
+  },
+  "askStrengthFor": "{strength} for {file}",
+  "@askStrengthFor": {
+    "placeholders": {
+      "strength": {},
+      "file": {}
+    }
+  },
+  "askStrengthForWords": "{strength} for “{what}”",
+  "@askStrengthForWords": {
+    "placeholders": {
+      "strength": {},
+      "what": {}
+    }
+  },
+  "askEvidencePeople": "People",
+  "askEvidenceVisual": "Visual match",
+  "askEvidenceTranscript": "Transcript",
+  "askEvidenceOcr": "Text in picture",
+  "askEvidenceTitle": "Title",
+  "askEvidenceDescription": "Description",
+  "askEvidenceTags": "Tags",
+  "askEvidenceMarkers": "Markers",
+  "askStrongMatch": "Strong match",
+  "askGoodMatch": "Good match",
+  "askPossibleMatch": "Possible match",
+  "askUnderstoodAs": "Understood as",
+  "askRemoveWhat": "Remove {what}",
+  "@askRemoveWhat": {
+    "placeholders": {
+      "what": {}
+    }
+  },
+  "askUploading": "Uploading",
+  "askFindingMatches": "Finding matches",
+  "askAttachAgainHint": "Files are not kept after the app restarts. Attach {name} again to search with it.",
+  "@askAttachAgainHint": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "askAttachAgain": "Attach again",
+  "askEditPreview": "Preview of the edit",
+  "askHoldOriginal": "Hold to see the original",
+  "askOriginal": "Original",
+  "askTheOriginal": "The original",
+  "askEditPreviewNote": "A preview: the copy is saved next to the original when you run it. The original is not changed.",
+  "askCannotSearchFile": "This file cannot be searched.",
+  "askDropToSearch": "Drop to search with this file",
+  "askDropHint": "It searches at once for the same footage and look-alikes.",
+  "aiNotSetUp": "On-device AI is not set up on this device. You can set it up in Settings → Preferences.",
+  "aiUnavailableWhat": "{what} is not available on this device.",
+  "@aiUnavailableWhat": {
+    "description": "A capability (Translation, Summaries …) cannot run here",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "aiWhatTranslation": "Translation",
+  "aiWhatDetection": "Language detection",
+  "aiWhatSummaries": "Summaries",
+  "aiWhatModel": "The on-device language model",
+  "aiCouldNotFinish": "On-device AI could not finish",
+  "aiOpenSettings": "Settings",
+  "aiMarkTip": "Made on this device by on-device AI. Check it before you use it.",
+  "aiMarkLabel": "Made by on-device AI",
+  "aiThisDevice": "{lang} (this device)",
+  "@aiThisDevice": {
+    "description": "The device's own language in a language picker",
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      }
+    }
+  },
+  "aiAboutClip": "About this clip",
+  "aiPlayFrom": "Play from {time}",
+  "@aiPlayFrom": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "aiWriteShortSummary": "Write a short summary",
+  "aiCouldNotSummarize": "Could not summarize",
+  "aiCouldNotSuggestTags": "Could not suggest tags",
+  "aiCouldNotAddTag": "Could not add “{tag}”",
+  "@aiCouldNotAddTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "aiAddingTags": "Adding tags",
+  "aiTagsAdded": "{count, plural, =1{1 tag added} other{{count} tags added}}",
+  "@aiTagsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiUndo": "Undo",
+  "aiSuggestTags": "Suggest tags from the clip",
+  "aiSuggested": "Suggested",
+  "aiTopicsTip": "Topics from on-device AI",
+  "aiMore": "More",
+  "aiAddAll": "Add all",
+  "aiCloseSuggestions": "Close the suggestions",
+  "aiNothingNew": "Nothing new to suggest: the clip's main names and topics are already tagged.",
+  "aiCouldNotDescribe": "Could not write a description",
+  "aiSuggestAnotherDescription": "Suggest another description",
+  "aiSuggestDescription": "Suggest a description",
+  "aiWriting": "Writing…",
+  "aiWrittenNote": "Written by on-device AI from what the clip says. Check it before saving.",
+  "aiKeyLinesNote": "The clip's key lines, in its own words.",
+  "aiRewriteAsProse": "Rewrite as prose",
+  "aiDiscard": "Discard",
+  "aiAddToIt": "Add to it",
+  "aiReplace": "Replace",
+  "aiUse": "Use",
+  "aiCouldNotSuggestTitle": "Could not suggest a title",
+  "aiSuggestTitle": "Suggest a title",
+  "aiBetterTitles": "Better titles",
+  "aiClose": "Close",
+  "aiCouldNotTranslate": "Could not translate",
+  "aiShowTheOriginal": "Show the original",
+  "aiTranslateInto": "Translate into {lang}",
+  "@aiTranslateInto": {
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      }
+    }
+  },
+  "aiTranslate": "Translate",
+  "aiHideSummary": "Hide the summary",
+  "aiSummarize": "Summarize",
+  "aiSummarizing": "Summarizing…",
+  "aiCopySummary": "Copy the summary",
+  "aiCopied": "Copied",
+  "aiTranslatingProgress": "Translating into {lang}… {done} of {total}",
+  "@aiTranslatingProgress": {
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "aiTranslatedInto": "Translated into {lang}",
+  "@aiTranslatedInto": {
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      }
+    }
+  },
+  "aiShowOriginal": "Show original",
+  "aiCardTitle": "On-device AI",
+  "aiPrivacy": "Runs on this device with its own AI models. Text never leaves it, and it works offline once downloaded.",
+  "aiUseOnDevice": "Use on-device AI",
+  "aiUnsupported": "Not available on this device.",
+  "aiTranslateIntoLabel": "Translate into",
+  "aiTranslateIntoHint": "Summaries and answers to requests in other languages are written in this language.",
+  "aiAbilityTranslate": "Translate",
+  "aiAbilityTranslateHint": "Lets Find understand requests in other languages and answer in them.",
+  "aiAbilityDetect": "Detect language",
+  "aiAbilityDetectHint": "Knows which language a text or a request is in, so translation is offered only when it helps.",
+  "aiAbilityModel": "Language model",
+  "aiAbilityModelHint": "Writes summaries as prose, better chapter titles, tags and titles, and reads chatty Find requests. Key moments, chapters, tags and descriptions work without it.",
+  "aiReady": "Ready",
+  "aiDownload": "Download",
+  "aiDownloadingPct": "Downloading {pct}%",
+  "@aiDownloadingPct": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "aiWaitingForDownload": "Waiting for the download",
+  "aiNotAvailableHere": "Not available here"
 }
