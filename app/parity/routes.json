@@ -268,6 +268,43 @@
           "wait": 300
         }
       ]
+    },
+    {
+      "name": "timeline-images",
+      "path": "/timeline?type=image"
+    },
+    {
+      "name": "contact-sheet",
+      "path": "/contact-sheet"
+    },
+    {
+      "name": "contact-sheet-folder",
+      "path": "/contact-sheet?bin=11"
+    },
+    {
+      "name": "people-identify",
+      "path": "/people?view=identify"
+    },
+    {
+      "name": "people-analyse",
+      "path": "/people?view=analyse"
+    },
+    {
+      "name": "people-person",
+      "path": "/people?id=1"
+    },
+    {
+      "name": "people-merge",
+      "path": "/people?id=1",
+      "steps": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Same person as",
+            "exact": true
+          }
+        }
+      ]
     }
   ]
 }

@@ -6290,5 +6290,765 @@
   "mgWaiting": "Waiting",
   "mgCanceled": "Canceled",
   "mgFilesDone": "Files done",
-  "setMobileData": "Mobile data"
+  "setMobileData": "Mobile data",
+  "cshA4Landscape": "A4 landscape",
+  "cshA4Portrait": "A4 portrait",
+  "cshBack": "Back",
+  "cshCouldNotPrint": "Could not make the PDF",
+  "cshDateAdded": "Date added",
+  "cshDescription": "Description",
+  "cshDuration": "Duration",
+  "cshFrameSize": "Frame size and file",
+  "cshItems": "{count, plural, =1{1 items} other{{count} items}}",
+  "@cshItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cshLetterLandscape": "Letter landscape",
+  "cshLetterPortrait": "Letter portrait",
+  "cshName": "Name",
+  "cshNothingToPrint": "Nothing to print",
+  "cshNothingToPrintBody": "Open a contact sheet from a selection (its More menu), from the results, or from a folder's menu.",
+  "cshOnlyFirst": "Only the first {n} items are on the sheet.",
+  "@cshOnlyFirst": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "cshPaper": "Paper",
+  "cshPerRow": "{n} per row",
+  "@cshPerRow": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "cshPrint": "Print or save as PDF",
+  "cshRating": "Rating",
+  "cshReadingTags": "Reading tags…",
+  "cshSelection": "Selection",
+  "cshShow": "Show",
+  "cshTags": "Tags",
+  "cshTitle": "Contact sheet",
+  "dupAdded": "Added",
+  "dupAlmostIdentical": "Almost identical",
+  "dupChecked": "Checked {n} files.",
+  "@dupChecked": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dupChoose": "Choose",
+  "dupChooseKeep": "Choose the one to keep.",
+  "dupCollection": "Collection",
+  "dupCompare": "Compare",
+  "dupComparing": "Comparing {done} of {total}…",
+  "@dupComparing": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dupCopiesAlike": "{n} copies · {p}% alike",
+  "@dupCopiesAlike": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "p": {
+        "type": "int"
+      }
+    }
+  },
+  "dupCouldNotMove": "Could not move them to the recycle bin",
+  "dupDuration": "Duration",
+  "dupFailed": "{n} could not be checked.",
+  "@dupFailed": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dupFile": "File",
+  "dupFind": "Find duplicates",
+  "dupFindIn": "Find duplicates in",
+  "dupFolder": "Folder",
+  "dupGroups": "Groups of duplicates",
+  "dupGroupsSoFar": "{n} groups so far",
+  "@dupGroupsSoFar": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dupHowSimilar": "How similar",
+  "dupIntroBoth": "Video and audio are compared by their fingerprints, photos by how they look. Choose a folder, or scan the newest {n} files of the library.",
+  "@dupIntroBoth": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dupIntroFingerprint": "Video and audio are compared by their fingerprints (photos can't be compared on this server). Choose a folder, or scan the newest {n} files.",
+  "@dupIntroFingerprint": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dupIntroTitle": "Find files that look the same",
+  "dupIntroVisual": "Photos are compared by how they look (video can't be compared on this server). Choose a folder, or scan the newest {n} files.",
+  "@dupIntroVisual": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dupKeep": "Keep",
+  "dupKeepBinOther": "Keep the chosen one, bin the other",
+  "dupKeepBinOthers": "Keep the chosen one, bin {n} others",
+  "@dupKeepBinOthers": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dupKeepStays": "“{keep}” stays. You can restore the others from the recycle bin.",
+  "@dupKeepStays": {
+    "placeholders": {
+      "keep": {
+        "type": "String"
+      }
+    }
+  },
+  "dupListing": "Listing files…",
+  "dupLookIn": "Look in",
+  "dupLookInWholeLibrary": "Look in the whole library",
+  "dupLookTheSame": "{n} files look the same",
+  "@dupLookTheSame": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dupLooking": "Looking for look-alikes…",
+  "dupLookingBody": "Groups appear here as they are found.",
+  "dupMarkedNot": "Marked as not duplicates",
+  "dupMarkedNotBody": "They will not be suggested again on this device.",
+  "dupMoveMany": "Move {n} copies to the recycle bin?",
+  "@dupMoveMany": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dupMoveOne": "Move “{name}” to the recycle bin?",
+  "@dupMoveOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dupMoveToBin": "Move to recycle bin",
+  "dupMovedMany": "Moved {n} copies to the recycle bin",
+  "@dupMovedMany": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dupMovedOne": "Moved “{name}” to the recycle bin",
+  "@dupMovedOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dupNoneFound": "No duplicates found",
+  "dupNoneFoundBody": "Nothing in this scan is {level} to another file. Try a looser setting or another folder.",
+  "@dupNoneFoundBody": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "dupNotAvailable": "Duplicate search is not available",
+  "dupNotAvailableBody": "This server compares neither fingerprints nor pictures, so look-alike files cannot be found.",
+  "dupNotDuplicates": "Not duplicates",
+  "dupOnlyNewest": "Only the newest {n} of {all} were included.",
+  "@dupOnlyNewest": {
+    "placeholders": {
+      "all": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dupOpen": "Open {name}",
+  "@dupOpen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dupPhotos": "Photos",
+  "dupScanAgain": "Scan again",
+  "dupScanStopped": "The scan stopped",
+  "dupSimilar": "Similar",
+  "dupSize": "Size",
+  "dupSkip": "Skip",
+  "dupSkipped": "{n} could not be compared (documents, or no fingerprint yet).",
+  "@dupSkipped": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dupStop": "Stop",
+  "dupStopped": "Stopped.",
+  "dupSuggested": "Suggested",
+  "dupSuggestedWhy": "Suggested: the largest and earliest copy",
+  "dupVerySimilar": "Very similar",
+  "dupVideoAudio": "Video & audio",
+  "dupWholeLibrary": "The whole library",
+  "iedAsNewIn": "As a new picture in “{folder}”",
+  "@iedAsNewIn": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "iedBlackWhite": "Black and white",
+  "iedBrightness": "Brightness",
+  "iedCannotAdd": "You cannot add files to this folder.",
+  "iedContrast": "Contrast",
+  "iedCopyInfo": "Copy tags and metadata",
+  "iedCouldNotOpen": "The original file could not be opened here: {why}",
+  "@iedCouldNotOpen": {
+    "placeholders": {
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "iedCouldNotSave": "Could not save the edited picture",
+  "iedCrop": "Crop",
+  "iedCropFrame": "Crop frame",
+  "iedCropHint": "Drag the frame or its corners. Arrow keys move it.",
+  "iedCropValue": "{w}% by {h}% of the picture",
+  "@iedCropValue": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "w": {
+        "type": "int"
+      }
+    }
+  },
+  "iedEditPreview": "Edit the preview copy instead (lower resolution)",
+  "iedEditedPicture": "Edited picture",
+  "iedFlip": "Flip",
+  "iedFree": "Free",
+  "iedHoldToCompare": "Hold to compare",
+  "iedHoldToCompareHint": "Hold to see the original (or hold \\)",
+  "iedInCollection": "In this picture's collection",
+  "iedInfoCopied": "Tags and metadata copied to “{name}”",
+  "@iedInfoCopied": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "iedInfoNotCopied": "It did not appear in the library in time, so its tags and metadata were not copied.",
+  "iedKeys": "Keys",
+  "iedKeysHint": "R / Shift+R turn · H mirror · V flip · C crop to original shape · hold \\ to compare",
+  "iedLeft": "Left",
+  "iedLightColour": "Light and colour",
+  "iedMirror": "Mirror",
+  "iedOriginal": "Original",
+  "iedOriginalStays": "The original stays as it is. Location data (EXIF) is not kept in the copy.",
+  "iedPreviewWarning": "Editing the preview copy: the saved picture has its lower resolution.",
+  "iedReset": "Reset",
+  "iedRight": "Right",
+  "iedRotateMirror": "Rotate and mirror",
+  "iedSameFolder": "the same folder",
+  "iedSaturation": "Saturation",
+  "iedSave": "Save",
+  "iedSaveCopy": "Save copy",
+  "iedSaved": "The edited copy is saved",
+  "iedSavedInfoFailed": "The edited copy is saved, but its tags and metadata could not be copied",
+  "iedSaving": "Saving “{name}”",
+  "@iedSaving": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "iedSavingCollection": "Added to the original's collection; the original is unchanged.",
+  "iedSavingCopy": "A new picture next to the original; the original is unchanged.",
+  "iedTitle": "Edit “{name}”",
+  "@iedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "iedTools": "Edit tools",
+  "pplAClip": "a clip",
+  "pplAddTo": "Add {n} to {name}",
+  "@pplAddTo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplAddedTo": "Added to {name}",
+  "@pplAddedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplAllFaces": "All faces",
+  "pplAllOn": "All appearances are now on {name}.",
+  "@pplAllOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplAnalyseMedia": "Analyse media",
+  "pplAnalyseThenRest": "Analyse them, then select the rest.",
+  "pplAnalyseToFind": "Analyse media to find the people in it.",
+  "pplAnalysing": "{count, plural, =1{Analysing 1 media} other{Analysing {count} media}}",
+  "@pplAnalysing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pplAppearanceCount": "{count, plural, =1{1 appearance} other{{count} appearances}}",
+  "@pplAppearanceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pplAppearances": "Appearances",
+  "pplAtMostFaces": "At most {n} faces at a time",
+  "@pplAtMostFaces": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pplAtMostMedia": "At most {n} media at a time",
+  "@pplAtMostMedia": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pplBalanced": "Balanced",
+  "pplBalancedHint": "The recommended balance",
+  "pplClear": "Clear",
+  "pplCloseMatch": "Close match",
+  "pplConfirmed": "Confirmed",
+  "pplCouldNotAdd": "Could not add them",
+  "pplCouldNotJoin": "Could not join them",
+  "pplCouldNotRetry": "Could not retry",
+  "pplCouldNotSave": "Could not save",
+  "pplCouldNotSaveName": "Could not save the name",
+  "pplCouldNotSelect": "Could not select them",
+  "pplDropPhoto": "Drop a photo to find the people in it",
+  "pplDropPhotoHint": "Drop a JPEG, PNG or WebP photo to search with it",
+  "pplErrAlreadyAssigned": "Some of these faces are already on another person. Take them off there first (Not this person), or merge the two people.",
+  "pplErrAlreadyCompleted": "This media was already analysed.",
+  "pplErrFaceDisabled": "Face recognition is off for this project.",
+  "pplErrJobExists": "This media is already being analysed.",
+  "pplErrNotFailed": "Only a failed analysis can be retried.",
+  "pplErrQueryExpired": "This photo search expired. Upload the photo again.",
+  "pplErrQueryNotReady": "The photo is still being read. Try again in a moment.",
+  "pplErrQueueUnavailable": "Analysis is not available right now. Try again later.",
+  "pplErrRejectionConflict": "Someone said earlier that some of these faces are not this person. Assign them one by one to override that.",
+  "pplEveryone": "Everyone",
+  "pplEveryoneIdentified": "Everyone is identified",
+  "pplFaceCount": "{count, plural, =1{1 face} other{{count} faces}}",
+  "@pplFaceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pplFaceIn": "Face in {media} at {tc}",
+  "@pplFaceIn": {
+    "placeholders": {
+      "media": {
+        "type": "String"
+      },
+      "tc": {
+        "type": "String"
+      }
+    }
+  },
+  "pplFaceProgress": "Face analysis progress",
+  "pplFacesIn": "Faces in {name}",
+  "@pplFacesIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplFacesLikeTheirs": "Faces that look like them",
+  "pplFacesLikeThis": "Faces like this one",
+  "pplFacesToIdentify": "Faces to identify",
+  "pplFilterByMedia": "Filter by media name",
+  "pplFindInArchive": "Find in archive",
+  "pplFindLookalikes": "Find faces that look like them",
+  "pplFindMedia": "Find media by name",
+  "pplFindPeople": "Find people",
+  "pplFindPerson": "Find a person",
+  "pplFindingFaces": "Finding faces… {p}%",
+  "@pplFindingFaces": {
+    "placeholders": {
+      "p": {
+        "type": "int"
+      }
+    }
+  },
+  "pplFindingFacesFailed": "Finding faces did not finish.",
+  "pplFirstSelected": "The first {n} were selected",
+  "@pplFirstSelected": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pplIntro": "Found on screen across the archive. Name someone once and every clip with them can be found.",
+  "pplJoin": "Join",
+  "pplJoined": "Joined",
+  "pplLookMoreLoosely": "Look more loosely",
+  "pplLooksLike": "Looks like",
+  "pplLoose": "Loose",
+  "pplLooseHint": "More matches, more mistakes",
+  "pplMatching": "Matching",
+  "pplMaybeAlsoThem": "Maybe also them",
+  "pplMedia": "Media",
+  "pplMediaCount": "{count, plural, =1{1 media} other{{count} media}}",
+  "@pplMediaCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pplMediaId": "Media {id}",
+  "@pplMediaId": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "pplMergeDescription": "Every appearance of {name} moves to the person you choose, who keeps their name and picture.",
+  "@pplMergeDescription": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplName": "Name",
+  "pplNameShowsEverywhere": "The name shows everywhere this person appears.",
+  "pplNameThem": "Name them “{name}”",
+  "@pplNameThem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplNamed": "Named {name}",
+  "@pplNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplNewFacesAppear": "New faces appear here after media is analysed.",
+  "pplNewPerson": "New person “{name}”",
+  "@pplNewPerson": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplNextPage": "Next page",
+  "pplNoAppearances": "No appearances",
+  "pplNoFacesInMedia": "No faces to identify in media named “{name}”",
+  "@pplNoFacesInMedia": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplNoFacesYouCanSee": "This person has no faces you can see.",
+  "pplNoMediaMatches": "No media matches “{q}”",
+  "@pplNoMediaMatches": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "pplNoMediaToAnalyse": "No media to analyse",
+  "pplNoOtherFaces": "No other faces like theirs",
+  "pplNobodyMatches": "Nobody matches “{q}”",
+  "@pplNobodyMatches": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "pplNobodyMatchesPlain": "Nobody matches",
+  "pplNobodyYet": "Nobody found yet",
+  "pplNotAvailable": "Face recognition is not available in this project",
+  "pplNotAvailableBody": "Ask your administrator to turn it on. Once it is, people found in your media appear here.",
+  "pplNotNamedYet": "Not named yet",
+  "pplNotThem": "Not them",
+  "pplNothingAnalysed": "Nothing analysed yet.",
+  "pplNothingStarted": "Nothing was started",
+  "pplOpenName": "Open {name}",
+  "@pplOpenName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplPeopleCount": "{count, plural, =1{1 person} other{{count} people}}",
+  "@pplPeopleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pplPickTheOnes": "Pick the ones that are them. Faces already on another person need “Not this person” there first.",
+  "pplPickThenSay": "Pick the faces of one person, then say who it is.",
+  "pplPictureChanged": "Picture changed",
+  "pplPlayFromHere": "Play from here",
+  "pplPossibleMatch": "Possible match",
+  "pplPreviousPage": "Previous page",
+  "pplProgressBelow": "Progress shows below.",
+  "pplRecentAnalysis": "Recent analysis",
+  "pplRemovedFrom": "Removed from {name}",
+  "@pplRemovedFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplRename": "Rename",
+  "pplRenameMessage": "The name shows everywhere this person appears. Two people with the same name stay two people: use “Same person as” to join them.",
+  "pplRenamePerson": "Rename person",
+  "pplSameName": "another file, same name",
+  "pplSameNameHint": "Another file has the same name",
+  "pplSamePersonAs": "Same person as",
+  "pplSave": "Save",
+  "pplSaveName": "Save name",
+  "pplSearchWithPhoto": "Search with a photo",
+  "pplSearchWithPhotoHint": "Find every clip with the people in a photo",
+  "pplSelectAllFromMedia": "Select all from this media",
+  "pplSelectAllNotAnalysed": "Select all not analysed",
+  "pplSelectAllNotAnalysedHere": "Select all not analysed in these results",
+  "pplSelectAllShown": "Select all shown",
+  "pplSelectFacesFirst": "Select faces first",
+  "pplSelectName": "Select {name}",
+  "@pplSelectName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplSelected": "{n} selected",
+  "@pplSelected": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pplShowSimilar": "Show similar",
+  "pplShownEverywhere": "Shown everywhere they appear.",
+  "pplStateDone": "Done",
+  "pplStateFailed": "Failed",
+  "pplStateNone": "Not analysed",
+  "pplStateRunning": "Running",
+  "pplStateWaiting": "Waiting",
+  "pplStrict": "Strict",
+  "pplStrictHint": "Fewer, surer matches",
+  "pplTheMostAtOnce": "the most at once",
+  "pplTheseFacesAre": "These faces are {name}",
+  "@pplTheseFacesAre": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pplToIdentify": "To identify",
+  "pplTryAnotherName": "Try another name, or clear the filter.",
+  "pplTryPartOfName": "Try part of the name.",
+  "pplTryingAgain": "Trying again",
+  "pplUnknownPerson": "Unknown person",
+  "pplUntitledMedia": "Untitled media",
+  "pplUseAsPicture": "Use as picture",
+  "pplVideoCount": "{count, plural, =1{1 video} other{{count} videos}}",
+  "@pplVideoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pplViews": "People views",
+  "pplWaitingToFindFaces": "Waiting to find faces…",
+  "pplWhatFacesToIdentify": "the faces to identify",
+  "pplWhatJobs": "the analysis jobs",
+  "pplWhatLookalikes": "faces like theirs",
+  "pplWhatMedia": "the media",
+  "pplWhatPeople": "the people",
+  "pplWhatThisPerson": "this person",
+  "pplWhoIsThis": "Who is this?",
+  "pplYesThisIsThem": "Yes, this is them",
+  "tmlAll": "All",
+  "tmlAudio": "Audio",
+  "tmlBackToToday": "Back to today",
+  "tmlByDateAdded": "By date added",
+  "tmlByDateAddedHint": "Files are placed on the day they were added to the library.",
+  "tmlDays": "Days",
+  "tmlDaysHint": "A heading for every day",
+  "tmlDocuments": "Documents",
+  "tmlFromMonthBack": "From {month} back",
+  "@tmlFromMonthBack": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "tmlImages": "Images",
+  "tmlInFolder": "In {folder}",
+  "@tmlInFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "tmlItems": "{num} items",
+  "@tmlItems": {
+    "placeholders": {
+      "num": {
+        "type": "String"
+      }
+    }
+  },
+  "tmlJumpToDate": "Jump to a date",
+  "tmlMediaType": "Media type",
+  "tmlMonthItems": "{month} · {num} items",
+  "@tmlMonthItems": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "num": {
+        "type": "String"
+      }
+    }
+  },
+  "tmlMonths": "Months",
+  "tmlMonthsHint": "A heading for every month",
+  "tmlNewestFirst": "Newest first",
+  "tmlNoDate": "No date",
+  "tmlNothingBefore": "Nothing was added in or before {month}.",
+  "@tmlNothingBefore": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "tmlNothingYet": "Nothing here yet",
+  "tmlNothingYetBody": "Files appear here on the day they are added to the library.",
+  "tmlOneItem": "1 item",
+  "tmlToday": "Today",
+  "tmlVideo": "Video",
+  "tmlWhat": "the timeline",
+  "tmlWholeLibrary": "Show the whole library",
+  "tmlYearItems": "{year} · {num} items",
+  "@tmlYearItems": {
+    "placeholders": {
+      "num": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "tmlYesterday": "Yesterday"
 }

@@ -19566,6 +19566,1818 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mobile data'**
   String get setMobileData;
+
+  /// No description provided for @cshA4Landscape.
+  ///
+  /// In en, this message translates to:
+  /// **'A4 landscape'**
+  String get cshA4Landscape;
+
+  /// No description provided for @cshA4Portrait.
+  ///
+  /// In en, this message translates to:
+  /// **'A4 portrait'**
+  String get cshA4Portrait;
+
+  /// No description provided for @cshBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get cshBack;
+
+  /// No description provided for @cshCouldNotPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not make the PDF'**
+  String get cshCouldNotPrint;
+
+  /// No description provided for @cshDateAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Date added'**
+  String get cshDateAdded;
+
+  /// No description provided for @cshDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get cshDescription;
+
+  /// No description provided for @cshDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get cshDuration;
+
+  /// No description provided for @cshFrameSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame size and file'**
+  String get cshFrameSize;
+
+  /// No description provided for @cshItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 items} other{{count} items}}'**
+  String cshItems(int count);
+
+  /// No description provided for @cshLetterLandscape.
+  ///
+  /// In en, this message translates to:
+  /// **'Letter landscape'**
+  String get cshLetterLandscape;
+
+  /// No description provided for @cshLetterPortrait.
+  ///
+  /// In en, this message translates to:
+  /// **'Letter portrait'**
+  String get cshLetterPortrait;
+
+  /// No description provided for @cshName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get cshName;
+
+  /// No description provided for @cshNothingToPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to print'**
+  String get cshNothingToPrint;
+
+  /// No description provided for @cshNothingToPrintBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a contact sheet from a selection (its More menu), from the results, or from a folder\'s menu.'**
+  String get cshNothingToPrintBody;
+
+  /// No description provided for @cshOnlyFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the first {n} items are on the sheet.'**
+  String cshOnlyFirst(int n);
+
+  /// No description provided for @cshPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get cshPaper;
+
+  /// No description provided for @cshPerRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} per row'**
+  String cshPerRow(int n);
+
+  /// No description provided for @cshPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print or save as PDF'**
+  String get cshPrint;
+
+  /// No description provided for @cshRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get cshRating;
+
+  /// No description provided for @cshReadingTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading tags…'**
+  String get cshReadingTags;
+
+  /// No description provided for @cshSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Selection'**
+  String get cshSelection;
+
+  /// No description provided for @cshShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get cshShow;
+
+  /// No description provided for @cshTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get cshTags;
+
+  /// No description provided for @cshTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact sheet'**
+  String get cshTitle;
+
+  /// No description provided for @dupAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get dupAdded;
+
+  /// No description provided for @dupAlmostIdentical.
+  ///
+  /// In en, this message translates to:
+  /// **'Almost identical'**
+  String get dupAlmostIdentical;
+
+  /// No description provided for @dupChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {n} files.'**
+  String dupChecked(int n);
+
+  /// No description provided for @dupChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get dupChoose;
+
+  /// No description provided for @dupChooseKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the one to keep.'**
+  String get dupChooseKeep;
+
+  /// No description provided for @dupCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection'**
+  String get dupCollection;
+
+  /// No description provided for @dupCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get dupCompare;
+
+  /// No description provided for @dupComparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Comparing {done} of {total}…'**
+  String dupComparing(int done, int total);
+
+  /// No description provided for @dupCopiesAlike.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} copies · {p}% alike'**
+  String dupCopiesAlike(int n, int p);
+
+  /// No description provided for @dupCouldNotMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not move them to the recycle bin'**
+  String get dupCouldNotMove;
+
+  /// No description provided for @dupDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get dupDuration;
+
+  /// No description provided for @dupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} could not be checked.'**
+  String dupFailed(int n);
+
+  /// No description provided for @dupFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get dupFile;
+
+  /// No description provided for @dupFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find duplicates'**
+  String get dupFind;
+
+  /// No description provided for @dupFindIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Find duplicates in'**
+  String get dupFindIn;
+
+  /// No description provided for @dupFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get dupFolder;
+
+  /// No description provided for @dupGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups of duplicates'**
+  String get dupGroups;
+
+  /// No description provided for @dupGroupsSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} groups so far'**
+  String dupGroupsSoFar(int n);
+
+  /// No description provided for @dupHowSimilar.
+  ///
+  /// In en, this message translates to:
+  /// **'How similar'**
+  String get dupHowSimilar;
+
+  /// No description provided for @dupIntroBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Video and audio are compared by their fingerprints, photos by how they look. Choose a folder, or scan the newest {n} files of the library.'**
+  String dupIntroBoth(int n);
+
+  /// No description provided for @dupIntroFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Video and audio are compared by their fingerprints (photos can\'t be compared on this server). Choose a folder, or scan the newest {n} files.'**
+  String dupIntroFingerprint(int n);
+
+  /// No description provided for @dupIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find files that look the same'**
+  String get dupIntroTitle;
+
+  /// No description provided for @dupIntroVisual.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos are compared by how they look (video can\'t be compared on this server). Choose a folder, or scan the newest {n} files.'**
+  String dupIntroVisual(int n);
+
+  /// No description provided for @dupKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get dupKeep;
+
+  /// No description provided for @dupKeepBinOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the chosen one, bin the other'**
+  String get dupKeepBinOther;
+
+  /// No description provided for @dupKeepBinOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the chosen one, bin {n} others'**
+  String dupKeepBinOthers(int n);
+
+  /// No description provided for @dupKeepStays.
+  ///
+  /// In en, this message translates to:
+  /// **'“{keep}” stays. You can restore the others from the recycle bin.'**
+  String dupKeepStays(String keep);
+
+  /// No description provided for @dupListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing files…'**
+  String get dupListing;
+
+  /// No description provided for @dupLookIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Look in'**
+  String get dupLookIn;
+
+  /// No description provided for @dupLookInWholeLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Look in the whole library'**
+  String get dupLookInWholeLibrary;
+
+  /// No description provided for @dupLookTheSame.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} files look the same'**
+  String dupLookTheSame(int n);
+
+  /// No description provided for @dupLooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for look-alikes…'**
+  String get dupLooking;
+
+  /// No description provided for @dupLookingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups appear here as they are found.'**
+  String get dupLookingBody;
+
+  /// No description provided for @dupMarkedNot.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as not duplicates'**
+  String get dupMarkedNot;
+
+  /// No description provided for @dupMarkedNotBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They will not be suggested again on this device.'**
+  String get dupMarkedNotBody;
+
+  /// No description provided for @dupMoveMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {n} copies to the recycle bin?'**
+  String dupMoveMany(int n);
+
+  /// No description provided for @dupMoveOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Move “{name}” to the recycle bin?'**
+  String dupMoveOne(String name);
+
+  /// No description provided for @dupMoveToBin.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to recycle bin'**
+  String get dupMoveToBin;
+
+  /// No description provided for @dupMovedMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved {n} copies to the recycle bin'**
+  String dupMovedMany(int n);
+
+  /// No description provided for @dupMovedOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved “{name}” to the recycle bin'**
+  String dupMovedOne(String name);
+
+  /// No description provided for @dupNoneFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No duplicates found'**
+  String get dupNoneFound;
+
+  /// No description provided for @dupNoneFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this scan is {level} to another file. Try a looser setting or another folder.'**
+  String dupNoneFoundBody(String level);
+
+  /// No description provided for @dupNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate search is not available'**
+  String get dupNotAvailable;
+
+  /// No description provided for @dupNotAvailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This server compares neither fingerprints nor pictures, so look-alike files cannot be found.'**
+  String get dupNotAvailableBody;
+
+  /// No description provided for @dupNotDuplicates.
+  ///
+  /// In en, this message translates to:
+  /// **'Not duplicates'**
+  String get dupNotDuplicates;
+
+  /// No description provided for @dupOnlyNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the newest {n} of {all} were included.'**
+  String dupOnlyNewest(String all, int n);
+
+  /// No description provided for @dupOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {name}'**
+  String dupOpen(String name);
+
+  /// No description provided for @dupPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get dupPhotos;
+
+  /// No description provided for @dupScanAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan again'**
+  String get dupScanAgain;
+
+  /// No description provided for @dupScanStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'The scan stopped'**
+  String get dupScanStopped;
+
+  /// No description provided for @dupSimilar.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar'**
+  String get dupSimilar;
+
+  /// No description provided for @dupSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get dupSize;
+
+  /// No description provided for @dupSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get dupSkip;
+
+  /// No description provided for @dupSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} could not be compared (documents, or no fingerprint yet).'**
+  String dupSkipped(int n);
+
+  /// No description provided for @dupStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get dupStop;
+
+  /// No description provided for @dupStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped.'**
+  String get dupStopped;
+
+  /// No description provided for @dupSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested'**
+  String get dupSuggested;
+
+  /// No description provided for @dupSuggestedWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested: the largest and earliest copy'**
+  String get dupSuggestedWhy;
+
+  /// No description provided for @dupVerySimilar.
+  ///
+  /// In en, this message translates to:
+  /// **'Very similar'**
+  String get dupVerySimilar;
+
+  /// No description provided for @dupVideoAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Video & audio'**
+  String get dupVideoAudio;
+
+  /// No description provided for @dupWholeLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole library'**
+  String get dupWholeLibrary;
+
+  /// No description provided for @iedAsNewIn.
+  ///
+  /// In en, this message translates to:
+  /// **'As a new picture in “{folder}”'**
+  String iedAsNewIn(String folder);
+
+  /// No description provided for @iedBlackWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'Black and white'**
+  String get iedBlackWhite;
+
+  /// No description provided for @iedBrightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get iedBrightness;
+
+  /// No description provided for @iedCannotAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot add files to this folder.'**
+  String get iedCannotAdd;
+
+  /// No description provided for @iedContrast.
+  ///
+  /// In en, this message translates to:
+  /// **'Contrast'**
+  String get iedContrast;
+
+  /// No description provided for @iedCopyInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy tags and metadata'**
+  String get iedCopyInfo;
+
+  /// No description provided for @iedCouldNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'The original file could not be opened here: {why}'**
+  String iedCouldNotOpen(String why);
+
+  /// No description provided for @iedCouldNotSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the edited picture'**
+  String get iedCouldNotSave;
+
+  /// No description provided for @iedCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop'**
+  String get iedCrop;
+
+  /// No description provided for @iedCropFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop frame'**
+  String get iedCropFrame;
+
+  /// No description provided for @iedCropHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the frame or its corners. Arrow keys move it.'**
+  String get iedCropHint;
+
+  /// No description provided for @iedCropValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{w}% by {h}% of the picture'**
+  String iedCropValue(int h, int w);
+
+  /// No description provided for @iedEditPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the preview copy instead (lower resolution)'**
+  String get iedEditPreview;
+
+  /// No description provided for @iedEditedPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited picture'**
+  String get iedEditedPicture;
+
+  /// No description provided for @iedFlip.
+  ///
+  /// In en, this message translates to:
+  /// **'Flip'**
+  String get iedFlip;
+
+  /// No description provided for @iedFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get iedFree;
+
+  /// No description provided for @iedHoldToCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to compare'**
+  String get iedHoldToCompare;
+
+  /// No description provided for @iedHoldToCompareHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to see the original (or hold \\)'**
+  String get iedHoldToCompareHint;
+
+  /// No description provided for @iedInCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'In this picture\'s collection'**
+  String get iedInCollection;
+
+  /// No description provided for @iedInfoCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags and metadata copied to “{name}”'**
+  String iedInfoCopied(String name);
+
+  /// No description provided for @iedInfoNotCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'It did not appear in the library in time, so its tags and metadata were not copied.'**
+  String get iedInfoNotCopied;
+
+  /// No description provided for @iedKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys'**
+  String get iedKeys;
+
+  /// No description provided for @iedKeysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'R / Shift+R turn · H mirror · V flip · C crop to original shape · hold \\ to compare'**
+  String get iedKeysHint;
+
+  /// No description provided for @iedLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get iedLeft;
+
+  /// No description provided for @iedLightColour.
+  ///
+  /// In en, this message translates to:
+  /// **'Light and colour'**
+  String get iedLightColour;
+
+  /// No description provided for @iedMirror.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror'**
+  String get iedMirror;
+
+  /// No description provided for @iedOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get iedOriginal;
+
+  /// No description provided for @iedOriginalStays.
+  ///
+  /// In en, this message translates to:
+  /// **'The original stays as it is. Location data (EXIF) is not kept in the copy.'**
+  String get iedOriginalStays;
+
+  /// No description provided for @iedPreviewWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing the preview copy: the saved picture has its lower resolution.'**
+  String get iedPreviewWarning;
+
+  /// No description provided for @iedReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get iedReset;
+
+  /// No description provided for @iedRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get iedRight;
+
+  /// No description provided for @iedRotateMirror.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate and mirror'**
+  String get iedRotateMirror;
+
+  /// No description provided for @iedSameFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'the same folder'**
+  String get iedSameFolder;
+
+  /// No description provided for @iedSaturation.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturation'**
+  String get iedSaturation;
+
+  /// No description provided for @iedSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get iedSave;
+
+  /// No description provided for @iedSaveCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Save copy'**
+  String get iedSaveCopy;
+
+  /// No description provided for @iedSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The edited copy is saved'**
+  String get iedSaved;
+
+  /// No description provided for @iedSavedInfoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The edited copy is saved, but its tags and metadata could not be copied'**
+  String get iedSavedInfoFailed;
+
+  /// No description provided for @iedSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving “{name}”'**
+  String iedSaving(String name);
+
+  /// No description provided for @iedSavingCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to the original\'s collection; the original is unchanged.'**
+  String get iedSavingCollection;
+
+  /// No description provided for @iedSavingCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'A new picture next to the original; the original is unchanged.'**
+  String get iedSavingCopy;
+
+  /// No description provided for @iedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit “{name}”'**
+  String iedTitle(String name);
+
+  /// No description provided for @iedTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit tools'**
+  String get iedTools;
+
+  /// No description provided for @pplAClip.
+  ///
+  /// In en, this message translates to:
+  /// **'a clip'**
+  String get pplAClip;
+
+  /// No description provided for @pplAddTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {n} to {name}'**
+  String pplAddTo(int n, String name);
+
+  /// No description provided for @pplAddedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to {name}'**
+  String pplAddedTo(String name);
+
+  /// No description provided for @pplAllFaces.
+  ///
+  /// In en, this message translates to:
+  /// **'All faces'**
+  String get pplAllFaces;
+
+  /// No description provided for @pplAllOn.
+  ///
+  /// In en, this message translates to:
+  /// **'All appearances are now on {name}.'**
+  String pplAllOn(String name);
+
+  /// No description provided for @pplAnalyseMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyse media'**
+  String get pplAnalyseMedia;
+
+  /// No description provided for @pplAnalyseThenRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyse them, then select the rest.'**
+  String get pplAnalyseThenRest;
+
+  /// No description provided for @pplAnalyseToFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyse media to find the people in it.'**
+  String get pplAnalyseToFind;
+
+  /// No description provided for @pplAnalysing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Analysing 1 media} other{Analysing {count} media}}'**
+  String pplAnalysing(int count);
+
+  /// No description provided for @pplAppearanceCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 appearance} other{{count} appearances}}'**
+  String pplAppearanceCount(int count);
+
+  /// No description provided for @pplAppearances.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearances'**
+  String get pplAppearances;
+
+  /// No description provided for @pplAtMostFaces.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {n} faces at a time'**
+  String pplAtMostFaces(int n);
+
+  /// No description provided for @pplAtMostMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {n} media at a time'**
+  String pplAtMostMedia(int n);
+
+  /// No description provided for @pplBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get pplBalanced;
+
+  /// No description provided for @pplBalancedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The recommended balance'**
+  String get pplBalancedHint;
+
+  /// No description provided for @pplClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get pplClear;
+
+  /// No description provided for @pplCloseMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Close match'**
+  String get pplCloseMatch;
+
+  /// No description provided for @pplConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get pplConfirmed;
+
+  /// No description provided for @pplCouldNotAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add them'**
+  String get pplCouldNotAdd;
+
+  /// No description provided for @pplCouldNotJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not join them'**
+  String get pplCouldNotJoin;
+
+  /// No description provided for @pplCouldNotRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not retry'**
+  String get pplCouldNotRetry;
+
+  /// No description provided for @pplCouldNotSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save'**
+  String get pplCouldNotSave;
+
+  /// No description provided for @pplCouldNotSaveName.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the name'**
+  String get pplCouldNotSaveName;
+
+  /// No description provided for @pplCouldNotSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not select them'**
+  String get pplCouldNotSelect;
+
+  /// No description provided for @pplDropPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop a photo to find the people in it'**
+  String get pplDropPhoto;
+
+  /// No description provided for @pplDropPhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop a JPEG, PNG or WebP photo to search with it'**
+  String get pplDropPhotoHint;
+
+  /// No description provided for @pplErrAlreadyAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of these faces are already on another person. Take them off there first (Not this person), or merge the two people.'**
+  String get pplErrAlreadyAssigned;
+
+  /// No description provided for @pplErrAlreadyCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This media was already analysed.'**
+  String get pplErrAlreadyCompleted;
+
+  /// No description provided for @pplErrFaceDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Face recognition is off for this project.'**
+  String get pplErrFaceDisabled;
+
+  /// No description provided for @pplErrJobExists.
+  ///
+  /// In en, this message translates to:
+  /// **'This media is already being analysed.'**
+  String get pplErrJobExists;
+
+  /// No description provided for @pplErrNotFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a failed analysis can be retried.'**
+  String get pplErrNotFailed;
+
+  /// No description provided for @pplErrQueryExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo search expired. Upload the photo again.'**
+  String get pplErrQueryExpired;
+
+  /// No description provided for @pplErrQueryNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is still being read. Try again in a moment.'**
+  String get pplErrQueryNotReady;
+
+  /// No description provided for @pplErrQueueUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis is not available right now. Try again later.'**
+  String get pplErrQueueUnavailable;
+
+  /// No description provided for @pplErrRejectionConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone said earlier that some of these faces are not this person. Assign them one by one to override that.'**
+  String get pplErrRejectionConflict;
+
+  /// No description provided for @pplEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get pplEveryone;
+
+  /// No description provided for @pplEveryoneIdentified.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone is identified'**
+  String get pplEveryoneIdentified;
+
+  /// No description provided for @pplFaceCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 face} other{{count} faces}}'**
+  String pplFaceCount(int count);
+
+  /// No description provided for @pplFaceIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Face in {media} at {tc}'**
+  String pplFaceIn(String media, String tc);
+
+  /// No description provided for @pplFaceProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Face analysis progress'**
+  String get pplFaceProgress;
+
+  /// No description provided for @pplFacesIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Faces in {name}'**
+  String pplFacesIn(String name);
+
+  /// No description provided for @pplFacesLikeTheirs.
+  ///
+  /// In en, this message translates to:
+  /// **'Faces that look like them'**
+  String get pplFacesLikeTheirs;
+
+  /// No description provided for @pplFacesLikeThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Faces like this one'**
+  String get pplFacesLikeThis;
+
+  /// No description provided for @pplFacesToIdentify.
+  ///
+  /// In en, this message translates to:
+  /// **'Faces to identify'**
+  String get pplFacesToIdentify;
+
+  /// No description provided for @pplFilterByMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by media name'**
+  String get pplFilterByMedia;
+
+  /// No description provided for @pplFindInArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Find in archive'**
+  String get pplFindInArchive;
+
+  /// No description provided for @pplFindLookalikes.
+  ///
+  /// In en, this message translates to:
+  /// **'Find faces that look like them'**
+  String get pplFindLookalikes;
+
+  /// No description provided for @pplFindMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Find media by name'**
+  String get pplFindMedia;
+
+  /// No description provided for @pplFindPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Find people'**
+  String get pplFindPeople;
+
+  /// No description provided for @pplFindPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a person'**
+  String get pplFindPerson;
+
+  /// No description provided for @pplFindingFaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding faces… {p}%'**
+  String pplFindingFaces(int p);
+
+  /// No description provided for @pplFindingFacesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding faces did not finish.'**
+  String get pplFindingFacesFailed;
+
+  /// No description provided for @pplFirstSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'The first {n} were selected'**
+  String pplFirstSelected(int n);
+
+  /// No description provided for @pplIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Found on screen across the archive. Name someone once and every clip with them can be found.'**
+  String get pplIntro;
+
+  /// No description provided for @pplJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get pplJoin;
+
+  /// No description provided for @pplJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined'**
+  String get pplJoined;
+
+  /// No description provided for @pplLookMoreLoosely.
+  ///
+  /// In en, this message translates to:
+  /// **'Look more loosely'**
+  String get pplLookMoreLoosely;
+
+  /// No description provided for @pplLooksLike.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks like'**
+  String get pplLooksLike;
+
+  /// No description provided for @pplLoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Loose'**
+  String get pplLoose;
+
+  /// No description provided for @pplLooseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'More matches, more mistakes'**
+  String get pplLooseHint;
+
+  /// No description provided for @pplMatching.
+  ///
+  /// In en, this message translates to:
+  /// **'Matching'**
+  String get pplMatching;
+
+  /// No description provided for @pplMaybeAlsoThem.
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe also them'**
+  String get pplMaybeAlsoThem;
+
+  /// No description provided for @pplMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Media'**
+  String get pplMedia;
+
+  /// No description provided for @pplMediaCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 media} other{{count} media}}'**
+  String pplMediaCount(int count);
+
+  /// No description provided for @pplMediaId.
+  ///
+  /// In en, this message translates to:
+  /// **'Media {id}'**
+  String pplMediaId(int id);
+
+  /// No description provided for @pplMergeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Every appearance of {name} moves to the person you choose, who keeps their name and picture.'**
+  String pplMergeDescription(String name);
+
+  /// No description provided for @pplName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get pplName;
+
+  /// No description provided for @pplNameShowsEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'The name shows everywhere this person appears.'**
+  String get pplNameShowsEverywhere;
+
+  /// No description provided for @pplNameThem.
+  ///
+  /// In en, this message translates to:
+  /// **'Name them “{name}”'**
+  String pplNameThem(String name);
+
+  /// No description provided for @pplNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Named {name}'**
+  String pplNamed(String name);
+
+  /// No description provided for @pplNewFacesAppear.
+  ///
+  /// In en, this message translates to:
+  /// **'New faces appear here after media is analysed.'**
+  String get pplNewFacesAppear;
+
+  /// No description provided for @pplNewPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'New person “{name}”'**
+  String pplNewPerson(String name);
+
+  /// No description provided for @pplNextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get pplNextPage;
+
+  /// No description provided for @pplNoAppearances.
+  ///
+  /// In en, this message translates to:
+  /// **'No appearances'**
+  String get pplNoAppearances;
+
+  /// No description provided for @pplNoFacesInMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'No faces to identify in media named “{name}”'**
+  String pplNoFacesInMedia(String name);
+
+  /// No description provided for @pplNoFacesYouCanSee.
+  ///
+  /// In en, this message translates to:
+  /// **'This person has no faces you can see.'**
+  String get pplNoFacesYouCanSee;
+
+  /// No description provided for @pplNoMediaMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No media matches “{q}”'**
+  String pplNoMediaMatches(String q);
+
+  /// No description provided for @pplNoMediaToAnalyse.
+  ///
+  /// In en, this message translates to:
+  /// **'No media to analyse'**
+  String get pplNoMediaToAnalyse;
+
+  /// No description provided for @pplNoOtherFaces.
+  ///
+  /// In en, this message translates to:
+  /// **'No other faces like theirs'**
+  String get pplNoOtherFaces;
+
+  /// No description provided for @pplNobodyMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody matches “{q}”'**
+  String pplNobodyMatches(String q);
+
+  /// No description provided for @pplNobodyMatchesPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody matches'**
+  String get pplNobodyMatchesPlain;
+
+  /// No description provided for @pplNobodyYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody found yet'**
+  String get pplNobodyYet;
+
+  /// No description provided for @pplNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Face recognition is not available in this project'**
+  String get pplNotAvailable;
+
+  /// No description provided for @pplNotAvailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your administrator to turn it on. Once it is, people found in your media appear here.'**
+  String get pplNotAvailableBody;
+
+  /// No description provided for @pplNotNamedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not named yet'**
+  String get pplNotNamedYet;
+
+  /// No description provided for @pplNotThem.
+  ///
+  /// In en, this message translates to:
+  /// **'Not them'**
+  String get pplNotThem;
+
+  /// No description provided for @pplNothingAnalysed.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing analysed yet.'**
+  String get pplNothingAnalysed;
+
+  /// No description provided for @pplNothingStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was started'**
+  String get pplNothingStarted;
+
+  /// No description provided for @pplOpenName.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {name}'**
+  String pplOpenName(String name);
+
+  /// No description provided for @pplPeopleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person} other{{count} people}}'**
+  String pplPeopleCount(int count);
+
+  /// No description provided for @pplPickTheOnes.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the ones that are them. Faces already on another person need “Not this person” there first.'**
+  String get pplPickTheOnes;
+
+  /// No description provided for @pplPickThenSay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the faces of one person, then say who it is.'**
+  String get pplPickThenSay;
+
+  /// No description provided for @pplPictureChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture changed'**
+  String get pplPictureChanged;
+
+  /// No description provided for @pplPlayFromHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Play from here'**
+  String get pplPlayFromHere;
+
+  /// No description provided for @pplPossibleMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible match'**
+  String get pplPossibleMatch;
+
+  /// No description provided for @pplPreviousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get pplPreviousPage;
+
+  /// No description provided for @pplProgressBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress shows below.'**
+  String get pplProgressBelow;
+
+  /// No description provided for @pplRecentAnalysis.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent analysis'**
+  String get pplRecentAnalysis;
+
+  /// No description provided for @pplRemovedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from {name}'**
+  String pplRemovedFrom(String name);
+
+  /// No description provided for @pplRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get pplRename;
+
+  /// No description provided for @pplRenameMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The name shows everywhere this person appears. Two people with the same name stay two people: use “Same person as” to join them.'**
+  String get pplRenameMessage;
+
+  /// No description provided for @pplRenamePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename person'**
+  String get pplRenamePerson;
+
+  /// No description provided for @pplSameName.
+  ///
+  /// In en, this message translates to:
+  /// **'another file, same name'**
+  String get pplSameName;
+
+  /// No description provided for @pplSameNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Another file has the same name'**
+  String get pplSameNameHint;
+
+  /// No description provided for @pplSamePersonAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Same person as'**
+  String get pplSamePersonAs;
+
+  /// No description provided for @pplSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get pplSave;
+
+  /// No description provided for @pplSaveName.
+  ///
+  /// In en, this message translates to:
+  /// **'Save name'**
+  String get pplSaveName;
+
+  /// No description provided for @pplSearchWithPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Search with a photo'**
+  String get pplSearchWithPhoto;
+
+  /// No description provided for @pplSearchWithPhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Find every clip with the people in a photo'**
+  String get pplSearchWithPhotoHint;
+
+  /// No description provided for @pplSelectAllFromMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all from this media'**
+  String get pplSelectAllFromMedia;
+
+  /// No description provided for @pplSelectAllNotAnalysed.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all not analysed'**
+  String get pplSelectAllNotAnalysed;
+
+  /// No description provided for @pplSelectAllNotAnalysedHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all not analysed in these results'**
+  String get pplSelectAllNotAnalysedHere;
+
+  /// No description provided for @pplSelectAllShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all shown'**
+  String get pplSelectAllShown;
+
+  /// No description provided for @pplSelectFacesFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Select faces first'**
+  String get pplSelectFacesFirst;
+
+  /// No description provided for @pplSelectName.
+  ///
+  /// In en, this message translates to:
+  /// **'Select {name}'**
+  String pplSelectName(String name);
+
+  /// No description provided for @pplSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} selected'**
+  String pplSelected(int n);
+
+  /// No description provided for @pplShowSimilar.
+  ///
+  /// In en, this message translates to:
+  /// **'Show similar'**
+  String get pplShowSimilar;
+
+  /// No description provided for @pplShownEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown everywhere they appear.'**
+  String get pplShownEverywhere;
+
+  /// No description provided for @pplStateDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get pplStateDone;
+
+  /// No description provided for @pplStateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get pplStateFailed;
+
+  /// No description provided for @pplStateNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not analysed'**
+  String get pplStateNone;
+
+  /// No description provided for @pplStateRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get pplStateRunning;
+
+  /// No description provided for @pplStateWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get pplStateWaiting;
+
+  /// No description provided for @pplStrict.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict'**
+  String get pplStrict;
+
+  /// No description provided for @pplStrictHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer, surer matches'**
+  String get pplStrictHint;
+
+  /// No description provided for @pplTheMostAtOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'the most at once'**
+  String get pplTheMostAtOnce;
+
+  /// No description provided for @pplTheseFacesAre.
+  ///
+  /// In en, this message translates to:
+  /// **'These faces are {name}'**
+  String pplTheseFacesAre(String name);
+
+  /// No description provided for @pplToIdentify.
+  ///
+  /// In en, this message translates to:
+  /// **'To identify'**
+  String get pplToIdentify;
+
+  /// No description provided for @pplTryAnotherName.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another name, or clear the filter.'**
+  String get pplTryAnotherName;
+
+  /// No description provided for @pplTryPartOfName.
+  ///
+  /// In en, this message translates to:
+  /// **'Try part of the name.'**
+  String get pplTryPartOfName;
+
+  /// No description provided for @pplTryingAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Trying again'**
+  String get pplTryingAgain;
+
+  /// No description provided for @pplUnknownPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown person'**
+  String get pplUnknownPerson;
+
+  /// No description provided for @pplUntitledMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled media'**
+  String get pplUntitledMedia;
+
+  /// No description provided for @pplUseAsPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as picture'**
+  String get pplUseAsPicture;
+
+  /// No description provided for @pplVideoCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 video} other{{count} videos}}'**
+  String pplVideoCount(int count);
+
+  /// No description provided for @pplViews.
+  ///
+  /// In en, this message translates to:
+  /// **'People views'**
+  String get pplViews;
+
+  /// No description provided for @pplWaitingToFindFaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to find faces…'**
+  String get pplWaitingToFindFaces;
+
+  /// No description provided for @pplWhatFacesToIdentify.
+  ///
+  /// In en, this message translates to:
+  /// **'the faces to identify'**
+  String get pplWhatFacesToIdentify;
+
+  /// No description provided for @pplWhatJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'the analysis jobs'**
+  String get pplWhatJobs;
+
+  /// No description provided for @pplWhatLookalikes.
+  ///
+  /// In en, this message translates to:
+  /// **'faces like theirs'**
+  String get pplWhatLookalikes;
+
+  /// No description provided for @pplWhatMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'the media'**
+  String get pplWhatMedia;
+
+  /// No description provided for @pplWhatPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'the people'**
+  String get pplWhatPeople;
+
+  /// No description provided for @pplWhatThisPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'this person'**
+  String get pplWhatThisPerson;
+
+  /// No description provided for @pplWhoIsThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is this?'**
+  String get pplWhoIsThis;
+
+  /// No description provided for @pplYesThisIsThem.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, this is them'**
+  String get pplYesThisIsThem;
+
+  /// No description provided for @tmlAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get tmlAll;
+
+  /// No description provided for @tmlAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get tmlAudio;
+
+  /// No description provided for @tmlBackToToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to today'**
+  String get tmlBackToToday;
+
+  /// No description provided for @tmlByDateAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'By date added'**
+  String get tmlByDateAdded;
+
+  /// No description provided for @tmlByDateAddedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Files are placed on the day they were added to the library.'**
+  String get tmlByDateAddedHint;
+
+  /// No description provided for @tmlDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get tmlDays;
+
+  /// No description provided for @tmlDaysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A heading for every day'**
+  String get tmlDaysHint;
+
+  /// No description provided for @tmlDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get tmlDocuments;
+
+  /// No description provided for @tmlFromMonthBack.
+  ///
+  /// In en, this message translates to:
+  /// **'From {month} back'**
+  String tmlFromMonthBack(String month);
+
+  /// No description provided for @tmlImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Images'**
+  String get tmlImages;
+
+  /// No description provided for @tmlInFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'In {folder}'**
+  String tmlInFolder(String folder);
+
+  /// No description provided for @tmlItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{num} items'**
+  String tmlItems(String num);
+
+  /// No description provided for @tmlJumpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to a date'**
+  String get tmlJumpToDate;
+
+  /// No description provided for @tmlMediaType.
+  ///
+  /// In en, this message translates to:
+  /// **'Media type'**
+  String get tmlMediaType;
+
+  /// No description provided for @tmlMonthItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} · {num} items'**
+  String tmlMonthItems(String month, String num);
+
+  /// No description provided for @tmlMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Months'**
+  String get tmlMonths;
+
+  /// No description provided for @tmlMonthsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A heading for every month'**
+  String get tmlMonthsHint;
+
+  /// No description provided for @tmlNewestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get tmlNewestFirst;
+
+  /// No description provided for @tmlNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get tmlNoDate;
+
+  /// No description provided for @tmlNothingBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was added in or before {month}.'**
+  String tmlNothingBefore(String month);
+
+  /// No description provided for @tmlNothingYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get tmlNothingYet;
+
+  /// No description provided for @tmlNothingYetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Files appear here on the day they are added to the library.'**
+  String get tmlNothingYetBody;
+
+  /// No description provided for @tmlOneItem.
+  ///
+  /// In en, this message translates to:
+  /// **'1 item'**
+  String get tmlOneItem;
+
+  /// No description provided for @tmlToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get tmlToday;
+
+  /// No description provided for @tmlVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get tmlVideo;
+
+  /// No description provided for @tmlWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'the timeline'**
+  String get tmlWhat;
+
+  /// No description provided for @tmlWholeLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the whole library'**
+  String get tmlWholeLibrary;
+
+  /// No description provided for @tmlYearItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{year} · {num} items'**
+  String tmlYearItems(String num, String year);
+
+  /// No description provided for @tmlYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get tmlYesterday;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
