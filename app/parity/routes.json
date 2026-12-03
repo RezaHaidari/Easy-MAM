@@ -60,6 +60,7 @@
     {
       "name": "connect-ai",
       "path": "/settings/preferences",
+      "viewports": ["1024x768", "1280x800", "1440x900"],
       "steps": [{ "click": { "role": "button", "name": "Connect AI", "exact": true } }, { "wait": 400 }]
     },
     {
