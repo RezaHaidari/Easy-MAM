@@ -203,7 +203,10 @@ class StrictnessControl extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(l.pplMatching, style: TextStyle(fontSize: MamType.xs, color: c.fgMuted)),
+        Text(
+          l.pplMatching,
+          style: TextStyle(fontSize: MamType.xs, color: c.fgMuted),
+        ),
         const SizedBox(width: 6),
         MamSegmented<FaceThreshold>(
           dense: true,
@@ -576,7 +579,9 @@ class _WhoIsThisState extends ConsumerState<WhoIsThis> {
       _setOpen(false);
       widget.onDone?.call(id, name);
     } on Object catch (e) {
-      if (mounted) showToast(context, l.pplCouldNotSaveName, description: faceError(e, l), variant: ToastVariant.destructive);
+      if (mounted) {
+        showToast(context, l.pplCouldNotSaveName, description: faceError(e, l), variant: ToastVariant.destructive);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -806,7 +811,9 @@ class FaceJobBanner extends StatelessWidget {
       final progress = j?.state == 'active' ? j!.progress : 0;
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: c.line)),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -821,7 +828,10 @@ class FaceJobBanner extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 6),
-            Semantics(label: l.pplFaceProgress, child: MamMeter(value: progress.toDouble(), max: 100)),
+            Semantics(
+              label: l.pplFaceProgress,
+              child: MamMeter(value: progress.toDouble(), max: 100),
+            ),
           ],
         ),
       );

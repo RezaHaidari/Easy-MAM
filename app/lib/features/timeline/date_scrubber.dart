@@ -55,7 +55,9 @@ class _DateScrubberState extends ConsumerState<DateScrubber> {
       _loadMonths();
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final ctx = _active.currentContext;
-        if (ctx != null && ctx.mounted) unawaited(Scrollable.ensureVisible(ctx, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd));
+        if (ctx != null && ctx.mounted) {
+          unawaited(Scrollable.ensureVisible(ctx, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd));
+        }
       });
     }
   }
@@ -77,7 +79,9 @@ class _DateScrubberState extends ConsumerState<DateScrubber> {
     final c = context.mam;
     final l = context.l10n;
     final width = MediaQuery.sizeOf(context).width >= 640 ? 80.0 : 64.0;
-    final border = BoxDecoration(border: BorderDirectional(start: BorderSide(color: c.line)));
+    final border = BoxDecoration(
+      border: BorderDirectional(start: BorderSide(color: c.line)),
+    );
     if (widget.yearsPending && widget.years == null) {
       return Container(
         width: 64,
@@ -250,12 +254,14 @@ class _MonthButtonState extends State<_MonthButton> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Container(
-                    width: widget.bar,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: on ? c.accent : (_hover ? c.fgMuted : c.lineStrong),
-                      borderRadius: BorderRadius.circular(999),
+                  Flexible(
+                    child: Container(
+                      width: widget.bar,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: on ? c.accent : (_hover ? c.fgMuted : c.lineStrong),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 6),

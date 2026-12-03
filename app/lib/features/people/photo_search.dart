@@ -156,7 +156,11 @@ class PhotoSearch extends Notifier<PhotoSearchState> {
       }
       if (run != _run) return;
       if (query.status != 'Completed') {
-        state = state.copyWith(stage: PhotoStage.failed, query: query, error: query.error ?? 'The photo could not be read.');
+        state = state.copyWith(
+          stage: PhotoStage.failed,
+          query: query,
+          error: query.error ?? 'The photo could not be read.',
+        );
         return;
       }
       state = state.copyWith(stage: PhotoStage.ready, query: query, chosen: [for (final f in query.faces) f.index]);

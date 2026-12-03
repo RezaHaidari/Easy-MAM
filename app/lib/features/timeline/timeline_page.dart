@@ -187,36 +187,43 @@ class _TimelinePageState extends ConsumerState<TimelinePage> {
         : items.length;
     final number = NumberFormat.decimalPattern(Localizations.localeOf(context).toLanguageTag());
 
-    final heading = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(LucideIcons.calendarClock, size: 16, color: c.accent),
-        const SizedBox(width: 6),
-        Text(
-          latest ? l.tmlNewestFirst : l.tmlFromMonthBack(_monthName(_start)),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: MamType.sm, fontWeight: FontWeight.w600, color: c.fg),
-        ),
-        if (!latest) ...[
+    final phone = MediaQuery.sizeOf(context).width < 768;
+    final heading = ConstrainedBox(
+      // The phone's bar is narrow: the heading's text gives way (the web truncates it).
+      constraints: BoxConstraints(maxWidth: phone ? 200 : double.infinity),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(LucideIcons.calendarClock, size: 16, color: c.accent),
           const SizedBox(width: 6),
-          MamButton(
-            label: l.tmlBackToToday,
-            size: MamButtonSize.xs,
-            variant: MamButtonVariant.ghost,
-            onPressed: () => _go(clearFrom: true),
+          Flexible(
+            child: Text(
+              latest ? l.tmlNewestFirst : l.tmlFromMonthBack(_monthName(_start)),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: MamType.sm, fontWeight: FontWeight.w600, color: c.fg),
+            ),
+          ),
+          if (!latest) ...[
+            const SizedBox(width: 6),
+            MamButton(
+              label: l.tmlBackToToday,
+              size: MamButtonSize.xs,
+              variant: MamButtonVariant.ghost,
+              onPressed: () => _go(clearFrom: true),
+            ),
+          ],
+          const SizedBox(width: 6),
+          MamSegmented<Grouping>(
+            selected: by,
+            onChanged: (v) => unawaited(ref.setPagePref('timeline.group', v.name)),
+            segments: [
+              MamSegment(value: Grouping.day, label: l.tmlDays, tooltip: l.tmlDaysHint),
+              MamSegment(value: Grouping.month, label: l.tmlMonths, tooltip: l.tmlMonthsHint),
+            ],
           ),
         ],
-        const SizedBox(width: 6),
-        MamSegmented<Grouping>(
-          selected: by,
-          onChanged: (v) => unawaited(ref.setPagePref('timeline.group', v.name)),
-          segments: [
-            MamSegment(value: Grouping.day, label: l.tmlDays, tooltip: l.tmlDaysHint),
-            MamSegment(value: Grouping.month, label: l.tmlMonths, tooltip: l.tmlMonthsHint),
-          ],
-        ),
-      ],
+      ),
     );
 
     List<ViewSection> group(List<CloudAsset> list) => [
@@ -243,7 +250,9 @@ class _TimelinePageState extends ConsumerState<TimelinePage> {
         Container(
           constraints: const BoxConstraints(minHeight: 44),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: c.line)),
+          ),
           child: Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 12,
@@ -261,7 +270,10 @@ class _TimelinePageState extends ConsumerState<TimelinePage> {
                   children: [
                     Icon(LucideIcons.info, size: 14, color: c.fgFaint),
                     const SizedBox(width: 4),
-                    Text(l.tmlByDateAdded, style: TextStyle(fontSize: MamType.xs, color: c.fgFaint)),
+                    Text(
+                      l.tmlByDateAdded,
+                      style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+                    ),
                   ],
                 ),
               ),
@@ -275,7 +287,10 @@ class _TimelinePageState extends ConsumerState<TimelinePage> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(l.tmlInFolder(_folderName ?? '…'), style: TextStyle(fontSize: MamType.xs, color: c.fg)),
+                      Text(
+                        l.tmlInFolder(_folderName ?? '…'),
+                        style: TextStyle(fontSize: MamType.xs, color: c.fg),
+                      ),
                       const SizedBox(width: 4),
                       Semantics(
                         button: true,
@@ -297,7 +312,9 @@ class _TimelinePageState extends ConsumerState<TimelinePage> {
         Container(
           height: 40,
           padding: EdgeInsets.symmetric(horizontal: wide ? 16 : 12),
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: c.line)),
+          ),
           alignment: Alignment.bottomLeft,
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -308,7 +325,11 @@ class _TimelinePageState extends ConsumerState<TimelinePage> {
                 children: [
                   for (final (i, (id, _)) in _tabs.indexed) ...[
                     if (i > 0) const SizedBox(width: 4),
-                    _TypeTab(label: _tabLabel(id, l), active: _tab == id, onTap: () => _go(type: id)),
+                    _TypeTab(
+                      label: _tabLabel(id, l),
+                      active: _tab == id,
+                      onTap: () => _go(type: id),
+                    ),
                   ],
                 ],
               ),

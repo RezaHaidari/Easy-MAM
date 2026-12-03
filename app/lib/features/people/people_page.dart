@@ -126,8 +126,7 @@ class _DirectoryState extends ConsumerState<_Directory> {
   late final _unassigned = Fetch<Paged<FaceCard>>(_loadBadge)..addListener(_changed);
   bool _dropping = false;
 
-  Future<Paged<FaceCard>> _loadBadge() =>
-      ref.read(cloudApiProvider).listFaces(FaceFilter.unassigned(), limit: 30);
+  Future<Paged<FaceCard>> _loadBadge() => ref.read(cloudApiProvider).listFaces(FaceFilter.unassigned(), limit: 30);
 
   void _changed() {
     if (mounted) setState(() {});
@@ -192,7 +191,10 @@ class _DirectoryState extends ConsumerState<_Directory> {
                   ],
                 ),
                 const SizedBox(height: 2),
-                Text(l.pplIntro, style: TextStyle(fontSize: MamType.sm, color: c.fgMuted, height: 1.35)),
+                Text(
+                  l.pplIntro,
+                  style: TextStyle(fontSize: MamType.sm, color: c.fgMuted, height: 1.35),
+                ),
               ],
             ),
           ),
@@ -219,7 +221,9 @@ class _DirectoryState extends ConsumerState<_Directory> {
           ],
         ),
         Container(
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: c.line)),
+          ),
           child: Semantics(
             label: l.pplViews,
             child: SingleChildScrollView(
@@ -300,7 +304,13 @@ class _DirectoryState extends ConsumerState<_Directory> {
 }
 
 class _TabLink extends StatefulWidget {
-  const _TabLink({required this.label, required this.icon, required this.badge, required this.active, required this.onTap});
+  const _TabLink({
+    required this.label,
+    required this.icon,
+    required this.badge,
+    required this.active,
+    required this.onTap,
+  });
 
   final String label;
   final Widget icon;
@@ -500,7 +510,9 @@ class _PeopleGridState extends ConsumerState<_PeopleGrid> {
     try {
       await FaceActions(ref).rename(p.id, value);
     } on Object catch (e) {
-      if (mounted) showToast(context, l.pplCouldNotSaveName, description: faceError(e, l), variant: ToastVariant.destructive);
+      if (mounted) {
+        showToast(context, l.pplCouldNotSaveName, description: faceError(e, l), variant: ToastVariant.destructive);
+      }
     }
   }
 
@@ -509,7 +521,11 @@ class _PeopleGridState extends ConsumerState<_PeopleGrid> {
     return [
       MamMenuItem(label: p.name != null ? l.pplRename : l.pplName, icon: LucideIcons.pencil, onSelect: () => _name(p)),
       MamMenuItem(label: l.pplSamePersonAs, icon: LucideIcons.gitMerge, onSelect: () => _merge(p)),
-      MamMenuItem(label: l.pplFindInArchive, icon: LucideIcons.search, onSelect: () => context.go('/search?face=${p.id}')),
+      MamMenuItem(
+        label: l.pplFindInArchive,
+        icon: LucideIcons.search,
+        onSelect: () => context.go('/search?face=${p.id}'),
+      ),
     ];
   }
 
@@ -579,10 +595,7 @@ class _PeopleGridState extends ConsumerState<_PeopleGrid> {
           const SizedBox(height: 12),
           content,
           const SizedBox(height: 12),
-          SizedBox(
-            height: 20,
-            child: p.fetchingNext ? const Center(child: MamSpinner(size: 16)) : null,
-          ),
+          SizedBox(height: 20, child: p.fetchingNext ? const Center(child: MamSpinner(size: 16)) : null),
         ],
       ),
     );
@@ -723,9 +736,7 @@ class _ToIdentifyState extends ConsumerState<_ToIdentify> {
     final like = _like;
     if (like == null) return;
     final threshold = _strictness.value;
-    unawaited(
-      _similar.run(fetch: () => ref.read(cloudApiProvider).similarFaces(like.id, threshold), clear: true),
-    );
+    unawaited(_similar.run(fetch: () => ref.read(cloudApiProvider).similarFaces(like.id, threshold), clear: true));
   }
 
   @override
@@ -795,7 +806,10 @@ class _ToIdentifyState extends ConsumerState<_ToIdentify> {
             variant: MamButtonVariant.ghost,
             onPressed: _reset,
           ),
-          Text(l.pplFacesLikeThis, style: TextStyle(fontSize: MamType.sm, color: c.fgMuted)),
+          Text(
+            l.pplFacesLikeThis,
+            style: TextStyle(fontSize: MamType.sm, color: c.fgMuted),
+          ),
           StrictnessControl(
             value: _strictness,
             onChanged: (v) {
@@ -818,7 +832,11 @@ class _ToIdentifyState extends ConsumerState<_ToIdentify> {
             ),
           ),
           if (pool.fetching) const MamSpinner(size: 14),
-          if (wide) Text(l.pplPickThenSay, style: TextStyle(fontSize: MamType.xs, color: c.fgFaint)),
+          if (wide)
+            Text(
+              l.pplPickThenSay,
+              style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+            ),
         ],
       ],
     );
@@ -896,12 +914,7 @@ class _ToIdentifyState extends ConsumerState<_ToIdentify> {
           children: [
             for (final (i, g) in _groups(faces).indexed) ...[
               if (i > 0) const SizedBox(height: 16),
-              _IdentifyGroup(
-                group: g,
-                picked: _picked,
-                onPicked: (v) => setState(() => _picked = v),
-                onOpen: _open,
-              ),
+              _IdentifyGroup(group: g, picked: _picked, onPicked: (v) => setState(() => _picked = v), onOpen: _open),
             ],
           ],
         ),
@@ -915,13 +928,25 @@ class _ToIdentifyState extends ConsumerState<_ToIdentify> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: toolbar),
-              const SizedBox(width: 8),
-              paging,
-            ],
+          LayoutBuilder(
+            // One row; on a narrow window the paging wraps under the filter (the web's flex-wrap).
+            builder: (context, box) => box.maxWidth >= 720
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: toolbar),
+                      const SizedBox(width: 8),
+                      paging,
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      toolbar,
+                      const SizedBox(height: 8),
+                      Align(alignment: AlignmentDirectional.centerEnd, child: paging),
+                    ],
+                  ),
           ),
           if (candidates.isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -937,7 +962,10 @@ class _ToIdentifyState extends ConsumerState<_ToIdentify> {
                 runSpacing: 8,
                 children: [
                   Icon(LucideIcons.userCheck, size: 16, color: c.accent),
-                  Text(l.pplLooksLike, style: TextStyle(fontSize: MamType.xs, color: c.fg)),
+                  Text(
+                    l.pplLooksLike,
+                    style: TextStyle(fontSize: MamType.xs, color: c.fg),
+                  ),
                   for (final p in candidates)
                     _LooksLike(candidate: p, faceIds: _picked.isNotEmpty ? _picked : [like!.id], onDone: _reset),
                 ],
@@ -963,7 +991,10 @@ class _ToIdentifyState extends ConsumerState<_ToIdentify> {
               children: [
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Text(l.pplSelected(_picked.length), style: MamType.mono(size: MamType.xs, color: c.fgMuted)),
+                  child: Text(
+                    l.pplSelected(_picked.length),
+                    style: MamType.mono(size: MamType.xs, color: c.fgMuted),
+                  ),
                 ),
                 LayoutBuilder(
                   builder: (context, box) => SizedBox(
@@ -1046,7 +1077,9 @@ class _IdentifyGroup extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.only(bottom: 6),
-            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: c.line)),
+            ),
             child: Row(
               children: [
                 Icon(LucideIcons.film, size: 14, color: c.fgFaint),
@@ -1060,7 +1093,10 @@ class _IdentifyGroup extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(l.pplFaceCount(g.faces.length), style: TextStyle(fontSize: MamType.xs, color: c.fgFaint)),
+                Text(
+                  l.pplFaceCount(g.faces.length),
+                  style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+                ),
                 if (g.sameName) ...[
                   const SizedBox(width: 8),
                   Tooltip(
@@ -1078,9 +1114,7 @@ class _IdentifyGroup extends StatelessWidget {
                   size: MamButtonSize.xs,
                   variant: MamButtonVariant.ghost,
                   onPressed: () => onPicked(
-                    all
-                        ? picked.where((id) => !ids.contains(id)).toList()
-                        : {...picked, ...ids}.take(200).toList(),
+                    all ? picked.where((id) => !ids.contains(id)).toList() : {...picked, ...ids}.take(200).toList(),
                   ),
                 ),
               ],
@@ -1162,7 +1196,9 @@ class _LooksLikeState extends ConsumerState<_LooksLike> {
       showToast(context, l.pplAddedTo(p.name ?? l.pplUnknownPerson), variant: ToastVariant.success);
       widget.onDone();
     } on Object catch (e) {
-      if (mounted) showToast(context, l.pplCouldNotSaveName, description: faceError(e, l), variant: ToastVariant.destructive);
+      if (mounted) {
+        showToast(context, l.pplCouldNotSaveName, description: faceError(e, l), variant: ToastVariant.destructive);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -1197,9 +1233,15 @@ class _LooksLikeState extends ConsumerState<_LooksLike> {
               children: [
                 PersonAvatar(id: p.id, name: p.name, thumbnailFaceId: p.thumbnailFaceId, labelled: true, size: 22),
                 const SizedBox(width: 6),
-                Text(name, style: TextStyle(fontSize: MamType.xs, fontWeight: FontWeight.w500, color: c.fg)),
+                Text(
+                  name,
+                  style: TextStyle(fontSize: MamType.xs, fontWeight: FontWeight.w500, color: c.fg),
+                ),
                 if (label != null)
-                  Text(' · $label', style: TextStyle(fontSize: MamType.xs, color: c.fgFaint)),
+                  Text(
+                    ' · $label',
+                    style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+                  ),
               ],
             ),
           ),
@@ -1253,9 +1295,8 @@ class _AnalyseMediaState extends ConsumerState<_AnalyseMedia> {
     });
     _loadFiles();
   });
-  late final _files = Fetch<Paged<FaceFile>>(
-    () => ref.read(cloudApiProvider).listFaceFiles(q: _query, offset: _offset),
-  )..addListener(_changed);
+  late final _files = Fetch<Paged<FaceFile>>(() => ref.read(cloudApiProvider).listFaceFiles(q: _query, offset: _offset))
+    ..addListener(_changed);
   late final _jobs = Fetch<Paged<FaceJob>>(() => ref.read(cloudApiProvider).listFaceJobs())..addListener(_changed);
 
   void _changed() {
@@ -1307,7 +1348,10 @@ class _AnalyseMediaState extends ConsumerState<_AnalyseMedia> {
       final ids = <int>[];
       for (var o = 0; o < total && ids.length < _maxFiles; o += 100) {
         final page = await ref.read(cloudApiProvider).listFaceFiles(q: _query, offset: o, limit: 100);
-        ids.addAll([for (final f in page.items) if (f.startable) f.fileId]);
+        ids.addAll([
+          for (final f in page.items)
+            if (f.startable) f.fileId,
+        ]);
         if (page.items.length < 100) break;
       }
       if (!mounted) return;
@@ -1316,7 +1360,9 @@ class _AnalyseMediaState extends ConsumerState<_AnalyseMedia> {
         showToast(context, l.pplFirstSelected(_maxFiles), description: l.pplAnalyseThenRest);
       }
     } on Object catch (e) {
-      if (mounted) showToast(context, l.pplCouldNotSelect, description: faceError(e, l), variant: ToastVariant.destructive);
+      if (mounted) {
+        showToast(context, l.pplCouldNotSelect, description: faceError(e, l), variant: ToastVariant.destructive);
+      }
     } finally {
       if (mounted) setState(() => _selectingAll = false);
     }
@@ -1335,7 +1381,9 @@ class _AnalyseMediaState extends ConsumerState<_AnalyseMedia> {
     } on Object catch (e) {
       // All or nothing: one unsuitable file fails the request, so show the list as it is now.
       _loadFiles();
-      if (mounted) showToast(context, l.pplNothingStarted, description: faceError(e, l), variant: ToastVariant.destructive);
+      if (mounted) {
+        showToast(context, l.pplNothingStarted, description: faceError(e, l), variant: ToastVariant.destructive);
+      }
     } finally {
       if (mounted) setState(() => _starting = false);
     }
@@ -1347,7 +1395,9 @@ class _AnalyseMediaState extends ConsumerState<_AnalyseMedia> {
       await FaceActions(ref).retry(jobId);
       if (mounted) showToast(context, l.pplTryingAgain, variant: ToastVariant.success);
     } on Object catch (e) {
-      if (mounted) showToast(context, l.pplCouldNotRetry, description: faceError(e, l), variant: ToastVariant.destructive);
+      if (mounted) {
+        showToast(context, l.pplCouldNotRetry, description: faceError(e, l), variant: ToastVariant.destructive);
+      }
     }
   }
 
@@ -1431,7 +1481,11 @@ class _AnalyseMediaState extends ConsumerState<_AnalyseMedia> {
       list = _pane(MamEmpty(title: _q.text.isNotEmpty ? l.pplNoMediaMatches(_q.text) : l.pplNoMediaToAnalyse));
     } else {
       list = Container(
-        decoration: BoxDecoration(color: c.surface1, border: Border.all(color: c.line), borderRadius: radius),
+        decoration: BoxDecoration(
+          color: c.surface1,
+          border: Border.all(color: c.line),
+          borderRadius: radius,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -1468,7 +1522,10 @@ class _AnalyseMediaState extends ConsumerState<_AnalyseMedia> {
                           const SizedBox(width: 12),
                           SizedBox(
                             width: 64,
-                            child: Text(f.type, style: TextStyle(fontSize: MamType.xs, color: c.fgFaint)),
+                            child: Text(
+                              f.type,
+                              style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+                            ),
                           ),
                           const SizedBox(width: 12),
                           ToneBadge(
@@ -1485,7 +1542,9 @@ class _AnalyseMediaState extends ConsumerState<_AnalyseMedia> {
             if (total > 30)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: c.line)),
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
@@ -1540,7 +1599,11 @@ class _AnalyseMediaState extends ConsumerState<_AnalyseMedia> {
     } else {
       final wide = MediaQuery.sizeOf(context).width >= 640;
       recent = Container(
-        decoration: BoxDecoration(color: c.surface1, border: Border.all(color: c.line), borderRadius: radius),
+        decoration: BoxDecoration(
+          color: c.surface1,
+          border: Border.all(color: c.line),
+          borderRadius: radius,
+        ),
         child: Semantics(
           label: l.pplRecentAnalysis,
           container: true,
@@ -1550,7 +1613,9 @@ class _AnalyseMediaState extends ConsumerState<_AnalyseMedia> {
                 Container(
                   constraints: BoxConstraints(minHeight: usesDesktopSizes ? 40 : 48),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: c.line))),
+                  decoration: BoxDecoration(
+                    border: i == 0 ? null : Border(top: BorderSide(color: c.line)),
+                  ),
                   child: Row(
                     children: [
                       Expanded(
@@ -1582,7 +1647,11 @@ class _AnalyseMediaState extends ConsumerState<_AnalyseMedia> {
                         ),
                       ],
                       const SizedBox(width: 12),
-                      ToneBadge(_stateLabel(j.state, l), tone: _stateTone(j.state), dot: j.state == FaceJobState.running),
+                      ToneBadge(
+                        _stateLabel(j.state, l),
+                        tone: _stateTone(j.state),
+                        dot: j.state == FaceJobState.running,
+                      ),
                       if (j.state == FaceJobState.failed) ...[
                         const SizedBox(width: 12),
                         MamButton(
@@ -1710,15 +1779,11 @@ class _PersonViewState extends ConsumerState<PersonView> {
     try {
       await FaceActions(ref).review(action == FaceReview.thumbnail ? _picked.take(1).toList() : _picked, action);
       if (!mounted) return;
-      showToast(
-        context,
-        switch (action) {
-          FaceReview.confirm => l.pplConfirmed,
-          FaceReview.reject => l.pplRemovedFrom(personLabel(card.name, l)),
-          FaceReview.thumbnail => l.pplPictureChanged,
-        },
-        variant: ToastVariant.success,
-      );
+      showToast(context, switch (action) {
+        FaceReview.confirm => l.pplConfirmed,
+        FaceReview.reject => l.pplRemovedFrom(personLabel(card.name, l)),
+        FaceReview.thumbnail => l.pplPictureChanged,
+      }, variant: ToastVariant.success);
       setState(() => _picked = []);
     } on Object catch (e) {
       _fail(l.pplCouldNotSave, e);
@@ -1792,7 +1857,10 @@ class _PersonViewState extends ConsumerState<PersonView> {
         final c = b.$2.length.compareTo(a.$2.length);
         return c != 0 ? c : a.$1.compareTo(b.$1);
       });
-    final fresh = [for (final f in _lookalikes.data ?? const <FaceCard>[]) if (f.personId != widget.id) f];
+    final fresh = [
+      for (final f in _lookalikes.data ?? const <FaceCard>[])
+        if (f.personId != widget.id) f,
+    ];
 
     final header = Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -1915,7 +1983,8 @@ class _PersonViewState extends ConsumerState<PersonView> {
                     runSpacing: 4,
                     children: [
                       for (final f in list.take(8))
-                        if (faceAssetHref(f.assetId, f.start) != null) _TimecodeChip(face: f, onTap: () => _openFace(f)),
+                        if (faceAssetHref(f.assetId, f.start) != null)
+                          _TimecodeChip(face: f, onTap: () => _openFace(f)),
                     ],
                   ),
                 ],
@@ -1933,8 +2002,17 @@ class _PersonViewState extends ConsumerState<PersonView> {
         ),
         LayoutBuilder(
           builder: (context, box) => box.maxWidth >= 720
-              ? Row(children: [Expanded(child: header), const SizedBox(width: 16), buttons])
-              : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [header, const SizedBox(height: 16), buttons]),
+              ? Row(
+                  children: [
+                    Expanded(child: header),
+                    const SizedBox(width: 16),
+                    buttons,
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [header, const SizedBox(height: 16), buttons],
+                ),
         ),
         Semantics(
           label: l.pplAppearances,
@@ -1953,7 +2031,10 @@ class _PersonViewState extends ConsumerState<PersonView> {
                         spacing: 6,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Text(l.pplSelected(_picked.length), style: MamType.mono(size: MamType.xs, color: c.fgMuted)),
+                          Text(
+                            l.pplSelected(_picked.length),
+                            style: MamType.mono(size: MamType.xs, color: c.fgMuted),
+                          ),
                           MamButton(
                             label: l.pplYesThisIsThem,
                             icon: LucideIcons.userCheck,
@@ -2040,7 +2121,10 @@ class _PersonViewState extends ConsumerState<PersonView> {
                 else if (_lookalikes.pending)
                   _pane(const MamLoading())
                 else if (fresh.isNotEmpty) ...[
-                  Text(l.pplPickTheOnes, style: TextStyle(fontSize: MamType.xs, color: c.fgMuted)),
+                  Text(
+                    l.pplPickTheOnes,
+                    style: TextStyle(fontSize: MamType.xs, color: c.fgMuted),
+                  ),
                   const SizedBox(height: 12),
                   FaceGrid(
                     faces: fresh,
@@ -2107,7 +2191,10 @@ class _TimecodeChipState extends State<_TimecodeChip> {
               borderRadius: BorderRadius.circular(6),
               border: _hover ? Border.all(color: c.accent) : null,
             ),
-            child: Text(faceTimecode(widget.face.start), style: MamType.mono(size: MamType.xs2, color: c.hitFg)),
+            child: Text(
+              faceTimecode(widget.face.start),
+              style: MamType.mono(size: MamType.xs2, color: c.hitFg),
+            ),
           ),
         ),
       ),
@@ -2219,7 +2306,9 @@ class _MergeDialogState extends ConsumerState<MergeDialog> {
       );
       Navigator.of(context).pop(target.id);
     } on Object catch (e) {
-      if (mounted) showToast(context, l.pplCouldNotJoin, description: faceError(e, l), variant: ToastVariant.destructive);
+      if (mounted) {
+        showToast(context, l.pplCouldNotJoin, description: faceError(e, l), variant: ToastVariant.destructive);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -2229,7 +2318,10 @@ class _MergeDialogState extends ConsumerState<MergeDialog> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.mam;
-    final list = [for (final p in _persons.items) if (p.id != widget.person.id) p].take(30).toList();
+    final list = [
+      for (final p in _persons.items)
+        if (p.id != widget.person.id) p,
+    ].take(30).toList();
     return MamDialog(
       title: l.pplSamePersonAs,
       icon: LucideIcons.gitMerge,
@@ -2335,10 +2427,7 @@ class _MergeRowState extends State<_MergeRow> {
                 ),
                 Text(
                   l.pplMediaCount(p.media),
-                  style: TextStyle(
-                    fontSize: MamType.xs,
-                    color: on ? Colors.white.withValues(alpha: 0.8) : c.fgFaint,
-                  ),
+                  style: TextStyle(fontSize: MamType.xs, color: on ? Colors.white.withValues(alpha: 0.8) : c.fgFaint),
                 ),
               ],
             ),

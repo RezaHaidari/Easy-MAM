@@ -6,11 +6,7 @@ import 'package:flutter/widgets.dart';
 /// 24-unit grid (ISC license, see assets/fonts/Lucide-LICENSE.txt).
 enum ToolGlyph {
   userRoundSearch(['circle 10 8 5', 'M2 21a8 8 0 0 1 10.434-7.62', 'circle 18 18 3', 'm22 22-1.9-1.9']),
-  usersRound([
-    'M18 21a8 8 0 0 0-16 0',
-    'circle 10 8 5',
-    'M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3',
-  ]),
+  usersRound(['M18 21a8 8 0 0 0-16 0', 'circle 10 8 5', 'M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3']),
   userRound(['circle 12 8 5', 'M20 21a8 8 0 0 0-16 0']);
 
   const ToolGlyph(this.parts);
