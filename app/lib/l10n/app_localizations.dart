@@ -21157,6 +21157,1314 @@ abstract class AppLocalizations {
   /// **'Could not summarize'**
   String get transcriptSummarizeFailed;
 
+  /// No description provided for @browseShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcuts'**
+  String get browseShortcuts;
+
+  /// No description provided for @browseBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarks'**
+  String get browseBookmarks;
+
+  /// No description provided for @browseToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get browseToday;
+
+  /// No description provided for @browseWhatsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get browseWhatsNew;
+
+  /// No description provided for @browseWhatsNewInFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new in folders you follow'**
+  String get browseWhatsNewInFolders;
+
+  /// No description provided for @browseNNew.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} new'**
+  String browseNNew(Object n);
+
+  /// No description provided for @browseNewSinceYouLastLooked.
+  ///
+  /// In en, this message translates to:
+  /// **'New since you last looked'**
+  String get browseNewSinceYouLastLooked;
+
+  /// No description provided for @browseNAssetsInAll.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} assets in all'**
+  String browseNAssetsInAll(Object n);
+
+  /// No description provided for @browseThisFolderAndItsSubfolders.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder and its subfolders'**
+  String get browseThisFolderAndItsSubfolders;
+
+  /// No description provided for @browseTheWholeLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole library'**
+  String get browseTheWholeLibrary;
+
+  /// No description provided for @browseUpdatedWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {when}'**
+  String browseUpdatedWhen(Object when);
+
+  /// No description provided for @browseNBookmarked.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” bookmarked'**
+  String browseNBookmarked(Object name);
+
+  /// No description provided for @browseItShowsOnTheStartPage.
+  ///
+  /// In en, this message translates to:
+  /// **'It shows on the start page.'**
+  String get browseItShowsOnTheStartPage;
+
+  /// No description provided for @browseBookmarkOnNRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark on “{name}” removed'**
+  String browseBookmarkOnNRemoved(Object name);
+
+  /// No description provided for @browseNoLongerFollowingN.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer following “{name}”'**
+  String browseNoLongerFollowingN(Object name);
+
+  /// No description provided for @browseFollowingN.
+  ///
+  /// In en, this message translates to:
+  /// **'Following “{name}”'**
+  String browseFollowingN(Object name);
+
+  /// No description provided for @browseNewFilesInItWillShow.
+  ///
+  /// In en, this message translates to:
+  /// **'New files in it will show under the bell and on the start page.'**
+  String get browseNewFilesInItWillShow;
+
+  /// No description provided for @browseExportAsCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as CSV'**
+  String get browseExportAsCsv;
+
+  /// No description provided for @browseRemoveBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove bookmark'**
+  String get browseRemoveBookmark;
+
+  /// No description provided for @browseBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark'**
+  String get browseBookmark;
+
+  /// No description provided for @browseUnfollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfollow'**
+  String get browseUnfollow;
+
+  /// No description provided for @browseFollowNewFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow new files'**
+  String get browseFollowNewFiles;
+
+  /// No description provided for @browseTranscodeFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcode folder'**
+  String get browseTranscodeFolder;
+
+  /// No description provided for @browseOneTranscodeJobQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'1 transcode job queued'**
+  String get browseOneTranscodeJobQueued;
+
+  /// No description provided for @browseNTranscodeJobsQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} transcode jobs queued'**
+  String browseNTranscodeJobsQueued(int n);
+
+  /// No description provided for @browseFilesInNAreTranscoded.
+  ///
+  /// In en, this message translates to:
+  /// **'Files in “{folder}” are transcoded when a process server is free.'**
+  String browseFilesInNAreTranscoded(Object folder);
+
+  /// No description provided for @browseNothingToTranscode.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to transcode'**
+  String get browseNothingToTranscode;
+
+  /// No description provided for @browseNoFileInNNeedsTranscoding.
+  ///
+  /// In en, this message translates to:
+  /// **'No file in “{folder}” needs transcoding.'**
+  String browseNoFileInNNeedsTranscoding(Object folder);
+
+  /// No description provided for @browseCheckingTheFoldersTranscodeSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the folder\'s transcode settings…'**
+  String get browseCheckingTheFoldersTranscodeSettings;
+
+  /// No description provided for @browseTheFoldersProcessingOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'the folder\'s processing options'**
+  String get browseTheFoldersProcessingOptions;
+
+  /// No description provided for @browseThisFolderHasNoTranscodePreset.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder has no transcode preset'**
+  String get browseThisFolderHasNoTranscodePreset;
+
+  /// No description provided for @browseChooseOneInTheFoldersFileProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one in the folder\'s File processing settings, then transcode again.'**
+  String get browseChooseOneInTheFoldersFileProcessing;
+
+  /// No description provided for @browseTranscodeSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcode settings'**
+  String get browseTranscodeSettings;
+
+  /// No description provided for @browsePreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset'**
+  String get browsePreset;
+
+  /// No description provided for @browseLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get browseLoading;
+
+  /// No description provided for @browsePresetN.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset #{id}'**
+  String browsePresetN(int id);
+
+  /// No description provided for @browsePriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get browsePriority;
+
+  /// No description provided for @browsePriorityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get browsePriorityHigh;
+
+  /// No description provided for @browsePriorityNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get browsePriorityNormal;
+
+  /// No description provided for @browsePriorityLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get browsePriorityLow;
+
+  /// No description provided for @browsePriorityManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get browsePriorityManual;
+
+  /// No description provided for @browseQueueATranscodeJobForEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue a transcode job for every file in “{folder}”, with the folder\'s preset.'**
+  String browseQueueATranscodeJobForEvery(Object folder);
+
+  /// No description provided for @browseChooseAPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a preset'**
+  String get browseChooseAPreset;
+
+  /// No description provided for @browseQueuing.
+  ///
+  /// In en, this message translates to:
+  /// **'Queuing…'**
+  String get browseQueuing;
+
+  /// No description provided for @browseTranscode.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcode'**
+  String get browseTranscode;
+
+  /// No description provided for @browseCouldNotReadTheFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the folder'**
+  String get browseCouldNotReadTheFolder;
+
+  /// No description provided for @browseRatedNOf5.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated {n} of 5'**
+  String browseRatedNOf5(int n);
+
+  /// No description provided for @browseBookmarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarked'**
+  String get browseBookmarked;
+
+  /// No description provided for @browseColourLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{colour} label'**
+  String browseColourLabel(Object colour);
+
+  /// No description provided for @browseRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate'**
+  String get browseRate;
+
+  /// No description provided for @browseMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get browseMore;
+
+  /// No description provided for @browseEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get browseEdit;
+
+  /// No description provided for @browseEditHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags, metadata, rating or names of the selection'**
+  String get browseEditHint;
+
+  /// No description provided for @browseSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Selection'**
+  String get browseSelection;
+
+  /// No description provided for @browseResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get browseResults;
+
+  /// No description provided for @browseContactSheetOfTheseN.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact sheet of these {n}'**
+  String browseContactSheetOfTheseN(int n);
+
+  /// No description provided for @browseExportTheseNAsCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export these {n} as CSV'**
+  String browseExportTheseNAsCsv(int n);
+
+  /// No description provided for @browseGroupByMediaType.
+  ///
+  /// In en, this message translates to:
+  /// **'Group by media type'**
+  String get browseGroupByMediaType;
+
+  /// No description provided for @browseStopGroupingByMediaType.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop grouping by media type'**
+  String get browseStopGroupingByMediaType;
+
+  /// No description provided for @browseNoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'No label'**
+  String get browseNoLabel;
+
+  /// No description provided for @browseClearRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear rating'**
+  String get browseClearRating;
+
+  /// No description provided for @browseRateKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'1–5: rate, 0: clear'**
+  String get browseRateKeys;
+
+  /// No description provided for @browseUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed'**
+  String get browseUploadFailed;
+
+  /// No description provided for @browsePaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get browsePaused;
+
+  /// No description provided for @browseWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting…'**
+  String get browseWaiting;
+
+  /// No description provided for @browsePause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get browsePause;
+
+  /// No description provided for @browseResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get browseResume;
+
+  /// No description provided for @browseRemoveFromTheList.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from the list'**
+  String get browseRemoveFromTheList;
+
+  /// No description provided for @browseUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading…'**
+  String get browseUploading;
+
+  /// No description provided for @browseUploadingLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading · {left} left'**
+  String browseUploadingLeft(Object left);
+
+  /// No description provided for @browseRemovedFromBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from bookmarks'**
+  String get browseRemovedFromBookmarks;
+
+  /// No description provided for @browseNAssetsBookmarked.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} assets bookmarked'**
+  String browseNAssetsBookmarked(int n);
+
+  /// No description provided for @browseCouldNotRemoveTheBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove the bookmark'**
+  String get browseCouldNotRemoveTheBookmark;
+
+  /// No description provided for @browseCouldNotBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not bookmark'**
+  String get browseCouldNotBookmark;
+
+  /// No description provided for @browseNOfTotalWereNotChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {total} were not changed.'**
+  String browseNOfTotalWereNotChanged(int n, int total);
+
+  /// No description provided for @searchHideTheFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the filters'**
+  String get searchHideTheFilters;
+
+  /// No description provided for @searchFiltersTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters: narrow by date, duration, people, tags and more'**
+  String get searchFiltersTooltip;
+
+  /// No description provided for @searchActiveFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Active filters'**
+  String get searchActiveFilters;
+
+  /// No description provided for @searchNMoreFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} more filters'**
+  String searchNMoreFilters(int n);
+
+  /// No description provided for @bulkEditNAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {n} assets'**
+  String bulkEditNAssets(int n);
+
+  /// No description provided for @bulkRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get bulkRating;
+
+  /// No description provided for @bulkAddTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Add tags'**
+  String get bulkAddTags;
+
+  /// No description provided for @bulkSeparatedByCommas.
+  ///
+  /// In en, this message translates to:
+  /// **'Separated by commas'**
+  String get bulkSeparatedByCommas;
+
+  /// No description provided for @bulkAddTagsPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. flood, aerial'**
+  String get bulkAddTagsPlaceholder;
+
+  /// No description provided for @bulkTagsToAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags to add'**
+  String get bulkTagsToAdd;
+
+  /// No description provided for @bulkRemoveTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove tags'**
+  String get bulkRemoveTags;
+
+  /// No description provided for @bulkSeparatedAnyCase.
+  ///
+  /// In en, this message translates to:
+  /// **'Separated by commas; any case'**
+  String get bulkSeparatedAnyCase;
+
+  /// No description provided for @bulkRemoveTagsPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. draft'**
+  String get bulkRemoveTagsPlaceholder;
+
+  /// No description provided for @bulkTagsToRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags to remove'**
+  String get bulkTagsToRemove;
+
+  /// No description provided for @bulkAddsTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds {tags}'**
+  String bulkAddsTags(String tags);
+
+  /// No description provided for @bulkRemovesTags.
+  ///
+  /// In en, this message translates to:
+  /// **'removes {tags}'**
+  String bulkRemovesTags(String tags);
+
+  /// No description provided for @bulkAnd.
+  ///
+  /// In en, this message translates to:
+  /// **' and '**
+  String get bulkAnd;
+
+  /// No description provided for @bulkOnNAssetsMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'on {n} assets. Assets that already match are left as they are.'**
+  String bulkOnNAssetsMatch(int n);
+
+  /// No description provided for @bulkUpdateNAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'Update {n} assets'**
+  String bulkUpdateNAssets(int n);
+
+  /// No description provided for @bulkChooseField.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a field'**
+  String get bulkChooseField;
+
+  /// No description provided for @bulkChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get bulkChange;
+
+  /// No description provided for @bulkSetTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Set to'**
+  String get bulkSetTo;
+
+  /// No description provided for @bulkEmptiesField.
+  ///
+  /// In en, this message translates to:
+  /// **'Empties “{field}” on {n} assets.'**
+  String bulkEmptiesField(String field, int n);
+
+  /// No description provided for @bulkSetsField.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets “{field}” on {n} assets; their other fields stay as they are.'**
+  String bulkSetsField(String field, int n);
+
+  /// No description provided for @bulkRatingToGive.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating to give'**
+  String get bulkRatingToGive;
+
+  /// No description provided for @bulkNOf5.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of 5'**
+  String bulkNOf5(int n);
+
+  /// No description provided for @bulkRatesN.
+  ///
+  /// In en, this message translates to:
+  /// **'Rates {n} assets {stars} of 5.'**
+  String bulkRatesN(int n, int stars);
+
+  /// No description provided for @bulkClearsRatingN.
+  ///
+  /// In en, this message translates to:
+  /// **'Clears the rating of {n} assets.'**
+  String bulkClearsRatingN(int n);
+
+  /// No description provided for @bulkRateN.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate {n} assets'**
+  String bulkRateN(int n);
+
+  /// No description provided for @bulkClearNRatings.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear {n} ratings'**
+  String bulkClearNRatings(int n);
+
+  /// No description provided for @bulkNewName.
+  ///
+  /// In en, this message translates to:
+  /// **'New name'**
+  String get bulkNewName;
+
+  /// No description provided for @bulkNamePattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Name pattern'**
+  String get bulkNamePattern;
+
+  /// No description provided for @bulkInsert.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert'**
+  String get bulkInsert;
+
+  /// No description provided for @bulkStartAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Start at'**
+  String get bulkStartAt;
+
+  /// No description provided for @bulkDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Digits'**
+  String get bulkDigits;
+
+  /// No description provided for @bulkEmptyNameShown.
+  ///
+  /// In en, this message translates to:
+  /// **'(empty)'**
+  String get bulkEmptyNameShown;
+
+  /// No description provided for @bulkEmptyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty name'**
+  String get bulkEmptyName;
+
+  /// No description provided for @bulkSameNameAsAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Same name as another'**
+  String get bulkSameNameAsAnother;
+
+  /// No description provided for @bulkAndNMore.
+  ///
+  /// In en, this message translates to:
+  /// **'…and {n} more'**
+  String bulkAndNMore(int n);
+
+  /// No description provided for @bulkSomeNamesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Some names would be empty.'**
+  String get bulkSomeNamesEmpty;
+
+  /// No description provided for @bulkSomeNamesSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Some names would be the same; add {token} to number them.'**
+  String bulkSomeNamesSame(String token);
+
+  /// No description provided for @bulkRenameNAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename {n} assets'**
+  String bulkRenameNAssets(int n);
+
+  /// No description provided for @bulkRatingN.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating {n} assets {stars} of 5'**
+  String bulkRatingN(int n, int stars);
+
+  /// No description provided for @bulkClearingRatingN.
+  ///
+  /// In en, this message translates to:
+  /// **'Clearing the rating of {n} assets'**
+  String bulkClearingRatingN(int n);
+
+  /// No description provided for @bulkAlreadyRatedSo.
+  ///
+  /// In en, this message translates to:
+  /// **'already rated so'**
+  String get bulkAlreadyRatedSo;
+
+  /// No description provided for @bulkRatedN.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated {n} assets {stars} of 5'**
+  String bulkRatedN(int n, int stars);
+
+  /// No description provided for @bulkClearedRatingN.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared the rating of {n} assets'**
+  String bulkClearedRatingN(int n);
+
+  /// No description provided for @bulkUpdatingTagsN.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating the tags of {n} assets'**
+  String bulkUpdatingTagsN(int n);
+
+  /// No description provided for @bulkAlreadyUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'already up to date'**
+  String get bulkAlreadyUpToDate;
+
+  /// No description provided for @bulkTagsUpdatedN.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags updated on {n} assets'**
+  String bulkTagsUpdatedN(int n);
+
+  /// No description provided for @bulkClearingField.
+  ///
+  /// In en, this message translates to:
+  /// **'Clearing “{field}” on {n} assets'**
+  String bulkClearingField(String field, int n);
+
+  /// No description provided for @bulkSettingField.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting “{field}” on {n} assets'**
+  String bulkSettingField(String field, int n);
+
+  /// No description provided for @bulkFieldNotInMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'the field is not in its metadata'**
+  String get bulkFieldNotInMetadata;
+
+  /// No description provided for @bulkNoPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'no permission'**
+  String get bulkNoPermission;
+
+  /// No description provided for @bulkAlreadySetSo.
+  ///
+  /// In en, this message translates to:
+  /// **'already set so'**
+  String get bulkAlreadySetSo;
+
+  /// No description provided for @bulkClearedField.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared “{field}” on {n} assets'**
+  String bulkClearedField(String field, int n);
+
+  /// No description provided for @bulkSetField.
+  ///
+  /// In en, this message translates to:
+  /// **'Set “{field}” on {n} assets'**
+  String bulkSetField(String field, int n);
+
+  /// No description provided for @bulkRenamingN.
+  ///
+  /// In en, this message translates to:
+  /// **'Renaming {n} assets'**
+  String bulkRenamingN(int n);
+
+  /// No description provided for @bulkRenamedN.
+  ///
+  /// In en, this message translates to:
+  /// **'Renamed {n} assets'**
+  String bulkRenamedN(int n);
+
+  /// No description provided for @bulkProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{i} of {n}'**
+  String bulkProgress(int i, int n);
+
+  /// No description provided for @bulkUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get bulkUndo;
+
+  /// No description provided for @bulkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'failed'**
+  String get bulkFailed;
+
+  /// No description provided for @bulkSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} skipped ({why}).'**
+  String bulkSkipped(int n, String why);
+
+  /// No description provided for @bulkNothingToChange.
+  ///
+  /// In en, this message translates to:
+  /// **'nothing to change'**
+  String get bulkNothingToChange;
+
+  /// No description provided for @bulkDoneFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {n} done, {failed} failed'**
+  String bulkDoneFailed(int done, int n, int failed);
+
+  /// No description provided for @bulkRetryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry failed'**
+  String get bulkRetryFailed;
+
+  /// No description provided for @bulkStoppedAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped after {done} of {n}'**
+  String bulkStoppedAfter(int done, int n);
+
+  /// No description provided for @bulkUndoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Undoing…'**
+  String get bulkUndoing;
+
+  /// No description provided for @bulkCouldNotUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not undo {n} changes'**
+  String bulkCouldNotUndo(int n);
+
+  /// No description provided for @bulkUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Undone'**
+  String get bulkUndone;
+
+  /// No description provided for @bulkTagNotThere.
+  ///
+  /// In en, this message translates to:
+  /// **'the tag is no longer there'**
+  String get bulkTagNotThere;
+
+  /// No description provided for @bulkRenamingTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Renaming “{from}” to “{to}”'**
+  String bulkRenamingTag(String from, String to);
+
+  /// No description provided for @bulkRenamedTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Renamed “{from}” to “{to}” on {n} assets'**
+  String bulkRenamedTag(String from, String to, int n);
+
+  /// No description provided for @bulkRemovingTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing “{tag}”'**
+  String bulkRemovingTag(String tag);
+
+  /// No description provided for @bulkRemovedTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed “{tag}” from {n} assets'**
+  String bulkRemovedTag(String tag, int n);
+
+  /// No description provided for @bulkMergeQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge “{from}” into “{to}”?'**
+  String bulkMergeQuestion(String from, String to);
+
+  /// No description provided for @bulkRenameQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename “{from}” to “{to}”?'**
+  String bulkRenameQuestion(String from, String to);
+
+  /// No description provided for @bulkChangesNAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'This changes {n} assets. You can undo it from the notification afterwards.'**
+  String bulkChangesNAssets(int n);
+
+  /// No description provided for @bulkMergeTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge tags'**
+  String get bulkMergeTags;
+
+  /// No description provided for @bulkRenameTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename tag'**
+  String get bulkRenameTag;
+
+  /// No description provided for @bulkRemoveFromNQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove “{tag}” from {n} assets?'**
+  String bulkRemoveFromNQuestion(String tag, int n);
+
+  /// No description provided for @bulkRemoveTagBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The assets stay; only the tag is removed. You can undo it from the notification afterwards.'**
+  String get bulkRemoveTagBody;
+
+  /// No description provided for @bulkTagPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. flood'**
+  String get bulkTagPlaceholder;
+
+  /// No description provided for @bulkTagToFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag to find'**
+  String get bulkTagToFind;
+
+  /// No description provided for @bulkCheckingNofM.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking {done} of {total} assets…'**
+  String bulkCheckingNofM(int done, int total);
+
+  /// No description provided for @bulkNoAssetHasTag.
+  ///
+  /// In en, this message translates to:
+  /// **'No asset has the tag “{tag}”.'**
+  String bulkNoAssetHasTag(String tag);
+
+  /// No description provided for @bulkTagOnOne.
+  ///
+  /// In en, this message translates to:
+  /// **'“{tag}” is on 1 asset'**
+  String bulkTagOnOne(String tag);
+
+  /// No description provided for @bulkTagOnN.
+  ///
+  /// In en, this message translates to:
+  /// **'“{tag}” is on {n} assets'**
+  String bulkTagOnN(String tag, int n);
+
+  /// No description provided for @bulkShowThem.
+  ///
+  /// In en, this message translates to:
+  /// **'Show them'**
+  String get bulkShowThem;
+
+  /// No description provided for @bulkOnlyFirstN.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the first {n} assets with this tag are included.'**
+  String bulkOnlyFirstN(int n);
+
+  /// No description provided for @bulkAssetsWithTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets with this tag'**
+  String get bulkAssetsWithTag;
+
+  /// No description provided for @bulkNewTagName.
+  ///
+  /// In en, this message translates to:
+  /// **'New tag name'**
+  String get bulkNewTagName;
+
+  /// No description provided for @bulkAlreadyExistsMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'“{to}” already exists: the two tags will be merged into one.'**
+  String bulkAlreadyExistsMerge(String to);
+
+  /// No description provided for @bulkMergeOnN.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge on {n} assets'**
+  String bulkMergeOnN(int n);
+
+  /// No description provided for @bulkRenameOnN.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename on {n} assets'**
+  String bulkRenameOnN(int n);
+
+  /// No description provided for @bulkRemoveFromAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from all'**
+  String get bulkRemoveFromAll;
+
+  /// No description provided for @bulkTagEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag “{tag}” everywhere'**
+  String bulkTagEverywhere(String tag);
+
+  /// No description provided for @bulkTagEverywhereBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename, merge or remove this tag on every asset that has it.'**
+  String get bulkTagEverywhereBody;
+
+  /// No description provided for @bulkTagInSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags of {n} assets'**
+  String bulkTagInSelection(int n);
+
+  /// No description provided for @bulkTagInSelectionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename, merge or remove a tag on the selected assets that have it.'**
+  String get bulkTagInSelectionBody;
+
+  /// No description provided for @bulkTagsSectionIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a tag to see where it is used, fix its spelling everywhere, merge it into another tag, or remove it. Changes are made asset by asset and can be undone.'**
+  String get bulkTagsSectionIntro;
+
+  /// No description provided for @bulkExportNCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export {n} assets as CSV'**
+  String bulkExportNCsv(int n);
+
+  /// No description provided for @bulkHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get bulkHeight;
+
+  /// No description provided for @bulkSizeMb.
+  ///
+  /// In en, this message translates to:
+  /// **'Size (MB)'**
+  String get bulkSizeMb;
+
+  /// No description provided for @bulkAddedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by'**
+  String get bulkAddedBy;
+
+  /// No description provided for @bulkNCouldNotBeRead.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} assets could not be read completely'**
+  String bulkNCouldNotBeRead(int n);
+
+  /// No description provided for @bulkCellsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Their tag and metadata cells are empty.'**
+  String get bulkCellsEmpty;
+
+  /// No description provided for @bulkCouldNotExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not export'**
+  String get bulkCouldNotExport;
+
+  /// No description provided for @bulkReadingNofM.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading {done} of {total}…'**
+  String bulkReadingNofM(int done, int total);
+
+  /// No description provided for @bulkReadsPerAsset.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags and metadata are read for each asset, which takes a moment for long lists.'**
+  String get bulkReadsPerAsset;
+
+  /// No description provided for @bulkOpensIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens in Excel, Numbers or Google Sheets.'**
+  String get bulkOpensIn;
+
+  /// No description provided for @bulkStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get bulkStop;
+
+  /// No description provided for @bulkReadForEach.
+  ///
+  /// In en, this message translates to:
+  /// **'Read for each asset'**
+  String get bulkReadForEach;
+
+  /// No description provided for @bulkSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Selection'**
+  String get bulkSelection;
+
+  /// No description provided for @bulkExportAsCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as CSV'**
+  String get bulkExportAsCsv;
+
+  /// No description provided for @bulkExportTheseNCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export these {n} as CSV'**
+  String bulkExportTheseNCsv(int n);
+
+  /// No description provided for @searchSizeUnder100MB.
+  ///
+  /// In en, this message translates to:
+  /// **'Under 100 MB'**
+  String get searchSizeUnder100MB;
+
+  /// No description provided for @searchSize100MBTo1GB.
+  ///
+  /// In en, this message translates to:
+  /// **'100 MB – 1 GB'**
+  String get searchSize100MBTo1GB;
+
+  /// No description provided for @searchSize1To10GB.
+  ///
+  /// In en, this message translates to:
+  /// **'1 – 10 GB'**
+  String get searchSize1To10GB;
+
+  /// No description provided for @searchSizeOver10GB.
+  ///
+  /// In en, this message translates to:
+  /// **'Over 10 GB'**
+  String get searchSizeOver10GB;
+
+  /// No description provided for @searchBookmarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarked'**
+  String get searchBookmarked;
+
+  /// No description provided for @searchNotBookmarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not bookmarked'**
+  String get searchNotBookmarked;
+
+  /// No description provided for @searchChipRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get searchChipRating;
+
+  /// No description provided for @searchChipLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Label'**
+  String get searchChipLabel;
+
+  /// A rating filter of at least this many stars, e.g. ★★★ or more
+  ///
+  /// In en, this message translates to:
+  /// **'{stars} or more'**
+  String searchRatingOrMore(String stars);
+
+  /// No description provided for @searchRatedOrMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated {n} or more'**
+  String searchRatedOrMore(int n);
+
+  /// No description provided for @searchColourLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour label'**
+  String get searchColourLabel;
+
+  /// No description provided for @searchNobodyFoundYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody found yet. Analyse media from the People page.'**
+  String get searchNobodyFoundYet;
+
+  /// No description provided for @searchNobodyMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody matches “{query}”'**
+  String searchNobodyMatches(String query);
+
+  /// No description provided for @searchPersonOnItsOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'A person search shows every clip they appear in, on its own.'**
+  String get searchPersonOnItsOwn;
+
+  /// No description provided for @refineOnlyVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'Only videos'**
+  String get refineOnlyVideos;
+
+  /// No description provided for @refineOnlyPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Only photos'**
+  String get refineOnlyPhotos;
+
+  /// No description provided for @refineOnlyDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Only documents'**
+  String get refineOnlyDocuments;
+
+  /// No description provided for @refineOnly4K.
+  ///
+  /// In en, this message translates to:
+  /// **'Only 4K'**
+  String get refineOnly4K;
+
+  /// No description provided for @refineLongerThan10Min.
+  ///
+  /// In en, this message translates to:
+  /// **'Longer than 10 min'**
+  String get refineLongerThan10Min;
+
+  /// No description provided for @refineShorterThan1Min.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorter than 1 min'**
+  String get refineShorterThan1Min;
+
+  /// No description provided for @refineLast7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'From the last 7 days'**
+  String get refineLast7Days;
+
+  /// No description provided for @refineBiggerThan1GB.
+  ///
+  /// In en, this message translates to:
+  /// **'Bigger than 1 GB'**
+  String get refineBiggerThan1GB;
+
+  /// No description provided for @typeGroupOtherFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Other files'**
+  String get typeGroupOtherFiles;
+
+  /// No description provided for @ratingNotEditable.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot change the metadata of this asset.'**
+  String get ratingNotEditable;
+
+  /// No description provided for @ratingNoField.
+  ///
+  /// In en, this message translates to:
+  /// **'This asset has no Rating field.'**
+  String get ratingNoField;
+
+  /// No description provided for @ratingFieldNotCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'The Rating field could not be created.'**
+  String get ratingFieldNotCreated;
+
+  /// No description provided for @ratingGroupNotCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'The Review group could not be created.'**
+  String get ratingGroupNotCreated;
+
   /// No description provided for @pgShActionFailed.
   ///
   /// In en, this message translates to:

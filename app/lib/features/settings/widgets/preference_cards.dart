@@ -13,17 +13,12 @@ import '../../cloud/cloud_search_page.dart' show searchFiltersOpenProvider;
 import '../settings_controller.dart';
 import '../ui_colors.dart';
 
-/// How cards and rows take their media type's tint (the web's `TypeTint`).
-enum TypeTint { off, subtle, strong }
-
 /// Loading more results: on scrolling, or with a button (the web's `Paging`).
 enum Paging { scroll, pages }
 
 /// The web's workspace preferences that are not in [Workspace] itself (kept under the same
 /// `workspace` settings, with the web's names in snake case).
 extension WorkspacePrefs on Workspace {
-  TypeTint get typeTint => TypeTint.values.asNameMap()[json['type_tint']] ?? TypeTint.subtle;
-  bool get groupByType => json['group_by_type'] == true;
   bool get filtersOpen => json['filters_open'] != false;
   Paging get paging => Paging.values.asNameMap()[json['paging']] ?? Paging.scroll;
 

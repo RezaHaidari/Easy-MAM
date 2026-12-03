@@ -5,6 +5,7 @@ import '../../../shared/ui/strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../core/json.dart';
 import '../../../data/cloud/cloud_api_library.dart';
@@ -938,6 +939,213 @@ class LibraryEmptyState extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Transcode folder (`library/transcode-folder-dialog.tsx`): checks the folder's preset first,
+/// so a missing one is explained (with a way to set it) before anything is queued, then queues
+/// one job per file.
+Future<void> showTranscodeFolder(BuildContext context, {required int id, required String name}) =>
+    showMamDialog<void>(context, builder: (_) => _TranscodeFolder(id: id, name: name));
+
+class _TranscodeFolder extends ConsumerStatefulWidget {
+  const _TranscodeFolder({required this.id, required this.name});
+  final int id;
+  final String name;
+
+  @override
+  ConsumerState<_TranscodeFolder> createState() => _TranscodeFolderState();
+}
+
+class _TranscodeFolderState extends ConsumerState<_TranscodeFolder> {
+  static final _noPresetText = RegExp(r"no transcode preset|preset.*(not|isn't) set", caseSensitive: false);
+
+  late Future<JsonMap> _options = _load();
+  late final Future<List<TranscodePreset>> _presets =
+      ref.read(cloudApiProvider).transcodePresets().catchError((_) => <TranscodePreset>[]);
+  var _busy = false;
+  var _noPreset = false;
+  String _error = '';
+
+  Future<JsonMap> _load() => ref.read(cloudApiProvider).folderSection('FileProcessing', widget.id);
+
+  void _choosePreset() {
+    Navigator.pop(context);
+    unawaited(showFolderSettings(context, id: widget.id, name: widget.name, tab: 'processing'));
+  }
+
+  Future<void> _start() async {
+    setState(() {
+      _busy = true;
+      _error = '';
+    });
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    try {
+      final data = await ref.read(cloudApiProvider).client.put('Bin/createTranscodeJobs', query: {'id_bin': widget.id});
+      final n = data is List ? data.length : 0;
+      if (!mounted) return;
+      Navigator.pop(context);
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(
+            n > 0
+                ? '${n == 1 ? tr.browseOneTranscodeJobQueued : tr.browseNTranscodeJobsQueued(n)} ${tr.browseFilesInNAreTranscoded(widget.name)}'
+                : '${tr.browseNothingToTranscode} ${tr.browseNoFileInNNeedsTranscoding(widget.name)}',
+          ),
+        ),
+      );
+    } on CloudException catch (e) {
+      if (!mounted) return;
+      setState(() => _noPresetText.hasMatch(e.message) ? _noPreset = true : _error = e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mam;
+    return FutureBuilder<JsonMap>(
+      future: _options,
+      builder: (context, options) {
+        final presetId = (options.data?['id_transcode_preset'] as num?)?.toInt() ?? 0;
+        final missing = _noPreset || (options.hasData && presetId == 0);
+        final Widget body;
+        if (options.connectionState != ConnectionState.done) {
+          body = MamLoading(label: tr.browseCheckingTheFoldersTranscodeSettings);
+        } else if (options.hasError) {
+          body = MamErrorState(
+            message: '${options.error}',
+            what: tr.browseTheFoldersProcessingOptions,
+            onRetry: () => setState(() => _options = _load()),
+          );
+        } else if (missing) {
+          body = Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: c.warn.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(color: c.warn.withValues(alpha: 0.4)),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Icon(LucideIcons.alertTriangle, size: 16, color: c.warn),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: '${tr.browseThisFolderHasNoTranscodePreset}\n',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        TextSpan(text: tr.browseChooseOneInTheFoldersFileProcessing),
+                      ],
+                    ),
+                    style: TextStyle(fontSize: MamType.sm, color: c.fg),
+                  ),
+                ),
+              ],
+            ),
+          );
+        } else {
+          final priority = (options.data?['priority'] as num?)?.toInt() ?? 0;
+          Widget row(String term, Widget value) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              children: [
+                Text(term, style: TextStyle(fontSize: MamType.sm, color: c.fgFaint)),
+                const SizedBox(width: 12),
+                const Spacer(),
+                value,
+              ],
+            ),
+          );
+          body = Semantics(
+            label: tr.browseTranscodeSettings,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(4),
+                border: Border.all(color: c.line),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  row(
+                    tr.browsePreset,
+                    FutureBuilder<List<TranscodePreset>>(
+                      future: _presets,
+                      builder: (context, presets) {
+                        final preset = presets.data?.where((p) => p.id == presetId).firstOrNull;
+                        return Text(
+                          preset?.title ??
+                              (presets.connectionState != ConnectionState.done
+                                  ? tr.browseLoading
+                                  : tr.browsePresetN(presetId)),
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: MamType.sm, fontWeight: FontWeight.w500, color: c.fg),
+                        );
+                      },
+                    ),
+                  ),
+                  if (priority > 0) ...[
+                    Divider(height: 1, color: c.line),
+                    row(
+                      tr.browsePriority,
+                      Text(
+                        switch (priority) {
+                          1 => tr.browsePriorityHigh,
+                          2 => tr.browsePriorityNormal,
+                          3 => tr.browsePriorityLow,
+                          4 => tr.browsePriorityManual,
+                          _ => '$priority',
+                        },
+                        style: TextStyle(fontSize: MamType.sm, fontWeight: FontWeight.w500, color: c.fg),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          );
+        }
+        return MamDialog(
+          icon: LucideIcons.repeat2,
+          title: tr.browseTranscodeFolder,
+          description: tr.browseQueueATranscodeJobForEvery(widget.name),
+          onClose: _busy ? () {} : null,
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              body,
+              if (_error.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(_error, style: TextStyle(fontSize: MamType.sm, color: c.danger)),
+              ],
+            ],
+          ),
+          actions: [
+            MamButton(
+              label: context.l10n.cancel,
+              onPressed: _busy ? null : () => Navigator.pop(context),
+            ),
+            if (missing)
+              MamButton.primary(icon: LucideIcons.slidersHorizontal, label: tr.browseChooseAPreset, onPressed: _choosePreset)
+            else
+              MamButton.primary(
+                icon: LucideIcons.repeat2,
+                label: _busy ? tr.browseQueuing : tr.browseTranscode,
+                onPressed: _busy || !options.hasData ? null : () => unawaited(_start()),
+              ),
+          ],
+        );
+      },
     );
   }
 }

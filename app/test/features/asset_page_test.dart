@@ -74,7 +74,7 @@ void main() {
       expect(toRating(null), isNull);
     });
 
-    test('findRatingField finds a numeric "Rating" field', () {
+    test('ratingFieldIn finds a numeric "Rating" field', () {
       final pages = [
         MetadataPage.fromJson({
           'id_metadata_group': 3,
@@ -84,11 +84,11 @@ void main() {
           ],
         }),
       ];
-      final found = findRatingField(pages);
+      final found = ratingFieldIn(pages);
       expect(found, isNotNull);
       expect(found!.$2.relationId, 9);
       expect(toRating(found.$2.value), 2);
-      expect(findRatingField([]), isNull);
+      expect(ratingFieldIn([]), isNull);
     });
   });
 

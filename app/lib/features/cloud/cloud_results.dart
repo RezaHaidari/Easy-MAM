@@ -7,15 +7,21 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/l10n.dart';
 import '../../app/theme.dart';
 import '../../core/json.dart';
+import '../bulk/actions.dart' show rateMany, refreshAfterBulk;
+import '../bulk/batch_edit.dart';
+import '../bulk/csv_export.dart';
 import '../../data/cloud/cloud_api_features.dart';
 import '../../data/cloud/cloud_api_library.dart';
 import '../../data/cloud/cloud_api_more.dart';
 import '../../data/cloud/cloud_client.dart';
 import '../../data/cloud/cloud_models.dart';
 import '../../shared/ui/results/asset_card.dart' show AssetTone;
+import '../../shared/ui/results/labels.dart';
 import '../../shared/ui/results/preview_panel.dart';
+import '../../shared/ui/results/rating.dart';
 import '../../shared/ui/results/result_asset.dart';
 import '../../shared/ui/results/results_view.dart';
 import '../../shared/ui/ui.dart';
@@ -33,7 +39,7 @@ import 'widgets/cloud_widgets.dart';
 import 'widgets/library_dialogs.dart';
 
 /// A cloud asset as the result views show it (the web's facts from the server's fields).
-ResultAsset cloudResult(CloudAsset a, {bool favorite = false}) {
+ResultAsset cloudResult(CloudAsset a, {bool favorite = false, ColorLabel? colorLabel, int? rating}) {
   final r = a.raw;
   String str(String k) => r[k] == null ? '' : '${r[k]}';
   int number(String k) => r[k] is num ? (r[k] as num).toInt() : int.tryParse(str(k)) ?? 0;
@@ -94,6 +100,8 @@ ResultAsset cloudResult(CloudAsset a, {bool favorite = false}) {
     favorite: favorite,
     shortcut: number('id_asset_shortcut') != 0,
     archived: r['archived'] == true,
+    label: colorLabel,
+    rating: rating,
   );
 }
 
@@ -175,14 +183,45 @@ class _CopiedMetadata extends Notifier<CopiedMetadata?> {
   void put(CopiedMetadata? m) => state = m;
 }
 
-/// Asks the library to open [bin] with [asset] selected ("Show in folder").
-final cloudRevealProvider = NotifierProvider<_Reveal, (int bin, int asset)?>(_Reveal.new);
+/// [cloudResult] with what this device knows of [a]: bookmark, colour label and rating
+/// (`useAssetBookmarked`, `useLabelOf`, `CardRating`).
+ResultAsset Function(CloudAsset a) cloudResultsOf(WidgetRef ref) {
+  final bookmarks = ref.watch(bookmarksProvider);
+  final labels = ref.watch(labelStoreProvider);
+  final ratings = ref.watch(ratingStoreProvider);
+  final field = ref.watch(ratingFieldProvider).field;
+  return (a) => cloudResult(
+    a,
+    favorite: bookmarks.asset(a.id, isFavorite: isFavoriteFlag(a.raw)),
+    colorLabel: labelOfAsset(a, labels),
+    rating: ratings.containsKey(a.id)
+        ? ratings[a.id]
+        : field == null
+        ? null
+        : ratingFromRecord(a.raw, field)?.rating,
+  );
+}
 
-class _Reveal extends Notifier<(int, int)?> {
+/// The most assets a contact sheet takes (`SHEET_LIMIT`).
+const contactSheetLimit = 200;
+
+/// What the contact sheet page lays out: a title and the assets picked for it (the web's
+/// `useContactSheet`, set by `openContactSheet`). The page at `/contact-sheet` reads it.
+final contactSheetSelectionProvider =
+    NotifierProvider<ContactSheetSelection, ({String title, List<CloudAsset> assets})?>(ContactSheetSelection.new);
+
+class ContactSheetSelection extends Notifier<({String title, List<CloudAsset> assets})?> {
   @override
-  (int, int)? build() => null;
-  void show(int bin, int asset) => state = (bin, asset);
-  void done() => state = null;
+  ({String title, List<CloudAsset> assets})? build() => null;
+
+  void set(String title, List<CloudAsset> assets) =>
+      state = (title: title, assets: assets.take(contactSheetLimit).toList());
+}
+
+/// Opens the contact sheet of [assets] (`openContactSheet`).
+void openContactSheet(BuildContext context, WidgetRef ref, String title, List<CloudAsset> assets) {
+  ref.read(contactSheetSelectionProvider.notifier).set(title, assets);
+  unawaited(context.push('/contact-sheet'));
 }
 
 /// "Paste metadata": greyed out until metadata was copied; then all of it, or one of the
@@ -257,9 +296,92 @@ class CloudResultActions extends ResultActions<CloudAsset> {
 
   void showInFolder(CloudAsset a) {
     if (a.binId == null) return;
-    ref.read(cloudRevealProvider.notifier).show(a.binId!, a.id);
-    context.go('/library');
+    context.go('/library?bin=${a.binId}&sel=${a.id}');
   }
+
+  @override
+  VoidCallback? edit(List<CloudAsset> items) => () => unawaited(showBatchEdit(context, ref, items));
+
+  /// "Colour label": the seven labels (the one every asset has is ticked) and No label.
+  MamMenuEntry _labelMenu(List<CloudAsset> list) {
+    final map = ref.read(labelStoreProvider);
+    final store = ref.read(labelStoreProvider.notifier);
+    final ids = [for (final a in list) a.id];
+    return MamSubmenu(
+      label: tr.searchColourLabel,
+      icon: LucideIcons.palette,
+      items: [
+        for (final l in ColorLabel.values)
+          MamMenuItem(
+            label: l.label(context),
+            swatch: l.of(context),
+            checked: list.every((a) => labelOfAsset(a, map) == l),
+            onSelect: () => store.set(ids, l),
+          ),
+        const MamMenuSeparator(),
+        MamMenuItem(label: tr.browseNoLabel, icon: LucideIcons.circleOff, onSelect: () => store.set(ids, null)),
+      ],
+    );
+  }
+
+  @override
+  List<MamMenuEntry>? rateEntries(List<CloudAsset> items) {
+    if (ref.read(ratingFieldProvider).field == null) return null;
+    return [
+      for (final n in [5, 4, 3, 2, 1])
+        MamMenuItem(
+          label: '${'★' * n}${'☆' * (5 - n)}',
+          icon: LucideIcons.star,
+          shortcut: 'Shift+$n',
+          onSelect: () => unawaited(rate(items, n)),
+        ),
+      MamMenuItem(
+        label: tr.browseClearRating,
+        icon: LucideIcons.starOff,
+        shortcut: 'Shift+0',
+        onSelect: () => unawaited(rate(items, null)),
+      ),
+    ];
+  }
+
+  @override
+  Future<void> rate(List<CloudAsset> items, int? rating) async {
+    final field = ref.read(ratingFieldProvider).field;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (field == null || messenger == null || items.isEmpty) return;
+    final store = ref.read(ratingStoreProvider.notifier);
+    store.putMany([for (final a in items) (a.id, rating)]);
+    final container = ProviderScope.containerOf(context);
+    await rateMany(messenger, ref.read(cloudApiProvider), items, field, rating, () => refreshAfterBulk(container));
+  }
+
+  @override
+  List<MamMenuEntry> resultsEntries(List<CloudAsset> items) => [
+    MamMenuItem(
+      label: tr.browseContactSheetOfTheseN(items.length.clamp(0, contactSheetLimit)),
+      icon: LucideIcons.fileImage,
+      onSelect: () => openContactSheet(context, ref, tr.browseResults, items),
+    ),
+    MamMenuItem(
+      label: tr.browseExportTheseNAsCsv(items.length),
+      icon: LucideIcons.fileSpreadsheet,
+      onSelect: () => unawaited(openCsvExport(context, ref, title: tr.browseResults, assets: items)),
+    ),
+  ];
+
+  @override
+  List<MamMenuEntry> moreEntries(List<CloudAsset> items) => [
+    MamMenuItem(
+      label: context.l10n.contactSheetTitle,
+      icon: LucideIcons.fileImage,
+      onSelect: () => openContactSheet(context, ref, tr.browseSelection, items),
+    ),
+    MamMenuItem(
+      label: tr.browseExportAsCsv,
+      icon: LucideIcons.fileSpreadsheet,
+      onSelect: () => unawaited(openCsvExport(context, ref, title: tr.browseSelection, assets: items)),
+    ),
+  ];
 
   Future<void> _copy(String text, String done) async {
     await Clipboard.setData(ClipboardData(text: text));
@@ -304,15 +426,29 @@ class CloudResultActions extends ResultActions<CloudAsset> {
     ];
   }
 
+  /// Whether every one of [items] is bookmarked.
+  bool _allBookmarked(List<CloudAsset> items) {
+    final s = ref.read(bookmarksProvider);
+    return items.every((a) => s.asset(a.id, isFavorite: isFavoriteFlag(a.raw)));
+  }
+
   @override
   void toggleFavorite(List<CloudAsset> items) {
-    final favorites = ref.read(cloudFavoritesProvider.notifier);
-    final allOn = items.every((a) => favorites.has(a.id));
-    favorites.set(items, !allOn);
-    _say(
-      allOn
-          ? tr.libRemovedFromFavorites
-          : (items.length == 1 ? tr.libAddedToFavorites : tr.libNAssetsAddedToFavorites(items.length)),
+    final allOn = _allBookmarked(items);
+    unawaited(
+      ref.read(bookmarksProvider.notifier).setAssets(items, !allOn).then(
+        (_) => _say(
+          allOn
+              ? tr.browseRemovedFromBookmarks
+              : (items.length == 1 ? tr.browseBookmarked : tr.browseNAssetsBookmarked(items.length)),
+        ),
+        onError: (Object e) => _say(
+          [
+            allOn ? tr.browseCouldNotRemoveTheBookmark : tr.browseCouldNotBookmark,
+            if (e is BookmarkError && items.length > 1) tr.browseNOfTotalWereNotChanged(e.failed, items.length),
+          ].join(' '),
+        ),
+      ),
     );
   }
 
@@ -499,8 +635,7 @@ class CloudResultActions extends ResultActions<CloudAsset> {
   List<MamMenuEntry> menu(CloudAsset asset, List<CloudAsset> selection, {VoidCallback? quickLook}) {
     final list = selection.length > 1 && selection.any((a) => a.id == asset.id) ? selection : [asset];
     final many = list.length > 1;
-    final favorites = ref.read(cloudFavoritesProvider.notifier);
-    final starred = list.every((a) => favorites.has(a.id));
+    final starred = _allBookmarked(list);
     final hasProxy = list.any((a) => a.hasPreview);
     final metadata = ref.read(copiedMetadataProvider);
     return [
@@ -528,11 +663,14 @@ class CloudResultActions extends ResultActions<CloudAsset> {
       ],
       const MamMenuSeparator(),
       MamMenuItem(
-        label: starred ? tr.libRemoveFromFavorites : tr.libAddToFavorites,
-        icon: starred ? LucideIcons.starOff : LucideIcons.star,
-        shortcut: 'S',
+        label: starred ? tr.browseRemoveBookmark : tr.browseBookmark,
+        icon: starred ? LucideIcons.bookmarkMinus : LucideIcons.bookmark,
+        shortcut: 'B',
         onSelect: () => toggleFavorite(list),
       ),
+      // Shared star rating, where the project has a Rating field.
+      if (rateEntries(list) case final rate?) MamSubmenu(label: tr.browseRate, icon: LucideIcons.star, items: rate),
+      if (list.any((a) => a.id > 0)) _labelMenu(list.where((a) => a.id > 0).toList()),
       MamSubmenu(
         label: tr.libDownload,
         icon: LucideIcons.download,

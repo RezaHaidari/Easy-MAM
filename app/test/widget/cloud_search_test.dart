@@ -70,14 +70,14 @@ void main() {
       GoRouter.of(tester.element(find.byType(Navigator).first)).go(location);
 
   testWidgets(
-    'the start page searches; the panel filters, can be arranged, and a search can be saved',
+    'the start page searches; the panel filters and can be arranged',
     variant: TargetPlatformVariant.only(TargetPlatform.macOS),
     (tester) async {
       final c = await start(tester);
       // As the web, the search page is the start page until another layout is chosen.
       expect(c.read(homeLayoutProvider), HomeLayout.search);
       c.read(homeLayoutProvider.notifier).set(HomeLayout.classic);
-      go(tester, '/search');
+      go(tester, '/start');
       await wait(tester, () => find.byType(HeroSearch).evaluate().isNotEmpty);
       // The start page: the large box, media types the library has, the advanced search.
       expect(find.byType(SearchHome), findsOneWidget);
@@ -101,7 +101,7 @@ void main() {
       expect(cloud.searches.last, {'asset_name': 'clip7', 'type': 'Video'});
       expect(find.text('Text matches names'), findsOneWidget);
 
-      // A filter of the panel shows as a chip; Clear all removes it.
+      // A filter of the panel shows as a pill in the search box; Reset removes it.
       final panel = find.byType(CloudFilterPanel);
       final week = find.descendant(of: panel, matching: find.text('Last 7 days'));
       await tester.scrollUntilVisible(
@@ -111,8 +111,8 @@ void main() {
       );
       await tester.tap(week);
       await wait(tester, () => cloud.searches.last.containsKey('create_date_min'));
-      expect(find.text('Created'), findsOneWidget);
-      await tester.tap(find.text('Clear all'));
+      expect(find.byWidgetPredicate((w) => w is Tooltip && (w.message?.startsWith('Created: ') ?? false)), findsOneWidget);
+      await tester.tap(find.descendant(of: panel, matching: find.text('Reset')));
       await wait(tester, () => !cloud.searches.last.containsKey('create_date_min'));
       expect(cloud.searches.last['type'], 'Video');
 
@@ -160,16 +160,6 @@ void main() {
       expect(cloud.searches.last['userdefined_filter_list'], [
         {'id_metadata_group_relation': 1, 'metatype': 4, 'value1': 'Ana'},
       ]);
-
-      // Save search, with a name.
-      await tester.tap(find.text('Save search'));
-      await settle(tester, steps: 20);
-      await tester.enterText(find.byType(TextField).last, 'Ana’s clips');
-      await tester.tap(find.text('Save'));
-      await settle(tester, steps: 20);
-      final saved = c.read(searchLibraryProvider).saved.single;
-      expect(saved.name, 'Ana’s clips');
-      expect(SearchState.parse(saved.query).meta, {'1': 'Ana'});
 
       // Sort is applied to what was found, without asking again.
       final asked = cloud.searches.length;

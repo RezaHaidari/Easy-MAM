@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -6,6 +8,8 @@ import '../../../shared/ui/strings.dart';
 import '../../../app/theme.dart';
 import '../lucide_icons.dart';
 import '../mam_button.dart';
+import '../rating_stars.dart';
+import '../swipe.dart';
 import 'result_asset.dart';
 import 'result_cards.dart' show formatBytesWeb;
 import 'results_view.dart';
@@ -21,6 +25,7 @@ Future<void> showQuickLook<T>(
   required ResultMedia<T> media,
   required void Function(T item, {double? seconds}) onOpen,
   required ValueChanged<int> onIndex,
+  Future<void> Function(T item, int? rating)? onRate,
 }) => Navigator.of(context, rootNavigator: true).push(
   PageRouteBuilder<void>(
     opaque: false,
@@ -28,7 +33,15 @@ Future<void> showQuickLook<T>(
     transitionDuration: MamMotion.of(context, MamMotion.fade),
     reverseTransitionDuration: MamMotion.of(context, MamMotion.fade),
     pageBuilder: (context, _, _) =>
-        QuickLook<T>(items: items, index: index, asset: asset, media: media, onOpen: onOpen, onIndex: onIndex),
+        QuickLook<T>(
+          items: items,
+          index: index,
+          asset: asset,
+          media: media,
+          onOpen: onOpen,
+          onIndex: onIndex,
+          onRate: onRate,
+        ),
     transitionsBuilder: (context, animation, _, child) => FadeTransition(opacity: animation, child: child),
   ),
 );
@@ -42,8 +55,11 @@ class QuickLook<T> extends StatefulWidget {
     required this.media,
     required this.onOpen,
     required this.onIndex,
+    this.onRate,
   });
 
+  /// Rates what is on screen (null: ratings are off here).
+  final Future<void> Function(T item, int? rating)? onRate;
   final List<T> items;
   final int index;
   final ResultAsset Function(T) asset;
@@ -57,6 +73,25 @@ class QuickLook<T> extends StatefulWidget {
 
 class _QuickLookState<T> extends State<QuickLook<T>> {
   late int _i = widget.index;
+
+  /// Ratings given here, shown at once (by item key).
+  final _rated = <String, int?>{};
+
+  void _rate(int? n) {
+    final rate = widget.onRate;
+    if (rate == null) return;
+    setState(() => _rated[widget.asset(_item).key] = n);
+    unawaited(rate(_item, n));
+  }
+
+  static final _digits = {
+    LogicalKeyboardKey.digit0: 0,
+    LogicalKeyboardKey.digit1: 1,
+    LogicalKeyboardKey.digit2: 2,
+    LogicalKeyboardKey.digit3: 3,
+    LogicalKeyboardKey.digit4: 4,
+    LogicalKeyboardKey.digit5: 5,
+  };
 
   T get _item => widget.items[_i];
 
@@ -107,6 +142,12 @@ class _QuickLookState<T> extends State<QuickLook<T>> {
         _go(_i - 1);
       case LogicalKeyboardKey.enter:
         _open();
+      // 1–5 rate what is on screen, 0 clears (Shift+number works too, as in the results).
+      case final k
+          when widget.onRate != null && _digits.containsKey(k) && !keys.isControlPressed && !keys.isMetaPressed &&
+              !keys.isAltPressed:
+        final n = _digits[k]!;
+        _rate(n == 0 ? null : n);
       default:
         return false;
     }
@@ -157,6 +198,14 @@ class _QuickLookState<T> extends State<QuickLook<T>> {
                             style: TextStyle(fontSize: MamType.md, fontWeight: FontWeight.w600, color: Colors.white),
                           ),
                         ),
+                        if (widget.onRate != null) ...[
+                          const SizedBox(width: 12),
+                          RatingStars(
+                            value: _rated.containsKey(a.key) ? _rated[a.key] : a.rating,
+                            small: true,
+                            onChanged: _rate,
+                          ),
+                        ],
                         if (wide) ...[
                           const SizedBox(width: 12),
                           for (final (i, f) in facts.indexed) ...[
@@ -186,7 +235,10 @@ class _QuickLookState<T> extends State<QuickLook<T>> {
                   ),
                 ),
                 Expanded(
-                  child: Stack(
+                  // Touch screens: swipe left or right through the results.
+                  child: SwipePager(
+                    onSwipe: (step) => _go(_i + step),
+                    child: Stack(
                     fit: StackFit.expand,
                     children: [
                       KeyedSubtree(key: ValueKey(a.key), child: widget.media.media(context, _item, quickLook: true)),
@@ -218,6 +270,7 @@ class _QuickLookState<T> extends State<QuickLook<T>> {
                         ),
                     ],
                   ),
+                  ),
                 ),
                 SizedBox(
                   height: 28,
@@ -227,6 +280,7 @@ class _QuickLookState<T> extends State<QuickLook<T>> {
                       for (final (i, hint) in [
                         a.playable ? tr.libAltOrPageUpDownPrevious : tr.libPreviousNext,
                         tr.libEnterOpen,
+                        if (widget.onRate != null) tr.browseRateKeys,
                         tr.libEscClose,
                       ].indexed) ...[
                         if (i > 0) const SizedBox(width: 16),

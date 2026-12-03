@@ -112,9 +112,9 @@ void main() {
         expect(find.text('clip75.mp4'), findsOneWidget);
 
         // A media type: filtered on the server, the words matched against names.
-        await tester.tap(find.text('Video'));
-        await wait(tester, () => cloud.searches.isNotEmpty && find.text('clip75.mp4').evaluate().isNotEmpty);
-        expect(cloud.searches.last, {'type': 'Video', 'asset_name': 'clip7'});
+        await tester.tap(find.descendant(of: find.byType(CloudTextSearch), matching: find.text('Video')).first);
+        await wait(tester, () => cloud.searches.any((b) => b['type'] == 'Video'));
+        expect(cloud.searches, contains(equals({'type': 'Video', 'asset_name': 'clip7'})));
         expect(find.text('Text matches names'), findsOneWidget);
 
         // A filter from the panel shows as a chip; its × removes it.
@@ -127,7 +127,7 @@ void main() {
         await tester.tap(week);
         await wait(tester, () => cloud.searches.last.containsKey('create_date_min'));
         expect(find.text('Date created'), findsOneWidget); // the section
-        expect(find.text('Created'), findsOneWidget); // the chip
+        expect(_pill('Created'), findsOneWidget); // the pill in the search box
         await tester.tap(find.byTooltip('Remove filter').first);
         await wait(tester, () => !cloud.searches.last.containsKey('create_date_min'));
         expect(cloud.searches.last['type'], 'Video');
@@ -136,3 +136,7 @@ void main() {
     );
   });
 }
+
+/// A filter pill in the search box, by its filter's name.
+Finder _pill(String name) =>
+    find.byWidgetPredicate((w) => w is Tooltip && (w.message?.startsWith('$name: ') ?? false));

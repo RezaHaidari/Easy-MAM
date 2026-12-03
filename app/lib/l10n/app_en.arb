@@ -6954,6 +6954,839 @@
   "transcriptShowOriginal": "Show original",
   "transcriptTranslateFailed": "Could not translate",
   "transcriptSummarizeFailed": "Could not summarize",
+  "browseShortcuts": "Shortcuts",
+  "browseBookmarks": "Bookmarks",
+  "browseToday": "Today",
+  "browseWhatsNew": "What's new",
+  "browseWhatsNewInFolders": "What's new in folders you follow",
+  "browseNNew": "{n} new",
+  "@browseNNew": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "browseNewSinceYouLastLooked": "New since you last looked",
+  "browseNAssetsInAll": "{n} assets in all",
+  "@browseNAssetsInAll": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "browseThisFolderAndItsSubfolders": "This folder and its subfolders",
+  "browseTheWholeLibrary": "The whole library",
+  "browseUpdatedWhen": "Updated {when}",
+  "@browseUpdatedWhen": {
+    "placeholders": {
+      "when": {
+        "type": "Object"
+      }
+    }
+  },
+  "browseNBookmarked": "“{name}” bookmarked",
+  "@browseNBookmarked": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "browseItShowsOnTheStartPage": "It shows on the start page.",
+  "browseBookmarkOnNRemoved": "Bookmark on “{name}” removed",
+  "@browseBookmarkOnNRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "browseNoLongerFollowingN": "No longer following “{name}”",
+  "@browseNoLongerFollowingN": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "browseFollowingN": "Following “{name}”",
+  "@browseFollowingN": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "browseNewFilesInItWillShow": "New files in it will show under the bell and on the start page.",
+  "browseExportAsCsv": "Export as CSV",
+  "browseRemoveBookmark": "Remove bookmark",
+  "browseBookmark": "Bookmark",
+  "browseUnfollow": "Unfollow",
+  "browseFollowNewFiles": "Follow new files",
+  "browseTranscodeFolder": "Transcode folder",
+  "browseOneTranscodeJobQueued": "1 transcode job queued",
+  "browseNTranscodeJobsQueued": "{n} transcode jobs queued",
+  "@browseNTranscodeJobsQueued": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "browseFilesInNAreTranscoded": "Files in “{folder}” are transcoded when a process server is free.",
+  "@browseFilesInNAreTranscoded": {
+    "placeholders": {
+      "folder": {
+        "type": "Object"
+      }
+    }
+  },
+  "browseNothingToTranscode": "Nothing to transcode",
+  "browseNoFileInNNeedsTranscoding": "No file in “{folder}” needs transcoding.",
+  "@browseNoFileInNNeedsTranscoding": {
+    "placeholders": {
+      "folder": {
+        "type": "Object"
+      }
+    }
+  },
+  "browseCheckingTheFoldersTranscodeSettings": "Checking the folder's transcode settings…",
+  "browseTheFoldersProcessingOptions": "the folder's processing options",
+  "browseThisFolderHasNoTranscodePreset": "This folder has no transcode preset",
+  "browseChooseOneInTheFoldersFileProcessing": "Choose one in the folder's File processing settings, then transcode again.",
+  "browseTranscodeSettings": "Transcode settings",
+  "browsePreset": "Preset",
+  "browseLoading": "Loading…",
+  "browsePresetN": "Preset #{id}",
+  "@browsePresetN": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "browsePriority": "Priority",
+  "browsePriorityHigh": "High",
+  "browsePriorityNormal": "Normal",
+  "browsePriorityLow": "Low",
+  "browsePriorityManual": "Manual",
+  "browseQueueATranscodeJobForEvery": "Queue a transcode job for every file in “{folder}”, with the folder's preset.",
+  "@browseQueueATranscodeJobForEvery": {
+    "placeholders": {
+      "folder": {
+        "type": "Object"
+      }
+    }
+  },
+  "browseChooseAPreset": "Choose a preset",
+  "browseQueuing": "Queuing…",
+  "browseTranscode": "Transcode",
+  "browseCouldNotReadTheFolder": "Could not read the folder",
+  "browseRatedNOf5": "Rated {n} of 5",
+  "@browseRatedNOf5": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "browseBookmarked": "Bookmarked",
+  "browseColourLabel": "{colour} label",
+  "@browseColourLabel": {
+    "placeholders": {
+      "colour": {
+        "type": "Object"
+      }
+    }
+  },
+  "browseRate": "Rate",
+  "browseMore": "More",
+  "browseEdit": "Edit",
+  "browseEditHint": "Tags, metadata, rating or names of the selection",
+  "browseSelection": "Selection",
+  "browseResults": "Results",
+  "browseContactSheetOfTheseN": "Contact sheet of these {n}",
+  "@browseContactSheetOfTheseN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "browseExportTheseNAsCsv": "Export these {n} as CSV",
+  "@browseExportTheseNAsCsv": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "browseGroupByMediaType": "Group by media type",
+  "browseStopGroupingByMediaType": "Stop grouping by media type",
+  "browseNoLabel": "No label",
+  "browseClearRating": "Clear rating",
+  "browseRateKeys": "1–5: rate, 0: clear",
+  "browseUploadFailed": "Upload failed",
+  "browsePaused": "Paused",
+  "browseWaiting": "Waiting…",
+  "browsePause": "Pause",
+  "browseResume": "Resume",
+  "browseRemoveFromTheList": "Remove from the list",
+  "browseUploading": "Uploading…",
+  "browseUploadingLeft": "Uploading · {left} left",
+  "@browseUploadingLeft": {
+    "placeholders": {
+      "left": {
+        "type": "Object"
+      }
+    }
+  },
+  "browseRemovedFromBookmarks": "Removed from bookmarks",
+  "browseNAssetsBookmarked": "{n} assets bookmarked",
+  "@browseNAssetsBookmarked": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "browseCouldNotRemoveTheBookmark": "Could not remove the bookmark",
+  "browseCouldNotBookmark": "Could not bookmark",
+  "browseNOfTotalWereNotChanged": "{n} of {total} were not changed.",
+  "@browseNOfTotalWereNotChanged": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "searchHideTheFilters": "Hide the filters",
+  "searchFiltersTooltip": "Filters: narrow by date, duration, people, tags and more",
+  "searchActiveFilters": "Active filters",
+  "searchNMoreFilters": "{n} more filters",
+  "@searchNMoreFilters": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkEditNAssets": "Edit {n} assets",
+  "@bulkEditNAssets": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkRating": "Rating",
+  "bulkAddTags": "Add tags",
+  "bulkSeparatedByCommas": "Separated by commas",
+  "bulkAddTagsPlaceholder": "e.g. flood, aerial",
+  "bulkTagsToAdd": "Tags to add",
+  "bulkRemoveTags": "Remove tags",
+  "bulkSeparatedAnyCase": "Separated by commas; any case",
+  "bulkRemoveTagsPlaceholder": "e.g. draft",
+  "bulkTagsToRemove": "Tags to remove",
+  "bulkAddsTags": "Adds {tags}",
+  "@bulkAddsTags": {
+    "placeholders": {
+      "tags": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkRemovesTags": "removes {tags}",
+  "@bulkRemovesTags": {
+    "placeholders": {
+      "tags": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkAnd": " and ",
+  "bulkOnNAssetsMatch": "on {n} assets. Assets that already match are left as they are.",
+  "@bulkOnNAssetsMatch": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkUpdateNAssets": "Update {n} assets",
+  "@bulkUpdateNAssets": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkChooseField": "Choose a field",
+  "bulkChange": "Change",
+  "bulkSetTo": "Set to",
+  "bulkEmptiesField": "Empties “{field}” on {n} assets.",
+  "@bulkEmptiesField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkSetsField": "Sets “{field}” on {n} assets; their other fields stay as they are.",
+  "@bulkSetsField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkRatingToGive": "Rating to give",
+  "bulkNOf5": "{n} of 5",
+  "@bulkNOf5": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkRatesN": "Rates {n} assets {stars} of 5.",
+  "@bulkRatesN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkClearsRatingN": "Clears the rating of {n} assets.",
+  "@bulkClearsRatingN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkRateN": "Rate {n} assets",
+  "@bulkRateN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkClearNRatings": "Clear {n} ratings",
+  "@bulkClearNRatings": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkNewName": "New name",
+  "bulkNamePattern": "Name pattern",
+  "bulkInsert": "Insert",
+  "bulkStartAt": "Start at",
+  "bulkDigits": "Digits",
+  "bulkEmptyNameShown": "(empty)",
+  "bulkEmptyName": "Empty name",
+  "bulkSameNameAsAnother": "Same name as another",
+  "bulkAndNMore": "…and {n} more",
+  "@bulkAndNMore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkSomeNamesEmpty": "Some names would be empty.",
+  "bulkSomeNamesSame": "Some names would be the same; add {token} to number them.",
+  "@bulkSomeNamesSame": {
+    "placeholders": {
+      "token": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkRenameNAssets": "Rename {n} assets",
+  "@bulkRenameNAssets": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkRatingN": "Rating {n} assets {stars} of 5",
+  "@bulkRatingN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkClearingRatingN": "Clearing the rating of {n} assets",
+  "@bulkClearingRatingN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkAlreadyRatedSo": "already rated so",
+  "bulkRatedN": "Rated {n} assets {stars} of 5",
+  "@bulkRatedN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkClearedRatingN": "Cleared the rating of {n} assets",
+  "@bulkClearedRatingN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkUpdatingTagsN": "Updating the tags of {n} assets",
+  "@bulkUpdatingTagsN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkAlreadyUpToDate": "already up to date",
+  "bulkTagsUpdatedN": "Tags updated on {n} assets",
+  "@bulkTagsUpdatedN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkClearingField": "Clearing “{field}” on {n} assets",
+  "@bulkClearingField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkSettingField": "Setting “{field}” on {n} assets",
+  "@bulkSettingField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkFieldNotInMetadata": "the field is not in its metadata",
+  "bulkNoPermission": "no permission",
+  "bulkAlreadySetSo": "already set so",
+  "bulkClearedField": "Cleared “{field}” on {n} assets",
+  "@bulkClearedField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkSetField": "Set “{field}” on {n} assets",
+  "@bulkSetField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkRenamingN": "Renaming {n} assets",
+  "@bulkRenamingN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkRenamedN": "Renamed {n} assets",
+  "@bulkRenamedN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkProgress": "{i} of {n}",
+  "@bulkProgress": {
+    "placeholders": {
+      "i": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkUndo": "Undo",
+  "bulkFailed": "failed",
+  "bulkSkipped": "{n} skipped ({why}).",
+  "@bulkSkipped": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkNothingToChange": "nothing to change",
+  "bulkDoneFailed": "{done} of {n} done, {failed} failed",
+  "@bulkDoneFailed": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkRetryFailed": "Retry failed",
+  "bulkStoppedAfter": "Stopped after {done} of {n}",
+  "@bulkStoppedAfter": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkUndoing": "Undoing…",
+  "bulkCouldNotUndo": "Could not undo {n} changes",
+  "@bulkCouldNotUndo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkUndone": "Undone",
+  "bulkTagNotThere": "the tag is no longer there",
+  "bulkRenamingTag": "Renaming “{from}” to “{to}”",
+  "@bulkRenamingTag": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkRenamedTag": "Renamed “{from}” to “{to}” on {n} assets",
+  "@bulkRenamedTag": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkRemovingTag": "Removing “{tag}”",
+  "@bulkRemovingTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkRemovedTag": "Removed “{tag}” from {n} assets",
+  "@bulkRemovedTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkMergeQuestion": "Merge “{from}” into “{to}”?",
+  "@bulkMergeQuestion": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkRenameQuestion": "Rename “{from}” to “{to}”?",
+  "@bulkRenameQuestion": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkChangesNAssets": "This changes {n} assets. You can undo it from the notification afterwards.",
+  "@bulkChangesNAssets": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkMergeTags": "Merge tags",
+  "bulkRenameTag": "Rename tag",
+  "bulkRemoveFromNQuestion": "Remove “{tag}” from {n} assets?",
+  "@bulkRemoveFromNQuestion": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkRemoveTagBody": "The assets stay; only the tag is removed. You can undo it from the notification afterwards.",
+  "bulkTagPlaceholder": "e.g. flood",
+  "bulkTagToFind": "Tag to find",
+  "bulkCheckingNofM": "Checking {done} of {total} assets…",
+  "@bulkCheckingNofM": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkNoAssetHasTag": "No asset has the tag “{tag}”.",
+  "@bulkNoAssetHasTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkTagOnOne": "“{tag}” is on 1 asset",
+  "@bulkTagOnOne": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkTagOnN": "“{tag}” is on {n} assets",
+  "@bulkTagOnN": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkShowThem": "Show them",
+  "bulkOnlyFirstN": "Only the first {n} assets with this tag are included.",
+  "@bulkOnlyFirstN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkAssetsWithTag": "Assets with this tag",
+  "bulkNewTagName": "New tag name",
+  "bulkAlreadyExistsMerge": "“{to}” already exists: the two tags will be merged into one.",
+  "@bulkAlreadyExistsMerge": {
+    "placeholders": {
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkMergeOnN": "Merge on {n} assets",
+  "@bulkMergeOnN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkRenameOnN": "Rename on {n} assets",
+  "@bulkRenameOnN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkRemoveFromAll": "Remove from all",
+  "bulkTagEverywhere": "Tag “{tag}” everywhere",
+  "@bulkTagEverywhere": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkTagEverywhereBody": "Rename, merge or remove this tag on every asset that has it.",
+  "bulkTagInSelection": "Tags of {n} assets",
+  "@bulkTagInSelection": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkTagInSelectionBody": "Rename, merge or remove a tag on the selected assets that have it.",
+  "bulkTagsSectionIntro": "Find a tag to see where it is used, fix its spelling everywhere, merge it into another tag, or remove it. Changes are made asset by asset and can be undone.",
+  "bulkExportNCsv": "Export {n} assets as CSV",
+  "@bulkExportNCsv": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkHeight": "Height",
+  "bulkSizeMb": "Size (MB)",
+  "bulkAddedBy": "Added by",
+  "bulkNCouldNotBeRead": "{n} assets could not be read completely",
+  "@bulkNCouldNotBeRead": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkCellsEmpty": "Their tag and metadata cells are empty.",
+  "bulkCouldNotExport": "Could not export",
+  "bulkReadingNofM": "Reading {done} of {total}…",
+  "@bulkReadingNofM": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkReadsPerAsset": "Tags and metadata are read for each asset, which takes a moment for long lists.",
+  "bulkOpensIn": "Opens in Excel, Numbers or Google Sheets.",
+  "bulkStop": "Stop",
+  "bulkReadForEach": "Read for each asset",
+  "bulkSelection": "Selection",
+  "bulkExportAsCsv": "Export as CSV",
+  "bulkExportTheseNCsv": "Export these {n} as CSV",
+  "@bulkExportTheseNCsv": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "searchSizeUnder100MB": "Under 100 MB",
+  "searchSize100MBTo1GB": "100 MB – 1 GB",
+  "searchSize1To10GB": "1 – 10 GB",
+  "searchSizeOver10GB": "Over 10 GB",
+  "searchBookmarked": "Bookmarked",
+  "searchNotBookmarked": "Not bookmarked",
+  "searchChipRating": "Rating",
+  "searchChipLabel": "Label",
+  "searchRatingOrMore": "{stars} or more",
+  "@searchRatingOrMore": {
+    "description": "A rating filter of at least this many stars, e.g. ★★★ or more",
+    "placeholders": {
+      "stars": {
+        "type": "String"
+      }
+    }
+  },
+  "searchRatedOrMore": "Rated {n} or more",
+  "@searchRatedOrMore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "searchColourLabel": "Colour label",
+  "searchNobodyFoundYet": "Nobody found yet. Analyse media from the People page.",
+  "searchNobodyMatches": "Nobody matches “{query}”",
+  "@searchNobodyMatches": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchPersonOnItsOwn": "A person search shows every clip they appear in, on its own.",
+  "refineOnlyVideos": "Only videos",
+  "refineOnlyPhotos": "Only photos",
+  "refineOnlyDocuments": "Only documents",
+  "refineOnly4K": "Only 4K",
+  "refineLongerThan10Min": "Longer than 10 min",
+  "refineShorterThan1Min": "Shorter than 1 min",
+  "refineLast7Days": "From the last 7 days",
+  "refineBiggerThan1GB": "Bigger than 1 GB",
+  "typeGroupOtherFiles": "Other files",
+  "ratingNotEditable": "You cannot change the metadata of this asset.",
+  "ratingNoField": "This asset has no Rating field.",
+  "ratingFieldNotCreated": "The Rating field could not be created.",
+  "ratingGroupNotCreated": "The Review group could not be created.",
   "pgShActionFailed": "Could not complete this action. Check your access, media availability and link settings, then try again.",
   "pgShUnexpected": "The service returned an unexpected response. Refresh the links to check the result.",
   "pgShAddPeople": "Add people",

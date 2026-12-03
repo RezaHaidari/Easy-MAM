@@ -312,7 +312,7 @@ class _AssetTranscriptPanelState extends ConsumerState<AssetTranscriptPanel> {
   /// Search: the first words of the segment, spoken, across the library.
   void _findSaid(TranscriptSegment s) {
     final words = s.text.trim().split(RegExp(r'\s+')).take(6).join(' ').replaceFirst(RegExp(r'[.,!?;:]+$'), '');
-    unawaited(ref.read(cloudSearchProvider.notifier).go(SearchState.empty.copyWith(speech: words)));
+    unawaited(ref.read(cloudSearchProvider.notifier).go(SearchState.empty.copyWith(q: words, transcript: true)));
     context.go('/search');
   }
 

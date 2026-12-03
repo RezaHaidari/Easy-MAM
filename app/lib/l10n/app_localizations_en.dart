@@ -11902,6 +11902,817 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transcriptSummarizeFailed => 'Could not summarize';
 
   @override
+  String get browseShortcuts => 'Shortcuts';
+
+  @override
+  String get browseBookmarks => 'Bookmarks';
+
+  @override
+  String get browseToday => 'Today';
+
+  @override
+  String get browseWhatsNew => 'What\'s new';
+
+  @override
+  String get browseWhatsNewInFolders => 'What\'s new in folders you follow';
+
+  @override
+  String browseNNew(Object n) {
+    return '$n new';
+  }
+
+  @override
+  String get browseNewSinceYouLastLooked => 'New since you last looked';
+
+  @override
+  String browseNAssetsInAll(Object n) {
+    return '$n assets in all';
+  }
+
+  @override
+  String get browseThisFolderAndItsSubfolders => 'This folder and its subfolders';
+
+  @override
+  String get browseTheWholeLibrary => 'The whole library';
+
+  @override
+  String browseUpdatedWhen(Object when) {
+    return 'Updated $when';
+  }
+
+  @override
+  String browseNBookmarked(Object name) {
+    return '“$name” bookmarked';
+  }
+
+  @override
+  String get browseItShowsOnTheStartPage => 'It shows on the start page.';
+
+  @override
+  String browseBookmarkOnNRemoved(Object name) {
+    return 'Bookmark on “$name” removed';
+  }
+
+  @override
+  String browseNoLongerFollowingN(Object name) {
+    return 'No longer following “$name”';
+  }
+
+  @override
+  String browseFollowingN(Object name) {
+    return 'Following “$name”';
+  }
+
+  @override
+  String get browseNewFilesInItWillShow => 'New files in it will show under the bell and on the start page.';
+
+  @override
+  String get browseExportAsCsv => 'Export as CSV';
+
+  @override
+  String get browseRemoveBookmark => 'Remove bookmark';
+
+  @override
+  String get browseBookmark => 'Bookmark';
+
+  @override
+  String get browseUnfollow => 'Unfollow';
+
+  @override
+  String get browseFollowNewFiles => 'Follow new files';
+
+  @override
+  String get browseTranscodeFolder => 'Transcode folder';
+
+  @override
+  String get browseOneTranscodeJobQueued => '1 transcode job queued';
+
+  @override
+  String browseNTranscodeJobsQueued(int n) {
+    return '$n transcode jobs queued';
+  }
+
+  @override
+  String browseFilesInNAreTranscoded(Object folder) {
+    return 'Files in “$folder” are transcoded when a process server is free.';
+  }
+
+  @override
+  String get browseNothingToTranscode => 'Nothing to transcode';
+
+  @override
+  String browseNoFileInNNeedsTranscoding(Object folder) {
+    return 'No file in “$folder” needs transcoding.';
+  }
+
+  @override
+  String get browseCheckingTheFoldersTranscodeSettings => 'Checking the folder\'s transcode settings…';
+
+  @override
+  String get browseTheFoldersProcessingOptions => 'the folder\'s processing options';
+
+  @override
+  String get browseThisFolderHasNoTranscodePreset => 'This folder has no transcode preset';
+
+  @override
+  String get browseChooseOneInTheFoldersFileProcessing =>
+      'Choose one in the folder\'s File processing settings, then transcode again.';
+
+  @override
+  String get browseTranscodeSettings => 'Transcode settings';
+
+  @override
+  String get browsePreset => 'Preset';
+
+  @override
+  String get browseLoading => 'Loading…';
+
+  @override
+  String browsePresetN(int id) {
+    return 'Preset #$id';
+  }
+
+  @override
+  String get browsePriority => 'Priority';
+
+  @override
+  String get browsePriorityHigh => 'High';
+
+  @override
+  String get browsePriorityNormal => 'Normal';
+
+  @override
+  String get browsePriorityLow => 'Low';
+
+  @override
+  String get browsePriorityManual => 'Manual';
+
+  @override
+  String browseQueueATranscodeJobForEvery(Object folder) {
+    return 'Queue a transcode job for every file in “$folder”, with the folder\'s preset.';
+  }
+
+  @override
+  String get browseChooseAPreset => 'Choose a preset';
+
+  @override
+  String get browseQueuing => 'Queuing…';
+
+  @override
+  String get browseTranscode => 'Transcode';
+
+  @override
+  String get browseCouldNotReadTheFolder => 'Could not read the folder';
+
+  @override
+  String browseRatedNOf5(int n) {
+    return 'Rated $n of 5';
+  }
+
+  @override
+  String get browseBookmarked => 'Bookmarked';
+
+  @override
+  String browseColourLabel(Object colour) {
+    return '$colour label';
+  }
+
+  @override
+  String get browseRate => 'Rate';
+
+  @override
+  String get browseMore => 'More';
+
+  @override
+  String get browseEdit => 'Edit';
+
+  @override
+  String get browseEditHint => 'Tags, metadata, rating or names of the selection';
+
+  @override
+  String get browseSelection => 'Selection';
+
+  @override
+  String get browseResults => 'Results';
+
+  @override
+  String browseContactSheetOfTheseN(int n) {
+    return 'Contact sheet of these $n';
+  }
+
+  @override
+  String browseExportTheseNAsCsv(int n) {
+    return 'Export these $n as CSV';
+  }
+
+  @override
+  String get browseGroupByMediaType => 'Group by media type';
+
+  @override
+  String get browseStopGroupingByMediaType => 'Stop grouping by media type';
+
+  @override
+  String get browseNoLabel => 'No label';
+
+  @override
+  String get browseClearRating => 'Clear rating';
+
+  @override
+  String get browseRateKeys => '1–5: rate, 0: clear';
+
+  @override
+  String get browseUploadFailed => 'Upload failed';
+
+  @override
+  String get browsePaused => 'Paused';
+
+  @override
+  String get browseWaiting => 'Waiting…';
+
+  @override
+  String get browsePause => 'Pause';
+
+  @override
+  String get browseResume => 'Resume';
+
+  @override
+  String get browseRemoveFromTheList => 'Remove from the list';
+
+  @override
+  String get browseUploading => 'Uploading…';
+
+  @override
+  String browseUploadingLeft(Object left) {
+    return 'Uploading · $left left';
+  }
+
+  @override
+  String get browseRemovedFromBookmarks => 'Removed from bookmarks';
+
+  @override
+  String browseNAssetsBookmarked(int n) {
+    return '$n assets bookmarked';
+  }
+
+  @override
+  String get browseCouldNotRemoveTheBookmark => 'Could not remove the bookmark';
+
+  @override
+  String get browseCouldNotBookmark => 'Could not bookmark';
+
+  @override
+  String browseNOfTotalWereNotChanged(int n, int total) {
+    return '$n of $total were not changed.';
+  }
+
+  @override
+  String get searchHideTheFilters => 'Hide the filters';
+
+  @override
+  String get searchFiltersTooltip => 'Filters: narrow by date, duration, people, tags and more';
+
+  @override
+  String get searchActiveFilters => 'Active filters';
+
+  @override
+  String searchNMoreFilters(int n) {
+    return '$n more filters';
+  }
+
+  @override
+  String bulkEditNAssets(int n) {
+    return 'Edit $n assets';
+  }
+
+  @override
+  String get bulkRating => 'Rating';
+
+  @override
+  String get bulkAddTags => 'Add tags';
+
+  @override
+  String get bulkSeparatedByCommas => 'Separated by commas';
+
+  @override
+  String get bulkAddTagsPlaceholder => 'e.g. flood, aerial';
+
+  @override
+  String get bulkTagsToAdd => 'Tags to add';
+
+  @override
+  String get bulkRemoveTags => 'Remove tags';
+
+  @override
+  String get bulkSeparatedAnyCase => 'Separated by commas; any case';
+
+  @override
+  String get bulkRemoveTagsPlaceholder => 'e.g. draft';
+
+  @override
+  String get bulkTagsToRemove => 'Tags to remove';
+
+  @override
+  String bulkAddsTags(String tags) {
+    return 'Adds $tags';
+  }
+
+  @override
+  String bulkRemovesTags(String tags) {
+    return 'removes $tags';
+  }
+
+  @override
+  String get bulkAnd => ' and ';
+
+  @override
+  String bulkOnNAssetsMatch(int n) {
+    return 'on $n assets. Assets that already match are left as they are.';
+  }
+
+  @override
+  String bulkUpdateNAssets(int n) {
+    return 'Update $n assets';
+  }
+
+  @override
+  String get bulkChooseField => 'Choose a field';
+
+  @override
+  String get bulkChange => 'Change';
+
+  @override
+  String get bulkSetTo => 'Set to';
+
+  @override
+  String bulkEmptiesField(String field, int n) {
+    return 'Empties “$field” on $n assets.';
+  }
+
+  @override
+  String bulkSetsField(String field, int n) {
+    return 'Sets “$field” on $n assets; their other fields stay as they are.';
+  }
+
+  @override
+  String get bulkRatingToGive => 'Rating to give';
+
+  @override
+  String bulkNOf5(int n) {
+    return '$n of 5';
+  }
+
+  @override
+  String bulkRatesN(int n, int stars) {
+    return 'Rates $n assets $stars of 5.';
+  }
+
+  @override
+  String bulkClearsRatingN(int n) {
+    return 'Clears the rating of $n assets.';
+  }
+
+  @override
+  String bulkRateN(int n) {
+    return 'Rate $n assets';
+  }
+
+  @override
+  String bulkClearNRatings(int n) {
+    return 'Clear $n ratings';
+  }
+
+  @override
+  String get bulkNewName => 'New name';
+
+  @override
+  String get bulkNamePattern => 'Name pattern';
+
+  @override
+  String get bulkInsert => 'Insert';
+
+  @override
+  String get bulkStartAt => 'Start at';
+
+  @override
+  String get bulkDigits => 'Digits';
+
+  @override
+  String get bulkEmptyNameShown => '(empty)';
+
+  @override
+  String get bulkEmptyName => 'Empty name';
+
+  @override
+  String get bulkSameNameAsAnother => 'Same name as another';
+
+  @override
+  String bulkAndNMore(int n) {
+    return '…and $n more';
+  }
+
+  @override
+  String get bulkSomeNamesEmpty => 'Some names would be empty.';
+
+  @override
+  String bulkSomeNamesSame(String token) {
+    return 'Some names would be the same; add $token to number them.';
+  }
+
+  @override
+  String bulkRenameNAssets(int n) {
+    return 'Rename $n assets';
+  }
+
+  @override
+  String bulkRatingN(int n, int stars) {
+    return 'Rating $n assets $stars of 5';
+  }
+
+  @override
+  String bulkClearingRatingN(int n) {
+    return 'Clearing the rating of $n assets';
+  }
+
+  @override
+  String get bulkAlreadyRatedSo => 'already rated so';
+
+  @override
+  String bulkRatedN(int n, int stars) {
+    return 'Rated $n assets $stars of 5';
+  }
+
+  @override
+  String bulkClearedRatingN(int n) {
+    return 'Cleared the rating of $n assets';
+  }
+
+  @override
+  String bulkUpdatingTagsN(int n) {
+    return 'Updating the tags of $n assets';
+  }
+
+  @override
+  String get bulkAlreadyUpToDate => 'already up to date';
+
+  @override
+  String bulkTagsUpdatedN(int n) {
+    return 'Tags updated on $n assets';
+  }
+
+  @override
+  String bulkClearingField(String field, int n) {
+    return 'Clearing “$field” on $n assets';
+  }
+
+  @override
+  String bulkSettingField(String field, int n) {
+    return 'Setting “$field” on $n assets';
+  }
+
+  @override
+  String get bulkFieldNotInMetadata => 'the field is not in its metadata';
+
+  @override
+  String get bulkNoPermission => 'no permission';
+
+  @override
+  String get bulkAlreadySetSo => 'already set so';
+
+  @override
+  String bulkClearedField(String field, int n) {
+    return 'Cleared “$field” on $n assets';
+  }
+
+  @override
+  String bulkSetField(String field, int n) {
+    return 'Set “$field” on $n assets';
+  }
+
+  @override
+  String bulkRenamingN(int n) {
+    return 'Renaming $n assets';
+  }
+
+  @override
+  String bulkRenamedN(int n) {
+    return 'Renamed $n assets';
+  }
+
+  @override
+  String bulkProgress(int i, int n) {
+    return '$i of $n';
+  }
+
+  @override
+  String get bulkUndo => 'Undo';
+
+  @override
+  String get bulkFailed => 'failed';
+
+  @override
+  String bulkSkipped(int n, String why) {
+    return '$n skipped ($why).';
+  }
+
+  @override
+  String get bulkNothingToChange => 'nothing to change';
+
+  @override
+  String bulkDoneFailed(int done, int n, int failed) {
+    return '$done of $n done, $failed failed';
+  }
+
+  @override
+  String get bulkRetryFailed => 'Retry failed';
+
+  @override
+  String bulkStoppedAfter(int done, int n) {
+    return 'Stopped after $done of $n';
+  }
+
+  @override
+  String get bulkUndoing => 'Undoing…';
+
+  @override
+  String bulkCouldNotUndo(int n) {
+    return 'Could not undo $n changes';
+  }
+
+  @override
+  String get bulkUndone => 'Undone';
+
+  @override
+  String get bulkTagNotThere => 'the tag is no longer there';
+
+  @override
+  String bulkRenamingTag(String from, String to) {
+    return 'Renaming “$from” to “$to”';
+  }
+
+  @override
+  String bulkRenamedTag(String from, String to, int n) {
+    return 'Renamed “$from” to “$to” on $n assets';
+  }
+
+  @override
+  String bulkRemovingTag(String tag) {
+    return 'Removing “$tag”';
+  }
+
+  @override
+  String bulkRemovedTag(String tag, int n) {
+    return 'Removed “$tag” from $n assets';
+  }
+
+  @override
+  String bulkMergeQuestion(String from, String to) {
+    return 'Merge “$from” into “$to”?';
+  }
+
+  @override
+  String bulkRenameQuestion(String from, String to) {
+    return 'Rename “$from” to “$to”?';
+  }
+
+  @override
+  String bulkChangesNAssets(int n) {
+    return 'This changes $n assets. You can undo it from the notification afterwards.';
+  }
+
+  @override
+  String get bulkMergeTags => 'Merge tags';
+
+  @override
+  String get bulkRenameTag => 'Rename tag';
+
+  @override
+  String bulkRemoveFromNQuestion(String tag, int n) {
+    return 'Remove “$tag” from $n assets?';
+  }
+
+  @override
+  String get bulkRemoveTagBody =>
+      'The assets stay; only the tag is removed. You can undo it from the notification afterwards.';
+
+  @override
+  String get bulkTagPlaceholder => 'e.g. flood';
+
+  @override
+  String get bulkTagToFind => 'Tag to find';
+
+  @override
+  String bulkCheckingNofM(int done, int total) {
+    return 'Checking $done of $total assets…';
+  }
+
+  @override
+  String bulkNoAssetHasTag(String tag) {
+    return 'No asset has the tag “$tag”.';
+  }
+
+  @override
+  String bulkTagOnOne(String tag) {
+    return '“$tag” is on 1 asset';
+  }
+
+  @override
+  String bulkTagOnN(String tag, int n) {
+    return '“$tag” is on $n assets';
+  }
+
+  @override
+  String get bulkShowThem => 'Show them';
+
+  @override
+  String bulkOnlyFirstN(int n) {
+    return 'Only the first $n assets with this tag are included.';
+  }
+
+  @override
+  String get bulkAssetsWithTag => 'Assets with this tag';
+
+  @override
+  String get bulkNewTagName => 'New tag name';
+
+  @override
+  String bulkAlreadyExistsMerge(String to) {
+    return '“$to” already exists: the two tags will be merged into one.';
+  }
+
+  @override
+  String bulkMergeOnN(int n) {
+    return 'Merge on $n assets';
+  }
+
+  @override
+  String bulkRenameOnN(int n) {
+    return 'Rename on $n assets';
+  }
+
+  @override
+  String get bulkRemoveFromAll => 'Remove from all';
+
+  @override
+  String bulkTagEverywhere(String tag) {
+    return 'Tag “$tag” everywhere';
+  }
+
+  @override
+  String get bulkTagEverywhereBody => 'Rename, merge or remove this tag on every asset that has it.';
+
+  @override
+  String bulkTagInSelection(int n) {
+    return 'Tags of $n assets';
+  }
+
+  @override
+  String get bulkTagInSelectionBody => 'Rename, merge or remove a tag on the selected assets that have it.';
+
+  @override
+  String get bulkTagsSectionIntro =>
+      'Find a tag to see where it is used, fix its spelling everywhere, merge it into another tag, or remove it. Changes are made asset by asset and can be undone.';
+
+  @override
+  String bulkExportNCsv(int n) {
+    return 'Export $n assets as CSV';
+  }
+
+  @override
+  String get bulkHeight => 'Height';
+
+  @override
+  String get bulkSizeMb => 'Size (MB)';
+
+  @override
+  String get bulkAddedBy => 'Added by';
+
+  @override
+  String bulkNCouldNotBeRead(int n) {
+    return '$n assets could not be read completely';
+  }
+
+  @override
+  String get bulkCellsEmpty => 'Their tag and metadata cells are empty.';
+
+  @override
+  String get bulkCouldNotExport => 'Could not export';
+
+  @override
+  String bulkReadingNofM(int done, int total) {
+    return 'Reading $done of $total…';
+  }
+
+  @override
+  String get bulkReadsPerAsset => 'Tags and metadata are read for each asset, which takes a moment for long lists.';
+
+  @override
+  String get bulkOpensIn => 'Opens in Excel, Numbers or Google Sheets.';
+
+  @override
+  String get bulkStop => 'Stop';
+
+  @override
+  String get bulkReadForEach => 'Read for each asset';
+
+  @override
+  String get bulkSelection => 'Selection';
+
+  @override
+  String get bulkExportAsCsv => 'Export as CSV';
+
+  @override
+  String bulkExportTheseNCsv(int n) {
+    return 'Export these $n as CSV';
+  }
+
+  @override
+  String get searchSizeUnder100MB => 'Under 100 MB';
+
+  @override
+  String get searchSize100MBTo1GB => '100 MB – 1 GB';
+
+  @override
+  String get searchSize1To10GB => '1 – 10 GB';
+
+  @override
+  String get searchSizeOver10GB => 'Over 10 GB';
+
+  @override
+  String get searchBookmarked => 'Bookmarked';
+
+  @override
+  String get searchNotBookmarked => 'Not bookmarked';
+
+  @override
+  String get searchChipRating => 'Rating';
+
+  @override
+  String get searchChipLabel => 'Label';
+
+  @override
+  String searchRatingOrMore(String stars) {
+    return '$stars or more';
+  }
+
+  @override
+  String searchRatedOrMore(int n) {
+    return 'Rated $n or more';
+  }
+
+  @override
+  String get searchColourLabel => 'Colour label';
+
+  @override
+  String get searchNobodyFoundYet => 'Nobody found yet. Analyse media from the People page.';
+
+  @override
+  String searchNobodyMatches(String query) {
+    return 'Nobody matches “$query”';
+  }
+
+  @override
+  String get searchPersonOnItsOwn => 'A person search shows every clip they appear in, on its own.';
+
+  @override
+  String get refineOnlyVideos => 'Only videos';
+
+  @override
+  String get refineOnlyPhotos => 'Only photos';
+
+  @override
+  String get refineOnlyDocuments => 'Only documents';
+
+  @override
+  String get refineOnly4K => 'Only 4K';
+
+  @override
+  String get refineLongerThan10Min => 'Longer than 10 min';
+
+  @override
+  String get refineShorterThan1Min => 'Shorter than 1 min';
+
+  @override
+  String get refineLast7Days => 'From the last 7 days';
+
+  @override
+  String get refineBiggerThan1GB => 'Bigger than 1 GB';
+
+  @override
+  String get typeGroupOtherFiles => 'Other files';
+
+  @override
+  String get ratingNotEditable => 'You cannot change the metadata of this asset.';
+
+  @override
+  String get ratingNoField => 'This asset has no Rating field.';
+
+  @override
+  String get ratingFieldNotCreated => 'The Rating field could not be created.';
+
+  @override
+  String get ratingGroupNotCreated => 'The Review group could not be created.';
+
+  @override
   String get pgShActionFailed =>
       'Could not complete this action. Check your access, media availability and link settings, then try again.';
 

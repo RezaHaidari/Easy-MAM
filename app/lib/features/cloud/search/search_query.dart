@@ -1,8 +1,18 @@
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/ui/color_labels.dart';
 
 /// The cloud search a user is looking at, as the web keeps it in its URL (`lib/search/state.ts`,
 /// `url.ts`, `chips.ts`, `tokens.ts`, `query.ts`): saved and recent searches are its query
 /// string, so they read the same in both apps.
+///
+/// APIs for the search box (see also `prompt_filters.dart`, `suggest_values.dart`,
+/// `refine.dart`, `chips.dart`):
+///  - `applyTokens(base, input)`: typed `key:value` filters (`size:>10gb`, `label:red` …) on
+///    top of a search; `tokenSuggestions(input, labs: …)` completes the token being typed.
+///  - `parseSizeFilter('>10gb')` → `'10000000000-'`, `parseSizeValue('1.5tb')` → bytes,
+///    `sizeRange`, `sizeBytes`, `mergeSize`, `mergeDuration`, `sizeLabel`, `bytesLabel`.
+///  - `activeChips(l, s, …)`: the active filters as removable pills.
+///  - `planSearch(s, rating: …)` and `withLabel(s, plan, ids)`: how a search is sent.
 
 enum MediaTab {
   all('all', null),
@@ -81,6 +91,29 @@ const durationBuckets = [
   DurationBucket('gt1h', 3600, null),
 ];
 
+/// File size presets (decimal units, as storage is sold); a prompt ("bigger than 25 GB") sets
+/// any other.
+class SizeBucket {
+  const SizeBucket(this.value);
+
+  /// "min-max" in bytes.
+  final String value;
+
+  String label(AppLocalizations l) => switch (value) {
+    '-100000000' => l.searchSizeUnder100MB,
+    '100000000-1000000000' => l.searchSize100MBTo1GB,
+    '1000000000-10000000000' => l.searchSize1To10GB,
+    _ => l.searchSizeOver10GB,
+  };
+}
+
+const sizeBuckets = [
+  SizeBucket('-100000000'),
+  SizeBucket('100000000-1000000000'),
+  SizeBucket('1000000000-10000000000'),
+  SizeBucket('10000000000-'),
+];
+
 /// Classes by picture height, so 1080 covers 1920×1080 and 1440×1080 alike.
 class Resolution {
   const Resolution(this.id, this.label, {this.minHeight, this.maxHeight});
@@ -131,8 +164,9 @@ const datePresets = [
   DatePreset('365d', 365),
 ];
 
-/// Media state flags; "no-proxy" negates one.
-const hasFlags = ['proxy', 'thumbnail', 'qc', 'completed'];
+/// Media state flags; "no-proxy" negates one. `bookmarked` is the user's own bookmarks
+/// (`is_favorite`), offered only where the server keeps them.
+const hasFlags = ['proxy', 'thumbnail', 'qc', 'completed', 'bookmarked'];
 
 String hasFlagLabel(AppLocalizations l, String flag, {bool negated = false}) => switch ((flag, negated)) {
   ('proxy', false) => l.searchHasProxy,
@@ -142,7 +176,9 @@ String hasFlagLabel(AppLocalizations l, String flag, {bool negated = false}) => 
   ('qc', false) => l.searchQcPassed,
   ('qc', true) => l.searchQcNotPassed,
   ('completed', false) => l.searchCompleted,
-  _ => l.searchNotCompleted,
+  ('completed', true) => l.searchNotCompleted,
+  ('bookmarked', false) => l.searchBookmarked,
+  _ => l.searchNotBookmarked,
 };
 
 // ------------------------------------------------------------------------------------ state
@@ -154,6 +190,7 @@ class SearchState {
     this.q = '',
     this.type = MediaTab.all,
     this.dur,
+    this.size,
     this.res,
     this.fps,
     this.aspect,
@@ -168,14 +205,16 @@ class SearchState {
     this.desc,
     this.format,
     this.has = const [],
+    this.rating,
+    this.label,
     this.meta = const {},
     this.bin,
     this.sort = SortKey.relevance,
     this.view,
     this.visual = false,
     this.faces,
-    this.ocr,
-    this.speech,
+    this.ocr = false,
+    this.transcript = false,
   });
 
   static const empty = SearchState();
@@ -186,6 +225,9 @@ class SearchState {
 
   /// A duration bucket id or a custom "min-max" range in seconds (either side optional).
   final String? dur;
+
+  /// A file size range in bytes, "min-max" (either side optional).
+  final String? size;
   final String? res;
   final String? fps;
   final String? aspect;
@@ -207,6 +249,13 @@ class SearchState {
   final String? format;
   final List<String> has;
 
+  /// Star rating at least this (1–5), where the project has a Rating field.
+  final int? rating;
+
+  /// Colour label (kept on this device, see `shared/ui/results/labels.dart`); not a server
+  /// filter.
+  final ColorLabel? label;
+
   /// User-defined metadata filters: id_metadata_group_relation → value.
   final Map<String, String> meta;
 
@@ -218,21 +267,27 @@ class SearchState {
   /// The text describes a scene, matched against the pictures (vector search).
   final bool visual;
 
-  /// People on screen (preview feature): every one of them must appear.
+  /// A person (face recognition): the clips they appear in, searched on its own. The web keeps
+  /// one person (`face`); this list holds at most that one (see [face]).
   final List<int>? faces;
 
-  /// Text in the picture (preview feature).
-  final String? ocr;
+  /// "Include text in picture": the free text also matches text read in the picture (OCR).
+  final bool ocr;
 
-  /// Words spoken in the clip (preview feature).
-  final String? speech;
+  /// "Include transcript": the free text also matches what is said in clips.
+  final bool transcript;
+
+  /// The person searched (the web's `face`).
+  int? get face => faces?.firstOrNull;
 
   ViewMode get effectiveView => view ?? defaultView(type);
 
+  /// [face] sets the person searched (null: none); it wins over [faces].
   SearchState copyWith({
     String? q,
     MediaTab? type,
     Object? dur = _keep,
+    Object? size = _keep,
     Object? res = _keep,
     Object? fps = _keep,
     Object? aspect = _keep,
@@ -247,20 +302,24 @@ class SearchState {
     Object? desc = _keep,
     Object? format = _keep,
     List<String>? has,
+    Object? rating = _keep,
+    Object? label = _keep,
     Map<String, String>? meta,
     Object? bin = _keep,
     SortKey? sort,
     Object? view = _keep,
     bool? visual,
     Object? faces = _keep,
-    Object? ocr = _keep,
-    Object? speech = _keep,
+    Object? face = _keep,
+    bool? ocr,
+    bool? transcript,
   }) {
     T? pick<T>(Object? v, T? old) => identical(v, _keep) ? old : v as T?;
     return SearchState(
       q: q ?? this.q,
       type: type ?? this.type,
       dur: pick(dur, this.dur),
+      size: pick(size, this.size),
       res: pick(res, this.res),
       fps: pick(fps, this.fps),
       aspect: pick(aspect, this.aspect),
@@ -275,39 +334,43 @@ class SearchState {
       desc: pick(desc, this.desc),
       format: pick(format, this.format),
       has: has ?? this.has,
+      rating: pick(rating, this.rating),
+      label: pick(label, this.label),
       meta: meta ?? this.meta,
       bin: pick(bin, this.bin),
       sort: sort ?? this.sort,
       view: pick(view, this.view),
       visual: visual ?? this.visual,
-      faces: pick(faces, this.faces),
-      ocr: pick(ocr, this.ocr),
-      speech: pick(speech, this.speech),
+      faces: identical(face, _keep) ? pick(faces, this.faces) : (face == null ? null : [face as int]),
+      ocr: ocr ?? this.ocr,
+      transcript: transcript ?? this.transcript,
     );
   }
 
-  /// True when anything other than free text, sort and view narrows the search.
+  /// True when anything other than free text, sort and view narrows the search. A colour
+  /// label is not a server filter: text beside it is still searched everywhere.
   bool get hasFilters =>
       type != MediaTab.all ||
-      [dur, res, fps, aspect, created, updated, by, tag, marker, name, desc, format].any((v) => v != null) ||
+      [dur, size, res, fps, aspect, created, updated, by, tag, marker, name, desc, format].any((v) => v != null) ||
       ach != null ||
       minw != null ||
       has.isNotEmpty ||
+      rating != null ||
       meta.isNotEmpty ||
-      (faces?.isNotEmpty ?? false) ||
-      ocr != null ||
-      speech != null ||
+      face != null ||
       bin != null;
 
-  bool get isEmpty => q.trim().isEmpty && !hasFilters;
+  bool get isEmpty => q.trim().isEmpty && !hasFilters && label == null;
 
-  /// The search as the server is asked for it: filters of preview features that are off are
-  /// left out (a saved search with them still works as an ordinary one).
+  /// The search as the server is asked for it: what features that are off would add is left
+  /// out (a saved search with them still works as an ordinary one).
   SearchState withLabs(SearchLabs labs) {
-    if ((labs.faces || (faces?.isEmpty ?? true)) && (labs.ocr || ocr == null) && (labs.speech || speech == null)) {
-      return this;
-    }
-    return copyWith(faces: labs.faces ? faces : null, ocr: labs.ocr ? ocr : null, speech: labs.speech ? speech : null);
+    if ((labs.faces || face == null) && (labs.ocr || !ocr) && (labs.speech || !transcript)) return this;
+    return copyWith(
+      faces: labs.faces ? faces : null,
+      ocr: labs.ocr && ocr,
+      transcript: labs.speech && transcript,
+    );
   }
 
   /// Every filter cleared; the text, media type, sort and view stay.
@@ -315,7 +378,8 @@ class SearchState {
 
   // -------------------------------------------------------------------------------- the URL
 
-  /// The canonical query string (stable key order, defaults left out), as the web's URL.
+  /// The canonical query string (stable key order, defaults left out), as the web's URL:
+  ///   q=flood&type=video&dur=2m-10m&size=1000000000-&res=uhd&created=7d&has=no-qc%2Cproxy&m.501=Final&sort=newest
   String serialize() {
     final p = <(String, String)>[];
     void set(String key, Object? value) {
@@ -325,6 +389,7 @@ class SearchState {
     set('q', q.trim());
     if (type != MediaTab.all) set('type', type.id);
     set('dur', dur);
+    set('size', size);
     set('res', res);
     set('fps', fps);
     set('aspect', aspect);
@@ -342,13 +407,15 @@ class SearchState {
     for (final key in meta.keys.toList()..sort((a, b) => (int.tryParse(a) ?? 0).compareTo(int.tryParse(b) ?? 0))) {
       set('m.$key', meta[key]);
     }
+    set('rating', rating);
+    set('label', label?.name);
     set('bin', bin);
     if (sort != SortKey.relevance) set('sort', sort.id);
     set('view', view?.name);
     if (visual) set('vs', 1);
-    if (faces?.isNotEmpty ?? false) set('face', ([...faces!]..sort()).join(','));
-    set('ocr', ocr);
-    set('speech', speech);
+    set('face', face);
+    if (ocr) set('ocr', 1);
+    if (transcript) set('tr', 1);
     return [for (final (k, v) in p) '${Uri.encodeQueryComponent(k)}=${Uri.encodeQueryComponent(v)}'].join('&');
   }
 
@@ -376,8 +443,8 @@ class SearchState {
       }
     }
     int? positive(String? v) {
-      final n = int.tryParse(v ?? '');
-      return n != null && n > 0 ? n : null;
+      final n = num.tryParse(v?.trim() ?? '');
+      return n != null && n == n.roundToDouble() && n > 0 ? n.toInt() : null;
     }
 
     String? text(String? v, [int max = 200]) {
@@ -392,21 +459,28 @@ class SearchState {
     }
 
     final dur = params['dur'];
+    final size = params['size'];
     final fps = params['fps'];
     final aspect = params['aspect'];
     final hasValues = {
       for (final f in hasFlags) ...[f, 'no-$f'],
     };
+    // Older links could name several people; a person search takes one.
     final faceIds = {
       for (final x in (params['face'] ?? '').split(','))
         if (int.tryParse(x) case final n? when n > 0) n,
     }.toList()..sort();
+    // Older links carried the words read in the picture (`ocr=`) or spoken (`speech=`): they
+    // join the search text, and `speech=` is a transcript search now.
+    final speech = text(params['speech']);
+    final ocrWords = params['ocr'] == '1' ? null : text(params['ocr']);
     return SearchState(
-      q: _cut(params['q'] ?? '', 500),
+      q: _cut([params['q'] ?? '', speech ?? '', ocrWords ?? ''].join(' ').replaceAll(RegExp(r'\s+'), ' ').trim(), 500),
       type: MediaTab.byId(params['type']) ?? MediaTab.all,
       dur: dur != null && (durationBuckets.any((b) => b.id == dur) || (_rangeValue.hasMatch(dur) && dur != '-'))
           ? dur
           : null,
+      size: size != null && sizeRange(size) != null && RegExp(r'^\d{0,16}-\d{0,16}$').hasMatch(size) ? size : null,
       res: resolutions.any((r) => r.id == params['res']) ? params['res'] : null,
       fps: fps != null && RegExp(r'^\d{1,3}(\.\d{1,3})?$').hasMatch(fps) ? fps : null,
       aspect: aspect != null && RegExp(r'^\d{1,2}:\d{1,2}$').hasMatch(aspect) ? aspect : null,
@@ -422,13 +496,15 @@ class SearchState {
       format: text(params['format'], 40),
       has: {...(params['has'] ?? '').split(',').where(hasValues.contains)}.toList(),
       meta: meta,
+      rating: const [1, 2, 3, 4, 5].where((n) => '$n' == params['rating']).firstOrNull,
+      label: ColorLabel.tryParse(params['label']),
       bin: positive(params['bin']),
       sort: SortKey.byId(params['sort']) ?? SortKey.relevance,
       view: ViewMode.values.where((v) => v.name == params['view']).firstOrNull,
       visual: params['vs'] == '1',
-      faces: faceIds.isEmpty ? null : faceIds.take(20).toList(),
-      ocr: text(params['ocr']),
-      speech: text(params['speech']),
+      faces: faceIds.isEmpty ? null : [faceIds.first],
+      ocr: (params['ocr'] ?? '').isNotEmpty,
+      transcript: params['tr'] == '1' || speech != null,
     );
   }
 
@@ -444,7 +520,8 @@ class SearchState {
 
 String _cut(String s, int max) => s.length > max ? s.substring(0, max) : s;
 
-/// Preview features switched on (face recognition, picture text, speech).
+/// Features of the server that are switched on (face recognition, text in the picture, speech
+/// to text).
 typedef SearchLabs = ({bool faces, bool ocr, bool speech});
 
 const labsOff = (faces: false, ocr: false, speech: false);
@@ -459,6 +536,62 @@ const labsOff = (faces: false, ocr: false, speech: false);
   final m = RegExp(r'^(\d+(?:\.\d+)?)?-(\d+(?:\.\d+)?)?$').firstMatch(dur);
   if (m == null || (m.group(1) == null && m.group(2) == null)) return null;
   return (min: double.tryParse(m.group(1) ?? ''), max: double.tryParse(m.group(2) ?? ''));
+}
+
+/// A size filter ("min-max" in bytes) as numbers.
+({int? min, int? max})? sizeRange(String? size) {
+  if (size == null || size.isEmpty) return null;
+  final m = RegExp(r'^(\d+)?-(\d+)?$').firstMatch(size);
+  if (m == null || (m.group(1) == null && m.group(2) == null)) return null;
+  return (min: int.tryParse(m.group(1) ?? ''), max: int.tryParse(m.group(2) ?? ''));
+}
+
+/// 10, "gb" → bytes (decimal units, as storage is sold); null for an unknown unit.
+int? sizeBytes(num amount, String unit) {
+  final u = unit.trim().toLowerCase();
+  final power = const ['b', 'k', 'm', 'g', 't', 'p'].indexOf(u.isEmpty ? '' : u[0]);
+  if (power < 0 || !amount.isFinite || amount < 0) return null;
+  var scale = 1;
+  for (var i = 0; i < power; i++) {
+    scale *= 1000;
+  }
+  return (amount * scale).round();
+}
+
+/// Joins a new bound into a size range: "bigger than 10 GB" then "smaller than 1 TB" is one
+/// range. A bound that contradicts the other side replaces it.
+String mergeSize(String? current, ({int? min, int? max}) bound) {
+  final now = sizeRange(current);
+  var min = bound.min ?? now?.min;
+  var max = bound.max ?? now?.max;
+  if (min != null && max != null && min > max) {
+    if (bound.min != null && bound.max == null) {
+      max = null;
+    } else if (bound.max != null && bound.min == null) {
+      min = null;
+    } else {
+      (min, max) = (max, min);
+    }
+  }
+  return '${min ?? ''}-${max ?? ''}';
+}
+
+/// Joins a new bound into a duration: "longer than 10 minutes" then "shorter than 1 hour" is
+/// one range. A whole range replaces.
+String mergeDuration(String? current, String value) {
+  final bound = durationRange(value);
+  final now = durationRange(current);
+  if (bound == null || now == null || (bound.min != null && bound.max != null)) return value;
+  var min = bound.min ?? now.min;
+  var max = bound.max ?? now.max;
+  if (min != null && max != null && min > max) {
+    if (bound.min != null) {
+      max = null;
+    } else {
+      min = null;
+    }
+  }
+  return '${min == null ? '' : _num(min)}-${max == null ? '' : _num(max)}';
 }
 
 String ymd(DateTime d) => '${d.year}-${'${d.month}'.padLeft(2, '0')}-${'${d.day}'.padLeft(2, '0')}';
@@ -479,7 +612,7 @@ String ymd(DateTime d) => '${d.year}-${'${d.month}'.padLeft(2, '0')}-${'${d.day}
 
 // ------------------------------------------------------------------------------------ chips
 
-/// One active filter, shown as a removable chip under the media tabs.
+/// One active filter, shown as a removable pill in the search box.
 class FilterChipData {
   const FilterChipData(this.id, this.label, this.value, this.remove);
   final String id;
@@ -506,6 +639,27 @@ String durationLabel(AppLocalizations l, String dur) {
   return l.searchUnderDuration(_secondsLabel(l, r.max!));
 }
 
+/// 10 GB, 1.5 TB: decimal units, as storage is sold.
+String bytesLabel(num n) {
+  const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
+  var v = n.toDouble();
+  var i = 0;
+  while (v >= 1000 && i < units.length - 1) {
+    v /= 1000;
+    i++;
+  }
+  final shown = double.parse(v.toStringAsFixed(v < 10 && i > 0 ? 1 : 0));
+  return '${_num(shown)} ${units[i]}';
+}
+
+String sizeLabel(AppLocalizations l, String size) {
+  final r = sizeRange(size);
+  if (r == null) return size;
+  if (r.min != null && r.max != null) return '${bytesLabel(r.min!)} – ${bytesLabel(r.max!)}';
+  if (r.min != null) return l.searchOverDuration(bytesLabel(r.min!));
+  return l.searchUnderDuration(bytesLabel(r.max!));
+}
+
 String dateLabel(AppLocalizations l, String value) {
   final preset = datePresets.where((p) => p.id == value).firstOrNull;
   if (preset != null) return preset.label(l).toLowerCase();
@@ -514,6 +668,21 @@ String dateLabel(AppLocalizations l, String value) {
   if (from.isNotEmpty && to.isNotEmpty) return from == to ? from : '$from → $to';
   return from.isNotEmpty ? l.searchFromDate(from) : l.searchUntilDate(to);
 }
+
+/// The value of a rating filter: "★★★★★", "★★★ or more".
+String ratingLabel(AppLocalizations l, int rating) =>
+    rating == 5 ? '★★★★★' : l.searchRatingOrMore('★' * rating);
+
+/// A colour label's name ("Red").
+String colorLabelName(AppLocalizations l, ColorLabel label) => switch (label) {
+  ColorLabel.red => l.labelRed,
+  ColorLabel.orange => l.labelOrange,
+  ColorLabel.yellow => l.labelYellow,
+  ColorLabel.green => l.labelGreen,
+  ColorLabel.blue => l.labelBlue,
+  ColorLabel.purple => l.labelPurple,
+  ColorLabel.grey => l.labelGrey,
+};
 
 /// Chips for every active filter except the media type (the tabs show that).
 List<FilterChipData> activeChips(
@@ -528,6 +697,7 @@ List<FilterChipData> activeChips(
       chips.add(FilterChipData(id, label, value, remove));
   if (s.bin != null) add('bin', l.searchChipInFolder, folderName ?? '#${s.bin}', (x) => x.copyWith(bin: null));
   if (s.dur != null) add('dur', l.filterDuration, durationLabel(l, s.dur!), (x) => x.copyWith(dur: null));
+  if (s.size != null) add('size', l.infoSize, sizeLabel(l, s.size!), (x) => x.copyWith(size: null));
   if (s.res != null) {
     add(
       'res',
@@ -552,14 +722,15 @@ List<FilterChipData> activeChips(
   if (s.tag != null) add('tag', l.filterTag, s.tag!, (x) => x.copyWith(tag: null));
   if (s.marker != null) add('marker', l.searchChipMarker, s.marker!, (x) => x.copyWith(marker: null));
   if (s.format != null) add('format', l.searchChipFormat, s.format!, (x) => x.copyWith(format: null));
-  for (final id in s.faces ?? const <int>[]) {
-    add('face:$id', l.searchChipPerson, personNames[id] ?? l.searchUnknownPerson, (x) {
-      final rest = [...?x.faces]..remove(id);
-      return x.copyWith(faces: rest.isEmpty ? null : rest);
-    });
+  if (s.face case final face?) {
+    add('face:$face', l.searchChipPerson, personNames[face] ?? l.searchUnknownPerson, (x) => x.copyWith(faces: null));
   }
-  if (s.ocr != null) add('ocr', l.searchTextInPicture, '“${s.ocr}”', (x) => x.copyWith(ocr: null));
-  if (s.speech != null) add('speech', l.searchSpokenWords, '“${s.speech}”', (x) => x.copyWith(speech: null));
+  if (s.rating case final rating?) {
+    add('rating', l.searchChipRating, ratingLabel(l, rating), (x) => x.copyWith(rating: null));
+  }
+  if (s.label case final label?) {
+    add('label', l.searchChipLabel, colorLabelName(l, label), (x) => x.copyWith(label: null));
+  }
   for (final flag in s.has) {
     final negated = flag.startsWith('no-');
     final id = negated ? flag.substring(3) : flag;
@@ -592,7 +763,7 @@ String summarizeSearch(AppLocalizations l, SearchState s, {Map<String, String> m
 // ----------------------------------------------------------------------------------- tokens
 
 /// Typed filters in the search box, for keyboard users who know what they want:
-///   flood type:video dur:>2m res:uhd created:7d tag:"breaking news" has:proxy no:qc
+///   flood type:video dur:>2m size:>1gb res:uhd created:7d tag:"breaking news" has:proxy no:qc
 class TokenHelp {
   const TokenHelp(this.key, this.example, this.hint);
   final String key;
@@ -603,6 +774,7 @@ class TokenHelp {
 const tokenHelp = [
   TokenHelp('type', 'type:video', 'video, image, audio, document, graphics, caption'),
   TokenHelp('dur', 'dur:>2m', 'duration: >30s, <10m, 30s-2m'),
+  TokenHelp('size', 'size:>10gb', 'file size: >10gb, <500mb, 1gb-10gb'),
   TokenHelp('res', 'res:uhd', 'sd, hd, fhd, uhd'),
   TokenHelp('fps', 'fps:25', 'frame rate'),
   TokenHelp('aspect', 'aspect:16:9', 'aspect ratio'),
@@ -616,8 +788,9 @@ const tokenHelp = [
   TokenHelp('format', 'format:mxf', 'container / file format'),
   TokenHelp('has', 'has:proxy', 'proxy, thumbnail, qc, completed'),
   TokenHelp('no', 'no:qc', 'negated has:'),
-  TokenHelp('ontext', 'ontext:"breaking news"', 'text in the picture (preview feature)'),
-  TokenHelp('said', 'said:"welcome back"', 'words spoken in the clip (preview feature)'),
+  TokenHelp('label', 'label:red', 'colour label: red, orange, yellow, green, blue, purple, grey'),
+  TokenHelp('ontext', 'ontext:"breaking news"', 'text in the picture (includes OCR text)'),
+  TokenHelp('said', 'said:"welcome back"', 'words spoken in the clip (includes the transcript)'),
 ];
 
 const _typeAliases = {
@@ -688,6 +861,36 @@ String? parseDurationFilter(String value) {
   return null;
 }
 
+/// "10gb", "500 mb", "1.5tb", "2048" (bytes) → bytes.
+int? parseSizeValue(String value) {
+  final m = RegExp(r'^(\d+(?:[.,]\d+)?)\s*([kmgtp]?b?|bytes?)$', caseSensitive: false).firstMatch(value.trim());
+  if (m == null) return null;
+  final unit = m.group(2)!;
+  return sizeBytes(double.parse(m.group(1)!.replaceFirst(',', '.')), unit.isEmpty ? 'b' : unit);
+}
+
+/// "size:>10gb", "size:<1tb", "size:1gb-10gb" → the `size` value ("min-max" in bytes).
+String? parseSizeFilter(String value) {
+  final v = value.trim().toLowerCase();
+  final gt = RegExp(r'^>=?(.+)$').firstMatch(v);
+  if (gt != null) {
+    final b = parseSizeValue(gt.group(1)!);
+    return b == null ? null : '$b-';
+  }
+  final lt = RegExp(r'^<=?(.+)$').firstMatch(v);
+  if (lt != null) {
+    final b = parseSizeValue(lt.group(1)!);
+    return b == null ? null : '-$b';
+  }
+  final range = RegExp(r'^(.+?)-(.+)$').firstMatch(v);
+  if (range != null) {
+    final a = parseSizeValue(range.group(1)!);
+    final b = parseSizeValue(range.group(2)!);
+    return a == null || b == null || b < a ? null : '$a-$b';
+  }
+  return null;
+}
+
 String? _parseDateFilter(String value) {
   final v = value.trim().toLowerCase();
   if (datePresets.any((p) => p.id == v)) return v;
@@ -699,11 +902,14 @@ String? _parseDateFilter(String value) {
 final _token = RegExp(r'(?:^|\s)([a-z]+):(?:"([^"]*)"|(\S+))', caseSensitive: false);
 
 /// Applies search-box input to [base]: recognised `key:value` filters override the ones
-/// already set (`has:`/`no:` flags are added), the rest is the free text.
+/// already set (`has:`/`no:` flags are added), the rest is the free text. The words of
+/// `ontext:` and `said:` join the text, with "Include text in picture" / "Include transcript"
+/// on.
 SearchState applyTokens(SearchState base, String input) {
   var s = base;
   final flags = [...base.has];
   final consumed = <(int, int)>[];
+  final words = <String>[];
   for (final m in _token.allMatches(input)) {
     final key = m.group(1)!.toLowerCase();
     final value = (m.group(2) ?? m.group(3) ?? '').trim();
@@ -721,6 +927,13 @@ SearchState applyTokens(SearchState base, String input) {
         final dur = parseDurationFilter(value);
         if (dur != null) {
           s = s.copyWith(dur: dur);
+        } else {
+          ok = false;
+        }
+      case 'size':
+        final size = parseSizeFilter(value);
+        if (size != null) {
+          s = s.copyWith(size: size);
         } else {
           ok = false;
         }
@@ -772,19 +985,28 @@ SearchState applyTokens(SearchState base, String input) {
         s = s.copyWith(desc: value);
       case 'format':
         s = s.copyWith(format: value);
+      case 'label':
+        final colour = ColorLabel.tryParse(value.toLowerCase().replaceFirst('gray', 'grey'));
+        if (colour != null) {
+          s = s.copyWith(label: colour);
+        } else {
+          ok = false;
+        }
       case 'ontext':
-        s = s.copyWith(ocr: value);
+        // Words on screen: the text is searched with "Include text in picture" on.
+        s = s.copyWith(ocr: true);
+        words.add(value);
       case 'said':
-        s = s.copyWith(speech: value);
+        // Spoken words: the text is searched with "Include transcript" on.
+        s = s.copyWith(transcript: true);
+        words.add(value);
       case 'has' || 'no':
         final flag = value.toLowerCase().replaceFirst(RegExp(r'^qc-passed$'), 'qc');
         if (hasFlags.contains(flag)) {
           final full = key == 'no' ? 'no-$flag' : flag;
           // A flag and its negation cannot both apply.
-          flags
-            ..remove(full.startsWith('no-') ? full.substring(3) : 'no-$full')
-            ..remove(full)
-            ..add(full);
+          flags.remove(full.startsWith('no-') ? full.substring(3) : 'no-$full');
+          if (!flags.contains(full)) flags.add(full);
         } else {
           ok = false;
         }
@@ -803,10 +1025,14 @@ SearchState applyTokens(SearchState base, String input) {
     at = end;
   }
   text.write(input.substring(at));
-  return s.copyWith(q: text.toString().replaceAll(RegExp(r'\s+'), ' ').trim(), has: flags);
+  return s.copyWith(
+    q: [text.toString(), ...words].join(' ').replaceAll(RegExp(r'\s+'), ' ').trim(),
+    has: flags,
+  );
 }
 
-/// Completions for the token typed at the end of [input].
+/// Completions for the token typed at the end of [input]; `ontext:` and `said:` only where
+/// the server reads text in the picture / speech ([labs]).
 List<({String insert, String label, String hint})> tokenSuggestions(String input, {SearchLabs labs = labsOff}) {
   final last = RegExp(r'(?:^|\s)([a-z]*)(?::(\S*))?$', caseSensitive: false).firstMatch(input);
   if (last == null) return const [];
@@ -828,11 +1054,13 @@ List<({String insert, String label, String hint})> tokenSuggestions(String input
     'type': [for (final t in MediaTab.values.skip(1)) t.id],
     'res': [for (final r in resolutions) r.id],
     'dur': const ['<30s', '30s-2m', '2m-10m', '>10m', '>1h'],
+    'size': const ['<100mb', '100mb-1gb', '1gb-10gb', '>10gb'],
     'created': [for (final p in datePresets) p.id],
     'updated': [for (final p in datePresets) p.id],
     'has': hasFlags,
     'no': hasFlags,
     'aspect': aspects,
+    'label': [for (final l in ColorLabel.values) l.name],
   };
   return [
     for (final x in values[key] ?? const <String>[])
@@ -843,10 +1071,19 @@ List<({String insert, String label, String hint})> tokenSuggestions(String input
 // ------------------------------------------------------------------------------ the request
 
 /// How a search is sent to the API:
-///  - free text alone: the broad text search (`Asset/search`), names, metadata, tags, markers;
+///  - free text alone: the broad text search (`Asset/search`), names, metadata, tags,
+///    markers; with "Include transcript" / "Include text in picture" also what is said and
+///    written on screen ([TextPlan.transcript], [TextPlan.ocr]);
 ///  - visual: the text as a scene description for the vector search (`Asset/vectorSearch`);
-///  - any filter: the structured search (`Asset/getAssetList3`), where the text matches names;
-///  - Graphics: several structured searches merged (the API takes one type at a time).
+///  - a person: the clips they appear in ([FacePlan], `Asset/faceSearch`), on its own;
+///  - any filter: the structured search (`Asset/getAssetList3`), where the text matches
+///    names: every word (or "quoted phrase") and the Name filter must each be in the name; the
+///    API takes one, the rest ([StructuredPlan.nameTerms]) are matched on what it returns;
+///  - Graphics, or "rated N or more": several structured searches merged ([UnionPlan]);
+///  - a colour label: [LabelledPlan] (see [withLabel]).
+///
+/// [FacePlan] is a [StructuredPlan] and [LabelledPlan] a [NoPlan], so a runner that does not
+/// know them yet still compiles: match them before their parents.
 sealed class SearchPlan {
   const SearchPlan();
 }
@@ -856,8 +1093,14 @@ class NoPlan extends SearchPlan {
 }
 
 class TextPlan extends SearchPlan {
-  const TextPlan(this.text);
+  const TextPlan(this.text, {this.transcript = false, this.ocr = false});
   final String text;
+
+  /// Also match what is said in clips (speech to text).
+  final bool transcript;
+
+  /// Also match text read in the picture (OCR).
+  final bool ocr;
 }
 
 class VectorPlan extends SearchPlan {
@@ -866,15 +1109,44 @@ class VectorPlan extends SearchPlan {
 }
 
 class StructuredPlan extends SearchPlan {
-  const StructuredPlan(this.body, {this.parentBin});
+  const StructuredPlan(this.body, {this.parentBin, this.nameTerms = const []});
   final Map<String, Object?> body;
   final int? parentBin;
+
+  /// Name terms the server cannot also match: kept only where `nameHasTerms` (see [nameMatch]).
+  final List<String> nameTerms;
 }
 
 class UnionPlan extends SearchPlan {
-  const UnionPlan(this.bodies, {this.parentBin});
+  const UnionPlan(this.bodies, {this.parentBin, this.ratings, this.nameTerms = const []});
   final List<Map<String, Object?>> bodies;
   final int? parentBin;
+
+  /// The star rating each body matches (rating searches), so results can show it.
+  final List<int>? ratings;
+  final List<String> nameTerms;
+}
+
+/// The clips a person appears in (`Asset/faceSearch`); other filters do not apply. Its body
+/// is the person as the structured search's proposed `faces` field, for runners without a
+/// face search.
+class FacePlan extends StructuredPlan {
+  FacePlan(this.personId)
+    : super({
+        'faces': [personId],
+      });
+  final int personId;
+}
+
+/// Assets with a colour label. Labels are kept on this device, so the search starts from their
+/// IDs: alone (or with a media type, [type]) the assets are loaded by ID; beside words or other
+/// filters the search runs as usual ([within]) and only its labelled results are kept. A
+/// [NoPlan] for runners that do not know it (nothing is shown rather than unlabelled assets).
+class LabelledPlan extends NoPlan {
+  const LabelledPlan(this.ids, {this.type, this.within});
+  final List<int> ids;
+  final MediaTab? type;
+  final SearchPlan? within;
 }
 
 /// "Graphics" covers CG items, Vizrt VGX / VMY scenes and graphics files ingested as files.
@@ -892,6 +1164,9 @@ const _hasFields = {
   'completed': ('complated', 'not_complated'),
 };
 
+/// How many labelled assets one label search loads at most.
+const labelSearchLimit = 500;
+
 /// Numbers go as strings, as the API's filter contract (and the web) has them.
 String _numberText(num n) => n == n.roundToDouble() ? '${n.toInt()}' : _trim3(n.toDouble());
 
@@ -903,11 +1178,46 @@ String _trim3(double n) {
   return s;
 }
 
+final _quoteMarks = RegExp('["“”]');
+final _nameTerm = RegExp('["“”]([^"“”]*)["“”]?|([^\\s"“”]+)');
+
+/// What an asset name must contain: the Name filter as typed, and each word or "quoted
+/// phrase" of the search text. Quote marks are search syntax, never part of a name.
+/// Duplicates (ignoring case) and terms another term already contains are dropped.
+List<String> nameTerms(SearchState s) {
+  final terms = <String>[];
+  final name = s.name?.replaceAll(_quoteMarks, ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+  if (name != null && name.isNotEmpty) terms.add(name);
+  for (final m in _nameTerm.allMatches(s.q)) {
+    final term = (m.group(1) ?? m.group(2) ?? '').replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (term.isNotEmpty) terms.add(term);
+  }
+  final lower = [for (final t in terms) t.toLowerCase()];
+  return [
+    for (final (i, t) in terms.indexed)
+      if (!lower.indexed.any((o) => o.$1 != i && (o.$2 == lower[i] ? o.$1 < i : o.$2.contains(lower[i])))) t,
+  ];
+}
+
+/// The name sent to the server (the longest term, which narrows the most) and the terms
+/// matched on the names it returns.
+({String? name, List<String> rest}) nameMatch(SearchState s) {
+  final terms = nameTerms(s);
+  if (terms.isEmpty) return (name: null, rest: const []);
+  final name = terms.reduce((a, b) => b.length > a.length ? b : a);
+  return (name: name, rest: [for (final t in terms) if (t != name) t]);
+}
+
+/// Whether an asset name contains every term (ignoring case).
+bool nameHasTerms(String assetName, List<String> terms) {
+  final lower = assetName.toLowerCase();
+  return terms.every((t) => lower.contains(t.toLowerCase()));
+}
+
 /// The body of `Asset/getAssetList3` for [s]; [metaTypes] are the metadata fields' types.
 Map<String, Object?> structuredBody(SearchState s, {Map<String, int?> metaTypes = const {}, DateTime? now}) {
   final body = <String, Object?>{};
-  final name = [?s.name, if (s.q.trim().isNotEmpty) s.q.trim()].join(' ');
-  if (name.isNotEmpty) body['asset_name'] = name;
+  if (nameMatch(s).name case final name?) body['asset_name'] = name;
   if (s.desc != null) body['description'] = s.desc;
   if (s.tag != null) body['tag'] = s.tag;
   if (s.marker != null) body['trimpoint'] = s.marker;
@@ -919,6 +1229,12 @@ Map<String, Object?> structuredBody(SearchState s, {Map<String, int?> metaTypes 
   final dur = durationRange(s.dur);
   if (dur?.min case final min?) body['duration_min'] = _numberText(min);
   if (dur?.max case final max?) body['duration_max'] = _numberText(max);
+
+  // Proposed fields (the web's FEATURE-API-REQUESTS.md §6): a server without them ignores
+  // them, see [sizeCheck].
+  final size = sizeRange(s.size);
+  if (size?.min case final min?) body['file_size_min'] = _numberText(min);
+  if (size?.max case final max?) body['file_size_max'] = _numberText(max);
 
   final res = resolutions.where((r) => r.id == s.res).firstOrNull;
   if (res?.minHeight case final h?) body['height_min'] = _numberText(h);
@@ -942,14 +1258,12 @@ Map<String, Object?> structuredBody(SearchState s, {Map<String, int?> metaTypes 
 
   for (final flag in s.has) {
     final negated = flag.startsWith('no-');
-    final field = _hasFields[negated ? flag.substring(3) : flag];
+    final id = negated ? flag.substring(3) : flag;
+    // Bookmarks are one nullable flag: true, false, or left out.
+    if (id == 'bookmarked') body['is_favorite'] = !negated;
+    final field = _hasFields[id];
     if (field != null) body[negated ? field.$2 : field.$1] = true;
   }
-
-  // Preview features: proposed API fields (the web's VISION-API.md, SPEECH-API.md).
-  if (s.faces?.isNotEmpty ?? false) body['faces'] = s.faces;
-  if (s.ocr != null) body['ocr_text'] = s.ocr;
-  if (s.speech != null) body['speech_text'] = s.speech;
 
   if (s.meta.isNotEmpty) {
     body['userdefined_filter_list'] = [
@@ -970,32 +1284,102 @@ Map<String, Object?> structuredBody(SearchState s, {Map<String, int?> metaTypes 
   return body;
 }
 
+/// The file-size filter of a request, as a check on its results: a server that does not know
+/// the fields returns every size, so results are checked here too (harmless where the server
+/// applied it). Null when the request has no size filter.
+bool Function(int? fileSize)? sizeCheck(Map<String, Object?> body) {
+  int? bound(Object? v) => v == null ? null : num.tryParse('$v')?.toInt();
+  final min = bound(body['file_size_min']);
+  final max = bound(body['file_size_max']);
+  if (min == null && max == null) return null;
+  return (size) => (min == null || (size ?? 0) >= min) && (max == null || (size ?? 0) <= max);
+}
+
+/// The project's star-rating field, so "★ 3 or more" can be searched (see
+/// `shared/ui/results/rating.dart`).
+typedef RatingFilterField = ({int relation, int metatype});
+
+/// "Rated N or more": the metadata filter matches one value, so each rating from N to 5 is its
+/// own search and the results are merged.
+({List<Map<String, Object?>> bodies, List<int> ratings}) _withRating(
+  List<Map<String, Object?>> bodies,
+  int min,
+  RatingFilterField field,
+) {
+  final values = [for (final n in const [5, 4, 3, 2, 1]) if (n >= min) n];
+  return (
+    bodies: [
+      for (final body in bodies)
+        for (final n in values)
+          {
+            ...body,
+            'userdefined_filter_list': [
+              ...?(body['userdefined_filter_list'] as List?),
+              {'id_metadata_group_relation': field.relation, 'metatype': field.metatype, 'value1': n},
+            ],
+          },
+    ],
+    ratings: [for (final _ in bodies) ...values],
+  );
+}
+
+/// How [search] is sent. [labs]: the server features that are on; [rating]: the project's
+/// Rating field (a rating filter is left out without it).
 SearchPlan planSearch(
   SearchState search, {
   Map<String, int?> metaTypes = const {},
   DateTime? now,
   SearchLabs labs = labsOff,
+  RatingFilterField? rating,
 }) {
   final s = search.withLabs(labs);
+  final plan = _planFor(s, metaTypes, now, rating);
+  final rest = plan is FacePlan || (plan is! StructuredPlan && plan is! UnionPlan) ? const <String>[] : nameMatch(s).rest;
+  if (rest.isEmpty) return plan;
+  return switch (plan) {
+    UnionPlan(:final bodies, :final parentBin, :final ratings) =>
+      UnionPlan(bodies, parentBin: parentBin, ratings: ratings, nameTerms: rest),
+    StructuredPlan(:final body, :final parentBin) => StructuredPlan(body, parentBin: parentBin, nameTerms: rest),
+    _ => plan,
+  };
+}
+
+/// The plan of a search with a colour label: [plan] is the search without it, [ids] the
+/// assets carrying the label (at most [labelSearchLimit]). Without a label, [plan] itself.
+SearchPlan withLabel(SearchState s, SearchPlan plan, List<int> ids) {
+  if (s.label == null) return plan;
+  final capped = ids.take(labelSearchLimit).toList();
+  final alone = s.q.trim().isEmpty && !s.copyWith(type: MediaTab.all).hasFilters;
+  return alone || capped.isEmpty
+      ? LabelledPlan(capped, type: s.type == MediaTab.all ? null : s.type)
+      : LabelledPlan(capped, within: plan);
+}
+
+SearchPlan _planFor(SearchState s, Map<String, int?> metaTypes, DateTime? now, RatingFilterField? rating) {
   final text = s.q.trim();
+  if (s.face case final face?) return FacePlan(face);
   // Filters do not apply to a visual search (the page hides them while it is on).
   if (s.visual) return text.isEmpty ? const NoPlan() : VectorPlan(text);
   if (s.type == MediaTab.graphics) {
-    final base = structuredBody(
-      s.copyWith(type: MediaTab.all),
-      metaTypes: metaTypes,
-      now: now,
-    );
+    final base = structuredBody(s.copyWith(type: MediaTab.all), metaTypes: metaTypes, now: now);
     // A format chosen narrows every variant, so the "format: vmy" one is then redundant.
-    return UnionPlan([
+    final bodies = [
       for (final v in graphicsVariants)
         if (!(v.containsKey('format') && base.containsKey('format'))) {...base, ...v},
-    ], parentBin: s.bin);
+    ];
+    if (s.rating != null && rating != null) {
+      final r = _withRating(bodies, s.rating!, rating);
+      return UnionPlan(r.bodies, ratings: r.ratings, parentBin: s.bin);
+    }
+    return UnionPlan(bodies, parentBin: s.bin);
+  }
+  if (s.rating != null && rating != null) {
+    final r = _withRating([structuredBody(s, metaTypes: metaTypes, now: now)], s.rating!, rating);
+    return UnionPlan(r.bodies, ratings: r.ratings, parentBin: s.bin);
   }
   // Nothing typed and no filter: everything, newest first from the server.
-  if (!s.hasFilters) return text.isEmpty ? const StructuredPlan({}) : TextPlan(text);
-  return StructuredPlan(
-    structuredBody(s, metaTypes: metaTypes, now: now),
-    parentBin: s.bin,
-  );
+  if (!s.hasFilters) {
+    return text.isEmpty ? const StructuredPlan({}) : TextPlan(text, transcript: s.transcript, ocr: s.ocr);
+  }
+  return StructuredPlan(structuredBody(s, metaTypes: metaTypes, now: now), parentBin: s.bin);
 }
