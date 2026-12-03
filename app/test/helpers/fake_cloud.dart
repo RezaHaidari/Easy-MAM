@@ -775,6 +775,11 @@ class FakeCloud {
           final found = [
             for (final a in assets)
               if ((f['type'] == null || a['type'] == f['type']) &&
+                  // Dated assets follow the date filter (the timeline's months).
+                  (a['createDate'] == null ||
+                      ((f['create_date_min'] == null || '${a['createDate']}'.compareTo('${f['create_date_min']}') >= 0) &&
+                          (f['create_date_max'] == null ||
+                              '${a['createDate']}'.compareTo('${f['create_date_max']}') <= 0))) &&
                   (f['asset_name'] == null ||
                       '${a['name']}'.toLowerCase().contains('${f['asset_name']}'.toLowerCase())))
                 a,

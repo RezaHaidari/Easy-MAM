@@ -241,8 +241,9 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
 
   /// A view with its pinned heading over it.
   Widget _withPinned(Widget view, {double pad = _pad}) => Stack(
+    fit: StackFit.expand,
     children: [
-      Positioned.fill(child: view),
+      view,
       ValueListenableBuilder<ViewSection?>(
         valueListenable: _pinned,
         builder: (context, section, _) => section == null

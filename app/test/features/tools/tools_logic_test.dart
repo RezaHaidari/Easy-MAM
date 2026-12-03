@@ -126,7 +126,7 @@ void main() {
         (source: 7, matches: [(id: 8, score: 0.99)]),
         (source: 9, matches: <Match>[]),
       ]);
-      expect([for (final g in groups) (g.ids, g.score)], [([7, 8], 0.99), ([1, 2, 3], 0.97)]);
+      expect([for (final g in groups) [g.ids, g.score]], [[[7, 8], 0.99], [[1, 2, 3], 0.97]]);
     });
     test('leaves out pairs marked as not duplicates', () {
       final ignored = groupPairs([7, 8]).toSet();
@@ -167,7 +167,9 @@ void main() {
     test('reads people, files and jobs', () {
       final p = FacePerson.fromJson({'id_person': 3, 'name': '  ', 'media_count': 4});
       expect(p.name, isNull);
-      expect(p.labelled, isFalse);
+      // As the web: a blank name still counts as given (`Boolean(name)`).
+      expect(p.labelled, isTrue);
+      expect(FacePerson.fromJson({'id_person': 4}).labelled, isFalse);
       expect(FaceFile.fromJson({'id_file': 1, 'state': 'running'}).state, FaceJobState.running);
       expect(FaceFile.fromJson({'id_file': 1, 'completed': true}).state, FaceJobState.done);
       expect(FaceFile.fromJson({'id_file': 1}).startable, isTrue);

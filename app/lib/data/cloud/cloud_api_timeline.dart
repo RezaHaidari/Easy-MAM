@@ -79,9 +79,20 @@ extension CloudTimelineApi on CloudApi {
     final out = <MonthKey, int>{};
     for (var i = 0; i < months.length; i += 4) {
       final batch = months.sublist(i, (i + 4).clamp(0, months.length));
-      final counts = await Future.wait([for (final m in batch) countAssets(f, monthRange(m))]);
+      Object? failed;
+      final counts = await Future.wait([
+        for (final m in batch)
+          countAssets(f, monthRange(m)).then<int?>(
+            (n) => n,
+            onError: (Object e) {
+              failed ??= e;
+              return null;
+            },
+          ),
+      ]);
+      if (failed != null) throw failed!;
       for (final (j, m) in batch.indexed) {
-        out[m] = counts[j];
+        out[m] = counts[j]!;
       }
     }
     return out;
