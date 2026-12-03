@@ -88,12 +88,11 @@ class _AssetSideTabsState extends State<AssetSideTabs> {
     final tabs = widget.tabs;
     final active = math.max(0, tabs.indexWhere((t) => t.value == widget.value));
     _opened.add(tabs[active].value);
-    final desktop = usesDesktopSizes;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          height: desktop ? 28 : 44,
+          height: 28,
           padding: const EdgeInsets.symmetric(horizontal: 6),
           decoration: BoxDecoration(
             color: c.surface2,
@@ -210,7 +209,7 @@ class _PillState extends State<_Pill> {
           behavior: HitTestBehavior.opaque,
           onTap: widget.onTap,
           child: Container(
-            height: usesDesktopSizes ? 22 : 32,
+            height: usesDesktopSizes ? 22 : 24,
             margin: const EdgeInsets.symmetric(horizontal: 1),
             padding: EdgeInsets.symmetric(horizontal: widget.trailing != null ? 4 : 10),
             alignment: Alignment.center,

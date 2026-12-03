@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -1129,14 +1130,17 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
               child: LayoutBuilder(
                 builder: (context, box) {
                   if (box.maxWidth < 768) {
-                    // Phones: the media (picture and timeline) at 16:9, then the side tabs (420 px at least).
+                    // Phones: the media (picture and timeline) at 16:9, then the side tabs (420 px at
+                    // least). As on the web, the box grows past 16:9 so the picture keeps 144 px
+                    // while the timeline takes its 45 %.
+                    final mediaHeight = math.max(box.maxWidth * 9 / 16, playable ? 144 / 0.55 : 0.0);
                     return SingleChildScrollView(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          AspectRatio(aspectRatio: 16 / 9, child: media),
+                          SizedBox(height: mediaHeight, child: media),
                           SizedBox(
-                            height: (box.maxHeight - box.maxWidth * 9 / 16).clamp(420.0, double.infinity),
+                            height: (box.maxHeight - mediaHeight).clamp(420.0, double.infinity),
                             child: side,
                           ),
                         ],
