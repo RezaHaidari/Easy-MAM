@@ -181,9 +181,13 @@ class SectionFrame<T> extends StatelessWidget {
                             children: [
                               Icon(titleIcon, size: rem(context, 16), color: c.accent),
                               SizedBox(width: rem(context, 8)),
-                              Text(
-                                title,
-                                style: TextStyle(fontSize: MamType.md, fontWeight: FontWeight.w600, color: c.fg),
+                              Flexible(
+                                child: Text(
+                                  title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(fontSize: MamType.md, fontWeight: FontWeight.w600, color: c.fg),
+                                ),
                               ),
                             ],
                           ),
