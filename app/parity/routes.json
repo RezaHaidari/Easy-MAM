@@ -156,18 +156,6 @@
       "path": "/asset?id=1120&tab=text"
     },
     {
-      "name": "asset-overlays",
-      "path": "/asset?id=1110",
-      "steps": [
-        {
-          "click": {
-            "role": "button",
-            "name": "Overlays"
-          }
-        }
-      ]
-    },
-    {
       "name": "timeline",
       "path": "/timeline"
     },

@@ -1582,11 +1582,11 @@ class PlayerUnavailable extends StatelessWidget {
         Center(
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(color: const Color(0xB3000000), borderRadius: BorderRadius.circular(6)),
+            decoration: BoxDecoration(color: const Color(0xB3000000), borderRadius: BorderRadius.circular(4)),
             child: Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 12, color: Color(0xE6FFFFFF)),
+              style: TextStyle(fontSize: MamType.sm, color: const Color(0xE6FFFFFF)),
             ),
           ),
         ),

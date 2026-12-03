@@ -60,5 +60,6 @@
   "assetQuickLook": "Quick Look",
   "assetImageEditorSoon": "The image editor is not available yet.",
   "assetOverlayFaces": "Faces",
-  "assetThisAsset": "this asset"
+  "assetThisAsset": "this asset",
+  "assetPreviewUnavailable": "The preview is currently unavailable."
 }

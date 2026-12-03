@@ -94,6 +94,9 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
   double _mediaDuration = 0;
   String? _folder;
 
+  /// The folder's rights (`auth`), which count for the asset too.
+  Map<String, dynamic> _folderAuth = const {};
+
   /// The caption track picked in Collection & CC, and its cues.
   ({int? id, List<PlayerCaption> cues}) _captions = (id: null, cues: const []);
 
@@ -167,7 +170,13 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
     if (bin == null || bin <= 0) return;
     try {
       final found = await ref.read(cloudApiProvider).binsById([bin]);
-      if (mounted && found.isNotEmpty) setState(() => _folder = found.first.name);
+      if (mounted && found.isNotEmpty) {
+        final auth = found.first.raw['auth'];
+        setState(() {
+          _folder = found.first.name;
+          _folderAuth = auth is Map ? auth.cast<String, dynamic>() : const {};
+        });
+      }
     } on CloudException {
       // The folder's name is a nicety; the page works without it.
     }
@@ -178,24 +187,40 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
     return a != null && (a.kind == CloudMediaKind.video || a.kind == CloudMediaKind.audio);
   }
 
-  /// Rights on the asset (its own, as read by id; none sent means the server decides).
-  Map<String, dynamic> get _auth {
-    final a = _asset?.raw['authorization'];
-    return a is Map ? a.cast<String, dynamic>() : const {};
+  /// Rights on the asset (the web's `useAssetAccess`): any of its own as listed, as read by id,
+  /// or its folder's grants it.
+  bool _may(String key) {
+    Map<Object?, Object?>? of(Object? a) => a is Map ? a.cast<Object?, Object?>() : null;
+    final sources = [
+      of(widget.initial?.raw['authorization']),
+      of(_asset?.raw['authorization']),
+      if (_folderAuth.isNotEmpty) _folderAuth,
+    ].whereType<Map<Object?, Object?>>().toList();
+    return sources.any((s) => s[key] == true);
   }
 
-  bool get _canEdit => _auth.isEmpty || _auth['canEdit'] == true || _auth['canWrite'] == true;
-  bool get _canDownload => _auth['canDownload'] != false;
+  bool get _canEdit => _may('canEdit') || _may('canWrite');
+  bool get _canDownload => _may('canDownload');
 
-  /// What plays, with its preview ready: its player (once).
-  void _open() {
+  /// The HLS rendition to play, when there is one the app may use.
+  String? get _source {
     final asset = _asset;
-    if (_player != null || asset == null || !_playable || !asset.ready || asset.hlsUrls.isEmpty) return;
+    if (asset == null || !asset.ready || asset.hlsUrls.isEmpty) return null;
     final client = ref.read(cloudClientProvider);
     final url = client.absolute(asset.hlsUrls.first);
+    return isPublicMediaUrl(url, client.server) ? url : null;
+  }
+
+  /// What plays: its player (once), with the timeline, even while there is nothing to play yet.
+  void _open() {
+    final asset = _asset;
+    if (_player != null || asset == null || !_playable || !asset.ready) return;
+    final client = ref.read(cloudClientProvider);
     final player = _player = ref.read(mediaPlayerFactoryProvider)();
     _clock = PlaybackClock(player, vsync: this, duration: asset.durationSec);
     _mediaDuration = asset.durationSec;
+    final url = _source;
+    if (url == null) return;
     unawaited(
       player.openUrl(url, headers: client.mediaHeaders(url)).then((_) {
         final start = widget.startAt;
@@ -801,7 +826,13 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
     final player = _player, clock = _clock;
     Widget stage;
     if (playable) {
-      final poster = CloudThumbnail(asset: asset, fit: BoxFit.contain, width: 1024);
+      final server = ref.watch(cloudClientProvider.select((c) => c.server));
+      final poster = AssetThumb(asset: asset);
+      final unavailable = _source != null
+          ? null
+          : hasMediaError(asset, server)
+          ? l10n.assetPreviewUnavailable
+          : l10n.assetNoProxyYet;
       final captions = hearable && transcriptView.onVideo && transcript.isNotEmpty
           ? [for (final q in toCues(transcript)) PlayerCaption(q.start, q.end, q.text)]
           : _captions.cues;
@@ -827,6 +858,7 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
               audio: asset.kind == CloudMediaKind.audio,
               poster: poster,
               fileName: asset.name,
+              unavailable: unavailable,
               pictureSize: asset.width > 0 && asset.height > 0
                   ? Size(asset.width.toDouble(), asset.height.toDouble())
                   : null,
@@ -1186,12 +1218,12 @@ class _AssetSplitState extends State<_AssetSplit> {
 
 /// Ready / processing / error state of an asset's media, in broadcast tally colours (the web's
 /// `mediaState`); null when it is merely available.
-(String, Color)? _mediaState(BuildContext context, CloudAsset a) {
+(String, Color)? _mediaState(BuildContext context, CloudAsset a, String server) {
   final c = context.mam;
   final l10n = context.l10n;
   final raw = a.raw;
   final playable = a.kind == CloudMediaKind.video || a.kind == CloudMediaKind.audio;
-  if (raw['mediaError'] != null && raw['mediaError'] != false && raw['mediaError'] != '') {
+  if (hasMediaError(a, server)) {
     return (l10n.assetStateMediaError, c.danger);
   }
   if (raw['archived'] == true) return (l10n.assetStateArchived, c.info);
@@ -1260,7 +1292,7 @@ class _AssetHeader extends ConsumerWidget {
       CloudMediaKind.other => (LucideIcons.fileText, c.typeDoc),
     };
     final f = asset.details;
-    final state = _mediaState(context, asset);
+    final state = _mediaState(context, asset, ref.watch(cloudClientProvider.select((c) => c.server)));
     final res = resolutionClass(asset.width, asset.height);
     final facts = assetFacts(asset);
     final gap = const SizedBox(width: 8);

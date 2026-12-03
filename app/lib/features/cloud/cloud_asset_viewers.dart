@@ -20,6 +20,26 @@ import 'cloud_downloads.dart';
 /// The stills and documents of the asset page: the web's components/media/image-viewer.tsx and
 /// document-viewer.tsx.
 
+/// A media address the app may show on Cloud (the web's `publicMediaUrl`): on the API's own
+/// origin under `/api/`, or a signed https MediaAccess / watch ticket. Storage paths never are.
+bool isPublicMediaUrl(String raw, String server) {
+  final base = Uri.tryParse(server);
+  final url = Uri.tryParse(raw.startsWith('/') ? '$server$raw' : raw);
+  if (base == null || url == null || url.userInfo.isNotEmpty) return false;
+  final sameOrigin = url.origin == base.origin && url.path.startsWith('/api/');
+  final ticket = url.scheme == 'https' && RegExp(r'^/api/(MediaAccess|watch)/', caseSensitive: false).hasMatch(url.path);
+  return sameOrigin || ticket;
+}
+
+/// "The preview is currently unavailable." when the asset's thumbnail (or an image's proxy) is
+/// not a public media address (the web's `normalizeObjectAsset`).
+bool hasMediaError(CloudAsset a, String server) {
+  final thumb = a.thumbnailUrl;
+  if (thumb != null && thumb.isNotEmpty && !isPublicMediaUrl(thumb, server)) return true;
+  final proxy = a.proxyUrl;
+  return a.isImage && proxy != null && proxy.isNotEmpty && !isPublicMediaUrl(proxy, server);
+}
+
 /// The best still of an image (the web's `imageSrc`): on shared storage its proxy or the file
 /// itself, on object storage the thumbnail.
 String? imageSource(CloudAsset asset, {required bool objectStorage}) {
@@ -68,6 +88,7 @@ class _AssetImageViewerState extends ConsumerState<AssetImageViewer> {
   ImageProvider? _provider(String? raw) {
     if (raw == null || raw.isEmpty) return null;
     final client = ref.read(cloudClientProvider);
+    if (!isPublicMediaUrl(raw, client.server)) return null;
     final url = client.absolute(raw);
     return NetworkImage(url, headers: client.mediaHeaders(url));
   }
@@ -468,7 +489,7 @@ class _AssetDocumentViewerState extends ConsumerState<AssetDocumentViewer> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Opacity(opacity: 0.3, child: _DocumentThumb(asset: widget.asset)),
+              Opacity(opacity: 0.3, child: AssetThumb(asset: widget.asset, iconSize: 64)),
               Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
@@ -522,19 +543,70 @@ class _AssetDocumentViewerState extends ConsumerState<AssetDocumentViewer> {
   }
 }
 
-/// The document's thumbnail, or its type icon (the web's `Thumb` with a 64 px icon).
-class _DocumentThumb extends ConsumerWidget {
-  const _DocumentThumb({required this.asset});
+/// The web's `Thumb`: the asset's thumbnail on the media background, or its type icon in the
+/// type's colour (with the format badge for documents) when there is none.
+class AssetThumb extends ConsumerWidget {
+  const AssetThumb({super.key, required this.asset, this.iconSize = 32, this.cover = false});
   final CloudAsset asset;
+  final double iconSize;
+  final bool cover;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.mam;
-    final icon = Center(child: Icon(LucideIcons.fileText, size: 64, color: c.typeDoc));
+    final (icon, tone) = switch (asset.kind) {
+      CloudMediaKind.video => (LucideIcons.film, c.typeVideo),
+      CloudMediaKind.image => (LucideIcons.image, c.typeImage),
+      CloudMediaKind.audio => (LucideIcons.music, c.typeAudio),
+      CloudMediaKind.other => (LucideIcons.fileText, c.typeDoc),
+    };
+    final badge = asset.kind == CloudMediaKind.other ? _badge(asset.format) : null;
+    final fallback = Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: iconSize, color: tone),
+          if (badge != null) ...[
+            const SizedBox(height: 4),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              decoration: BoxDecoration(color: badge.$2, borderRadius: BorderRadius.circular(4)),
+              child: Text(badge.$1, style: MamType.mono(size: 10, color: Colors.white, weight: FontWeight.w600)),
+            ),
+          ],
+        ],
+      ),
+    );
     final raw = asset.thumbnailUrl;
-    if (raw == null || !asset.ready) return icon;
     final client = ref.watch(cloudClientProvider);
-    final url = client.absolute(raw);
-    return Image.network(url, headers: client.mediaHeaders(url), fit: BoxFit.cover, errorBuilder: (_, _, _) => icon);
+    final usable = raw != null && asset.ready && isPublicMediaUrl(raw, client.server);
+    return ColoredBox(
+      color: c.mediaBg,
+      child: !usable
+          ? fallback
+          : Image.network(
+              client.absolute(raw),
+              headers: client.mediaHeaders(client.absolute(raw)),
+              fit: cover ? BoxFit.cover : BoxFit.contain,
+              errorBuilder: (_, _, _) => fallback,
+              loadingBuilder: (context, child, progress) => progress == null ? child : Opacity(opacity: 0.4, child: fallback),
+            ),
+    );
+  }
+
+  /// Format label and the colour people know it by (the web's `fileBadge`).
+  static (String, Color)? _badge(String format) {
+    final e = format.toLowerCase();
+    if (e.isEmpty || e.length > 5) return null;
+    final color = RegExp(r'^(docx?|docm|dotx|rtf|odt)$').hasMatch(e)
+        ? const Color(0xFF2B6CC4)
+        : RegExp(r'^(xlsx?|xlsm|xlsb|ods|csv|tsv)$').hasMatch(e)
+        ? const Color(0xFF1F8A4C)
+        : RegExp(r'^(pptx?|pptm|ppsx|odp|key)$').hasMatch(e)
+        ? const Color(0xFFD2552B)
+        : e == 'pdf'
+        ? const Color(0xFFC8211C)
+        : const Color(0xFF5B6472);
+    return (e.toUpperCase(), color);
   }
 }

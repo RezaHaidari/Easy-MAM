@@ -5893,6 +5893,7 @@
   "assetImageEditorSoon": "The image editor is not available yet.",
   "assetOverlayFaces": "Faces",
   "assetThisAsset": "this asset",
+  "assetPreviewUnavailable": "The preview is currently unavailable.",
   "ocrTab": "OCR",
   "ocrAlreadyHasJob": "This file already has a text-reading job. It is shown here.",
   "ocrNoAccess": "You cannot read the text of this file. Ask the project owner about the license or your access.",

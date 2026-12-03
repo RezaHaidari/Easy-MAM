@@ -18205,6 +18205,12 @@ abstract class AppLocalizations {
   /// **'this asset'**
   String get assetThisAsset;
 
+  /// No description provided for @assetPreviewUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The preview is currently unavailable.'**
+  String get assetPreviewUnavailable;
+
   /// No description provided for @ocrTab.
   ///
   /// In en, this message translates to:

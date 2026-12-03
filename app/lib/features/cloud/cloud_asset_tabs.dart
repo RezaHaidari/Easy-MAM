@@ -212,7 +212,7 @@ class _PillState extends State<_Pill> {
           child: Container(
             height: usesDesktopSizes ? 22 : 32,
             margin: const EdgeInsets.symmetric(horizontal: 1),
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            padding: EdgeInsets.symmetric(horizontal: widget.trailing != null ? 4 : 10),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: on

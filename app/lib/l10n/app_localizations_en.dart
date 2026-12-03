@@ -10217,6 +10217,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assetThisAsset => 'this asset';
 
   @override
+  String get assetPreviewUnavailable => 'The preview is currently unavailable.';
+
+  @override
   String get ocrTab => 'OCR';
 
   @override
