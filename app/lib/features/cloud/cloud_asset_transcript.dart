@@ -1362,8 +1362,9 @@ class _SegmentRowState extends State<_SegmentRow> {
                 SelectionContainer.disabled(
                   child: Padding(
                     padding: const EdgeInsets.only(top: 5),
+                    // Shown on hover, as on the web (touch and hold has Correct in the line's menu).
                     child: Opacity(
-                      opacity: _hover || widget.touch ? 1 : 0,
+                      opacity: _hover ? 1 : 0,
                       child: _TinyButton(
                         icon: LucideIcons.pencil,
                         tooltip: l10n.transcriptCorrectAt(tc),

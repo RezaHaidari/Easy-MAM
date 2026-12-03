@@ -242,7 +242,7 @@ class _PillState extends State<_Pill> {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                if (widget.trailing != null) ...[
+                if (widget.trailing != null && usesDesktopSizes) ...[
                   const SizedBox(width: 4),
                   Icon(widget.trailing, size: 14, color: color),
                 ],
