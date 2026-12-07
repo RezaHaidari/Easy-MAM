@@ -11,6 +11,7 @@ import '../features/cloud/cloud_drive.dart';
 import '../features/library/library_controller.dart';
 import '../features/library/sources_controller.dart';
 import '../platform/background_work.dart';
+import '../shared/layout/compact_panel.dart';
 import '../features/models/models_controller.dart';
 import '../features/settings/settings_controller.dart';
 import '../features/cloud/cloud_account.dart';
@@ -117,7 +118,7 @@ class _EasyMamAppState extends ConsumerState<EasyMamApp> with WidgetsBindingObse
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,
       routerConfig: _router,
-      builder: (context, child) => UiColorScope(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => UiColorScope(child: CompactPanelHost(child: child ?? const SizedBox.shrink())),
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,

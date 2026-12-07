@@ -9,10 +9,13 @@ import 'package:go_router/go_router.dart';
 import '../../app/l10n.dart';
 import '../../app/theme.dart';
 import '../../features/activity/notifications.dart';
+import '../../features/account/connect_ai.dart';
+import '../../features/cloud/cloud_capabilities.dart';
 import '../ui/ui.dart';
 import 'breakpoints.dart';
 import 'bottom_tabs.dart';
 import 'command_palette.dart';
+import 'compact_panel.dart';
 import 'nav_rail.dart';
 import 'navigation.dart';
 import 'shell_search.dart';
@@ -113,6 +116,35 @@ class AppFrameState extends ConsumerState<AppFrame> {
 
   List<NavDestination> _destinations() => watchDestinations(context, ref, widget.location);
 
+  List<MamMenuEntry> _panelActions() => [
+    MamMenuItem(label: context.l10n.menuCommandPalette, icon: LucideIcons.command, onSelect: openPalette),
+    MamMenuItem(
+      label: context.l10n.uploadFolder,
+      icon: LucideIcons.folderUp,
+      onSelect: () => unawaited(uploadFolder(context, into: ref.read(uploadScopeProvider))),
+    ),
+    if (ref.watch(localLibraryProvider))
+      MamMenuItem(label: context.l10n.menuImport, icon: LucideIcons.filePlus, onSelect: widget.onImport),
+    if (ref.watch(apiTokensAvailableProvider))
+      MamMenuItem(
+        label: context.l10n.connectAi,
+        icon: LucideIcons.bot,
+        onSelect: () => openConnectAi(context),
+      ),
+    MamMenuItem(
+      label: Theme.of(context).brightness == Brightness.dark
+          ? context.l10n.themeLightTip
+          : context.l10n.themeDarkTip,
+      icon: LucideIcons.sun,
+      onSelect: () => toggleTheme(context, ref),
+    ),
+    MamMenuItem(
+      label: context.l10n.panelQuit,
+      icon: LucideIcons.power,
+      onSelect: () => CompactPanelHost.channel.invokeMethod<void>('quit'),
+    ),
+  ];
+
   @override
   void dispose() {
     _search.dispose();
@@ -146,6 +178,7 @@ class AppFrameState extends ConsumerState<AppFrame> {
       ),
     );
 
+    final panel = CompactPanelHost.active(context);
     Widget shell;
     if (phone) {
       shell = Column(
@@ -156,7 +189,7 @@ class AppFrameState extends ConsumerState<AppFrame> {
             child: Padding(padding: EdgeInsets.only(top: insets.top), child: top),
           ),
           Expanded(child: page),
-          BottomTabs(location: widget.location),
+          if (!panel) BottomTabs(location: widget.location),
         ],
       );
     } else {
@@ -200,7 +233,11 @@ class AppFrameState extends ConsumerState<AppFrame> {
         );
       }
     }
-    shell = Scaffold(backgroundColor: c.surface0, body: shell);
+    shell = Scaffold(
+      backgroundColor: c.surface0,
+      body: shell,
+      bottomNavigationBar: phone && panel ? BottomTabs(location: widget.location, actions: _panelActions()) : null,
+    );
 
     final main = destinations.where((d) => d.section != NavSection.bottom).toList();
     shell = Shortcuts(

@@ -25,9 +25,16 @@ import 'cloud_downloads.dart';
 bool isPublicMediaUrl(String raw, String server) {
   final base = Uri.tryParse(server);
   final url = Uri.tryParse(raw.startsWith('/') ? '$server$raw' : raw);
-  if (base == null || url == null || url.userInfo.isNotEmpty) return false;
+  if (base == null ||
+      url == null ||
+      !url.hasAuthority ||
+      !(url.isScheme('https') || url.isScheme('http')) ||
+      url.userInfo.isNotEmpty) {
+    return false;
+  }
   final sameOrigin = url.origin == base.origin && url.path.startsWith('/api/');
-  final ticket = url.scheme == 'https' && RegExp(r'^/api/(MediaAccess|watch)/', caseSensitive: false).hasMatch(url.path);
+  final ticket =
+      url.scheme == 'https' && RegExp(r'^/api/(MediaAccess|watch)/', caseSensitive: false).hasMatch(url.path);
   return sameOrigin || ticket;
 }
 
@@ -571,7 +578,10 @@ class AssetThumb extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
               decoration: BoxDecoration(color: badge.$2, borderRadius: BorderRadius.circular(4)),
-              child: Text(badge.$1, style: MamType.mono(size: 10, color: Colors.white, weight: FontWeight.w600)),
+              child: Text(
+                badge.$1,
+                style: MamType.mono(size: 10, color: Colors.white, weight: FontWeight.w600),
+              ),
             ),
           ],
         ],
@@ -589,7 +599,8 @@ class AssetThumb extends ConsumerWidget {
               headers: client.mediaHeaders(client.absolute(raw)),
               fit: cover ? BoxFit.cover : BoxFit.contain,
               errorBuilder: (_, _, _) => fallback,
-              loadingBuilder: (context, child, progress) => progress == null ? child : Opacity(opacity: 0.4, child: fallback),
+              loadingBuilder: (context, child, progress) =>
+                  progress == null ? child : Opacity(opacity: 0.4, child: fallback),
             ),
     );
   }

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/l10n.dart';
 import '../../app/theme.dart';
@@ -11,6 +10,7 @@ import '../../shared/layout/command_palette.dart';
 import '../../shared/layout/navigation.dart';
 import '../../shared/ui/ui.dart';
 import '../cloud/cloud_account.dart';
+import '../cloud/cloud_capabilities.dart';
 import 'plan.dart';
 
 /// Up to two letters of [name] ("Reza Haidari" → "RH").
@@ -150,6 +150,7 @@ class AccountPanel extends ConsumerWidget {
     final l10n = context.l10n;
     final account = ref.watch(cloudAccountProvider);
     final plan = ref.watch(planProvider);
+    final billingAvailable = ref.watch(cloudCapabilitiesProvider).value?.licenseLinkingEnabled == true;
     final user = account.user;
     final project = account.project;
     // Each of name, email and project is shown once: an email is often all three.
@@ -288,28 +289,14 @@ class AccountPanel extends ConsumerWidget {
                     ),
                   ],
                   if (plan.used != null) ...[const SizedBox(height: 10), StorageMeter(plan: plan, compact: true)],
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      if (plan.upgrade) ...[
-                        Expanded(
-                          child: _PanelButton(
-                            primary: true,
-                            label: l10n.planUpgrade,
-                            trailing: LucideIcons.arrowUpRight,
-                            onTap: () {
-                              close();
-                              unawaited(launchUrl(planStoreUrl, mode: LaunchMode.externalApplication));
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                      ],
-                      Expanded(
-                        child: _PanelButton(label: l10n.planAndBilling, onTap: () => go(planRoute)),
-                      ),
-                    ],
-                  ),
+                  if (billingAvailable) ...[
+                    const SizedBox(height: 10),
+                    _PanelButton(
+                      primary: plan.upgrade,
+                      label: plan.upgrade ? l10n.planUpgrade : l10n.planAndBilling,
+                      onTap: () => go(planRoute),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -359,12 +346,11 @@ class AccountPanel extends ConsumerWidget {
 }
 
 class _PanelButton extends StatefulWidget {
-  const _PanelButton({required this.label, required this.onTap, this.primary = false, this.trailing});
+  const _PanelButton({required this.label, required this.onTap, this.primary = false});
 
   final String label;
   final VoidCallback onTap;
   final bool primary;
-  final IconData? trailing;
 
   @override
   State<_PanelButton> createState() => _PanelButtonState();
@@ -392,19 +378,13 @@ class _PanelButtonState extends State<_PanelButton> {
             border: widget.primary ? null : Border.all(color: c.lineStrong),
             borderRadius: BorderRadius.circular(MamRadius.control + 4),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                widget.label,
-                style: TextStyle(
-                  fontSize: MamType.xs,
-                  fontWeight: widget.primary ? FontWeight.w600 : FontWeight.w500,
-                  color: fg,
-                ),
-              ),
-              if (widget.trailing != null) ...[const SizedBox(width: 4), Icon(widget.trailing, size: 12, color: fg)],
-            ],
+          child: Text(
+            widget.label,
+            style: TextStyle(
+              fontSize: MamType.xs,
+              fontWeight: widget.primary ? FontWeight.w600 : FontWeight.w500,
+              color: fg,
+            ),
           ),
         ),
       ),

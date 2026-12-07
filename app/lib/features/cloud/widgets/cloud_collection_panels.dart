@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -23,6 +25,7 @@ import '../../../shared/widgets/menu_entries.dart';
 import '../cloud_account.dart';
 import '../cloud_downloads.dart';
 import 'asset_grid.dart';
+import '../../../shared/layout/compact_panel.dart';
 import 'cloud_widgets.dart';
 
 void _toast(ScaffoldMessengerState messenger, String title, [String? description]) => messenger.showSnackBar(
@@ -148,7 +151,8 @@ class _CollectionPanelState extends ConsumerState<CollectionPanel> {
 
   List<CaptionTrack> get _usable => [...?_tracks?.where((t) => t.cues.isNotEmpty)];
 
-  void _pick(CaptionTrack t) => widget.onTrack?.call(t.asset, [for (final c in t.cues) PlayerCaption(c.start, c.end, c.text)]);
+  void _pick(CaptionTrack t) =>
+      widget.onTrack?.call(t.asset, [for (final c in t.cues) PlayerCaption(c.start, c.end, c.text)]);
 
   void _seek(double s) => unawaited(widget.player?.seek(Duration(milliseconds: (s * 1000).round())));
 
@@ -347,7 +351,14 @@ class _CollectionPanelState extends ConsumerState<CollectionPanel> {
           width: 110,
           text: (a) => a.relation == _Relation.part ? l10n.assetPanelPartOfAsset : l10n.assetPanelRelated,
         ),
-        GridColumn(id: 'order', header: l10n.assetPanelPart, width: 56, mono: true, alignEnd: true, text: (a) => '${a.part}'),
+        GridColumn(
+          id: 'order',
+          header: l10n.assetPanelPart,
+          width: 56,
+          mono: true,
+          alignEnd: true,
+          text: (a) => '${a.part}',
+        ),
         GridColumn(
           id: 'size',
           header: l10n.infoSize,
@@ -380,7 +391,8 @@ class _CollectionPanelState extends ConsumerState<CollectionPanel> {
     final track = tracks.where((t) => t.asset == widget.activeTrack).firstOrNull ?? tracks.firstOrNull;
     final names = {for (final a in _files ?? const <CloudAsset>[]) a.id: a};
     final cues = <_Cue>[
-      for (final (i, cue) in (track?.cues ?? const []).indexed) (index: i + 1, start: cue.start, end: cue.end, text: cue.text),
+      for (final (i, cue) in (track?.cues ?? const []).indexed)
+        (index: i + 1, start: cue.start, end: cue.end, text: cue.text),
     ];
     String tc(double s) => timecode(s, fps);
     return AssetGrid<_Cue>(
@@ -419,14 +431,10 @@ class _CollectionPanelState extends ConsumerState<CollectionPanel> {
               semanticLabel: l10n.assetPanelCaptionTrack,
               options: [
                 for (final t in tracks)
-                  MamOption(
-                    t.asset,
-                    switch (names[t.asset]) {
-                      final a? => a.language.isEmpty ? a.name : '${a.name} · ${a.language}',
-                      null => l10n.assetPanelTrackN('${t.asset}'),
-                    },
-                    hint: l10n.assetPanelNLines(t.cues.length),
-                  ),
+                  MamOption(t.asset, switch (names[t.asset]) {
+                    final a? => a.language.isEmpty ? a.name : '${a.name} · ${a.language}',
+                    null => l10n.assetPanelTrackN('${t.asset}'),
+                  }, hint: l10n.assetPanelNLines(t.cues.length)),
               ],
               onChanged: (id) {
                 final next = tracks.where((t) => t.asset == id).firstOrNull;
@@ -452,33 +460,40 @@ class _CollectionPanelState extends ConsumerState<CollectionPanel> {
     if (widget.player == null) return _collection(context);
     // The file list takes the room its rows need (within limits); the caption lines the rest.
     final rows = _files?.length ?? 0;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          height: math.min(272, 96 + math.max(2, rows) * 34).toDouble(),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: c.line)),
-          ),
-          child: _collection(context),
-        ),
-        Container(
-          height: 28,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            color: c.surface2,
-            border: Border(bottom: BorderSide(color: c.line)),
-          ),
-          child: Row(
-            children: [
-              LucideIcon(LucideGlyph.captions, size: 12, color: c.fgFaint),
-              const SizedBox(width: 6),
-              Text(l10n.collectionCaptions, style: MamType.label(context)),
-            ],
-          ),
-        ),
-        Expanded(child: _captions(context)),
-      ],
+    return LayoutBuilder(
+      builder: (context, box) {
+        final height = CompactPanelHost.active(context)
+            ? (box.maxHeight - 28).clamp(0, double.infinity) / 2
+            : math.min(272, 96 + math.max(2, rows) * 34).toDouble();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              height: height,
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: c.line)),
+              ),
+              child: _collection(context),
+            ),
+            Container(
+              height: 28,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: c.surface2,
+                border: Border(bottom: BorderSide(color: c.line)),
+              ),
+              child: Row(
+                children: [
+                  LucideIcon(LucideGlyph.captions, size: 12, color: c.fgFaint),
+                  const SizedBox(width: 6),
+                  Text(l10n.collectionCaptions, style: MamType.label(context)),
+                ],
+              ),
+            ),
+            Expanded(child: _captions(context)),
+          ],
+        );
+      },
     );
   }
 }

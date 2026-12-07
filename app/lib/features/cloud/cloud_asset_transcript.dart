@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -23,6 +25,7 @@ import 'cloud_account.dart';
 import 'cloud_asset_vision.dart';
 import 'cloud_search.dart' show cloudSearchProvider;
 import 'search/search_query.dart' show SearchState;
+import 'cloud_asset_tabs.dart';
 import 'widgets/mark_owner.dart';
 
 /// The Transcript tab of the asset page (the web's components/speech/transcript-panel.tsx):
@@ -564,9 +567,9 @@ class _AssetTranscriptPanelState extends ConsumerState<AssetTranscriptPanel> {
     );
 
     if (segments.isEmpty) {
-      return Column(
+      return ListView(
         key: const ValueKey('transcript'),
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        padding: EdgeInsets.zero,
         children: [banner, if (!running && !_starting) const _NoTranscript()],
       );
     }
@@ -577,7 +580,8 @@ class _AssetTranscriptPanelState extends ConsumerState<AssetTranscriptPanel> {
     final shown = translations == null
         ? segments
         : [for (final s in segments) s.copyWith(text: translations[s.text] ?? s.text)];
-    final query = _query.text;
+    final toolsVisible = AssetTabTools.visibleOf(context);
+    final query = toolsVisible ? _query.text : '';
     final hits = findHits(shown, query);
     final hitSet = hits.toSet();
     final current = hits.isEmpty ? -1 : hits[math.min(_hitAt, hits.length - 1)];
@@ -635,7 +639,7 @@ class _AssetTranscriptPanelState extends ConsumerState<AssetTranscriptPanel> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             banner,
-            _header(context, segments, latest, view, hits),
+            if (toolsVisible) _header(context, segments, latest, view, hits),
             _TextToolNotes(tools: _tools),
             Expanded(
               child: Semantics(

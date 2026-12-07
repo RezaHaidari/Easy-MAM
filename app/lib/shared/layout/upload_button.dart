@@ -87,15 +87,8 @@ class UploadButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final scope = ref.watch(uploadScopeProvider);
-    if (scope == null) {
-      return MamButton.primary(
-        icon: LucideIcons.upload,
-        label: l10n.cloudUpload,
-        onPressed: () => unawaited(uploadFiles(context)),
-      );
-    }
     return Tooltip(
-      message: l10n.uploadFilesTo(scope.$2),
+      message: scope == null ? l10n.uploadFiles : l10n.uploadFilesTo(scope.$2),
       child: MamSplitButton(
         icon: LucideIcons.upload,
         label: l10n.cloudUpload,
@@ -105,10 +98,17 @@ class UploadButton extends ConsumerWidget {
           final pick = await NativeMenu.showAt<int>(
             chevron,
             entries: [
-              NativeMenuItem(value: 0, icon: LucideIcons.fileUp, label: l10n.uploadFiles, shortcut: '⌘U'),
+              NativeMenuItem(
+                value: 0,
+                icon: LucideIcons.fileUp,
+                label: l10n.uploadFiles,
+                shortcut: isApplePlatform ? '⌘U' : 'Ctrl+U',
+              ),
               NativeMenuItem(value: 1, icon: LucideIcons.folderUp, label: l10n.uploadFolder),
-              NativeMenu.divider,
-              NativeMenuItem(value: 2, icon: LucideIcons.folderInput, label: l10n.uploadToAnotherFolder),
+              if (scope != null) ...[
+                NativeMenu.divider,
+                NativeMenuItem(value: 2, icon: LucideIcons.folderInput, label: l10n.uploadToAnotherFolder),
+              ],
             ],
           );
           if (!context.mounted) return;

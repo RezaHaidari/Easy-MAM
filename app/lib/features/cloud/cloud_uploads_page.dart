@@ -8,6 +8,7 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../core/formatters.dart';
 import '../../shared/ui/ui.dart';
+import '../../shared/layout/compact_panel.dart';
 import 'cloud_downloads.dart';
 import 'cloud_uploads.dart';
 import 'upload_dialog.dart';
@@ -24,6 +25,7 @@ class CloudUploadsPage extends ConsumerStatefulWidget {
 
 class _CloudUploadsPageState extends ConsumerState<CloudUploadsPage> {
   Timer? _tick;
+  bool _tableInPanel = false;
 
   @override
   void initState() {
@@ -60,6 +62,7 @@ class _CloudUploadsPageState extends ConsumerState<CloudUploadsPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final c = context.mam;
+    final panel = CompactPanelHost.active(context);
     final state = ref.watch(cloudUploadsProvider);
     final downloads = ref.watch(cloudDownloadsProvider);
     final notifier = ref.read(cloudUploadsProvider.notifier);
@@ -221,6 +224,15 @@ class _CloudUploadsPageState extends ConsumerState<CloudUploadsPage> {
     }
 
     final finished = uploads.any((u) => u.finished) || downloads.any((d) => d.stage != DownloadStage.running);
+    final empty = MamEmpty(
+      title: l10n.pgUploadsEmptyTitle,
+      body: l10n.pgUploadsEmptyBody,
+      action: MamButton(
+        label: l10n.pgUploadTitle,
+        icon: LucideIcons.upload,
+        onPressed: () => unawaited(showUploadDialog(context)),
+      ),
+    );
     return ColoredBox(
       color: c.surface0,
       child: SafeArea(
@@ -252,6 +264,12 @@ class _CloudUploadsPageState extends ConsumerState<CloudUploadsPage> {
                       ),
                     ),
               actions: [
+                if (panel)
+                  MamButton.icon(
+                    icon: _tableInPanel ? LucideIcons.list : LucideIcons.table,
+                    tooltip: _tableInPanel ? l10n.layoutList : l10n.pgGridTable,
+                    onPressed: () => setState(() => _tableInPanel = !_tableInPanel),
+                  ),
                 MamButton(
                   label: l10n.pgUpClearFinished,
                   onPressed: finished
@@ -261,11 +279,12 @@ class _CloudUploadsPageState extends ConsumerState<CloudUploadsPage> {
                         }
                       : null,
                 ),
-                MamButton.primary(
-                  label: l10n.pgUploadTitle,
-                  icon: LucideIcons.upload,
-                  onPressed: () => unawaited(showUploadDialog(context)),
-                ),
+                if (!panel)
+                  MamButton.primary(
+                    label: l10n.pgUploadTitle,
+                    icon: LucideIcons.upload,
+                    onPressed: () => unawaited(showUploadDialog(context)),
+                  ),
               ],
             ),
             if (active.isNotEmpty)
@@ -281,29 +300,29 @@ class _CloudUploadsPageState extends ConsumerState<CloudUploadsPage> {
                 ),
               ),
             Expanded(
-              child: MamPageGrid<CloudUpload>(
-                storageKey: 'uploads',
-                exportName: 'uploads',
-                data: uploads,
-                columns: columns,
-                rowHeight: 32,
-                rowId: (u) => u.id,
-                rowMenu: rowMenu,
-                onDeleteKey: (list) {
-                  for (final u in list) {
-                    notifier.remove(u.id);
-                  }
-                },
-                empty: MamEmpty(
-                  title: l10n.pgUploadsEmptyTitle,
-                  body: l10n.pgUploadsEmptyBody,
-                  action: MamButton(
-                    label: l10n.pgUploadTitle,
-                    icon: LucideIcons.upload,
-                    onPressed: () => unawaited(showUploadDialog(context)),
-                  ),
-                ),
-              ),
+              child: panel && !_tableInPanel
+                  ? uploads.isEmpty
+                        ? empty
+                        : ListView.separated(
+                            itemCount: uploads.length,
+                            separatorBuilder: (_, _) => Divider(height: 1, color: c.hairline),
+                            itemBuilder: (_, index) => UploadProgressRow(upload: uploads[index]),
+                          )
+                  : MamPageGrid<CloudUpload>(
+                      storageKey: 'uploads',
+                      exportName: 'uploads',
+                      data: uploads,
+                      columns: columns,
+                      rowHeight: 32,
+                      rowId: (u) => u.id,
+                      rowMenu: rowMenu,
+                      onDeleteKey: (list) {
+                        for (final u in list) {
+                          notifier.remove(u.id);
+                        }
+                      },
+                      empty: empty,
+                    ),
             ),
             if (downloads.isNotEmpty) _Downloads(downloads: downloads.reversed.toList()),
           ],

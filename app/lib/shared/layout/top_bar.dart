@@ -15,6 +15,7 @@ import '../../features/ask/find_tabs.dart';
 import '../../features/cloud/cloud_capabilities.dart';
 import '../ui/ui.dart';
 import 'breakpoints.dart';
+import 'compact_panel.dart';
 import 'shell_commands.dart';
 import 'shell_search.dart';
 import 'upload_button.dart';
@@ -49,6 +50,34 @@ class TopBar extends ConsumerWidget {
     final phone = bp == Breakpoint.phone;
     final onFind = isFindPath(location);
     final connectAi = ref.watch(apiTokensAvailableProvider) && !phone;
+
+    if (CompactPanelHost.active(context)) {
+      return Container(
+        height: 38,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+          color: c.toolbar,
+          border: Border(bottom: BorderSide(color: c.hairline)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: ShellSearch(key: searchKey, focusNode: search),
+            ),
+            const SizedBox(width: 4),
+            IconButton(
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(width: 30, height: 30),
+              tooltip: l10n.uploadFiles,
+              icon: Icon(LucideIcons.upload, size: 19, color: c.accent),
+              onPressed: () => uploadFiles(context, into: ref.read(uploadScopeProvider)),
+            ),
+            NotificationBell(key: bell),
+            const AccountButton(),
+          ],
+        ),
+      );
+    }
 
     final center = Row(
       mainAxisAlignment: MainAxisAlignment.center,

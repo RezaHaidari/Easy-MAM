@@ -497,7 +497,7 @@ class _UploadTrayState extends ConsumerState<UploadTray> {
                 child: ListView(
                   shrinkWrap: true,
                   padding: const EdgeInsets.symmetric(vertical: 4),
-                  children: [for (final u in rows) _TrayRow(upload: u)],
+                  children: [for (final u in rows) UploadProgressRow(upload: u)],
                 ),
               ),
               Container(
@@ -542,8 +542,8 @@ class _UploadTrayState extends ConsumerState<UploadTray> {
   }
 }
 
-class _TrayRow extends StatelessWidget {
-  const _TrayRow({required this.upload});
+class UploadProgressRow extends StatelessWidget {
+  const UploadProgressRow({super.key, required this.upload});
   final CloudUpload upload;
 
   @override

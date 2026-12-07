@@ -1,4 +1,4 @@
-// Renders the asset page (player, audio meter, timeline, side tabs) to PNG files, to compare
+// Renders the asset page (player, timeline, side tabs) to PNG files, to compare
 // with the web's asset page:
 //
 //   SCREENS=1 flutter test test/screens/asset_screens_test.dart
@@ -11,9 +11,9 @@ import 'dart:ui' as ui;
 import 'package:easy_mam/app/app.dart';
 import 'package:easy_mam/data/cloud/cloud_client.dart';
 import 'package:easy_mam/domain/entities/app_settings.dart';
-import 'package:easy_mam/domain/services/media_player.dart';
 import 'package:easy_mam/features/cloud/cloud_account.dart';
 import 'package:easy_mam/features/cloud/cloud_sign_in.dart';
+import 'package:easy_mam/shared/player/audio_meter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -78,7 +78,7 @@ void main() {
           cloud.assets[0].addAll({
             'name': 'Evening news 2026-11-09.mxf',
             'id': 'EN-20261109-01',
-            'hlsProxyList': ['/media/101/master.m3u8'],
+            'hlsProxyList': ['/api/MediaAccess/101/master.m3u8'],
             'width': 1920,
             'height': 1080,
             'fps': 25,
@@ -126,15 +126,11 @@ void main() {
           await wait(() => c.read(cloudAccountProvider).signedIn);
           GoRouter.of(tester.element(find.byType(Navigator).first)).go('/asset?id=101');
           await wait(() => find.text('Interview: mayor').evaluate().isNotEmpty);
-          // Playing, at the interview, with the levels on the meter.
-          h.player.emitLevels(const AudioLevels(-14, -9));
-          await tester.pump();
-          final at = find.text('Interview: mayor').first;
-          await tester.tap(at);
-          for (var i = 0; i < 20; i++) {
-            h.player.emitLevels(AudioLevels(-14 + (i % 3).toDouble(), -9 - (i % 4).toDouble()));
-            await tester.pump(const Duration(milliseconds: 20));
-          }
+          expect(find.byType(AudioMeter), findsNothing);
+          final interview = find.text('Interview: mayor').first;
+          await tester.ensureVisible(interview);
+          await tester.tap(interview);
+          await tester.pump(const Duration(milliseconds: 400));
           final picture = tester.getCenter(find.byType(Scaffold).first);
           switch (state) {
             case 'marker-bar':

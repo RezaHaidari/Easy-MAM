@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../domain/entities/search_label.dart';
+import '../../../shared/layout/compact_panel.dart';
 import '../../../shared/ui/results/workspace.dart';
 import '../../../shared/ui/ui.dart';
 import '../../cloud/cloud_account.dart';
@@ -37,6 +38,7 @@ class AppearanceCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final ws = ref.watch(workspaceProvider);
+    final panel = CompactPanelHost.active(context);
     final themeMode = ref.watch(settingsProvider.select((s) => s.themeMode));
     final ctrl = ref.read(settingsProvider.notifier);
     return MamCard(
@@ -69,8 +71,8 @@ class AppearanceCard extends ConsumerWidget {
                 MamSegment(value: CardSize.l, label: 'L'),
                 MamSegment(value: CardSize.xl, label: 'XL'),
               ],
-              selected: ws.cardSize,
-              onChanged: (v) => unawaited(ref.setWorkspace({'card_size': v.name})),
+              selected: ws.thumbnailSize(panel: panel),
+              onChanged: (v) => unawaited(ref.setThumbnailSize(v, panel: panel)),
             ),
           ),
         ),

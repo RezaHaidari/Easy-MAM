@@ -21,7 +21,14 @@ String topicAge(int at, {DateTime? now}) {
 /// The topics of this project (the web's `TopicList`): 256 px open, a 48 px strip closed, hidden
 /// on phones. New topic, a search over titles and messages, and each topic with its age.
 class TopicList extends ConsumerStatefulWidget {
-  const TopicList({super.key, required this.topics, required this.active, required this.blank, required this.onOpen});
+  const TopicList({
+    super.key,
+    required this.topics,
+    required this.active,
+    required this.blank,
+    required this.onOpen,
+    this.inSheet = false,
+  });
 
   final List<AskTopic> topics;
   final String? active;
@@ -29,6 +36,7 @@ class TopicList extends ConsumerStatefulWidget {
   /// A new topic is open already (nothing asked yet).
   final bool blank;
   final ValueChanged<String?> onOpen;
+  final bool inSheet;
 
   @override
   ConsumerState<TopicList> createState() => _TopicListState();
@@ -47,7 +55,7 @@ class _TopicListState extends ConsumerState<TopicList> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final c = context.mam;
-    final shown = ref.watch(askTopicsOpenProvider);
+    final shown = widget.inSheet || ref.watch(askTopicsOpenProvider);
     void show(bool open) => ref.read(askTopicsOpenProvider.notifier).set(open);
     final border = Border(right: BorderSide(color: c.line));
     if (!shown) {
@@ -98,31 +106,32 @@ class _TopicListState extends ConsumerState<TopicList> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(tw(12), tw(16), tw(8), tw(12)),
-              child: Row(
-                children: [
-                  Icon(LucideIcons.sparkles, size: tw(16), color: c.accent),
-                  SizedBox(width: tw(8)),
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        l10n.findTab,
-                        style: askText(MamType.md, weight: FontWeight.w600, color: c.fg),
+            if (!widget.inSheet)
+              Padding(
+                padding: EdgeInsets.fromLTRB(tw(12), tw(16), tw(8), tw(12)),
+                child: Row(
+                  children: [
+                    Icon(LucideIcons.sparkles, size: tw(16), color: c.accent),
+                    SizedBox(width: tw(8)),
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          l10n.findTab,
+                          style: askText(MamType.md, weight: FontWeight.w600, color: c.fg),
+                        ),
                       ),
                     ),
-                  ),
-                  AskButton(
-                    icon: LucideIcons.panelLeftClose,
-                    variant: AskVariant.ghost,
-                    height: tw(28),
-                    tooltip: l10n.askHideTopics,
-                    onPressed: () => show(false),
-                  ),
-                ],
+                    AskButton(
+                      icon: LucideIcons.panelLeftClose,
+                      variant: AskVariant.ghost,
+                      height: tw(28),
+                      tooltip: l10n.askHideTopics,
+                      onPressed: () => show(false),
+                    ),
+                  ],
+                ),
               ),
-            ),
             Padding(
               padding: EdgeInsets.fromLTRB(tw(8), 0, tw(8), tw(8)),
               child: Column(

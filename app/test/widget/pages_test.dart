@@ -6,6 +6,13 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:easy_mam/data/cloud/cloud_client.dart';
+import 'package:easy_mam/data/cloud/cloud_models.dart';
+import 'package:easy_mam/features/cloud/cloud_asset_details.dart';
+import 'package:easy_mam/features/cloud/cloud_media.dart';
+import 'package:easy_mam/shared/layout/compact_panel.dart';
+import 'package:easy_mam/shared/player/asset_timeline.dart';
+import 'package:easy_mam/shared/player/audio_meter.dart';
+import 'package:easy_mam/shared/player/mam_player.dart';
 import 'package:easy_mam/domain/entities/app_settings.dart';
 import 'package:easy_mam/features/cloud/cloud_account.dart';
 import 'package:easy_mam/features/cloud/cloud_sign_in.dart';
@@ -88,6 +95,111 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
     await tester.pump(const Duration(seconds: 20));
   }
+
+  testWidgets(
+    'tray asset keeps preview, timeline and tabs in view',
+    variant: const TargetPlatformVariant({TargetPlatform.macOS, TargetPlatform.windows}),
+    (tester) async {
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(CompactPanelHost.channel, (_) async => true);
+      addTearDown(() => messenger.setMockMethodCallHandler(CompactPanelHost.channel, null));
+      await signIn(tester);
+      cloud.assets.first['hlsProxyList'] = ['/api/MediaAccess/101/stream.m3u8'];
+      tester.view.physicalSize = const Size(452, 600);
+      await go(tester, '/asset?id=101');
+      await wait(tester, () => find.byType(MamPlayer).evaluate().isNotEmpty);
+      for (final width in [452.0, 360.0]) {
+        tester.view.physicalSize = Size(width, 600);
+        await frames(tester);
+        await tester.tap(find.text('Markers').hitTestable().last);
+        await frames(tester);
+        expect(find.text('Filter rows'), findsNothing);
+        expect(find.byType(AudioMeter), findsNothing);
+        final options = find.byTooltip('Markers options');
+        await tester.tap(options);
+        await tester.pump();
+        expect(find.text('Filter rows'), findsOneWidget);
+        await tester.tap(options);
+        await tester.pump();
+        final timeline = find.byType(AssetTimeline);
+        final toggle = find.widgetWithText(TextButton, 'Timeline');
+        final height = tester.getSize(timeline).height;
+        expect(find.byTooltip('Mark in (I)').hitTestable(), findsOneWidget);
+        expect(find.byTooltip('Add marker here (M)').hitTestable(), findsOneWidget);
+        expect(find.text('Info').hitTestable(), findsOneWidget);
+        if (width == 452) await shot(tester, 'tray-asset');
+        await tester.tap(toggle);
+        await frames(tester);
+        expect(tester.getSize(timeline).height, greaterThan(height));
+        await tester.tap(find.text('Metadata').first);
+        await frames(tester);
+        await tester.tap(toggle);
+        await frames(tester);
+        expect(tester.getSize(timeline).height, height);
+      }
+      final container = containerOf(tester);
+      await wait(tester, () {
+        final details = container.read(cloudAssetDetailsProvider(101));
+        return !details.metadata.loading && !details.marks.loading && !details.tags.loading;
+      });
+      await done(tester);
+    },
+  );
+
+  testWidgets(
+    'side preview saves a trim and a marker at the playhead and restores audio',
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    (tester) async {
+      await signIn(tester);
+      final raw = {
+        ...cloud.assets.first,
+        'hlsProxyList': ['/api/MediaAccess/101/stream.m3u8'],
+        'real_duration': 60000,
+        'fps': 25,
+      };
+      final context = tester.element(find.byType(Navigator).first);
+      unawaited(
+        showDialog<void>(
+          context: context,
+          builder: (_) => Dialog(
+            child: SizedBox(width: 400, height: 240, child: CloudAssetMedia(asset: CloudAsset.fromJson(raw))),
+          ),
+        ),
+      );
+      await frames(tester);
+      final state = tester.state<MamPlayerState>(find.byType(MamPlayer));
+      final player = state.widget.player;
+      await tester.tap(find.byTooltip('Mute'));
+      expect(player.volume, 0);
+      await tester.pump();
+      await tester.tap(find.byTooltip('Unmute'));
+      expect(player.volume, 1);
+      state.seek(2);
+      await frames(tester);
+      await tester.tap(find.byTooltip('Mark in (I)'));
+      state.seek(5);
+      await frames(tester);
+      await tester.tap(find.byTooltip('Mark out (O): name and save the trim'));
+      await frames(tester);
+      Future<void> save(String name) async {
+        final nameField = find.byWidgetPredicate((w) => w is TextField && w.decoration?.labelText == 'Name');
+        await tester.enterText(nameField, name);
+        await tester.tap(find.text('Save').last);
+        await wait(tester, () => nameField.evaluate().isEmpty);
+        expect(nameField, findsNothing);
+      }
+
+      await save('Preview range');
+      await tester.tap(find.byTooltip('Add marker here (M)'));
+      await frames(tester);
+      await save('Preview cue');
+      final saved = cloud.trimPoints[101]!;
+      expect(saved.firstWhere((m) => m['name'] == 'Preview range'), containsPair('mark_in', 2000));
+      expect(saved.firstWhere((m) => m['name'] == 'Preview range'), containsPair('mark_out', 5000));
+      expect(saved.firstWhere((m) => m['name'] == 'Preview cue'), containsPair('mark_in', 5000));
+      await done(tester);
+    },
+  );
 
   testWidgets(
     'Uploads, the upload dialog and the Recycle bin as on the web',

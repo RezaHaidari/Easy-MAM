@@ -18,6 +18,9 @@ enum TypeTint { off, subtle, strong }
 /// Minimum card widths of the grid view, by size step (`lib/workspace.ts` CARD_WIDTH).
 const cardWidth = {CardSize.s: 168.0, CardSize.m: 228.0, CardSize.l: 300.0, CardSize.xl: 400.0};
 
+/// Four, three, two or one column at the standard 452-point tray width.
+const panelCardWidth = {CardSize.s: 90.0, CardSize.m: 124.0, CardSize.l: 166.0, CardSize.xl: 220.0};
+
 /// Target row heights of the photo wall (`lib/workspace.ts` ROW_HEIGHT).
 const rowHeight = {CardSize.s: 140.0, CardSize.m: 190.0, CardSize.l: 250.0, CardSize.xl: 340.0};
 
@@ -30,6 +33,8 @@ class Workspace {
   final JsonMap json;
 
   CardSize get cardSize => CardSize.values.asNameMap()[json['card_size']] ?? CardSize.m;
+  CardSize thumbnailSize({required bool panel}) =>
+      panel ? CardSize.values.asNameMap()[json['panel_card_size']] ?? CardSize.m : cardSize;
   bool get cardLabels => json['card_labels'] != false;
   bool get hoverPreview => json['hover_preview'] != false;
 
@@ -58,6 +63,9 @@ final workspaceProvider = Provider<Workspace>(
 
 /// Changes the workspace preferences.
 extension WorkspaceWrite on WidgetRef {
+  Future<void> setThumbnailSize(CardSize size, {required bool panel}) =>
+      setWorkspace({(panel ? 'panel_card_size' : 'card_size'): size.name});
+
   Future<void> setWorkspace(JsonMap patch) => read(settingsProvider.notifier).update((s) {
     final cur = asJsonMap(s.extra['workspace']);
     return s.copyWith(

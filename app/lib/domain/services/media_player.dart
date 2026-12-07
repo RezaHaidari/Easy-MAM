@@ -1,15 +1,21 @@
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// The peak level of each side of the decoded audio, in dBFS (−∞ … 0): taken before the
+enum AudioLevelStatus { measured, reset, unavailable }
+
+/// The peak level of each side of the decoded audio, in sample-peak dBFS, taken before the
 /// volume and mute, like a desk's PFL, and folded to stereo (mono reads on both sides).
 @immutable
 class AudioLevels {
-  const AudioLevels(this.left, this.right);
+  const AudioLevels(this.left, this.right) : status = AudioLevelStatus.measured;
+  const AudioLevels._empty(this.status) : left = double.negativeInfinity, right = double.negativeInfinity;
+
+  final AudioLevelStatus status;
   final double left;
   final double right;
 
+  static const reset = AudioLevels._empty(AudioLevelStatus.reset);
+  static const unavailable = AudioLevels._empty(AudioLevelStatus.unavailable);
   static const silence = AudioLevels(double.negativeInfinity, double.negativeInfinity);
 }
 

@@ -2,6 +2,7 @@ import 'package:easy_mam/domain/entities/app_settings.dart';
 import 'package:easy_mam/features/activity/notifications.dart';
 import 'package:easy_mam/shared/layout/bottom_tabs.dart';
 import 'package:easy_mam/shared/layout/nav_rail.dart';
+import 'package:easy_mam/shared/layout/upload_button.dart';
 import 'package:easy_mam/shared/ui/lucide_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +13,39 @@ import 'app_flow_test.dart' show containerOf, pumpApp, settle;
 
 void main() {
   const cloudOnly = AppSettings(localAi: false, localProcessing: false);
+
+  testWidgets(
+    'the header shows the same upload controls with and without a library folder',
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    (tester) async {
+      await pumpApp(tester, TestHarness(settings: cloudOnly), location: '/ask');
+      tester.view.physicalSize = const Size(1224, 1035);
+      await settle(tester, steps: 10);
+      final button = find.byType(UploadButton);
+      final label = find.descendant(of: button, matching: find.text('Upload'));
+      final menu = find.descendant(of: button, matching: find.byTooltip('More upload options'));
+      final size = tester.getSize(button);
+
+      for (final folder in [null, (7, 'Projects')]) {
+        containerOf(tester).read(uploadScopeProvider.notifier).set(folder);
+        await tester.pump();
+        expect(tester.getSize(button), size);
+        expect(find.descendant(of: button, matching: find.byIcon(LucideIcons.upload)), findsOneWidget);
+        await tester.tap(menu);
+        await settle(tester, steps: 10);
+        expect(find.text('Upload files'), findsOneWidget);
+        expect(find.text('Upload a folder'), findsOneWidget);
+        expect(find.text('Upload to another folder'), folder == null ? findsNothing : findsOneWidget);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await settle(tester, steps: 10);
+        await tester.tap(label);
+        await settle(tester, steps: 10);
+        expect(find.text('Destination'), findsOneWidget);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await settle(tester, steps: 10);
+      }
+    },
+  );
 
   testWidgets(
     'the rail lists the web’s places in its order; ⌘K and F1 open the palette and the shortcuts',

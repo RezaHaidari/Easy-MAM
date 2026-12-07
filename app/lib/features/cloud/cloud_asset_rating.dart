@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/l10n.dart';
 import '../../data/cloud/cloud_models.dart';
+import '../../shared/layout/compact_panel.dart';
 import '../../shared/ui/ui.dart';
 import '../../shared/ui/results/rating.dart';
 import 'cloud_asset_details.dart';
@@ -73,6 +74,33 @@ class _AssetRatingState extends ConsumerState<AssetRating> {
     if (found == null) return const SizedBox.shrink();
     final (page, field) = found;
     final value = _pending != null ? _pending!.$1 : toRating(field.value);
+    if (CompactPanelHost.active(context)) {
+      final l10n = context.l10n;
+      return Builder(
+        builder: (anchor) => MamButton(
+          icon: LucideIcons.star,
+          label: value?.toString(),
+          tooltip: value == null ? l10n.browseRate : l10n.ratingStars(value),
+          variant: MamButtonVariant.toolbar,
+          size: MamButtonSize.sm,
+          onPressed: !page.canEdit
+              ? null
+              : () => showMamMenuAt(
+                  anchor,
+                  entries: [
+                    for (var n = 1; n <= 5; n++)
+                      MamMenuItem(
+                        label: l10n.ratingStars(n),
+                        checked: value == n,
+                        onSelect: () => unawaited(_rate(page, field, n)),
+                      ),
+                    if (value != null)
+                      MamMenuItem(label: l10n.browseClearRating, onSelect: () => unawaited(_rate(page, field, null))),
+                  ],
+                ),
+        ),
+      );
+    }
     return RatingStars(
       value: value,
       disabled: !page.canEdit,

@@ -12,6 +12,7 @@ import '../../app/l10n.dart';
 import '../../app/theme.dart';
 import '../../data/cloud/cloud_models.dart';
 import '../../shared/layout/breakpoints.dart';
+import '../../shared/layout/compact_panel.dart';
 import '../../shared/ui/ui.dart';
 import '../cloud/cloud_account.dart';
 import '../cloud/cloud_results.dart';
@@ -413,6 +414,7 @@ class _AskPageState extends ConsumerState<AskPage> {
     final mode = findModeOf(uri, state);
     final people = ref.watch(askPeopleProvider).value ?? const <AskPerson>[];
     final phone = context.breakpoint == Breakpoint.phone;
+    final panel = CompactPanelHost.active(context);
     final wide = MediaQuery.sizeOf(context).width >= 1024;
 
     // The home page: a project without a single file starts in the library.
@@ -539,6 +541,26 @@ class _AskPageState extends ConsumerState<AskPage> {
             ),
             child: Row(
               children: [
+                if (panel)
+                  AskButton(
+                    icon: LucideIcons.panelLeftOpen,
+                    variant: AskVariant.ghost,
+                    tooltip: l10n.askShowTopics,
+                    onPressed: () => showMamSheet<void>(
+                      context,
+                      title: l10n.askTopics,
+                      builder: (sheet) => TopicList(
+                        topics: topics,
+                        active: topic?.id,
+                        blank: !conversation,
+                        inSheet: true,
+                        onOpen: (id) {
+                          Navigator.pop(sheet);
+                          _open(id);
+                        },
+                      ),
+                    ),
+                  ),
                 const FindTabs(compact: true),
                 SizedBox(width: tw(8)),
                 Expanded(
@@ -573,7 +595,7 @@ class _AskPageState extends ConsumerState<AskPage> {
                     constraints: const BoxConstraints(maxWidth: 1400),
                     child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: phone ? tw(16) : tw(32), vertical: tw(24)),
-                      child: conversation ? content : SizedBox(height: box.maxHeight - 48, child: content),
+                      child: conversation || panel ? content : SizedBox(height: box.maxHeight - 48, child: content),
                     ),
                   ),
                 ),

@@ -10,6 +10,7 @@ import '../../app/theme.dart';
 import '../../core/formatters.dart';
 import '../../data/cloud/cloud_api_favorites.dart';
 import '../../data/cloud/cloud_models.dart';
+import '../../shared/layout/compact_panel.dart';
 import '../../shared/ui/ui.dart';
 import '../activity/widgets/ops_common.dart';
 import 'cloud_account.dart';
@@ -35,39 +36,100 @@ class SavedPage extends ConsumerWidget {
     final history = GoRouterState.of(context).uri.queryParameters['tab'] == 'history';
     final recent = ref.watch(searchLibraryProvider.select((s) => s.recent.length));
     final bookmarks = ref.watch(bookmarkListProvider(const FavoriteQuery(pageSize: 1)));
+    final labels = [
+      bookmarks.pending && bookmarks.rows.isEmpty ? l10n.pgBookmarks : '${l10n.pgBookmarks} · ${bookmarks.total}',
+      '${l10n.pgRecentSearches} · $recent',
+    ];
+    final narrow = CompactPanelHost.compactToolbar(context);
     return ColoredBox(
       color: c.surface0,
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            MamPageBar(
-              title: l10n.pgSaved,
-              icon: LucideIcons.bookmark,
-              iconColor: c.accent,
-              actions: [
-                MamButton(
-                  label: l10n.pgNewSearch,
-                  icon: LucideIcons.search,
-                  size: MamButtonSize.sm,
-                  onPressed: () => context.go('/search'),
-                ),
-              ],
+            if (!narrow) ...[
+              MamPageBar(
+                title: l10n.pgSaved,
+                icon: LucideIcons.bookmark,
+                iconColor: c.accent,
+                actions: [
+                  MamButton(
+                    label: l10n.pgNewSearch,
+                    icon: LucideIcons.search,
+                    size: MamButtonSize.sm,
+                    onPressed: () => context.go('/search'),
+                  ),
+                ],
+              ),
+              MamTabStrip(
+                labels: labels,
+                selected: history ? 1 : 0,
+                onSelected: (i) => context.replace(i == 1 ? '/saved?tab=history' : '/saved'),
+              ),
+            ],
+            Expanded(
+              child: history ? _History(labels: narrow ? labels : null) : _Bookmarks(labels: narrow ? labels : null),
             ),
-            MamTabStrip(
-              labels: [
-                bookmarks.pending && bookmarks.rows.isEmpty
-                    ? l10n.pgBookmarks
-                    : '${l10n.pgBookmarks} · ${bookmarks.total}',
-                '${l10n.pgRecentSearches} · $recent',
-              ],
-              selected: history ? 1 : 0,
-              onSelected: (i) => context.replace(i == 1 ? '/saved?tab=history' : '/saved'),
-            ),
-            Expanded(child: history ? const _History() : const _Bookmarks()),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _SavedToolbar extends StatelessWidget {
+  const _SavedToolbar({
+    required this.labels,
+    required this.history,
+    required this.input,
+    required this.options,
+    this.filtered = false,
+  });
+  final List<String> labels;
+  final bool history;
+  final Widget input;
+  final List<MamMenuEntry> Function() options;
+  final bool filtered;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return CompactToolbar(
+      leading: Row(
+        spacing: 6,
+        children: [
+          Flexible(
+            child: ToolbarMenuButton(
+              icon: history ? LucideIcons.clock : LucideIcons.bookmark,
+              label: labels[history ? 1 : 0],
+              tooltip: l.pgSaved,
+              entries: () => [
+                for (final (i, label) in labels.indexed)
+                  MamMenuItem(
+                    label: label,
+                    checked: i == (history ? 1 : 0),
+                    onSelect: () => context.replace(i == 1 ? '/saved?tab=history' : '/saved'),
+                  ),
+              ],
+            ),
+          ),
+          Expanded(child: input),
+        ],
+      ),
+      actions: [
+        ToolbarMenuButton(
+          icon: LucideIcons.slidersHorizontal,
+          tooltip: l.searchFilters,
+          active: filtered,
+          entries: options,
+        ),
+        MamButton.icon(
+          icon: LucideIcons.search,
+          tooltip: l.pgNewSearch,
+          size: MamButtonSize.sm,
+          onPressed: () => context.go('/search'),
+        ),
+      ],
     );
   }
 }
@@ -76,7 +138,8 @@ class SavedPage extends ConsumerWidget {
 
 /// Bookmarked assets and folders, a page at a time, filtered and sorted by the server.
 class _Bookmarks extends ConsumerStatefulWidget {
-  const _Bookmarks();
+  const _Bookmarks({this.labels});
+  final List<String>? labels;
 
   @override
   ConsumerState<_Bookmarks> createState() => _BookmarksState();
@@ -90,6 +153,7 @@ class _BookmarksState extends ConsumerState<_Bookmarks> {
   var _searchText = '';
   var _offset = 0;
   Timer? _debounce;
+  final _name = TextEditingController();
 
   /// Thumbnails and media IDs of server bookmarks, read once per asset.
   final _fresh = <int, CloudAsset?>{};
@@ -97,6 +161,7 @@ class _BookmarksState extends ConsumerState<_Bookmarks> {
   @override
   void dispose() {
     _debounce?.cancel();
+    _name.dispose();
     super.dispose();
   }
 
@@ -187,42 +252,86 @@ class _BookmarksState extends ConsumerState<_Bookmarks> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        OpsToolbar(
-          filters: [
-            MamSegmented<String?>(
-              segments: [
-                MamSegment(value: null, label: l10n.pgAll),
-                MamSegment(value: 'Asset', label: l10n.pgAssets),
-                MamSegment(value: 'Bin', label: l10n.pgFolders),
+        if (widget.labels != null)
+          _SavedToolbar(
+            labels: widget.labels!,
+            history: false,
+            input: MamFilterInput(controller: _name, placeholder: l10n.pgColName, onChanged: _typed),
+            filtered: _kind != null || _sort != 'added' || _searchText.isNotEmpty,
+            options: () => [
+              for (final (value, label) in [(null, l10n.pgAll), ('Asset', l10n.pgAssets), ('Bin', l10n.pgFolders)])
+                MamMenuItem(
+                  label: label,
+                  checked: _kind == value,
+                  onSelect: () => setState(() {
+                    _kind = value;
+                    _offset = 0;
+                  }),
+                ),
+              const MamMenuSeparator(),
+              for (final (value, label) in [('added', l10n.pgNewestFirst), ('name', l10n.pgNameAZ)])
+                MamMenuItem(
+                  label: label,
+                  checked: _sort == value,
+                  onSelect: () => setState(() {
+                    _sort = value;
+                    _offset = 0;
+                  }),
+                ),
+              if (list.total > _page || _offset > 0) ...[
+                const MamMenuSeparator(),
+                MamMenuLabel(l10n.pgPageRange(_offset + 1, (_offset + _page).clamp(0, list.total), list.total)),
+                for (final (label, to) in [
+                  (l10n.pgFirstPage, 0),
+                  (l10n.pgPrevPage, _offset - _page),
+                  (l10n.pgNextPage, _offset + _page),
+                  (l10n.pgLastPage, ((list.total - 1) ~/ _page) * _page),
+                ])
+                  MamMenuItem(
+                    label: label,
+                    disabled: list.pending || to < 0 || to >= list.total || to == _offset,
+                    onSelect: () => setState(() => _offset = to),
+                  ),
               ],
-              selected: _kind,
-              onChanged: (v) => setState(() {
-                _kind = v;
-                _offset = 0;
-              }),
-            ),
-            MamFilterInput(placeholder: l10n.pgColName, onChanged: _typed),
-            MamFormSelect<String>(
-              width: 160,
-              value: _sort,
-              semanticLabel: l10n.pgSortBy,
-              options: [MamOption('added', l10n.pgNewestFirst), MamOption('name', l10n.pgNameAZ)],
-              onChanged: (v) => setState(() {
-                _sort = v;
-                _offset = 0;
-              }),
-            ),
-          ],
-          trailing: [
-            MamPager(
-              offset: _offset,
-              limit: _page,
-              total: list.total,
-              busy: list.pending,
-              onOffset: (o) => setState(() => _offset = o),
-            ),
-          ],
-        ),
+            ],
+          )
+        else
+          OpsToolbar(
+            filters: [
+              MamSegmented<String?>(
+                segments: [
+                  MamSegment(value: null, label: l10n.pgAll),
+                  MamSegment(value: 'Asset', label: l10n.pgAssets),
+                  MamSegment(value: 'Bin', label: l10n.pgFolders),
+                ],
+                selected: _kind,
+                onChanged: (v) => setState(() {
+                  _kind = v;
+                  _offset = 0;
+                }),
+              ),
+              MamFilterInput(controller: _name, placeholder: l10n.pgColName, onChanged: _typed),
+              MamFormSelect<String>(
+                width: 160,
+                value: _sort,
+                semanticLabel: l10n.pgSortBy,
+                options: [MamOption('added', l10n.pgNewestFirst), MamOption('name', l10n.pgNameAZ)],
+                onChanged: (v) => setState(() {
+                  _sort = v;
+                  _offset = 0;
+                }),
+              ),
+            ],
+            trailing: [
+              MamPager(
+                offset: _offset,
+                limit: _page,
+                total: list.total,
+                busy: list.pending,
+                onOffset: (o) => setState(() => _offset = o),
+              ),
+            ],
+          ),
         Expanded(
           child: MamPageGrid<BookmarkRow>(
             storageKey: 'saved.favorites',
@@ -316,7 +425,12 @@ class _BookmarksState extends ConsumerState<_Bookmarks> {
               final list = sel.length > 1 ? sel : [r];
               return [
                 if (list.length == 1) ...[
-                  MamMenuItem(label: l10n.pgOpen, icon: LucideIcons.externalLink, shortcut: '↩', onSelect: () => _open(r)),
+                  MamMenuItem(
+                    label: l10n.pgOpen,
+                    icon: LucideIcons.externalLink,
+                    shortcut: '↩',
+                    onSelect: () => _open(r),
+                  ),
                   if (!r.folder)
                     MamMenuItem(
                       label: l10n.pgCopyMediaId,
@@ -350,7 +464,8 @@ class _BookmarksState extends ConsumerState<_Bookmarks> {
 // ---------------------------------------------------------------- recent searches
 
 class _History extends ConsumerWidget {
-  const _History();
+  const _History({this.labels});
+  final List<String>? labels;
 
   void _run(BuildContext context, WidgetRef ref, String query) {
     unawaited(ref.read(cloudSearchProvider.notifier).go(SearchState.parse(query)));
@@ -379,6 +494,22 @@ class _History extends ConsumerWidget {
         variant: MamButtonVariant.ghost,
         onPressed: rows.isEmpty ? null : () => ref.read(searchLibraryProvider.notifier).clearRecent(),
       ),
+      toolbarBuilder: labels == null
+          ? null
+          : (input, entries) => _SavedToolbar(
+              labels: labels!,
+              history: true,
+              input: input,
+              options: () => [
+                MamMenuItem(
+                  label: l10n.pgClearHistory,
+                  icon: LucideIcons.trash2,
+                  disabled: rows.isEmpty,
+                  onSelect: () => ref.read(searchLibraryProvider.notifier).clearRecent(),
+                ),
+                ...entries(),
+              ],
+            ),
       columns: [
         MamGridColumn(id: 'order', header: '#', width: 50, mono: true, align: TextAlign.right, value: (r) => r.order),
         MamGridColumn(

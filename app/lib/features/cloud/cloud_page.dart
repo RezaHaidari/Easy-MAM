@@ -16,6 +16,7 @@ import '../../data/cloud/cloud_api_library.dart';
 import '../../data/cloud/cloud_api_more.dart';
 import '../../data/cloud/cloud_models.dart';
 import '../../shared/layout/breakpoints.dart';
+import '../../shared/layout/compact_panel.dart';
 import '../../shared/layout/navigation.dart' show libraryPlaceProvider, localLibraryProvider;
 import '../../shared/ui/lucide_glyph.dart';
 import '../../shared/ui/results/folder_items.dart';
@@ -179,23 +180,25 @@ class _CloudPageState extends ConsumerState<CloudPage> {
     final edit = ref.watch(folderEditProvider);
     final actions = _actions();
     final quota = account.quota;
+    final narrow = CompactPanelHost.compactToolbar(context);
+    final breadcrumbs = _Breadcrumbs(
+      path: _path,
+      bin: _bin,
+      treeActive: desktop && treeOpen,
+      onTree: () => desktop ? unawaited(ref.setPagePref('library.tree', !treeOpen)) : unawaited(_treeSheet()),
+      onTop: _top,
+      onOpen: _open,
+      actions: actions,
+      renaming: edit.renamingIn(RenameWhere.crumb),
+      onDrop: (items, b) => unawaited(_transfer(items, b, copy: CloudDragItems.copying)),
+    );
 
     final page = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // The top bar's Upload goes into the folder open here (the web's upload scope).
         UploadScope(folder: _current == null ? null : (_current!.id, _current!.name), child: const SizedBox()),
-        _Breadcrumbs(
-          path: _path,
-          bin: _bin,
-          treeActive: desktop && treeOpen,
-          onTree: () => desktop ? unawaited(ref.setPagePref('library.tree', !treeOpen)) : unawaited(_treeSheet()),
-          onTop: _top,
-          onOpen: _open,
-          actions: actions,
-          renaming: edit.renamingIn(RenameWhere.crumb),
-          onDrop: (items, b) => unawaited(_transfer(items, b, copy: CloudDragItems.copying)),
-        ),
+        if (!narrow) breadcrumbs else if (_bin == null) CompactToolbar(leading: breadcrumbs),
         const _DriveOffNotice(),
         if (quota != null && !quota.canUpload)
           Padding(
@@ -207,6 +210,7 @@ class _CloudPageState extends ConsumerState<CloudPage> {
               ? _RootFolders(actions: actions, onOpen: _open)
               : _FolderContents(
                   key: ValueKey(_bin),
+                  heading: narrow ? breadcrumbs : null,
                   bin: _bin!,
                   current: _current,
                   actions: actions,
@@ -357,6 +361,54 @@ class _Breadcrumbs extends ConsumerWidget {
     final current = path?.lastOrNull;
     final width = MediaQuery.sizeOf(context).width;
     final sm = width >= 640;
+    if (CompactPanelHost.compactToolbar(context)) {
+      return Row(
+        children: [
+          MamButton.icon(
+            icon: LucideIcons.folderTree,
+            tooltip: tr.libFolderTree,
+            size: MamButtonSize.sm,
+            onPressed: onTree,
+          ),
+          Expanded(
+            child: current != null && renaming == current.id
+                ? InlineFolderName(
+                    initial: current.name,
+                    height: 24,
+                    onCommit: (name) => unawaited(actions.commitRename(current, name)),
+                    onCancel: ref.read(folderEditProvider.notifier).stop,
+                  )
+                : ToolbarMenuButton(
+                    icon: LucideIcons.chevronDown,
+                    label: current?.name ?? tr.libLibrary,
+                    tooltip: [tr.libLibrary, ...?path?.map((b) => b.name)].join(' › '),
+                    entries: () => [
+                      MamMenuItem(label: tr.libLibrary, icon: LucideIcons.home, checked: bin == null, onSelect: onTop),
+                      for (final folder in path ?? const <CloudBin>[])
+                        MamMenuItem(
+                          label: folder.name,
+                          icon: LucideIcons.folder,
+                          checked: folder.id == bin,
+                          onSelect: () => onOpen(folder),
+                        ),
+                    ],
+                  ),
+          ),
+          ToolbarMenuButton(
+            icon: LucideIcons.moreHorizontal,
+            tooltip: tr.libFolderActions,
+            entries: () => [
+              if (current != null)
+                ...actions.menu(current, RenameWhere.crumb).skip(1)
+              else
+                MamMenuItem(label: tr.libNewFolder, icon: LucideIcons.folderPlus, onSelect: () => actions.create(null)),
+              if (!clip.isEmpty)
+                MamMenuItem(label: tr.libClearTheClipboard, onSelect: ref.read(cloudClipboardProvider.notifier).clear),
+            ],
+          ),
+        ],
+      );
+    }
     return Container(
       constraints: const BoxConstraints(minHeight: 44),
       padding: EdgeInsets.symmetric(horizontal: width >= 768 ? 16 : 12, vertical: 4),
@@ -631,6 +683,9 @@ class _RootFoldersState extends ConsumerState<_RootFolders> {
   Widget build(BuildContext context) {
     final c = context.mam;
     final folders = ref.watch(cloudBinsProvider(null));
+    final minWidth = CompactPanelHost.active(context)
+        ? panelCardWidth[ref.watch(workspaceProvider).thumbnailSize(panel: true)]!
+        : 200.0;
     final edit = ref.watch(folderEditProvider);
     final actions = widget.actions;
     if (folders case AsyncError(:final error)) {
@@ -710,7 +765,7 @@ class _RootFoldersState extends ConsumerState<_RootFolders> {
                 child: LayoutBuilder(
                   builder: (context, box) {
                     final inner = box.maxWidth - 32;
-                    final cols = ((inner + 12) / (200 + 12)).floor().clamp(1, 99);
+                    final cols = ((inner + 12) / (minWidth + 12)).floor().clamp(1, 99);
                     final w = (inner - 12 * (cols - 1)) / cols;
                     final h = folderCardHeight(w);
                     return CustomScrollView(
@@ -770,6 +825,7 @@ class _FolderContents extends ConsumerWidget {
     required this.onTransfer,
     required this.onPicked,
     this.reveal,
+    this.heading,
   });
 
   /// The one selected asset (null: none or several), remembered as the library's place.
@@ -780,6 +836,7 @@ class _FolderContents extends ConsumerWidget {
   final ValueChanged<CloudBin> onOpen;
   final Future<void> Function(CloudDragItems items, CloudBin target, {required bool copy}) onTransfer;
   final String? reveal;
+  final Widget? heading;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -789,7 +846,7 @@ class _FolderContents extends ConsumerWidget {
     final here = current ?? CloudBin(id: bin, name: '');
     if (folder.error != null && folder.bins.isEmpty && folder.assets.isEmpty) {
       final c = context.mam;
-      return Center(
+      final problem = Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -829,10 +886,19 @@ class _FolderContents extends ConsumerWidget {
           ),
         ),
       );
+      return heading == null
+          ? problem
+          : Column(
+              children: [
+                CompactToolbar(leading: heading!),
+                Expanded(child: problem),
+              ],
+            );
     }
     final assets = CloudResultActions(context, ref, currentBin: bin);
     return ResultsView<CloudAsset>(
       page: 'library',
+      heading: heading,
       items: folder.assets,
       asset: cloudResultsOf(ref),
       actions: assets,

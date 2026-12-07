@@ -11,14 +11,13 @@ import '../../domain/services/media_player.dart';
 const _dbMin = -60.0;
 const _scale = [0, -6, -12, -18, -24, -36, -48];
 
-/// Above this a sample is treated as clipping (the red lamp latches for a moment).
-const _clipDb = -0.5;
-
 /// Stereo peak meter beside the picture, as on a desk (the web's `AudioMeter`): dBFS −60…0,
 /// green to −18, amber to −6, red above, with peak hold (1.5 s) and clip lamps (2 s). It reads
 /// the player's levels (before mute and volume, like PFL), following the track played.
 class AudioMeter extends StatefulWidget {
-  const AudioMeter({super.key, required this.levels});
+  const AudioMeter({super.key, required this.levels, this.slim = false});
+
+  final bool slim;
 
   /// The player's peaks (see [MediaPlayer.levelsStream]).
   final Stream<AudioLevels> levels;
@@ -30,21 +29,54 @@ class AudioMeter extends StatefulWidget {
   State<AudioMeter> createState() => _AudioMeterState();
 }
 
-class _Channel {
+/// Display ballistics for one channel. Accumulate all readings received between
+/// paints so a later quiet reading cannot erase a transient in the same frame.
+class PeakMeterChannel {
   double level = _dbMin;
   double hold = _dbMin;
-  Duration holdAt = Duration.zero;
-  Duration clipAt = const Duration(days: -1);
+  bool clipped = false;
+  double _pending = double.negativeInfinity;
+  double _latest = double.negativeInfinity;
+  bool _received = false;
+  Duration _signalUntil = Duration.zero;
+  Duration _lastFrame = Duration.zero;
+  Duration _holdUntil = Duration.zero;
+  Duration _clipUntil = Duration.zero;
+
+  void add(double db) {
+    if (db.isNaN) return;
+    _received = true;
+    _latest = db;
+    _pending = math.max(_pending, db);
+  }
+
+  void advance(Duration now) {
+    final release = (now - _lastFrame).inMicroseconds * 20 / Duration.microsecondsPerSecond;
+    _lastFrame = now;
+    final peak = _pending.clamp(_dbMin, 0.0);
+    if (_received) _signalUntil = now + const Duration(milliseconds: 66);
+    final current = now < _signalUntil ? _latest.clamp(_dbMin, 0.0) : _dbMin;
+    level = math.max(math.max(peak, current), level - release);
+    if (_pending.isFinite && peak >= hold) {
+      hold = peak;
+      _holdUntil = now + const Duration(milliseconds: 1500);
+    } else if (now >= _holdUntil) {
+      hold = level;
+    }
+    if (_pending >= 0) _clipUntil = now + const Duration(seconds: 2);
+    clipped = now < _clipUntil;
+    _received = false;
+    _pending = double.negativeInfinity;
+  }
 }
 
 class _AudioMeterState extends State<AudioMeter> with SingleTickerProviderStateMixin {
   late final Ticker _ticker = createTicker(_tick);
   StreamSubscription<AudioLevels>? _sub;
-  final _channels = [_Channel(), _Channel()];
+  final _channels = [PeakMeterChannel(), PeakMeterChannel()];
   final _repaint = ValueNotifier(0);
+  final _unavailable = ValueNotifier(false);
   final _lamps = [ValueNotifier(false), ValueNotifier(false)];
-  AudioLevels _last = AudioLevels.silence;
-  Duration _now = Duration.zero;
 
   @override
   void initState() {
@@ -61,22 +93,31 @@ class _AudioMeterState extends State<AudioMeter> with SingleTickerProviderStateM
 
   void _listen() {
     unawaited(_sub?.cancel());
-    _sub = widget.levels.listen((l) => _last = l);
+    _reset();
+    _unavailable.value = false;
+    _sub = widget.levels.listen((reading) {
+      _unavailable.value = reading.status == AudioLevelStatus.unavailable;
+      if (reading.status != AudioLevelStatus.measured) {
+        _reset();
+      } else {
+        _channels[0].add(reading.left);
+        _channels[1].add(reading.right);
+      }
+    });
   }
 
-  /// Each frame: fast attack, ~20 dB/s release (as a PPM), the holds and the lamps.
+  void _reset() {
+    for (var i = 0; i < _channels.length; i++) {
+      _channels[i] = PeakMeterChannel();
+      _lamps[i].value = false;
+    }
+    _repaint.value++;
+  }
+
   void _tick(Duration now) {
-    _now = now;
     for (final (i, c) in _channels.indexed) {
-      final raw = i == 0 ? _last.left : _last.right;
-      final db = raw.isFinite ? math.max(_dbMin, math.min(0.0, raw)) : _dbMin;
-      c.level = db > c.level ? db : math.max(db, c.level - 0.35);
-      if (c.level >= c.hold || now - c.holdAt > const Duration(milliseconds: 1500)) {
-        c.hold = c.level;
-        c.holdAt = now;
-      }
-      if (raw.isFinite && raw >= _clipDb) c.clipAt = now;
-      _lamps[i].value = now - c.clipAt < const Duration(seconds: 2);
+      c.advance(now);
+      _lamps[i].value = c.clipped;
     }
     _repaint.value++;
   }
@@ -86,6 +127,7 @@ class _AudioMeterState extends State<AudioMeter> with SingleTickerProviderStateM
     unawaited(_sub?.cancel());
     _ticker.dispose();
     _repaint.dispose();
+    _unavailable.dispose();
     for (final l in _lamps) {
       l.dispose();
     }
@@ -103,8 +145,8 @@ class _AudioMeterState extends State<AudioMeter> with SingleTickerProviderStateM
         // Clicks on the meter do not reach the picture (which plays and pauses).
         onTap: () {},
         child: Container(
-          width: AudioMeter.width,
-          padding: const EdgeInsets.all(4),
+          width: widget.slim ? 38 : AudioMeter.width,
+          padding: EdgeInsets.all(widget.slim ? 2 : 4),
           decoration: BoxDecoration(
             color: c.stage,
             border: const Border(left: BorderSide(color: Color(0x1AFFFFFF))),
@@ -113,7 +155,7 @@ class _AudioMeterState extends State<AudioMeter> with SingleTickerProviderStateM
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.only(left: 16),
+                padding: EdgeInsets.only(left: widget.slim ? 12 : 16),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
@@ -154,14 +196,20 @@ class _AudioMeterState extends State<AudioMeter> with SingleTickerProviderStateM
               const SizedBox(height: 2),
               Expanded(
                 child: CustomPaint(
-                  painter: _MeterPainter(channels: _channels, colors: c, repaint: _repaint, now: () => _now),
+                  painter: _MeterPainter(channels: _channels, colors: c, repaint: _repaint),
                 ),
               ),
               const SizedBox(height: 2),
-              const Text(
-                'dBFS',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 8, height: 1.2, color: Color(0x66FFFFFF)),
+              ValueListenableBuilder<bool>(
+                valueListenable: _unavailable,
+                builder: (context, unavailable, _) {
+                  final label = Text(
+                    unavailable ? '— dBFS' : 'dBFS',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 8, height: 1.2, color: Color(0x66FFFFFF)),
+                  );
+                  return unavailable ? Tooltip(message: l10n.playerWaitingForLevels, child: label) : label;
+                },
               ),
             ],
           ),
@@ -172,11 +220,9 @@ class _AudioMeterState extends State<AudioMeter> with SingleTickerProviderStateM
 }
 
 class _MeterPainter extends CustomPainter {
-  _MeterPainter({required this.channels, required this.colors, required Listenable repaint, required this.now})
-    : super(repaint: repaint);
-  final List<_Channel> channels;
+  _MeterPainter({required this.channels, required this.colors, required Listenable repaint}) : super(repaint: repaint);
+  final List<PeakMeterChannel> channels;
   final MamColors colors;
-  final Duration Function() now;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -203,8 +249,10 @@ class _MeterPainter extends CustomPainter {
       for (var s = h - 3; s > 0; s -= 3) {
         canvas.drawRect(Rect.fromLTWH(x, s, bw, 0.6), gap);
       }
-      final hy = y(ch.hold);
-      canvas.drawRect(Rect.fromLTWH(x, math.max(0, hy - 1), bw, 2), Paint()..color = c.fg);
+      if (ch.hold > _dbMin) {
+        final hy = y(ch.hold);
+        canvas.drawRect(Rect.fromLTWH(x, math.max(0, hy - 1), bw, 2), Paint()..color = c.fg);
+      }
     }
     final style = MamType.mono(size: 9, color: c.fgFaint).copyWith(letterSpacing: 0, height: 1);
     var last = double.negativeInfinity;

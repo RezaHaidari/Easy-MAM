@@ -60,11 +60,11 @@ class FileLayoutSwitch extends StatelessWidget {
 
 /// Grid measures for each layout: how many columns a width holds and how tall a tile is.
 class FileGridMetrics {
-  FileGridMetrics(this.layout, double width, {required bool compact, double largeInfo = assetCardInfo})
+  FileGridMetrics(this.layout, double width, {required bool compact, bool panel = false, double largeInfo = assetCardInfo})
     : spacing = layout == FileLayout.small ? Gap.sm : (compact ? Gap.md : Gap.lg) {
     final minTile = switch (layout) {
-      FileLayout.large || FileLayout.wall => compact ? 150.0 : 228.0,
-      FileLayout.small => compact ? 96.0 : 128.0,
+      FileLayout.large || FileLayout.wall => panel ? 124.0 : (compact ? 150.0 : 228.0),
+      FileLayout.small => panel ? 78.0 : (compact ? 96.0 : 128.0),
       FileLayout.list || FileLayout.filmstrip => width,
     };
     columns = ((width + spacing) / (minTile + spacing)).floor().clamp(1, 12);

@@ -46,13 +46,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   String _query = '';
   /// The open section (null: Plan & billing where the project has a plan, else Preferences,
   /// as the web's `/settings/`).
-  late SettingsTab? _tab = widget.section;
-
-  @override
-  void didUpdateWidget(SettingsPage old) {
-    super.didUpdateWidget(old);
-    if (old.section != widget.section) _tab = widget.section;
-  }
+  SettingsTab? get _tab => widget.section;
 
   @override
   void dispose() {
@@ -539,7 +533,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   void _select(SettingsTab tab) {
     if (_query.isNotEmpty) _onSearch(_search.text = '');
-    setState(() => _tab = tab);
+    if (tab != _tab) context.go('/settings/${tab.name}');
   }
 
   /// The sections of [tab] (null: all, while searching).

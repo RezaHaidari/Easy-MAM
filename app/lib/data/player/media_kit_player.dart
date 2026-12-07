@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -7,6 +6,7 @@ import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
 import '../../domain/services/media_player.dart';
+import 'pcm_peak_meter.dart';
 
 /// [MediaPlayer] backed by media_kit (libmpv): hardware decoding on every desktop OS.
 class MediaKitPlayer implements MediaPlayer, VideoSizeSource {
@@ -16,35 +16,77 @@ class MediaKitPlayer implements MediaPlayer, VideoSizeSource {
     if (native is NativePlayer) {
       // Keep recently played data so seeking backwards does not re-read the file,
       // and drop frames rather than stall when an exact seek lands mid-GOP.
-      // The meter: ffmpeg's astats puts each audio frame's peak per channel in the filter's
-      // metadata, read below (before mpv's volume, so it shows the signal like PFL).
-      for (final (name, value) in [
-        ('demuxer-max-back-bytes', '67108864'),
-        ('hr-seek-framedrop', 'yes'),
-        ('af', '@meter:lavfi=[astats=metadata=1:reset=1]'),
-      ]) {
+      for (final (name, value) in [('demuxer-max-back-bytes', '67108864'), ('hr-seek-framedrop', 'yes')]) {
         native.setProperty(name, value).ignore();
       }
     }
     _subs = [
-      _player.stream.playing.listen((playing) {
-        _meterTimer?.cancel();
-        _meterTimer = playing
-            ? Timer.periodic(const Duration(milliseconds: 33), (_) => unawaited(_readLevels()))
-            : null;
-        if (!playing && !_levels.isClosed) _levels.add(AudioLevels.silence);
-      }),
+      _player.stream.playing.listen((_) => _updateMeter()),
       _player.stream.tracks.listen((t) {
         final tracks = _audioOf(t);
         if (!_tracks.isClosed) _tracks.add(tracks);
+        _updateMeter();
       }),
-      _player.stream.audioParams.listen((p) => _channels = p.channelCount ?? _channels),
       _player.stream.width.listen((_) => _readSize()),
       _player.stream.height.listen((_) => _readSize()),
     ];
   }
 
   final Player _player;
+
+  Media? _media;
+  PcmPeakMeter? _pcmMeter;
+  Duration? _meterCursor;
+  int _meterGeneration = 0;
+  int _pendingSeeks = 0;
+  bool _awaitingSeek = false;
+  bool _opening = false;
+  bool _disposed = false;
+  static const _meterPeriod = Duration(milliseconds: 33);
+
+  bool get _hasAudio => _player.state.tracks.audio.any((track) => track.id != 'no' && track.id != 'auto');
+
+  void _updateMeter() {
+    if (_disposed || _opening || _media == null || !_levels.hasListener) return;
+    // The demuxer can be idle while the audio device still has samples to play.
+    // The audio clock itself stops advancing during a real underrun.
+    if (isPlaying && _hasAudio) {
+      if (_meterTimer == null) {
+        _meterCursor = position;
+        _meterTimer = Timer.periodic(_meterPeriod, (_) => unawaited(_readLevels()));
+      }
+    } else if (_meterTimer != null) {
+      _meterTimer!.cancel();
+      _meterTimer = null;
+      final cursor = _meterCursor;
+      if (_player.state.completed) {
+        // EOF can arrive between meter ticks, including on a full-scale last sample.
+        _meterGeneration++;
+        _meterCursor = null;
+        if (cursor != null && duration > cursor && duration - cursor < const Duration(seconds: 2)) {
+          _levels.add(_pcmMeter?.between(cursor, duration, duration) ?? AudioLevels.unavailable);
+        }
+      } else {
+        _resetLevels();
+      }
+    }
+    // Warm the first window while the preview is paused.
+    unawaited(_readLevels());
+  }
+
+  void _resetLevels() {
+    _meterGeneration++;
+    _meterCursor = null;
+    if (_levels.hasListener && !_levels.isClosed) _levels.add(AudioLevels.reset);
+  }
+
+  void _closeMeter() {
+    _meterTimer?.cancel();
+    _meterTimer = null;
+    _resetLevels();
+    _pcmMeter?.close();
+    _pcmMeter = null;
+  }
 
   @override
   final ValueNotifier<Size?> videoSize = ValueNotifier(null);
@@ -53,38 +95,70 @@ class MediaKitPlayer implements MediaPlayer, VideoSizeSource {
     final w = _player.state.width, h = _player.state.height;
     videoSize.value = w != null && h != null && w > 0 && h > 0 ? Size(w.toDouble(), h.toDouble()) : null;
   }
+
   late final VideoController _controller;
   late final List<StreamSubscription<Object?>> _subs;
-  final _levels = StreamController<AudioLevels>.broadcast();
+  late final _levels = StreamController<AudioLevels>.broadcast(onListen: _updateMeter, onCancel: _closeMeter);
   final _tracks = StreamController<List<PlayerAudioTrack>>.broadcast();
   Timer? _meterTimer;
-  int _channels = 2;
   bool _reading = false;
 
-  /// Reads the last audio frame's peaks and folds them to L / R (centre and surrounds
-  /// count 3 dB down on both sides, as a downmix does; mono reads on both).
   Future<void> _readLevels() async {
-    final native = _player.platform;
-    if (_reading || native is! NativePlayer || _levels.isClosed) return;
+    final native = _player.platform, media = _media;
+    if (_reading ||
+        _pendingSeeks > 0 ||
+        native is! NativePlayer ||
+        media == null ||
+        _disposed ||
+        !_levels.hasListener ||
+        !_hasAudio) {
+      return;
+    }
+    final generation = _meterGeneration;
     _reading = true;
     try {
-      final n = _channels.clamp(1, 8);
-      final peaks = <double>[];
-      for (var i = 1; i <= n; i++) {
-        final raw = await native.getProperty('af-metadata/meter/by-key/lavfi.astats.$i.Peak_level');
-        peaks.add(double.tryParse(raw) ?? double.negativeInfinity);
+      if (_pcmMeter == null) {
+        // mpv resolves "auto" to the actual selected program/language.
+        final selected = audioTrack;
+        final id = selected != null && selected != 'auto' ? selected : await native.getProperty('aid');
+        if (generation != _meterGeneration || int.tryParse(id) == null) return;
+        _pcmMeter = PcmPeakMeter(media, id);
       }
-      if (peaks.isEmpty || _levels.isClosed) return;
-      double side(List<int> main, List<int> mixed) => [
-        for (final i in main)
-          if (i < peaks.length) peaks[i],
-        for (final i in mixed)
-          if (i < peaks.length) peaks[i] - 3,
-      ].fold(double.negativeInfinity, math.max);
-      // FL FR FC LFE BL BR (SL SR): the LFE stays out of the fold.
-      _levels.add(n == 1 ? AudioLevels(peaks[0], peaks[0]) : AudioLevels(side([0], [2, 4, 6]), side([1], [2, 5, 7])));
-    } catch (_) {
-      // No metadata yet (opening, no audio): nothing to show.
+      final meter = _pcmMeter!;
+      if (_meterTimer == null) {
+        meter.prepare(position, duration);
+        return;
+      }
+      if (_awaitingSeek) {
+        final seeking = await native.getProperty('seeking');
+        if (generation != _meterGeneration || seeking == 'yes') return;
+        _meterCursor = null;
+        _awaitingSeek = false;
+      }
+      // audio-pts includes the output driver's latency. Video position may update
+      // less often than this timer, particularly on low-frame-rate material.
+      final seconds = double.tryParse(await native.getProperty('audio-pts'));
+      if (generation != _meterGeneration || seconds == null || !seconds.isFinite || seconds < 0) return;
+      final now = Duration(microseconds: (seconds * Duration.microsecondsPerSecond).round());
+      final previous = _meterCursor;
+      if (previous == null || now < previous || now - previous > const Duration(seconds: 2)) {
+        _resetLevels();
+        _meterCursor = now;
+        meter.prepare(now, duration);
+        return;
+      }
+      if (now == previous) return;
+      final peaks = meter.between(previous, now, duration);
+      if (peaks == null) {
+        // A slow remote window must not replay old peaks when it arrives.
+        if (now - previous > const Duration(milliseconds: 150)) {
+          _meterCursor = now;
+          _levels.add(AudioLevels.unavailable);
+        }
+      } else {
+        _meterCursor = now;
+        _levels.add(peaks);
+      }
     } finally {
       _reading = false;
     }
@@ -107,11 +181,28 @@ class MediaKitPlayer implements MediaPlayer, VideoSizeSource {
     ];
   }
 
+  Future<void> _open(Media media) async {
+    _closeMeter();
+    _media = media;
+    _awaitingSeek = false;
+    _opening = true;
+    try {
+      // mpv can retain an explicit aid from the last asset even though media_kit
+      // resets its track state on open. The next asset may have fewer tracks.
+      if (audioTrack != 'auto') await _player.setAudioTrack(AudioTrack.auto());
+      await _player.open(media, play: false);
+    } finally {
+      if (identical(_media, media)) {
+        _opening = false;
+        _updateMeter();
+      }
+    }
+  }
+
   @override
-  Future<void> open(String path) => _player.open(Media(Uri.file(path).toString()), play: false);
+  Future<void> open(String path) => _open(Media(Uri.file(path).toString()));
   @override
-  Future<void> openUrl(String url, {Map<String, String> headers = const {}}) =>
-      _player.open(Media(url, httpHeaders: headers), play: false);
+  Future<void> openUrl(String url, {Map<String, String> headers = const {}}) => _open(Media(url, httpHeaders: headers));
   @override
   Future<void> play() => _player.play();
   @override
@@ -120,17 +211,27 @@ class MediaKitPlayer implements MediaPlayer, VideoSizeSource {
   Future<void> playOrPause() => _player.playOrPause();
 
   @override
-  Future<void> seek(Duration position, {bool fast = false}) {
+  Future<void> seek(Duration position, {bool fast = false}) async {
     final native = _player.platform;
-    if (fast && native is NativePlayer) {
-      // Player.seek() is exact and queued behind a lock; a keyframe seek sent directly keeps scrubbing responsive.
-      return native.command(['seek', (position.inMilliseconds / 1000).toStringAsFixed(3), 'absolute+keyframes']);
+    _pendingSeeks++;
+    _awaitingSeek = true;
+    _resetLevels();
+    try {
+      if (fast && native is NativePlayer) {
+        // A keyframe seek sent directly keeps scrubbing responsive.
+        await native.command(['seek', (position.inMilliseconds / 1000).toStringAsFixed(3), 'absolute+keyframes']);
+      } else {
+        await _player.seek(position);
+      }
+    } finally {
+      _pendingSeeks--;
+      if (!fast && _pendingSeeks == 0) _pcmMeter?.prepare(position, duration);
     }
-    return _player.seek(position);
   }
 
   @override
   Future<void> stepFrame({bool forward = true}) async {
+    _resetLevels();
     final native = _player.platform;
     if (native is NativePlayer) {
       await native.command([forward ? 'frame-step' : 'frame-back-step']);
@@ -180,7 +281,10 @@ class MediaKitPlayer implements MediaPlayer, VideoSizeSource {
   @override
   Future<void> setAudioTrack(String id) async {
     final track = _player.state.tracks.audio.where((a) => a.id == id).firstOrNull;
-    if (track != null) await _player.setAudioTrack(track);
+    if (track == null) return;
+    await _player.setAudioTrack(track);
+    _closeMeter();
+    _updateMeter();
   }
 
   @override
@@ -195,7 +299,8 @@ class MediaKitPlayer implements MediaPlayer, VideoSizeSource {
 
   @override
   Future<void> dispose() async {
-    _meterTimer?.cancel();
+    _disposed = true;
+    _closeMeter();
     for (final s in _subs) {
       await s.cancel();
     }

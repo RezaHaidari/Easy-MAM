@@ -13,12 +13,10 @@ import '../../data/cloud/cloud_models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/ui/ui.dart';
 import '../cloud/cloud_account.dart';
+import '../cloud/cloud_capabilities.dart';
 
 /// Where "Plan & billing" leads (the cloud settings).
-const planRoute = '/settings';
-
-/// The EMS Store page of Easy MAM Cloud ("Upgrade").
-final planStoreUrl = Uri.parse('https://store.easymediasuite.com/products/easy-mam-cloud');
+const planRoute = '/settings/license';
 
 enum PlanKind { active, expiring, expired, invalid, suspended, revoked, inactive, unknown }
 
@@ -237,6 +235,8 @@ class _PlanChipState extends ConsumerState<PlanChip> {
   Widget build(BuildContext context) {
     final plan = ref.watch(planProvider);
     if (plan == null || !plan.attention || MediaQuery.sizeOf(context).width < 768) return const SizedBox.shrink();
+    final billingAvailable = ref.watch(cloudCapabilitiesProvider).value?.licenseLinkingEnabled == true;
+    final showUpgrade = plan.upgrade && billingAvailable;
     final c = context.mam;
     final l10n = context.l10n;
     final color = planToneColor(context, plan.tone);
@@ -244,14 +244,14 @@ class _PlanChipState extends ConsumerState<PlanChip> {
     return Tooltip(
       message: line,
       child: Semantics(
-        link: true,
-        label: plan.upgrade ? '$line · ${l10n.planUpgrade}' : line,
+        link: billingAvailable,
+        label: showUpgrade ? '$line · ${l10n.planUpgrade}' : line,
         child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          onEnter: (_) => setState(() => _hover = true),
+          cursor: billingAvailable ? SystemMouseCursors.click : MouseCursor.defer,
+          onEnter: (_) => setState(() => _hover = billingAvailable),
           onExit: (_) => setState(() => _hover = false),
           child: GestureDetector(
-            onTap: () => context.go(planRoute),
+            onTap: billingAvailable ? () => context.go(planRoute) : null,
             child: Container(
               height: 28,
               clipBehavior: Clip.antiAlias,
@@ -280,7 +280,7 @@ class _PlanChipState extends ConsumerState<PlanChip> {
                       ],
                     ),
                   ),
-                  if (plan.upgrade)
+                  if (showUpgrade)
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       alignment: Alignment.center,

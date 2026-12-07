@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -25,6 +27,8 @@ import '../search/search_query.dart' show SearchState;
 import 'asset_grid.dart';
 import 'cloud_details_panels.dart' show MetadataPanel;
 import 'cloud_publish.dart' show PublishedOn;
+import '../cloud_asset_tabs.dart';
+import '../../../shared/layout/compact_panel.dart';
 import 'mark_owner.dart';
 
 /// A marker or trim being made or edited in the Markers tab's form.
@@ -79,7 +83,12 @@ String _markName(BuildContext context, CloudMark m) => m.name.isEmpty ? context.
 
 /// Renames a marker or trim (F2, the menus' Rename): asks for the name and says how it went
 /// (the web's `useMarkActions().rename`).
-Future<void> renameMark(BuildContext context, WidgetRef ref, {required MarkOwner owner, required CloudMark mark}) async {
+Future<void> renameMark(
+  BuildContext context,
+  WidgetRef ref, {
+  required MarkOwner owner,
+  required CloudMark mark,
+}) async {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
   final name = (await promptText(
@@ -130,8 +139,7 @@ Future<bool> removeMarks(
   );
   if (!ok) return false;
   final errors = [
-    for (final error in await Future.wait([for (final m in marks) deleteMarkOf(ref, owner, m)]))
-      ?error,
+    for (final error in await Future.wait([for (final m in marks) deleteMarkOf(ref, owner, m)])) ?error,
   ];
   if (errors.isEmpty) {
     _toast(messenger, one ? l10n.assetPanelDeletedNamed(name) : l10n.assetPanelNDeleted(marks.length));
@@ -378,11 +386,9 @@ class AssetMarksPanel extends ConsumerWidget {
         GridColumn(id: 'desc', header: l10n.gridNotes, width: 220, text: (m) => m.description),
       ],
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (draft != null)
-          MarkForm(
+    final form = draft == null
+        ? null
+        : MarkForm(
             key: ValueKey(draft!.id),
             draft: draft!,
             fps: fps,
@@ -391,7 +397,12 @@ class AssetMarksPanel extends ConsumerWidget {
             onChange: setDraft,
             onCancel: () => setDraft(null),
             onSave: () => unawaited(save(draft!)),
-          ),
+          );
+    if (form != null && CompactPanelHost.active(context)) return SingleChildScrollView(child: form);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ?form,
         Expanded(
           // F2 renames the selected mark (the grid itself handles Enter and Delete).
           child: Focus(
@@ -490,10 +501,7 @@ class _MarkFormState extends State<MarkForm> {
                   height: _h7,
                   child: MamFormSelect<bool>(
                     value: d.marker,
-                    options: [
-                      MamOption(true, l10n.playerMarker),
-                      MamOption(false, l10n.markFormTrimRange),
-                    ],
+                    options: [MamOption(true, l10n.playerMarker), MamOption(false, l10n.markFormTrimRange)],
                     onChanged: (v) => widget.onChange(d.copyWith(marker: v)),
                   ),
                 ),
@@ -626,7 +634,10 @@ class _TcFieldState extends State<_TcField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(widget.label, style: TextStyle(fontSize: MamType.xs, color: c.fgFaint)),
+        Text(
+          widget.label,
+          style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+        ),
         const SizedBox(height: 2),
         Row(
           children: [
@@ -795,8 +806,14 @@ class _AssetInfoPanelState extends ConsumerState<AssetInfoPanel> {
           ),
           const SizedBox(height: 8),
           a.description.isEmpty
-              ? Text(l10n.infoNoDescription, style: TextStyle(fontSize: MamType.sm, color: c.fgFaint))
-              : SelectableText(a.description, style: TextStyle(fontSize: MamType.sm, color: c.fgMuted)),
+              ? Text(
+                  l10n.infoNoDescription,
+                  style: TextStyle(fontSize: MamType.sm, color: c.fgFaint),
+                )
+              : SelectableText(
+                  a.description,
+                  style: TextStyle(fontSize: MamType.sm, color: c.fgMuted),
+                ),
         ],
       ],
     );
@@ -896,7 +913,10 @@ class _MediaStreams extends StatelessWidget {
     final l10n = context.l10n;
     // Probing can finish after the file is visible: an empty list is "not yet", not "no audio".
     if (streams == null || streams.isEmpty) {
-      return Text(l10n.assetPanelNoStreamDetails, style: TextStyle(fontSize: MamType.sm, color: c.fgFaint));
+      return Text(
+        l10n.assetPanelNoStreamDetails,
+        style: TextStyle(fontSize: MamType.sm, color: c.fgFaint),
+      );
     }
     final titles = _streamTitles(context, streams);
     return SelectionArea(
@@ -977,10 +997,7 @@ List<String> _streamTitles(BuildContext context, List<MediaStreamInfo> streams) 
     counts[l] = (counts[l] ?? 0) + 1;
   }
   final seen = <String, int>{};
-  return [
-    for (final l in labels)
-      (counts[l] ?? 0) > 1 ? '$l ${seen[l] = (seen[l] ?? 0) + 1}' : l,
-  ];
+  return [for (final l in labels) (counts[l] ?? 0) > 1 ? '$l ${seen[l] = (seen[l] ?? 0) + 1}' : l];
 }
 
 /// What is known about a stream, in reading order; unknown values are left out (the web's
@@ -1155,7 +1172,7 @@ class _TagsSectionState extends ConsumerState<_TagsSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (widget.canEdit) ...[
+          if (widget.canEdit && AssetTabTools.visibleOf(context)) ...[
             Row(
               children: [
                 Expanded(
@@ -1183,7 +1200,10 @@ class _TagsSectionState extends ConsumerState<_TagsSection> {
           if (details.tags.loading && details.tags.value == null)
             const SizedBox(height: 128, child: MamLoading())
           else if (tags.isEmpty)
-            Text(l10n.tagNoneYet, style: TextStyle(fontSize: MamType.sm, color: c.fgFaint))
+            Text(
+              l10n.tagNoneYet,
+              style: TextStyle(fontSize: MamType.sm, color: c.fgFaint),
+            )
           else
             Wrap(
               spacing: 6,
@@ -1314,9 +1334,8 @@ class _TagChipState extends ConsumerState<_TagChip> {
                       enabled: !_busy,
                       onSubmitted: (_) => unawaited(_save()),
                       style: TextStyle(fontSize: MamType.sm, color: c.fg),
-                      decoration: const InputDecoration.collapsed(
-                        hintText: '',
-                      ).copyWith(contentPadding: const EdgeInsets.symmetric(horizontal: 6)),
+                      decoration: const InputDecoration.collapsed(hintText: '')
+                          .copyWith(contentPadding: const EdgeInsets.symmetric(horizontal: 6)),
                     ),
                   ),
                 ),
@@ -1356,7 +1375,10 @@ class _TagChipState extends ConsumerState<_TagChip> {
                 onTap: widget.onSearch,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: Text(tag.value, style: TextStyle(fontSize: MamType.sm, color: _hover ? c.accent : c.fg)),
+                  child: Text(
+                    tag.value,
+                    style: TextStyle(fontSize: MamType.sm, color: _hover ? c.accent : c.fg),
+                  ),
                 ),
               ),
             ),

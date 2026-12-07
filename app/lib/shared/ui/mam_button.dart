@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
+import '../layout/compact_panel.dart';
 import 'lucide_icons.dart';
 
 /// Looks of [MamButton], as on the web (`components/ui/button.tsx`).
@@ -100,7 +101,8 @@ class _MamButtonState extends State<MamButton> {
     final c = context.mam;
     final enabled = widget.onPressed != null;
     final iconOnly = widget.label == null;
-    final desktop = usesDesktopSizes;
+    final panel = CompactPanelHost.active(context);
+    final desktop = usesDesktopSizes || panel;
     final hover = enabled && _hover;
 
     late Color bg;
@@ -113,17 +115,21 @@ class _MamButtonState extends State<MamButton> {
         fg = c.controlFg;
         shadow = c.controlEdge;
       case MamButtonVariant.primary:
-        bg = _down
-            ? Color.lerp(c.primary, Colors.black, 0.08)!
-            : (hover ? Color.lerp(c.primary, Colors.white, 0.1)! : c.primary);
-        fg = c.primaryFg;
-        shadow = c.controlEdge;
-        // (A gradient replaces the fill: the gloss is blended onto it.)
-        gloss = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color.alphaBlend(Colors.white.withValues(alpha: 0.14), bg), bg],
-        );
+        if (enabled) {
+          bg = _down
+              ? Color.lerp(c.primary, Colors.black, 0.08)!
+              : (hover ? Color.lerp(c.primary, Colors.white, 0.1)! : c.primary);
+          fg = c.primaryFg;
+          shadow = c.controlEdge;
+          gloss = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color.alphaBlend(Colors.white.withValues(alpha: 0.14), bg), bg],
+          );
+        } else {
+          bg = c.surfaceSel;
+          fg = c.fgMuted;
+        }
       case MamButtonVariant.danger:
         bg = hover ? c.danger : c.controlBg;
         fg = hover ? Colors.white : c.danger;
@@ -171,7 +177,16 @@ class _MamButtonState extends State<MamButton> {
         ],
       ],
     );
-    final height = iconOnly && !desktop ? 44.0 : _height;
+    final height = panel
+        ? switch (widget.size) {
+            MamButtonSize.xs => 22.0,
+            MamButtonSize.sm => 24.0,
+            MamButtonSize.md => 26.0,
+            MamButtonSize.lg => 30.0,
+          }
+        : iconOnly && !desktop
+        ? 44.0
+        : _height;
     final padding = iconOnly
         ? EdgeInsets.zero
         : EdgeInsets.symmetric(
@@ -190,16 +205,13 @@ class _MamButtonState extends State<MamButton> {
       padding: padding,
       decoration: BoxDecoration(
         color: bg,
+        gradient: gloss,
         borderRadius: BorderRadius.circular(MamRadius.button),
         boxShadow: enabled ? shadow : const [],
       ),
-      // (Over the fill: a decoration's gradient would replace its colour.)
-      foregroundDecoration: gloss == null
-          ? null
-          : BoxDecoration(gradient: gloss, borderRadius: BorderRadius.circular(MamRadius.button)),
       child: content,
     );
-    button = Opacity(opacity: enabled ? 1 : 0.4, child: button);
+    button = Opacity(opacity: enabled || widget.variant == MamButtonVariant.primary ? 1 : 0.4, child: button);
     button = Semantics(
       button: true,
       enabled: enabled,
@@ -297,7 +309,7 @@ class MamSplitButton extends StatelessWidget {
   }
 }
 
-class _SplitHalf extends StatefulWidget {
+class _SplitHalf extends StatelessWidget {
   const _SplitHalf({required this.onTap, required this.child, this.tooltip});
 
   final VoidCallback? onTap;
@@ -305,29 +317,23 @@ class _SplitHalf extends StatefulWidget {
   final String? tooltip;
 
   @override
-  State<_SplitHalf> createState() => _SplitHalfState();
-}
-
-class _SplitHalfState extends State<_SplitHalf> {
-  bool _hover = false;
-
-  @override
   Widget build(BuildContext context) {
     final c = context.mam;
-    Widget w = MouseRegion(
-      onEnter: (_) => setState(() => _hover = true),
-      onExit: (_) => setState(() => _hover = false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onTap,
-        child: Container(
-          alignment: Alignment.center,
-          color: _hover && widget.onTap != null ? Color.lerp(c.primary, Colors.white, 0.1) : c.primary,
-          child: Opacity(opacity: widget.onTap == null ? 0.5 : 1, child: widget.child),
+    Widget w = Semantics(
+      button: true,
+      enabled: onTap != null,
+      child: Material(
+        color: c.primary,
+        child: InkWell(
+          onTap: onTap,
+          hoverColor: Colors.white.withValues(alpha: 0.1),
+          child: Center(
+            child: Opacity(opacity: onTap == null ? 0.5 : 1, child: child),
+          ),
         ),
       ),
     );
-    if (widget.tooltip != null) w = Tooltip(message: widget.tooltip!, child: w);
+    if (tooltip != null) w = Tooltip(message: tooltip!, child: w);
     return w;
   }
 }

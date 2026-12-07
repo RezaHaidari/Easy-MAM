@@ -3,6 +3,9 @@ import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+
+import '../layout/compact_panel.dart';
+
 import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -55,7 +58,7 @@ class PlayerOverlayOption {
 }
 
 /// Frame-accurate preview player, as the web's `MediaPlayer` (components/media/player.tsx):
-/// the picture with the stereo meter beside it, the scrubber (buffered range, in / out range,
+/// the picture, the scrubber (buffered range, in / out range,
 /// trims, markers, hover timecode) and the 40 px control bar (frame steps, SMPTE timecode,
 /// IN / OUT, Trim, Marker, captions, audio track, speed, volume, full screen); J / K / L
 /// shuttle (also backwards), ← / → frames, I / O marks and the picture's right-click menu.
@@ -78,7 +81,7 @@ class MamPlayer extends StatefulWidget {
     this.captions,
     this.keys = PlayerKeys.focus,
     this.extra = const [],
-    this.meter = true,
+    this.meter = false,
     this.menu,
     this.audio = false,
     this.poster,
@@ -119,7 +122,7 @@ class MamPlayer extends StatefulWidget {
   /// Extra controls at the end of the control bar.
   final List<Widget> extra;
 
-  /// The stereo audio meter beside the picture (off for side-by-side players).
+  /// Opts into audio metering. Previews leave it off while player support varies.
   final bool meter;
 
   /// More entries for the picture's right-click menu (given the time), from the page.
@@ -163,7 +166,11 @@ class MamPlayer extends StatefulWidget {
 
 /// Slower, normal or faster, at a glance in the speed menus (the web's snail / gauge / rabbit;
 /// the bundled icon font has neither animal).
-IconData _speedIcon(double rate) => rate < 1 ? LucideIcons.rewind : rate > 1 ? LucideIcons.fastForward : LucideIcons.gauge;
+IconData _speedIcon(double rate) => rate < 1
+    ? LucideIcons.rewind
+    : rate > 1
+    ? LucideIcons.fastForward
+    : LucideIcons.gauge;
 
 String _rateText(double r) => '${r == r.roundToDouble() ? r.toStringAsFixed(0) : r}×';
 
@@ -214,6 +221,7 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
           setState(() {
             _duration = s;
             _waiting = false;
+            _error = null;
           });
           _clock.duration = s;
           widget.onDuration?.call(s);
@@ -237,7 +245,8 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
       ]);
     _tracks = _p.audioTracks;
     _track = _p.audioTrack;
-    _volume = _p.volume;
+    _muted = _p.volume <= 0;
+    _volume = _muted ? 1 : _p.volume;
     _rate = _p.rate;
   }
 
@@ -350,7 +359,7 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
 
   void _setVolume(double v) {
     setState(() {
-      _volume = v;
+      if (v > 0) _volume = v;
       _muted = v == 0;
     });
     unawaited(_p.setVolume(v));
@@ -589,7 +598,12 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
           icon: LucideIcons.music,
           items: [
             for (final t in _tracks)
-              MenuItem(label: t.label, icon: LucideIcons.music, checked: t.id == _track, onSelect: () => unawaited(_selectTrack(t.id))),
+              MenuItem(
+                label: t.label,
+                icon: LucideIcons.music,
+                checked: t.id == _track,
+                onSelect: () => unawaited(_selectTrack(t.id)),
+              ),
           ],
         ),
       if (w.captions?.isNotEmpty ?? false)
@@ -676,7 +690,8 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(child: picture),
-                if (widget.meter && width >= 420) AudioMeter(levels: _p.levelsStream),
+                if (widget.meter && (fullscreen || !CompactPanelHost.active(context)))
+                  AudioMeter(levels: _p.levelsStream, slim: width < 480),
               ],
             ),
           ),
@@ -788,7 +803,10 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(_error!, style: TextStyle(fontSize: MamType.sm, color: Colors.white)),
+            Text(
+              _error!,
+              style: TextStyle(fontSize: MamType.sm, color: Colors.white),
+            ),
             const SizedBox(height: 8),
             Hoverable(
               onTap: () async {
@@ -796,7 +814,16 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
                   _error = null;
                   _waiting = true;
                 });
-                await widget.onRetry?.call();
+                try {
+                  await widget.onRetry?.call();
+                } catch (_) {
+                  if (mounted) {
+                    setState(() {
+                      _waiting = false;
+                      _error = context.l10n.playerCouldNotPlay;
+                    });
+                  }
+                }
               },
               builder: (context, hover) => Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -810,7 +837,10 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
                   children: [
                     const Icon(LucideIcons.refreshCw, size: 12, color: Colors.white),
                     const SizedBox(width: 4),
-                    Text(l10n.retry, style: TextStyle(fontSize: MamType.xs, color: Colors.white)),
+                    Text(
+                      l10n.retry,
+                      style: TextStyle(fontSize: MamType.xs, color: Colors.white),
+                    ),
                   ],
                 ),
               ),
@@ -826,187 +856,204 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
     final inP = w.inPoint, outP = w.outPoint;
     double now() => _now;
     const gap = SizedBox(width: 2);
-    return GestureDetector(
-      onTap: () {},
-      child: Container(
-        height: 40,
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        decoration: const BoxDecoration(
-          color: PlayerChrome.bar,
-          border: Border(top: BorderSide(color: PlayerChrome.white10)),
-        ),
-        child: DefaultTextStyle.merge(
-          style: const TextStyle(color: PlayerChrome.text),
-          // Too narrow for everything (the web's bar overflows the same way): clipped.
-          child: ClipRow(
+    final compact = width < 960;
+    final play = ValueListenableBuilder<bool>(
+      valueListenable: _clock.playing,
+      builder: (context, playing, _) {
+        final on = playing || _reverseSpeed != 0;
+        return PlayerCtl(
+          label: on ? l10n.playerPauseKey : l10n.playerPlayKey,
+          onTap: toggle,
+          child: Icon(on ? LucideIcons.pause : LucideIcons.play),
+        );
+      },
+    );
+    final stamp = ValueListenableBuilder<double>(
+      valueListenable: _clock.position,
+      builder: (context, t, _) => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Text.rich(
+          TextSpan(
             children: [
-              ValueListenableBuilder<bool>(
-                valueListenable: _clock.playing,
-                builder: (context, playing, _) {
-                  final on = playing || _reverseSpeed != 0;
-                  return PlayerCtl(
-                    label: on ? l10n.playerPauseKey : l10n.playerPlayKey,
-                    onTap: toggle,
-                    child: Icon(on ? LucideIcons.pause : LucideIcons.play),
-                  );
-                },
+              TextSpan(
+                text: toTimecode(t, _fps),
+                style: const TextStyle(color: Colors.white),
               ),
-              // Narrow players (the preview panel) keep the essentials; ← / → still step frames.
-              if (width >= 460) ...[
-                gap,
-                PlayerCtl(
-                  label: l10n.playerPreviousFrame,
-                  onTap: () => _step(-1),
-                  child: const Icon(LucideIcons.stepBack),
-                ),
-                gap,
-                PlayerCtl(
-                  label: l10n.playerNextFrame,
-                  onTap: () => _step(1),
-                  child: const Icon(LucideIcons.stepForward),
-                ),
-              ],
-              const SizedBox(width: 2 + 6),
-              ValueListenableBuilder<double>(
-                valueListenable: _clock.position,
-                builder: (context, t, _) => Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: toTimecode(t, _fps),
-                        style: const TextStyle(color: Colors.white),
-                      ),
-                      if (width >= 440)
-                        TextSpan(
-                          text: ' / ${toTimecode(_duration, _fps)}',
-                          style: const TextStyle(color: Color(0x73FFFFFF)),
-                        ),
-                    ],
-                  ),
-                  maxLines: 1,
-                  softWrap: false,
-                  style: MamType.mono(size: MamType.sm),
-                ),
-              ),
-              // The logging group sits between two flexible gaps; when the bar is too narrow
-              // for everything it is clipped rather than pushing the right-hand controls out.
-              Expanded(
-                child: Center(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    physics: const NeverScrollableScrollPhysics(),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (w.onMarkIn != null) ...[
-                          _MarkButton(
-                            out: false,
-                            value: inP,
-                            fps: _fps,
-                            width: width,
-                            onMark: () => w.onMarkIn!(now()),
-                            onGo: () => inP != null ? seek(inP) : null,
-                          ),
-                          const SizedBox(width: 4),
-                          _MarkButton(
-                            out: true,
-                            value: outP,
-                            fps: _fps,
-                            width: width,
-                            onMark: () => w.onMarkOut?.call(now()),
-                            onGo: () => outP != null ? seek(outP) : null,
-                          ),
-                          // The out point also names and saves the trim: no Trim button.
-                          if (w.onAddMarker != null) ...[
-                            const SizedBox(width: 4),
-                            _LogButton(
-                              label: l10n.playerAddMarkerKey,
-                              text: l10n.playerMarker,
-                              trim: false,
-                              wide: width >= 720,
-                              onTap: () => w.onAddMarker!(now()),
-                              icon: LucideIcons.bookmark,
-                            ),
-                          ],
-                          if (w.onClearMarks != null && (inP != null || outP != null)) ...[
-                            const SizedBox(width: 4),
-                            PlayerCtl(
-                              label: l10n.playerClearInOutKey,
-                              onTap: w.onClearMarks!,
-                              child: const Icon(LucideIcons.eraser),
-                            ),
-                          ],
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              if (w.captions?.isNotEmpty ?? false) ...[
-                PlayerCtl(
-                  label: _showCaptions ? l10n.playerHideCaptions : l10n.playerShowCaptions,
-                  active: _showCaptions,
-                  onTap: () => setState(() => _showCaptions = !_showCaptions),
-                  child: const LucideIcon(LucideGlyph.captions),
-                ),
-                gap,
-              ],
-              if (_tracks.length > 1) ...[
-                _BarMenu(
-                  label: l10n.playerAudioTrack,
-                  entries: () => [
-                    MenuHeading(l10n.playerAudioTrack),
-                    for (final t in _tracks)
-                      MenuItem(label: t.label, icon: LucideIcons.music, checked: t.id == _track, onSelect: () => unawaited(_selectTrack(t.id))),
-                  ],
-                  children: [
-                    const AudioLinesGlyph(color: PlayerChrome.text),
-                    if (width >= 520) ...[
-                      const SizedBox(width: 4),
-                      Text(
-                        _tracks.where((t) => t.id == _track).firstOrNull?.label ?? '',
-                        style: TextStyle(fontSize: MamType.xs),
-                      ),
-                    ],
-                  ],
-                ),
-                gap,
-              ],
-              if (w.overlays.isNotEmpty) ...[_OverlaysButton(overlays: w.overlays), gap],
-              if (width >= 380) ...[
-                _BarMenu(
-                  label: l10n.playbackSpeed,
-                  entries: () => [
-                    MenuHeading(l10n.playerSpeed),
-                    for (final s in MamPlayer.speeds)
-                      MenuItem(label: _rateText(s), icon: _speedIcon(s), checked: s == _rate, onSelect: () => _setSpeed(s)),
-                  ],
-                  children: [
-                    const Icon(LucideIcons.gauge, size: 16, color: PlayerChrome.text),
-                    const SizedBox(width: 4),
-                    Text(_rateText(_rate.abs()), style: MamType.mono(size: MamType.xs, color: PlayerChrome.text)),
-                  ],
-                ),
-                gap,
-              ],
-              PlayerCtl(
-                label: _muted ? l10n.playerUnmute : l10n.playerMute,
-                onTap: _toggleMute,
-                child: Icon(_muted || _volume == 0 ? LucideIcons.volumeX : LucideIcons.volume2),
-              ),
-              if (width >= 640) ...[
-                gap,
-                ScrubRange(value: _muted ? 0 : _volume, onChanged: _setVolume, label: l10n.playerVolume),
-              ],
-              for (final x in w.extra) ...[gap, x],
-              gap,
-              PlayerCtl(
-                label: fullscreen ? l10n.exitFullScreen : l10n.playerFullScreenKey,
-                onTap: toggleFullscreen,
-                child: const Icon(LucideIcons.expand),
+              TextSpan(
+                text: '${width < 520 ? "\n" : " / "}${toTimecode(_duration, _fps)}',
+                style: const TextStyle(color: Colors.white60),
               ),
             ],
           ),
+          style: MamType.mono(size: compact ? 11 : MamType.sm),
+        ),
+      ),
+    );
+    final edits = <Widget>[
+      if (w.onMarkIn != null) ...[
+        _MarkButton(
+          out: false,
+          value: inP,
+          fps: _fps,
+          width: width,
+          onMark: () => w.onMarkIn!(now()),
+          onGo: () => inP != null ? seek(inP) : null,
+        ),
+        const SizedBox(width: 4),
+        _MarkButton(
+          out: true,
+          value: outP,
+          fps: _fps,
+          width: width,
+          onMark: () => w.onMarkOut?.call(now()),
+          onGo: () => outP != null ? seek(outP) : null,
+        ),
+        // The out point also names and saves the trim: no Trim button.
+        if (w.onAddMarker != null) ...[
+          const SizedBox(width: 4),
+          _LogButton(
+            label: l10n.playerAddMarkerKey,
+            text: l10n.playerMarker,
+            trim: false,
+            wide: width >= 720,
+            onTap: () => w.onAddMarker!(now()),
+            icon: LucideIcons.bookmark,
+          ),
+        ],
+        if (!compact && w.onClearMarks != null && (inP != null || outP != null)) ...[
+          const SizedBox(width: 4),
+          PlayerCtl(label: l10n.playerClearInOutKey, onTap: w.onClearMarks!, child: const Icon(LucideIcons.eraser)),
+        ],
+      ],
+    ];
+    final speed = _BarMenu(
+      label: l10n.playbackSpeed,
+      entries: () => [
+        MenuHeading(l10n.playerSpeed),
+        for (final s in MamPlayer.speeds)
+          MenuItem(label: _rateText(s), icon: _speedIcon(s), checked: s == _rate, onSelect: () => _setSpeed(s)),
+      ],
+      children: [
+        const Icon(LucideIcons.gauge, size: 16, color: PlayerChrome.text),
+        const SizedBox(width: 4),
+        Text(
+          _rateText(_rate.abs()),
+          style: MamType.mono(size: MamType.xs, color: PlayerChrome.text),
+        ),
+      ],
+    );
+    final mute = PlayerCtl(
+      label: _muted ? l10n.playerUnmute : l10n.playerMute,
+      onTap: _toggleMute,
+      child: Icon(_muted || _volume == 0 ? LucideIcons.volumeX : LucideIcons.volume2),
+    );
+    final full = PlayerCtl(
+      label: fullscreen ? l10n.exitFullScreen : l10n.playerFullScreenKey,
+      onTap: toggleFullscreen,
+      child: const Icon(LucideIcons.expand),
+    );
+    final actions = <Widget>[
+      if (!compact) ...[
+        if (w.captions?.isNotEmpty ?? false) ...[
+          PlayerCtl(
+            label: _showCaptions ? l10n.playerHideCaptions : l10n.playerShowCaptions,
+            active: _showCaptions,
+            onTap: () => setState(() => _showCaptions = !_showCaptions),
+            child: const LucideIcon(LucideGlyph.captions),
+          ),
+          gap,
+        ],
+        if (_tracks.length > 1) ...[
+          _BarMenu(
+            label: l10n.playerAudioTrack,
+            entries: () => [
+              MenuHeading(l10n.playerAudioTrack),
+              for (final t in _tracks)
+                MenuItem(
+                  label: t.label,
+                  icon: LucideIcons.music,
+                  checked: t.id == _track,
+                  onSelect: () => unawaited(_selectTrack(t.id)),
+                ),
+            ],
+            children: [
+              const AudioLinesGlyph(color: PlayerChrome.text),
+              if (width >= 1120) ...[
+                const SizedBox(width: 4),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 96),
+                  child: Text(
+                    _tracks.where((t) => t.id == _track).firstOrNull?.label ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: MamType.xs, color: PlayerChrome.text),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          gap,
+        ],
+        if (w.overlays.isNotEmpty) ...[_OverlaysButton(overlays: w.overlays), gap],
+      ],
+      speed,
+      gap,
+      mute,
+      if (width >= 640) ...[
+        gap,
+        ScrubRange(value: _muted ? 0 : _volume, onChanged: _setVolume, label: l10n.playerVolume),
+      ],
+      for (final x in w.extra) ...[gap, x],
+      if (compact)
+        _BarMenu(
+          label: l10n.assetMore,
+          entries: _pictureMenu,
+          children: const [Icon(LucideIcons.moreHorizontal, size: 15, color: PlayerChrome.text)],
+        ),
+      full,
+    ];
+    final stacked = width < 340 || (w.extra.isNotEmpty && width < 440);
+    return ColoredBox(
+      color: PlayerChrome.bar,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height: compact ? 34 : 40,
+              child: Row(
+                children: [
+                  play,
+                  if (width >= 520) ...[
+                    gap,
+                    PlayerCtl(
+                      label: l10n.playerPreviousFrame,
+                      onTap: () => _step(-1),
+                      child: const Icon(LucideIcons.stepBack),
+                    ),
+                    gap,
+                    PlayerCtl(
+                      label: l10n.playerNextFrame,
+                      onTap: () => _step(1),
+                      child: const Icon(LucideIcons.stepForward),
+                    ),
+                  ],
+                  gap,
+                  Expanded(child: stamp),
+                  ...edits,
+                  if (!compact) const Spacer(),
+                  if (!stacked) ...actions,
+                ],
+              ),
+            ),
+            if (stacked)
+              SizedBox(
+                height: 28,
+                child: Row(mainAxisAlignment: MainAxisAlignment.end, children: actions),
+              ),
+          ],
         ),
       ),
     );
@@ -1047,7 +1094,10 @@ class _OverlaysButton extends StatelessWidget {
                   Icon(LucideIcons.layers, size: 16, color: color),
                   if (on > 0) ...[
                     const SizedBox(width: 4),
-                    Text('$on', style: MamType.mono(size: MamType.xs, color: color)),
+                    Text(
+                      '$on',
+                      style: MamType.mono(size: MamType.xs, color: color),
+                    ),
                   ],
                 ],
               ),
@@ -1065,12 +1115,14 @@ class _OverlaysButton extends StatelessWidget {
     final rect = box.localToGlobal(Offset.zero, ancestor: overlay) & box.size;
     await showMenu<void>(
       context: anchor,
-      position: RelativeRect.fromLTRB(rect.right - 1, rect.top - 2, overlay.size.width - rect.right, overlay.size.height - rect.top + 2),
+      position: RelativeRect.fromLTRB(
+        rect.right - 1,
+        rect.top - 2,
+        overlay.size.width - rect.right,
+        overlay.size.height - rect.top + 2,
+      ),
       constraints: const BoxConstraints(minWidth: 192),
-      items: [
-        _OverlaysHeading(anchor.l10n.playerShowOnPicture),
-        for (final o in overlays) _OverlayEntry(o),
-      ],
+      items: [_OverlaysHeading(anchor.l10n.playerShowOnPicture), for (final o in overlays) _OverlayEntry(o)],
     );
   }
 }
@@ -1151,7 +1203,11 @@ class _OverlayEntryState extends State<_OverlayEntry> {
                 ),
                 if (_on) ...[
                   const SizedBox(width: 12),
-                  Icon(Icons.check_rounded, size: desktop ? 13 : 18, color: _hover && desktop ? Colors.white : c.accent),
+                  Icon(
+                    Icons.check_rounded,
+                    size: desktop ? 13 : 18,
+                    color: _hover && desktop ? Colors.white : c.accent,
+                  ),
                 ],
               ],
             ),
@@ -1217,7 +1273,7 @@ class _MarkButton extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         MarkGlyph(out: out, color: color),
-                        if (width >= 600) ...[
+                        if (width >= 400) ...[
                           const SizedBox(width: 4),
                           Text(
                             out ? 'OUT' : 'IN',
@@ -1235,7 +1291,7 @@ class _MarkButton extends StatelessWidget {
                 ),
               ),
             ),
-            if (set && width >= 820)
+            if (set && width >= 1160)
               PlayerTip(
                 message: out ? l10n.playerGoToOut : l10n.playerGoToIn,
                 child: Hoverable(
@@ -1247,7 +1303,10 @@ class _MarkButton extends StatelessWidget {
                       color: hover ? PlayerChrome.white10 : null,
                       border: Border(left: BorderSide(color: c.cued.withValues(alpha: 0.3))),
                     ),
-                    child: Text(toTimecode(value!, fps), style: MamType.mono(size: MamType.xs, color: c.cued)),
+                    child: Text(
+                      toTimecode(value!, fps),
+                      style: MamType.mono(size: MamType.xs, color: c.cued),
+                    ),
                   ),
                 ),
               ),

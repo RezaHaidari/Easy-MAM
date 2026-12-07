@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
+import '../../../shared/layout/compact_panel.dart';
 import '../../../shared/ui/ui.dart';
 import '../find_tabs.dart';
 import 'ask_kit.dart';
@@ -77,6 +78,7 @@ class AskStart extends StatelessWidget {
       ],
     ];
     final phone = !usesDesktopSizes;
+    final panel = CompactPanelHost.active(context);
     return LayoutBuilder(
       builder: (context, box) => ConstrainedBox(
         constraints: BoxConstraints(minHeight: box.maxHeight.isFinite ? box.maxHeight : 0),
@@ -85,7 +87,7 @@ class AskStart extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 760),
             child: Padding(
               // pb-[12vh]: the group sits a little above the middle.
-              padding: EdgeInsets.only(bottom: MediaQuery.sizeOf(context).height * 0.12),
+              padding: EdgeInsets.only(bottom: panel ? 0 : MediaQuery.sizeOf(context).height * 0.12),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -96,7 +98,7 @@ class AskStart extends StatelessWidget {
                       work ? l10n.workStartTitle : l10n.findStartTitle,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 28,
+                        fontSize: panel ? 22 : 28,
                         height: 1.25,
                         fontWeight: FontWeight.w400,
                         letterSpacing: -0.025 * 28,
@@ -104,9 +106,9 @@ class AskStart extends StatelessWidget {
                       ),
                     ),
                   ),
-                  SizedBox(height: tw(28)),
+                  SizedBox(height: panel ? 14 : tw(28)),
                   composer,
-                  SizedBox(height: tw(20)),
+                  SizedBox(height: panel ? 10 : tw(20)),
                   Semantics(
                     label: l10n.askExamples,
                     container: true,

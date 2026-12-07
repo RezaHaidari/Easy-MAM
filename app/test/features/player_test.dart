@@ -32,7 +32,7 @@ Future<void> _pump(WidgetTester tester, Widget child, {double width = 1000}) asy
 }
 
 void main() {
-  testWidgets('the player: meter, logging buttons by width, keys and the picture menu', (tester) async {
+  testWidgets('the player hides the meter and supports logging, shortcuts and the picture menu', (tester) async {
     final player = FakeMediaPlayer();
     final clock = PlaybackClock(player, vsync: const TestVSync(), duration: 300);
     addTearDown(clock.dispose);
@@ -66,7 +66,7 @@ void main() {
       ),
       width: 1600,
     );
-    expect(find.byType(AudioMeter), findsOneWidget);
+    expect(find.byType(AudioMeter), findsNothing);
     expect(find.text('IN'), findsOneWidget);
     // As the web: the out point names and saves the trim, so there is no Trim button.
     expect(find.text('Trim'), findsNothing);
@@ -108,19 +108,52 @@ void main() {
     expect(markers, hasLength(2));
   });
 
-  testWidgets('a narrow player keeps the essentials (no meter, no labels)', (tester) async {
-    final player = FakeMediaPlayer();
-    final clock = PlaybackClock(player, vsync: const TestVSync(), duration: 300);
-    addTearDown(clock.dispose);
-    await _pump(
-      tester,
-      MamPlayer(player: player, clock: clock, duration: 300, fps: 25, onMarkIn: (_) {}, onMarkOut: (_) {}),
-      width: 400,
-    );
-    expect(find.byType(AudioMeter), findsNothing);
-    expect(find.text('IN'), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'narrow desktop and mobile previews hide the meter and retain editing controls',
+    variant: const TargetPlatformVariant({
+      TargetPlatform.macOS,
+      TargetPlatform.windows,
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    }),
+    (tester) async {
+      final player = FakeMediaPlayer();
+      final clock = PlaybackClock(player, vsync: const TestVSync(), duration: 300);
+      addTearDown(clock.dispose);
+      await _pump(
+        tester,
+        MamPlayer(
+          player: player,
+          clock: clock,
+          duration: 300,
+          fps: 25,
+          onMarkIn: (_) {},
+          onMarkOut: (_) {},
+          onAddMarker: (_) {},
+        ),
+        width: 400,
+      );
+      expect(find.byType(AudioMeter), findsNothing);
+      final controls = [
+        find.textContaining('00:05:00:00', findRichText: true).first,
+        find.text('IN'),
+        find.text('OUT'),
+        find.byTooltip('Add marker here (M)'),
+        find.text('1×'),
+      ];
+      for (final (i, control) in controls.indexed) {
+        expect(control.hitTestable(), findsOneWidget);
+        if (i > 0) expect(tester.getCenter(control).dx, greaterThan(tester.getCenter(controls[i - 1]).dx));
+      }
+      await tester.tap(find.byTooltip('Full screen (F)'));
+      await tester.pump();
+      expect(find.byTooltip('Exit full screen').hitTestable(), findsOneWidget);
+      expect(find.byType(AudioMeter), findsNothing);
+      await tester.tap(find.byTooltip('Exit full screen'));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('the timeline: lanes, marks, the body menu and zoom', (tester) async {
     final time = ValueNotifier<double>(10);
@@ -193,8 +226,20 @@ void main() {
           fps: 25,
           pictureSize: const Size(1920, 1080),
           overlays: [
-            PlayerOverlayOption(id: 'faces', label: 'Faces', icon: Icons.face, on: faces, onToggle: () => setState(() => faces = !faces)),
-            PlayerOverlayOption(id: 'text', label: 'Text (OCR)', icon: Icons.text_fields, on: text, onToggle: () => setState(() => text = !text)),
+            PlayerOverlayOption(
+              id: 'faces',
+              label: 'Faces',
+              icon: Icons.face,
+              on: faces,
+              onToggle: () => setState(() => faces = !faces),
+            ),
+            PlayerOverlayOption(
+              id: 'text',
+              label: 'Text (OCR)',
+              icon: Icons.text_fields,
+              on: text,
+              onToggle: () => setState(() => text = !text),
+            ),
           ],
           frameOverlay: (context, rect, time) {
             picture = rect;

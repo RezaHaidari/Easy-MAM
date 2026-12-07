@@ -16,6 +16,7 @@ import '../../shared/ui/results/result_asset.dart' show smpte;
 import '../../shared/ui/ui.dart';
 import 'cloud_account.dart';
 import 'cloud_asset_details.dart';
+import 'cloud_asset_viewers.dart' show isPublicMediaUrl;
 import 'cloud_downloads.dart';
 import 'cloud_results.dart' show CloudPicture;
 import 'widgets/cloud_marks.dart' show MarkBar;
@@ -28,7 +29,13 @@ final cloudPreviewPlayerProvider = NotifierProvider<_PreviewPlayer, (int, MediaP
 class _PreviewPlayer extends Notifier<(int, MediaPlayer)?> {
   @override
   (int, MediaPlayer)? build() => null;
-  void set((int, MediaPlayer)? p) => state = p;
+  VoidCallback register(int assetId, MediaPlayer player) {
+    final scope = ref;
+    state = (assetId, player);
+    return () => scheduleMicrotask(() {
+      if (scope.mounted && state?.$2 == player) state = null;
+    });
+  }
 }
 
 /// The one place the result views show a cloud asset's media (the web's `AssetMedia`): the
@@ -47,28 +54,35 @@ class CloudAssetMedia extends ConsumerStatefulWidget {
 
 class _CloudAssetMediaState extends ConsumerState<CloudAssetMedia> {
   MediaPlayer? _player;
+  VoidCallback? _unregister;
   var _busy = false;
 
-  bool get _playable =>
-      (widget.asset.kind == CloudMediaKind.video || widget.asset.kind == CloudMediaKind.audio) &&
-      widget.asset.ready &&
-      widget.asset.hlsUrls.isNotEmpty;
+  String? _source(CloudAsset asset) {
+    final client = ref.read(cloudClientProvider);
+    if (asset.hlsUrls.isNotEmpty) return client.absolute(asset.hlsUrls.first);
+    final proxy = asset.proxyUrl;
+    if (proxy == null) return null;
+    final url = client.absolute(proxy);
+    return isPublicMediaUrl(url, client.server) ? url : null;
+  }
 
   @override
   void initState() {
     super.initState();
-    if (_playable) {
+    final a = widget.asset;
+    final url = a.ready && (a.isVideo || a.kind == CloudMediaKind.audio) ? _source(a) : null;
+    if (url != null) {
       final client = ref.read(cloudClientProvider);
-      final url = client.absolute(widget.asset.hlsUrls.first);
       final player = _player = ref.read(mediaPlayerFactoryProvider)();
       unawaited(() async {
         await player.openUrl(url, headers: client.mediaHeaders(url));
+        if (!mounted) return;
         if (widget.startAt != null) await player.seek(Duration(milliseconds: (widget.startAt! * 1000).round()));
-        if (!widget.autoPlay) await player.pause();
+        if (mounted && widget.autoPlay) await player.play();
       }());
       if (!widget.autoPlay) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) ref.read(cloudPreviewPlayerProvider.notifier).set((widget.asset.id, player));
+          if (mounted) _unregister = ref.read(cloudPreviewPlayerProvider.notifier).register(widget.asset.id, player);
         });
       }
     }
@@ -77,14 +91,8 @@ class _CloudAssetMediaState extends ConsumerState<CloudAssetMedia> {
   @override
   void dispose() {
     final player = _player;
-    if (player != null) {
-      final container = ProviderScope.containerOf(context, listen: false);
-      final shown = container.read(cloudPreviewPlayerProvider);
-      if (shown?.$2 == player) {
-        Future.microtask(() => container.read(cloudPreviewPlayerProvider.notifier).set(null));
-      }
-      unawaited(player.dispose());
-    }
+    _unregister?.call();
+    if (player != null) unawaited(player.dispose());
     super.dispose();
   }
 
@@ -115,22 +123,20 @@ class _CloudAssetMediaState extends ConsumerState<CloudAssetMedia> {
       );
     }
     if (player != null) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: CallbackShortcuts(
-              bindings: {const SingleActivator(LogicalKeyboardKey.space): () => unawaited(player.playOrPause())},
-              child: Focus(
-                child: GestureDetector(
-                  onTap: () => unawaited(player.playOrPause()),
-                  child: ColoredBox(color: Colors.black, child: player.buildView(context)),
-                ),
-              ),
-            ),
-          ),
-          MarkBar(owner: CloudMarkOwner(a.id), player: player, fps: a.fps, duration: a.durationSec),
-        ],
+      return MarkBar(
+        owner: CloudMarkOwner(a.id),
+        player: player,
+        fps: a.fps,
+        duration: a.durationSec,
+        audio: a.kind == CloudMediaKind.audio,
+        fileName: a.name,
+        onRetry: () async {
+          final asset = await ref.read(cloudApiProvider).asset(a.id);
+          if (!mounted) return;
+          final url = _source(asset);
+          if (url == null) throw CloudException(tr.assetPreviewUnavailable);
+          await player.openUrl(url, headers: ref.read(cloudClientProvider).mediaHeaders(url));
+        },
       );
     }
     if (a.kind == CloudMediaKind.other) {

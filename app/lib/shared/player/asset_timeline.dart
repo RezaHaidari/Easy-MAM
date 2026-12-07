@@ -160,6 +160,7 @@ class AssetTimeline extends StatefulWidget {
     required this.outPoint,
     required this.onSeek,
     required this.onSelectMark,
+    this.compact = false,
     this.selectedMark,
     this.onEditMark,
     this.onInPoint,
@@ -173,6 +174,7 @@ class AssetTimeline extends StatefulWidget {
   final double duration;
   final double fps;
   final ValueListenable<double> time;
+  final bool compact;
   final List<CloudMark> marks;
   final double? inPoint;
   final double? outPoint;
@@ -221,6 +223,8 @@ class _AssetTimelineState extends State<AssetTimeline> {
   double _resizeFrom = 0;
   double _resizeStart = 0;
   bool _resizeHover = false;
+  late bool _collapsed = widget.compact;
+  double get _rulerHeight => widget.compact ? 18 : _ruler;
   DateTime _lastTap = DateTime(0);
   TimelineHit? _lastHit;
   double _pinchFrom = 1;
@@ -365,7 +369,7 @@ class _AssetTimelineState extends State<AssetTimeline> {
   }
 
   /// Converts a position in the content (ruler on top) to the lanes' coordinates.
-  Offset _lanesAt(Offset content) => Offset(content.dx, content.dy - _ruler + (_v.hasClients ? _v.offset : 0));
+  Offset _lanesAt(Offset content) => Offset(content.dx, content.dy - _rulerHeight + (_v.hasClients ? _v.offset : 0));
 
   String _hitName(TimelineHit h) {
     final m = h.mark;
@@ -414,8 +418,18 @@ class _AssetTimelineState extends State<AssetTimeline> {
         enabled: _zoom < _maxZoom,
         onSelect: () => _zoomTo(_zoom * 2, _x(s) - (_h.hasClients ? _h.offset : 0)),
       ),
-      MenuItem(label: l10n.timelineZoomOut, icon: LucideIcons.zoomOut, enabled: _zoom > 1, onSelect: () => _zoomTo(_zoom / 2)),
-      MenuItem(label: l10n.timelineFitClip, icon: LucideIcons.maximize, enabled: _zoom != 1, onSelect: () => _zoomTo(1)),
+      MenuItem(
+        label: l10n.timelineZoomOut,
+        icon: LucideIcons.zoomOut,
+        enabled: _zoom > 1,
+        onSelect: () => _zoomTo(_zoom / 2),
+      ),
+      MenuItem(
+        label: l10n.timelineFitClip,
+        icon: LucideIcons.maximize,
+        enabled: _zoom != 1,
+        onSelect: () => _zoomTo(1),
+      ),
     ];
   }
 
@@ -464,12 +478,12 @@ class _AssetTimelineState extends State<AssetTimeline> {
 
   void _openMenu(Offset local, Offset global) {
     final s = _timeAt(local.dx);
-    final hits = local.dy < _ruler ? const <TimelineHit>[] : _hitsAt(_lanesAt(local));
+    final hits = local.dy < _rulerHeight ? const <TimelineHit>[] : _hitsAt(_lanesAt(local));
     unawaited(showMenuEntries(context, global, _menuEntries(s, hits)));
   }
 
   bool _onSomething(Offset local) =>
-      local.dy >= _ruler && (_handleAt(local.dx) != _Drag.none || _hitsAt(_lanesAt(local)).isNotEmpty);
+      local.dy >= _rulerHeight && (_handleAt(local.dx) != _Drag.none || _hitsAt(_lanesAt(local)).isNotEmpty);
 
   void _tapDown(TapDownDetails d) {
     // Only the main button seeks, and not on a mark or a handle.
@@ -479,7 +493,7 @@ class _AssetTimelineState extends State<AssetTimeline> {
 
   void _tapUp(TapUpDetails d) {
     final local = d.localPosition;
-    if (local.dy < _ruler) return;
+    if (local.dy < _rulerHeight) return;
     final hits = _hitsAt(_lanesAt(local));
     if (hits.isEmpty) return;
     final now = DateTime.now();
@@ -496,10 +510,10 @@ class _AssetTimelineState extends State<AssetTimeline> {
 
   void _dragStart(DragStartDetails d) {
     final local = d.localPosition;
-    final handle = local.dy >= _ruler ? _handleAt(local.dx) : _Drag.none;
+    final handle = local.dy >= _rulerHeight ? _handleAt(local.dx) : _Drag.none;
     if (handle != _Drag.none) {
       _drag = handle;
-    } else if (local.dy >= _ruler && _hitsAt(_lanesAt(local)).isNotEmpty) {
+    } else if (local.dy >= _rulerHeight && _hitsAt(_lanesAt(local)).isNotEmpty) {
       _drag = _Drag.none;
     } else {
       _drag = _Drag.scrub;
@@ -542,7 +556,10 @@ class _AssetTimelineState extends State<AssetTimeline> {
 
   double _nameWidth(String name) => _nameWidths.putIfAbsent(name, () {
     final tp = TextPainter(
-      text: TextSpan(text: name, style: TextStyle(fontSize: MamType.xs2)),
+      text: TextSpan(
+        text: name,
+        style: TextStyle(fontSize: MamType.xs2),
+      ),
       textDirection: TextDirection.ltr,
       maxLines: 1,
     )..layout();
@@ -551,7 +568,7 @@ class _AssetTimelineState extends State<AssetTimeline> {
 
   @override
   Widget build(BuildContext context) {
-    WidgetsBinding.instance.addPostFrameCallback((_) => _measureParent());
+    if (!widget.compact) WidgetsBinding.instance.addPostFrameCallback((_) => _measureParent());
     final c = context.mam;
     final l10n = context.l10n;
     final fps = widget.fps;
@@ -563,12 +580,26 @@ class _AssetTimelineState extends State<AssetTimeline> {
     final xs = MamType.xs;
 
     final header = Container(
-      height: _header,
+      height: widget.compact ? 24 : _header,
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.line)),
+      ),
       child: ClipRow(
         children: [
-          Text(l10n.timelineTitle, style: label),
+          if (widget.compact)
+            TextButton.icon(
+              style: TextButton.styleFrom(
+                minimumSize: Size.zero,
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              onPressed: () => setState(() => _collapsed = !_collapsed),
+              icon: Icon(_collapsed ? LucideIcons.chevronRight : LucideIcons.chevronDown, size: 12),
+              label: Text(l10n.timelineTitle, style: label),
+            )
+          else
+            Text(l10n.timelineTitle, style: label),
           if (screen >= 1280) ...[
             const SizedBox(width: 12),
             Text(
@@ -595,12 +626,18 @@ class _AssetTimelineState extends State<AssetTimeline> {
               ),
             if (inP != null && outP != null && outP > inP) ...[
               const SizedBox(width: 8),
-              Text('DUR ${toTimecode(outP - inP, fps)}', style: MamType.mono(size: xs, color: c.fgMuted)),
+              Text(
+                'DUR ${toTimecode(outP - inP, fps)}',
+                style: MamType.mono(size: xs, color: c.fgMuted),
+              ),
             ],
           ],
           const Spacer(),
           if (screen >= 1536) ...[
-            Text(l10n.timelineZoomHint, style: TextStyle(fontSize: xs, color: c.fgFaint)),
+            Text(
+              l10n.timelineZoomHint,
+              style: TextStyle(fontSize: xs, color: c.fgFaint),
+            ),
             const SizedBox(width: 12),
           ],
           _ZoomButton(
@@ -626,6 +663,7 @@ class _AssetTimelineState extends State<AssetTimeline> {
       ),
     );
 
+    if (widget.compact && _collapsed) return header;
     return LayoutBuilder(
       builder: (context, box) {
         // The lanes' width is known before the rows are packed (marks stack by the pixels they
@@ -635,16 +673,30 @@ class _AssetTimelineState extends State<AssetTimeline> {
         final width = _width;
         // Marks stack by the pixels they cover (diamond and name, or bar), so none hides another.
         final names = width > 600;
-        final markerRows = packTimelineRows<CloudMark>(markers, (m) {
-          final at = m.start * pps;
-          return (at - 5, at + 7 + (names ? math.min(91, m.name.length * 5.5) + 4 : 0));
-        }, 2, maxRows: _maxMarkRows);
-        final trimRows = packTimelineRows<CloudMark>(trims, (m) {
-          final at = m.start * pps;
-          return (at, at + math.max(4, (m.end - m.start) * pps));
-        }, 2, maxRows: _maxTrimRows);
-        final markersH = timelineMarkersHeight(markerRows.rows);
-        final trimsH = timelineTrimsHeight(trimRows.rows);
+        final markerRows = packTimelineRows<CloudMark>(
+          markers,
+          (m) {
+            final at = m.start * pps;
+            return (at - 5, at + 7 + (names ? math.min(91, m.name.length * 5.5) + 4 : 0));
+          },
+          2,
+          maxRows: _maxMarkRows,
+        );
+        final trimRows = packTimelineRows<CloudMark>(
+          trims,
+          (m) {
+            final at = m.start * pps;
+            return (at, at + math.max(4, (m.end - m.start) * pps));
+          },
+          2,
+          maxRows: _maxTrimRows,
+        );
+        final markRow = widget.compact ? 15.0 : _markRow;
+        final trimRow = widget.compact ? 19.0 : _trimRow;
+        final markersH = widget.compact
+            ? 6 + math.max(1, markerRows.rows) * markRow
+            : timelineMarkersHeight(markerRows.rows);
+        final trimsH = widget.compact ? 4 + math.max(1, trimRows.rows) * trimRow : timelineTrimsHeight(trimRows.rows);
         final packed = [
           for (final lane in widget.lanes)
             (lane: lane, pack: packTimelineRows<TimelineLaneItem>(lane.items, (i) => (i.start, i.end), 0.05)),
@@ -656,7 +708,7 @@ class _AssetTimelineState extends State<AssetTimeline> {
           top += timelineLaneHeight(l.pack.rows);
         }
         _lanesHeight = top;
-        final content = _ruler + _lanesHeight;
+        final content = _rulerHeight + _lanesHeight;
 
         // The blocks, in the order they are drawn (the selected mark last, on top).
         final sel = widget.selectedMark;
@@ -672,9 +724,9 @@ class _AssetTimelineState extends State<AssetTimeline> {
             _Block(
               Rect.fromLTWH(
                 _x(p.item.start) - 5,
-                4 + p.row * _markRow,
+                4 + p.row * markRow,
                 10 + (names ? 4 + _nameWidth(p.item.name) : 0),
-                _markRow - 2,
+                markRow - 2,
               ),
               TimelineHit.mark(p.item),
               p.item.id == sel,
@@ -685,9 +737,9 @@ class _AssetTimelineState extends State<AssetTimeline> {
             _Block(
               Rect.fromLTWH(
                 _x(p.item.start),
-                markersH + 3 + p.row * _trimRow,
+                markersH + 3 + p.row * trimRow,
                 math.max(4, _x(p.item.end) - _x(p.item.start)),
-                _trimRow - 4,
+                trimRow - 4,
               ),
               TimelineHit.mark(p.item),
               p.item.id == sel,
@@ -716,14 +768,16 @@ class _AssetTimelineState extends State<AssetTimeline> {
         // Height: fit the lanes (up to 45 % of the column), or what the top edge was dragged to.
         final natural = 1 + _header + content + 16;
         final parent = _parent;
-        var height = _height != null
+        var height = widget.compact
+            ? math.min(100.0, 25 + content)
+            : _height != null
             ? _height!.clamp(_minHeight, math.max(_minHeight, parent - 96)).toDouble()
             : math.min(natural, math.max(_minHeight, parent * 0.45)).toDouble();
         if (box.hasBoundedHeight) height = math.min(height, box.maxHeight);
 
         final pointer = _pointer;
-        final hovered = pointer == null || pointer.dy < _ruler ? null : _hitsAt(_lanesAt(pointer)).firstOrNull;
-        final cursor = pointer != null && pointer.dy >= _ruler && _handleAt(pointer.dx) != _Drag.none
+        final hovered = pointer == null || pointer.dy < _rulerHeight ? null : _hitsAt(_lanesAt(pointer)).firstOrNull;
+        final cursor = pointer != null && pointer.dy >= _rulerHeight && _handleAt(pointer.dx) != _Drag.none
             ? SystemMouseCursors.resizeLeftRight
             : SystemMouseCursors.click;
 
@@ -779,7 +833,7 @@ class _AssetTimelineState extends State<AssetTimeline> {
 
         final ruler = SizedBox(
           width: width,
-          height: _ruler,
+          height: _rulerHeight,
           child: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -812,7 +866,10 @@ class _AssetTimelineState extends State<AssetTimeline> {
                           borderRadius: BorderRadius.circular(6),
                           boxShadow: c.shadowPop,
                         ),
-                        child: Text(toTimecode(_hover!, fps), style: MamType.mono(size: MamType.xs2, color: c.fg)),
+                        child: Text(
+                          toTimecode(_hover!, fps),
+                          style: MamType.mono(size: MamType.xs2, color: c.fg),
+                        ),
                       ),
                     ),
                   ),
@@ -862,10 +919,7 @@ class _AssetTimelineState extends State<AssetTimeline> {
                     // lanes scroll.
                     ruler,
                     Expanded(
-                      child: SingleChildScrollView(
-                        controller: _v,
-                        child: lanes,
-                      ),
+                      child: SingleChildScrollView(controller: _v, child: lanes),
                     ),
                   ],
                 ),
@@ -886,8 +940,10 @@ class _AssetTimelineState extends State<AssetTimeline> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(
-                height: _ruler,
-                decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+                height: _rulerHeight,
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: c.line)),
+                ),
               ),
               Expanded(
                 child: Listener(
@@ -920,7 +976,9 @@ class _AssetTimelineState extends State<AssetTimeline> {
                             height: timelineLaneHeight(l.pack.rows),
                             padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
                             alignment: Alignment.topLeft,
-                            decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+                            decoration: BoxDecoration(
+                              border: Border(top: BorderSide(color: c.line)),
+                            ),
                             child: Text(l.lane.label, style: caps, maxLines: 1, overflow: TextOverflow.ellipsis),
                           ),
                         // Room for the lanes' horizontal scrollbar, so both reach the same bottom.
@@ -954,18 +1012,14 @@ class _AssetTimelineState extends State<AssetTimeline> {
                         children: [
                           gutter,
                           Expanded(
-                            child: SingleChildScrollView(
-                              controller: _h,
-                              scrollDirection: Axis.horizontal,
-                              child: area,
-                            ),
+                            child: SingleChildScrollView(controller: _h, scrollDirection: Axis.horizontal, child: area),
                           ),
                         ],
                       ),
                     ),
                   ],
                 ),
-                Positioned(left: 0, right: 0, top: 0, child: _resizeEdge(height)),
+                if (!widget.compact) Positioned(left: 0, right: 0, top: 0, child: _resizeEdge(height)),
               ],
             ),
           ),
@@ -1093,7 +1147,7 @@ class _AssetTimelineState extends State<AssetTimeline> {
 
   bool _pointerOn(bool isIn) {
     final p = _pointer;
-    if (p == null || p.dy < _ruler) return _drag == (isIn ? _Drag.inHandle : _Drag.outHandle);
+    if (p == null || p.dy < _rulerHeight) return _drag == (isIn ? _Drag.inHandle : _Drag.outHandle);
     return _handleAt(p.dx) == (isIn ? _Drag.inHandle : _Drag.outHandle);
   }
 }
@@ -1144,7 +1198,13 @@ class _MarkerView extends StatelessWidget {
 }
 
 class _TrimView extends StatelessWidget {
-  const _TrimView({required this.mark, required this.selected, required this.hover, required this.width, required this.fps});
+  const _TrimView({
+    required this.mark,
+    required this.selected,
+    required this.hover,
+    required this.width,
+    required this.fps,
+  });
   final CloudMark mark;
   final bool selected;
   final bool hover;
@@ -1218,7 +1278,13 @@ class _LaneItemView extends StatelessWidget {
 
 /// An amber in / out handle: the 2 px line, and the flag at its top (wider on hover).
 class _HandleBody extends StatelessWidget {
-  const _HandleBody({required this.isIn, required this.color, required this.half, required this.touch, required this.hover});
+  const _HandleBody({
+    required this.isIn,
+    required this.color,
+    required this.half,
+    required this.touch,
+    required this.hover,
+  });
   final bool isIn;
   final Color color;
   final double half;
@@ -1233,7 +1299,13 @@ class _HandleBody extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        Positioned(left: isIn ? half : half - 2, top: 0, bottom: 0, width: 2, child: ColoredBox(color: color)),
+        Positioned(
+          left: isIn ? half : half - 2,
+          top: 0,
+          bottom: 0,
+          width: 2,
+          child: ColoredBox(color: color),
+        ),
         Positioned(
           left: isIn ? half : half - flag,
           top: 0,

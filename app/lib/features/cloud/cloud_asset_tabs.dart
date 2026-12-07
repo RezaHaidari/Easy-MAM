@@ -5,13 +5,21 @@ import 'package:flutter/material.dart';
 
 import '../../app/l10n.dart';
 import '../../app/theme.dart';
+import '../../shared/layout/compact_panel.dart';
 import '../../shared/ui/ui.dart';
 import '../../shared/widgets/menu_entries.dart';
 
 /// A side tab of the asset page.
 class AssetSideTab {
-  const AssetSideTab({required this.value, required this.label, required this.content, this.count});
+  const AssetSideTab({
+    required this.value,
+    required this.label,
+    required this.content,
+    this.count,
+    this.hasTools = true,
+  });
   final String value;
+  final bool hasTools;
   final String label;
 
   /// Shown faint after the label (people found, lines of text).
@@ -62,12 +70,34 @@ class AssetSideTabs extends StatefulWidget {
   State<AssetSideTabs> createState() => _AssetSideTabsState();
 }
 
+/// Controls can be disclosed from the tab strip in the native tray panel.
+class AssetTabTools extends InheritedWidget {
+  const AssetTabTools({super.key, required this.visible, required super.child});
+  final bool visible;
+  static bool visibleOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AssetTabTools>()?.visible ?? true;
+
+  @override
+  bool updateShouldNotify(AssetTabTools old) => visible != old.visible;
+}
+
 class _AssetSideTabsState extends State<AssetSideTabs> {
+  bool _toolsOpen = false;
+
+  @override
+  void didUpdateWidget(AssetSideTabs old) {
+    super.didUpdateWidget(old);
+    if (widget.value != old.value) _toolsOpen = false;
+  }
+
   /// Tabs opened so far (their content stays, as Radix keeps nothing but the app keeps state).
   final _opened = <String>{};
 
-  TextStyle _style(BuildContext context, {required bool on}) =>
-      TextStyle(fontSize: MamType.sm, fontWeight: on ? FontWeight.w600 : FontWeight.w500, height: 1.2);
+  TextStyle _style(BuildContext context, {required bool on}) => TextStyle(
+    fontSize: CompactPanelHost.active(context) ? 11 : MamType.sm,
+    fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+    height: 1.2,
+  );
 
   /// A tab's natural width: its label (and count) at the active weight, its padding, and the gap.
   double _natural(BuildContext context, AssetSideTab tab) {
@@ -75,11 +105,12 @@ class _AssetSideTabsState extends State<AssetSideTabs> {
     final painter = TextPainter(
       text: TextSpan(text: tab.count != null && tab.count! > 0 ? '${tab.label} ${tab.count}' : tab.label, style: style),
       textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
     )..layout();
     final w = painter.width;
     painter.dispose();
-    return (w + 20).ceilToDouble() + 3;
+    return (w + (CompactPanelHost.active(context) ? 12 : 20)).ceilToDouble() + 3;
   }
 
   @override
@@ -87,6 +118,8 @@ class _AssetSideTabsState extends State<AssetSideTabs> {
     final c = context.mam;
     final tabs = widget.tabs;
     final active = math.max(0, tabs.indexWhere((t) => t.value == widget.value));
+    final tray = CompactPanelHost.active(context);
+    final showToggle = tray && tabs[active].hasTools;
     _opened.add(tabs[active].value);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -101,7 +134,11 @@ class _AssetSideTabsState extends State<AssetSideTabs> {
           child: LayoutBuilder(
             builder: (context, box) {
               final natural = [for (final t in tabs) _natural(context, t)];
-              final fit = AssetSideTabs.fit(natural: natural, active: active, width: box.maxWidth + 12);
+              final fit = AssetSideTabs.fit(
+                natural: natural,
+                active: active,
+                width: box.maxWidth + 12 - (showToggle ? 28 : 0),
+              );
               return Row(
                 children: [
                   for (final i in fit.shown)
@@ -124,16 +161,38 @@ class _AssetSideTabsState extends State<AssetSideTabs> {
                           on: false,
                           trailing: LucideIcons.chevronDown,
                           onTap: () => unawaited(
-                            showMenuEntriesAt(anchor, [
-                              for (final i in fit.more)
-                                MenuItem(
-                                  label: tabs[i].label,
-                                  icon: LucideIcons.panelTop,
-                                  onSelect: () => widget.onChanged(tabs[i].value),
-                                ),
-                            ]),
+                            CompactPanelHost.active(context)
+                                ? showMamMenuAt(
+                                    anchor,
+                                    entries: [
+                                      for (final i in fit.more)
+                                        MamMenuItem(
+                                          label: tabs[i].label,
+                                          onSelect: () => widget.onChanged(tabs[i].value),
+                                        ),
+                                    ],
+                                  )
+                                : showMenuEntriesAt(anchor, [
+                                    for (final i in fit.more)
+                                      MenuItem(
+                                        label: tabs[i].label,
+                                        icon: LucideIcons.panelTop,
+                                        onSelect: () => widget.onChanged(tabs[i].value),
+                                      ),
+                                  ]),
                           ),
                         ),
+                      ),
+                    ),
+                  if (showToggle)
+                    SizedBox.square(
+                      dimension: 28,
+                      child: MamButton.icon(
+                        icon: LucideIcons.slidersHorizontal,
+                        active: _toolsOpen,
+                        size: MamButtonSize.xs,
+                        tooltip: context.l10n.searchSectionOptions(tabs[active].label),
+                        onPressed: () => setState(() => _toolsOpen = !_toolsOpen),
                       ),
                     ),
                 ],
@@ -150,7 +209,10 @@ class _AssetSideTabsState extends State<AssetSideTabs> {
                   Offstage(
                     key: ValueKey(t.value),
                     offstage: t.value != tabs[active].value,
-                    child: TickerMode(enabled: t.value == tabs[active].value, child: t.content),
+                    child: AssetTabTools(
+                      visible: !tray || (_toolsOpen && t.value == tabs[active].value),
+                      child: TickerMode(enabled: t.value == tabs[active].value, child: t.content),
+                    ),
                   ),
             ],
           ),
@@ -192,7 +254,7 @@ class _PillState extends State<_Pill> {
     final on = widget.on;
     final color = on || _hover ? c.fg : c.fgMuted;
     final style = TextStyle(
-      fontSize: MamType.sm,
+      fontSize: CompactPanelHost.active(context) ? 11 : MamType.sm,
       fontWeight: on ? FontWeight.w600 : FontWeight.w500,
       color: color,
       height: 1.2,
@@ -211,7 +273,13 @@ class _PillState extends State<_Pill> {
           child: Container(
             height: usesDesktopSizes ? 22 : 24,
             margin: const EdgeInsets.symmetric(horizontal: 1),
-            padding: EdgeInsets.symmetric(horizontal: widget.trailing != null ? 4 : 10),
+            padding: EdgeInsets.symmetric(
+              horizontal: widget.trailing != null
+                  ? 4
+                  : CompactPanelHost.active(context)
+                  ? 6
+                  : 10,
+            ),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: on

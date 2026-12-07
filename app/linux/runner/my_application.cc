@@ -53,7 +53,7 @@ static void my_application_activate(GApplication* application) {
     gtk_window_set_title(window, "Easy MAM AI");
   }
 
-  gtk_window_set_default_size(window, 1280, 800);
+  gtk_window_set_default_size(window, 1088, 920);
   // The layout is designed for 1024 px and wider.
   GdkGeometry geometry = {};
   geometry.min_width = 1024;

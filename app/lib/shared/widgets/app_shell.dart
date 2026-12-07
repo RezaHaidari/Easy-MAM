@@ -16,6 +16,7 @@ import '../../features/cloud/upload_drop.dart';
 import '../../features/library/widgets/drop_zone.dart';
 import '../../app/providers.dart';
 import '../layout/app_frame.dart';
+import '../layout/compact_panel.dart';
 import '../layout/navigation.dart';
 
 /// Navigation + content: the web's app frame ([AppFrame]: nav rail or bottom tabs by window
@@ -100,7 +101,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       child: Stack(
         children: [
           shell,
-          UploadTray(location: widget.location),
+          if (!CompactPanelHost.active(context)) UploadTray(location: widget.location),
         ],
       ),
     );

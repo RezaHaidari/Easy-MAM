@@ -1,6 +1,59 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
+import '../layout/compact_panel.dart';
+import 'mam_button.dart';
+import 'mam_menu.dart';
+
+/// One line of page controls in a tray or narrow desktop pane.
+class CompactToolbar extends StatelessWidget {
+  const CompactToolbar({super.key, required this.leading, this.actions = const []});
+  final Widget leading;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 36,
+    padding: const EdgeInsets.symmetric(horizontal: 8),
+    decoration: BoxDecoration(
+      border: Border(bottom: BorderSide(color: context.mam.line)),
+    ),
+    child: Row(
+      spacing: 4,
+      children: [
+        Expanded(child: leading),
+        ...actions,
+      ],
+    ),
+  );
+}
+
+class ToolbarMenuButton extends StatelessWidget {
+  const ToolbarMenuButton({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.entries,
+    this.label,
+    this.active = false,
+  });
+  final IconData icon;
+  final String tooltip;
+  final String? label;
+  final bool active;
+  final List<MamMenuEntry> Function() entries;
+
+  @override
+  Widget build(BuildContext context) => MamButton(
+    icon: icon,
+    label: label,
+    tooltip: tooltip,
+    active: active,
+    size: MamButtonSize.sm,
+    variant: MamButtonVariant.toolbar,
+    onPressed: () => showMamMenuAt(context, entries: entries()),
+  );
+}
 
 /// The title strip at the top of a web page (Uploads, Activity, Recycle bin, Saved): at least
 /// 44 pt, a hairline under it, the page's icon and name (13 pt semibold), its buttons at the
@@ -52,13 +105,17 @@ class MamPageBar extends StatelessWidget {
               ],
             ),
           ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (middle != null) ...[middle!, const SizedBox(width: 8)],
-              for (final (i, a) in actions.indexed) ...[if (i > 0) const SizedBox(width: 8), a],
-            ],
-          ),
+          if (CompactPanelHost.active(context)) ...[
+            ?middle,
+            ...actions,
+          ] else
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (middle != null) ...[middle!, const SizedBox(width: 8)],
+                for (final (i, a) in actions.indexed) ...[if (i > 0) const SizedBox(width: 8), a],
+              ],
+            ),
         ],
       ),
     );

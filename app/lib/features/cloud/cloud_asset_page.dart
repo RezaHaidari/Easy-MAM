@@ -15,6 +15,7 @@ import '../../data/cloud/cloud_api_more.dart';
 import '../../data/cloud/cloud_client.dart';
 import '../../data/cloud/cloud_models.dart';
 import '../../domain/services/media_player.dart';
+import '../../shared/layout/compact_panel.dart';
 import '../../shared/player/asset_timeline.dart';
 import '../../shared/player/logging.dart';
 import '../../shared/player/mam_player.dart';
@@ -78,6 +79,7 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
   CloudAsset? _asset;
   String? _error;
   MediaPlayer? _player;
+  String? _openedSource;
   PlaybackClock? _clock;
   final _playerKey = GlobalKey<MamPlayerState>();
   late final AssetLogging _logging;
@@ -206,26 +208,29 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
   /// The HLS rendition to play, when there is one the app may use.
   String? get _source {
     final asset = _asset;
-    if (asset == null || !asset.ready || asset.hlsUrls.isEmpty) return null;
+    if (asset == null || !asset.ready) return null;
     final client = ref.read(cloudClientProvider);
-    final url = client.absolute(asset.hlsUrls.first);
-    return isPublicMediaUrl(url, client.server) ? url : null;
+    return [
+      ...asset.hlsUrls,
+      ?asset.proxyUrl,
+    ].map(client.absolute).where((url) => isPublicMediaUrl(url, client.server)).firstOrNull;
   }
 
   /// What plays: its player (once), with the timeline, even while there is nothing to play yet.
   void _open() {
     final asset = _asset;
-    if (_player != null || asset == null || !_playable || !asset.ready) return;
+    if (asset == null || !_playable || !asset.ready) return;
     final client = ref.read(cloudClientProvider);
-    final player = _player = ref.read(mediaPlayerFactoryProvider)();
-    _clock = PlaybackClock(player, vsync: this, duration: asset.durationSec);
+    final player = _player ??= ref.read(mediaPlayerFactoryProvider)();
+    _clock ??= PlaybackClock(player, vsync: this, duration: asset.durationSec);
     _mediaDuration = asset.durationSec;
     final url = _source;
-    if (url == null) return;
+    if (url == null || _openedSource != null) return;
+    _openedSource = url;
     unawaited(
       player.openUrl(url, headers: client.mediaHeaders(url)).then((_) {
         final start = widget.startAt;
-        if (start != null && start > 0) _clock?.seek(start);
+        if (mounted && start != null && start > 0) _clock?.seek(start);
       }),
     );
   }
@@ -236,10 +241,12 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
     if (player == null) return;
     try {
       final asset = await ref.read(cloudApiProvider).asset(widget.assetId);
-      if (!mounted || asset.hlsUrls.isEmpty) return;
+      if (!mounted) return;
       setState(() => _asset = asset);
       final client = ref.read(cloudClientProvider);
-      final url = client.absolute(asset.hlsUrls.first);
+      final url = _source;
+      if (url == null) return;
+      _openedSource = url;
       await player.openUrl(url, headers: client.mediaHeaders(url));
     } on CloudException catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
@@ -775,6 +782,7 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
             : MamLoading(label: l10n.assetOpening),
       );
     }
+    final panel = CompactPanelHost.active(context);
     final playable = _playable;
     final canEdit = _canEdit;
     final marksState = ref.watch(cloudAssetDetailsProvider(asset.id).select((d) => d.marks));
@@ -922,6 +930,7 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
     }
     final timeline = playable && clock != null
         ? AssetTimeline(
+            compact: panel,
             duration: _mediaDuration > 0 ? _mediaDuration : 1,
             fps: _fps,
             time: clock.position,
@@ -994,6 +1003,7 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
         ),
       AssetSideTab(
         value: 'info',
+        hasTools: false,
         label: l10n.assetTabInfo,
         content: AssetInfoPanel(
           key: ValueKey('info ${asset.id} ${asset.name} ${asset.description}'),
@@ -1016,12 +1026,14 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
       ),
       AssetSideTab(
         value: 'metadata',
+        hasTools: canEdit,
         label: l10n.assetTabMetadata,
         content: AssetMetadataAndTags(assetId: asset.id, canEdit: canEdit),
       ),
       if (hearable)
         AssetSideTab(
           value: 'transcript',
+          hasTools: transcript.isNotEmpty,
           label: l10n.assetTabTranscript,
           content: AssetTranscriptPanel(
             asset: asset,
@@ -1040,6 +1052,7 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
       if (facesOn && seeable && fileId != null)
         AssetSideTab(
           value: 'people',
+          hasTools: people.isNotEmpty,
           label: l10n.assetTabPeople,
           count: people.length,
           content: AssetPeoplePanel(
@@ -1055,6 +1068,7 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
       if (ocrOn)
         AssetSideTab(
           value: 'text',
+          hasTools: ocr.isNotEmpty,
           label: l10n.assetTabOcr,
           count: ocr.length,
           content: AssetOcrPanel(
@@ -1129,6 +1143,19 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
             Expanded(
               child: LayoutBuilder(
                 builder: (context, box) {
+                  if (panel) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(
+                          height: math.min(box.maxWidth * 9 / 16 + (playable ? 50 : 0), box.maxHeight * .48),
+                          child: stage,
+                        ),
+                        ?timeline,
+                        Expanded(child: side),
+                      ],
+                    );
+                  }
                   if (box.maxWidth < 768) {
                     // Phones: the media (picture and timeline) at 16:9, then the side tabs (420 px at
                     // least). As on the web, the box grows past 16:9 so the picture keeps 144 px
@@ -1139,10 +1166,7 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           SizedBox(height: mediaHeight, child: media),
-                          SizedBox(
-                            height: (box.maxHeight - mediaHeight).clamp(420.0, double.infinity),
-                            child: side,
-                          ),
+                          SizedBox(height: (box.maxHeight - mediaHeight).clamp(420.0, double.infinity), child: side),
                         ],
                       ),
                     );
@@ -1301,7 +1325,7 @@ class _AssetHeader extends ConsumerWidget {
     final facts = assetFacts(asset);
     final gap = const SizedBox(width: 8);
     return Container(
-      constraints: const BoxConstraints(minHeight: 48),
+      constraints: BoxConstraints(minHeight: CompactPanelHost.active(context) ? 38 : 48),
       padding: EdgeInsets.symmetric(horizontal: md ? 12 : 8),
       decoration: BoxDecoration(
         color: c.surface0,

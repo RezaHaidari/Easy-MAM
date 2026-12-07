@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:easy_mam/data/cloud/cloud_client.dart';
 import 'package:easy_mam/domain/entities/app_settings.dart';
 import 'package:easy_mam/features/account/connect_ai.dart';
+import 'package:easy_mam/features/account/account_menu.dart';
+import 'package:easy_mam/features/account/plan.dart';
 import 'package:easy_mam/features/cloud/cloud_account.dart';
 import 'package:easy_mam/features/cloud/cloud_sign_in.dart';
 import 'package:easy_mam/features/manage/manage_page.dart';
@@ -76,6 +78,31 @@ void main() {
   List<String> sections(WidgetTester tester) => [
     for (final s in tester.widget<SectionFrame<SettingsTab>>(find.byType(SectionFrame<SettingsTab>)).sections) s.label,
   ];
+
+  testWidgets('Upgrade opens Plan & billing, including after switching back to Preferences',
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS), (tester) async {
+    await signIn(tester, setUp: (c) => c.licenseStatus = 'DefaultTrial');
+    final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
+    router.go('/settings');
+    final upgrade = find.descendant(of: find.byType(PlanChip), matching: find.text('Upgrade'));
+    await wait(tester, () => upgrade.evaluate().isNotEmpty && inSettings(find.text('Appearance')).evaluate().isNotEmpty);
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(upgrade);
+      await wait(tester, () => inSettings(find.text('Current plan')).evaluate().isNotEmpty);
+      expect(router.state.uri.path, '/settings/license');
+      expect(tester.widget<SectionFrame<SettingsTab>>(find.byType(SectionFrame<SettingsTab>)).selected, SettingsTab.license);
+      await tester.tap(inSettings(find.text('Preferences')).first);
+      await frames(tester);
+      expect(inSettings(find.text('Appearance')), findsOneWidget);
+    }
+    await tester.tap(find.byType(AccountButton));
+    await frames(tester);
+    await tester.tap(find.descendant(of: find.byType(AccountPanel), matching: find.text('Upgrade')));
+    await wait(tester, () => inSettings(find.text('Current plan')).evaluate().isNotEmpty);
+    expect(router.state.uri.path, '/settings/license');
+    expect(inSettings(find.text('Current plan')), findsOneWidget);
+    await settle(tester);
+  });
 
   testWidgets(
     'settings: the web’s sections, Preferences, and the authenticator turned off and set up again',

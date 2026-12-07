@@ -158,25 +158,11 @@ GoRouter buildRouter({String initialLocation = '/', Listenable? refresh}) => GoR
           pageBuilder: (context, state) =>
               const NoTransitionPage(child: SettingsPage(section: SettingsTab.preferences)),
           routes: [
-            GoRoute(
-              path: 'preferences',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: SettingsPage(section: SettingsTab.preferences)),
-            ),
-            GoRoute(
-              path: 'members',
-              pageBuilder: (context, state) => const NoTransitionPage(child: SettingsPage(section: SettingsTab.members)),
-            ),
-            GoRoute(
-              path: 'license',
-              pageBuilder: (context, state) => const NoTransitionPage(child: SettingsPage(section: SettingsTab.license)),
-            ),
-            // TODO(ws5): the Security section (authenticator app).
-            GoRoute(
-              path: 'security',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: SettingsPage(section: SettingsTab.preferences)),
-            ),
+            for (final section in SettingsTab.values)
+              GoRoute(
+                path: section.name,
+                pageBuilder: (context, state) => NoTransitionPage(child: SettingsPage(section: section)),
+              ),
           ],
         ),
         GoRoute(

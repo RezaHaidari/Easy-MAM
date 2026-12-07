@@ -8737,6 +8737,12 @@ abstract class AppLocalizations {
   /// **'Audio level'**
   String get playerAudioLevel;
 
+  /// No description provided for @playerWaitingForLevels.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for audio samples'**
+  String get playerWaitingForLevels;
+
   /// No description provided for @playerClip.
   ///
   /// In en, this message translates to:
@@ -9940,8 +9946,8 @@ abstract class AppLocalizations {
   /// No description provided for @libNResults2.
   ///
   /// In en, this message translates to:
-  /// **'{total} results'**
-  String libNResults2(Object total);
+  /// **'{total, plural, =1{1 result} other{{total} results}}'**
+  String libNResults2(int total);
 
   /// No description provided for @libSort.
   ///
@@ -17934,6 +17940,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thumbnail'**
   String get pgThumbnail;
+
+  /// No description provided for @panelOpenWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Open main window'**
+  String get panelOpenWindow;
+
+  /// No description provided for @panelHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide panel'**
+  String get panelHide;
+
+  /// No description provided for @panelQuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit Easy MAM AI'**
+  String get panelQuit;
 
   /// No description provided for @askGuidePeople.
   ///

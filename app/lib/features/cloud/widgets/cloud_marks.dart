@@ -13,7 +13,7 @@ import '../../../shared/layout/breakpoints.dart';
 import '../cloud_asset_details.dart';
 import 'mark_owner.dart';
 import '../../workspace/playback_clock.dart';
-import '../../workspace/widgets/player_bar.dart';
+import '../../../shared/player/mam_player.dart';
 
 import '../../../core/formatters.dart' show timecode, parseTimecode;
 
@@ -83,8 +83,20 @@ Future<bool> newTrim(
 /// Under the cloud player: the control bar (with In / Out, Make trim and Marker), then the
 /// timeline of markers and trims, which seeks where it is clicked.
 class MarkBar extends ConsumerStatefulWidget {
-  const MarkBar({super.key, required this.owner, required this.player, required this.fps, required this.duration});
+  const MarkBar({
+    super.key,
+    required this.owner,
+    required this.player,
+    required this.fps,
+    required this.duration,
+    this.audio = false,
+    this.fileName,
+    this.onRetry,
+  });
 
+  final bool audio;
+  final String? fileName;
+  final Future<void> Function()? onRetry;
   final MarkOwner owner;
   final MediaPlayer player;
   final double fps;
@@ -110,8 +122,7 @@ class _MarkBarState extends ConsumerState<MarkBar> with SingleTickerProviderStat
   }
 
   Future<void> _trim([double? out]) async {
-    final start = _in;
-    if (start == null) return;
+    final start = _in ?? 0;
     final made = await newTrim(
       context,
       ref,
@@ -130,52 +141,37 @@ class _MarkBarState extends ConsumerState<MarkBar> with SingleTickerProviderStat
     final marks = watchMarks(ref, widget.owner).value ?? const [];
     final busy = watchMarksBusy(ref, widget.owner);
     if (widget.duration > 0) _clock.duration = widget.duration;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(Gap.md, Gap.sm, Gap.md, Gap.sm),
-      child: Column(
+    return LayoutBuilder(
+      builder: (context, bounds) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PlayerBar(
-            clock: _clock,
-            duration: _duration,
-            fps: _fps,
-            inPoint: _in,
-            outPoint: _out,
-            onIn: busy ? null : () => setState(() => _in = _now),
-            onOut: busy ? null : () => setState(() => _out = _now),
-            onTrim: busy ? null : () => unawaited(_trim()),
-            onMarker: busy
-                ? null
-                : () => unawaited(
-                    newMarker(
-                      context,
-                      ref,
-                      widget.owner,
-                      at: _now,
-                      fps: _fps,
-                      duration: _duration,
-                      player: widget.player,
-                    ),
-                  ),
-            onClear: () => setState(() => _in = _out = null),
-            keys: false, // (only Space is bound on the cloud page)
-          ),
-          const SizedBox(height: Gap.sm),
-          ValueListenableBuilder<double>(
-            valueListenable: _clock.position,
-            builder: (context, position, _) => MarkTimeline(
-              owner: widget.owner,
-              marks: marks,
-              duration: _duration,
-              position: position,
-              fps: _fps,
+          Expanded(
+            child: MamPlayer(
               player: widget.player,
-              pendingIn: _in,
+              clock: _clock,
+              duration: _duration,
+              fps: _fps,
+              audio: widget.audio,
+              fileName: widget.fileName,
+              onRetry: widget.onRetry,
+              marks: marks,
+              inPoint: _in,
               outPoint: _out,
-              onSeek: _clock.seek,
-              onMarkIn: busy ? null : (t) => setState(() => _in = t),
-              onMarkOut: (t) => unawaited(_trim(t)),
-              onMarker: busy
+              onMarkIn: busy
+                  ? null
+                  : (t) => setState(() {
+                      _in = t;
+                      _out = null;
+                    }),
+              onMarkOut: busy
+                  ? null
+                  : (t) {
+                      setState(() => _out = t);
+                      unawaited(_trim(t));
+                    },
+              onClearMarks: () => setState(() => _in = _out = null),
+              onAddTrim: busy ? null : (_) => unawaited(_trim()),
+              onAddMarker: busy
                   ? null
                   : (t) => unawaited(
                       newMarker(
@@ -190,6 +186,36 @@ class _MarkBarState extends ConsumerState<MarkBar> with SingleTickerProviderStat
                     ),
             ),
           ),
+          if (bounds.maxHeight >= 220 && marks.isNotEmpty)
+            ValueListenableBuilder<double>(
+              valueListenable: _clock.position,
+              builder: (context, position, _) => MarkTimeline(
+                owner: widget.owner,
+                marks: marks,
+                duration: _duration,
+                position: position,
+                fps: _fps,
+                player: widget.player,
+                pendingIn: _in,
+                outPoint: _out,
+                onSeek: _clock.seek,
+                onMarkIn: busy ? null : (t) => setState(() => _in = t),
+                onMarkOut: busy ? null : (t) => unawaited(_trim(t)),
+                onMarker: busy
+                    ? null
+                    : (t) => unawaited(
+                        newMarker(
+                          context,
+                          ref,
+                          widget.owner,
+                          at: t,
+                          fps: _fps,
+                          duration: _duration,
+                          player: widget.player,
+                        ),
+                      ),
+              ),
+            ),
         ],
       ),
     );

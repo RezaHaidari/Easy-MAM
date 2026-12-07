@@ -5017,6 +5017,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playerAudioLevel => 'Audio level';
 
   @override
+  String get playerWaitingForLevels => 'Waiting for audio samples';
+
+  @override
   String get playerClip => 'Clip';
 
   @override
@@ -5643,8 +5646,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String libNResults2(Object total) {
-    return '$total results';
+  String libNResults2(int total) {
+    final intl.NumberFormat totalNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(total, locale: localeName, other: '$totalString results', one: '1 result');
+    return '$_temp0';
   }
 
   @override
@@ -10076,6 +10083,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pgThumbnail => 'Thumbnail';
+
+  @override
+  String get panelOpenWindow => 'Open main window';
+
+  @override
+  String get panelHide => 'Hide panel';
+
+  @override
+  String get panelQuit => 'Quit Easy MAM AI';
 
   @override
   String get askGuidePeople => 'People';

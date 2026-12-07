@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
+import '../../../shared/layout/compact_panel.dart';
 import '../../../shared/ui/lucide_icons.dart';
 import '../../../shared/ui/results/asset_card.dart' show MediaChip;
 import '../../../shared/ui/results/result_cards.dart' show cardLabelHeight, formatBytesWeb;
@@ -42,6 +43,14 @@ class UploadGridCard extends ConsumerWidget {
     final paused = u.stage == UploadStage.paused;
     final pct = (u.fraction * 100).round();
     final kind = _kindIcon(u.name);
+    final sizeLabel = Text(
+      u.stage == UploadStage.sending || paused
+          ? '${formatBytesWeb(u.sent)} / ${formatBytesWeb(u.size)}'
+          : formatBytesWeb(u.size),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: MamType.mono(size: MamType.xs, color: c.fgFaint),
+    );
     Widget chip(IconData icon, String tip, VoidCallback onTap) => Tooltip(
       message: tip,
       child: GestureDetector(
@@ -127,7 +136,7 @@ class UploadGridCard extends ConsumerWidget {
                       child: Center(child: Icon(kind, size: 32, color: c.fg.withValues(alpha: 0.5))),
                     ),
                     ColoredBox(color: Colors.black.withValues(alpha: failed ? 0.65 : 0.45)),
-                    Center(child: middle),
+                    Center(child: FittedBox(fit: BoxFit.scaleDown, child: middle)),
                     PositionedDirectional(
                       top: 6,
                       end: 6,
@@ -219,12 +228,7 @@ class UploadGridCard extends ConsumerWidget {
                                 style: TextStyle(fontSize: MamType.xs, color: failed ? c.danger : c.fgFaint),
                               ),
                             ),
-                            Text(
-                              u.stage == UploadStage.sending || paused
-                                  ? '${formatBytesWeb(u.sent)} / ${formatBytesWeb(u.size)}'
-                                  : formatBytesWeb(u.size),
-                              style: MamType.mono(size: MamType.xs, color: c.fgFaint),
-                            ),
+                            if (CompactPanelHost.active(context)) Flexible(child: sizeLabel) else sizeLabel,
                           ],
                         ),
                       ],

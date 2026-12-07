@@ -4,6 +4,7 @@ import 'package:easy_mam/data/cloud/cloud_client.dart';
 import 'package:easy_mam/data/cloud/cloud_models.dart';
 import 'package:easy_mam/features/cloud/cloud_account.dart';
 import 'package:easy_mam/features/cloud/cloud_asset_transcript.dart';
+import 'package:easy_mam/features/cloud/cloud_asset_tabs.dart';
 import 'package:easy_mam/features/cloud/cloud_asset_vision.dart';
 import 'package:easy_mam/l10n/app_localizations.dart';
 import 'package:easy_mam/platform/local_ai.dart' show UnavailableLocalAi;
@@ -82,7 +83,10 @@ void main() {
     });
 
     test('exports captions and text', () {
-      expect(toSrt(segments), contains('1\n00:00:01,000 --> 00:00:03,500\nGood evening, and welcome\nto the programme.\n'));
+      expect(
+        toSrt(segments),
+        contains('1\n00:00:01,000 --> 00:00:03,500\nGood evening, and welcome\nto the programme.\n'),
+      );
       expect(toVtt(segments).startsWith('WEBVTT\n\n00:00:01.000 --> 00:00:03.500'), isTrue);
       expect(
         toText(segments, 25, timecodes: false),
@@ -117,6 +121,7 @@ void main() {
     Future<void> pump(
       WidgetTester tester, {
       bool canEdit = false,
+      bool toolsVisible = true,
       ({int id, int n})? focus,
       Future<List<TranscriptSegment>> Function()? load,
     }) async {
@@ -139,15 +144,18 @@ void main() {
               body: SizedBox(
                 width: 420,
                 height: 600,
-                child: AssetTranscriptPanel(
-                  asset: const CloudAsset(id: 1, name: 'news.mp4', kind: CloudMediaKind.video, raw: {'id_file': 7}),
-                  fps: 25,
-                  time: time,
-                  canEdit: canEdit,
-                  focus: focus,
-                  onSeek: seeks.add,
-                  onPlay: seeks.add,
-                  onInOut: (a, b) {},
+                child: AssetTabTools(
+                  visible: toolsVisible,
+                  child: AssetTranscriptPanel(
+                    asset: const CloudAsset(id: 1, name: 'news.mp4', kind: CloudMediaKind.video, raw: {'id_file': 7}),
+                    fps: 25,
+                    time: time,
+                    canEdit: canEdit,
+                    focus: focus,
+                    onSeek: seeks.add,
+                    onPlay: seeks.add,
+                    onInOut: (a, b) {},
+                  ),
                 ),
               ),
             ),
@@ -161,6 +169,14 @@ void main() {
       time = ValueNotifier(0);
       server = _Server();
       seeks.clear();
+    });
+
+    testWidgets('collapsed tab tools leave the transcript rows immediately usable', (tester) async {
+      await pump(tester, toolsVisible: false);
+      expect(find.text('3 segments'), findsNothing);
+      expect(find.byType(TextField), findsNothing);
+      await tester.tap(find.text('00:00:05:00'));
+      expect(seeks, contains(5.0));
     });
 
     testWidgets('lists the segments, lights the one being said and plays from a click', (tester) async {
@@ -180,7 +196,9 @@ void main() {
       expect(seeks, [9]);
     });
 
-    testWidgets('on desktop the text is selectable, a click still plays and a right-click opens the menu', (tester) async {
+    testWidgets('on desktop the text is selectable, a click still plays and a right-click opens the menu', (
+      tester,
+    ) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
       try {
         await pump(tester);

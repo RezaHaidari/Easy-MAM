@@ -150,6 +150,7 @@ class FakeCloud {
   /// tokens (Connect AI, Manage → AI & API).
   bool invitationEnabled = true;
   bool licenseLinkingEnabled = true;
+  String licenseStatus = 'Active';
   bool apiTokensEnabled = true;
 
   /// The server has no MFA service (every Mfa/* call answers 404).
@@ -443,7 +444,7 @@ class FakeCloud {
           send({
             'idProject': 1,
             'licenseId': 'LIC-2041',
-            'status': 'Active',
+            'status': licenseStatus,
             'expiresAt': '2027-01-31T00:00:00Z',
             'lastCheckedAt': '2026-11-01T08:00:00Z',
             'lmIdentityLinked': true,

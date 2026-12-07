@@ -10,11 +10,14 @@ import '../../../shared/ui/strings.dart';
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../layout/breakpoints.dart';
+import '../../layout/compact_panel.dart';
 import '../data_grid.dart';
 import '../lucide_glyph.dart';
 import '../lucide_icons.dart';
 import '../mam_button.dart';
 import '../mam_menu.dart';
+import '../mam_popover.dart';
+import '../page_bar.dart';
 import '../mam_segmented.dart';
 import '../swipe.dart';
 import 'asset_card.dart' show JustifiedLayout, JustifiedRow;
@@ -119,8 +122,6 @@ class ResultsView<T> extends ConsumerStatefulWidget {
     this.onTopSection,
   });
 
-
-
   /// Cards at the start of the grid, before the assets: files uploading into the folder on
   /// screen (`uploadsInto`). Built with the label shown or not.
   final List<Widget Function(bool showLabel)> leading;
@@ -196,6 +197,7 @@ final _ratingKeys = {
   LogicalKeyboardKey.digit4: 4,
   LogicalKeyboardKey.digit5: 5,
 };
+
 /// Height of a section heading row.
 const _headerH = 44.0;
 
@@ -429,6 +431,33 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
   /// I / the toolbar button: hide the panel, or show it with the asset under the cursor.
   void _togglePreview() {
     final preview = _previewItem;
+    if (CompactPanelHost.active(context)) {
+      final item = preview ?? _focusItem ?? _items.firstOrNull;
+      if (item != null) {
+        unawaited(
+          showModalBottomSheet<void>(
+            context: context,
+            useRootNavigator: true,
+            isScrollControlled: true,
+            useSafeArea: true,
+            builder: (sheet) => FractionallySizedBox(
+              heightFactor: 0.95,
+              child: PreviewPanel<T>(
+                item: item,
+                asset: widget.asset(item),
+                count: _sel.count,
+                actions: widget.actions,
+                media: widget.media,
+                startAt: _startAt,
+                onClose: () => Navigator.pop(sheet),
+                onQuickLook: () => _quickLook(item),
+              ),
+            ),
+          ),
+        );
+      }
+      return;
+    }
     setState(() {
       if (!_previewOpen || preview == null) {
         final focus = _focusItem;
@@ -467,7 +496,8 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
       widget.onMode != null ? widget.onMode!(m) : unawaited(ref.setPagePref('${widget.page}.view', m.name));
   void _setSort(ResultsSort s) =>
       widget.onSort != null ? widget.onSort!(s) : unawaited(ref.setPagePref('${widget.page}.sort', s.name));
-  void _setSize(CardSize s) => unawaited(ref.setWorkspace({'card_size': s.name}));
+  CardSize _thumbnailSize(Workspace ws) => ws.thumbnailSize(panel: CompactPanelHost.active(context));
+  void _setSize(CardSize s) => unawaited(ref.setThumbnailSize(s, panel: CompactPanelHost.active(context)));
 
   KeyEventResult _onKey(FocusNode node, KeyEvent e) {
     if (e is! KeyDownEvent && e is! KeyRepeatEvent) return KeyEventResult.ignored;
@@ -514,7 +544,10 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
       widget.actions.cut(selected);
     } else if (k == LogicalKeyboardKey.f2 && focus != null) {
       unawaited(widget.actions.rename(focus));
-    } else if (keys.isShiftPressed && !ctrl && _ratingKeys.containsKey(k) && selected.isNotEmpty &&
+    } else if (keys.isShiftPressed &&
+        !ctrl &&
+        _ratingKeys.containsKey(k) &&
+        selected.isNotEmpty &&
         widget.actions.rateEntries(selected) != null) {
       // Shift+1…5 rates the selection, Shift+0 clears (plain numbers switch the view).
       final n = _ratingKeys[k]!;
@@ -535,10 +568,10 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
       _setMode(_viewKeys[k]!);
     } else if ((k == LogicalKeyboardKey.equal || k == LogicalKeyboardKey.add || k == LogicalKeyboardKey.numpadAdd) &&
         !ctrl) {
-      final s = ref.read(workspaceProvider).cardSize;
+      final s = _thumbnailSize(ref.read(workspaceProvider));
       _setSize(CardSize.values[math.min(CardSize.values.length - 1, s.index + 1)]);
     } else if ((k == LogicalKeyboardKey.minus || k == LogicalKeyboardKey.numpadSubtract) && !ctrl) {
-      final s = ref.read(workspaceProvider).cardSize;
+      final s = _thumbnailSize(ref.read(workspaceProvider));
       _setSize(CardSize.values[math.max(0, s.index - 1)]);
     } else {
       return KeyEventResult.ignored;
@@ -547,43 +580,41 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
   }
 
   /// View commands for a right-click on empty space.
-  List<MamMenuEntry> _viewEntries() {
+  List<MamMenuEntry> _viewEntries({bool compact = false}) {
     final ws = ref.read(workspaceProvider);
     final mode = _mode;
     final sort = _sortValue;
+    final modes = [
+      for (final (m, label, key) in [
+        (ResultsMode.grid, tr.libGrid, '1'),
+        (ResultsMode.justified, tr.libPhotoWall, '2'),
+        (ResultsMode.list, tr.libList, '3'),
+        (ResultsMode.filmstrip, tr.libFilmstripMenu, '4'),
+      ])
+        MamMenuItem(label: label, shortcut: key, checked: mode == m, onSelect: () => _setMode(m)),
+    ];
     return [
-      MamSubmenu(
-        label: tr.libView,
-        icon: LucideIcons.layoutGrid,
-        items: [
-          for (final (m, label, key) in [
-            (ResultsMode.grid, tr.libGrid, '1'),
-            (ResultsMode.justified, tr.libPhotoWall, '2'),
-            (ResultsMode.list, tr.libList, '3'),
-            (ResultsMode.filmstrip, tr.libFilmstripMenu, '4'),
-          ])
-            MamMenuItem(label: label, shortcut: key, checked: mode == m, onSelect: () => _setMode(m)),
-        ],
-      ),
-      MamSubmenu(
-        label: tr.libSortBy,
-        icon: LucideIcons.rows,
-        items: [
-          for (final s in ResultsSort.values)
-            MamMenuItem(
-              label: sortLabel(s, ranked: widget.ranked),
-              checked: sort == s,
-              onSelect: () => _setSort(s),
-            ),
-        ],
-      ),
+      if (compact) ...modes else MamSubmenu(label: tr.libView, icon: LucideIcons.layoutGrid, items: modes),
+      if (!compact)
+        MamSubmenu(
+          label: tr.libSortBy,
+          icon: LucideIcons.rows,
+          items: [
+            for (final s in ResultsSort.values)
+              MamMenuItem(
+                label: sortLabel(s, ranked: widget.ranked),
+                checked: sort == s,
+                onSelect: () => _setSort(s),
+              ),
+          ],
+        ),
       if (mode == ResultsMode.grid || mode == ResultsMode.justified)
         MamSubmenu(
           label: tr.libThumbnailSize,
           icon: LucideIcons.image,
           items: [
             for (final z in CardSize.values)
-              MamMenuItem(label: z.name.toUpperCase(), checked: ws.cardSize == z, onSelect: () => _setSize(z)),
+              MamMenuItem(label: z.name.toUpperCase(), checked: _thumbnailSize(ws) == z, onSelect: () => _setSize(z)),
           ],
         ),
       MamMenuItem(
@@ -661,7 +692,10 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
             key: typeGroups[r.group].id,
             start: r.start,
             count: r.count,
-            label: _TypeHeading(kind: widget.asset(_items[r.start]).kind, label: typeGroups[r.group].label(context.l10n)),
+            label: _TypeHeading(
+              kind: widget.asset(_items[r.start]).kind,
+              label: typeGroups[r.group].label(context.l10n),
+            ),
             detail: _thousands(r.count),
           ),
       ];
@@ -692,6 +726,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
 
     final bp = WindowSize.of(context);
     final phone = bp.isCompact;
+    final panel = CompactPanelHost.active(context);
     final preview = _previewItem;
     final showPreview = _previewOpen && preview != null && !phone;
     final selected = _selected;
@@ -730,25 +765,33 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
             actions: widget.actions,
           )
         else
-          _Toolbar(
-            heading: widget.heading,
-            aside: widget.aside,
-            total: widget.total ?? _items.length,
-            loaded: _items.length,
-            loading: widget.loading,
-            sort: sort,
-            onSort: widget.group != null ? null : _setSort,
-            mode: mode,
-            onMode: _setMode,
-            ranked: widget.ranked,
-            previewOpen: _previewOpen,
-            onPreview: _togglePreview,
-            grouped: widget.group != null ? null : (_mixed || _byType ? _byType : null),
-            onGrouped: _toggleGrouped,
-            size: ws.cardSize,
-            onSize: _setSize,
-            selecting: !isDesktopPlatform && _sel.selecting,
-            onSelecting: isDesktopPlatform ? null : () => _sel.selecting = !_sel.selecting,
+          LayoutBuilder(
+            builder: (context, bounds) {
+              if (CompactPanelHost.compactToolbar(context) ||
+                  (isDesktopPlatform && bounds.maxWidth < 740 && widget.heading == null)) {
+                return _compactToolbar();
+              }
+              return _Toolbar(
+                heading: widget.heading,
+                aside: widget.aside,
+                total: widget.total ?? _items.length,
+                loaded: _items.length,
+                loading: widget.loading,
+                sort: sort,
+                onSort: widget.group != null ? null : _setSort,
+                mode: mode,
+                onMode: _setMode,
+                ranked: widget.ranked,
+                previewOpen: _previewOpen,
+                onPreview: _togglePreview,
+                grouped: widget.group != null ? null : (_mixed || _byType ? _byType : null),
+                onGrouped: _toggleGrouped,
+                size: ws.thumbnailSize(panel: panel),
+                onSize: _setSize,
+                selecting: !isDesktopPlatform && _sel.selecting,
+                onSelecting: isDesktopPlatform ? null : () => _sel.selecting = !_sel.selecting,
+              );
+            },
           ),
         ?widget.before,
         Expanded(
@@ -787,16 +830,16 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
                 setState(() => _previewKey = _key(next));
               },
               child: PreviewPanel<T>(
-              key: ValueKey(_key(preview)),
-              item: preview,
-              asset: widget.asset(preview),
-              count: _sel.count,
-              actions: widget.actions,
-              media: widget.media,
-              startAt: _startAt,
-              onClose: () => setState(() => _previewOpen = false),
-              onQuickLook: () => _quickLook(preview),
-            ),
+                key: ValueKey(_key(preview)),
+                item: preview,
+                asset: widget.asset(preview),
+                count: _sel.count,
+                actions: widget.actions,
+                media: widget.media,
+                startAt: _startAt,
+                onClose: () => setState(() => _previewOpen = false),
+                onQuickLook: () => _quickLook(preview),
+              ),
             ),
           )
         : content;
@@ -935,11 +978,85 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
 
   // ------------------------------------------------------------------ grid
 
+  Widget _compactToolbar() {
+    final total = widget.total ?? _items.length;
+    final count = widget.loading ? tr.libSearching : tr.libNResults2(total);
+    final sort = sortLabel(_sortValue, ranked: widget.ranked);
+    return CompactToolbar(
+      leading:
+          widget.heading ??
+          Text(
+            count,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: MamType.mono(size: 12, color: context.mam.fgMuted),
+          ),
+      actions: [
+        if (widget.heading != null || widget.aside != null)
+          Builder(
+            builder: (anchor) => MamButton.icon(
+              icon: LucideIcons.info,
+              tooltip: tr.libInfo,
+              size: MamButtonSize.sm,
+              onPressed: () => showMamPopover<void>(
+                anchor,
+                width: 280,
+                builder: (_) => Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(count),
+                      if (widget.aside != null)
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [widget.aside!]),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        if (widget.group == null)
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width < 380 ? 32 : 126),
+            child: ToolbarMenuButton(
+              icon: LucideIcons.arrowUpDown,
+              tooltip: tr.libSortBy,
+              label: MediaQuery.sizeOf(context).width < 380 ? null : sort,
+              entries: () => [
+                for (final s in ResultsSort.values)
+                  MamMenuItem(
+                    label: sortLabel(s, ranked: widget.ranked),
+                    checked: _sortValue == s,
+                    onSelect: () => _setSort(s),
+                  ),
+                if (_sortValue != ResultsSort.relevance && _items.length < total)
+                  MamMenuLabel(tr.libTheServerRanksSearchResultsSorting(_items.length)),
+              ],
+            ),
+          ),
+        ToolbarMenuButton(
+          icon: LucideIcons.slidersHorizontal,
+          tooltip: tr.libView,
+          entries: () => _viewEntries(compact: true),
+        ),
+      ],
+    );
+  }
+
   Widget _grid(Workspace ws) => LayoutBuilder(
     builder: (context, box) {
       final width = box.maxWidth;
       final inner = math.max(0.0, width - _pad * 2);
-      final min = width < 640 ? math.min(cardWidth[ws.cardSize]!, 140.0) : cardWidth[ws.cardSize]!;
+      final panel = CompactPanelHost.active(context);
+      final min = panel
+          ? panelCardWidth[ws.thumbnailSize(panel: true)]!
+          : width < 640
+          ? 140.0
+          : cardWidth[ws.cardSize]!;
       final cols = math.max(1, ((inner + _gap) / (min + _gap)).floor());
       final cardW = (inner - _gap * (cols - 1)) / cols;
       final h = resultCardHeight(cardW, label: ws.cardLabels);
@@ -1051,7 +1168,10 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
               itemBuilder: (context, r) {
                 final row = rows[r];
                 if (row.header) {
-                  return SizedBox(height: _headerH, child: SectionHeading(section: sections[row.section]));
+                  return SizedBox(
+                    height: _headerH,
+                    child: SectionHeading(section: sections[row.section]),
+                  );
                 }
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(_pad, 0, _pad, _gap),
@@ -1112,9 +1232,14 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
   Widget _justified(Workspace ws) => LayoutBuilder(
     builder: (context, box) {
       final inner = math.max(0.0, box.maxWidth - _pad * 2);
+      final panel = CompactPanelHost.active(context);
+      final size = ws.thumbnailSize(panel: panel);
+      final target = panel ? panelCardWidth[size]! * 9 / 16 : rowHeight[size]!;
+      final sections = _sections;
+      if (sections != null) return _sectionedWall(ws, sections, box, inner, target);
       final layout = JustifiedLayout(
         width: inner,
-        target: rowHeight[ws.cardSize]!,
+        target: target,
         gap: _gapWall,
         ratioAt: (i) => i < _items.length ? widget.asset(_items[i]).ratio : null,
       );
@@ -1122,10 +1247,9 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
       for (var r = layout.row(0); r != null; r = layout.row(rows.length)) {
         rows.add(r);
       }
-      final sections = _sections;
-      if (sections != null) return _sectionedWall(ws, sections, box, inner);
       final folders = _folderCards(compact: false);
-      final fcols = math.max(1, ((inner + _gap) / (200 + _gap)).floor());
+      final folderWidth = panel ? panelCardWidth[size]! : 200.0;
+      final fcols = math.max(1, ((inner + _gap) / (folderWidth + _gap)).floor());
       final fw = (inner - _gap * (fcols - 1)) / fcols;
       final folderH = folderCardHeight(fw);
       final foldersHeight = folders.isEmpty ? 0.0 : _pad + (folders.length / fcols).ceil() * (folderH + _gap) - _gap;
@@ -1223,14 +1347,14 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
   );
 
   /// The photo wall in sections: a heading before each run, each run justified on its own.
-  Widget _sectionedWall(Workspace ws, List<ViewSection> sections, BoxConstraints box, double inner) {
+  Widget _sectionedWall(Workspace ws, List<ViewSection> sections, BoxConstraints box, double inner, double target) {
     // Rows of photos (start, widths, height) or headings (section).
     final rows = <({int section, JustifiedRow? photos})>[];
     for (final (si, s) in sections.indexed) {
       rows.add((section: si, photos: null));
       final layout = JustifiedLayout(
         width: inner,
-        target: rowHeight[ws.cardSize]!,
+        target: target,
         gap: _gapWall,
         ratioAt: (i) => i < s.count ? widget.asset(_items[s.start + i]).ratio : null,
       );
@@ -1242,14 +1366,15 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
     final heights = [for (final r in rows) r.photos == null ? _headerH : r.photos!.height + _gapWall];
     _setRows(heights, [for (final r in rows) r.section], [for (final r in rows) r.photos == null], 0);
     _nav = _Nav(
-      move: (i, k) => (i +
-              switch (k) {
-                LogicalKeyboardKey.arrowLeft || LogicalKeyboardKey.arrowUp => -1,
-                LogicalKeyboardKey.arrowRight || LogicalKeyboardKey.arrowDown => 1,
-                LogicalKeyboardKey.pageUp => -10,
-                _ => 10,
-              })
-          .clamp(0, math.max(0, _items.length - 1)),
+      move: (i, k) =>
+          (i +
+                  switch (k) {
+                    LogicalKeyboardKey.arrowLeft || LogicalKeyboardKey.arrowUp => -1,
+                    LogicalKeyboardKey.arrowRight || LogicalKeyboardKey.arrowDown => 1,
+                    LogicalKeyboardKey.pageUp => -10,
+                    _ => 10,
+                  })
+              .clamp(0, math.max(0, _items.length - 1)),
       reveal: (i) {},
     );
     return _withPinned(
@@ -1263,7 +1388,10 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
                 final row = rows[r];
                 final photos = row.photos;
                 if (photos == null) {
-                  return SizedBox(height: _headerH, child: SectionHeading(section: sections[row.section]));
+                  return SizedBox(
+                    height: _headerH,
+                    child: SectionHeading(section: sections[row.section]),
+                  );
                 }
                 final base = sections[row.section].start;
                 return Padding(
@@ -1341,7 +1469,10 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
               itemBuilder: (context, r) {
                 final x = rows[r];
                 if (x.index == null) {
-                  return SizedBox(height: _headerH, child: SectionHeading(section: sections[x.section], pad: 12));
+                  return SizedBox(
+                    height: _headerH,
+                    child: SectionHeading(section: sections[x.section], pad: 12),
+                  );
                 }
                 final a = _items[x.index!];
                 final k = _key(a);
@@ -1471,10 +1602,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
                 Container(
                   width: 3,
                   height: 20,
-                  decoration: BoxDecoration(
-                    color: kindMeta(v.kind).color(c),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
+                  decoration: BoxDecoration(color: kindMeta(v.kind).color(c), borderRadius: BorderRadius.circular(2)),
                 ),
                 const SizedBox(width: 6),
               ],
@@ -1495,7 +1623,9 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
                 ),
                 const SizedBox(width: 6),
               ],
-              Flexible(child: HighlightText(v.name, style: const TextStyle(fontWeight: FontWeight.w500))),
+              Flexible(
+                child: HighlightText(v.name, style: const TextStyle(fontWeight: FontWeight.w500)),
+              ),
             ],
           );
         },
@@ -1726,6 +1856,7 @@ class _Toolbar extends StatelessWidget {
     final c = context.mam;
     final width = MediaQuery.sizeOf(context).width;
     final partial = onSort != null && sort != ResultsSort.relevance && loaded < total;
+    final panel = CompactPanelHost.active(context);
     return Container(
       height: usesDesktopSizes ? 40 : 44,
       padding: EdgeInsets.symmetric(horizontal: width >= 768 ? 16 : 12),
@@ -1808,11 +1939,11 @@ class _Toolbar extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if ((mode == ResultsMode.grid || mode == ResultsMode.justified) && width >= 1024) ...[
+                  if ((mode == ResultsMode.grid || mode == ResultsMode.justified) && (width >= 1024 || panel)) ...[
                     const SizedBox(width: 6),
                     _SizeSlider(value: size, onChanged: onSize),
                   ],
-                  if (grouped != null && width >= 768) ...[
+                  if (grouped != null && (width >= 768 || panel)) ...[
                     const SizedBox(width: 6),
                     SizedBox.square(
                       dimension: isDesktopPlatform ? 28 : 36,
@@ -1824,7 +1955,7 @@ class _Toolbar extends StatelessWidget {
                       ),
                     ),
                   ],
-                  if (width >= 768) ...[
+                  if (width >= 768 || panel) ...[
                     const SizedBox(width: 6),
                     SizedBox.square(
                       dimension: isDesktopPlatform ? 28 : 36,
@@ -1933,6 +2064,59 @@ class _BatchBar<T> extends StatelessWidget {
           onPressed: onTap,
         );
     final none = assets.isEmpty;
+    if (width < 680 || CompactPanelHost.active(context)) {
+      return CompactToolbar(
+        leading: Row(
+          children: [
+            MamButton.icon(icon: LucideIcons.x, tooltip: tr.libClearSelection, onPressed: onClear),
+            const SizedBox(width: 4),
+            Flexible(child: Text(tr.libNSelected(count), maxLines: 1, overflow: TextOverflow.ellipsis)),
+          ],
+        ),
+        actions: [
+          MamButton.icon(icon: LucideIcons.eye, tooltip: tr.libQuickLook, onPressed: none ? null : onQuickLook),
+          MamButton.icon(
+            icon: LucideIcons.bookmark,
+            tooltip: tr.browseBookmark,
+            onPressed: none ? null : () => actions.toggleFavorite(assets),
+          ),
+          Builder(
+            builder: (anchor) => ToolbarMenuButton(
+              icon: LucideIcons.moreHorizontal,
+              tooltip: tr.browseMore,
+              entries: () => [
+                if (!allSelected) MamMenuItem(label: tr.libSelectAll, onSelect: onSelectAll),
+                if (!none) ...[
+                  if (edit != null) MamMenuItem(label: tr.browseEdit, icon: LucideIcons.pencil, onSelect: edit),
+                  MamSubmenu(label: tr.libDownload, icon: LucideIcons.download, items: actions.downloadEntries(assets)),
+                  if (share != null)
+                    MamMenuItem(label: tr.libShare, icon: LucideIcons.share2, onSelect: () => share(anchor)),
+                  MamMenuItem(
+                    label: tr.libMove,
+                    icon: LucideIcons.folderInput,
+                    onSelect: () => unawaited(actions.move(assets)),
+                  ),
+                  MamMenuItem(
+                    label: tr.libCopyTo,
+                    icon: LucideIcons.files,
+                    onSelect: () => unawaited(actions.copyTo(assets)),
+                  ),
+                  if (rate != null) MamSubmenu(label: tr.browseRate, icon: LucideIcons.star, items: rate),
+                  ...more,
+                  const MamMenuSeparator(),
+                  MamMenuItem(
+                    label: tr.libDelete,
+                    icon: LucideIcons.trash2,
+                    danger: true,
+                    onSelect: () => unawaited(actions.remove(assets)),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      );
+    }
     return Container(
       height: 40,
       padding: EdgeInsets.symmetric(horizontal: width >= 768 ? 16 : 12),
@@ -2206,7 +2390,10 @@ class SectionHeading extends StatelessWidget {
             ),
             if (section.detail != null) ...[
               const SizedBox(width: 8),
-              Text(section.detail!, style: MamType.mono(size: MamType.xs, color: c.fgFaint)),
+              Text(
+                section.detail!,
+                style: MamType.mono(size: MamType.xs, color: c.fgFaint),
+              ),
             ],
           ],
         ),

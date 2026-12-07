@@ -2961,6 +2961,7 @@
   "menuCommandPalette": "Command Palette…",
   "menuNotifications": "Notifications",
   "playerAudioLevel": "Audio level",
+  "playerWaitingForLevels": "Waiting for audio samples",
   "playerClip": "Clip",
   "playerCouldNotPlay": "The preview could not be played.",
   "playerNoPicture": "No picture to capture yet.",
@@ -3258,11 +3259,12 @@
       }
     }
   },
-  "libNResults2": "{total} results",
+  "libNResults2": "{total, plural, =1{1 result} other{{total} results}}",
   "@libNResults2": {
     "placeholders": {
       "total": {
-        "type": "Object"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -5809,5 +5811,8 @@
   "pgClearHistory": "Clear history",
   "pgSaveSearch": "Save search",
   "pgNoRecent": "No recent searches",
-  "pgThumbnail": "Thumbnail"
+  "pgThumbnail": "Thumbnail",
+  "panelOpenWindow": "Open main window",
+  "panelHide": "Hide panel",
+  "panelQuit": "Quit Easy MAM AI"
 }

@@ -15,6 +15,7 @@ import '../../core/formatters.dart';
 import '../../data/cloud/cloud_client.dart';
 import '../../data/cloud/cloud_models.dart';
 import '../../shared/ui/ui.dart';
+import '../../shared/layout/compact_panel.dart';
 import 'cloud_account.dart';
 import 'cloud_folder.dart' show cloudBinsProvider;
 import 'cloud_uploads.dart';
@@ -92,6 +93,7 @@ class _UploadDialogState extends ConsumerState<_UploadDialog> {
 
   var _files = <PickedFile>[];
   late (int, String)? _folder = widget.folder;
+  late bool _showDestination = widget.folder == null;
   var _treePath = <CloudBin>[];
   var _keep = true;
   var _over = false;
@@ -291,66 +293,73 @@ class _UploadDialogState extends ConsumerState<_UploadDialog> {
       ),
     );
 
+    final panel = CompactPanelHost.active(context);
+    final fileControls = [
+      dropZone,
+      if (paths.isNotEmpty)
+        Container(
+          margin: const EdgeInsets.only(top: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          decoration: BoxDecoration(
+            color: c.surface2,
+            border: Border.all(color: c.line),
+          ),
+          child: Row(
+            children: [
+              Icon(LucideIcons.folderTree, size: 14, color: c.fgFaint),
+              const SizedBox(width: 8),
+              MamCheckbox(
+                value: _keep,
+                onChanged: (v) => setState(() => _keep = v),
+                label: l10n.pgUploadKeepStructure(paths.length),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  _keep ? l10n.pgUploadReused : l10n.pgUploadAllInto(folder?.$2 ?? l10n.pgUploadTheDestination),
+                  textAlign: TextAlign.end,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+                ),
+              ),
+            ],
+          ),
+        ),
+      const SizedBox(height: 8),
+    ];
     final filesSide = Padding(
       padding: const EdgeInsets.all(12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          dropZone,
-          if (paths.isNotEmpty)
-            Container(
-              margin: const EdgeInsets.only(top: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              decoration: BoxDecoration(
-                color: c.surface2,
-                border: Border.all(color: c.line),
-              ),
-              child: Row(
-                children: [
-                  Icon(LucideIcons.folderTree, size: 14, color: c.fgFaint),
-                  const SizedBox(width: 8),
-                  MamCheckbox(
-                    value: _keep,
-                    onChanged: (v) => setState(() => _keep = v),
-                    label: l10n.pgUploadKeepStructure(paths.length),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      _keep ? l10n.pgUploadReused : l10n.pgUploadAllInto(folder?.$2 ?? l10n.pgUploadTheDestination),
-                      textAlign: TextAlign.end,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
-                    ),
-                  ),
-                ],
-              ),
+      child: panel
+          ? ListView(children: [...fileControls, ...rows])
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ...fileControls,
+                Expanded(child: ListView(children: rows)),
+              ],
             ),
-          const SizedBox(height: 8),
-          Expanded(child: ListView(children: rows)),
-        ],
-      ),
     );
 
     final destination = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          height: 32,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            color: c.surface2,
-            border: Border(bottom: BorderSide(color: c.line)),
+        if (!panel)
+          Container(
+            height: 32,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: c.surface2,
+              border: Border(bottom: BorderSide(color: c.line)),
+            ),
+            child: Row(
+              children: [
+                Icon(LucideIcons.folder, size: 12, color: c.fgFaint),
+                const SizedBox(width: 6),
+                Text(l10n.pgUploadDestination, style: MamType.label(context)),
+              ],
+            ),
           ),
-          child: Row(
-            children: [
-              Icon(LucideIcons.folder, size: 12, color: c.fgFaint),
-              const SizedBox(width: 6),
-              Text(l10n.pgUploadDestination, style: MamType.label(context)),
-            ],
-          ),
-        ),
         Expanded(
           child: CloudFolderTree(
             rootName: ref.watch(cloudAccountProvider).project?.name ?? l10n.navCloud,
@@ -408,6 +417,30 @@ class _UploadDialogState extends ConsumerState<_UploadDialog> {
       ],
       body: LayoutBuilder(
         builder: (context, box) {
+          if (panel) {
+            return Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: MamSegmented<bool>(
+                    expand: true,
+                    selected: _showDestination,
+                    onChanged: (value) => setState(() => _showDestination = value),
+                    segments: [
+                      MamSegment(value: true, label: l10n.pgUploadDestination, icon: LucideIcons.folder),
+                      MamSegment(
+                        value: false,
+                        label: l10n.overviewFiles,
+                        icon: LucideIcons.fileUp,
+                        count: _files.length,
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(child: _showDestination ? destination : filesSide),
+              ],
+            );
+          }
           final wide = box.maxWidth >= 600 && isDesktopPlatform;
           final height = wide ? 420.0 : MediaQuery.sizeOf(context).height * 0.7;
           if (wide) {

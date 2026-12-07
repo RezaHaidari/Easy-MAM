@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/l10n.dart';
 import '../../app/theme.dart';
 import '../ui/ui.dart';
+import 'compact_panel.dart';
 import 'nav_rail.dart' show RailBadge;
 import 'navigation.dart';
 
@@ -16,9 +17,10 @@ import 'navigation.dart';
 /// the iOS tab bar: 56 pt plus the home indicator on a translucent material, the first four
 /// places, and More with the rest (an action sheet).
 class BottomTabs extends ConsumerWidget {
-  const BottomTabs({super.key, required this.location});
+  const BottomTabs({super.key, required this.location, this.actions = const []});
 
   final String location;
+  final List<MamMenuEntry> actions;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -26,8 +28,10 @@ class BottomTabs extends ConsumerWidget {
     final l10n = context.l10n;
     final all = watchDestinations(context, ref, location);
     final main = all.where((d) => d.section != NavSection.bottom).toList();
-    final tabs = main.take(4).toList();
-    final more = [...main.skip(4), ...all.where((d) => d.section == NavSection.bottom)];
+    final tabs = CompactPanelHost.active(context)
+        ? main.where((d) => const {'/ask', '/library', '/uploads', '/activity'}.contains(d.route)).toList()
+        : main.take(4).toList();
+    final more = all.where((d) => !tabs.contains(d));
     final current = destinationOf(all, location);
     final badges = ref.watch(navBadgesProvider);
     final bottom = MediaQuery.paddingOf(context).bottom;
@@ -101,6 +105,8 @@ class BottomTabs extends ConsumerWidget {
                       alignEnd: true,
                       entries: [
                         for (final d in more) MamMenuItem(label: d.label, icon: d.icon, onSelect: () => context.go(d.href)),
+                        if (actions.isNotEmpty) const MamMenuSeparator(),
+                        ...actions,
                       ],
                     ),
                   ),

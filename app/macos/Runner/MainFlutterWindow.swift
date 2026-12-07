@@ -13,12 +13,11 @@ class MainFlutterWindow: NSWindow {
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
     self.contentViewController = flutterViewController
-    // Large enough for the sidebar beside the content (1440 × 900, at most 90 % of the screen),
-    // centred; after that, the size and place the person left it at.
-    let screen = (self.screen ?? NSScreen.main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+    // Centre the initial window in the usable area. Later launches restore the saved frame.
+    let screen = (self.screen ?? NSScreen.main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1600, height: 1035)
     let size = NSSize(
-      width: max(Self.minimumSize.width, min(1440, screen.width * 0.9)),
-      height: max(Self.minimumSize.height, min(900, screen.height * 0.9)))
+      width: max(Self.minimumSize.width, min(1224, screen.width * 0.765)),
+      height: max(Self.minimumSize.height, min(1035, screen.height)))
     self.setFrame(
       NSRect(x: screen.midX - size.width / 2, y: screen.midY - size.height / 2, width: size.width, height: size.height),
       display: true)
@@ -27,6 +26,7 @@ class MainFlutterWindow: NSWindow {
 
     RegisterGeneratedPlugins(registry: flutterViewController)
     registerMediaPicker(flutterViewController)
+    (NSApp.delegate as? AppDelegate)?.attachTray(to: self, controller: flutterViewController)
     // Closing the window while folders are watched keeps the app (and its engine) running.
     self.isReleasedWhenClosed = false
 
@@ -40,7 +40,7 @@ class MainFlutterWindow: NSWindow {
     if self.frame.width < Self.minimumSize.width || self.frame.height < Self.minimumSize.height {
       var frame = self.frame
       frame.size = NSSize(
-        width: max(Self.minimumSize.width, frame.width, min(1440, screen.width * 0.9)),
+        width: max(Self.minimumSize.width, frame.width, size.width),
         height: max(Self.minimumSize.height, frame.height))
       self.setFrame(frame, display: true)
     }
@@ -53,8 +53,9 @@ class MainFlutterWindow: NSWindow {
   /// watched folders, and photo conversion (HEIC, RAW) for the engine.
   private func registerMediaPicker(_ controller: FlutterViewController) {
     let channel = FlutterMethodChannel(name: "easymam/platform", binaryMessenger: controller.engine.binaryMessenger)
-    channel.setMethodCallHandler { [weak self] call, result in
+    channel.setMethodCallHandler { [weak self, weak controller] call, result in
       let args = call.arguments as? [String: Any] ?? [:]
+      let host = controller?.view.window ?? self
       switch call.method {
       case "pickMedia":
         let panel = NSOpenPanel()
@@ -66,20 +67,22 @@ class MainFlutterWindow: NSWindow {
         if let button = args["button"] as? String { panel.prompt = button }
         let types = (args["extensions"] as? [String] ?? []).compactMap { UTType(filenameExtension: $0) }
         if !types.isEmpty { panel.allowedContentTypes = types }
-        self?.present(panel) { result($0 == .OK ? panel.urls.map { $0.path } : []) }
+        guard let host else { return result([]) }
+        panel.beginSheetModal(for: host) { result($0 == .OK ? panel.urls.map { $0.path } : []) }
       case "pickFolder":
         let panel = NSOpenPanel()
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = false
         panel.resolvesAliases = true
-        self?.present(panel) { result($0 == .OK ? panel.url?.path : nil) }
+        guard let host else { return result(nil) }
+        panel.beginSheetModal(for: host) { result($0 == .OK ? panel.url?.path : nil) }
       case "shareText":
         // The share menu (Mail, Messages, AirDrop, Notes …) under the pointer.
-        guard let view = self?.contentView else { return result(nil) }
+        guard let view = host?.contentView else { return result(nil) }
         let text = args["text"] as? String ?? ""
         let item: Any = URL(string: text).flatMap { $0.scheme == nil ? nil : $0 } ?? text
-        var point = view.convert(self?.mouseLocationOutsideOfEventStream ?? .zero, from: nil)
+        var point = view.convert(host?.mouseLocationOutsideOfEventStream ?? .zero, from: nil)
         if let o = args["origin"] as? [Double], o.count == 4 {
           point = NSPoint(x: o[0] + o[2] / 2, y: view.bounds.height - (o[1] + o[3]))
         }
@@ -96,10 +99,10 @@ class MainFlutterWindow: NSWindow {
         if action == "Minimize" { self?.miniaturize(nil) } else if action != "None" { self?.zoom(nil) }
         result(nil)
       case "isFullScreen":
-        result(self?.styleMask.contains(.fullScreen) ?? false)
+        result(host?.styleMask.contains(.fullScreen) ?? false)
       case "toggleFullScreen":
         // The player's full screen (F): the window fills the screen too.
-        self?.toggleFullScreen(nil)
+        if host === self { self?.toggleFullScreen(nil) }
         result(nil)
       case "copyImage":
         // "Copy frame as image" in the player's menu.
@@ -117,7 +120,7 @@ class MainFlutterWindow: NSWindow {
       case "quickLook":
         // Cloud documents (Word, Excel, PowerPoint, PDF …) in the Quick Look panel.
         let urls = (args["paths"] as? [String] ?? []).map { URL(fileURLWithPath: $0) as NSURL }
-        guard !urls.isEmpty, let window = self else { return result(false) }
+        guard !urls.isEmpty, let window = host else { return result(false) }
         QuickLookItems.shared.show(urls, at: args["index"] as? Int ?? 0, from: window)
         result(true)
       case "convertImage":
@@ -147,10 +150,6 @@ class MainFlutterWindow: NSWindow {
   override func endPreviewPanelControl(_ panel: QLPreviewPanel!) {
     panel.dataSource = nil
     panel.delegate = nil
-  }
-
-  private func present(_ panel: NSOpenPanel, _ finish: @escaping (NSApplication.ModalResponse) -> Void) {
-    panel.beginSheetModal(for: self, completionHandler: finish)
   }
 
   /// Photos the engine does not decode (HEIC, RAW …) as high-quality JPEG, metadata

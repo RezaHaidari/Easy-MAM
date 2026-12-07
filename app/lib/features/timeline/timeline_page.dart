@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import '../../shared/layout/compact_panel.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -190,7 +193,11 @@ class _TimelinePageState extends ConsumerState<TimelinePage> {
     final phone = MediaQuery.sizeOf(context).width < 768;
     final heading = ConstrainedBox(
       // The phone's bar is narrow: the heading's text gives way (the web truncates it).
-      constraints: BoxConstraints(maxWidth: phone ? 200 : double.infinity),
+      constraints: BoxConstraints(
+        maxWidth: CompactPanelHost.active(context)
+            ? MediaQuery.sizeOf(context).width - 32
+            : (phone ? 200 : double.infinity),
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -244,98 +251,129 @@ class _TimelinePageState extends ConsumerState<TimelinePage> {
     ];
 
     final wide = MediaQuery.sizeOf(context).width >= 768;
+    final narrow = CompactPanelHost.compactToolbar(context);
+    final timelineMenu = ToolbarMenuButton(
+      icon: LucideIcons.calendarClock,
+      tooltip: l.tmlMediaType,
+      label: _tab == 'all' ? l.navTimeline : _tabLabel(_tab, l),
+      active: _tab != 'all' || _bin != null || !latest,
+      entries: () => [
+        MamMenuLabel(l.tmlByDateAdded),
+        for (final (id, _) in _tabs)
+          MamMenuItem(
+            label: _tabLabel(id, l),
+            checked: _tab == id,
+            onSelect: () => _go(type: id),
+          ),
+        const MamMenuSeparator(),
+        for (final value in Grouping.values)
+          MamMenuItem(
+            label: value == Grouping.day ? l.tmlDays : l.tmlMonths,
+            checked: by == value,
+            onSelect: () => unawaited(ref.setPagePref('timeline.group', value.name)),
+          ),
+        if (!latest) MamMenuItem(label: l.tmlBackToToday, onSelect: () => _go(clearFrom: true)),
+        if (_bin != null) ...[
+          MamMenuLabel(l.tmlInFolder(_folderName ?? '…')),
+          MamMenuItem(label: l.tmlWholeLibrary, onSelect: () => _go(clearBin: true)),
+        ],
+      ],
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          constraints: const BoxConstraints(minHeight: 44),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: c.line)),
-          ),
-          child: Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12,
-            runSpacing: 4,
-            children: [
-              Text(
-                l.navTimeline,
-                style: TextStyle(fontSize: MamType.md, fontWeight: FontWeight.w600, color: c.fg),
-              ),
-              Tooltip(
-                message: l.tmlByDateAddedHint,
-                waitDuration: MamMotion.tooltip,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(LucideIcons.info, size: 14, color: c.fgFaint),
-                    const SizedBox(width: 4),
-                    Text(
-                      l.tmlByDateAdded,
-                      style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
-                    ),
-                  ],
+        if (narrow && _error != null) CompactToolbar(leading: timelineMenu),
+        if (!narrow) ...[
+          Container(
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: c.line)),
+            ),
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 4,
+              children: [
+                Text(
+                  l.navTimeline,
+                  style: TextStyle(fontSize: MamType.md, fontWeight: FontWeight.w600, color: c.fg),
                 ),
-              ),
-              if (_bin != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: c.line),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
+                Tooltip(
+                  message: l.tmlByDateAddedHint,
+                  waitDuration: MamMotion.tooltip,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        l.tmlInFolder(_folderName ?? '…'),
-                        style: TextStyle(fontSize: MamType.xs, color: c.fg),
-                      ),
+                      Icon(LucideIcons.info, size: 14, color: c.fgFaint),
                       const SizedBox(width: 4),
-                      Semantics(
-                        button: true,
-                        label: l.tmlWholeLibrary,
-                        child: GestureDetector(
-                          onTap: () => _go(clearBin: true),
-                          child: MouseRegion(
-                            cursor: SystemMouseCursors.click,
-                            child: Icon(LucideIcons.x, size: 14, color: c.fgFaint),
-                          ),
-                        ),
+                      Text(
+                        l.tmlByDateAdded,
+                        style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
                       ),
                     ],
                   ),
                 ),
-            ],
-          ),
-        ),
-        Container(
-          height: 40,
-          padding: EdgeInsets.symmetric(horizontal: wide ? 16 : 12),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: c.line)),
-          ),
-          alignment: Alignment.bottomLeft,
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Semantics(
-              label: l.tmlMediaType,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  for (final (i, (id, _)) in _tabs.indexed) ...[
-                    if (i > 0) const SizedBox(width: 4),
-                    _TypeTab(
-                      label: _tabLabel(id, l),
-                      active: _tab == id,
-                      onTap: () => _go(type: id),
+                if (_bin != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: c.line),
+                      borderRadius: BorderRadius.circular(999),
                     ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          l.tmlInFolder(_folderName ?? '…'),
+                          style: TextStyle(fontSize: MamType.xs, color: c.fg),
+                        ),
+                        const SizedBox(width: 4),
+                        Semantics(
+                          button: true,
+                          label: l.tmlWholeLibrary,
+                          child: GestureDetector(
+                            onTap: () => _go(clearBin: true),
+                            child: MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: Icon(LucideIcons.x, size: 14, color: c.fgFaint),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Container(
+            height: 40,
+            padding: EdgeInsets.symmetric(horizontal: wide ? 16 : 12),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: c.line)),
+            ),
+            alignment: Alignment.bottomLeft,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Semantics(
+                label: l.tmlMediaType,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    for (final (i, (id, _)) in _tabs.indexed) ...[
+                      if (i > 0) const SizedBox(width: 4),
+                      _TypeTab(
+                        label: _tabLabel(id, l),
+                        active: _tab == id,
+                        onTap: () => _go(type: id),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
-        ),
+        ],
         Expanded(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -361,7 +399,7 @@ class _TimelinePageState extends ConsumerState<TimelinePage> {
                         media: CloudResultMedia(ref),
                         ranked: false,
                         defaultSort: ResultsSort.newest,
-                        heading: heading,
+                        heading: narrow ? timelineMenu : heading,
                         group: group,
                         onTopSection: (key) {
                           if (RegExp(r'^\d{4}-\d{2}').hasMatch(key) && key.substring(0, 7) != _top) {

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../../app/theme.dart';
 import '../layout/breakpoints.dart';
+import '../layout/compact_panel.dart';
 import 'lucide_icons.dart';
 
 /// One entry of a menu, as the web's `MenuEntry` (`components/ui/overlay.tsx`): an item, a
@@ -138,13 +139,16 @@ abstract final class NativeMenuStyle {
     _ => false,
   };
 
-  static MenuStyle panel(MamColors c) => MenuStyle(
+  static MenuStyle panel(MamColors c, {Size? compactViewport}) => MenuStyle(
     backgroundColor: WidgetStatePropertyAll(c.isDark ? const Color(0xFF2A2A2C) : const Color(0xFFF6F6F6)),
     surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
     shadowColor: WidgetStatePropertyAll(Colors.black.withValues(alpha: c.isDark ? 0.5 : 0.18)),
     elevation: const WidgetStatePropertyAll(10),
-    padding: const WidgetStatePropertyAll(EdgeInsets.all(5)),
-    minimumSize: const WidgetStatePropertyAll(Size(192, 0)),
+    padding: WidgetStatePropertyAll(EdgeInsets.all(compactViewport != null ? 3 : 5)),
+    minimumSize: WidgetStatePropertyAll(Size(compactViewport != null ? 140 : 192, 0)),
+    maximumSize: compactViewport == null
+        ? null
+        : WidgetStatePropertyAll(Size((compactViewport.width * .48).clamp(150, 218), compactViewport.height * .72)),
     shape: WidgetStatePropertyAll(
       RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(MamRadius.menu),
@@ -154,10 +158,10 @@ abstract final class NativeMenuStyle {
     visualDensity: VisualDensity.compact,
   );
 
-  static ButtonStyle item(MamColors c, {bool danger = false}) => ButtonStyle(
-    minimumSize: const WidgetStatePropertyAll(Size(0, 22)),
-    maximumSize: const WidgetStatePropertyAll(Size(double.infinity, 22)),
-    fixedSize: const WidgetStatePropertyAll(Size.fromHeight(22)),
+  static ButtonStyle item(MamColors c, {bool danger = false, bool compact = false}) => ButtonStyle(
+    minimumSize: WidgetStatePropertyAll(Size(0, compact ? 19 : 22)),
+    maximumSize: WidgetStatePropertyAll(Size(double.infinity, compact ? 19 : 22)),
+    fixedSize: WidgetStatePropertyAll(Size.fromHeight(compact ? 19 : 22)),
     padding: const WidgetStatePropertyAll(EdgeInsetsDirectional.only(end: 8)),
     visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -189,9 +193,14 @@ abstract final class NativeMenuStyle {
           ? c.danger
           : c.fg,
     ),
-    iconSize: const WidgetStatePropertyAll(14),
+    iconSize: WidgetStatePropertyAll(compact ? 12 : 14),
     textStyle: WidgetStatePropertyAll(
-      TextStyle(fontFamily: MamType.family, fontSize: MamType.sm, fontWeight: FontWeight.w400, height: 1.2),
+      TextStyle(
+        fontFamily: MamType.family,
+        fontSize: compact ? 11 : MamType.sm,
+        fontWeight: FontWeight.w400,
+        height: 1.2,
+      ),
     ),
     mouseCursor: const WidgetStatePropertyAll(SystemMouseCursors.basic),
   );
@@ -215,17 +224,35 @@ class _MenuHostState extends State<_MenuHost> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _controller.open(position: widget.position);
+      if (!mounted) return;
+      if (CompactPanelHost.active(context)) FocusManager.instance.addEarlyKeyEventHandler(_dismissOnEscape);
+      _controller.open(position: widget.position);
     });
+  }
+
+  // Escape also dismisses a tray menu opened by right-click before any item receives focus.
+  KeyEventResult _dismissOnEscape(KeyEvent event) {
+    if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.escape && _controller.isOpen) {
+      _controller.close();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeEarlyKeyEventHandler(_dismissOnEscape);
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.mam;
+    final compact = CompactPanelHost.active(context);
     return Positioned.fill(
       child: MenuAnchor(
         controller: _controller,
-        style: NativeMenuStyle.panel(c),
+        style: NativeMenuStyle.panel(c, compactViewport: compact ? MediaQuery.sizeOf(context) : null),
         onClose: () => WidgetsBinding.instance.addPostFrameCallback((_) => widget.onClosed()),
         menuChildren: buildMamMenuChildren(context, widget.entries),
         child: const SizedBox.expand(),
@@ -237,12 +264,13 @@ class _MenuHostState extends State<_MenuHost> {
 /// [entries] as the children of a [MenuAnchor].
 List<Widget> buildMamMenuChildren(BuildContext context, List<MamMenuEntry> entries) {
   final c = context.mam;
+  final compact = CompactPanelHost.active(context);
   return [
     for (final e in tidyMenu(entries))
       switch (e) {
         MamMenuSeparator() => Container(
           height: 1,
-          margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+          margin: EdgeInsets.symmetric(vertical: compact ? 2 : 4, horizontal: 8),
           color: c.hairline,
         ),
         MamMenuLabel(:final label) => Padding(
@@ -250,9 +278,9 @@ List<Widget> buildMamMenuChildren(BuildContext context, List<MamMenuEntry> entri
           child: Text(label, style: MamType.label(context)),
         ),
         MamSubmenu() => SubmenuButton(
-          style: NativeMenuStyle.item(c),
-          menuStyle: NativeMenuStyle.panel(c),
-          alignmentOffset: const Offset(2, -5),
+          style: NativeMenuStyle.item(c, compact: compact),
+          menuStyle: NativeMenuStyle.panel(c, compactViewport: compact ? MediaQuery.sizeOf(context) : null),
+          alignmentOffset: compact ? Offset.zero : const Offset(2, -5),
           submenuIcon: const WidgetStatePropertyAll(Icon(LucideIcons.chevronRight, size: 12)),
           menuChildren: e.disabled ? const [] : buildMamMenuChildren(context, e.items),
           child: _ItemLabel(icon: e.icon, label: e.label),
@@ -264,8 +292,9 @@ List<Widget> buildMamMenuChildren(BuildContext context, List<MamMenuEntry> entri
 
 Widget _item(BuildContext context, MamMenuItem e) {
   final c = context.mam;
+  final compact = CompactPanelHost.active(context);
   Widget w = MenuItemButton(
-    style: NativeMenuStyle.item(c, danger: e.danger),
+    style: NativeMenuStyle.item(c, danger: e.danger, compact: compact),
     onPressed: e.disabled || e.onSelect == null ? null : e.onSelect,
     trailingIcon: e.checked || e.shortcut != null
         ? Row(
@@ -274,12 +303,12 @@ Widget _item(BuildContext context, MamMenuItem e) {
               if (e.checked) const Icon(LucideIcons.check, size: 12),
               if (e.shortcut != null)
                 Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 20),
+                  padding: EdgeInsetsDirectional.only(start: compact ? 8 : 20),
                   child: Builder(
                     builder: (context) => Text(
                       platformShortcut(e.shortcut!),
                       style: TextStyle(
-                        fontSize: MamType.xs,
+                        fontSize: compact ? 10 : MamType.xs,
                         color: DefaultTextStyle.of(context).style.color?.withValues(alpha: 0.6),
                       ),
                     ),
@@ -307,12 +336,15 @@ class _ItemLabel extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       SizedBox(
-        width: 24,
+        width: CompactPanelHost.active(context) ? 20 : 24,
         child: icon == null
             ? null
             : Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: Padding(padding: const EdgeInsetsDirectional.only(start: 6), child: Icon(icon, size: 14)),
+                child: Padding(
+                  padding: EdgeInsetsDirectional.only(start: CompactPanelHost.active(context) ? 4 : 6),
+                  child: Icon(icon),
+                ),
               ),
       ),
       if (swatch != null) ...[
@@ -327,9 +359,11 @@ class _ItemLabel extends StatelessWidget {
         ),
         const SizedBox(width: 8),
       ],
-      ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 320),
-        child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      Flexible(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: CompactPanelHost.active(context) ? 152 : 320),
+          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
       ),
     ],
   );

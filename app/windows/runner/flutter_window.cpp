@@ -29,6 +29,7 @@ bool FlutterWindow::OnCreate() {
   // "Easy MAM" in File Explorer (served by the app while it runs).
   RegisterCloudSyncRoot(flutter_controller_->engine()->messenger(), GetHandle());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
+  tray_ = std::make_unique<TrayPanel>(GetHandle(), flutter_controller_.get());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
     this->Show();
@@ -43,6 +44,7 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  tray_.reset();
   StopCloudSyncRoot();
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
@@ -55,6 +57,7 @@ LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
+  if (tray_ && tray_->HandleHostMessage(message, wparam, lparam)) return 0;
   // Work the Easy MAM folder's callbacks bring to this (the platform) thread.
   if (HandleCloudSyncRootMessage(message, wparam, lparam)) {
     return 0;

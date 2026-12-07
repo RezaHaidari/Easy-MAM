@@ -332,97 +332,153 @@ class _OmniboxState extends ConsumerState<Omnibox> {
         ],
       ),
       child: LayoutBuilder(
-        builder: (context, box) => Row(
-        children: [
-          Icon(LucideIcons.search, size: hero ? 20 : 16, color: c.fgFaint),
-          SizedBox(width: hero ? 8 : 4),
-          if (scoped && _useScope) ...[
-            _ScopeChip(bin: search.bin!, onTap: () => setState(() => _useScope = false)),
-            const SizedBox(width: 4),
-          ],
-          if (chips.isNotEmpty)
-            _FilterPills(
-              chips: chips,
-              room: _FilterPills.roomFor(box.maxWidth),
-              onOpen: showFilters,
-              onRemove: (chip) => unawaited(ref.read(cloudSearchProvider.notifier).go(chip.remove(search))),
-              onClearAll: () => unawaited(ref.read(cloudSearchProvider.notifier).go(search.clearFilters())),
-            ),
-          Expanded(
-            child: Semantics(
-              textField: true,
-              label: l10n.searchTheMediaLibrary,
-              child: TextField(
-                controller: _text,
-                focusNode: _focus,
-                textInputAction: TextInputAction.search,
-                autocorrect: false,
-                enableSuggestions: false,
-                cursorColor: c.accent,
-                style: TextStyle(fontSize: hero ? MamType.lg : MamType.md, color: c.fg),
-                decoration: InputDecoration(
-                  isDense: true,
-                  filled: false,
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-                  hintText: visual ? l10n.searchDescribeScene : (widget.placeholder ?? l10n.searchOmniboxPlaceholder),
-                  hintStyle: TextStyle(fontSize: hero ? MamType.lg : MamType.md, color: c.fgFaint),
+        builder: (context, box) {
+          final tight = !hero && box.maxWidth < 400;
+          final pillWidth = box.maxWidth - (scoped && _useScope ? 150 : 0);
+          void toggleVisual() {
+            setState(() => _visualPick = !visual);
+            _focus.requestFocus();
+          }
+
+          return Row(
+            children: [
+              Icon(LucideIcons.search, size: hero ? 20 : 16, color: c.fgFaint),
+              SizedBox(width: hero ? 8 : 4),
+              if (!tight && scoped && _useScope) ...[
+                _ScopeChip(bin: search.bin!, onTap: () => setState(() => _useScope = false)),
+                const SizedBox(width: 4),
+              ],
+              if (!tight && chips.isNotEmpty)
+                _FilterPills(
+                  chips: chips,
+                  room: _FilterPills.roomFor(pillWidth),
+                  onOpen: showFilters,
+                  onRemove: (chip) => unawaited(ref.read(cloudSearchProvider.notifier).go(chip.remove(search))),
+                  onClearAll: () => unawaited(ref.read(cloudSearchProvider.notifier).go(search.clearFilters())),
                 ),
-                onSubmitted: (_) => _submit(),
+              Expanded(
+                child: Semantics(
+                  textField: true,
+                  label: l10n.searchTheMediaLibrary,
+                  child: TextField(
+                    controller: _text,
+                    focusNode: _focus,
+                    textInputAction: TextInputAction.search,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    cursorColor: c.accent,
+                    style: TextStyle(fontSize: hero ? MamType.lg : MamType.md, color: c.fg),
+                    decoration: InputDecoration(
+                      isDense: true,
+                      filled: false,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                      hintText: visual
+                          ? l10n.searchDescribeScene
+                          : (widget.placeholder ?? (tight ? l10n.pgColSearch : l10n.searchOmniboxPlaceholder)),
+                      hintStyle: TextStyle(fontSize: hero ? MamType.lg : MamType.md, color: c.fgFaint),
+                    ),
+                    onSubmitted: (_) => _submit(),
+                  ),
+                ),
               ),
-            ),
-          ),
-          if (_text.text.isNotEmpty)
-            _BoxButton(
-              icon: LucideIcons.x,
-              tooltip: l10n.searchClear,
-              iconSize: hero ? 16 : 14,
-              size: hero ? 32 : 28,
-              hoverFill: hero,
-              onTap: () {
-                _text.clear();
-                _focus.requestFocus();
-              },
-            ),
-          if (!hero)
-            Container(width: 1, height: 20, margin: const EdgeInsets.symmetric(horizontal: 2), color: c.lineStrong),
-          if (canVisual)
-            iconButton(LucideIcons.scanFace, visual ? l10n.searchVisualOnTip : l10n.searchVisualTip, () {
-              setState(() => _visualPick = !visual);
-              _focus.requestFocus();
-            }, on: visual),
-          if (engine != null)
-            iconButton(
-              LucideIcons.paperclip,
-              engine == MediaEngine.fingerprint
-                  ? l10n.searchFindByMediaFingerprintTip
-                  : l10n.searchFindByMediaVisualTip,
-              () => unawaited(findByMedia(context, ref)),
-            ),
-          if (!hero)
-            _FiltersButton(
-              count: chips.length,
-              docked: docked,
-              tooltip: docked ? l10n.searchHideTheFilters : l10n.searchFiltersTooltip,
-              onTap: () => showFilters(toggle: true),
-            ),
-          if (hero) ...[
-            const SizedBox(width: 8),
-            _HeroSubmit(onTap: _submit),
-          ] else if (desktop && !host)
-            Container(
-              margin: const EdgeInsets.only(right: 4, left: 2),
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: BoxDecoration(
-                border: Border.all(color: c.lineStrong),
-                borderRadius: BorderRadius.circular(MamRadius.control),
-              ),
-              child: Text('/', style: MamType.mono(size: 10, color: c.fgFaint)),
-            ),
-        ],
-      ),
+              if (_text.text.isNotEmpty)
+                _BoxButton(
+                  icon: LucideIcons.x,
+                  tooltip: l10n.searchClear,
+                  iconSize: hero ? 16 : 14,
+                  size: hero ? 32 : 28,
+                  hoverFill: hero,
+                  onTap: () {
+                    _text.clear();
+                    _focus.requestFocus();
+                  },
+                ),
+              if (!hero)
+                Container(width: 1, height: 20, margin: const EdgeInsets.symmetric(horizontal: 2), color: c.lineStrong),
+              if (tight && (canVisual || engine != null || chips.isNotEmpty || (scoped && _useScope)))
+                ToolbarMenuButton(
+                  icon: LucideIcons.moreHorizontal,
+                  tooltip: l10n.browseMore,
+                  active: visual,
+                  entries: () => [
+                    if (canVisual)
+                      MamMenuItem(
+                        label: visual ? l10n.searchVisualOnTip : l10n.searchVisualTip,
+                        icon: LucideIcons.scanFace,
+                        checked: visual,
+                        onSelect: toggleVisual,
+                      ),
+                    if (engine != null)
+                      MamMenuItem(
+                        label: engine == MediaEngine.fingerprint
+                            ? l10n.searchFindByMediaFingerprintTip
+                            : l10n.searchFindByMediaVisualTip,
+                        icon: LucideIcons.paperclip,
+                        onSelect: () => unawaited(findByMedia(context, ref)),
+                      ),
+                    if (scoped && _useScope)
+                      MamMenuItem(
+                        label: l10n.searchScopeTip,
+                        icon: LucideIcons.folderSearch,
+                        onSelect: () => setState(() => _useScope = false),
+                      ),
+                    if (chips.isNotEmpty) ...[
+                      const MamMenuSeparator(),
+                      for (final chip in chips)
+                        MamMenuItem(
+                          label: '${chip.label} · ${chip.value}',
+                          icon: LucideIcons.x,
+                          title: l10n.searchRemoveFilterNamed(chip.label),
+                          onSelect: () => unawaited(ref.read(cloudSearchProvider.notifier).go(chip.remove(search))),
+                        ),
+                      MamMenuItem(
+                        label: l10n.searchClearFilters,
+                        onSelect: () => unawaited(ref.read(cloudSearchProvider.notifier).go(search.clearFilters())),
+                      ),
+                    ],
+                  ],
+                ),
+              if (!tight && canVisual)
+                iconButton(
+                  LucideIcons.scanFace,
+                  visual ? l10n.searchVisualOnTip : l10n.searchVisualTip,
+                  toggleVisual,
+                  on: visual,
+                ),
+              if (!tight && engine != null)
+                iconButton(
+                  LucideIcons.paperclip,
+                  engine == MediaEngine.fingerprint
+                      ? l10n.searchFindByMediaFingerprintTip
+                      : l10n.searchFindByMediaVisualTip,
+                  () => unawaited(findByMedia(context, ref)),
+                ),
+              if (!hero)
+                _FiltersButton(
+                  count: chips.length,
+                  docked: docked,
+                  tooltip: docked ? l10n.searchHideTheFilters : l10n.searchFiltersTooltip,
+                  onTap: () => showFilters(toggle: true),
+                ),
+              if (hero) ...[
+                const SizedBox(width: 8),
+                _HeroSubmit(onTap: _submit),
+              ] else if (!tight && desktop && !host)
+                Container(
+                  margin: const EdgeInsets.only(right: 4, left: 2),
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: c.lineStrong),
+                    borderRadius: BorderRadius.circular(MamRadius.control),
+                  ),
+                  child: Text('/', style: MamType.mono(size: 10, color: c.fgFaint)),
+                ),
+            ],
+          );
+        },
       ),
     );
 
@@ -774,7 +830,6 @@ class _BoxButtonState extends State<_BoxButton> {
   }
 }
 
-
 /// The Filters button at the end of the box: how many filters apply; pressed while the panel is
 /// docked (`omnibox-filters`).
 class _FiltersButton extends StatefulWidget {
@@ -827,7 +882,10 @@ class _FiltersButtonState extends State<_FiltersButton> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6),
                       decoration: BoxDecoration(color: c.accent, borderRadius: BorderRadius.circular(999)),
-                      child: Text('${widget.count}', style: MamType.mono(size: MamType.xs2, color: Colors.white)),
+                      child: Text(
+                        '${widget.count}',
+                        style: MamType.mono(size: MamType.xs2, color: Colors.white),
+                      ),
                     ),
                   ],
                 ],
@@ -966,7 +1024,10 @@ class _FilterPills extends StatelessWidget {
                         borderRadius: BorderRadius.circular(999),
                         border: Border.all(color: c.lineStrong),
                       ),
-                      child: Text('+${more.length}', style: MamType.mono(size: MamType.xs, color: c.fgMuted)),
+                      child: Text(
+                        '+${more.length}',
+                        style: MamType.mono(size: MamType.xs, color: c.fgMuted),
+                      ),
                     ),
                   ),
                 ),

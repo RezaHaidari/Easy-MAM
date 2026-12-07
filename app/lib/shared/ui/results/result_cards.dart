@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../shared/ui/strings.dart';
 
 import '../../../app/theme.dart';
+import '../../layout/compact_panel.dart';
 import '../lucide_glyph.dart';
 import '../lucide_icons.dart';
 import 'asset_card.dart' show MediaChip;
@@ -306,9 +307,19 @@ class _ResultCardState extends State<ResultCard> with _Hover {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          MediaChip(child: Icon(meta.icon, size: 12, color: meta.color(c))),
-                          if (a.flags.isNotEmpty) ...[const SizedBox(width: 4), ResultFlags(flags: a.flags)],
-                          const Spacer(),
+                          Expanded(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  MediaChip(child: Icon(meta.icon, size: 12, color: meta.color(c))),
+                                  if (a.flags.isNotEmpty) ...[const SizedBox(width: 4), ResultFlags(flags: a.flags)],
+                                ],
+                              ),
+                            ),
+                          ),
                           if (a.playable && a.durationSec > 0)
                             Tooltip(
                               message: smpte(a.durationSec, a.fps),
@@ -843,7 +854,7 @@ class _FolderCardViewState extends State<FolderCardView> with _Hover {
                           duration: MamMotion.of(context, MamMotion.fast),
                           child: LucideIcon(
                             LucideGlyph.folder,
-                            size: 64,
+                            size: CompactPanelHost.active(context) ? 36 : 64,
                             color: color,
                             strokeWidth: 1.4,
                             fillOpacity: 0.18,

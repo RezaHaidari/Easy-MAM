@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../shared/layout/breakpoints.dart';
+import '../../shared/layout/compact_panel.dart';
 import '../../app/l10n.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
@@ -645,12 +646,13 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
       // Large icons: two cards per row on phones, cards of about 300 pt on wider screens;
       // small icons: many more; a list: one row each.
       final compact = WindowSize.of(context).isCompact;
+      final panel = CompactPanelHost.active(context);
       final pad = context.gutter;
-      final files = FileGridMetrics(_layout, c.maxWidth - 2 * pad, compact: compact);
+      final files = FileGridMetrics(_layout, c.maxWidth - 2 * pad, compact: compact, panel: panel);
       // The photo wall and the filmstrip show folders as cards.
       final folderLayout = _layout == FileLayout.wall || _layout == FileLayout.filmstrip ? FileLayout.large : _layout;
       final folderGrid = folderLayout == FileLayout.large
-          ? FileGridMetrics(folderLayout, c.maxWidth - 2 * pad, compact: compact, largeInfo: 64)
+          ? FileGridMetrics(folderLayout, c.maxWidth - 2 * pad, compact: compact, panel: panel, largeInfo: 64)
           : files;
       final spacing = files.spacing;
       // The whole library by kind: the counts the state already has (no query per rebuild).
@@ -665,7 +667,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
       final pages = query == null ? null : _pagesFor(store, query, counts.layout, known);
       final count = pages?.count ?? 0;
       _shown = pages;
-      final wallHeight = compact ? 140.0 : 220.0;
+      final wallHeight = panel ? 76.0 : (compact ? 140.0 : 220.0);
       _columns = switch (_layout) {
         FileLayout.filmstrip => 1,
         FileLayout.wall => math.max(1, (c.maxWidth - 2 * pad) ~/ (wallHeight * 1.4)),

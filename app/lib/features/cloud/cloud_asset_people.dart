@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/foundation.dart';
+
+
 import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -22,6 +24,7 @@ import '../../shared/ui/ui.dart';
 import '../../shared/widgets/menu_entries.dart';
 import 'cloud_account.dart';
 import 'cloud_asset_vision.dart';
+import 'cloud_asset_tabs.dart';
 import 'cloud_capabilities.dart';
 
 /// Who is in a clip, on the asset page: the People side tab (the web's
@@ -567,9 +570,9 @@ class _AssetPeoplePanelState extends ConsumerState<AssetPeoplePanel> {
     final analysed = list.isNotEmpty || latest?.state == AssetJobState.completed;
 
     if (!analysed) {
-      return Column(
+      return ListView(
         key: const ValueKey('asset-people'),
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        padding: EdgeInsets.zero,
         children: [
           banner,
           if (!running && !_starting)
@@ -657,31 +660,32 @@ class _AssetPeoplePanelState extends ConsumerState<AssetPeoplePanel> {
             child: CustomScrollView(
               controller: _scroll,
               slivers: [
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-                    child: Row(
-                      children: [
-                        Icon(LucideIcons.users, size: 14, color: c.fgFaint),
-                        const SizedBox(width: Gap.sm),
-                        Text(
-                          l10n.assetPeopleCount(rows.length),
-                          style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
-                        ),
-                        if (someToName) ...[
+                if (AssetTabTools.visibleOf(context))
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                      child: Row(
+                        children: [
+                          Icon(LucideIcons.users, size: 14, color: c.fgFaint),
                           const SizedBox(width: Gap.sm),
-                          Flexible(
-                            child: Text(
-                              '· ${l10n.assetPeopleSomeToName}',
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: MamType.xs, color: c.warn),
-                            ),
+                          Text(
+                            l10n.assetPeopleCount(rows.length),
+                            style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
                           ),
+                          if (someToName) ...[
+                            const SizedBox(width: Gap.sm),
+                            Flexible(
+                              child: Text(
+                                '· ${l10n.assetPeopleSomeToName}',
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: MamType.xs, color: c.warn),
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
-                ),
                 SliverList.list(
                   children: [
                     for (final row in rows)

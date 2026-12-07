@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,6 +23,7 @@ import 'cloud_account.dart';
 import 'cloud_asset_vision.dart';
 import 'cloud_clipboard.dart' show refreshCloudFrom;
 import 'widgets/asset_grid.dart';
+import 'cloud_asset_tabs.dart';
 import 'widgets/mark_owner.dart';
 
 /// The asset page's "Text in picture" tab and the boxes it draws on the picture: the web's
@@ -428,7 +431,7 @@ class _AssetOcrPanelState extends ConsumerState<AssetOcrPanel> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         banner,
-        header,
+        if (AssetTabTools.visibleOf(context)) header,
         if (chosen != null) _focusCard(chosen),
         Expanded(
           child: AssetGrid<OcrSegment>(

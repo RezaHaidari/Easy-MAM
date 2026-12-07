@@ -2,12 +2,15 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+
+
 import 'package:flutter/services.dart';
 
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../platform/export_file.dart';
 import '../../../shared/ui/lucide_icons.dart';
+import '../cloud_asset_tabs.dart';
 import '../../../shared/widgets/menu_entries.dart';
 
 /// A column of [AssetGrid].
@@ -122,7 +125,7 @@ class _AssetGridState<T> extends State<AssetGrid<T>> {
   }
 
   List<T> get _shown {
-    final q = _filter.text.trim().toLowerCase();
+    final q = AssetTabTools.visibleOf(context) ? _filter.text.trim().toLowerCase() : '';
     if (q.isEmpty) return widget.rows;
     return [
       for (final r in widget.rows)
@@ -324,7 +327,7 @@ class _AssetGridState<T> extends State<AssetGrid<T>> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            toolbar,
+            if (AssetTabTools.visibleOf(context)) toolbar,
             Expanded(
               child: LayoutBuilder(
                 builder: (context, box) {

@@ -83,6 +83,7 @@ class MamPageGrid<T> extends StatefulWidget {
     this.empty,
     this.toolbar = true,
     this.toolbarStart,
+    this.toolbarBuilder,
     this.footer,
     this.storageKey,
     this.exportName = 'table',
@@ -113,6 +114,7 @@ class MamPageGrid<T> extends StatefulWidget {
   /// The slim bar above the header: filter, row count, Columns and CSV.
   final bool toolbar;
   final Widget? toolbarStart;
+  final Widget Function(Widget filter, List<MamMenuEntry> Function() options)? toolbarBuilder;
   final Widget? footer;
 
   /// Remembers column visibility, order and widths under this key.
@@ -656,62 +658,65 @@ class _MamPageGridState<T> extends State<MamPageGrid<T>> {
     final total = cols.fold<double>(0, (n, col) => n + _width(col));
     final selectedCount = _sel.length;
 
-    final toolbar = Container(
-      height: usesDesktopSizes ? 32 : 44,
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      decoration: BoxDecoration(
-        color: c.surface1,
-        border: Border(bottom: BorderSide(color: c.line)),
-      ),
-      child: Row(
-        children: [
-          if (widget.toolbarStart != null) ...[widget.toolbarStart!, const SizedBox(width: 6)],
-          Flexible(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 112, maxWidth: 224),
-              child: MamInput(
-                controller: _filter,
-                focusNode: _filterFocus,
-                icon: LucideIcons.search,
-                placeholder: l10n.pgGridFilterRows,
-                semanticLabel: l10n.pgGridFilterRows,
-                clearable: true,
-                onChanged: (_) => setState(() {}),
-                onSubmitted: (_) => _focus.requestFocus(),
-              ),
-            ),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            [
-              _filter.text.isNotEmpty
-                  ? l10n.pgGridRowsOf(rows.length, widget.data.length)
-                  : l10n.pgGridRowCount(rows.length),
-              if (selectedCount > 0) l10n.pgGridSelected(selectedCount),
-            ].join(' · '),
-            style: MamType.mono(size: MamType.xs, color: c.fgFaint),
-          ),
-          const Spacer(),
-          Builder(
-            builder: (anchor) => _ToolbarLink(
-              icon: LucideIcons.columns,
-              label: l10n.pgGridColumns,
-              tooltip: l10n.pgGridColumnsTip,
-              onTap: () {
-                final box = anchor.findRenderObject()! as RenderBox;
-                unawaited(_arrange(context, box.localToGlobal(Offset(0, box.size.height))));
-              },
-            ),
-          ),
-          _ToolbarLink(
-            icon: LucideIcons.download,
-            label: l10n.pgGridCsv,
-            tooltip: l10n.pgGridCsvTip,
-            onTap: rows.isEmpty ? null : () => unawaited(_exportCsv()),
-          ),
-        ],
-      ),
+    final filterInput = MamInput(
+      controller: _filter,
+      focusNode: _filterFocus,
+      icon: LucideIcons.search,
+      placeholder: l10n.pgGridFilterRows,
+      semanticLabel: l10n.pgGridFilterRows,
+      clearable: true,
+      onChanged: (_) => setState(() {}),
+      onSubmitted: (_) => _focus.requestFocus(),
     );
+    final toolbar =
+        widget.toolbarBuilder?.call(filterInput, () => _tableMenu(context)) ??
+        Container(
+          height: usesDesktopSizes ? 32 : 44,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          decoration: BoxDecoration(
+            color: c.surface1,
+            border: Border(bottom: BorderSide(color: c.line)),
+          ),
+          child: Row(
+            children: [
+              if (widget.toolbarStart != null) ...[widget.toolbarStart!, const SizedBox(width: 6)],
+              Flexible(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 112, maxWidth: 224),
+                  child: filterInput,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                [
+                  _filter.text.isNotEmpty
+                      ? l10n.pgGridRowsOf(rows.length, widget.data.length)
+                      : l10n.pgGridRowCount(rows.length),
+                  if (selectedCount > 0) l10n.pgGridSelected(selectedCount),
+                ].join(' · '),
+                style: MamType.mono(size: MamType.xs, color: c.fgFaint),
+              ),
+              const Spacer(),
+              Builder(
+                builder: (anchor) => _ToolbarLink(
+                  icon: LucideIcons.columns,
+                  label: l10n.pgGridColumns,
+                  tooltip: l10n.pgGridColumnsTip,
+                  onTap: () {
+                    final box = anchor.findRenderObject()! as RenderBox;
+                    unawaited(_arrange(context, box.localToGlobal(Offset(0, box.size.height))));
+                  },
+                ),
+              ),
+              _ToolbarLink(
+                icon: LucideIcons.download,
+                label: l10n.pgGridCsv,
+                tooltip: l10n.pgGridCsvTip,
+                onTap: rows.isEmpty ? null : () => unawaited(_exportCsv()),
+              ),
+            ],
+          ),
+        );
 
     final body = LayoutBuilder(
       builder: (context, box) {

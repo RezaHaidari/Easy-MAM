@@ -276,19 +276,22 @@ class MamPager extends StatelessWidget {
       children: [
         button(LucideIcons.chevronsLeft, l10n.pgFirstPage, offset > 0, 0),
         button(LucideIcons.chevronLeft, l10n.pgPrevPage, offset > 0, (offset - limit).clamp(0, 1 << 31)),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: l10n.pgPageRange(from, to, total)),
-                TextSpan(
-                  text: ' ${l10n.pgPageOf(page, pages)}',
-                  style: TextStyle(color: c.fgFaint),
-                ),
-              ],
+        Flexible(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: l10n.pgPageRange(from, to, total)),
+                  TextSpan(
+                    text: ' ${l10n.pgPageOf(page, pages)}',
+                    style: TextStyle(color: c.fgFaint),
+                  ),
+                ],
+              ),
+              style: MamType.mono(size: MamType.sm, color: c.fgMuted),
+              textAlign: TextAlign.center,
             ),
-            style: MamType.mono(size: MamType.sm, color: c.fgMuted),
           ),
         ),
         button(LucideIcons.chevronRight, l10n.pgNextPage, offset + limit < total, offset + limit),
