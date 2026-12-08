@@ -9,6 +9,7 @@ import 'package:easy_mam/features/account/plan.dart';
 import 'package:easy_mam/features/cloud/cloud_account.dart';
 import 'package:easy_mam/features/cloud/cloud_sign_in.dart';
 import 'package:easy_mam/features/cloud/widgets/cloud_publish.dart' show socialPublishingProvider;
+import 'package:easy_mam/features/legal/legal_page.dart';
 import 'package:easy_mam/features/manage/manage_page.dart';
 import 'package:easy_mam/features/settings/settings_controller.dart';
 import 'package:easy_mam/features/settings/settings_page.dart';
@@ -254,6 +255,61 @@ void main() {
       await tester.tap(find.descendant(of: find.byType(ManagePage), matching: find.text('AI & API')));
       await wait(tester, () => find.text('1. Your token').evaluate().isNotEmpty);
       expect(GoRouter.of(tester.element(find.byType(ManagePage))).state.uri.toString(), '/manage?section=ai');
+      await settle(tester);
+    },
+  );
+
+  testWidgets(
+    'Legal policies open from sign-in, Settings About and Help, and Back returns there',
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.runAsync(() async => cloud = await FakeCloud.start());
+      addTearDown(() => tester.runAsync(cloud.close));
+      final h = TestHarness(settings: AppSettings(cloudServer: cloud.url, localAi: false, localProcessing: false));
+      h.platform.onAuthenticate = (_) async => '${CloudSignIn.appCallback}?code=good-code';
+      await pumpApp(tester, h, location: '/library');
+      final c = containerOf(tester);
+      await wait(tester, () => c.read(cloudAccountProvider).phase == CloudPhase.signedOut);
+      GoRouter router() => GoRouter.of(tester.element(find.byType(Scaffold).first));
+
+      // Signed out: the three policies under Sign in.
+      expect(find.text('Terms of Service'), findsOneWidget);
+      expect(find.text('Refund Policy'), findsOneWidget);
+      await tester.tap(find.text('Privacy Policy'));
+      await frames(tester);
+      expect(find.byType(LegalPage), findsOneWidget);
+      expect(router().state.uri.toString(), '/legal?section=privacy-policy');
+      expect(find.text('Last updated: December 2, 2026'), findsNWidgets(3));
+      expect(find.textContaining('EMS BROADCAST TECHNOLOGY LLC', findRichText: true), findsWidgets);
+      await tester.tap(find.text('Back'));
+      await frames(tester);
+      expect(router().state.uri.path, '/login');
+
+      // Signed in: Settings → About has the version, deployment and the policies.
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+      await wait(tester, () => c.read(cloudAccountProvider).signedIn);
+      router().go('/settings/about');
+      await wait(tester, () => inSettings(find.text('Legal policies')).evaluate().isNotEmpty);
+      expect(inSettings(find.text('Easy MAM Cloud')), findsOneWidget);
+      await tester.tap(inSettings(find.text('Refund Policy')));
+      await frames(tester);
+      expect(router().state.uri.toString(), '/legal?from=about&section=refund-policy');
+      await tester.tap(find.text('Back'));
+      await frames(tester);
+      expect(router().state.uri.path, '/settings/about');
+
+      // Help: "About Easy MAM", and Back from the policies returns to Help.
+      router().go('/help');
+      await wait(tester, () => find.text('About Easy MAM').evaluate().isNotEmpty);
+      await tester.tap(find.text('Terms of Service'));
+      await frames(tester);
+      expect(router().state.uri.toString(), '/legal?from=help&section=terms-of-service');
+      await tester.tap(find.text('Back'));
+      await frames(tester);
+      expect(router().state.uri.path, '/help');
       await settle(tester);
     },
   );

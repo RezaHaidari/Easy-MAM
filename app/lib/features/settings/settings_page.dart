@@ -15,6 +15,8 @@ import '../../core/formatters.dart';
 import '../../shared/widgets/section_card.dart';
 import '../cloud/cloud_account.dart';
 import '../cloud/cloud_capabilities.dart';
+import '../legal/legal_page.dart';
+import '../../shared/layout/status_strip.dart' show appVersion;
 import 'settings_controller.dart';
 import 'widgets/memory_usage.dart';
 import 'widgets/proxy_settings.dart';
@@ -427,6 +429,17 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             title: l10n.appTitle,
             description: l10n.aboutDescription,
             control: Text(version['emai']?.toString() ?? '—'),
+          ),
+          SettingRow(title: l10n.pgHelpAppVersion, control: const Text(appVersion)),
+          SettingRow(title: l10n.pgHelpDeployment, control: const Text('Easy MAM Cloud')),
+          SettingRow(
+            title: l10n.pgHelpApi,
+            control: Text(ref.watch(cloudClientProvider.select((client) => client.server))),
+          ),
+          SettingRow(
+            title: l10n.setLegalPolicies,
+            keywords: [for (final p in Policy.values) p.title],
+            control: const PolicyLinks(from: PolicySource.about),
           ),
           if (dev) ...[
             SettingRow(

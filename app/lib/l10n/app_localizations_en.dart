@@ -8897,7 +8897,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pgSecAdvancedDesc => 'Options for developers.';
 
   @override
-  String get pgSecAboutDesc => 'Version and platform.';
+  String get pgSecAboutDesc => 'Easy MAM version, deployment and legal policies.';
 
   @override
   String get pgManageProject => 'Manage project';
@@ -12858,7 +12858,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pgSortBy => 'Sort by';
 
   @override
-  String get pgHelpAbout => 'About';
+  String get pgHelpAbout => 'About Easy MAM';
 
   @override
   String get pgHelpAppVersion => 'App version';
@@ -13613,6 +13613,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setMobileData => 'Mobile data';
+
+  @override
+  String get setLegalPolicies => 'Legal policies';
 
   @override
   String get cshA4Landscape => 'A4 landscape';

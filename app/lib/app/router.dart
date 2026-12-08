@@ -18,6 +18,7 @@ import '../features/cloud/saved_page.dart';
 import '../features/ask/ask_page.dart';
 import '../features/contact_sheet/contact_sheet_page.dart';
 import '../features/help/help_page.dart';
+import '../features/legal/legal_page.dart';
 import '../features/people/people_page.dart';
 import '../features/timeline/timeline_page.dart';
 import '../features/image_viewer/image_page.dart';
@@ -49,8 +50,9 @@ String? _signInFirst(BuildContext context, GoRouterState state) {
   final container = ProviderScope.containerOf(context);
   if (!container.read(signInRequiredProvider)) return null;
   final at = state.uri.path;
-  // The shared page opens without a session (a link for chosen people asks for one itself).
-  if (at == '/setup' || at == '/share') return null;
+  // The shared page opens without a session (a link for chosen people asks for one itself),
+  // and so do the legal policies.
+  if (at == '/setup' || at == '/share' || at == '/legal') return null;
   final signedIn = container.read(cloudAccountProvider).signedIn;
   if (!signedIn && at != '/login') return '/login';
   if (signedIn && at == '/login') return '/ask';
@@ -75,6 +77,16 @@ GoRouter buildRouter({String initialLocation = '/', Listenable? refresh}) => GoR
     GoRoute(
       path: '/share',
       pageBuilder: (context, state) => const NoTransitionPage(child: PublicSharePage()),
+    ),
+    // The legal policies: public, without the app frame (the web's `/legal/`).
+    GoRoute(
+      path: '/legal',
+      pageBuilder: (context, state) => NoTransitionPage(
+        child: LegalPage(
+          policy: Policy.byId(state.uri.queryParameters['section']),
+          from: PolicySource.values.asNameMap()[state.uri.queryParameters['from']] ?? PolicySource.login,
+        ),
+      ),
     ),
     // Permanent redirects from the app's earlier addresses to the web's.
     GoRoute(path: '/cloud', redirect: (_, state) => _to(state, '/library')),

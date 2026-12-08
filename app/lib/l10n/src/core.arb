@@ -5230,7 +5230,7 @@
   "pgSecAnalysisDesc": "How videos are described and searched on this device.",
   "pgSecStorageDesc": "Space the app uses on this device.",
   "pgSecAdvancedDesc": "Options for developers.",
-  "pgSecAboutDesc": "Version and platform.",
+  "pgSecAboutDesc": "Easy MAM version, deployment and legal policies.",
   "pgManageProject": "Manage project",
   "pgAppearance": "Appearance",
   "pgTheme": "Theme",

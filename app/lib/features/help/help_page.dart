@@ -14,6 +14,7 @@ import '../../shared/layout/command_palette.dart' show showKeyboardShortcuts;
 import '../../shared/layout/status_strip.dart' show appVersion;
 import '../../shared/ui/ui.dart';
 import '../cloud/cloud_account.dart';
+import '../legal/legal_page.dart';
 
 /// The web's rem in the Modern skin (its `rem`-based spacing is drawn at 12.5 px).
 const _rem = 12.5;
@@ -98,6 +99,11 @@ class _HelpPageState extends ConsumerState<HelpPage> {
             (l10n.pgHelpDeployment, const Text('Easy MAM Cloud')),
             (l10n.pgHelpApi, Text(server, style: MamType.mono(size: MamType.sm, color: c.fg))),
           ],
+        ),
+        Container(
+          padding: const EdgeInsets.only(top: 12),
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+          child: const PolicyLinks(from: PolicySource.help),
         ),
       ],
     );

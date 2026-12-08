@@ -9,6 +9,7 @@ import '../../../data/cloud/cloud_client.dart';
 import '../../../data/cloud/cloud_models.dart';
 import '../../../shared/layout/breakpoints.dart';
 import '../../../shared/widgets/notice_banner.dart';
+import '../../legal/legal_page.dart';
 import '../../settings/settings_controller.dart';
 import '../cloud_account.dart';
 
@@ -138,6 +139,12 @@ class _Welcome extends ConsumerWidget {
           style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(40)),
           onPressed: busy ? null : () => unawaited(account.signIn(register: true)),
           child: Text(l10n.cloudCreateAccount),
+        ),
+        const SizedBox(height: Gap.xl),
+        Container(
+          padding: const EdgeInsets.only(top: 16),
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+          child: PolicyLinks(center: true, fontSize: MamType.xs),
         ),
       ],
     );

@@ -15754,7 +15754,7 @@ abstract class AppLocalizations {
   /// No description provided for @pgSecAboutDesc.
   ///
   /// In en, this message translates to:
-  /// **'Version and platform.'**
+  /// **'Easy MAM version, deployment and legal policies.'**
   String get pgSecAboutDesc;
 
   /// No description provided for @pgManageProject.
@@ -22726,7 +22726,7 @@ abstract class AppLocalizations {
   /// No description provided for @pgHelpAbout.
   ///
   /// In en, this message translates to:
-  /// **'About'**
+  /// **'About Easy MAM'**
   String get pgHelpAbout;
 
   /// No description provided for @pgHelpAppVersion.
@@ -24114,6 +24114,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mobile data'**
   String get setMobileData;
+
+  /// No description provided for @setLegalPolicies.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal policies'**
+  String get setLegalPolicies;
 
   /// No description provided for @cshA4Landscape.
   ///

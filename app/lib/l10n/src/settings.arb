@@ -250,5 +250,6 @@
   "mgWaiting": "Waiting",
   "mgCanceled": "Canceled",
   "mgFilesDone": "Files done",
-  "setMobileData": "Mobile data"
+  "setMobileData": "Mobile data",
+  "setLegalPolicies": "Legal policies"
 }
