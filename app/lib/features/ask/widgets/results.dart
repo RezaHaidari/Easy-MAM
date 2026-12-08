@@ -283,7 +283,7 @@ class AskTile extends StatelessWidget {
       const MamMenuSeparator(),
       ...menu(a),
     ];
-    return MamContextMenu(
+    final tile = MamContextMenu(
       items: items,
       child: Hover(
         cursor: SystemMouseCursors.basic,
@@ -424,6 +424,7 @@ class AskTile extends StatelessWidget {
         ),
       ),
     );
+    return _TileFocus(onActivate: onSelect, child: tile);
   }
 
   static String? _firstFace(CloudAsset a) {
@@ -466,25 +467,128 @@ class _Badge extends StatelessWidget {
   );
 }
 
+/// A result tile the keyboard can reach: a ring while it has the focus, and Space or Enter
+/// shows it up close ([onActivate]).
+class _TileFocus extends StatefulWidget {
+  const _TileFocus({required this.onActivate, required this.child});
+  final VoidCallback onActivate;
+  final Widget child;
+
+  @override
+  State<_TileFocus> createState() => _TileFocusState();
+}
+
+class _TileFocusState extends State<_TileFocus> {
+  var _focused = false;
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    onFocusChange: (f) => setState(() => _focused = f),
+    onKeyEvent: (_, e) {
+      if (e is! KeyDownEvent) return KeyEventResult.ignored;
+      if (e.logicalKey != LogicalKeyboardKey.enter && e.logicalKey != LogicalKeyboardKey.space) {
+        return KeyEventResult.ignored;
+      }
+      widget.onActivate();
+      return KeyEventResult.handled;
+    },
+    child: DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        border: _focused && FocusManager.instance.highlightMode == FocusHighlightMode.traditional
+            ? Border.all(color: context.mam.accent, width: 2)
+            : null,
+      ),
+      child: widget.child,
+    ),
+  );
+}
+
 /// A grid of equal columns at least [min] wide (`grid-template-columns: repeat(auto-fill, minmax(min, 1fr))`).
-class AutoGrid extends StatelessWidget {
-  const AutoGrid({super.key, required this.min, required this.gapX, required this.gapY, required this.children});
+/// With [walk], the arrow keys move the focus between its items (the web's `moveFocus`): left
+/// and right one step, up and down one row.
+class AutoGrid extends StatefulWidget {
+  const AutoGrid({
+    super.key,
+    required this.min,
+    required this.gapX,
+    required this.gapY,
+    required this.children,
+    this.walk = false,
+  });
 
   final double min;
   final double gapX;
   final double gapY;
   final List<Widget> children;
+  final bool walk;
+
+  @override
+  State<AutoGrid> createState() => _AutoGridState();
+}
+
+class _AutoGridState extends State<AutoGrid> {
+  /// One per item: holds the focus of whatever in it takes it.
+  final _slots = <FocusNode>[];
+  var _columns = 1;
+
+  @override
+  void dispose() {
+    for (final n in _slots) {
+      n.dispose();
+    }
+    super.dispose();
+  }
+
+  KeyEventResult _onKey(FocusNode _, KeyEvent e) {
+    if (e is! KeyDownEvent && e is! KeyRepeatEvent) return KeyEventResult.ignored;
+    final keys = HardwareKeyboard.instance;
+    if (keys.isAltPressed || keys.isMetaPressed || keys.isControlPressed) return KeyEventResult.ignored;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final delta = switch (e.logicalKey) {
+      LogicalKeyboardKey.arrowLeft => rtl ? 1 : -1,
+      LogicalKeyboardKey.arrowRight => rtl ? -1 : 1,
+      LogicalKeyboardKey.arrowUp => -_columns,
+      LogicalKeyboardKey.arrowDown => _columns,
+      _ => null,
+    };
+    if (delta == null) return KeyEventResult.ignored;
+    final i = _slots.indexWhere((n) => n.hasFocus);
+    if (i < 0 || i + delta < 0 || i + delta >= _slots.length) return KeyEventResult.ignored;
+    final next = _slots[i + delta].descendants.where((n) => n.canRequestFocus).firstOrNull;
+    if (next == null) return KeyEventResult.ignored;
+    next.requestFocus();
+    if (next.context case final at?) {
+      unawaited(Scrollable.ensureVisible(at, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd));
+    }
+    return KeyEventResult.handled;
+  }
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      final columns = ((box.maxWidth + gapX) / (min + gapX)).floor().clamp(1, 1000);
+      final gapX = widget.gapX;
+      final columns = ((box.maxWidth + gapX) / (widget.min + gapX)).floor().clamp(1, 1000);
       final width = (box.maxWidth - gapX * (columns - 1)) / columns;
-      return Wrap(
+      _columns = columns;
+      if (widget.walk) {
+        while (_slots.length < widget.children.length) {
+          _slots.add(FocusNode(canRequestFocus: false, skipTraversal: true));
+        }
+        while (_slots.length > widget.children.length) {
+          _slots.removeLast().dispose();
+        }
+      }
+      final grid = Wrap(
         spacing: gapX,
-        runSpacing: gapY,
-        children: [for (final w in children) SizedBox(width: width, child: w)],
+        runSpacing: widget.gapY,
+        children: [
+          for (final (i, w) in widget.children.indexed)
+            SizedBox(width: width, child: widget.walk ? Focus(focusNode: _slots[i], child: w) : w),
+        ],
       );
+      return widget.walk ? Focus(canRequestFocus: false, skipTraversal: true, onKeyEvent: _onKey, child: grid) : grid;
     },
   );
 }
@@ -496,7 +600,7 @@ class AskGrid extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => AutoGrid(min: 150, gapX: tw(12), gapY: tw(16), children: children);
+  Widget build(BuildContext context) => AutoGrid(min: 150, gapX: tw(12), gapY: tw(16), walk: true, children: children);
 }
 
 /// The loading grid: twelve grey tiles.
@@ -573,6 +677,7 @@ class AskStrip extends ConsumerWidget {
           min: 112,
           gapX: tw(10),
           gapY: tw(12),
+          walk: true,
           children: [
             for (final h in hits.take(shown))
               AskTile(

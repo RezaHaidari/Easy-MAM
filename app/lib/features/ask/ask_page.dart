@@ -219,6 +219,8 @@ class _AskPageState extends ConsumerState<AskPage> {
     return true;
   }
 
+  var _historyWarned = false;
+
   Future<void> _send(String prompt, {XFile? attached, bool exact = false, bool spoken = false}) async {
     final text = prompt.trim();
     if (text.isEmpty && attached == null) return;
@@ -454,6 +456,12 @@ class _AskPageState extends ConsumerState<AskPage> {
     final selection = session.open;
     final editing = ref.watch(editPreviewProvider);
     // Opening a result up close replaces a picture preview.
+    // Once per page: the search history could not be kept on this device.
+    ref.listen(askHistoryUnsavedProvider, (before, now) {
+      if (_historyWarned) return;
+      _historyWarned = true;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.askHistoryNotSaved)));
+    });
     ref.listen(findSessionProvider.select((s) => s.open), (before, open) {
       if (open != null && before == null) ref.read(editPreviewProvider.notifier).close();
     });
@@ -502,7 +510,7 @@ class _AskPageState extends ConsumerState<AskPage> {
               mode: mode,
               followUp: false,
               people: composerPeople,
-              onSend: (text, {spoken = false}) => unawaited(_send(text, spoken: spoken)),
+              onSend: (text, {spoken = false}) => _send(text, spoken: spoken),
               onFile: (f) => unawaited(_searchWith(f)),
             ),
           )
@@ -613,7 +621,7 @@ class _AskPageState extends ConsumerState<AskPage> {
             working: mode == FindMode.work ? working.hits.length : 0,
             followUp: true,
             people: composerPeople,
-            onSend: (text, {spoken = false}) => unawaited(_send(text, spoken: spoken)),
+            onSend: (text, {spoken = false}) => _send(text, spoken: spoken),
             onFile: (f) => unawaited(_searchWith(f)),
           ),
         ],

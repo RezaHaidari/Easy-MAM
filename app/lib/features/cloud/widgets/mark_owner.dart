@@ -81,6 +81,12 @@ Loaded<List<CloudMark>> watchMarks(WidgetRef ref, MarkOwner owner) => switch (ow
   LocalMarkOwner(:final itemId) => Loaded(value: ref.watch(localMarksProvider(itemId)), loading: false),
 };
 
+/// [owner]'s marks as they are now (outside a build).
+List<CloudMark> readMarks(WidgetRef ref, MarkOwner owner) => switch (owner) {
+  CloudMarkOwner(:final assetId) => ref.read(cloudAssetDetailsProvider(assetId)).marks.value ?? const [],
+  LocalMarkOwner(:final itemId) => ref.read(localMarksProvider(itemId)),
+};
+
 /// Whether a change to [owner]'s marks is being saved.
 bool watchMarksBusy(WidgetRef ref, MarkOwner owner) => switch (owner) {
   CloudMarkOwner(:final assetId) => ref.watch(cloudAssetDetailsProvider(assetId).select((d) => d.busy)),

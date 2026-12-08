@@ -30,6 +30,16 @@ extension AskTopicsLookup on AskTopicsState {
 
 final askTopicsProvider = NotifierProvider<AskTopicsStore, AskTopicsState>(AskTopicsStore.new);
 
+/// Counts the times the topics could not be written to this device (the Find page warns).
+final askHistoryUnsavedProvider = NotifierProvider<AskHistoryUnsaved, int>(AskHistoryUnsaved.new);
+
+class AskHistoryUnsaved extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void failed() => state++;
+}
+
 class AskTopicsStore extends Notifier<AskTopicsState> {
   static const key = 'mam.ask.topics';
   static const maxTopics = 60;
@@ -48,7 +58,12 @@ class AskTopicsStore extends Notifier<AskTopicsState> {
 
   void _set(AskTopicsState next) {
     state = next;
-    _store(ref)?.writePref(key, next.toJson());
+    try {
+      _store(ref)?.writePref(key, next.toJson());
+    } on Object {
+      // The topic is up to date here all the same; it is only not kept for the next start.
+      ref.read(askHistoryUnsavedProvider.notifier).failed();
+    }
   }
 
   static final _random = math.Random();

@@ -45,7 +45,8 @@ abstract class ResultActions<T> {
   List<MamMenuEntry> downloadEntries(List<T> items);
   Future<void> move(List<T> items);
   Future<void> copyTo(List<T> items);
-  void toggleFavorite(List<T> items);
+  /// Done once the bookmarks are saved (or could not be).
+  Future<void> toggleFavorite(List<T> items);
   Future<void> remove(List<T> items);
   void cut(List<T> items);
   void copyToClipboard(List<T> items);

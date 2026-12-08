@@ -60,7 +60,8 @@ class AskComposer extends ConsumerStatefulWidget {
     this.above,
   });
 
-  final void Function(String prompt, {bool spoken}) onSend;
+  /// Done once the request is taken (the composer is locked and shows it sending until then).
+  final Future<void> Function(String prompt, {bool spoken}) onSend;
   final bool followUp;
   final ValueChanged<XFile> onFile;
   final List<AskPerson> people;
@@ -102,8 +103,8 @@ class _AskComposerState extends ConsumerState<AskComposer> {
       onText: (said) => _setText(_join(said)),
       onDone: (said) {
         final message = _join(said);
-        _setText('');
-        widget.onSend(message, spoken: true);
+        _setText(message);
+        unawaited(_sendMessage(message, spoken: true));
       },
       onCancel: () => _setText(_before),
     )..addListener(_onVoice);
@@ -164,18 +165,37 @@ class _AskComposerState extends ConsumerState<AskComposer> {
   int get _caret =>
       _text.selection.isValid ? _text.selection.baseOffset.clamp(0, _text.text.length) : _text.text.length;
 
-  bool get _canSend => !_voice.listening && _text.text.trim().isNotEmpty;
+  bool get _canSend => !_sending && !_voice.listening && _text.text.trim().isNotEmpty;
+
+  /// A request on its way: the text stays (and the box is locked) until it is taken.
+  var _sending = false;
+
+  Future<void> _sendMessage(String message, {bool spoken = false}) async {
+    if (_sending || message.trim().isEmpty) return;
+    setState(() => _sending = true);
+    try {
+      await widget.onSend(message, spoken: spoken);
+      if (mounted && _text.text == message) _setText('');
+    } on Object catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(content: Text('${context.l10n.askSendFailed} $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
 
   void _submit() {
     if (!_canSend) return;
-    final text = _text.text;
-    _setText('');
+    unawaited(_sendMessage(_text.text));
     _voice.clearError();
-    widget.onSend(text);
     _focus.requestFocus();
   }
 
   Future<void> _dictate() async {
+    if (_sending) return;
     final ai = ref.read(localAiProvider);
     final status = await ai.availability(LocalAiCapability.transcribe);
     if (!mounted) return;
@@ -446,7 +466,7 @@ class _AskComposerState extends ConsumerState<AskComposer> {
     final field = TextField(
       controller: _text,
       focusNode: _focus,
-      readOnly: listening,
+      readOnly: listening || _sending,
       minLines: 1,
       maxLines: null,
       keyboardType: TextInputType.multiline,
@@ -581,17 +601,32 @@ class _AskComposerState extends ConsumerState<AskComposer> {
                     LocalAiAvailability.unavailable => l10n.askVoiceUnavailable,
                     _ => l10n.askVoiceNeedsModel,
                   },
-                  onTap: voiceStatus == LocalAiAvailability.unavailable ? null : () => unawaited(_dictate()),
+                  onTap: voiceStatus == LocalAiAvailability.unavailable || _sending ? null : () => unawaited(_dictate()),
                 ),
                 // Send appears once there is something to send.
                 if (text.trim().isNotEmpty) ...[
                   SizedBox(width: tw(4)),
-                  round(
-                    LucideIcons.arrowUp,
-                    label: l10n.askSend,
-                    variant: AskVariant.primary,
-                    onTap: _canSend ? _submit : null,
-                  ),
+                  if (_sending)
+                    AskButton(
+                      iconWidget: SizedBox.square(
+                        dimension: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: c.primaryFg),
+                      ),
+                      height: tw(36),
+                      width: tw(36),
+                      radius: 999,
+                      variant: AskVariant.primary,
+                      semanticLabel: l10n.askSending,
+                      tooltip: l10n.askSending,
+                      onPressed: null,
+                    )
+                  else
+                    round(
+                      LucideIcons.arrowUp,
+                      label: l10n.askSend,
+                      variant: AskVariant.primary,
+                      onTap: _canSend ? _submit : null,
+                    ),
                 ],
               ],
             ],

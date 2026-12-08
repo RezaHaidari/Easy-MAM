@@ -12,6 +12,7 @@ import 'package:easy_mam/features/cloud/cloud_media.dart';
 import 'package:easy_mam/shared/layout/compact_panel.dart';
 import 'package:easy_mam/shared/player/asset_timeline.dart';
 import 'package:easy_mam/shared/player/audio_meter.dart';
+import 'package:easy_mam/shared/player/logging.dart' show QuickMarkBar;
 import 'package:easy_mam/shared/player/mam_player.dart';
 import 'package:easy_mam/domain/entities/app_settings.dart';
 import 'package:easy_mam/features/cloud/cloud_account.dart';
@@ -181,12 +182,14 @@ void main() {
       await frames(tester);
       await tester.tap(find.byTooltip('Mark out (O): name and save the trim'));
       await frames(tester);
+      // Named in the quick bar over the picture (the asset page's logging); Enter saves.
       Future<void> save(String name) async {
-        final nameField = find.byWidgetPredicate((w) => w is TextField && w.decoration?.labelText == 'Name');
-        await tester.enterText(nameField, name);
-        await tester.tap(find.text('Save').last);
-        await wait(tester, () => nameField.evaluate().isEmpty);
-        expect(nameField, findsNothing);
+        final bar = find.byType(QuickMarkBar);
+        expect(bar, findsOneWidget);
+        await tester.enterText(find.descendant(of: bar, matching: find.byType(TextField)), name);
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await wait(tester, () => bar.evaluate().isEmpty);
+        expect(bar, findsNothing);
       }
 
       await save('Preview range');

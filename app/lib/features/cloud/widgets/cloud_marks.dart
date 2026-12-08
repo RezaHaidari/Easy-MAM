@@ -13,6 +13,7 @@ import '../../../shared/layout/breakpoints.dart';
 import '../cloud_asset_details.dart';
 import 'mark_owner.dart';
 import '../../workspace/playback_clock.dart';
+import '../../../shared/player/logging.dart';
 import '../../../shared/player/mam_player.dart';
 
 import '../../../core/formatters.dart' show timecode, parseTimecode;
@@ -81,7 +82,9 @@ Future<bool> newTrim(
 }
 
 /// Under the cloud player: the control bar (with In / Out, Make trim and Marker), then the
-/// timeline of markers and trims, which seeks where it is clicked.
+/// timeline of markers and trims, which seeks where it is clicked. Marking is the asset page's
+/// (the web's `useLogging`, shared by the preview panel and Find): I and O set the range, O, T
+/// or M open the quick bar over the picture to name it, and Enter saves.
 class MarkBar extends ConsumerStatefulWidget {
   const MarkBar({
     super.key,
@@ -108,32 +111,28 @@ class MarkBar extends ConsumerStatefulWidget {
 
 class _MarkBarState extends ConsumerState<MarkBar> with SingleTickerProviderStateMixin {
   late final PlaybackClock _clock = PlaybackClock(widget.player, vsync: this, duration: _duration);
-  double? _in;
-  double? _out;
+  late final AssetLogging _logging = AssetLogging(
+    canEdit: true,
+    save: (m) async => saveMarkOf(ref, widget.owner, m),
+    remove: (m) async => deleteMarkOf(ref, widget.owner, m),
+    marks: () => readMarks(ref, widget.owner),
+    say: (text) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    },
+    notify: (n) {
+      if (mounted) showLoggingNotice(context, n);
+    },
+    fps: () => _fps,
+  )..addListener(() => setState(() {}));
 
   double get _fps => widget.fps > 0 ? widget.fps : 25;
   double get _duration => widget.duration > 0 ? widget.duration : widget.player.duration.inMilliseconds / 1000;
-  double get _now => _snap(_clock.position.value, _fps, _duration);
 
   @override
   void dispose() {
+    _logging.dispose();
     _clock.dispose();
     super.dispose();
-  }
-
-  Future<void> _trim([double? out]) async {
-    final start = _in ?? 0;
-    final made = await newTrim(
-      context,
-      ref,
-      widget.owner,
-      start: start,
-      end: out ?? _out ?? _now,
-      fps: _fps,
-      duration: _duration,
-      player: widget.player,
-    );
-    if (made && mounted) setState(() => _in = _out = null);
   }
 
   @override
@@ -155,35 +154,14 @@ class _MarkBarState extends ConsumerState<MarkBar> with SingleTickerProviderStat
               fileName: widget.fileName,
               onRetry: widget.onRetry,
               marks: marks,
-              inPoint: _in,
-              outPoint: _out,
-              onMarkIn: busy
-                  ? null
-                  : (t) => setState(() {
-                      _in = t;
-                      _out = null;
-                    }),
-              onMarkOut: busy
-                  ? null
-                  : (t) {
-                      setState(() => _out = t);
-                      unawaited(_trim(t));
-                    },
-              onClearMarks: () => setState(() => _in = _out = null),
-              onAddTrim: busy ? null : (_) => unawaited(_trim()),
-              onAddMarker: busy
-                  ? null
-                  : (t) => unawaited(
-                      newMarker(
-                        context,
-                        ref,
-                        widget.owner,
-                        at: t,
-                        fps: _fps,
-                        duration: _duration,
-                        player: widget.player,
-                      ),
-                    ),
+              inPoint: _logging.inPoint,
+              outPoint: _logging.outPoint,
+              onMarkIn: _logging.markIn,
+              onMarkOut: (t) => _logging.markOut(context, t),
+              onClearMarks: _logging.clearMarks,
+              onAddTrim: (t) => _logging.addTrim(context, t),
+              onAddMarker: _logging.addMarker,
+              overlay: _logging.overlay(context, _fps),
             ),
           ),
           if (bounds.maxHeight >= 220 && marks.isNotEmpty)
@@ -196,24 +174,12 @@ class _MarkBarState extends ConsumerState<MarkBar> with SingleTickerProviderStat
                 position: position,
                 fps: _fps,
                 player: widget.player,
-                pendingIn: _in,
-                outPoint: _out,
+                pendingIn: _logging.inPoint,
+                outPoint: _logging.outPoint,
                 onSeek: _clock.seek,
-                onMarkIn: busy ? null : (t) => setState(() => _in = t),
-                onMarkOut: busy ? null : (t) => unawaited(_trim(t)),
-                onMarker: busy
-                    ? null
-                    : (t) => unawaited(
-                        newMarker(
-                          context,
-                          ref,
-                          widget.owner,
-                          at: t,
-                          fps: _fps,
-                          duration: _duration,
-                          player: widget.player,
-                        ),
-                      ),
+                onMarkIn: busy ? null : _logging.markIn,
+                onMarkOut: busy ? null : (t) => _logging.markOut(context, t),
+                onMarker: busy ? null : _logging.addMarker,
               ),
             ),
         ],

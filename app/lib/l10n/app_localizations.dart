@@ -18487,6 +18487,24 @@ abstract class AppLocalizations {
   /// **'Send'**
   String get askSend;
 
+  /// No description provided for @askSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending'**
+  String get askSending;
+
+  /// No description provided for @askHistoryNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Search history couldn’t be saved on this device.'**
+  String get askHistoryNotSaved;
+
+  /// No description provided for @askSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t send this request.'**
+  String get askSendFailed;
+
   /// No description provided for @askWhyItMatched.
   ///
   /// In en, this message translates to:

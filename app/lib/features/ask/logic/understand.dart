@@ -65,31 +65,35 @@ Future<Understood> understandRequest(String text, {required AskAi ai, List<AskPe
   final rules = Understood(looksTurkish(text) ? 'tr' : 'en');
   if (_turkishOnly.hasMatch(text)) return const Understood('tr');
   try {
-    if (!await ai.available()) return rules;
-    // Two words at least: a single word or a name says too little about a language.
-    if (text.trim().split(_ws).length < 2) return rules;
-    final names = [
-      for (final p in people)
-        if (p.name?.isNotEmpty ?? false) p.name!,
-    ];
-    // Names say nothing about the language of the sentence around them.
-    final plain = [
-      for (final p in splitProtected(text, names))
-        if (!p.keep) p.text,
-    ].join(' ');
-    final found = await ai.detectLanguage(plain);
-    if (found == null) return rules;
-    final lang = baseLanguage(found.lang);
-    // English or Turkish: the rules' own reading stands (they know Turkish phrasing well).
-    if (lang == 'en' || lang == 'tr') return rules.lang == 'tr' ? rules : Understood(lang);
-    final english = await translateProtected(splitProtected(text, names), (part) => ai.translate(part, lang, 'en'));
-    return english.isNotEmpty && english.toLowerCase() != text.toLowerCase()
-        ? Understood(lang, english)
-        : Understood(lang);
+    // Starting the on-device models can stall even once they report ready: a search never
+    // waits on them longer than this.
+    return await _readOnDevice(text, ai, people, rules).timeout(askModelTimeout, onTimeout: () => rules);
   } catch (_) {
     // Not ready: read the request as typed.
     return rules;
   }
+}
+
+Future<Understood> _readOnDevice(String text, AskAi ai, List<AskPerson> people, Understood rules) async {
+  if (!await ai.available()) return rules;
+  // Two words at least: a single word or a name says too little about a language.
+  if (text.trim().split(_ws).length < 2) return rules;
+  final names = [
+    for (final p in people)
+      if (p.name?.isNotEmpty ?? false) p.name!,
+  ];
+  // Names say nothing about the language of the sentence around them.
+  final plain = [
+    for (final p in splitProtected(text, names))
+      if (!p.keep) p.text,
+  ].join(' ');
+  final found = await ai.detectLanguage(plain);
+  if (found == null) return rules;
+  final lang = baseLanguage(found.lang);
+  // English or Turkish: the rules' own reading stands (they know Turkish phrasing well).
+  if (lang == 'en' || lang == 'tr') return rules.lang == 'tr' ? rules : Understood(lang);
+  final english = await translateProtected(splitProtected(text, names), (part) => ai.translate(part, lang, 'en'));
+  return english.isNotEmpty && english.toLowerCase() != text.toLowerCase() ? Understood(lang, english) : Understood(lang);
 }
 
 /// The system prompt of the second reading (as the web's).

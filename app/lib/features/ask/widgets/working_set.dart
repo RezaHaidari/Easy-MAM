@@ -372,7 +372,7 @@ class _WorkingSetBarState extends ConsumerState<WorkingSetBar> {
   Future<void> _bookmark(List<CloudAsset> assets, bool on) async {
     setState(() => _bookmarking = true);
     try {
-      CloudResultActions(context, ref).toggleFavorite(assets);
+      await CloudResultActions(context, ref).toggleFavorite(assets);
     } finally {
       if (mounted) setState(() => _bookmarking = false);
     }

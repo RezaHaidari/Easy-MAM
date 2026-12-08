@@ -10377,6 +10377,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get askSend => 'Send';
 
   @override
+  String get askSending => 'Sending';
+
+  @override
+  String get askHistoryNotSaved => 'Search history couldn’t be saved on this device.';
+
+  @override
+  String get askSendFailed => 'Couldn’t send this request.';
+
+  @override
   String get askWhyItMatched => 'Why it matched';
 
   @override

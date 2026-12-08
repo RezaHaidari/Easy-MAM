@@ -433,9 +433,9 @@ class CloudResultActions extends ResultActions<CloudAsset> {
   }
 
   @override
-  void toggleFavorite(List<CloudAsset> items) {
+  Future<void> toggleFavorite(List<CloudAsset> items) {
     final allOn = _allBookmarked(items);
-    unawaited(
+    return (
       ref.read(bookmarksProvider.notifier).setAssets(items, !allOn).then(
         (_) => _say(
           allOn
@@ -448,7 +448,7 @@ class CloudResultActions extends ResultActions<CloudAsset> {
             if (e is BookmarkError && items.length > 1) tr.browseNOfTotalWereNotChanged(e.failed, items.length),
           ].join(' '),
         ),
-      ),
+      )
     );
   }
 
