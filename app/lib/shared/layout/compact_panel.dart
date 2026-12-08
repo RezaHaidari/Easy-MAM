@@ -17,8 +17,8 @@ class CompactPanelHost extends StatefulWidget {
 
   static bool active(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_PanelMode>()?.active ?? false;
 
-  static bool compactToolbar(BuildContext context) =>
-      active(context) || (isDesktopPlatform && MediaQuery.sizeOf(context).width < 768);
+  /// The one-row toolbars (a folder menu and one "…" menu) of the tray, narrow windows and phones.
+  static bool compactToolbar(BuildContext context) => active(context) || MediaQuery.sizeOf(context).width < 768;
 
   @override
   State<CompactPanelHost> createState() => _CompactPanelHostState();

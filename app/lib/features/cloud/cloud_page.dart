@@ -401,7 +401,9 @@ class _Breadcrumbs extends ConsumerWidget {
                     onCommit: (name) => unawaited(actions.commitRename(current, name)),
                     onCancel: ref.read(folderEditProvider.notifier).stop,
                   )
-                : ToolbarMenuButton(
+                : Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: ToolbarMenuButton(
                     icon: LucideIcons.chevronDown,
                     label: current?.name ?? tr.libLibrary,
                     tooltip: [tr.libLibrary, ...?path?.map((b) => b.name)].join(' › '),
@@ -415,6 +417,7 @@ class _Breadcrumbs extends ConsumerWidget {
                           onSelect: () => onOpen(folder),
                         ),
                     ],
+                  ),
                   ),
           ),
           ToolbarMenuButton(
@@ -1136,25 +1139,55 @@ class _DriveOffNotice extends ConsumerWidget {
     final l10n = context.l10n;
     final c = context.mam;
     final mobile = ref.watch(platformServicesProvider).isMobile;
+    // Put away for good with ×: the same switch is in Settings.
+    if (ref.watch(workspaceProvider).flag('library.driveNotice', fallback: true) == false) {
+      return const SizedBox.shrink();
+    }
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-      decoration: BoxDecoration(color: c.surfaceSel, borderRadius: BorderRadius.circular(10)),
+      margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+      decoration: BoxDecoration(
+        color: c.surface2,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: c.line),
+      ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(LucideIcons.folderX, size: 16, color: c.fgMuted),
-          const SizedBox(width: 8),
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(LucideIcons.folderSymlink, size: 16, color: c.accent),
+          ),
+          const SizedBox(width: 10),
           Expanded(
-            child: Text(
-              mobile ? l10n.cloudDriveOffFiles : l10n.cloudDriveOffFinder,
-              style: TextStyle(fontSize: MamType.sm, color: c.fg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  mobile ? l10n.cloudDriveOffFilesTitle : l10n.cloudDriveOffFinderTitle,
+                  style: TextStyle(fontSize: MamType.sm, fontWeight: FontWeight.w600, color: c.fg),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  mobile ? l10n.cloudDriveOffFiles : l10n.cloudDriveOffFinder,
+                  style: TextStyle(fontSize: MamType.xs, color: c.fgMuted),
+                ),
+                const SizedBox(height: 6),
+                MamButton(
+                  label: mobile ? l10n.cloudDriveOpenFiles : l10n.cloudDriveTurnOn,
+                  variant: MamButtonVariant.standard,
+                  size: MamButtonSize.sm,
+                  onPressed: () => unawaited(ref.read(cloudDriveProvider.notifier).openSettings()),
+                ),
+              ],
             ),
           ),
-          MamButton(
-            label: l10n.cloudDriveTurnOn,
+          MamButton.icon(
+            icon: LucideIcons.x,
+            tooltip: l10n.close,
             variant: MamButtonVariant.ghost,
             size: MamButtonSize.sm,
-            onPressed: () => unawaited(ref.read(cloudDriveProvider.notifier).openSettings()),
+            onPressed: () => unawaited(ref.setPagePref('library.driveNotice', false)),
           ),
         ],
       ),

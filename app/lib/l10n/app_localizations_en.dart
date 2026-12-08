@@ -3424,10 +3424,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cloudDriveOffFinder =>
-      'Easy MAM is in Finder but turned off. Turn it on in System Settings → General → Login Items & Extensions → File Providers.';
+      'Turn it on in System Settings → General → Login Items & Extensions → File Providers.';
 
   @override
-  String get cloudDriveOffFiles => 'Easy MAM is turned off in the Files app. Turn it on under Locations (Edit).';
+  String get cloudDriveOffFiles => 'In Files, tap ⋯ › Edit and switch on Easy MAM.';
+
+  @override
+  String get cloudDriveOffFinderTitle => 'Show your library in Finder';
+
+  @override
+  String get cloudDriveOffFilesTitle => 'Show your library in the Files app';
+
+  @override
+  String get cloudDriveOpenFiles => 'Open Files';
 
   @override
   String get cloudDriveTurnOn => 'Turn on…';

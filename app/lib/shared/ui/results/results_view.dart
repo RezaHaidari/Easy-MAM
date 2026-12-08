@@ -1113,11 +1113,12 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
           ),
         if (widget.group == null)
           ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width < 380 ? 32 : 126),
+            // Phones: the sort is an icon; its menu says which one is on.
+            constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width < 600 ? 32 : 126),
             child: ToolbarMenuButton(
               icon: LucideIcons.arrowUpDown,
               tooltip: tr.libSortBy,
-              label: MediaQuery.sizeOf(context).width < 380 ? null : sort,
+              label: MediaQuery.sizeOf(context).width < 600 ? null : sort,
               entries: () => [
                 for (final s in ResultsSort.values)
                   MamMenuItem(
@@ -1130,8 +1131,9 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
               ],
             ),
           ),
+        // A grid, not sliders: sliders are the search filters.
         ToolbarMenuButton(
-          icon: LucideIcons.slidersHorizontal,
+          icon: LucideIcons.layoutGrid,
           tooltip: tr.libView,
           entries: () => _viewEntries(compact: true),
         ),

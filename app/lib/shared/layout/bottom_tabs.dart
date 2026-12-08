@@ -14,8 +14,9 @@ import 'nav_rail.dart' show RailBadge;
 import 'navigation.dart';
 
 /// The web's bottom tab bar on phones (`BottomTabs` in `components/shell/nav.tsx`), drawn as
-/// the iOS tab bar: 56 pt plus the home indicator on a translucent material, the first four
-/// places, and More with the rest (an action sheet).
+/// the iOS tab bar: 56 pt plus the home indicator on a translucent material, Find, Library,
+/// Browse and Manage (for owners and admins; else the next place), and More with the rest (an
+/// action sheet).
 class BottomTabs extends ConsumerWidget {
   const BottomTabs({super.key, required this.location, this.actions = const []});
 
@@ -28,8 +29,11 @@ class BottomTabs extends ConsumerWidget {
     final l10n = context.l10n;
     final all = watchDestinations(context, ref, location);
     final main = all.where((d) => d.section != NavSection.bottom).toList();
+    final manage = all.where((d) => d.route == '/manage').firstOrNull;
     final tabs = CompactPanelHost.active(context)
         ? main.where((d) => const {'/ask', '/library', '/uploads', '/activity'}.contains(d.route)).toList()
+        : manage != null
+        ? [...main.take(3), manage]
         : main.take(4).toList();
     final more = all.where((d) => !tabs.contains(d));
     final current = destinationOf(all, location);

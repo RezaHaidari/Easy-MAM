@@ -396,14 +396,22 @@ class _OmniboxState extends ConsumerState<Omnibox> {
                     _focus.requestFocus();
                   },
                 ),
-              if (!hero)
+              if (!hero && !tight)
                 Container(width: 1, height: 20, margin: const EdgeInsets.symmetric(horizontal: 2), color: c.lineStrong),
-              if (tight && (canVisual || engine != null || chips.isNotEmpty || (scoped && _useScope)))
+              // A narrow box has one button: Filters first, then the other ways to search.
+              if (tight)
                 ToolbarMenuButton(
-                  icon: LucideIcons.moreHorizontal,
-                  tooltip: l10n.browseMore,
-                  active: visual,
+                  icon: LucideIcons.slidersHorizontal,
+                  tooltip: l10n.searchFiltersTooltip,
+                  // Lit when filters narrow the search (visual search is its usual state).
+                  active: chips.isNotEmpty || docked,
                   entries: () => [
+                    MamMenuItem(
+                      label: chips.isEmpty ? l10n.searchFilters : '${l10n.searchFilters} (${chips.length})',
+                      icon: LucideIcons.slidersHorizontal,
+                      onSelect: () => showFilters(toggle: true),
+                    ),
+                    if (canVisual || engine != null || (scoped && _useScope)) const MamMenuSeparator(),
                     if (canVisual)
                       MamMenuItem(
                         label: visual ? l10n.searchVisualOnTip : l10n.searchVisualTip,
@@ -456,7 +464,7 @@ class _OmniboxState extends ConsumerState<Omnibox> {
                       : l10n.searchFindByMediaVisualTip,
                   () => unawaited(findByMedia(context, ref)),
                 ),
-              if (!hero)
+              if (!hero && !tight)
                 _FiltersButton(
                   count: chips.length,
                   docked: docked,

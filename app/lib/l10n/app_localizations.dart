@@ -6016,14 +6016,32 @@ abstract class AppLocalizations {
   /// No description provided for @cloudDriveOffFinder.
   ///
   /// In en, this message translates to:
-  /// **'Easy MAM is in Finder but turned off. Turn it on in System Settings → General → Login Items & Extensions → File Providers.'**
+  /// **'Turn it on in System Settings → General → Login Items & Extensions → File Providers.'**
   String get cloudDriveOffFinder;
 
   /// No description provided for @cloudDriveOffFiles.
   ///
   /// In en, this message translates to:
-  /// **'Easy MAM is turned off in the Files app. Turn it on under Locations (Edit).'**
+  /// **'In Files, tap ⋯ › Edit and switch on Easy MAM.'**
   String get cloudDriveOffFiles;
+
+  /// No description provided for @cloudDriveOffFinderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show your library in Finder'**
+  String get cloudDriveOffFinderTitle;
+
+  /// No description provided for @cloudDriveOffFilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show your library in the Files app'**
+  String get cloudDriveOffFilesTitle;
+
+  /// No description provided for @cloudDriveOpenFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Files'**
+  String get cloudDriveOpenFiles;
 
   /// No description provided for @cloudDriveTurnOn.
   ///
