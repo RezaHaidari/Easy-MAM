@@ -13562,6 +13562,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pgWindowButton => 'Window';
 
   @override
+  String get pgTimeRange => 'Time range';
+
+  @override
+  String get pgCustomRange => 'Time range';
+
+  @override
+  String get pgCustomRangeMenu => 'Custom range…';
+
+  @override
   String get pgWindowMenu => 'Processing window';
 
   @override

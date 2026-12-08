@@ -297,12 +297,16 @@ class _ProcessJobsViewState extends ConsumerState<ProcessJobsView> {
       ];
     }
 
+    final compact = opsCompact(context);
+    bool lacks(List<ProcessJob> l) => l.isEmpty || _busy;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         OpsToolbar(
+          row: true,
           filters: [
             MamSegmented<bool>(
+              dense: compact,
               segments: [
                 MamSegment(value: false, label: l10n.pgJobsInProgress),
                 MamSegment(value: true, label: l10n.pgJobsCompleted),
@@ -335,6 +339,70 @@ class _ProcessJobsViewState extends ConsumerState<ProcessJobsView> {
             ),
           ],
         ),
+        if (compact)
+          // Phones: the state as a menu, the search, and the actions in one menu.
+          OpsToolbar(
+            row: true,
+            filters: [
+              ToolbarMenuButton(
+                icon: LucideIcons.listFilter,
+                tooltip: l10n.pgColStatus,
+                label: '${_state == null ? l10n.pgAll : _stateLabel(_state!)} ${_state == null ? all.length : all.where((j) => j.state == _state).length}',
+                entries: () => [
+                  MamMenuItem(label: '${l10n.pgAll} (${all.length})', checked: _state == null, onSelect: () => setState(() => _state = null)),
+                  for (final s in states)
+                    MamMenuItem(
+                      label: '${_stateLabel(s)} (${all.where((j) => j.state == s).length})',
+                      checked: _state == s,
+                      onSelect: () => setState(() => _state = s),
+                    ),
+                ],
+              ),
+              Expanded(
+                child: MamFilterInput(
+                  width: double.infinity,
+                  placeholder: l10n.pgJobFilter,
+                  onChanged: (v) => setState(() => _text = v),
+                ),
+              ),
+            ],
+            trailing: [
+              ToolbarMenuButton(
+                icon: LucideIcons.moreHorizontal,
+                tooltip: selected.isEmpty ? l10n.pgSelectJobsFirst : l10n.pgJobsSelected(selected.length),
+                entries: () => [
+                  if (selected.isNotEmpty) MamMenuLabel(l10n.pgJobsSelected(selected.length)),
+                  if (!_finished) ...[
+                    MamMenuItem(
+                      label: l10n.pgJobPause,
+                      icon: LucideIcons.pause,
+                      disabled: lacks(selected),
+                      onSelect: () => unawaited(_toggle(selected, false)),
+                    ),
+                    MamMenuItem(
+                      label: l10n.pgJobResume,
+                      icon: LucideIcons.play,
+                      disabled: lacks(selected),
+                      onSelect: () => unawaited(_toggle(selected, true)),
+                    ),
+                    MamMenuItem(
+                      label: l10n.pgWindowButton,
+                      icon: LucideIcons.clock,
+                      disabled: selected.isEmpty,
+                      onSelect: () => unawaited(_schedule(selected)),
+                    ),
+                  ],
+                  MamMenuItem(
+                    label: l10n.pgJobRetry,
+                    icon: LucideIcons.rotateCcw,
+                    disabled: lacks(failedSelected),
+                    onSelect: () => unawaited(_retry(failedSelected, force: false)),
+                  ),
+                ],
+              ),
+            ],
+          )
+        else
         OpsToolbar(
           filters: [
             MamSegmented<JobState?>(
@@ -397,6 +465,8 @@ class _ProcessJobsViewState extends ConsumerState<ProcessJobsView> {
                   loading: _jobs == null,
                   columns: columns,
                   rowHeight: 30,
+                  // Phones: the search above filters the rows; no second filter row.
+                  toolbar: !compact,
                   rowId: (j) => '${j.id}',
                   selection: _sel,
                   onSelectionChanged: (ids) => setState(() => _sel = ids),

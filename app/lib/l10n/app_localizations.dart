@@ -23977,6 +23977,24 @@ abstract class AppLocalizations {
   /// **'Window'**
   String get pgWindowButton;
 
+  /// No description provided for @pgTimeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Time range'**
+  String get pgTimeRange;
+
+  /// No description provided for @pgCustomRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Time range'**
+  String get pgCustomRange;
+
+  /// No description provided for @pgCustomRangeMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom range…'**
+  String get pgCustomRangeMenu;
+
   /// No description provided for @pgWindowMenu.
   ///
   /// In en, this message translates to:

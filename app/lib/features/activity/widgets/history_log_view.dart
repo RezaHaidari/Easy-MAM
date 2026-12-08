@@ -199,9 +199,68 @@ class _HistoryLogViewState extends ConsumerState<HistoryLogView> {
       ),
     ];
 
+    final compact = opsCompact(context);
+    final pager = MamPager(
+      offset: _offset,
+      limit: page,
+      total: _total,
+      busy: _fetching,
+      compact: compact,
+      onOffset: (o) {
+        setState(() => _offset = o);
+        unawaited(_load());
+      },
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (compact) ...[
+          // Phones: two rows; the action and the result as menus.
+          OpsToolbar(
+            row: true,
+            filters: [
+              OpsRangeBar(value: _range, onChanged: (r) => _reset(() => _range = r)),
+              Flexible(
+                child: ToolbarMenuButton(
+                  icon: LucideIcons.listFilter,
+                  tooltip: l10n.pgColActivity,
+                  label: _action == null ? l10n.pgHistAllActions : formatToken(_action!),
+                  entries: () => [
+                    MamMenuItem(label: l10n.pgHistAllActions, checked: _action == null, onSelect: () => _reset(() => _action = null)),
+                    for (final a in actions)
+                      MamMenuItem(label: formatToken(a), checked: _action == a, onSelect: () => _reset(() => _action = a)),
+                  ],
+                ),
+              ),
+            ],
+            trailing: [
+              ToolbarMenuButton(
+                icon: _result == false ? LucideIcons.xCircle : LucideIcons.checkCircle,
+                tooltip: l10n.pgColResult,
+                active: _result != null,
+                entries: () => [
+                  MamMenuItem(label: l10n.pgHistAllResults, checked: _result == null, onSelect: () => setState(() => _result = null)),
+                  MamMenuItem(label: l10n.pgHistSucceeded, checked: _result == true, onSelect: () => setState(() => _result = true)),
+                  MamMenuItem(label: l10n.pgHistFailed, checked: _result == false, onSelect: () => setState(() => _result = false)),
+                ],
+              ),
+              OpsFreshness(updatedAt: _updatedAt, fetching: _fetching, onRefresh: () => unawaited(_load())),
+            ],
+          ),
+          OpsToolbar(
+            row: true,
+            filters: [
+              Expanded(
+                child: MamFilterInput(
+                  width: double.infinity,
+                  placeholder: l10n.pgHistFilter,
+                  onChanged: (v) => setState(() => _text = v),
+                ),
+              ),
+            ],
+            trailing: [pager],
+          ),
+        ] else ...[
         OpsToolbar(
           filters: [
             OpsRangeBar(value: _range, onChanged: (r) => _reset(() => _range = r)),
@@ -228,19 +287,9 @@ class _HistoryLogViewState extends ConsumerState<HistoryLogView> {
             ),
             MamFilterInput(placeholder: l10n.pgHistFilter, onChanged: (v) => setState(() => _text = v)),
           ],
-          trailing: [
-            MamPager(
-              offset: _offset,
-              limit: page,
-              total: _total,
-              busy: _fetching,
-              onOffset: (o) {
-                setState(() => _offset = o);
-                unawaited(_load());
-              },
-            ),
-          ],
+          trailing: [pager],
         ),
+        ],
         Expanded(
           child: _error != null && _items == null
               ? MamErrorState(
@@ -256,6 +305,8 @@ class _HistoryLogViewState extends ConsumerState<HistoryLogView> {
                   loading: _items == null,
                   columns: columns,
                   rowHeight: 28,
+                  // Phones: the search above filters the rows; no second filter row.
+                  toolbar: !compact,
                   rowId: (e) => '${e.id}',
                   multiSelect: false,
                   onActivate: _open,

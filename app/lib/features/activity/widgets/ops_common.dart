@@ -35,11 +35,17 @@ String _presetLabel(BuildContext context, Duration d) {
   };
 }
 
+/// Phones: the filters of an operations page fit two short rows (menus instead of pickers).
+bool opsCompact(BuildContext context) => MediaQuery.sizeOf(context).width < 600;
+
 /// A strip of filters above an operations grid (the web's `OpsToolbar`).
 class OpsToolbar extends StatelessWidget {
-  const OpsToolbar({super.key, required this.filters, this.trailing = const []});
+  const OpsToolbar({super.key, required this.filters, this.trailing = const [], this.row = false});
 
   final List<Widget> filters;
+
+  /// One row on a phone (the filters may hold an Expanded field), instead of wrapping.
+  final bool row;
 
   /// At the end of the strip (after the spacer).
   final List<Widget> trailing;
@@ -47,6 +53,23 @@ class OpsToolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.mam;
+    if (row && opsCompact(context)) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        color: c.surface1,
+        // The filters take the row up to the trailing buttons (a Flexible one gets all that room).
+        child: Row(
+          children: [
+            Expanded(
+              child: Row(
+                children: [for (final (i, f) in filters.indexed) ...[if (i > 0) const SizedBox(width: 6), f]],
+              ),
+            ),
+            for (final t in trailing) ...[const SizedBox(width: 4), t],
+          ],
+        ),
+      );
+    }
     return Container(
       // `px-3 py-1.5` at the Modern skin's 12.5-px rem.
       padding: const EdgeInsets.symmetric(horizontal: 9.5, vertical: 4.5),
@@ -89,10 +112,76 @@ class OpsRangeBar extends StatelessWidget {
   final OpsRange value;
   final ValueChanged<OpsRange> onChanged;
 
+  /// Phones: the from / to pickers in a dialog.
+  Future<void> _custom(BuildContext context) async {
+    final l10n = context.l10n;
+    var range = OpsRange(from: value.from, to: value.to);
+    final done = await showMamDialog<bool>(
+      context,
+      builder: (dialog) => StatefulBuilder(
+        builder: (dialog, setState) => MamDialog(
+          title: l10n.pgCustomRange,
+          icon: LucideIcons.calendar,
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l10n.pgFrom, style: MamType.label(dialog)),
+              const SizedBox(height: 4),
+              _DateTimeField(
+                value: range.from,
+                last: range.to,
+                onChanged: (d) => setState(() => range = OpsRange(from: d, to: range.to)),
+              ),
+              const SizedBox(height: 12),
+              Text(l10n.pgTo, style: MamType.label(dialog)),
+              const SizedBox(height: 4),
+              _DateTimeField(
+                value: range.to,
+                first: range.from,
+                onChanged: (d) => setState(() => range = OpsRange(from: range.from, to: d)),
+              ),
+            ],
+          ),
+          actions: [
+            MamButton(label: l10n.cancel, onPressed: () => Navigator.pop(dialog, false)),
+            MamButton.primary(label: l10n.done, onPressed: () => Navigator.pop(dialog, true)),
+          ],
+        ),
+      ),
+    );
+    if (done == true) onChanged(range);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final c = context.mam;
+    if (opsCompact(context)) {
+      final span = value.span;
+      return ToolbarMenuButton(
+        icon: LucideIcons.calendar,
+        tooltip: l10n.pgTimeRange,
+        label: span != null
+            ? l10n.pgLastSpan(_presetLabel(context, span))
+            : '${formatDateTime(value.from, seconds: false)} –',
+        entries: () => [
+          for (final p in opsPresets)
+            MamMenuItem(
+              label: l10n.pgLastSpan(_presetLabel(context, p)),
+              checked: span == p,
+              onSelect: () => onChanged(OpsRange.last(p)),
+            ),
+          const MamMenuSeparator(),
+          MamMenuItem(
+            label: l10n.pgCustomRangeMenu,
+            icon: LucideIcons.calendar,
+            checked: span == null,
+            onSelect: () => _custom(context),
+          ),
+        ],
+      );
+    }
     final label = TextStyle(fontSize: MamType.xs, color: c.fgFaint);
     return Wrap(
       spacing: 6,
@@ -210,6 +299,18 @@ class OpsFreshness extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.mam;
+    final updated = updatedAt == null ? null : context.l10n.pgUpdatedAt(formatDateTime(updatedAt, date: false));
+    // Phones: the refresh button alone, the time it last read in its tooltip.
+    if (opsCompact(context)) {
+      return fetching
+          ? const SizedBox.square(dimension: 28, child: Center(child: MamSpinner()))
+          : MamButton.icon(
+              icon: LucideIcons.refreshCw,
+              tooltip: [context.l10n.refresh, ?updated].join(' · '),
+              size: MamButtonSize.sm,
+              onPressed: onRefresh,
+            );
+    }
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -248,7 +349,11 @@ class MamPager extends StatelessWidget {
     required this.total,
     required this.onOffset,
     this.busy = false,
+    this.compact = false,
   });
+
+  /// Previous, "1–50 of 230" and next only (phones).
+  final bool compact;
 
   final int offset;
   final int limit;
@@ -271,6 +376,16 @@ class MamPager extends StatelessWidget {
       size: MamButtonSize.sm,
       onPressed: busy || !enabled ? null : () => onOffset(to),
     );
+    if (compact) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          button(LucideIcons.chevronLeft, l10n.pgPrevPage, offset > 0, (offset - limit).clamp(0, 1 << 31)),
+          Text(l10n.pgPageRange(from, to, total), style: MamType.mono(size: MamType.xs, color: c.fgMuted)),
+          button(LucideIcons.chevronRight, l10n.pgNextPage, offset + limit < total, offset + limit),
+        ],
+      );
+    }
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
