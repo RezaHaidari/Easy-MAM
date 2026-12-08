@@ -194,7 +194,10 @@ class _SequencePageState extends ConsumerState<SequencePage> {
                   value: sequenceRates.contains(rate) ? rate : 25,
                   width: 112,
                   tooltip: l.infoFrameRate,
-                  options: [for (final r in sequenceRates) (r, l.fpsShort(_rateLabel(r)))],
+                  options: [
+                    for (final r in sequenceRates)
+                      (r, r < 1 ? l.seqSecondsPerFrame('${(1 / r).round()}') : l.fpsShort(_rateLabel(r))),
+                  ],
                   onChanged: (v) => unawaited(ref.setPagePref('sequence.rate', '$v')),
                 ),
                 Tooltip(
@@ -614,7 +617,7 @@ class _SequencePlayerState extends ConsumerState<SequencePlayer> with SingleTick
                   if (box.maxWidth >= 640) ...[
                     const SizedBox(width: 12),
                     Text(
-                      toTimecode(_pos / widget.rate, widget.rate),
+                      toTimecode(_pos / widget.rate, widget.rate < 1 ? 1 : widget.rate),
                       style: MamType.mono(size: MamType.sm, color: white70),
                     ),
                   ],

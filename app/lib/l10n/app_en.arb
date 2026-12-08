@@ -8491,6 +8491,14 @@
   "seqLoopOn": "Loop is on",
   "seqLoopOff": "Loop is off",
   "seqOpenThisFrame": "Open this frame",
+  "seqSecondsPerFrame": "{n} s per frame",
+  "@seqSecondsPerFrame": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "secSection": "Security",
   "secSectionDesc": "Your authenticator app, which approves sensitive actions.",
   "secErrInvalidCode": "That code was not accepted. Enter a new current code from your authenticator.",

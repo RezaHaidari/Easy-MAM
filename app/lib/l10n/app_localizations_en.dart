@@ -13761,6 +13761,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seqOpenThisFrame => 'Open this frame';
 
   @override
+  String seqSecondsPerFrame(String n) {
+    return '$n s per frame';
+  }
+
+  @override
   String get secSection => 'Security';
 
   @override

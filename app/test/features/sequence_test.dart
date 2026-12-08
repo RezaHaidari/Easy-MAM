@@ -71,4 +71,10 @@ void main() {
       expect(hasImageSequence([img('f1'), img('f2'), img('f3')]), isTrue);
     });
   });
+
+  test('slideshow speeds come before film and video rates, slowest first', () {
+    expect(sequenceRates.take(6), [1 / 3, 0.5, 1, 2, 5, 10]);
+    expect([...sequenceRates]..sort(), sequenceRates);
+    expect(sequenceRates, contains(25));
+  });
 }

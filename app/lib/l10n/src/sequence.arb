@@ -63,5 +63,7 @@
   },
   "seqLoopOn": "Loop is on",
   "seqLoopOff": "Loop is off",
-  "seqOpenThisFrame": "Open this frame"
+  "seqOpenThisFrame": "Open this frame",
+  "seqSecondsPerFrame": "{n} s per frame",
+  "@seqSecondsPerFrame": { "placeholders": { "n": { "type": "String" } } }
 }

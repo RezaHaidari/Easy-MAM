@@ -48,7 +48,9 @@ const maxSequenceGap = 10;
 /// Most frames one sequence plays (every frame is held in memory).
 const maxSequenceFrames = 1500;
 
-const sequenceRates = <double>[12, 23.976, 24, 25, 29.97, 30, 50, 60];
+/// Slideshow speeds first (3 s, 2 s and 1 s per frame, then 2, 5 and 10 a second), then film
+/// and video rates.
+const sequenceRates = <double>[1 / 3, 0.5, 1, 2, 5, 10, 12, 23.976, 24, 25, 29.97, 30, 50, 60];
 
 /// Stills the app decodes at full size; others (EXR, DPX, TIFF…) play from their thumbnails.
 const _decodable = {'.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp', '.wbmp'};

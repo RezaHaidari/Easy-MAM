@@ -24325,6 +24325,12 @@ abstract class AppLocalizations {
   /// **'Open this frame'**
   String get seqOpenThisFrame;
 
+  /// No description provided for @seqSecondsPerFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} s per frame'**
+  String seqSecondsPerFrame(String n);
+
   /// No description provided for @secSection.
   ///
   /// In en, this message translates to:
