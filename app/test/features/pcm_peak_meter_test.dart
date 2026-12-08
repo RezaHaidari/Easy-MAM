@@ -8,13 +8,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:media_kit/media_kit.dart';
 
 void main() {
-  test('the display captures peaks between paints and clips only at full scale', () {
+  test('the display captures peaks between paints and clips from -0.5 dBFS, as the web', () {
     final channel = PeakMeterChannel();
-    channel.add(-0.49);
+    channel.add(-0.51);
     channel.add(-30);
     channel.advance(Duration.zero);
-    expect(channel.level, -0.49);
-    expect(channel.hold, -0.49);
+    expect(channel.level, -0.51);
+    expect(channel.hold, -0.51);
     expect(channel.clipped, isFalse);
     channel.add(0);
     channel.add(double.negativeInfinity);
@@ -38,6 +38,21 @@ void main() {
       expect(channel.level, closeTo(-26, 1e-8));
       expect(channel.hold, -6);
     }
+  });
+
+  test('a channel rests once its bar, hold and lamp have fallen and no reading comes', () {
+    final channel = PeakMeterChannel();
+    expect(channel.idleAt(Duration.zero), isTrue);
+    channel.add(0);
+    expect(channel.idleAt(Duration.zero), isFalse);
+    channel.advance(Duration.zero);
+    expect(channel.idleAt(Duration.zero), isFalse);
+    for (var ms = 16; ms <= 3200; ms += 16) {
+      channel.advance(Duration(milliseconds: ms));
+    }
+    expect(channel.idleAt(const Duration(milliseconds: 3200)), isTrue);
+    channel.add(double.negativeInfinity);
+    expect(channel.idleAt(const Duration(milliseconds: 3216)), isFalse);
   });
 
   final library = Platform.environment['TEST_MPV_LIBRARY'];

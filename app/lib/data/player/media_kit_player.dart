@@ -6,7 +6,7 @@ import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
 import '../../domain/services/media_player.dart';
-import 'pcm_peak_meter.dart';
+import 'pcm_level_tap.dart';
 
 /// [MediaPlayer] backed by media_kit (libmpv): hardware decoding on every desktop OS.
 class MediaKitPlayer implements MediaPlayer, VideoSizeSource {
@@ -21,11 +21,11 @@ class MediaKitPlayer implements MediaPlayer, VideoSizeSource {
       }
     }
     _subs = [
-      _player.stream.playing.listen((_) => _updateMeter()),
+      _player.stream.playing.listen((_) => _meter.update()),
       _player.stream.tracks.listen((t) {
         final tracks = _audioOf(t);
         if (!_tracks.isClosed) _tracks.add(tracks);
-        _updateMeter();
+        _meter.update();
       }),
       _player.stream.width.listen((_) => _readSize()),
       _player.stream.height.listen((_) => _readSize()),
@@ -33,60 +33,7 @@ class MediaKitPlayer implements MediaPlayer, VideoSizeSource {
   }
 
   final Player _player;
-
-  Media? _media;
-  PcmPeakMeter? _pcmMeter;
-  Duration? _meterCursor;
-  int _meterGeneration = 0;
-  int _pendingSeeks = 0;
-  bool _awaitingSeek = false;
-  bool _opening = false;
-  bool _disposed = false;
-  static const _meterPeriod = Duration(milliseconds: 33);
-
-  bool get _hasAudio => _player.state.tracks.audio.any((track) => track.id != 'no' && track.id != 'auto');
-
-  void _updateMeter() {
-    if (_disposed || _opening || _media == null || !_levels.hasListener) return;
-    // The demuxer can be idle while the audio device still has samples to play.
-    // The audio clock itself stops advancing during a real underrun.
-    if (isPlaying && _hasAudio) {
-      if (_meterTimer == null) {
-        _meterCursor = position;
-        _meterTimer = Timer.periodic(_meterPeriod, (_) => unawaited(_readLevels()));
-      }
-    } else if (_meterTimer != null) {
-      _meterTimer!.cancel();
-      _meterTimer = null;
-      final cursor = _meterCursor;
-      if (_player.state.completed) {
-        // EOF can arrive between meter ticks, including on a full-scale last sample.
-        _meterGeneration++;
-        _meterCursor = null;
-        if (cursor != null && duration > cursor && duration - cursor < const Duration(seconds: 2)) {
-          _levels.add(_pcmMeter?.between(cursor, duration, duration) ?? AudioLevels.unavailable);
-        }
-      } else {
-        _resetLevels();
-      }
-    }
-    // Warm the first window while the preview is paused.
-    unawaited(_readLevels());
-  }
-
-  void _resetLevels() {
-    _meterGeneration++;
-    _meterCursor = null;
-    if (_levels.hasListener && !_levels.isClosed) _levels.add(AudioLevels.reset);
-  }
-
-  void _closeMeter() {
-    _meterTimer?.cancel();
-    _meterTimer = null;
-    _resetLevels();
-    _pcmMeter?.close();
-    _pcmMeter = null;
-  }
+  late final _meter = PcmLevelTap(_player);
 
   @override
   final ValueNotifier<Size?> videoSize = ValueNotifier(null);
@@ -98,71 +45,7 @@ class MediaKitPlayer implements MediaPlayer, VideoSizeSource {
 
   late final VideoController _controller;
   late final List<StreamSubscription<Object?>> _subs;
-  late final _levels = StreamController<AudioLevels>.broadcast(onListen: _updateMeter, onCancel: _closeMeter);
   final _tracks = StreamController<List<PlayerAudioTrack>>.broadcast();
-  Timer? _meterTimer;
-  bool _reading = false;
-
-  Future<void> _readLevels() async {
-    final native = _player.platform, media = _media;
-    if (_reading ||
-        _pendingSeeks > 0 ||
-        native is! NativePlayer ||
-        media == null ||
-        _disposed ||
-        !_levels.hasListener ||
-        !_hasAudio) {
-      return;
-    }
-    final generation = _meterGeneration;
-    _reading = true;
-    try {
-      if (_pcmMeter == null) {
-        // mpv resolves "auto" to the actual selected program/language.
-        final selected = audioTrack;
-        final id = selected != null && selected != 'auto' ? selected : await native.getProperty('aid');
-        if (generation != _meterGeneration || int.tryParse(id) == null) return;
-        _pcmMeter = PcmPeakMeter(media, id);
-      }
-      final meter = _pcmMeter!;
-      if (_meterTimer == null) {
-        meter.prepare(position, duration);
-        return;
-      }
-      if (_awaitingSeek) {
-        final seeking = await native.getProperty('seeking');
-        if (generation != _meterGeneration || seeking == 'yes') return;
-        _meterCursor = null;
-        _awaitingSeek = false;
-      }
-      // audio-pts includes the output driver's latency. Video position may update
-      // less often than this timer, particularly on low-frame-rate material.
-      final seconds = double.tryParse(await native.getProperty('audio-pts'));
-      if (generation != _meterGeneration || seconds == null || !seconds.isFinite || seconds < 0) return;
-      final now = Duration(microseconds: (seconds * Duration.microsecondsPerSecond).round());
-      final previous = _meterCursor;
-      if (previous == null || now < previous || now - previous > const Duration(seconds: 2)) {
-        _resetLevels();
-        _meterCursor = now;
-        meter.prepare(now, duration);
-        return;
-      }
-      if (now == previous) return;
-      final peaks = meter.between(previous, now, duration);
-      if (peaks == null) {
-        // A slow remote window must not replay old peaks when it arrives.
-        if (now - previous > const Duration(milliseconds: 150)) {
-          _meterCursor = now;
-          _levels.add(AudioLevels.unavailable);
-        }
-      } else {
-        _meterCursor = now;
-        _levels.add(peaks);
-      }
-    } finally {
-      _reading = false;
-    }
-  }
 
   static List<PlayerAudioTrack> _audioOf(Tracks t) {
     final real = [
@@ -182,20 +65,14 @@ class MediaKitPlayer implements MediaPlayer, VideoSizeSource {
   }
 
   Future<void> _open(Media media) async {
-    _closeMeter();
-    _media = media;
-    _awaitingSeek = false;
-    _opening = true;
+    _meter.opening(media);
     try {
       // mpv can retain an explicit aid from the last asset even though media_kit
       // resets its track state on open. The next asset may have fewer tracks.
       if (audioTrack != 'auto') await _player.setAudioTrack(AudioTrack.auto());
       await _player.open(media, play: false);
     } finally {
-      if (identical(_media, media)) {
-        _opening = false;
-        _updateMeter();
-      }
+      _meter.opened(media);
     }
   }
 
@@ -213,9 +90,7 @@ class MediaKitPlayer implements MediaPlayer, VideoSizeSource {
   @override
   Future<void> seek(Duration position, {bool fast = false}) async {
     final native = _player.platform;
-    _pendingSeeks++;
-    _awaitingSeek = true;
-    _resetLevels();
+    _meter.seeking();
     try {
       if (fast && native is NativePlayer) {
         // A keyframe seek sent directly keeps scrubbing responsive.
@@ -224,14 +99,13 @@ class MediaKitPlayer implements MediaPlayer, VideoSizeSource {
         await _player.seek(position);
       }
     } finally {
-      _pendingSeeks--;
-      if (!fast && _pendingSeeks == 0) _pcmMeter?.prepare(position, duration);
+      _meter.seeked(position, exact: !fast);
     }
   }
 
   @override
   Future<void> stepFrame({bool forward = true}) async {
-    _resetLevels();
+    _meter.stepped();
     final native = _player.platform;
     if (native is NativePlayer) {
       await native.command([forward ? 'frame-step' : 'frame-back-step']);
@@ -270,7 +144,7 @@ class MediaKitPlayer implements MediaPlayer, VideoSizeSource {
   @override
   Stream<String> get errorStream => _player.stream.error;
   @override
-  Stream<AudioLevels> get levelsStream => _levels.stream;
+  Stream<AudioLevels> get levelsStream => _meter.stream;
 
   @override
   Stream<List<PlayerAudioTrack>> get audioTracksStream => _tracks.stream;
@@ -283,8 +157,7 @@ class MediaKitPlayer implements MediaPlayer, VideoSizeSource {
     final track = _player.state.tracks.audio.where((a) => a.id == id).firstOrNull;
     if (track == null) return;
     await _player.setAudioTrack(track);
-    _closeMeter();
-    _updateMeter();
+    _meter.trackChanged();
   }
 
   @override
@@ -299,12 +172,10 @@ class MediaKitPlayer implements MediaPlayer, VideoSizeSource {
 
   @override
   Future<void> dispose() async {
-    _disposed = true;
-    _closeMeter();
     for (final s in _subs) {
       await s.cancel();
     }
-    await _levels.close();
+    await _meter.dispose();
     await _tracks.close();
     await _player.dispose();
     videoSize.dispose();

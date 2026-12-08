@@ -9,6 +9,9 @@ import '../../app/theme.dart';
 import '../../domain/services/media_player.dart';
 
 const _dbMin = -60.0;
+
+/// At or above this a peak counts as clipping (the web's `CLIP_DB`).
+const _clipDb = -0.5;
 const _scale = [0, -6, -12, -18, -24, -36, -48];
 
 /// Stereo peak meter beside the picture, as on a desk (the web's `AudioMeter`): dBFS −60…0,
@@ -63,15 +66,19 @@ class PeakMeterChannel {
     } else if (now >= _holdUntil) {
       hold = level;
     }
-    if (_pending >= 0) _clipUntil = now + const Duration(seconds: 2);
+    if (_pending >= _clipDb) _clipUntil = now + const Duration(seconds: 2);
     clipped = now < _clipUntil;
     _received = false;
     _pending = double.negativeInfinity;
   }
+
+  /// At rest at the floor, with nothing to animate until the next reading.
+  bool idleAt(Duration now) => !_received && now >= _signalUntil && level <= _dbMin && hold <= _dbMin && !clipped;
 }
 
 class _AudioMeterState extends State<AudioMeter> with SingleTickerProviderStateMixin {
-  late final Ticker _ticker = createTicker(_tick);
+  /// Runs only while something moves (a reading came, a bar falls, a lamp is lit).
+  late final Ticker _ticker = createTicker((_) => _tick());
   StreamSubscription<AudioLevels>? _sub;
   final _channels = [PeakMeterChannel(), PeakMeterChannel()];
   final _repaint = ValueNotifier(0);
@@ -82,7 +89,6 @@ class _AudioMeterState extends State<AudioMeter> with SingleTickerProviderStateM
   void initState() {
     super.initState();
     _listen();
-    unawaited(_ticker.start());
   }
 
   @override
@@ -102,11 +108,13 @@ class _AudioMeterState extends State<AudioMeter> with SingleTickerProviderStateM
       } else {
         _channels[0].add(reading.left);
         _channels[1].add(reading.right);
+        if (!_ticker.isActive) unawaited(_ticker.start());
       }
     });
   }
 
   void _reset() {
+    if (_ticker.isActive) _ticker.stop();
     for (var i = 0; i < _channels.length; i++) {
       _channels[i] = PeakMeterChannel();
       _lamps[i].value = false;
@@ -114,12 +122,15 @@ class _AudioMeterState extends State<AudioMeter> with SingleTickerProviderStateM
     _repaint.value++;
   }
 
-  void _tick(Duration now) {
+  void _tick() {
+    // The frame's time, not the ticker's elapsed time (which restarts with the ticker).
+    final now = SchedulerBinding.instance.currentFrameTimeStamp;
     for (final (i, c) in _channels.indexed) {
       c.advance(now);
       _lamps[i].value = c.clipped;
     }
     _repaint.value++;
+    if (_channels.every((c) => c.idleAt(now))) _ticker.stop();
   }
 
   @override

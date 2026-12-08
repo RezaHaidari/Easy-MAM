@@ -17,6 +17,9 @@ import '../cloud_account.dart';
 
 /// Signing in to Easy MAM Cloud: one step at a time (sign in or create an account, then
 /// choose a project, create a workspace or continue here).
+/// Every button on the sign-in screens stands this tall (a stretched row, as the welcome's).
+const _buttonSize = Size.fromHeight(40);
+
 class CloudSignInView extends ConsumerWidget {
   const CloudSignInView({super.key});
 
@@ -133,20 +136,22 @@ class _Welcome extends ConsumerWidget {
         const SizedBox(height: Gap.xl),
         if (error != null) ...[NoticeBanner(tone: NoticeTone.error, message: error!), const SizedBox(height: Gap.md)],
         FilledButton(
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(40)),
+          style: FilledButton.styleFrom(minimumSize: _buttonSize),
           onPressed: busy ? null : () => unawaited(account.signIn()),
           child: Text(l10n.cloudSignIn),
         ),
         const SizedBox(height: Gap.sm),
         OutlinedButton(
-          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(40)),
+          style: OutlinedButton.styleFrom(minimumSize: _buttonSize),
           onPressed: busy ? null : () => unawaited(account.signIn(register: true)),
           child: Text(l10n.cloudCreateAccount),
         ),
         const SizedBox(height: Gap.xl),
         Container(
           padding: const EdgeInsets.only(top: 16),
-          decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: c.line)),
+          ),
           child: PolicyLinks(center: true, fontSize: MamType.xs),
         ),
       ],
@@ -198,17 +203,18 @@ class _UpgradePlanState extends ConsumerState<_UpgradePlan> {
       error: _error,
       children: [
         FilledButton.icon(
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(40)),
-          onPressed: () => unawaited(
-            launchUrl(storeUpgradePlanUrl(account.storeProductId), mode: LaunchMode.externalApplication),
-          ),
+          style: FilledButton.styleFrom(minimumSize: _buttonSize),
+          onPressed: () =>
+              unawaited(launchUrl(storeUpgradePlanUrl(account.storeProductId), mode: LaunchMode.externalApplication)),
           icon: const Icon(Icons.open_in_new_rounded, size: 16),
           label: Text(l10n.cloudUpgradePlan),
         ),
         const SizedBox(height: Gap.lg),
         Container(
           padding: const EdgeInsets.only(top: 16),
-          decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: c.line)),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -219,14 +225,14 @@ class _UpgradePlanState extends ConsumerState<_UpgradePlan> {
               ),
               const SizedBox(height: Gap.sm),
               OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(40)),
+                style: OutlinedButton.styleFrom(minimumSize: _buttonSize),
                 onPressed: busy ? null : () => unawaited(account.signIn()),
                 icon: const Icon(Icons.login_rounded, size: 16),
                 label: Text(l10n.cloudSignInAgain),
               ),
               const SizedBox(height: Gap.sm),
               TextButton.icon(
-                style: TextButton.styleFrom(minimumSize: const Size.fromHeight(40)),
+                style: TextButton.styleFrom(minimumSize: _buttonSize),
                 onPressed: busy ? null : () => unawaited(_signOut()),
                 icon: const Icon(Icons.logout_rounded, size: 16),
                 label: Text(_signingOut ? l10n.cloudSigningOut : l10n.cloudSignOutStore),
@@ -309,7 +315,20 @@ class _Step extends StatelessWidget {
         ),
         const SizedBox(height: Gap.xl),
         if (error != null) ...[NoticeBanner(tone: NoticeTone.error, message: error!), const SizedBox(height: Gap.md)],
-        ...children,
+        Theme(
+          data: theme.copyWith(
+            filledButtonTheme: FilledButtonThemeData(
+              style: FilledButton.styleFrom(minimumSize: _buttonSize).merge(theme.filledButtonTheme.style),
+            ),
+            outlinedButtonTheme: OutlinedButtonThemeData(
+              style: OutlinedButton.styleFrom(minimumSize: _buttonSize).merge(theme.outlinedButtonTheme.style),
+            ),
+            textButtonTheme: TextButtonThemeData(
+              style: TextButton.styleFrom(minimumSize: _buttonSize).merge(theme.textButtonTheme.style),
+            ),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+        ),
       ],
     );
   }

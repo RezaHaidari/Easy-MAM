@@ -1,5 +1,6 @@
 import 'package:easy_mam/app/theme.dart';
 import 'package:easy_mam/data/cloud/cloud_models.dart';
+import 'package:easy_mam/domain/services/media_player.dart';
 import 'package:easy_mam/features/workspace/playback_clock.dart';
 import 'package:easy_mam/l10n/app_localizations.dart';
 import 'package:easy_mam/shared/player/asset_timeline.dart';
@@ -32,7 +33,7 @@ Future<void> _pump(WidgetTester tester, Widget child, {double width = 1000}) asy
 }
 
 void main() {
-  testWidgets('the player hides the meter and supports logging, shortcuts and the picture menu', (tester) async {
+  testWidgets('the player shows the meter and supports logging, shortcuts and the picture menu', (tester) async {
     final player = FakeMediaPlayer();
     final clock = PlaybackClock(player, vsync: const TestVSync(), duration: 300);
     addTearDown(clock.dispose);
@@ -66,7 +67,7 @@ void main() {
       ),
       width: 1600,
     );
-    expect(find.byType(AudioMeter), findsNothing);
+    expect(tester.getSize(find.byType(AudioMeter)).width, AudioMeter.width);
     expect(find.text('IN'), findsOneWidget);
     // As the web: the out point names and saves the trim, so there is no Trim button.
     expect(find.text('Trim'), findsNothing);
@@ -109,7 +110,7 @@ void main() {
   });
 
   testWidgets(
-    'narrow desktop and mobile previews hide the meter and retain editing controls',
+    'narrow desktop and mobile previews show a slim meter and retain editing controls',
     variant: const TargetPlatformVariant({
       TargetPlatform.macOS,
       TargetPlatform.windows,
@@ -133,7 +134,7 @@ void main() {
         ),
         width: 400,
       );
-      expect(find.byType(AudioMeter), findsNothing);
+      expect(tester.getSize(find.byType(AudioMeter)).width, 38);
       final controls = [
         find.textContaining('00:05:00:00', findRichText: true).first,
         find.text('IN'),
@@ -148,12 +149,62 @@ void main() {
       await tester.tap(find.byTooltip('Full screen (F)'));
       await tester.pump();
       expect(find.byTooltip('Exit full screen').hitTestable(), findsOneWidget);
-      expect(find.byType(AudioMeter), findsNothing);
+      expect(find.byType(AudioMeter), findsOneWidget);
       await tester.tap(find.byTooltip('Exit full screen'));
       await tester.pump();
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('the meter animates only while levels move and clears on a reset', (tester) async {
+    final player = FakeMediaPlayer();
+    addTearDown(player.dispose);
+    await _pump(
+      tester,
+      SizedBox(
+        height: 300,
+        child: Row(children: [AudioMeter(levels: player.levelsStream)]),
+      ),
+    );
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    player.emitLevels(const AudioLevels(0, -20));
+    await tester.pump();
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    await tester.pump(const Duration(milliseconds: 16));
+    final lamps = find.descendant(of: find.byType(AudioMeter), matching: find.byType(Tooltip));
+    BoxDecoration lamp(int i) =>
+        (tester.widget<Container>(find.descendant(of: lamps.at(i), matching: find.byType(Container))).decoration!
+            as BoxDecoration);
+    expect(lamp(0).boxShadow, isNotNull, reason: 'a full-scale left peak lights its clip lamp');
+    expect(lamp(1).boxShadow, isNull);
+    // Bars fall at 20 dB/s, the hold waits 1.5 s and the lamp 2 s: then the ticker rests.
+    await tester.pumpAndSettle(
+      const Duration(milliseconds: 16),
+      EnginePhase.sendSemanticsUpdate,
+      const Duration(seconds: 6),
+    );
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    expect(lamp(0).boxShadow, isNull);
+    player.emitLevels(FakeMediaPlayer.tone);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    player.emitLevels(AudioLevels.reset);
+    await tester.pump();
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    player.emitLevels(AudioLevels.unavailable);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('— dBFS'), findsOneWidget);
+    player.emitLevels(FakeMediaPlayer.tone);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('dBFS'), findsOneWidget);
+    await tester.pumpAndSettle(
+      const Duration(milliseconds: 16),
+      EnginePhase.sendSemanticsUpdate,
+      const Duration(seconds: 6),
+    );
+  });
 
   testWidgets('the timeline: lanes, marks, the body menu and zoom', (tester) async {
     final time = ValueNotifier<double>(10);

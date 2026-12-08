@@ -115,7 +115,7 @@ void main() {
         await tester.tap(find.text('Markers').hitTestable().last);
         await frames(tester);
         expect(find.text('Filter rows'), findsNothing);
-        expect(find.byType(AudioMeter), findsNothing);
+        expect(find.byType(AudioMeter), findsOneWidget);
         final options = find.byTooltip('Markers options');
         await tester.tap(options);
         await tester.pump();

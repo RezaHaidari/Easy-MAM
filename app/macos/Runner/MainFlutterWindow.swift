@@ -5,8 +5,9 @@ import Quartz
 import UniformTypeIdentifiers
 
 class MainFlutterWindow: NSWindow {
-  /// Where the window's size and place are kept between launches.
-  private static let frameName = "EasyMAMMainWindow"
+  /// Where the window's size and place are kept between launches. Renamed when the default
+  /// size grows, so windows saved at the old default open at the new one once.
+  private static let frameName = "EasyMAMMainWindow2"
   /// The smallest the window gets: the app's layout needs at least 1024 pt.
   private static let minimumSize = NSSize(width: 1024, height: 640)
 
@@ -16,12 +17,14 @@ class MainFlutterWindow: NSWindow {
     // Centre the initial window in the usable area. Later launches restore the saved frame.
     let screen = (self.screen ?? NSScreen.main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1600, height: 1035)
     let size = NSSize(
-      width: max(Self.minimumSize.width, min(1224, screen.width * 0.765)),
-      height: max(Self.minimumSize.height, min(1035, screen.height)))
+      width: max(Self.minimumSize.width, min(1346, screen.width * 0.9)),
+      height: max(Self.minimumSize.height, min(768, screen.height)))
     self.setFrame(
       NSRect(x: screen.midX - size.width / 2, y: screen.midY - size.height / 2, width: size.width, height: size.height),
       display: true)
+    FileHandle.standardError.write("DBGFRAME screen=\(screen) size=\(size) after setFrame=\(self.frame)\n".data(using: .utf8)!)
     self.setFrameUsingName(Self.frameName)
+    FileHandle.standardError.write("DBGFRAME after using=\(self.frame)\n".data(using: .utf8)!)
     self.setFrameAutosaveName(Self.frameName)
 
     RegisterGeneratedPlugins(registry: flutterViewController)
@@ -46,6 +49,8 @@ class MainFlutterWindow: NSWindow {
     }
 
     super.awakeFromNib()
+    FileHandle.standardError.write("DBGFRAME end=\(self.frame)\n".data(using: .utf8)!)
+    DispatchQueue.main.asyncAfter(deadline: .now() + 3) { FileHandle.standardError.write("DBGFRAME 3s=\(self.frame)\n".data(using: .utf8)!) }
   }
 
   /// The platform channel on macOS: one open panel for videos, images and folders

@@ -4,8 +4,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
-import '../layout/compact_panel.dart';
-
 import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -81,7 +79,7 @@ class MamPlayer extends StatefulWidget {
     this.captions,
     this.keys = PlayerKeys.focus,
     this.extra = const [],
-    this.meter = false,
+    this.meter = true,
     this.menu,
     this.audio = false,
     this.poster,
@@ -122,7 +120,7 @@ class MamPlayer extends StatefulWidget {
   /// Extra controls at the end of the control bar.
   final List<Widget> extra;
 
-  /// Opts into audio metering. Previews leave it off while player support varies.
+  /// The stereo peak meter beside the picture (slim on narrow players and phones).
   final bool meter;
 
   /// More entries for the picture's right-click menu (given the time), from the page.
@@ -690,8 +688,7 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(child: picture),
-                if (widget.meter && (fullscreen || !CompactPanelHost.active(context)))
-                  AudioMeter(levels: _p.levelsStream, slim: width < 480),
+                if (widget.meter) AudioMeter(levels: _p.levelsStream, slim: width < 480),
               ],
             ),
           ),

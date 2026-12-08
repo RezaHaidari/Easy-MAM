@@ -126,7 +126,7 @@ void main() {
           await wait(() => c.read(cloudAccountProvider).signedIn);
           GoRouter.of(tester.element(find.byType(Navigator).first)).go('/asset?id=101');
           await wait(() => find.text('Interview: mayor').evaluate().isNotEmpty);
-          expect(find.byType(AudioMeter), findsNothing);
+          expect(find.byType(AudioMeter), findsOneWidget);
           final interview = find.text('Interview: mayor').first;
           await tester.ensureVisible(interview);
           await tester.tap(interview);
