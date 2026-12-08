@@ -1518,6 +1518,7 @@ const _skip = {
   'same-name': 'the name would not change',
   'already-set': 'already set so',
   'no-field': 'no such field in its metadata',
+  'not-for-type': 'the field is not used for its media type',
   'no-permission': 'no permission',
 };
 

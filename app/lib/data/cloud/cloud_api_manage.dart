@@ -1,4 +1,5 @@
 import '../../core/json.dart';
+import '../../core/metadata_scope.dart';
 import 'cloud_api.dart';
 import 'cloud_client.dart';
 
@@ -144,10 +145,15 @@ class MetadataFieldDef {
 
 /// A group of metadata fields (a page of the Metadata tab).
 class MetadataGroupDef {
-  const MetadataGroupDef({required this.id, required this.name, this.fields = const []});
+  const MetadataGroupDef({required this.id, required this.name, this.fields = const [], this.types});
 
   final int id;
+
+  /// The name without its "[Video, Audio]" tag (`core/metadata_scope.dart`).
   final String name;
+
+  /// The media types it is for (the tag, or the server's `media_types`); null: every type.
+  final List<MediaScope>? types;
 
   /// Its fields' ids.
   final List<int> fields;
@@ -345,19 +351,24 @@ extension CloudManage on CloudApi {
       final m = asJsonMap(r);
       byGroup.putIfAbsent(asIntOr(m['id_metadata_group'], 0), () => []).add(asIntOr(m['id_metadata'], 0));
     }
-    return [
-      for (final g in asJsonList(groups))
-        MetadataGroupDef(
-          id: asIntOr(asJsonMap(g)['id_metadata_group'], 0),
-          name: _str(asJsonMap(g)['name'], ''),
-          fields: byGroup[asIntOr(asJsonMap(g)['id_metadata_group'], 0)] ?? const [],
-        ),
-    ];
+    MetadataGroupDef group(JsonMap g) {
+      final types = g['media_types'];
+      final scope = parseGroupName(_str(g['name'], ''), types is List ? [for (final t in types) '$t'] : null);
+      final id = asIntOr(g['id_metadata_group'], 0);
+      return MetadataGroupDef(id: id, name: scope.label, fields: byGroup[id] ?? const [], types: scope.types);
+    }
+
+    return [for (final g in asJsonList(groups)) group(asJsonMap(g))];
   }
 
-  Future<void> saveMetadataGroup(int id, String name) => id > 0
-      ? client.post('Metadata/editMetadataGroup', body: {'id_metadata_group': id, 'name': name})
-      : client.post('Metadata/addMetadataGroup', body: {'name': name});
+  /// Saves a group; its media types go into the name as the "[Video, Audio]" tag, and along as
+  /// `media_types` for servers that keep them (unknown properties are ignored).
+  Future<void> saveMetadataGroup(int id, String name, [List<MediaScope>? types]) {
+    final body = {'name': formatGroupName(name, types), 'media_types': types?.map((s) => s.name).toList()};
+    return id > 0
+        ? client.post('Metadata/editMetadataGroup', body: {'id_metadata_group': id, ...body})
+        : client.post('Metadata/addMetadataGroup', body: body);
+  }
 
   Future<void> deleteMetadataGroup(int id) =>
       client.post('Metadata/deleteMetadataGroup', query: {'id_metadata_group': id});

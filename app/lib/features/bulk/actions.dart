@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/metadata_scope.dart';
 import '../../data/cloud/cloud_api.dart';
 import '../../data/cloud/cloud_api_bulk.dart';
 import '../../data/cloud/cloud_api_features.dart';
@@ -12,6 +13,7 @@ import '../cloud/cloud_asset_details.dart';
 import '../cloud/cloud_drive.dart';
 import '../cloud/cloud_folder.dart';
 import '../cloud/cloud_search.dart';
+import '../cloud/widgets/metadata_scope_ui.dart';
 import '../../shared/ui/results/rating.dart';
 import 'edit_plan.dart';
 import 'progress.dart';
@@ -96,44 +98,89 @@ Future<BulkRun<CloudAsset>> editTagsMany(
   ),
 );
 
-/// One metadata field of the schema: its relation, its group (page) and its name.
-typedef BulkField = ({int relation, int group, String name});
+/// One field of a batch edit: its relation, its group (page, with the media types it is for),
+/// its name and the value to set (null clears it).
+typedef FieldChange = ({
+  int relation,
+  int group,
+  String groupTitle,
+  List<MediaScope>? mediaTypes,
+  String name,
+  String? value,
+});
 
-/// Sets (or clears, [value] null) one metadata field on each asset, leaving its other
-/// fields as they are.
-Future<BulkRun<CloudAsset>> setFieldMany(
+/// Sets (or clears) metadata fields on each asset, leaving its other fields as they are: one
+/// save per group. A group made for other media types is skipped on that asset, with the reason.
+Future<BulkRun<CloudAsset>> setFieldsMany(
   ScaffoldMessengerState messenger,
   CloudApi api,
   List<CloudAsset> assets,
-  BulkField field,
-  String? value,
+  List<FieldChange> changes,
   Future<void> Function() onSettled,
-) => runBulkWithProgress(
-  messenger,
-  BulkJob(
-    title: value == null
-        ? tr.bulkClearingField(field.name, assets.length)
-        : tr.bulkSettingField(field.name, assets.length),
-    items: assets,
-    label: (a) => a.name,
-    undoable: true,
-    work: (a, ctx) async {
-      final page = (await api.metadata(a.id)).where((p) => p.id == field.group).firstOrNull;
-      ctx.signal.check();
-      if (page == null) return BulkSkip(tr.bulkFieldNotInMetadata);
-      if (!page.canEdit) return BulkSkip(tr.bulkNoPermission);
-      final before = page.fields.where((f) => f.relationId == field.relation).firstOrNull;
-      if (before == null) return BulkSkip(tr.bulkFieldNotInMetadata);
-      if (before.value == (value ?? '')) return BulkSkip(tr.bulkAlreadySetSo);
-      final old = before.raw.containsKey('value') ? before.raw['value'] : before.value;
-      await api.saveMetadataValues(a.id, page, {field.relation: value});
-      ctx.undo(() => api.saveMetadataValues(a.id, page, {field.relation: old}));
-      return null;
-    },
-    success: (n) => value == null ? tr.bulkClearedField(field.name, n) : tr.bulkSetField(field.name, n),
-    onSettled: onSettled,
-  ),
-);
+) {
+  final one = changes.length == 1 ? changes.single : null;
+  final groups = {for (final c in changes) c.group};
+  return runBulkWithProgress(
+    messenger,
+    BulkJob(
+      title: one == null
+          ? tr.msSettingNFields(changes.length, assets.length)
+          : one.value == null
+          ? tr.bulkClearingField(one.name, assets.length)
+          : tr.bulkSettingField(one.name, assets.length),
+      items: assets,
+      label: (a) => a.name,
+      undoable: true,
+      work: (a, ctx) async {
+        final pages = await api.metadata(a.id);
+        ctx.signal.check();
+        final reasons = <String>[];
+        var saved = 0;
+        for (final group in groups) {
+          final mine = [
+            for (final c in changes)
+              if (c.group == group) c,
+          ];
+          final page = pages.where((p) => p.id == group).firstOrNull;
+          if (page == null) {
+            reasons.add(tr.bulkFieldNotInMetadata);
+            continue;
+          }
+          if (!groupApplies(page.mediaTypes ?? mine.first.mediaTypes, a.assetType)) {
+            reasons.add(tr.msGroupNotUsedFor(page.title, scopeNoun(tr, scopeOf(a.assetType))));
+            continue;
+          }
+          if (!page.canEdit) {
+            reasons.add(tr.bulkNoPermission);
+            continue;
+          }
+          final values = <int, Object?>{};
+          final old = <int, Object?>{};
+          for (final f in page.fields) {
+            final c = mine.where((x) => x.relation == f.relationId).firstOrNull;
+            if (c == null || f.value == (c.value ?? '')) continue;
+            values[f.relationId] = c.value;
+            old[f.relationId] = f.raw.containsKey('value') ? f.raw['value'] : f.value;
+          }
+          if (values.isEmpty) {
+            reasons.add(tr.bulkAlreadySetSo);
+            continue;
+          }
+          await api.saveMetadataValues(a.id, page, values);
+          ctx.undo(() => api.saveMetadataValues(a.id, page, old));
+          saved++;
+        }
+        return saved > 0 ? null : BulkSkip(reasons.firstOrNull ?? tr.bulkAlreadySetSo);
+      },
+      success: (n) => one == null
+          ? tr.msSetNFields(changes.length, n)
+          : one.value == null
+          ? tr.bulkClearedField(one.name, n)
+          : tr.bulkSetField(one.name, n),
+      onSettled: onSettled,
+    ),
+  );
+}
 
 /// Renames each asset to its new name (the description is kept); Undo renames back.
 Future<BulkRun<CloudAsset>> renameMany(

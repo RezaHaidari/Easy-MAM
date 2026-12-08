@@ -1055,9 +1055,12 @@ String formatBitrate(int bps) {
 /// Tags and metadata fields in one tab (the web's `MetadataAndTags`): the quick labels first,
 /// then the project's fields.
 class AssetMetadataAndTags extends StatelessWidget {
-  const AssetMetadataAndTags({super.key, required this.assetId, required this.canEdit});
+  const AssetMetadataAndTags({super.key, required this.assetId, required this.canEdit, this.asset});
   final int assetId;
   final bool canEdit;
+
+  /// The asset, for the groups of its media type (see [MetadataPanel.asset]).
+  final CloudAsset? asset;
 
   @override
   Widget build(BuildContext context) {
@@ -1086,7 +1089,7 @@ class AssetMetadataAndTags extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
           child: Text(l10n.cloudTabMetadata, style: caps),
         ),
-        MetadataPanel(assetId: assetId, canEdit: canEdit, scrollable: false),
+        MetadataPanel(assetId: assetId, asset: asset, canEdit: canEdit, scrollable: false),
       ],
     );
   }

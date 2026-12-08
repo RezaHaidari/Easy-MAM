@@ -151,9 +151,9 @@ void main() {
     await frames(tester);
     await tester.tap(find.text('Story · Reporter').last);
     await frames(tester);
-    expect(find.text('Sets “Reporter” on 3 assets; their other fields stay as they are.'), findsOneWidget);
     await tester.enterText(field('Reporter').first, 'Sam');
     await tester.pump();
+    expect(find.text('Changes 1 field on 3 assets. Fields you don\'t list stay as they are.'), findsOneWidget);
     await tester.tap(find.widgetWithText(MamButton, 'Update 3 assets'));
     await wait(tester, () => find.textContaining('Set “Reporter” on 3 assets').evaluate().isNotEmpty);
     expect([for (final id in [101, 102, 103]) cloud.bulk.values[id]?[1]], ['Sam', 'Sam', 'Sam']);
@@ -191,7 +191,7 @@ void main() {
     await frames(tester);
     await tester.tap(find.text('Clear'));
     await tester.pump();
-    expect(find.text('Empties “Reporter” on 2 assets.'), findsOneWidget);
+    expect(find.text('Changes 1 field on 2 assets. Fields you don\'t list stay as they are.'), findsOneWidget);
     cloud.bulk.values[101] = {1: 'Old'};
     await tester.tap(find.widgetWithText(MamButton, 'Update 2 assets'));
     await wait(tester, () => find.textContaining('Cleared “Reporter”').evaluate().isNotEmpty);

@@ -1029,7 +1029,7 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
         value: 'metadata',
         hasTools: canEdit,
         label: l10n.assetTabMetadata,
-        content: AssetMetadataAndTags(assetId: asset.id, canEdit: canEdit),
+        content: AssetMetadataAndTags(assetId: asset.id, asset: asset, canEdit: canEdit),
       ),
       if (hearable)
         AssetSideTab(

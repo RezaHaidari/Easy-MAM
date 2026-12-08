@@ -1,4 +1,5 @@
 import '../../core/json.dart';
+import '../../core/metadata_scope.dart';
 
 /// What an Easy MAM server offers (`GET /api/Login/Capabilities`).
 class CloudCapabilities {
@@ -408,6 +409,17 @@ class CloudAsset {
 
   bool get isVideo => kind == CloudMediaKind.video;
 
+  /// The server's type ("Video", "Document" …); from the kind when the server sent none.
+  String? get assetType => switch (raw['type']) {
+    final String t when t.isNotEmpty => t,
+    _ => switch (kind) {
+      CloudMediaKind.video => 'Video',
+      CloudMediaKind.image => 'Image',
+      CloudMediaKind.audio => 'Audio',
+      CloudMediaKind.other => null,
+    },
+  };
+
   /// MP4, MOV, JPG … (from the extension, or the name).
   String get format {
     final ext = extension.isNotEmpty ? extension : (name.contains('.') ? name.substring(name.lastIndexOf('.')) : '');
@@ -780,19 +792,39 @@ class MetadataField {
 
 /// A group of metadata fields (a page of the metadata form).
 class MetadataPage {
-  const MetadataPage({required this.id, required this.title, required this.canEdit, required this.fields});
+  const MetadataPage({
+    required this.id,
+    required this.title,
+    required this.canEdit,
+    required this.fields,
+    this.mediaTypes,
+  });
 
-  factory MetadataPage.fromJson(JsonMap j) => MetadataPage(
-    id: _int(j['id_metadata_group']),
-    title: _str(j['title']),
-    canEdit: j['canEdit'] != false,
-    fields: [for (final f in asJsonList(j['metaFieldList'])) MetadataField.fromJson(asJsonMap(f))],
-  );
+  /// The title without its "[Video, Audio]" tag; the tag (or the server's `media_types`)
+  /// becomes [mediaTypes] (`core/metadata_scope.dart`).
+  factory MetadataPage.fromJson(JsonMap j) {
+    final types = j['media_types'];
+    final scope = parseGroupName(_str(j['title']), types is List ? [for (final t in types) '$t'] : null);
+    return MetadataPage(
+      id: _int(j['id_metadata_group']),
+      title: scope.label,
+      canEdit: j['canEdit'] != false,
+      fields: [for (final f in asJsonList(j['metaFieldList'])) MetadataField.fromJson(asJsonMap(f))],
+      mediaTypes: scope.types,
+    );
+  }
 
   final int id;
   final String title;
   final bool canEdit;
   final List<MetadataField> fields;
+
+  /// The media types the group is for; null: every type.
+  final List<MediaScope>? mediaTypes;
+
+  /// The same group with only [fields] (what is copied of it).
+  MetadataPage withFields(List<MetadataField> fields) =>
+      MetadataPage(id: id, title: title, canEdit: canEdit, fields: fields, mediaTypes: mediaTypes);
 }
 
 /// A marker (one moment) or a trim (In to Out) on a cloud video; times in seconds.

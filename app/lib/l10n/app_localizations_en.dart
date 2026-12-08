@@ -13048,6 +13048,255 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ratingGroupNotCreated => 'The Review group could not be created.';
 
   @override
+  String get msNounVideo => 'videos';
+
+  @override
+  String get msNounImage => 'photos';
+
+  @override
+  String get msNounAudio => 'audio files';
+
+  @override
+  String get msNounDocument => 'documents';
+
+  @override
+  String get msNounGraphics => 'graphics';
+
+  @override
+  String get msNounCaption => 'captions';
+
+  @override
+  String get msNounFile => 'other files';
+
+  @override
+  String get msAllMedia => 'All media';
+
+  @override
+  String get msAllMediaTypes => 'All media types';
+
+  @override
+  String get msUsedFor => 'Used for';
+
+  @override
+  String get msGroupsDesc =>
+      'Tabs of fields on the asset page. Select a group to choose its fields and the media types it is for.';
+
+  @override
+  String msGroupUsedFor(String group, String types) {
+    return '$group is used for $types';
+  }
+
+  @override
+  String msGroupUsedForAll(String group) {
+    return '$group is used for all media types';
+  }
+
+  @override
+  String msOnlyTypesShow(String types) {
+    return 'Only $types show this group. Other assets keep any values they already have, folded away at the bottom.';
+  }
+
+  @override
+  String get msEveryAssetShows =>
+      'Every asset shows this group. Choose types to keep it off assets it does not fit, like “Director” on a document.';
+
+  @override
+  String msGroupsFor(String type) {
+    return 'Groups for $type';
+  }
+
+  @override
+  String get msCopyHint => 'Copy this asset\'s metadata, then paste it onto other assets';
+
+  @override
+  String msChooseFieldsCopiedFrom(String source) {
+    return 'Choose fields copied from “$source”';
+  }
+
+  @override
+  String msNoGroupsFor(String type) {
+    return 'No metadata groups for $type';
+  }
+
+  @override
+  String get msNoGroupsForBody =>
+      'An administrator chooses which media types each group is for in Manage → Metadata → Groups.';
+
+  @override
+  String msNotUsuallyUsedFor(String type, int n) {
+    return 'Not usually used for $type ($n)';
+  }
+
+  @override
+  String get msOtherTypesHaveValues => 'These groups are for other media types, but this asset has values in them.';
+
+  @override
+  String msNothingToCopy(String name) {
+    return '“$name” has no metadata to copy';
+  }
+
+  @override
+  String get msFillInFirst => 'Fill in its fields in the Metadata tab first.';
+
+  @override
+  String get msFieldsNotInMetadata => 'the fields are not in its metadata';
+
+  @override
+  String msGroupNotUsedFor(String group, String type) {
+    return '“$group” is not used for $type';
+  }
+
+  @override
+  String get msAlreadyHaveValues => 'its fields already have values';
+
+  @override
+  String get msAlreadyHasTheseValues => 'it already has these values';
+
+  @override
+  String get msNothingToPaste => 'nothing to paste';
+
+  @override
+  String get msPastingMetadata => 'Pasting metadata';
+
+  @override
+  String msPastedOnto(String name) {
+    return 'Pasted metadata onto “$name”';
+  }
+
+  @override
+  String msPastedOntoN(int n) {
+    return 'Pasted metadata onto $n assets';
+  }
+
+  @override
+  String get msOneField => '1 field';
+
+  @override
+  String msNFields(int n) {
+    return '$n fields';
+  }
+
+  @override
+  String get msCountingAssets => 'Counting assets…';
+
+  @override
+  String get msNoAssetsToPasteOnto => 'No assets to paste onto';
+
+  @override
+  String msOnto(String name) {
+    return 'Onto “$name”';
+  }
+
+  @override
+  String msOntoFolder(int n, String folder) {
+    return 'Onto the $n assets in “$folder”';
+  }
+
+  @override
+  String msOntoN(int n) {
+    return 'Onto $n assets';
+  }
+
+  @override
+  String get msPasteDescription => 'Choose the fields to paste. Nothing changes until you press Paste.';
+
+  @override
+  String msPasteFields(String fields) {
+    return 'Paste $fields';
+  }
+
+  @override
+  String msPasteFieldsOntoN(String fields, int n) {
+    return 'Paste $fields onto $n assets';
+  }
+
+  @override
+  String get msTheFoldersAssets => 'the folder\'s assets';
+
+  @override
+  String get msNotUsuallyUsedForThese => 'Not usually used for these assets';
+
+  @override
+  String get msNotUsedForThese => 'Not used for these assets';
+
+  @override
+  String msAlsoOnto(String types) {
+    return 'Also onto $types';
+  }
+
+  @override
+  String msReachSkips(int r, int n, String types) {
+    return '$r of $n assets · skips $types';
+  }
+
+  @override
+  String get msTheirValues => 'Their values';
+
+  @override
+  String get msReplaceHint => 'The pasted values replace what the assets have';
+
+  @override
+  String get msOnlyFillEmpty => 'Only fill empty fields';
+
+  @override
+  String get msOnlyFillEmptyHint => 'Fields that already have a value are kept';
+
+  @override
+  String get msAlsoPasteOffType => 'Also paste onto assets a group is not used for';
+
+  @override
+  String get msFillNote => 'Fields that already have a value are kept. You can undo the paste afterwards.';
+
+  @override
+  String get msReplaceNote => 'Fields you don\'t tick are kept as they are. You can undo the paste afterwards.';
+
+  @override
+  String msNFieldsFrom(int n, String source) {
+    return '$n fields from “$source”';
+  }
+
+  @override
+  String msFieldN(int n) {
+    return 'Field $n';
+  }
+
+  @override
+  String get msRemoveThisField => 'Remove this field';
+
+  @override
+  String get msAddAnotherField => 'Add another field';
+
+  @override
+  String msSomeSkipped(int r, int n, String group, String types) {
+    return 'For $r of the $n assets: “$group” is not used for $types, so those are skipped.';
+  }
+
+  @override
+  String msNoneGetsIt(String group, String types) {
+    return '“$group” is not used for $types: none of these assets gets it.';
+  }
+
+  @override
+  String msChangesSome(String fields, int r, int n) {
+    return 'Changes $fields on $r of $n assets; the rest are skipped. Fields you don\'t list stay as they are.';
+  }
+
+  @override
+  String msChangesAll(String fields, int n) {
+    return 'Changes $fields on $n assets. Fields you don\'t list stay as they are.';
+  }
+
+  @override
+  String msSettingNFields(int f, int n) {
+    return 'Setting $f fields on $n assets';
+  }
+
+  @override
+  String msSetNFields(int f, int n) {
+    return 'Set $f fields on $n assets';
+  }
+
+  @override
   String get pgShActionFailed =>
       'Could not complete this action. Check your access, media availability and link settings, then try again.';
 

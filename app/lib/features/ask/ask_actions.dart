@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/json.dart';
+import '../../core/metadata_scope.dart';
 import '../../data/cloud/cloud_api.dart';
 import '../../data/cloud/cloud_api_ask.dart';
 import '../../data/cloud/cloud_api_features.dart';
@@ -451,11 +452,13 @@ Future<ActResult> runCommand(ProviderContainer ref, AskCommand cmd, List<PlanIte
             ctx.undo(() => api.askEditAsset(asset.id, asset.name, before));
             return null;
           }
-          // A metadata field, by its name (without case or accents), on whichever page has it.
+          // A metadata field, by its name (without case or accents): on a page made for this
+          // asset's media type first; a group made only for other types is not filled in.
           final pages = await api.metadata(asset.id);
           final wanted = fold(field.name);
-          final page = pages.where((p) => p.fields.any((f) => fold(f.name) == wanted)).firstOrNull;
-          if (page == null) return a is RateAction ? 'no-field' : 'no-field';
+          final having = pages.where((p) => p.fields.any((f) => fold(f.name) == wanted)).toList();
+          final page = having.where((p) => groupApplies(p.mediaTypes, asset.assetType)).firstOrNull;
+          if (page == null) return having.isNotEmpty ? 'not-for-type' : 'no-field';
           if (!page.canEdit) return 'no-permission';
           final before = page.fields.firstWhere((f) => fold(f.name) == wanted);
           if (before.value == (field.value ?? '')) return a is RateAction ? 'already-rated' : 'already-set';

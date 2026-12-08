@@ -7,11 +7,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/l10n.dart';
 import '../../app/theme.dart';
+import '../../core/metadata_scope.dart';
 import '../../data/cloud/cloud_api_search.dart';
 import '../../data/cloud/cloud_models.dart';
 import '../../shared/ui/results/rating.dart';
 import '../../shared/ui/ui.dart';
 import '../cloud/cloud_account.dart';
+import '../cloud/widgets/metadata_scope_ui.dart';
 import 'actions.dart';
 import 'edit_plan.dart';
 import 'meta_input.dart';
@@ -22,8 +24,8 @@ import 'meta_input.dart';
 /// (`onEdit={() => setBatchEdit(true)}` → `<BatchEditSheet assets={selectedList} />`). Wire
 /// [showBatchEdit] to the results' selection bar "Edit" action with the selected assets.
 ///
-/// Edit many assets at once: tags, one metadata field, the star rating, or names by a
-/// pattern. Each change runs asset by asset with progress, and can be undone from its toast.
+/// Edit many assets at once: tags, metadata fields, the star rating, or names by a pattern.
+/// Each change runs asset by asset with progress, and can be undone from its toast.
 Future<void> showBatchEdit(BuildContext context, WidgetRef ref, List<CloudAsset> assets) {
   return showGeneralDialog<void>(
     context: context,
@@ -167,10 +169,9 @@ class _BatchEditPanelState extends ConsumerState<BatchEditPanel> {
             _apply((m, settled) => editTagsMany(m, api, assets, add, remove, settled)),
       ),
       _Tab.metadata => _MetadataTab(
-        count: assets.length,
+        assets: assets,
         schema: _schema,
-        onApply: (field, value) =>
-            _apply((m, settled) => setFieldMany(m, api, assets, field, value, settled)),
+        onApply: (changes) => _apply((m, settled) => setFieldsMany(m, api, assets, changes, settled)),
       ),
       _Tab.rating => _RatingTab(
         count: assets.length,
@@ -301,25 +302,39 @@ class _TagsTabState extends State<_TagsTab> {
 
 // ------------------------------------------------------------------------------ metadata
 
-class _MetadataTab extends StatefulWidget {
-  const _MetadataTab({required this.count, required this.schema, required this.onApply});
+/// One row of the metadata tab: a field, and its value or Clear.
+class _FieldRow {
+  _FieldRow(this.key);
+  final int key;
+  int? relation;
+  var value = '';
+  var clear = false;
+}
 
-  final int count;
+/// Several fields in one go: a row per field ("Set to" a value, or "Clear"). Each row says which
+/// of the selected assets its group is for; the others are skipped (a "Director" stays off
+/// documents).
+class _MetadataTab extends StatefulWidget {
+  const _MetadataTab({required this.assets, required this.schema, required this.onApply});
+
+  final List<CloudAsset> assets;
   final Future<List<MetadataPage>> schema;
-  final void Function(BulkField field, String? value) onApply;
+  final void Function(List<FieldChange> changes) onApply;
 
   @override
   State<_MetadataTab> createState() => _MetadataTabState();
 }
 
 class _MetadataTabState extends State<_MetadataTab> {
-  int? _chosen;
-  var _value = '';
-  var _clear = false;
+  var _keys = 0;
+  late final _rows = [_FieldRow(++_keys)];
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final c = context.mam;
+    final assets = widget.assets;
+    final count = assets.length;
     return FutureBuilder(
       future: widget.schema,
       builder: (context, snap) {
@@ -329,56 +344,163 @@ class _MetadataTabState extends State<_MetadataTab> {
             for (final f in p.fields)
               if (f.type != MetaType.staticText && f.type != -1) (f: f, page: p),
         ];
-        final pick = fields.where((x) => x.f.relationId == _chosen).firstOrNull;
+        final picks = [
+          for (final r in _rows) (row: r, pick: fields.where((x) => x.f.relationId == r.relation).firstOrNull),
+        ];
+        final ready = [
+          for (final p in picks)
+            if (p.pick case final pick? when p.row.clear || p.row.value.trim().isNotEmpty) (row: p.row, pick: pick),
+        ];
+        final reached = assets
+            .where((a) => ready.any((p) => groupApplies(p.pick.page.mediaTypes, a.assetType)))
+            .length;
+        final howMany = ready.length == 1 ? l10n.msOneField : l10n.msNFields(ready.length);
+        List<MediaScope> missedBy(List<MediaScope>? types) => [
+          for (final s in MediaScope.values)
+            if (assets.any((a) => !groupApplies(types, a.assetType) && scopeOf(a.assetType) == s)) s,
+        ];
+        Widget row(int i, _FieldRow row, ({MetadataField f, MetadataPage page})? pick) {
+          final used = {
+            for (final r in _rows)
+              if (r != row) r.relation,
+          };
+          final reach = pick == null
+              ? count
+              : assets.where((a) => groupApplies(pick.page.mediaTypes, a.assetType)).length;
+          return Container(
+            key: ValueKey(row.key),
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              border: Border.all(color: c.line),
+              borderRadius: BorderRadius.circular(MamRadius.control),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: MamFormSelect<int>(
+                        value: row.relation,
+                        semanticLabel: l10n.msFieldN(i + 1),
+                        placeholder: snap.connectionState != ConnectionState.done
+                            ? l10n.libLoading
+                            : l10n.bulkChooseField,
+                        options: [
+                          for (final x in fields)
+                            if (!used.contains(x.f.relationId))
+                              MamOption(
+                                x.f.relationId,
+                                x.page.mediaTypes == null
+                                    ? '${x.page.title} · ${x.f.name}'
+                                    : '${x.page.title} · ${x.f.name} (${scopeText(l10n, x.page.mediaTypes)})',
+                              ),
+                        ],
+                        onChanged: (v) => setState(() {
+                          row.relation = v;
+                          row.value = '';
+                        }),
+                      ),
+                    ),
+                    if (_rows.length > 1) ...[
+                      const SizedBox(width: 6),
+                      MamButton.icon(
+                        icon: LucideIcons.x,
+                        tooltip: l10n.msRemoveThisField,
+                        variant: MamButtonVariant.ghost,
+                        size: MamButtonSize.sm,
+                        onPressed: () => setState(() => _rows.remove(row)),
+                      ),
+                    ],
+                  ],
+                ),
+                if (pick != null) ...[
+                  const SizedBox(height: 8),
+                  Semantics(
+                    label: l10n.bulkChange,
+                    child: Wrap(
+                      spacing: 12,
+                      children: [
+                        _Radio(label: l10n.bulkSetTo, on: !row.clear, onTap: () => setState(() => row.clear = false)),
+                        _Radio(label: l10n.clear, on: row.clear, onTap: () => setState(() => row.clear = true)),
+                      ],
+                    ),
+                  ),
+                  if (!row.clear) ...[
+                    const SizedBox(height: 8),
+                    BulkMetaInput(
+                      key: ValueKey(pick.f.relationId),
+                      field: pick.f,
+                      value: row.value,
+                      onChanged: (v) => setState(() => row.value = v),
+                    ),
+                  ],
+                  if (reach < count) ...[
+                    const SizedBox(height: 8),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 1),
+                          child: Icon(LucideIcons.alertTriangle, size: 14, color: c.warn),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            reach > 0
+                                ? l10n.msSomeSkipped(
+                                    reach,
+                                    count,
+                                    pick.page.title,
+                                    scopeNouns(l10n, missedBy(pick.page.mediaTypes)),
+                                  )
+                                : l10n.msNoneGetsIt(pick.page.title, scopeNouns(l10n, missedBy(pick.page.mediaTypes))),
+                            style: TextStyle(fontSize: MamType.xs, color: c.warn),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ],
+            ),
+          );
+        }
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: _gap([
-            MamField(
-              label: l10n.pgColField,
-              stacked: true,
-              child: MamFormSelect<int>(
-                value: _chosen,
-                semanticLabel: l10n.pgColField,
-                placeholder: snap.connectionState != ConnectionState.done ? l10n.libLoading : l10n.bulkChooseField,
-                options: [for (final x in fields) MamOption(x.f.relationId, '${x.page.title} · ${x.f.name}')],
-                onChanged: (v) => setState(() {
-                  _chosen = v;
-                  _value = '';
-                }),
+            for (final (i, p) in picks.indexed) row(i, p.row, p.pick),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: MamButton(
+                label: l10n.msAddAnotherField,
+                icon: LucideIcons.plus,
+                size: MamButtonSize.sm,
+                variant: MamButtonVariant.ghost,
+                onPressed: _rows.length >= fields.length ? null : () => setState(() => _rows.add(_FieldRow(++_keys))),
               ),
             ),
-            if (pick != null) ...[
-              Semantics(
-                label: l10n.bulkChange,
-                child: Wrap(
-                  spacing: 12,
-                  children: [
-                    _Radio(label: l10n.bulkSetTo, on: !_clear, onTap: () => setState(() => _clear = false)),
-                    _Radio(label: l10n.clear, on: _clear, onTap: () => setState(() => _clear = true)),
-                  ],
-                ),
-              ),
-              if (!_clear)
-                BulkMetaInput(
-                  key: ValueKey(pick.f.relationId),
-                  field: pick.f,
-                  value: _value,
-                  onChanged: (v) => setState(() => _value = v),
-                ),
+            if (ready.isNotEmpty)
               _note(
                 context,
-                _clear ? l10n.bulkEmptiesField(pick.f.name, widget.count) : l10n.bulkSetsField(pick.f.name, widget.count),
+                reached < count ? l10n.msChangesSome(howMany, reached, count) : l10n.msChangesAll(howMany, count),
               ),
-            ],
             _Apply(
-              label: l10n.bulkUpdateNAssets(widget.count),
-              onPressed: pick == null || (!_clear && _value.trim().isEmpty)
+              label: l10n.bulkUpdateNAssets(reached > 0 ? reached : count),
+              onPressed: ready.isEmpty || reached == 0
                   ? null
-                  : () => widget.onApply((
-                      relation: pick.f.relationId,
-                      group: pick.page.id,
-                      name: pick.f.name,
-                    ), _clear ? null : _value),
+                  : () => widget.onApply([
+                      for (final (:row, :pick) in ready)
+                        (
+                          relation: pick.f.relationId,
+                          group: pick.page.id,
+                          groupTitle: pick.page.title,
+                          mediaTypes: pick.page.mediaTypes,
+                          name: pick.f.name,
+                          value: row.clear ? null : row.value,
+                        ),
+                    ]),
             ),
           ]),
         );

@@ -158,7 +158,7 @@ class _AskDetailsState extends ConsumerState<AskDetails> {
             SizedBox(height: tw(12)),
             SizedBox(
               height: tw(420),
-              child: MetadataPanel(assetId: a.id),
+              child: MetadataPanel(assetId: a.id, asset: a),
             ),
           ],
         ),

@@ -1,0 +1,306 @@
+{
+  "msNounVideo": "videos",
+  "msNounImage": "photos",
+  "msNounAudio": "audio files",
+  "msNounDocument": "documents",
+  "msNounGraphics": "graphics",
+  "msNounCaption": "captions",
+  "msNounFile": "other files",
+  "msAllMedia": "All media",
+  "msAllMediaTypes": "All media types",
+  "msUsedFor": "Used for",
+  "msGroupsDesc": "Tabs of fields on the asset page. Select a group to choose its fields and the media types it is for.",
+  "msGroupUsedFor": "{group} is used for {types}",
+  "@msGroupUsedFor": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "msGroupUsedForAll": "{group} is used for all media types",
+  "@msGroupUsedForAll": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "msOnlyTypesShow": "Only {types} show this group. Other assets keep any values they already have, folded away at the bottom.",
+  "@msOnlyTypesShow": {
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "msEveryAssetShows": "Every asset shows this group. Choose types to keep it off assets it does not fit, like “Director” on a document.",
+  "msGroupsFor": "Groups for {type}",
+  "@msGroupsFor": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "msCopyHint": "Copy this asset's metadata, then paste it onto other assets",
+  "msChooseFieldsCopiedFrom": "Choose fields copied from “{source}”",
+  "@msChooseFieldsCopiedFrom": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "msNoGroupsFor": "No metadata groups for {type}",
+  "@msNoGroupsFor": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "msNoGroupsForBody": "An administrator chooses which media types each group is for in Manage → Metadata → Groups.",
+  "msNotUsuallyUsedFor": "Not usually used for {type} ({n})",
+  "@msNotUsuallyUsedFor": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "msOtherTypesHaveValues": "These groups are for other media types, but this asset has values in them.",
+  "msNothingToCopy": "“{name}” has no metadata to copy",
+  "@msNothingToCopy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msFillInFirst": "Fill in its fields in the Metadata tab first.",
+  "msFieldsNotInMetadata": "the fields are not in its metadata",
+  "msGroupNotUsedFor": "“{group}” is not used for {type}",
+  "@msGroupNotUsedFor": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "msAlreadyHaveValues": "its fields already have values",
+  "msAlreadyHasTheseValues": "it already has these values",
+  "msNothingToPaste": "nothing to paste",
+  "msPastingMetadata": "Pasting metadata",
+  "msPastedOnto": "Pasted metadata onto “{name}”",
+  "@msPastedOnto": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msPastedOntoN": "Pasted metadata onto {n} assets",
+  "@msPastedOntoN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "msOneField": "1 field",
+  "msNFields": "{n} fields",
+  "@msNFields": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "msCountingAssets": "Counting assets…",
+  "msNoAssetsToPasteOnto": "No assets to paste onto",
+  "msOnto": "Onto “{name}”",
+  "@msOnto": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msOntoFolder": "Onto the {n} assets in “{folder}”",
+  "@msOntoFolder": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "msOntoN": "Onto {n} assets",
+  "@msOntoN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "msPasteDescription": "Choose the fields to paste. Nothing changes until you press Paste.",
+  "msPasteFields": "Paste {fields}",
+  "@msPasteFields": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "msPasteFieldsOntoN": "Paste {fields} onto {n} assets",
+  "@msPasteFieldsOntoN": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "msTheFoldersAssets": "the folder's assets",
+  "msNotUsuallyUsedForThese": "Not usually used for these assets",
+  "msNotUsedForThese": "Not used for these assets",
+  "msAlsoOnto": "Also onto {types}",
+  "@msAlsoOnto": {
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "msReachSkips": "{r} of {n} assets · skips {types}",
+  "@msReachSkips": {
+    "placeholders": {
+      "r": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      },
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "msTheirValues": "Their values",
+  "msReplaceHint": "The pasted values replace what the assets have",
+  "msOnlyFillEmpty": "Only fill empty fields",
+  "msOnlyFillEmptyHint": "Fields that already have a value are kept",
+  "msAlsoPasteOffType": "Also paste onto assets a group is not used for",
+  "msFillNote": "Fields that already have a value are kept. You can undo the paste afterwards.",
+  "msReplaceNote": "Fields you don't tick are kept as they are. You can undo the paste afterwards.",
+  "msNFieldsFrom": "{n} fields from “{source}”",
+  "@msNFieldsFrom": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "msFieldN": "Field {n}",
+  "@msFieldN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "msRemoveThisField": "Remove this field",
+  "msAddAnotherField": "Add another field",
+  "msSomeSkipped": "For {r} of the {n} assets: “{group}” is not used for {types}, so those are skipped.",
+  "@msSomeSkipped": {
+    "placeholders": {
+      "r": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      },
+      "group": {
+        "type": "String"
+      },
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "msNoneGetsIt": "“{group}” is not used for {types}: none of these assets gets it.",
+  "@msNoneGetsIt": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "msChangesSome": "Changes {fields} on {r} of {n} assets; the rest are skipped. Fields you don't list stay as they are.",
+  "@msChangesSome": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      },
+      "r": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "msChangesAll": "Changes {fields} on {n} assets. Fields you don't list stay as they are.",
+  "@msChangesAll": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "msSettingNFields": "Setting {f} fields on {n} assets",
+  "@msSettingNFields": {
+    "placeholders": {
+      "f": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "msSetNFields": "Set {f} fields on {n} assets",
+  "@msSetNFields": {
+    "placeholders": {
+      "f": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  }
+}
