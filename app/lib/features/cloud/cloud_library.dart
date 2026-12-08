@@ -25,11 +25,13 @@ import 'cloud_favorites.dart';
 import 'cloud_folder.dart';
 import 'cloud_folder_follow.dart';
 import 'cloud_results.dart';
+import 'metadata_copy.dart';
 import 'upload_dialog.dart';
 import '../../app/theme/mam_metrics.dart';
 import 'widgets/cloud_share.dart';
 import 'widgets/cloud_widgets.dart';
 import 'widgets/library_dialogs.dart';
+import 'widgets/paste_metadata_dialog.dart';
 
 /// Where a folder's name is shown, so Rename edits it there (`RenameWhere`).
 enum RenameWhere { tree, content, crumb }
@@ -236,9 +238,12 @@ class CloudFolderActions {
     }
   }
 
-  /// The copied metadata onto every asset directly in [b] (after confirming how many).
-  Future<void> pasteMetadataInto(CloudBin b, int? group) async {
-    try {
+  /// The paste dialog for every asset directly in [b] (it counts them first).
+  Future<void> pasteMetadataInto(CloudBin b) => showPasteMetadata(
+    context,
+    ref,
+    folder: b.name,
+    load: () async {
       final first = await _api.assets(b.id, binName: b.name);
       final targets = [...first.assets];
       for (var page = 1; targets.length < first.total && page < 50; page++) {
@@ -246,20 +251,9 @@ class CloudFolderActions {
         if (more.assets.isEmpty) break;
         targets.addAll(more.assets);
       }
-      if (!context.mounted) return;
-      if (targets.isEmpty) return _say(tr.libNHasNoAssets(b.name));
-      final ok = await confirmAction(
-        context,
-        title: tr.libPasteMetadataOntoNAssetsIn(targets.length, b.name),
-        message: tr.libFieldsThatHaveAValueIn,
-        confirmLabel: tr.libPasteMetadata,
-      );
-      if (!ok || !context.mounted) return;
-      await CloudResultActions(context, ref).pasteMetadata(targets, group);
-    } on CloudException catch (e) {
-      _say(tr.libCouldNotPasteMetadataN(e.message));
-    }
-  }
+      return targets;
+    },
+  );
 
   Future<void> setColor(CloudBin b, String hex) async {
     await _run(tr.libCouldNotChangeTheColour, () => _api.setFolderColor(b.id, hex.isEmpty ? null : hex));
@@ -391,7 +385,7 @@ class CloudFolderActions {
       ...pasteEntry(b),
       pasteMetadataEntry(
         ref.read(copiedMetadataProvider),
-        (group) => unawaited(pasteMetadataInto(b, group)),
+        () => unawaited(pasteMetadataInto(b)),
         label: tr.libPasteMetadataOntoItsAssets,
       ),
       const MamMenuSeparator(),

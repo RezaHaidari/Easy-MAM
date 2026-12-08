@@ -23101,6 +23101,390 @@ abstract class AppLocalizations {
   /// **'The Review group could not be created.'**
   String get ratingGroupNotCreated;
 
+  /// No description provided for @msNounVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'videos'**
+  String get msNounVideo;
+
+  /// No description provided for @msNounImage.
+  ///
+  /// In en, this message translates to:
+  /// **'photos'**
+  String get msNounImage;
+
+  /// No description provided for @msNounAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'audio files'**
+  String get msNounAudio;
+
+  /// No description provided for @msNounDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'documents'**
+  String get msNounDocument;
+
+  /// No description provided for @msNounGraphics.
+  ///
+  /// In en, this message translates to:
+  /// **'graphics'**
+  String get msNounGraphics;
+
+  /// No description provided for @msNounCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'captions'**
+  String get msNounCaption;
+
+  /// No description provided for @msNounFile.
+  ///
+  /// In en, this message translates to:
+  /// **'other files'**
+  String get msNounFile;
+
+  /// No description provided for @msAllMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'All media'**
+  String get msAllMedia;
+
+  /// No description provided for @msAllMediaTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'All media types'**
+  String get msAllMediaTypes;
+
+  /// No description provided for @msUsedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Used for'**
+  String get msUsedFor;
+
+  /// No description provided for @msGroupsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tabs of fields on the asset page. Select a group to choose its fields and the media types it is for.'**
+  String get msGroupsDesc;
+
+  /// No description provided for @msGroupUsedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{group} is used for {types}'**
+  String msGroupUsedFor(String group, String types);
+
+  /// No description provided for @msGroupUsedForAll.
+  ///
+  /// In en, this message translates to:
+  /// **'{group} is used for all media types'**
+  String msGroupUsedForAll(String group);
+
+  /// No description provided for @msOnlyTypesShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {types} show this group. Other assets keep any values they already have, folded away at the bottom.'**
+  String msOnlyTypesShow(String types);
+
+  /// No description provided for @msEveryAssetShows.
+  ///
+  /// In en, this message translates to:
+  /// **'Every asset shows this group. Choose types to keep it off assets it does not fit, like “Director” on a document.'**
+  String get msEveryAssetShows;
+
+  /// No description provided for @msGroupsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups for {type}'**
+  String msGroupsFor(String type);
+
+  /// No description provided for @msCopyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy this asset\'s metadata, then paste it onto other assets'**
+  String get msCopyHint;
+
+  /// No description provided for @msChooseFieldsCopiedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose fields copied from “{source}”'**
+  String msChooseFieldsCopiedFrom(String source);
+
+  /// No description provided for @msNoGroupsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'No metadata groups for {type}'**
+  String msNoGroupsFor(String type);
+
+  /// No description provided for @msNoGroupsForBody.
+  ///
+  /// In en, this message translates to:
+  /// **'An administrator chooses which media types each group is for in Manage → Metadata → Groups.'**
+  String get msNoGroupsForBody;
+
+  /// No description provided for @msNotUsuallyUsedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Not usually used for {type} ({n})'**
+  String msNotUsuallyUsedFor(String type, int n);
+
+  /// No description provided for @msOtherTypesHaveValues.
+  ///
+  /// In en, this message translates to:
+  /// **'These groups are for other media types, but this asset has values in them.'**
+  String get msOtherTypesHaveValues;
+
+  /// No description provided for @msNothingToCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” has no metadata to copy'**
+  String msNothingToCopy(String name);
+
+  /// No description provided for @msFillInFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in its fields in the Metadata tab first.'**
+  String get msFillInFirst;
+
+  /// No description provided for @msFieldsNotInMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'the fields are not in its metadata'**
+  String get msFieldsNotInMetadata;
+
+  /// No description provided for @msGroupNotUsedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'“{group}” is not used for {type}'**
+  String msGroupNotUsedFor(String group, String type);
+
+  /// No description provided for @msAlreadyHaveValues.
+  ///
+  /// In en, this message translates to:
+  /// **'its fields already have values'**
+  String get msAlreadyHaveValues;
+
+  /// No description provided for @msAlreadyHasTheseValues.
+  ///
+  /// In en, this message translates to:
+  /// **'it already has these values'**
+  String get msAlreadyHasTheseValues;
+
+  /// No description provided for @msNothingToPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'nothing to paste'**
+  String get msNothingToPaste;
+
+  /// No description provided for @msPastingMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'Pasting metadata'**
+  String get msPastingMetadata;
+
+  /// No description provided for @msPastedOnto.
+  ///
+  /// In en, this message translates to:
+  /// **'Pasted metadata onto “{name}”'**
+  String msPastedOnto(String name);
+
+  /// No description provided for @msPastedOntoN.
+  ///
+  /// In en, this message translates to:
+  /// **'Pasted metadata onto {n} assets'**
+  String msPastedOntoN(int n);
+
+  /// No description provided for @msOneField.
+  ///
+  /// In en, this message translates to:
+  /// **'1 field'**
+  String get msOneField;
+
+  /// No description provided for @msNFields.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} fields'**
+  String msNFields(int n);
+
+  /// No description provided for @msCountingAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'Counting assets…'**
+  String get msCountingAssets;
+
+  /// No description provided for @msNoAssetsToPasteOnto.
+  ///
+  /// In en, this message translates to:
+  /// **'No assets to paste onto'**
+  String get msNoAssetsToPasteOnto;
+
+  /// No description provided for @msOnto.
+  ///
+  /// In en, this message translates to:
+  /// **'Onto “{name}”'**
+  String msOnto(String name);
+
+  /// No description provided for @msOntoFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Onto the {n} assets in “{folder}”'**
+  String msOntoFolder(int n, String folder);
+
+  /// No description provided for @msOntoN.
+  ///
+  /// In en, this message translates to:
+  /// **'Onto {n} assets'**
+  String msOntoN(int n);
+
+  /// No description provided for @msPasteDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the fields to paste. Nothing changes until you press Paste.'**
+  String get msPasteDescription;
+
+  /// No description provided for @msPasteFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste {fields}'**
+  String msPasteFields(String fields);
+
+  /// No description provided for @msPasteFieldsOntoN.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste {fields} onto {n} assets'**
+  String msPasteFieldsOntoN(String fields, int n);
+
+  /// No description provided for @msTheFoldersAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'the folder\'s assets'**
+  String get msTheFoldersAssets;
+
+  /// No description provided for @msNotUsuallyUsedForThese.
+  ///
+  /// In en, this message translates to:
+  /// **'Not usually used for these assets'**
+  String get msNotUsuallyUsedForThese;
+
+  /// No description provided for @msNotUsedForThese.
+  ///
+  /// In en, this message translates to:
+  /// **'Not used for these assets'**
+  String get msNotUsedForThese;
+
+  /// No description provided for @msAlsoOnto.
+  ///
+  /// In en, this message translates to:
+  /// **'Also onto {types}'**
+  String msAlsoOnto(String types);
+
+  /// No description provided for @msReachSkips.
+  ///
+  /// In en, this message translates to:
+  /// **'{r} of {n} assets · skips {types}'**
+  String msReachSkips(int r, int n, String types);
+
+  /// No description provided for @msTheirValues.
+  ///
+  /// In en, this message translates to:
+  /// **'Their values'**
+  String get msTheirValues;
+
+  /// No description provided for @msReplaceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The pasted values replace what the assets have'**
+  String get msReplaceHint;
+
+  /// No description provided for @msOnlyFillEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Only fill empty fields'**
+  String get msOnlyFillEmpty;
+
+  /// No description provided for @msOnlyFillEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fields that already have a value are kept'**
+  String get msOnlyFillEmptyHint;
+
+  /// No description provided for @msAlsoPasteOffType.
+  ///
+  /// In en, this message translates to:
+  /// **'Also paste onto assets a group is not used for'**
+  String get msAlsoPasteOffType;
+
+  /// No description provided for @msFillNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Fields that already have a value are kept. You can undo the paste afterwards.'**
+  String get msFillNote;
+
+  /// No description provided for @msReplaceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Fields you don\'t tick are kept as they are. You can undo the paste afterwards.'**
+  String get msReplaceNote;
+
+  /// No description provided for @msNFieldsFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} fields from “{source}”'**
+  String msNFieldsFrom(int n, String source);
+
+  /// No description provided for @msFieldN.
+  ///
+  /// In en, this message translates to:
+  /// **'Field {n}'**
+  String msFieldN(int n);
+
+  /// No description provided for @msRemoveThisField.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this field'**
+  String get msRemoveThisField;
+
+  /// No description provided for @msAddAnotherField.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another field'**
+  String get msAddAnotherField;
+
+  /// No description provided for @msSomeSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'For {r} of the {n} assets: “{group}” is not used for {types}, so those are skipped.'**
+  String msSomeSkipped(int r, int n, String group, String types);
+
+  /// No description provided for @msNoneGetsIt.
+  ///
+  /// In en, this message translates to:
+  /// **'“{group}” is not used for {types}: none of these assets gets it.'**
+  String msNoneGetsIt(String group, String types);
+
+  /// No description provided for @msChangesSome.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes {fields} on {r} of {n} assets; the rest are skipped. Fields you don\'t list stay as they are.'**
+  String msChangesSome(String fields, int r, int n);
+
+  /// No description provided for @msChangesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes {fields} on {n} assets. Fields you don\'t list stay as they are.'**
+  String msChangesAll(String fields, int n);
+
+  /// No description provided for @msSettingNFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting {f} fields on {n} assets'**
+  String msSettingNFields(int f, int n);
+
+  /// No description provided for @msSetNFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {f} fields on {n} assets'**
+  String msSetNFields(int f, int n);
+
   /// No description provided for @pgShActionFailed.
   ///
   /// In en, this message translates to:

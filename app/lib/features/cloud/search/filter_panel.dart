@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
+import '../../../core/metadata_scope.dart';
 import '../../../data/cloud/cloud_api_features.dart';
 import '../../../data/cloud/cloud_models.dart';
 import '../../../shared/ui/results/labels.dart';
@@ -385,10 +386,15 @@ class _CloudFilterPanelState extends ConsumerState<CloudFilterPanel> {
     final ratingField = [
       for (final page in schema.value?.pages ?? const <MetadataPage>[]) ...page.fields,
     ].where((f) => f.name.trim().toLowerCase() == 'rating').firstOrNull;
+    // On a media tab, only the groups made for that type (an active filter always shows).
+    final tabType = s.type.apiType;
     for (final page in schema.value?.pages ?? const <MetadataPage>[]) {
       for (final f in page.fields) {
         // Static text and components are not values to filter by.
         if (f.type == MetaType.staticText || f.type < 0 || f.type > MetaType.relationalList) continue;
+        if (tabType != null && !groupApplies(page.mediaTypes, tabType) && !s.meta.containsKey('${f.relationId}')) {
+          continue;
+        }
         // The Rating field has its own section with stars.
         if (identical(f, ratingField)) continue;
         groups.putIfAbsent(page.title.isEmpty ? l10n.searchMetadata : page.title, () => []).add(f);

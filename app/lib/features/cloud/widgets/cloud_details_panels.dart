@@ -5,11 +5,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
+import '../../../core/metadata_scope.dart';
 import '../../../data/cloud/cloud_api_features.dart';
 import '../../../data/cloud/cloud_client.dart';
 import '../../../data/cloud/cloud_models.dart';
 import '../cloud_account.dart';
 import '../cloud_asset_details.dart';
+import '../metadata_copy.dart';
+import 'metadata_scope_ui.dart';
+import 'paste_metadata_dialog.dart';
 import '../../../shared/ui/ui.dart';
 
 /// A cloud file's tags: added with Return, removed with their ✕.
@@ -105,15 +109,21 @@ class _TagsPanelState extends ConsumerState<TagsPanel> {
 /// changed. "Loading…", "Could not load the metadata" (Retry) or "No metadata fields" otherwise.
 /// Not [scrollable]: laid out in full for a scrolling parent.
 class MetadataPanel extends ConsumerWidget {
-  const MetadataPanel({super.key, required this.assetId, this.canEdit = true, this.scrollable = true});
+  const MetadataPanel({super.key, required this.assetId, this.asset, this.canEdit = true, this.scrollable = true});
   final int assetId;
+
+  /// The asset, when known: its type keeps groups made for other media types out of the way
+  /// (hidden when empty, folded when filled), and Copy and Paste metadata show above the groups.
+  final CloudAsset? asset;
   final bool canEdit;
   final bool scrollable;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final c = context.mam;
     final metadata = ref.watch(cloudAssetDetailsProvider(assetId).select((d) => d.metadata));
+    final copied = ref.watch(copiedMetadataProvider);
     final pages = metadata.value;
     Widget state(Widget child) => scrollable ? child : SizedBox(height: 176, child: child);
     if (pages == null && metadata.error != null) {
@@ -129,10 +139,56 @@ class MetadataPanel extends ConsumerWidget {
     if (pages.isEmpty) {
       return state(MamEmpty(title: l10n.assetPanelNoMetadataFields, body: l10n.assetPanelNoMetadataFieldsBody));
     }
+    final asset = this.asset;
+    // Groups made for other media types stay out of the way: hidden when empty, folded when filled.
+    final type = asset?.assetType;
+    final own = asset == null ? pages : pages.where((p) => groupApplies(p.mediaTypes, type)).toList();
+    final other = asset == null
+        ? const <MetadataPage>[]
+        : pages.where((p) => !groupApplies(p.mediaTypes, type) && p.fields.any(filled)).toList();
+    final noun = scopeNoun(l10n, scopeOf(type));
+    Widget groupOf(MetadataPage p) =>
+        _MetadataGroup(key: ValueKey(p.id), assetId: assetId, page: p, canEdit: canEdit && p.canEdit);
     final groups = [
-      for (final (i, p) in pages.indexed) ...[
-        if (i > 0) const SizedBox(height: 16),
-        _MetadataGroup(key: ValueKey(p.id), assetId: assetId, page: p, canEdit: canEdit && p.canEdit),
+      if (asset != null) ...[
+        Row(
+          children: [
+            Expanded(
+              child: own.length < pages.length
+                  ? Text(l10n.msGroupsFor(noun), style: TextStyle(fontSize: MamType.xs, color: c.fgFaint))
+                  : const SizedBox.shrink(),
+            ),
+            MamButton(
+              label: l10n.libCopyMetadata,
+              icon: LucideIcons.clipboardCopy,
+              size: MamButtonSize.xs,
+              variant: MamButtonVariant.ghost,
+              tooltip: l10n.msCopyHint,
+              onPressed: () => unawaited(copyMetadataOf(ScaffoldMessenger.of(context), ref, asset)),
+            ),
+            if (canEdit)
+              MamButton(
+                label: l10n.libPasteMetadata,
+                icon: LucideIcons.clipboardPaste,
+                size: MamButtonSize.xs,
+                variant: MamButtonVariant.ghost,
+                tooltip: copied == null
+                    ? l10n.libCopyMetadataFromAnAssetFirst
+                    : l10n.msChooseFieldsCopiedFrom(copied.source),
+                onPressed: copied == null ? null : () => unawaited(showPasteMetadata(context, ref, targets: [asset])),
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+      ],
+      for (final (i, p) in own.indexed) ...[if (i > 0) const SizedBox(height: 16), groupOf(p)],
+      if (own.isEmpty) MamEmpty(title: l10n.msNoGroupsFor(noun), body: l10n.msNoGroupsForBody),
+      if (other.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        _OffTypeGroups(
+          title: l10n.msNotUsuallyUsedFor(noun, other.length),
+          groups: [for (final p in other) groupOf(p)],
+        ),
       ],
     ];
     if (!scrollable) {
@@ -142,6 +198,74 @@ class MetadataPanel extends ConsumerWidget {
       );
     }
     return ListView(padding: const EdgeInsets.all(12), children: groups);
+  }
+}
+
+/// Groups made for other media types that this asset has values in: folded away at the bottom
+/// (the web's `<details data-testid="off-type-metadata">`).
+class _OffTypeGroups extends StatefulWidget {
+  const _OffTypeGroups({required this.title, required this.groups});
+  final String title;
+  final List<Widget> groups;
+
+  @override
+  State<_OffTypeGroups> createState() => _OffTypeGroupsState();
+}
+
+class _OffTypeGroupsState extends State<_OffTypeGroups> {
+  var _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mam;
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: c.line),
+        borderRadius: BorderRadius.circular(MamRadius.control),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            button: true,
+            expanded: _open,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => setState(() => _open = !_open),
+              child: SizedBox(
+                height: 32,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Row(
+                    children: [
+                      Icon(_open ? LucideIcons.chevronDown : LucideIcons.chevronRight, size: 12, color: c.fgMuted),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(widget.title, style: TextStyle(fontSize: MamType.xs, color: c.fgMuted)),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (_open)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    context.l10n.msOtherTypesHaveValues,
+                    style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+                  ),
+                  for (final g in widget.groups) ...[const SizedBox(height: 16), g],
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }
 

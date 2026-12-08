@@ -32,11 +32,13 @@ import 'cloud_downloads.dart';
 import 'cloud_drag.dart';
 import 'cloud_favorites.dart';
 import 'cloud_media.dart';
+import 'metadata_copy.dart';
 import 'widgets/cloud_details_panels.dart';
 import 'widgets/cloud_publish.dart';
 import 'widgets/cloud_share.dart';
 import 'widgets/cloud_widgets.dart';
 import 'widgets/library_dialogs.dart';
+import 'widgets/paste_metadata_dialog.dart';
 
 /// A cloud asset as the result views show it (the web's facts from the server's fields).
 ResultAsset cloudResult(CloudAsset a, {bool favorite = false, ColorLabel? colorLabel, int? rating}) {
@@ -168,21 +170,6 @@ class CloudPicture extends ConsumerWidget {
   }
 }
 
-/// Metadata copied from one asset, waiting to be pasted onto others.
-class CopiedMetadata {
-  const CopiedMetadata({required this.source, required this.pages});
-  final String source;
-  final List<MetadataPage> pages;
-}
-
-final copiedMetadataProvider = NotifierProvider<_CopiedMetadata, CopiedMetadata?>(_CopiedMetadata.new);
-
-class _CopiedMetadata extends Notifier<CopiedMetadata?> {
-  @override
-  CopiedMetadata? build() => null;
-  void put(CopiedMetadata? m) => state = m;
-}
-
 /// [cloudResult] with what this device knows of [a]: bookmark, colour label and rating
 /// (`useAssetBookmarked`, `useLabelOf`, `CardRating`).
 ResultAsset Function(CloudAsset a) cloudResultsOf(WidgetRef ref) {
@@ -224,14 +211,9 @@ void openContactSheet(BuildContext context, WidgetRef ref, String title, List<Cl
   unawaited(context.push('/contact-sheet'));
 }
 
-/// "Paste metadata": greyed out until metadata was copied; then all of it, or one of the
-/// copied groups (`pasteMetadataEntry`).
-MamMenuEntry pasteMetadataEntry(
-  CopiedMetadata? copied,
-  void Function(int? group) onPaste, {
-  int count = 1,
-  String? label,
-}) {
+/// "Paste metadata": greyed out until metadata was copied; then it opens the paste dialog,
+/// where the fields to paste are chosen (`pasteMetadataEntry`).
+MamMenuEntry pasteMetadataEntry(CopiedMetadata? copied, VoidCallback onPaste, {int count = 1, String? label}) {
   final title = label ?? (count > 1 ? tr.libPasteMetadataOntoNAssets(count) : tr.libPasteMetadata);
   if (copied == null) {
     return MamMenuItem(
@@ -241,23 +223,11 @@ MamMenuEntry pasteMetadataEntry(
       title: tr.libCopyMetadataFromAnAssetFirst,
     );
   }
-  int fields(MetadataPage g) => g.fields.length;
-  final all = copied.pages.fold(0, (n, g) => n + fields(g));
-  return MamSubmenu(
+  return MamMenuItem(
     label: title,
     icon: LucideIcons.clipboardPaste,
-    items: [
-      MamMenuLabel(tr.libFromN(copied.source)),
-      MamMenuItem(label: tr.libAllMetadataNFields(all), onSelect: () => onPaste(null)),
-      if (copied.pages.length > 1) ...[
-        const MamMenuSeparator(),
-        for (final g in copied.pages)
-          MamMenuItem(
-            label: tr.libGroupFields(g.title.isEmpty ? tr.libGroup : g.title, fields(g)),
-            onSelect: () => onPaste(g.id),
-          ),
-      ],
-    ],
+    title: tr.msNFieldsFrom(copied.fieldCount, copied.source),
+    onSelect: onPaste,
   );
 }
 
@@ -539,43 +509,10 @@ class CloudResultActions extends ResultActions<CloudAsset> {
     );
   }
 
-  Future<void> copyMetadata(CloudAsset a) async {
-    try {
-      final pages = await ref.read(cloudApiProvider).metadata(a.id);
-      ref.read(copiedMetadataProvider.notifier).put(CopiedMetadata(source: a.name, pages: pages));
-      _say(tr.libMetadataOfNCopied(a.name));
-    } on CloudException catch (e) {
-      _say(tr.libCouldNotCopyTheMetadataN(e.message));
-    }
-  }
+  Future<void> copyMetadata(CloudAsset a) => copyMetadataOf(ScaffoldMessenger.of(context), ref, a);
 
-  /// The copied values onto [targets]: fields with a value are filled in, the rest kept.
-  Future<void> pasteMetadata(List<CloudAsset> targets, int? group) async {
-    final copied = ref.read(copiedMetadataProvider);
-    if (copied == null) return;
-    final api = ref.read(cloudApiProvider);
-    final ok = await run(tr.libCouldNotPasteMetadata, () async {
-      for (final t in targets) {
-        final pages = await api.metadata(t.id);
-        for (final from in copied.pages) {
-          if (group != null && from.id != group) continue;
-          final page = pages.where((p) => p.id == from.id).firstOrNull;
-          if (page == null || !page.canEdit) continue;
-          final values = {
-            for (final f in from.fields)
-              if (f.value.isNotEmpty) f.metadataId: f.value,
-          };
-          if (values.isNotEmpty) await api.saveMetadata(t.id, page, values);
-        }
-      }
-    });
-    if (ok) {
-      for (final t in targets) {
-        ref.invalidate(cloudAssetDetailsProvider(t.id));
-      }
-      _say(targets.length == 1 ? tr.libMetadataPasted : tr.libMetadataPastedOntoNAssets(targets.length));
-    }
-  }
+  /// The paste dialog: which copied fields, and how (it refreshes open Metadata tabs itself).
+  Future<void> pasteMetadata(List<CloudAsset> targets) => showPasteMetadata(context, ref, targets: targets);
 
   @override
   Future<void> remove(List<CloudAsset> items) async {
@@ -717,7 +654,7 @@ class CloudResultActions extends ResultActions<CloudAsset> {
           icon: LucideIcons.clipboardCopy,
           onSelect: () => unawaited(copyMetadata(asset)),
         ),
-      pasteMetadataEntry(metadata, (group) => unawaited(pasteMetadata(list, group)), count: list.length),
+      pasteMetadataEntry(metadata, () => unawaited(pasteMetadata(list)), count: list.length),
       const MamMenuSeparator(),
       if (!many)
         MamMenuItem(
@@ -777,7 +714,7 @@ class CloudResultMedia extends ResultMedia<CloudAsset> {
           children: [
             TagsPanel(assetId: item.id),
             const SizedBox(height: 12),
-            SizedBox(height: 420, child: MetadataPanel(assetId: item.id)),
+            SizedBox(height: 420, child: MetadataPanel(assetId: item.id, asset: item)),
           ],
         ),
       ),

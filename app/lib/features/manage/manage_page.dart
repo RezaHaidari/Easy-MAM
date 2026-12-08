@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/l10n.dart';
 import '../../app/theme.dart';
 import '../../core/formatters.dart';
+import '../../core/metadata_scope.dart';
 import '../../data/cloud/cloud_api.dart';
 import '../../data/cloud/cloud_api_features.dart';
 import '../../data/cloud/cloud_api_manage.dart';
@@ -17,6 +18,7 @@ import '../cloud/widgets/cloud_share.dart' show SharedLinksManager;
 import '../cloud/widgets/cloud_publish.dart' show SocialAccountsSection, socialPublishingProvider;
 import '../account/connect_ai.dart';
 import '../cloud/cloud_capabilities.dart';
+import '../cloud/widgets/metadata_scope_ui.dart';
 import '../settings/widgets/settings_frame.dart';
 import 'manage_overview.dart';
 import 'resource_section.dart';
@@ -386,16 +388,27 @@ class _ManagePageState extends ConsumerState<ManagePage> {
     return ResourceConfig(
       storageKey: 'manage.metaGroups',
       title: l10n.pgMetaGroups,
-      description: l10n.pgMetaGroupsDesc,
+      description: l10n.msGroupsDesc,
       singular: l10n.pgSingGroup,
       load: _api.metadataGroups,
       idOf: (g) => g.id,
       nameOf: (g) => g.name,
-      columns: [MamGridColumn(id: 'name', header: l10n.pgColGroup, width: 260, value: (g) => g.name)],
+      // The name without its "[Video, Audio]" tag, and the types apart.
+      columns: [
+        MamGridColumn(id: 'name', header: l10n.pgColGroup, width: 220, value: (g) => g.name),
+        MamGridColumn(
+          id: 'types',
+          header: l10n.msUsedFor,
+          width: 240,
+          value: (g) => scopeText(l10n, g.types),
+          cell: (_, g) => Align(alignment: AlignmentDirectional.centerStart, child: ScopePills(types: g.types)),
+        ),
+      ],
       fields: [FieldDef('name', l10n.pgFieldName, required: true)],
       toRecord: (g) => {'name': g?.name ?? ''},
       create: (r) => _api.saveMetadataGroup(0, '${r['name']}'.trim()),
-      update: (g, r) => _api.saveMetadataGroup(g.id, '${r['name']}'.trim()),
+      // A rename keeps the media types: they are saved as the name's "[Video, Audio]" tag.
+      update: (g, r) => _api.saveMetadataGroup(g.id, '${r['name']}'.trim(), g.types),
       remove: (g) => _api.deleteMetadataGroup(g.id),
       detail: (g, changed) => _GroupFields(key: ValueKey(g.id), group: g, changed: changed),
       detailWidth: (w) => (w * 0.44).clamp(360.0, 620.0),
@@ -1165,6 +1178,8 @@ class _GroupFieldsState extends ConsumerState<_GroupFields> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          _GroupScope(group: widget.group, changed: widget.changed),
+          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(child: Text(l10n.pgMetaFieldsIn(widget.group.name), style: label)),
@@ -1252,6 +1267,76 @@ class _GroupFieldsState extends ConsumerState<_GroupFields> {
               onPressed: () => unawaited(_run(true, [..._picked])),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// "Used for": the media types that show this group. A document then has no "Director" field
+/// and a photo no "Audio channels". Saved at once, as the tag at the end of the group name.
+class _GroupScope extends ConsumerStatefulWidget {
+  const _GroupScope({required this.group, required this.changed});
+  final MetadataGroupDef group;
+  final VoidCallback changed;
+
+  @override
+  ConsumerState<_GroupScope> createState() => _GroupScopeState();
+}
+
+class _GroupScopeState extends ConsumerState<_GroupScope> {
+  late List<MediaScope>? _types = widget.group.types;
+  var _busy = false;
+
+  @override
+  void didUpdateWidget(_GroupScope old) {
+    super.didUpdateWidget(old);
+    // The list refreshed: show what the server has.
+    if (old.group != widget.group) _types = widget.group.types;
+  }
+
+  Future<void> _change(List<MediaScope>? next) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final before = _types;
+    setState(() {
+      _types = next;
+      _busy = true;
+    });
+    try {
+      await ref.read(cloudApiProvider).saveMetadataGroup(widget.group.id, widget.group.name, next);
+      final name = widget.group.name;
+      final said = next == null ? l10n.msGroupUsedForAll(name) : l10n.msGroupUsedFor(name, scopeText(l10n, next));
+      messenger.showSnackBar(SnackBar(content: Text(said)));
+      widget.changed();
+    } on CloudException catch (e) {
+      if (mounted) {
+        setState(() => _types = before);
+        _fail(context, l10n.pgMetaCouldNotChangeGroup, e);
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final types = _types;
+    return Semantics(
+      container: true,
+      label: l10n.msUsedFor,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.msUsedFor, style: MamType.label(context)),
+          const SizedBox(height: 6),
+          ScopePicker(value: types, disabled: _busy, onChanged: (t) => unawaited(_change(t))),
+          const SizedBox(height: 6),
+          Text(
+            types == null ? l10n.msEveryAssetShows : l10n.msOnlyTypesShow(scopeNouns(l10n, types)),
+            style: TextStyle(fontSize: MamType.xs, color: context.mam.fgFaint),
+          ),
         ],
       ),
     );
