@@ -222,7 +222,12 @@ class MarqueeSelector extends StatefulWidget {
     this.enabled = true,
     this.onEmptyClick,
     this.onBegin,
+    this.skip,
   });
+
+  /// A press that belongs to something else (the second half of a double-click that began
+  /// on a tile): no rubber band, no clearing.
+  final bool Function(PointerDownEvent e)? skip;
 
   /// A click on empty space (it clears the selection unless ⇧ or ⌘ was held).
   final VoidCallback? onEmptyClick;
@@ -254,6 +259,7 @@ class _MarqueeSelectorState extends State<MarqueeSelector> {
 
   void _down(PointerDownEvent e) {
     if (!widget.enabled || e.kind != PointerDeviceKind.mouse || e.buttons != kPrimaryButton) return;
+    if (widget.skip?.call(e) ?? false) return;
     if (widget.registry.hits(e.position)) return; // on a tile: its own click
     _start = e.position;
     _now = e.position;

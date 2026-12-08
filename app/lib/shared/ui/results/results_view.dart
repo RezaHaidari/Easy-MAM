@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -236,6 +237,22 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
   String? _lastClick;
   DateTime _lastClickAt = DateTime(0);
 
+  /// The last press (the tile under it, where and when): a double-click keeps to the asset it
+  /// began on even when the preview panel moved the cards between its two clicks (the web's
+  /// `useStableDoubleClick`).
+  ({String? key, Offset at, Duration time})? _firstPress;
+
+  /// The asset a stray second press belongs to, until it is released.
+  String? _strayFor;
+
+  /// Clicks the stray press would still make (on whatever was under it) are ignored until then.
+  DateTime _ignoreClicksUntil = DateTime(0);
+
+  /// While the panel is closed, a click opens it only once it cannot be the first half of a
+  /// double-click (the panel narrows the results; a double-click goes straight to the asset).
+  Timer? _panelTimer;
+  static const _panelDelay = Duration(milliseconds: 350);
+
   /// The current layout, for the keyboard (set while building).
   _Nav? _nav;
 
@@ -347,6 +364,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
 
   @override
   void dispose() {
+    _panelTimer?.cancel();
     _sel
       ..removeListener(_changed)
       ..dispose();
@@ -394,9 +412,66 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
     _anchor = _index[k];
   }
 
+  String? _tileAt(Offset global) => _registry.visible().where((t) => t.$2.contains(global)).firstOrNull?.$1;
+
+  /// A press close in time and place to a press on a tile, on something else: the second
+  /// click of a double-click whose first click moved the cards.
+  bool _isStray(PointerDownEvent e) {
+    final p = _firstPress;
+    if (p == null || p.key == null || e.buttons != kPrimaryButton) return false;
+    final near = (e.position - p.at).distance <= (e.kind == PointerDeviceKind.touch ? 24 : 6);
+    return near && e.timeStamp - p.time < SelectionController.doubleClick && _tileAt(e.position) != p.key;
+  }
+
+  void _onPress(PointerDownEvent e) {
+    if (e.buttons != kPrimaryButton) {
+      _firstPress = _strayFor = null;
+      return;
+    }
+    if (_isStray(e)) {
+      _strayFor = _firstPress!.key;
+      return;
+    }
+    _strayFor = null;
+    _firstPress = (key: _tileAt(e.position), at: e.position, time: e.timeStamp);
+  }
+
+  /// The stray press let go: its double-click opens the asset it began on.
+  void _onRelease(PointerUpEvent e) {
+    final key = _strayFor;
+    if (key == null) return;
+    _strayFor = _firstPress = null;
+    _ignoreClicksUntil = DateTime.now().add(const Duration(milliseconds: 200));
+    final a = _at(_index[key]);
+    if (a != null) _open(a);
+  }
+
+  /// Shows [a] in the preview: at once while the panel is open, else once the click cannot be
+  /// the first half of a double-click.
+  void _previewOnClick(T a) {
+    _panelTimer?.cancel();
+    final k = _key(a);
+    final open = _previewOpen && _previewItem != null && !WindowSize.of(context).isCompact;
+    if (open) {
+      setState(() {
+        _previewKey = k;
+        _startAt = null;
+      });
+      return;
+    }
+    _panelTimer = Timer(_panelDelay, () {
+      if (!mounted) return;
+      setState(() {
+        _previewKey = k;
+        _startAt = null;
+      });
+    });
+  }
+
   /// A click on a card: selects it (⌘ adds, ⇧ a range) and shows it in the preview; a
   /// double click opens it. Touch screens open with a tap unless selecting.
   void _click(T a) {
+    if (DateTime.now().isBefore(_ignoreClicksUntil)) return;
     final k = _key(a);
     if (!isDesktopPlatform && !_sel.selecting) {
       _open(a);
@@ -417,10 +492,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
         now.difference(_lastClickAt) < SelectionController.doubleClick;
     _lastClick = k;
     _lastClickAt = double ? DateTime(0) : now;
-    setState(() {
-      _previewKey = k;
-      _startAt = null;
-    });
+    if (!double) _previewOnClick(a);
     if (keys.isShiftPressed) {
       _selectRange(_index[k]!);
     } else if (ctrl) {
@@ -432,7 +504,10 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
   }
 
   /// Opens [a] as the Library options say: its page, or Quick look in place.
-  void _open(T a) => widget.openWith == AssetOpen.quickLook ? _quickLook(a) : widget.actions.open(a);
+  void _open(T a) {
+    _panelTimer?.cancel();
+    widget.openWith == AssetOpen.quickLook ? _quickLook(a) : widget.actions.open(a);
+  }
 
   void _selectAll() => _sel.replace({for (final a in _items) _key(a)});
 
@@ -818,6 +893,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
                 selection: _sel,
                 registry: _registry,
                 scroll: _scroll,
+                skip: _isStray,
                 enabled: isDesktopPlatform && mode != ResultsMode.list && !widget.loading,
                 onEmptyClick: () {
                   _focus.requestFocus();
@@ -832,7 +908,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
       ],
     );
 
-    return showPreview
+    final view = showPreview
         ? _PreviewSplit(
             results: content,
             // Touch screens: swipe left or right for the next or previous result.
@@ -857,6 +933,8 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
             ),
           )
         : content;
+    // Around the results and the panel: the second press of a double-click is told apart here.
+    return Listener(onPointerDown: _onPress, onPointerUp: _onRelease, child: view);
   }
 
   Widget _phoneBar(List<T> selected) {
@@ -1774,7 +1852,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
               _sel.replace(ids.toSet());
               _focusKey = ids.lastOrNull;
             },
-            onRowClick: (a) => setState(() => _previewKey = _key(a)),
+            onRowClick: _previewOnClick,
             onActivate: _open,
             rowMenu: (a, sel) => widget.actions.menu(a, sel, quickLook: () => _quickLook(a)),
             onEndReached: () {
