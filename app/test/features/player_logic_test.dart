@@ -216,6 +216,41 @@ void main() {
       expect(notices.single.description, '00:00:01:00 → 00:00:04:00');
     });
 
+    testWidgets('the added toast offers Undo, which deletes the mark just saved', (tester) async {
+      final context = await pumpContext(tester);
+      final notices = <LoggingNotice>[];
+      final removed = <CloudMark>[];
+      var marks = const <CloudMark>[];
+      final log = AssetLogging(
+        canEdit: true,
+        // The saved trim comes back from the server with its id.
+        save: (m) async {
+          marks = [const CloudMark(id: 3, name: 'Goal', start: 1, end: 2.5), CloudMark(id: 9, name: m.name, start: m.start, end: m.end)];
+          return null;
+        },
+        remove: (m) async {
+          removed.add(m);
+          return 'Server down';
+        },
+        marks: () => marks,
+        say: (_) {},
+        notify: notices.add,
+        fps: () => 25,
+      );
+      addTearDown(log.dispose);
+      log
+        ..markIn(1)
+        ..markOut(context, 4);
+      await log.saveQuick(context, 'Goal');
+      expect(notices.single.actionLabel, 'Undo');
+      notices.single.onAction!();
+      await tester.pump();
+      expect(removed.single.id, 9);
+      expect(notices.last.tone, LoggingTone.error);
+      expect(notices.last.title, 'Could not undo');
+      expect(notices.last.description, 'Server down');
+    });
+
     testWidgets('a failed save keeps the bar, its name and says why', (tester) async {
       final context = await pumpContext(tester);
       final notices = <LoggingNotice>[];

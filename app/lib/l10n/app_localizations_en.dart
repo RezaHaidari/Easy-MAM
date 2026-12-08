@@ -11610,6 +11610,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playerLogOpenAgain => 'Open it again';
 
   @override
+  String get playerLogUndo => 'Undo';
+
+  @override
+  String get playerLogUndoFailed => 'Could not undo';
+
+  @override
   String get playerLogSlow =>
       'Still saving: the server is slow. You can keep working; the bar closes when it is saved.';
 

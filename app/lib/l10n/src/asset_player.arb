@@ -9,6 +9,8 @@
   "playerLogMarkerNotSaved": "The marker “{name}” was not saved",
   "@playerLogMarkerNotSaved": { "placeholders": { "name": { "type": "String" } } },
   "playerLogOpenAgain": "Open it again",
+  "playerLogUndo": "Undo",
+  "playerLogUndoFailed": "Could not undo",
   "playerLogSlow": "Still saving: the server is slow. You can keep working; the bar closes when it is saved.",
   "playerLogTrimFailed": "The trim was not saved.",
   "playerLogMarkerFailed": "The marker was not saved.",

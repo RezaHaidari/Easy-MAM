@@ -20647,6 +20647,18 @@ abstract class AppLocalizations {
   /// **'Open it again'**
   String get playerLogOpenAgain;
 
+  /// No description provided for @playerLogUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get playerLogUndo;
+
+  /// No description provided for @playerLogUndoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not undo'**
+  String get playerLogUndoFailed;
+
   /// No description provided for @playerLogSlow.
   ///
   /// In en, this message translates to:

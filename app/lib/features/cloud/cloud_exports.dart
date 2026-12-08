@@ -8,6 +8,8 @@ import '../../app/l10n.dart';
 import '../../data/cloud/cloud_api_more.dart';
 import '../../data/cloud/cloud_client.dart';
 import '../../data/cloud/cloud_models.dart';
+import '../../shared/ui/ui.dart' show promptText;
+import '../ask/logic/names.dart' show plainClipName, sourceTitle;
 import 'cloud_account.dart';
 import 'cloud_clipboard.dart' show refreshCloudFrom;
 
@@ -59,8 +61,9 @@ class CloudExports extends Notifier<List<TrackedExport>> {
 }
 
 /// Renders a trim on the server (an export job) and, once done, downloads the file or saves
-/// it as a new asset next to its source. Progress is told in toasts; the job goes on while
-/// the user does other things.
+/// it as a new asset next to its source, named after the source ("Trump Warns Iran – Q&A"; a
+/// new asset's name is asked first). Progress is told in toasts; the job goes on while the
+/// user does other things.
 Future<void> exportTrim(
   BuildContext context,
   WidgetRef ref, {
@@ -71,7 +74,30 @@ Future<void> exportTrim(
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
   final api = ref.read(cloudApiProvider);
-  final name = mark.name.trim().isEmpty ? 'Trim ${mark.id}' : mark.name.trim();
+  String? source;
+  try {
+    source = (await api.asset(assetId)).name;
+  } on CloudException {
+    source = null;
+  }
+  final own = mark.name.trim();
+  var name = switch (source) {
+    null => own.isEmpty ? 'Trim ${mark.id}' : own,
+    final s when own.isEmpty => plainClipName(s, mark.start, mark.end),
+    final s => '${sourceTitle(s)} – $own',
+  };
+  if (asAsset) {
+    if (!context.mounted) return;
+    final asked = await promptText(
+      context,
+      title: l10n.markExportAsset,
+      label: l10n.markName,
+      initial: name,
+      confirmLabel: l10n.export,
+    );
+    if (asked == null || asked.trim().isEmpty) return;
+    name = asked.trim();
+  }
   void say(String text) => messenger.showSnackBar(SnackBar(content: Text(text)));
   final exports = ref.read(cloudExportsProvider.notifier);
   int? jobId;

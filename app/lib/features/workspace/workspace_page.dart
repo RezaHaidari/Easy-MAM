@@ -155,9 +155,13 @@ class _WorkspacePageState extends ConsumerState<WorkspacePage> with TickerProvid
     _logging = AssetLogging(
       canEdit: true,
       save: (m) async => saveMarkOf(ref, _owner, m),
+      remove: (m) async => deleteMarkOf(ref, _owner, m),
       marks: () => ref.read(localMarksProvider(widget.videoId)),
       say: (text) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+      },
+      notify: (n) {
+        if (mounted) showLoggingNotice(context, n);
       },
     )..addListener(() => setState(() {}));
     final video = ref.read(libraryProvider).byId(widget.videoId);

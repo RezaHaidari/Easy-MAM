@@ -93,6 +93,7 @@ class AssetLogging extends ChangeNotifier {
     required this.marks,
     required this.say,
     this.notify,
+    this.remove,
     this.fps,
     this.shareTrim,
     this.onClosed,
@@ -102,6 +103,10 @@ class AssetLogging extends ChangeNotifier {
 
   /// Adds the mark; its error's message, or null when it worked.
   final Future<String?> Function(CloudMark mark) save;
+
+  /// Deletes a mark; its error's message, or null when it worked. Given, the "added" toast
+  /// offers Undo.
+  final Future<String?> Function(CloudMark mark)? remove;
 
   /// The asset's marks (for the next number and the recent names).
   final List<CloudMark> Function() marks;
@@ -281,11 +286,22 @@ class AssetLogging extends ChangeNotifier {
           if (outPoint == mark.outS) outPoint = null;
         }
       });
+      final added = remove == null ? null : _added(saved);
       _notify(
         LoggingNotice(
           tone: LoggingTone.success,
           title: trim ? l10n.loggingTrimAdded(label) : l10n.loggingMarkerAdded(label),
           description: trim ? '${toTimecode(mark.inS, fps)} → ${toTimecode(mark.outS, fps)}' : toTimecode(mark.inS, fps),
+          actionLabel: added == null ? null : l10n.playerLogUndo,
+          onAction: added == null
+              ? null
+              : () => unawaited(
+                  remove!(added).then((error) {
+                    if (error != null && !_disposed) {
+                      _notify(LoggingNotice(tone: LoggingTone.error, title: l10n.playerLogUndoFailed, description: error));
+                    }
+                  }),
+                ),
         ),
       );
       if (quick?.seq == mark.seq) close();
@@ -313,6 +329,18 @@ class AssetLogging extends ChangeNotifier {
         ),
       );
     }
+  }
+
+  /// The mark [saved] became, once the asset's marks are read again (the newest that matches).
+  CloudMark? _added(CloudMark saved) {
+    bool near(double a, double b) => (a - b).abs() < 0.001;
+    CloudMark? found;
+    for (final x in marks()) {
+      if (x.id <= 0 || x.marker != saved.marker || x.name != saved.name || !near(x.start, saved.start)) continue;
+      if (!saved.marker && !near(x.end, saved.end)) continue;
+      if (found == null || x.id > found.id) found = x;
+    }
+    return found;
   }
 
   /// The bar over the picture, while one is open.

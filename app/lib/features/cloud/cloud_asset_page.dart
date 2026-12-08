@@ -116,6 +116,7 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
     _logging = AssetLogging(
       canEdit: true,
       save: (m) => saveMarkOf(ref, _owner, m),
+      remove: (m) => deleteMarkOf(ref, _owner, m),
       marks: () => _marks,
       say: (text) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
