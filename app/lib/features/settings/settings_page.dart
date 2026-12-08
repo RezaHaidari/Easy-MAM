@@ -433,10 +433,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           SettingRow(title: l10n.pgHelpAppVersion, control: const Text(appVersion)),
           SettingRow(title: l10n.pgHelpDeployment, control: const Text('Easy MAM Cloud')),
           SettingRow(
-            title: l10n.pgHelpApi,
-            control: Text(ref.watch(cloudClientProvider.select((client) => client.server))),
-          ),
-          SettingRow(
             title: l10n.setLegalPolicies,
             keywords: [for (final p in Policy.values) p.title],
             control: const PolicyLinks(from: PolicySource.about),
