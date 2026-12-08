@@ -23821,6 +23821,126 @@ abstract class AppLocalizations {
   /// **'Files and folders'**
   String get pgDropFilesAndFolders;
 
+  /// No description provided for @seqPlayAsSequence.
+  ///
+  /// In en, this message translates to:
+  /// **'Play as sequence'**
+  String get seqPlayAsSequence;
+
+  /// No description provided for @seqTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Image sequence'**
+  String get seqTitle;
+
+  /// No description provided for @seqNothingHere.
+  ///
+  /// In en, this message translates to:
+  /// **'No image sequence here'**
+  String get seqNothingHere;
+
+  /// No description provided for @seqNothingHereBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A sequence is three or more images numbered in order, like shot_010.1001.png, shot_010.1002.png. Play one from a folder\'s menu or from a selection of frames.'**
+  String get seqNothingHereBody;
+
+  /// No description provided for @seqSequence.
+  ///
+  /// In en, this message translates to:
+  /// **'Sequence'**
+  String get seqSequence;
+
+  /// No description provided for @seqFullImagesTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Full images look best; thumbnails load faster'**
+  String get seqFullImagesTip;
+
+  /// No description provided for @seqThumbnailsOnlyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'These frames are not a format the browser can show: they play from their thumbnails'**
+  String get seqThumbnailsOnlyTip;
+
+  /// No description provided for @seqFullImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Full images'**
+  String get seqFullImages;
+
+  /// No description provided for @seqFrameN.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame {n}'**
+  String seqFrameN(int n);
+
+  /// No description provided for @seqFrameMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame {n} is missing'**
+  String seqFrameMissing(int n);
+
+  /// No description provided for @seqLoadingFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading frames'**
+  String get seqLoadingFrames;
+
+  /// No description provided for @seqFirstFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'First frame (Home)'**
+  String get seqFirstFrame;
+
+  /// No description provided for @seqLastFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Last frame (End)'**
+  String get seqLastFrame;
+
+  /// No description provided for @seqNFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} frames'**
+  String seqNFrames(int n);
+
+  /// No description provided for @seqNMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} missing'**
+  String seqNMissing(int n);
+
+  /// No description provided for @seqNUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} could not be read'**
+  String seqNUnreadable(int n);
+
+  /// No description provided for @seqLoadingNOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading {n} of {total}'**
+  String seqLoadingNOfTotal(int n, int total);
+
+  /// No description provided for @seqLoopOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Loop is on'**
+  String get seqLoopOn;
+
+  /// No description provided for @seqLoopOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Loop is off'**
+  String get seqLoopOff;
+
+  /// No description provided for @seqOpenThisFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this frame'**
+  String get seqOpenThisFrame;
+
   /// No description provided for @secSection.
   ///
   /// In en, this message translates to:

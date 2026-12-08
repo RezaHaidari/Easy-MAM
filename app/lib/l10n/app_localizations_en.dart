@@ -13438,6 +13438,80 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pgDropFilesAndFolders => 'Files and folders';
 
   @override
+  String get seqPlayAsSequence => 'Play as sequence';
+
+  @override
+  String get seqTitle => 'Image sequence';
+
+  @override
+  String get seqNothingHere => 'No image sequence here';
+
+  @override
+  String get seqNothingHereBody =>
+      'A sequence is three or more images numbered in order, like shot_010.1001.png, shot_010.1002.png. Play one from a folder\'s menu or from a selection of frames.';
+
+  @override
+  String get seqSequence => 'Sequence';
+
+  @override
+  String get seqFullImagesTip => 'Full images look best; thumbnails load faster';
+
+  @override
+  String get seqThumbnailsOnlyTip =>
+      'These frames are not a format the browser can show: they play from their thumbnails';
+
+  @override
+  String get seqFullImages => 'Full images';
+
+  @override
+  String seqFrameN(int n) {
+    return 'Frame $n';
+  }
+
+  @override
+  String seqFrameMissing(int n) {
+    return 'Frame $n is missing';
+  }
+
+  @override
+  String get seqLoadingFrames => 'Loading frames';
+
+  @override
+  String get seqFirstFrame => 'First frame (Home)';
+
+  @override
+  String get seqLastFrame => 'Last frame (End)';
+
+  @override
+  String seqNFrames(int n) {
+    return '$n frames';
+  }
+
+  @override
+  String seqNMissing(int n) {
+    return '$n missing';
+  }
+
+  @override
+  String seqNUnreadable(int n) {
+    return '$n could not be read';
+  }
+
+  @override
+  String seqLoadingNOfTotal(int n, int total) {
+    return 'Loading $n of $total';
+  }
+
+  @override
+  String get seqLoopOn => 'Loop is on';
+
+  @override
+  String get seqLoopOff => 'Loop is off';
+
+  @override
+  String get seqOpenThisFrame => 'Open this frame';
+
+  @override
   String get secSection => 'Security';
 
   @override

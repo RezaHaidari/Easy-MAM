@@ -372,6 +372,11 @@ class CloudFolderActions {
         onSelect: () => context.go('/contact-sheet?bin=${b.id}'),
       ),
       MamMenuItem(
+        label: tr.seqPlayAsSequence,
+        icon: LucideIcons.clapperboard,
+        onSelect: () => unawaited(context.push('/sequence?bin=${b.id}')),
+      ),
+      MamMenuItem(
         label: tr.browseExportAsCsv,
         icon: LucideIcons.fileSpreadsheet,
         onSelect: () => unawaited(exportFolderCsv(b)),

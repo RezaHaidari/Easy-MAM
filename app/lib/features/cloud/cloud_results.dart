@@ -25,6 +25,8 @@ import '../../shared/ui/results/rating.dart';
 import '../../shared/ui/results/result_asset.dart';
 import '../../shared/ui/results/results_view.dart';
 import '../../shared/ui/ui.dart';
+import '../sequence/sequence.dart' show hasImageSequence;
+import '../sequence/sequence_page.dart' show openSequence;
 import 'cloud_account.dart';
 import 'cloud_asset_details.dart';
 import 'cloud_clipboard.dart';
@@ -376,6 +378,12 @@ class CloudResultActions extends ResultActions<CloudAsset> {
       icon: LucideIcons.fileImage,
       onSelect: () => openContactSheet(context, ref, tr.browseSelection, items),
     ),
+    if (hasImageSequence(items))
+      MamMenuItem(
+        label: tr.seqPlayAsSequence,
+        icon: LucideIcons.clapperboard,
+        onSelect: () => openSequence(context, ref, tr.browseSelection, items),
+      ),
     MamMenuItem(
       label: tr.browseExportAsCsv,
       icon: LucideIcons.fileSpreadsheet,

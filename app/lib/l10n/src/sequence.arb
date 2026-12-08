@@ -1,0 +1,67 @@
+{
+  "seqPlayAsSequence": "Play as sequence",
+  "seqTitle": "Image sequence",
+  "seqNothingHere": "No image sequence here",
+  "seqNothingHereBody": "A sequence is three or more images numbered in order, like shot_010.1001.png, shot_010.1002.png. Play one from a folder's menu or from a selection of frames.",
+  "seqSequence": "Sequence",
+  "seqFullImagesTip": "Full images look best; thumbnails load faster",
+  "seqThumbnailsOnlyTip": "These frames are not a format the browser can show: they play from their thumbnails",
+  "seqFullImages": "Full images",
+  "seqFrameN": "Frame {n}",
+  "@seqFrameN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "seqFrameMissing": "Frame {n} is missing",
+  "@seqFrameMissing": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "seqLoadingFrames": "Loading frames",
+  "seqFirstFrame": "First frame (Home)",
+  "seqLastFrame": "Last frame (End)",
+  "seqNFrames": "{n} frames",
+  "@seqNFrames": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "seqNMissing": "{n} missing",
+  "@seqNMissing": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "seqNUnreadable": "{n} could not be read",
+  "@seqNUnreadable": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "seqLoadingNOfTotal": "Loading {n} of {total}",
+  "@seqLoadingNOfTotal": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "seqLoopOn": "Loop is on",
+  "seqLoopOff": "Loop is off",
+  "seqOpenThisFrame": "Open this frame"
+}

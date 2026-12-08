@@ -25,6 +25,7 @@ import '../features/image_viewer/image_page.dart';
 import '../features/library/library_page.dart';
 import '../features/models/models_page.dart';
 import '../features/search/search_page.dart';
+import '../features/sequence/sequence_page.dart';
 import '../features/settings/settings_controller.dart';
 import '../features/setup/setup_page.dart';
 import '../features/manage/manage_page.dart';
@@ -184,6 +185,22 @@ GoRouter buildRouter({String initialLocation = '/', Listenable? refresh}) => GoR
         GoRoute(
           path: '/contact-sheet',
           pageBuilder: (context, state) => const NoTransitionPage(child: ContactSheetPage()),
+        ),
+        // Numbered image frames played as one clip: a folder's (`?bin=12`) or a selection's
+        // (`?ids=1,2,3`).
+        GoRoute(
+          path: '/sequence',
+          pageBuilder: (context, state) => NoTransitionPage(
+            key: state.pageKey,
+            child: SequencePage(
+              key: ValueKey(state.uri.query),
+              bin: switch (int.tryParse(state.uri.queryParameters['bin'] ?? '')) {
+                final b? when b > 0 => b,
+                _ => null,
+              },
+              ids: [for (final s in (state.uri.queryParameters['ids'] ?? '').split(',')) ?int.tryParse(s)],
+            ),
+          ),
         ),
         // The library of files on this device (only with the local library switched on).
         GoRoute(

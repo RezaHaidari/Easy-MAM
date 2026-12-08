@@ -560,6 +560,28 @@ class CloudClient {
   /// An address the server gave (often `/api/...`), made absolute.
   String absolute(String url) => url.startsWith('/') ? '$server$url' : url;
 
+  /// Reads [url] into memory (with this session's token when it is the server's own): a
+  /// picture to decode.
+  Future<Uint8List> bytes(String url) => io(() => _bytes(url));
+
+  Future<Uint8List> _bytes(String url) async {
+    final uri = Uri.parse(absolute(url));
+    try {
+      final request = await _http.getUrl(uri).timeout(const Duration(seconds: 30));
+      mediaHeaders(uri.toString()).forEach(request.headers.set);
+      final response = await request.close();
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        await response.drain<void>();
+        throw CloudException('The download failed (HTTP ${response.statusCode}).', status: response.statusCode);
+      }
+      final out = BytesBuilder(copy: false);
+      await response.forEach(out.add);
+      return out.takeBytes();
+    } on IOException {
+      throw const CloudException('The download was interrupted. Check your connection and try again.');
+    }
+  }
+
   /// Downloads [url] to [target] (with this session's token when it is the server's own),
   /// reporting the bytes received and the total when known.
   Future<void> download(String url, File target, {void Function(int received, int? total)? onProgress}) =>

@@ -231,6 +231,30 @@ class FakeCloud {
   /// Serves thumbnails as pictures (the screenshots); off, they are missing.
   bool pictures = false;
 
+  /// A rendered image sequence for "Play as sequence" (the web mock's "shot_010 comp", made
+  /// small): folder 12 under Projects holds shot_010_comp.1001 … 1012 as PNG stills, 1005
+  /// missing. Thumbnails are served as pictures from then on.
+  void addFrameFolder() {
+    bins.add({'id_bin': 12, 'name': 'shot_010 comp', 'id_parent_bin': 10});
+    for (var frame = 1001; frame <= 1012; frame++) {
+      if (frame == 1005) continue;
+      final id = 6000 + frame - 1000;
+      assets.add({
+        'id_asset': id,
+        'name': 'shot_010_comp.$frame',
+        'type': 'Image',
+        'extension': '.png',
+        'id_parent_bin': 12,
+        'width': 1920,
+        'height': 1080,
+        'file_size': 4200000,
+        'thumbnailUrl': '/api/MediaAccess/thumb/$id',
+        'security_status': 'Completed',
+      });
+    }
+    pictures = true;
+  }
+
   /// A 160×90 24-bit BMP whose colours follow [seed].
   static List<int> _picture(int seed) {
     const w = 160, h = 90;
