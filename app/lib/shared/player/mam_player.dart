@@ -22,6 +22,7 @@ import '../widgets/menu_entries.dart';
 import '../widgets/native_menu.dart';
 import 'audio_meter.dart';
 import 'player_parts.dart';
+import 'player_prefs.dart';
 import 'timecode.dart';
 
 /// Where the player's keys work: anywhere on the page (the asset page) or only while the
@@ -156,7 +157,7 @@ class MamPlayer extends StatefulWidget {
   final Size? pictureSize;
 
   static const shuttleSpeeds = [1.0, 2.0, 4.0, 8.0];
-  static const speeds = [0.25, 0.5, 1.0, 1.5, 2.0];
+  static const speeds = PlayerPrefs.speeds;
 
   @override
   State<MamPlayer> createState() => MamPlayerState();
@@ -187,6 +188,13 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
 
   /// The speed shown (negative while shuttling backwards).
   double _rate = 1;
+
+  /// The speed picked in the Speed menu: play resumes at it, also after a J / L shuttle.
+  double _chosenRate = 1;
+
+  /// The page keeps this player muted (a small match preview): its mute is not kept for the
+  /// next clip.
+  bool _forcedMute = false;
   double _reverseSpeed = 0;
   Duration _reverseLast = Duration.zero;
   bool _showCaptions = true;
@@ -203,7 +211,25 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
   void initState() {
     super.initState();
     _listen();
+    _restorePrefs();
     if (widget.keys == PlayerKeys.window) HardwareKeyboard.instance.addHandler(_windowKey);
+  }
+
+  /// Mute, volume, speed and captions carry over from the last clip.
+  void _restorePrefs() {
+    final prefs = readPlayerPrefs(context);
+    _forcedMute = _p.volume <= 0;
+    _chosenRate = prefs.rate;
+    _showCaptions = prefs.captions;
+    if (!_forcedMute) {
+      _volume = prefs.volume > 0 ? prefs.volume : 1;
+      _muted = prefs.muted || prefs.volume == 0;
+      unawaited(_p.setVolume(_muted ? 0 : _volume));
+    }
+    if (_chosenRate != _p.rate) {
+      _rate = _chosenRate;
+      unawaited(_clock.setRate(_chosenRate));
+    }
   }
 
   void _listen() {
@@ -255,6 +281,7 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
     if (old.player != widget.player) {
       _error = null;
       _listen();
+      _restorePrefs();
     }
     if (old.duration != widget.duration && widget.duration > 0 && _p.duration == Duration.zero) {
       _duration = widget.duration;
@@ -290,15 +317,15 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
 
   void play() {
     _stopReverse();
-    unawaited(_clock.setRate(1));
-    setState(() => _rate = 1);
+    unawaited(_clock.setRate(_chosenRate));
+    setState(() => _rate = _chosenRate);
     unawaited(_p.play());
   }
 
   void pause() {
     final wasReverse = _reverseSpeed != 0;
     _stopReverse();
-    if (wasReverse) setState(() => _rate = 1);
+    if (wasReverse) setState(() => _rate = _chosenRate);
     unawaited(_p.pause());
   }
 
@@ -340,12 +367,14 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
     _clock.seek(next, fast: true);
     if (next <= 0) {
       _stopReverse();
-      setState(() => _rate = 1);
+      setState(() => _rate = _chosenRate);
     }
   }
 
   void _setSpeed(double s) {
     _stopReverse();
+    _chosenRate = s;
+    savePlayerPrefs(context, rate: s);
     unawaited(_clock.setRate(s));
     setState(() => _rate = s);
   }
@@ -353,6 +382,8 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
   void _toggleMute() {
     setState(() => _muted = !_muted);
     unawaited(_p.setVolume(_muted ? 0 : _volume));
+    // A player the page keeps muted does not mute the next clip.
+    if (!_forcedMute) savePlayerPrefs(context, muted: _muted, volume: _volume);
   }
 
   void _setVolume(double v) {
@@ -361,6 +392,12 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
       _muted = v == 0;
     });
     unawaited(_p.setVolume(v));
+    savePlayerPrefs(context, volume: _volume, muted: _forcedMute ? null : _muted);
+  }
+
+  void _toggleCaptions() {
+    setState(() => _showCaptions = !_showCaptions);
+    savePlayerPrefs(context, captions: _showCaptions);
   }
 
   Future<void> _selectTrack(String id) async {
@@ -609,7 +646,7 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
           label: l10n.playerShowCaptions,
           icon: LucideIcons.subtitles,
           checked: _showCaptions,
-          onSelect: () => setState(() => _showCaptions = !_showCaptions),
+          onSelect: _toggleCaptions,
         ),
       MenuItem(
         label: _muted ? l10n.playerUnmute : l10n.playerMute,
@@ -956,7 +993,7 @@ class MamPlayerState extends State<MamPlayer> with SingleTickerProviderStateMixi
           PlayerCtl(
             label: _showCaptions ? l10n.playerHideCaptions : l10n.playerShowCaptions,
             active: _showCaptions,
-            onTap: () => setState(() => _showCaptions = !_showCaptions),
+            onTap: _toggleCaptions,
             child: const LucideIcon(LucideGlyph.captions),
           ),
           gap,
