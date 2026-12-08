@@ -79,6 +79,9 @@ class TopBar extends ConsumerWidget {
       );
     }
 
+    // Find | Work sits in the middle of the bar itself, not of the room left between the buttons,
+    // where the window is wide enough for that not to run into them.
+    final pinTabs = onFind && !phone && MediaQuery.sizeOf(context).width >= 1280;
     final center = Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -95,7 +98,7 @@ class TopBar extends ConsumerWidget {
           SizedBox(width: phone ? 8 : 12),
         ],
         if (onFind)
-          if (phone) const Spacer() else const Flexible(child: Center(child: FindTabs()))
+          if (phone || pinTabs) const Spacer() else const Flexible(child: Center(child: FindTabs()))
         else
           Flexible(
             child: ConstrainedBox(
@@ -156,6 +159,7 @@ class TopBar extends ConsumerWidget {
             ),
           ),
           row,
+          if (pinTabs) const Center(child: FindTabs()),
         ],
       ),
     );

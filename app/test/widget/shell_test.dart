@@ -1,7 +1,9 @@
 import 'package:easy_mam/domain/entities/app_settings.dart';
 import 'package:easy_mam/features/activity/notifications.dart';
+import 'package:easy_mam/features/ask/find_tabs.dart';
 import 'package:easy_mam/shared/layout/bottom_tabs.dart';
 import 'package:easy_mam/shared/layout/nav_rail.dart';
+import 'package:easy_mam/shared/layout/top_bar.dart';
 import 'package:easy_mam/shared/layout/upload_button.dart';
 import 'package:easy_mam/shared/ui/lucide_icons.dart';
 import 'package:flutter/material.dart';
@@ -44,6 +46,20 @@ void main() {
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
         await settle(tester, steps: 10);
       }
+    },
+  );
+
+  testWidgets(
+    'Find | Work sits in the middle of the top bar on a wide window',
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    (tester) async {
+      await pumpApp(tester, TestHarness(settings: cloudOnly), location: '/ask');
+      tester.view.physicalSize = const Size(1600, 1000);
+      await settle(tester, steps: 10);
+      final bar = tester.getRect(find.byType(TopBar));
+      final tabs = tester.getRect(find.descendant(of: find.byType(TopBar), matching: find.byType(FindTabs)));
+      expect((tabs.center.dx - bar.center.dx).abs(), lessThan(1));
+      expect((tabs.center.dy - bar.center.dy).abs(), lessThan(1));
     },
   );
 

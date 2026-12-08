@@ -136,11 +136,13 @@ class _RailItemState extends State<_RailItem> {
                     const SizedBox(height: 4),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4),
+                      // A long name ("Recycle bin") takes a second line rather than being cut.
                       child: Text(
                         d.label,
-                        maxLines: 1,
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 10, height: 1.5, fontWeight: FontWeight.w500, color: fg),
+                        style: TextStyle(fontSize: 10, height: 1.3, fontWeight: FontWeight.w500, color: fg),
                       ),
                     ),
                   ],
