@@ -22,7 +22,8 @@ String initialsOf(String name) {
 
 /// Who is signed in, with each thing said once (the web's `lib/auth/account-lines.ts`). An
 /// account without a name shows its email as the name, and a personal cloud project is often
-/// named after its owner's email: the same address would otherwise appear two or three times.
+/// named after its owner ("ada@example.com", "ada@example.com Project", "Ada's project"): the
+/// same address would otherwise appear two or three times.
 ({String name, String? email, String? project}) accountLines({
   required String displayName,
   required String username,
@@ -32,10 +33,10 @@ String initialsOf(String name) {
   bool same(String x, String y) => x.trim().toLowerCase() == y.trim().toLowerCase();
   final name = displayName.trim().isNotEmpty ? displayName.trim() : username.trim();
   final mail = email != null && email.trim().isNotEmpty && !same(email, name) ? email.trim() : null;
-  final project =
-      projectName.trim().isNotEmpty && !same(projectName, name) && !(email != null && same(projectName, email))
-      ? projectName.trim()
-      : null;
+  bool owners(String p) => [name, ?email]
+      .where((x) => x.trim().isNotEmpty)
+      .any((x) => same(p, x) || same(p, '${x.trim()} project') || same(p, "${x.trim()}'s project"));
+  final project = projectName.trim().isNotEmpty && !owners(projectName) ? projectName.trim() : null;
   return (name: name, email: mail, project: project);
 }
 

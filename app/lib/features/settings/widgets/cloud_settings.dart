@@ -9,6 +9,7 @@ import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../shared/widgets/section_card.dart';
 import '../../../app/providers.dart';
+import '../../account/account_menu.dart' show accountLines;
 import '../../cloud/cloud_account.dart';
 import '../../cloud/cloud_drive.dart';
 import '../../cloud/widgets/cloud_diagnostics.dart';
@@ -67,6 +68,13 @@ class CloudSettings extends ConsumerWidget {
     final drive = ref.watch(cloudDriveProvider);
     final mobile = ref.watch(platformServicesProvider).isMobile;
     final project = state.project!;
+    // Each of name, email and project once: an email is often all three.
+    final who = accountLines(
+      displayName: state.displayName,
+      username: state.user?.username ?? '',
+      email: state.email,
+      projectName: project.name,
+    );
     return SectionCard(
       title: l10n.sectionCloud,
       children: [
@@ -74,21 +82,21 @@ class CloudSettings extends ConsumerWidget {
           padding: const EdgeInsets.all(Gap.lg),
           child: Row(
             children: [
-              CloudAvatar(name: state.displayName, radius: 24),
+              CloudAvatar(name: who.name, radius: 24),
               const SizedBox(width: Gap.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(state.displayName, style: theme.textTheme.titleMedium),
-                    if (state.email != null)
+                    Text(who.name, style: theme.textTheme.titleMedium),
+                    if (who.email case final email?)
                       Text(
-                        state.email!,
+                        email,
                         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       ),
                     const SizedBox(height: 2),
                     Text(
-                      l10n.cloudProjectRole(project.name, project.role),
+                      who.project == null ? project.role : l10n.cloudProjectRole(who.project!, project.role),
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                   ],

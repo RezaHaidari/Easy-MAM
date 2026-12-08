@@ -337,6 +337,8 @@ class _MfaSetupDialogState extends ConsumerState<MfaSetupDialog> with _CodeForm 
     final setup = _setup;
     return MamDialog(
       title: _done ? l10n.secOnTitle : l10n.pgMfaSetupTitle,
+      // Wide enough for the setup key on one line.
+      size: MamDialogSize.md,
       icon: _done ? LucideIcons.checkCircle : LucideIcons.shieldCheck,
       iconColor: _done ? c.ready : c.accent,
       onClose: busy ? () {} : null,

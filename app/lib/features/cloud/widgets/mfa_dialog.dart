@@ -168,6 +168,8 @@ class _MfaDialogState extends State<MfaDialog> {
         : '';
     return MamDialog(
       title: _phase == _Phase.verify ? l10n.pgMfaApproveTitle : l10n.pgMfaSetupTitle,
+      // Setting up: wide enough for the setup key on one line.
+      size: _phase == _Phase.verify ? MamDialogSize.sm : MamDialogSize.md,
       icon: LucideIcons.shieldCheck,
       iconColor: c.accent,
       description: _phase == _Phase.verify

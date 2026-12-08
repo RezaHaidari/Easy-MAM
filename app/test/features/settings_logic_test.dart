@@ -34,6 +34,20 @@ void main() {
         (name: 'Ada Lovelace', email: 'ada@example.com', project: null),
       );
     });
+    test('drops a personal project named after its owner', () {
+      expect(
+        accountLines(displayName: '', username: 'reza@example.com', email: 'reza@example.com', projectName: 'reza@example.com Project'),
+        (name: 'reza@example.com', email: null, project: null),
+      );
+      expect(
+        accountLines(displayName: 'Ada Lovelace', username: 'ada', email: 'ada@example.com', projectName: "Ada Lovelace's project"),
+        (name: 'Ada Lovelace', email: 'ada@example.com', project: null),
+      );
+      expect(
+        accountLines(displayName: 'Ada', username: 'ada', email: 'ada@example.com', projectName: 'Ada Project Archive'),
+        (name: 'Ada', email: 'ada@example.com', project: 'Ada Project Archive'),
+      );
+    });
     test('has no email line on a server that signs in by user name', () {
       expect(
         accountLines(displayName: '', username: 'demo', projectName: 'Project 1'),

@@ -300,7 +300,10 @@ class _NavRowState extends State<_NavRow> {
               children: [
                 Icon(widget.icon, size: rem(context, 16), color: on ? c.accent : c.fgFaint),
                 SizedBox(width: rem(context, 8)),
+                // Filling the row, the label takes all the room before the external-link mark
+                // (a Flexible beside a Spacer would get only half of it and cut the name short).
                 Flexible(
+                  fit: widget.fill ? FlexFit.tight : FlexFit.loose,
                   child: Text(
                     widget.label,
                     maxLines: 1,
@@ -313,7 +316,7 @@ class _NavRowState extends State<_NavRow> {
                   ),
                 ),
                 if (widget.external) ...[
-                  if (widget.fill) const Spacer() else SizedBox(width: rem(context, 8)),
+                  SizedBox(width: rem(context, 8)),
                   Icon(LucideIcons.externalLink, size: rem(context, 12), color: c.fgFaint),
                 ],
               ],
