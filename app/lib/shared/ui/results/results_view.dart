@@ -25,6 +25,7 @@ import 'folder_items.dart';
 import 'preview_panel.dart';
 import 'quick_look.dart';
 import 'highlight.dart';
+import 'library_options.dart';
 import 'type_groups.dart';
 import 'result_asset.dart';
 import 'result_cards.dart';
@@ -121,7 +122,15 @@ class ResultsView<T> extends ConsumerStatefulWidget {
     this.leading = const [],
     this.group,
     this.onTopSection,
+    this.openWith = AssetOpen.page,
+    this.tools,
   });
+
+  /// Double-click / Enter opens the asset page (default) or Quick look (Library options).
+  final AssetOpen openWith;
+
+  /// Extra toolbar buttons, before the preview button (View options).
+  final Widget? tools;
 
   /// Cards at the start of the grid, before the assets: files uploading into the folder on
   /// screen (`uploadsInto`). Built with the label shown or not.
@@ -390,7 +399,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
   void _click(T a) {
     final k = _key(a);
     if (!isDesktopPlatform && !_sel.selecting) {
-      widget.actions.open(a);
+      _open(a);
       return;
     }
     if (!isDesktopPlatform) {
@@ -419,8 +428,11 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
     } else {
       _selectOnly(a);
     }
-    if (double) widget.actions.open(a);
+    if (double) _open(a);
   }
+
+  /// Opens [a] as the Library options say: its page, or Quick look in place.
+  void _open(T a) => widget.openWith == AssetOpen.quickLook ? _quickLook(a) : widget.actions.open(a);
 
   void _selectAll() => _sel.replace({for (final a in _items) _key(a)});
 
@@ -536,7 +548,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
     } else if (k == LogicalKeyboardKey.space && focus != null) {
       _quickLook(focus);
     } else if (k == LogicalKeyboardKey.enter && focus != null) {
-      widget.actions.open(focus);
+      _open(focus);
     } else if (ctrl && k == LogicalKeyboardKey.keyA) {
       _selectAll();
     } else if (ctrl && k == LogicalKeyboardKey.keyC && selected.isNotEmpty) {
@@ -791,6 +803,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
                 onSize: _setSize,
                 selecting: !isDesktopPlatform && _sel.selecting,
                 onSelecting: isDesktopPlatform ? null : () => _sel.selecting = !_sel.selecting,
+                tools: widget.tools,
               );
             },
           ),
@@ -1044,6 +1057,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
           tooltip: tr.libView,
           entries: () => _viewEntries(compact: true),
         ),
+        ?widget.tools,
       ],
     );
   }
@@ -1060,7 +1074,8 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
           : cardWidth[ws.cardSize]!;
       final cols = math.max(1, ((inner + _gap) / (min + _gap)).floor());
       final cardW = (inner - _gap * (cols - 1)) / cols;
-      final h = resultCardHeight(cardW, label: ws.cardLabels);
+      // Without the facts line (Library options) the name sits on a shorter label.
+      final h = resultCardHeight(cardW, label: ws.cardLabels, details: CardDisplayScope.of(context).details);
       final folderH = folderCardHeight(cardW);
       final folders = _folderCards(compact: false);
       final foldersHeight = folders.isEmpty ? 0.0 : _pad + (folders.length / cols).ceil() * (folderH + _gap) - _gap;
@@ -1625,7 +1640,10 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
                 const SizedBox(width: 6),
               ],
               Flexible(
-                child: HighlightText(v.name, style: const TextStyle(fontWeight: FontWeight.w500)),
+                child: HighlightText(
+                  CardDisplayScope.of(context).name(v.name),
+                  style: const TextStyle(fontWeight: FontWeight.w500),
+                ),
               ),
             ],
           );
@@ -1757,7 +1775,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
               _focusKey = ids.lastOrNull;
             },
             onRowClick: (a) => setState(() => _previewKey = _key(a)),
-            onActivate: widget.actions.open,
+            onActivate: _open,
             rowMenu: (a, sel) => widget.actions.menu(a, sel, quickLook: () => _quickLook(a)),
             onEndReached: () {
               if (widget.hasMore && !widget.fetchingMore) widget.loadMore?.call();
@@ -1829,9 +1847,13 @@ class _Toolbar extends StatelessWidget {
     required this.onSize,
     required this.selecting,
     required this.onSelecting,
+    this.tools,
   });
 
   final Widget? heading;
+
+  /// Before the preview button (View options).
+  final Widget? tools;
   final Widget? aside;
 
   /// Grouped by media type (null: no button, nothing to group).
@@ -1956,6 +1978,7 @@ class _Toolbar extends StatelessWidget {
                       ),
                     ),
                   ],
+                  if (tools != null) ...[const SizedBox(width: 6), tools!],
                   if (width >= 768 || panel) ...[
                     const SizedBox(width: 6),
                     SizedBox.square(

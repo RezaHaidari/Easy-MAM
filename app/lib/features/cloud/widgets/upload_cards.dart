@@ -6,7 +6,8 @@ import '../../../app/theme.dart';
 import '../../../shared/layout/compact_panel.dart';
 import '../../../shared/ui/lucide_icons.dart';
 import '../../../shared/ui/results/asset_card.dart' show MediaChip;
-import '../../../shared/ui/results/result_cards.dart' show cardLabelHeight, formatBytesWeb;
+import '../../../shared/ui/results/library_options.dart' show CardDisplayScope;
+import '../../../shared/ui/results/result_cards.dart' show cardLabelHeight, cardLabelHeightShort, formatBytesWeb;
 import '../../../shared/ui/strings.dart';
 import '../cloud_uploads.dart';
 
@@ -43,6 +44,7 @@ class UploadGridCard extends ConsumerWidget {
     final paused = u.stage == UploadStage.paused;
     final pct = (u.fraction * 100).round();
     final kind = _kindIcon(u.name);
+    final details = CardDisplayScope.of(context).details;
     final sizeLabel = Text(
       u.stage == UploadStage.sending || paused
           ? '${formatBytesWeb(u.sent)} / ${formatBytesWeb(u.size)}'
@@ -185,7 +187,8 @@ class UploadGridCard extends ConsumerWidget {
               ),
               if (showLabel)
                 SizedBox(
-                  height: cardLabelHeight,
+                  // The grid's row height: without the facts line under Library options.
+                  height: details ? cardLabelHeight : cardLabelHeightShort,
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
                     child: Column(
@@ -217,20 +220,22 @@ class UploadGridCard extends ConsumerWidget {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 2),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                failed ? (u.error ?? tr.browseUploadFailed) : _status(u),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: MamType.xs, color: failed ? c.danger : c.fgFaint),
+                        if (details) ...[
+                          const SizedBox(height: 2),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  failed ? (u.error ?? tr.browseUploadFailed) : _status(u),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(fontSize: MamType.xs, color: failed ? c.danger : c.fgFaint),
+                                ),
                               ),
-                            ),
-                            if (CompactPanelHost.active(context)) Flexible(child: sizeLabel) else sizeLabel,
-                          ],
-                        ),
+                              if (CompactPanelHost.active(context)) Flexible(child: sizeLabel) else sizeLabel,
+                            ],
+                          ),
+                        ],
                       ],
                     ),
                   ),

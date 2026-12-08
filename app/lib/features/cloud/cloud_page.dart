@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import '../../shared/ui/strings.dart';
 
@@ -20,6 +21,7 @@ import '../../shared/layout/compact_panel.dart';
 import '../../shared/layout/navigation.dart' show libraryPlaceProvider, localLibraryProvider;
 import '../../shared/ui/lucide_glyph.dart';
 import '../../shared/ui/results/folder_items.dart';
+import '../../shared/ui/results/library_options.dart';
 import '../../shared/ui/results/preview_panel.dart' show ToolIcon;
 import '../../shared/ui/results/result_asset.dart' show relativeAge;
 import '../../shared/ui/results/result_cards.dart' show folderCardHeight, formatBytesWeb;
@@ -42,11 +44,13 @@ import 'widgets/cloud_diagnostics.dart';
 import 'widgets/cloud_sign_in_view.dart';
 import '../../shared/layout/upload_button.dart';
 import 'widgets/library_dialogs.dart';
+import 'widgets/library_options.dart';
 import 'widgets/library_shortcuts.dart';
 import 'widgets/upload_cards.dart';
 import 'widgets/library_tree.dart';
 
-/// The library opens its first folder once per run; after that, "Library" is the top level.
+/// The library opens a folder once per run (the first one, or the last one used, per Library
+/// options); after that, "Library" is the top level.
 var _firstFolderOpened = false;
 
 /// The cloud library (`library/library-page.tsx`): the folder tree beside a breadcrumb bar
@@ -90,7 +94,15 @@ class _CloudPageState extends ConsumerState<CloudPage> {
   }
 
   void _show(int? bin, int? sel) {
-    if (bin != null) _firstFolderOpened = true;
+    if (bin != null) {
+      _firstFolderOpened = true;
+      // Remembered for "When the library opens: the last folder I used".
+      if (ref.read(libraryOptionsProvider).lastBin != bin) {
+        Future.microtask(() {
+          if (mounted) unawaited(ref.setLibraryOptions((o) => o.copyWith(lastBin: bin)));
+        });
+      }
+    }
     final known = _known != null && _known!.$1 == bin ? _known!.$2 : null;
     _known = null;
     _bin = bin;
@@ -157,26 +169,34 @@ class _CloudPageState extends ConsumerState<CloudPage> {
         ],
       );
     }
-    // First visit: open the first top-level folder, as a file browser does.
+    // First visit: open the first top-level folder, as a file browser does, or the last folder
+    // used, or stay on the top level (Library options).
     if (!_firstFolderOpened && _bin == null) {
       final top = ref.watch(cloudBinsProvider(null));
       if (top case AsyncData(:final value)) {
         _firstFolderOpened = true;
-        if (value.isNotEmpty && ref.read(folderEditProvider).creating != -1) {
+        final o = ref.read(libraryOptionsProvider);
+        final last = o.start == LibraryStart.last ? o.lastBin : null;
+        if (o.start != LibraryStart.top &&
+            (last != null || value.isNotEmpty) &&
+            ref.read(folderEditProvider).creating != -1) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             // Only while the Library is still what is on screen (not after going elsewhere).
             final now = GoRouter.of(context).routeInformationProvider.value.uri;
             if (mounted && _bin == null && now.path == '/library' && now.queryParameters['bin'] == null) {
-              _open(value.first);
+              if (last != null) {
+                context.go('/library?bin=$last');
+              } else {
+                _open(value.first);
+              }
             }
           });
         }
       }
     }
-    final ws = ref.watch(workspaceProvider);
     // The tree is docked only on desktops (1280 px and wider); a sheet below.
     final desktop = context.breakpoint == Breakpoint.desktop;
-    final treeOpen = ws.flag('library.tree');
+    final treeOpen = ref.watch(libraryOptionsProvider.select((o) => o.tree));
     final edit = ref.watch(folderEditProvider);
     final actions = _actions();
     final quota = account.quota;
@@ -185,7 +205,9 @@ class _CloudPageState extends ConsumerState<CloudPage> {
       path: _path,
       bin: _bin,
       treeActive: desktop && treeOpen,
-      onTree: () => desktop ? unawaited(ref.setPagePref('library.tree', !treeOpen)) : unawaited(_treeSheet()),
+      onTree: () => desktop
+          ? unawaited(ref.setLibraryOptions((o) => o.copyWith(tree: !treeOpen)))
+          : unawaited(_treeSheet()),
       onTop: _top,
       onOpen: _open,
       actions: actions,
@@ -229,6 +251,7 @@ class _CloudPageState extends ConsumerState<CloudPage> {
           final current = _current;
           if (current != null && !ref.read(cloudClipboardProvider).isEmpty) unawaited(actions.paste(current));
         },
+        libraryOptionsKey: () => unawaited(showLibraryOptions(context, bin: _bin, folderName: _current?.name)),
       },
       child: desktop && treeOpen
           ? Row(
@@ -404,6 +427,8 @@ class _Breadcrumbs extends ConsumerWidget {
                 MamMenuItem(label: tr.libNewFolder, icon: LucideIcons.folderPlus, onSelect: () => actions.create(null)),
               if (!clip.isEmpty)
                 MamMenuItem(label: tr.libClearTheClipboard, onSelect: ref.read(cloudClipboardProvider.notifier).clear),
+              const MamMenuSeparator(),
+              libraryOptionsEntry(context, bin: bin, folderName: current?.name),
             ],
           ),
         ],
@@ -520,6 +545,8 @@ class _Breadcrumbs extends ConsumerWidget {
             size: MamButtonSize.sm,
             onPressed: () => actions.create(bin == null ? null : (current ?? CloudBin(id: bin!, name: ''))),
           ),
+          const SizedBox(width: 4),
+          LibraryOptionsButton(bin: bin, folderName: current?.name),
           if (current != null) ...[
             const SizedBox(width: 4),
             Builder(
@@ -613,11 +640,17 @@ FolderItems _folderItems({
   required WidgetRef ref,
   required int parent,
   required Future<void> Function(CloudDragItems items, CloudBin target, {required bool copy}) onTransfer,
+  required LibraryOptions options,
+  bool showFolders = true,
 }) {
   CloudBin of(FolderEntry f) => bins.firstWhere((b) => b.id == f.id);
   return FolderItems(
-    folders: [for (final b in bins) _entry(b)],
+    folders: [
+      if (showFolders)
+        for (final b in bins) _entry(b),
+    ],
     onOpen: (f) => onOpen(of(f)),
+    openOnDoubleClick: options.folderOpen == FolderOpen.doubleClick,
     menu: (f) => actions.menu(of(f), RenameWhere.content),
     renaming: edit.renamingIn(RenameWhere.content),
     onRename: (f, name) => unawaited(actions.commitRename(of(f), name)),
@@ -716,6 +749,7 @@ class _RootFoldersState extends ConsumerState<_RootFolders> {
       edit: edit,
       ref: ref,
       parent: -1,
+      options: ref.watch(libraryOptionsProvider),
       onTransfer: (items, target, {required copy}) async {
         final api = ref.read(cloudApiProvider);
         if (copy) {
@@ -749,7 +783,7 @@ class _RootFoldersState extends ConsumerState<_RootFolders> {
         return KeyEventResult.ignored;
       },
       child: MamContextMenu(
-        items: () => actions.backgroundMenu(null),
+        items: () => actions.backgroundMenu(null, [libraryOptionsEntry(context)]),
         child: empty
             ? LibraryEmptyState(
                 library: true,
@@ -896,43 +930,140 @@ class _FolderContents extends ConsumerWidget {
             );
     }
     final assets = CloudResultActions(context, ref, currentBin: bin);
-    return ResultsView<CloudAsset>(
-      page: 'library',
-      heading: heading,
-      items: folder.assets,
-      asset: cloudResultsOf(ref),
-      actions: assets,
-      media: CloudResultMedia(ref),
-      total: folder.total,
-      loading: folder.loading && folder.assets.isEmpty && folder.bins.isEmpty,
-      fetchingMore: folder.loadingMore,
-      hasMore: folder.hasMore,
-      loadMore: () => unawaited(ref.read(cloudFolderProvider(key).notifier).loadMore()),
-      ranked: false,
-      defaultSort: ResultsSort.name,
-      initialFocus: reveal,
-      onSelectionChange: (list) => onPicked(list.length == 1 ? list.single.id : null),
-      aside: _FolderTotals(bin: bin),
-      // Files uploading into this folder: cards in the grid, like the assets they become.
-      leading: [
-        for (final u in uploadsInto(ref.watch(cloudUploadsProvider), bin))
-          if (!folder.assets.any((a) => a.name.toLowerCase() == u.name.toLowerCase()))
-            (label) => UploadGridCard(key: ValueKey('upload-${u.id}'), upload: u, showLabel: label),
-      ],
-      folderItems: _folderItems(
-        bins: folder.bins,
-        actions: actions,
-        onOpen: onOpen,
-        edit: edit,
-        ref: ref,
-        parent: bin,
-        onTransfer: onTransfer,
+    final o = ref.watch(libraryOptionsProvider);
+    // View and sort: one for every folder, or each folder's own (Library options).
+    final look = o.lookOf(bin);
+    // File types and shortcuts the options leave out (only the loaded pages can be counted).
+    final items = o.hiddenTypes.isEmpty && o.shortcuts
+        ? folder.assets
+        : [
+            for (final a in folder.assets)
+              if (o.isListed(_typeOf(a), shortcut: _isShortcut(a))) a,
+          ];
+    final hidden = folder.assets.length - items.length;
+    void showAll() => unawaited(ref.setLibraryOptions((o) => o.copyWith(hiddenTypes: const [], shortcuts: true)));
+    return LibraryCardDisplay(
+      child: ResultsView<CloudAsset>(
+        page: 'library',
+        heading: heading,
+        items: items,
+        asset: cloudResultsOf(ref),
+        actions: assets,
+        media: CloudResultMedia(ref),
+        total: math.max(0, folder.total - hidden),
+        mode: look.view,
+        onMode: (view) => unawaited(ref.setLibraryOptions((o) => o.withLook(bin, view: view))),
+        sort: look.sort,
+        onSort: (sort) => unawaited(ref.setLibraryOptions((o) => o.withLook(bin, sort: sort))),
+        openWith: o.assetOpen,
+        loading: folder.loading && folder.assets.isEmpty && folder.bins.isEmpty,
+        fetchingMore: folder.loadingMore,
+        hasMore: folder.hasMore,
+        loadMore: () => unawaited(ref.read(cloudFolderProvider(key).notifier).loadMore()),
+        ranked: false,
+        defaultSort: ResultsSort.name,
+        initialFocus: reveal,
+        onSelectionChange: (list) => onPicked(list.length == 1 ? list.single.id : null),
+        aside: hidden > 0 ? _FolderAside(bin: bin, hidden: hidden, onShowAll: showAll) : _FolderTotals(bin: bin),
+        // Files uploading into this folder: cards in the grid, like the assets they become.
+        leading: [
+          for (final u in uploadsInto(ref.watch(cloudUploadsProvider), bin))
+            if (!folder.assets.any((a) => a.name.toLowerCase() == u.name.toLowerCase()))
+              (label) => UploadGridCard(key: ValueKey('upload-${u.id}'), upload: u, showLabel: label),
+        ],
+        folderItems: _folderItems(
+          bins: folder.bins,
+          actions: actions,
+          onOpen: onOpen,
+          edit: edit,
+          ref: ref,
+          parent: bin,
+          onTransfer: onTransfer,
+          options: o,
+          // Subfolders as cards with the files, or only in the tree (Library options).
+          showFolders: o.showFolders,
+        ),
+        backgroundMenu: (view) =>
+            actions.backgroundMenu(here, [...view, libraryOptionsEntry(context, bin: bin, folderName: current?.name)]),
+        empty: hidden > 0
+            ? MamEmpty(
+                title: tr.libOptAllHidden,
+                body: tr.libOptAllHiddenBody,
+                action: MamButton(label: tr.libOptShowAllTypes, size: MamButtonSize.sm, onPressed: showAll),
+              )
+            : LibraryEmptyState(
+                library: false,
+                onNewFolder: () => actions.create(here),
+                onUpload: () => unawaited(actions.upload(here)),
+              ),
       ),
-      backgroundMenu: (view) => actions.backgroundMenu(here, view),
-      empty: LibraryEmptyState(
-        library: false,
-        onNewFolder: () => actions.create(here),
-        onUpload: () => unawaited(actions.upload(here)),
+    );
+  }
+}
+
+/// The server's type of [a] ("Video", "Image" …) for the Library options' file types.
+String _typeOf(CloudAsset a) => switch (a.raw['type']) {
+  final String t when t.isNotEmpty => t,
+  _ => switch (a.kind) {
+    CloudMediaKind.video => 'Video',
+    CloudMediaKind.image => 'Image',
+    CloudMediaKind.audio => 'Audio',
+    CloudMediaKind.other => 'Document',
+  },
+};
+
+/// [a] is a shortcut to an asset that lives in another folder.
+bool _isShortcut(CloudAsset a) => switch (a.raw['id_asset_shortcut']) {
+  final num n => n != 0,
+  final String s => (int.tryParse(s) ?? 0) != 0,
+  _ => false,
+};
+
+/// The folder's totals, then how many files the Library options hide here, which shows them.
+class _FolderAside extends StatelessWidget {
+  const _FolderAside({required this.bin, required this.hidden, required this.onShowAll});
+  final int bin;
+  final int hidden;
+  final VoidCallback onShowAll;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mam;
+    return Flexible(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _FolderTotals(bin: bin),
+          const SizedBox(width: 8),
+          Tooltip(
+            message: tr.libOptHiddenTip,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                onTap: onShowAll,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: c.surface3,
+                    borderRadius: BorderRadius.circular(MamRadius.capsule),
+                    border: Border.all(color: c.lineStrong),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(LucideIcons.eyeOff, size: 12, color: c.fgMuted),
+                      const SizedBox(width: 4),
+                      Text(
+                        tr.libOptNHidden(MaterialLocalizations.of(context).formatDecimal(hidden)),
+                        style: TextStyle(fontSize: MamType.xs, color: c.fgMuted),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

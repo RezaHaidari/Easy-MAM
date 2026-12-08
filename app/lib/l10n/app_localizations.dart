@@ -21727,6 +21727,546 @@ abstract class AppLocalizations {
   /// **'{n} more filters'**
   String searchNMoreFilters(int n);
 
+  /// No description provided for @libOptLibraryOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Library options'**
+  String get libOptLibraryOptions;
+
+  /// No description provided for @libOptViewOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'View options'**
+  String get libOptViewOptions;
+
+  /// No description provided for @libOptViewOptionsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with the Library. Folder options and file types are in the Library.'**
+  String get libOptViewOptionsDescription;
+
+  /// No description provided for @libOptGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get libOptGeneral;
+
+  /// No description provided for @libOptView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get libOptView;
+
+  /// No description provided for @libOptShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get libOptShow;
+
+  /// No description provided for @libOptRestoreDefaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore defaults'**
+  String get libOptRestoreDefaults;
+
+  /// No description provided for @libOptChangesApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes apply right away.'**
+  String get libOptChangesApply;
+
+  /// No description provided for @libOptClickItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Click items as follows'**
+  String get libOptClickItems;
+
+  /// No description provided for @libOptOpenFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a folder'**
+  String get libOptOpenFolder;
+
+  /// No description provided for @libOptOpenFolderSingleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One click opens it, like a web page.'**
+  String get libOptOpenFolderSingleHint;
+
+  /// No description provided for @libOptOpenFolderDoubleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One click selects it, a double-click opens it, like a desktop.'**
+  String get libOptOpenFolderDoubleHint;
+
+  /// No description provided for @libOptSingleClick.
+  ///
+  /// In en, this message translates to:
+  /// **'Single click'**
+  String get libOptSingleClick;
+
+  /// No description provided for @libOptDoubleClick.
+  ///
+  /// In en, this message translates to:
+  /// **'Double-click'**
+  String get libOptDoubleClick;
+
+  /// No description provided for @libOptOpenFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a file'**
+  String get libOptOpenFile;
+
+  /// No description provided for @libOptOpenFileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What a double-click or Enter does. One click always shows it in the preview panel.'**
+  String get libOptOpenFileHint;
+
+  /// No description provided for @libOptAssetPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Asset page'**
+  String get libOptAssetPage;
+
+  /// No description provided for @libOptQuickLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick look'**
+  String get libOptQuickLook;
+
+  /// No description provided for @libOptNavigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigation'**
+  String get libOptNavigation;
+
+  /// No description provided for @libOptWhenOpens.
+  ///
+  /// In en, this message translates to:
+  /// **'When the library opens'**
+  String get libOptWhenOpens;
+
+  /// No description provided for @libOptWhenOpensHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What Library shows when no folder is chosen.'**
+  String get libOptWhenOpensHint;
+
+  /// No description provided for @libOptStartFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'The first folder'**
+  String get libOptStartFirst;
+
+  /// No description provided for @libOptStartLast.
+  ///
+  /// In en, this message translates to:
+  /// **'The last folder I used'**
+  String get libOptStartLast;
+
+  /// No description provided for @libOptStartTop.
+  ///
+  /// In en, this message translates to:
+  /// **'All top-level folders'**
+  String get libOptStartTop;
+
+  /// No description provided for @libOptShowTree.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the folder tree'**
+  String get libOptShowTree;
+
+  /// No description provided for @libOptShowTreeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The folders pane beside the files, on wide screens.'**
+  String get libOptShowTreeHint;
+
+  /// No description provided for @libOptBrowsing.
+  ///
+  /// In en, this message translates to:
+  /// **'Browsing'**
+  String get libOptBrowsing;
+
+  /// No description provided for @libOptLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more files'**
+  String get libOptLoadMore;
+
+  /// No description provided for @libOptAlsoInSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Also used in search results.'**
+  String get libOptAlsoInSearch;
+
+  /// No description provided for @libOptAlsoInLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Also used in the Library.'**
+  String get libOptAlsoInLibrary;
+
+  /// No description provided for @libOptWhileScrolling.
+  ///
+  /// In en, this message translates to:
+  /// **'While scrolling'**
+  String get libOptWhileScrolling;
+
+  /// No description provided for @libOptWithButton.
+  ///
+  /// In en, this message translates to:
+  /// **'With a button'**
+  String get libOptWithButton;
+
+  /// No description provided for @libOptHoverPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play videos when hovering'**
+  String get libOptHoverPlay;
+
+  /// No description provided for @libOptHoverPlayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A muted preview plays under the pointer. Also used in search results.'**
+  String get libOptHoverPlayHint;
+
+  /// No description provided for @libOptLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout'**
+  String get libOptLayout;
+
+  /// No description provided for @libOptThumbSizeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Also + and − on the keyboard.'**
+  String get libOptThumbSizeHint;
+
+  /// No description provided for @libOptGroupHintLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Video, photos, audio and documents under their own headings, where a folder shows no subfolders. Also used in search results.'**
+  String get libOptGroupHintLibrary;
+
+  /// No description provided for @libOptGroupHintBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Video, photos, audio and documents under their own headings. Also used in the Library.'**
+  String get libOptGroupHintBrowse;
+
+  /// No description provided for @libOptFolderViews.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder views'**
+  String get libOptFolderViews;
+
+  /// No description provided for @libOptPerFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Each folder keeps its own view'**
+  String get libOptPerFolder;
+
+  /// No description provided for @libOptPerFolderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A layout or sort you choose stays with that folder. The others use the layout above.'**
+  String get libOptPerFolderHint;
+
+  /// No description provided for @libOptApplyToAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to all folders'**
+  String get libOptApplyToAll;
+
+  /// No description provided for @libOptApplyToAllTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this folder\'s layout and sort everywhere'**
+  String get libOptApplyToAllTip;
+
+  /// No description provided for @libOptResetAllFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset all folders'**
+  String get libOptResetAllFolders;
+
+  /// No description provided for @libOptCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get libOptCards;
+
+  /// No description provided for @libOptShowFacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Show file facts and age'**
+  String get libOptShowFacts;
+
+  /// No description provided for @libOptShowFactsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame size, frame rate, audio channels and file type under the name.'**
+  String get libOptShowFactsHint;
+
+  /// No description provided for @libOptShowBadges.
+  ///
+  /// In en, this message translates to:
+  /// **'Show status badges'**
+  String get libOptShowBadges;
+
+  /// No description provided for @libOptShowBadgesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating, bookmark, shortcut and resolution on the picture.'**
+  String get libOptShowBadgesHint;
+
+  /// No description provided for @libOptShowFlags.
+  ///
+  /// In en, this message translates to:
+  /// **'Show P / T / F letters'**
+  String get libOptShowFlags;
+
+  /// No description provided for @libOptShowFlagsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Whether the proxy, thumbnail and fingerprint are ready. Face, text and transcript icons stay.'**
+  String get libOptShowFlagsHint;
+
+  /// No description provided for @libOptShowExtensions.
+  ///
+  /// In en, this message translates to:
+  /// **'Show file extensions'**
+  String get libOptShowExtensions;
+
+  /// No description provided for @libOptShowExtensionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Interview.mp4 rather than Interview.'**
+  String get libOptShowExtensionsHint;
+
+  /// No description provided for @libOptThumbnails.
+  ///
+  /// In en, this message translates to:
+  /// **'Thumbnails'**
+  String get libOptThumbnails;
+
+  /// No description provided for @libOptFitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole picture, with bars when its shape differs.'**
+  String get libOptFitHint;
+
+  /// No description provided for @libOptFillHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the card edge to edge; the edges may be cropped.'**
+  String get libOptFillHint;
+
+  /// No description provided for @libOptFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit'**
+  String get libOptFit;
+
+  /// No description provided for @libOptFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill'**
+  String get libOptFill;
+
+  /// No description provided for @libOptFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get libOptFolders;
+
+  /// No description provided for @libOptShowSubfolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Show subfolders with the files'**
+  String get libOptShowSubfolders;
+
+  /// No description provided for @libOptShowSubfoldersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder cards come first. Off: reach subfolders from the folder tree.'**
+  String get libOptShowSubfoldersHint;
+
+  /// No description provided for @libOptShowTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show these file types'**
+  String get libOptShowTypes;
+
+  /// No description provided for @libOptShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get libOptShowAll;
+
+  /// No description provided for @libOptTypesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden types are left out of folder listings only; search still finds them.'**
+  String get libOptTypesNote;
+
+  /// No description provided for @libOptOtherItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Other items'**
+  String get libOptOtherItems;
+
+  /// No description provided for @libOptShowShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Show shortcuts'**
+  String get libOptShowShortcuts;
+
+  /// No description provided for @libOptShowShortcutsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Links to assets that live in another folder.'**
+  String get libOptShowShortcutsHint;
+
+  /// No description provided for @libOptOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only'**
+  String get libOptOnly;
+
+  /// No description provided for @libOptThisFolderOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder only'**
+  String get libOptThisFolderOnly;
+
+  /// No description provided for @libOptOnCards.
+  ///
+  /// In en, this message translates to:
+  /// **'On cards'**
+  String get libOptOnCards;
+
+  /// No description provided for @libOptNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Names'**
+  String get libOptNames;
+
+  /// No description provided for @libOptFactsAndAge.
+  ///
+  /// In en, this message translates to:
+  /// **'File facts and age'**
+  String get libOptFactsAndAge;
+
+  /// No description provided for @libOptStatusBadges.
+  ///
+  /// In en, this message translates to:
+  /// **'Status badges'**
+  String get libOptStatusBadges;
+
+  /// No description provided for @libOptFileExtensions.
+  ///
+  /// In en, this message translates to:
+  /// **'File extensions'**
+  String get libOptFileExtensions;
+
+  /// No description provided for @libOptFillThumbnails.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill thumbnails'**
+  String get libOptFillThumbnails;
+
+  /// No description provided for @libOptFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get libOptFiles;
+
+  /// No description provided for @libOptDoubleClickQuickLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Double-click opens Quick look'**
+  String get libOptDoubleClickQuickLook;
+
+  /// No description provided for @libOptSubfoldersWithFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Subfolders with the files'**
+  String get libOptSubfoldersWithFiles;
+
+  /// No description provided for @libOptOpenWithDoubleClick.
+  ///
+  /// In en, this message translates to:
+  /// **'Open with a double-click'**
+  String get libOptOpenWithDoubleClick;
+
+  /// No description provided for @libOptReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get libOptReset;
+
+  /// No description provided for @libOptAllLibraryOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'All library options'**
+  String get libOptAllLibraryOptions;
+
+  /// No description provided for @libOptAllViewOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'All view options'**
+  String get libOptAllViewOptions;
+
+  /// No description provided for @libOptHiddenTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Library options hide some file types here'**
+  String get libOptHiddenTip;
+
+  /// No description provided for @libOptAllHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything here is hidden'**
+  String get libOptAllHidden;
+
+  /// No description provided for @libOptAllHiddenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Library options hide the file types in this folder.'**
+  String get libOptAllHiddenBody;
+
+  /// No description provided for @libOptShowAllTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all file types'**
+  String get libOptShowAllTypes;
+
+  /// No description provided for @libOptLayoutOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout of {name}'**
+  String libOptLayoutOf(String name);
+
+  /// No description provided for @libOptNFoldersOwnView.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} folders have their own view'**
+  String libOptNFoldersOwnView(int n);
+
+  /// No description provided for @libOptShowOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Show only {type}'**
+  String libOptShowOnly(String type);
+
+  /// No description provided for @libOptNHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} hidden · Show all'**
+  String libOptNHidden(String n);
+
   /// No description provided for @bulkEditNAssets.
   ///
   /// In en, this message translates to:

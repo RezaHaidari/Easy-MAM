@@ -5,6 +5,7 @@ import '../../../shared/ui/strings.dart';
 import '../inline_name.dart';
 import '../mam_menu.dart';
 import 'result_cards.dart';
+import 'selection.dart' show SelectionController;
 
 /// A folder among results (the library's folders, before its assets).
 class FolderEntry {
@@ -49,12 +50,16 @@ class FolderItems {
     this.onDeleteSelected,
     this.dropTarget,
     this.draggable,
+    this.openOnDoubleClick = false,
   });
 
   final List<FolderEntry> folders;
 
-  /// One click (or Enter) opens a folder.
+  /// One click (or Enter) opens a folder; a double-click under [openOnDoubleClick].
   final ValueChanged<FolderEntry> onOpen;
+
+  /// One click selects a folder and a double-click opens it, like a desktop (Library options).
+  final bool openOnDoubleClick;
   final List<MamMenuEntry> Function(FolderEntry f) menu;
 
   /// The folder whose name is being typed in place.
@@ -97,6 +102,23 @@ class FolderTile extends StatelessWidget {
   final bool selected;
   final VoidCallback? onSelect;
   final bool isDraft;
+
+  /// The last folder clicked and when, to tell a double-click.
+  static (int, DateTime)? _lastClick;
+
+  /// One click opens [f], or selects it when folders open with a double-click.
+  void _click(FolderEntry f) {
+    if (!items.openOnDoubleClick) return items.onOpen(f);
+    final now = DateTime.now();
+    final last = _lastClick;
+    final twice = last != null && last.$1 == f.id && now.difference(last.$2) < SelectionController.doubleClick;
+    _lastClick = twice ? null : (f.id, now);
+    if (twice) {
+      items.onOpen(f);
+    } else {
+      onSelect?.call();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -143,7 +165,7 @@ class FolderTile extends StatelessWidget {
         items: () => items.menu(f),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: editing ? null : () => items.onOpen(f),
+          onTap: editing ? null : () => _click(f),
           child: w,
         ),
       ),

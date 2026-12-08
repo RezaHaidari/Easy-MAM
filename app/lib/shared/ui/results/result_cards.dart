@@ -8,11 +8,15 @@ import '../lucide_glyph.dart';
 import '../lucide_icons.dart';
 import 'asset_card.dart' show MediaChip;
 import 'highlight.dart';
+import 'library_options.dart';
 import 'result_asset.dart';
 import 'workspace.dart';
 
 /// Fixed height under the picture of a card (`LABEL_H`), so grids place rows unmeasured.
 const cardLabelHeight = 54.0;
+
+/// The name alone, without the facts line (Library options → file facts off; `LABEL_H_SHORT`).
+const cardLabelHeightShort = 34.0;
 
 /// The height under a folder card's picture: its name and "Folder" (larger type on touch).
 double get folderLabelHeight => 6 + MamType.sm * 1.35 + 2 + MamType.xs * 1.35 + 8 + 0.5;
@@ -20,9 +24,10 @@ double get folderLabelHeight => 6 + MamType.sm * 1.35 + 2 + MamType.xs * 1.35 + 
 /// A folder card's height for its width.
 double folderCardHeight(double width) => (width - 2) * 9 / 16 + 2 + folderLabelHeight;
 
-/// A card's height for its width: 1-pt border each side, 16:9 picture, the label.
-double resultCardHeight(double width, {required bool label}) =>
-    (width - 2) * 9 / 16 + 2 + (label ? cardLabelHeight : 0);
+/// A card's height for its width: 1-pt border each side, 16:9 picture, the label ([details]:
+/// with the facts line).
+double resultCardHeight(double width, {required bool label, bool details = true}) =>
+    (width - 2) * 9 / 16 + 2 + (label ? (details ? cardLabelHeight : cardLabelHeightShort) : 0);
 
 /// The pointer is over it.
 mixin _Hover<T extends StatefulWidget> on State<T> {
@@ -236,6 +241,7 @@ class _ResultCardState extends State<ResultCard> with _Hover {
     final meta = kindMeta(a.kind);
     final facts = a.facts.join(' · ');
     final tinting = TypeTintScope.of(context);
+    final display = CardDisplayScope.of(context);
     final tint = meta.color(c);
     return hoverable(
       AnimatedContainer(
@@ -262,7 +268,10 @@ class _ResultCardState extends State<ResultCard> with _Hover {
                   children: [
                     ColoredBox(
                       color: c.mediaBg,
-                      child: LayoutBuilder(builder: (context, box) => a.picture(BoxFit.contain, box.maxWidth)),
+                      child: LayoutBuilder(
+                        builder: (context, box) =>
+                            a.picture(display.fill ? BoxFit.cover : BoxFit.contain, box.maxWidth),
+                      ),
                     ),
                     ?widget.extra,
                     if (widget.onToggle != null)
@@ -276,30 +285,34 @@ class _ResultCardState extends State<ResultCard> with _Hover {
                           label: widget.selected ? tr.libDeselect : tr.libSelect,
                         ),
                       ),
-                    PositionedDirectional(
-                      top: 6,
-                      end: 6,
-                      child: IgnorePointer(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (a.rating != null && a.rating! > 0) ...[ratingChip(c, a.rating!), const SizedBox(width: 4)],
-                            if (a.favorite) ...[
-                              Tooltip(
-                                message: tr.browseBookmarked,
-                                child: MediaChip(child: Icon(LucideIcons.bookmark, size: 12, color: c.accent)),
-                              ),
-                              const SizedBox(width: 4),
+                    if (display.badges)
+                      PositionedDirectional(
+                        top: 6,
+                        end: 6,
+                        child: IgnorePointer(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (a.rating != null && a.rating! > 0) ...[
+                                ratingChip(c, a.rating!),
+                                const SizedBox(width: 4),
+                              ],
+                              if (a.favorite) ...[
+                                Tooltip(
+                                  message: tr.browseBookmarked,
+                                  child: MediaChip(child: Icon(LucideIcons.bookmark, size: 12, color: c.accent)),
+                                ),
+                                const SizedBox(width: 4),
+                              ],
+                              if (a.shortcut) ...[
+                                const MediaChip(child: Icon(LucideIcons.cornerUpRight, size: 12)),
+                                const SizedBox(width: 4),
+                              ],
+                              if (a.resolution.isNotEmpty) _chipText(a.resolution, weight: FontWeight.w600),
                             ],
-                            if (a.shortcut) ...[
-                              const MediaChip(child: Icon(LucideIcons.cornerUpRight, size: 12)),
-                              const SizedBox(width: 4),
-                            ],
-                            if (a.resolution.isNotEmpty) _chipText(a.resolution, weight: FontWeight.w600),
-                          ],
+                          ),
                         ),
                       ),
-                    ),
                     Positioned(
                       left: 6,
                       right: 6,
@@ -315,7 +328,10 @@ class _ResultCardState extends State<ResultCard> with _Hover {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   MediaChip(child: Icon(meta.icon, size: 12, color: meta.color(c))),
-                                  if (a.flags.isNotEmpty) ...[const SizedBox(width: 4), ResultFlags(flags: a.flags)],
+                                  if (display.flags && a.flags.isNotEmpty) ...[
+                                    const SizedBox(width: 4),
+                                    ResultFlags(flags: a.flags),
+                                  ],
                                 ],
                               ),
                             ),
@@ -349,7 +365,7 @@ class _ResultCardState extends State<ResultCard> with _Hover {
               ),
               if (widget.showLabel)
                 SizedBox(
-                  height: cardLabelHeight,
+                  height: display.details ? cardLabelHeight : cardLabelHeightShort,
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
                     child: Column(
@@ -372,7 +388,7 @@ class _ResultCardState extends State<ResultCard> with _Hover {
                                 message: a.name,
                                 waitDuration: MamMotion.tooltip,
                                 child: HighlightText(
-                                  a.name,
+                                  display.name(a.name),
                                   style: TextStyle(
                                     fontSize: MamType.sm,
                                     fontWeight: FontWeight.w500,
@@ -384,26 +400,28 @@ class _ResultCardState extends State<ResultCard> with _Hover {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 2),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                facts,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: MamType.mono(size: MamType.xs, color: c.fgFaint).copyWith(height: 1.35),
+                        if (display.details) ...[
+                          const SizedBox(height: 2),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  facts,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: MamType.mono(size: MamType.xs, color: c.fgFaint).copyWith(height: 1.35),
+                                ),
                               ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsetsDirectional.only(start: 4),
-                              child: Text(
-                                relativeAge(a.created),
-                                style: TextStyle(fontSize: MamType.xs, color: c.fgFaint, height: 1.35),
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(start: 4),
+                                child: Text(
+                                  relativeAge(a.created),
+                                  style: TextStyle(fontSize: MamType.xs, color: c.fgFaint, height: 1.35),
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
+                            ],
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -483,7 +501,7 @@ class _ResultPhotoState extends State<ResultPhoto> with _Hover {
                         children: [
                           Expanded(
                             child: Text(
-                              a.name,
+                              CardDisplayScope.of(context).name(a.name),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(color: Colors.white, fontSize: MamType.xs, fontWeight: FontWeight.w500),
@@ -566,6 +584,7 @@ class _ResultFilmRowState extends State<ResultFilmRow> with _Hover {
     final c = context.mam;
     final a = widget.asset;
     final meta = kindMeta(a.kind);
+    final display = CardDisplayScope.of(context);
     final facts = [
       if (a.dimensions.isNotEmpty) '${a.dimensions} ${a.resolution}'.trim(),
       if (a.fps > 0) '${fpsLabel(a.fps)} fps',
@@ -616,7 +635,10 @@ class _ResultFilmRowState extends State<ResultFilmRow> with _Hover {
                   children: [
                     ColoredBox(
                       color: c.mediaBg,
-                      child: LayoutBuilder(builder: (context, box) => a.picture(BoxFit.contain, box.maxWidth)),
+                      child: LayoutBuilder(
+                        builder: (context, box) =>
+                            a.picture(display.fill ? BoxFit.cover : BoxFit.contain, box.maxWidth),
+                      ),
                     ),
                     if (a.playable && a.durationSec > 0)
                       PositionedDirectional(end: 4, bottom: 4, child: _chipText(smpte(a.durationSec, a.fps))),
@@ -635,7 +657,7 @@ class _ResultFilmRowState extends State<ResultFilmRow> with _Hover {
                       const SizedBox(width: 8),
                       Expanded(
                         child: HighlightText(
-                          a.name,
+                          display.name(a.name),
                           style: TextStyle(fontSize: MamType.md, fontWeight: FontWeight.w500, color: c.fg),
                         ),
                       ),

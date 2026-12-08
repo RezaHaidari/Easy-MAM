@@ -11,6 +11,7 @@ import '../../data/cloud/cloud_models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/layout/breakpoints.dart';
 import '../../shared/ui/results/asset_card.dart';
+import '../../shared/ui/results/library_options.dart';
 import '../../shared/ui/ui.dart';
 import '../../shared/widgets/file_layout.dart';
 import 'cloud_account.dart';
@@ -26,6 +27,7 @@ import 'search/search_home.dart';
 import 'search/search_library.dart';
 import 'widgets/cloud_sign_in_view.dart';
 import 'widgets/cloud_widgets.dart';
+import 'widgets/library_options.dart';
 
 export 'search/filter_panel.dart' show CloudFilterPanel;
 
@@ -200,36 +202,42 @@ class _CloudTextSearchState extends ConsumerState<CloudTextSearch> {
     final docked = desktop && ref.watch(searchFiltersOpenProvider);
     void change(SearchState Function(SearchState) f) => unawaited(search.update(f));
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _MediaTabs(
-          value: s.type,
-          onChanged: (type) => change((x) => x.copyWith(type: type)),
-          gutter: context.breakpoint.isPhone ? 12 : 16,
-        ),
-        Expanded(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (docked)
-                Container(
-                  width: 288,
-                  decoration: BoxDecoration(
-                    color: c.surface1,
-                    border: BorderDirectional(end: BorderSide(color: c.line)),
-                  ),
-                  child: CloudFilterPanel(search: s, onChange: change),
-                ),
-              Expanded(
-                child: state.error != null && state.results.isEmpty
-                    ? _ErrorState(error: state.error!, onRetry: () => unawaited(search.refresh()))
-                    : _results(state),
-              ),
-            ],
+    // Alt+O: the View options (cards and opening files, shared with the Library).
+    return CallbackShortcuts(
+      bindings: {
+        libraryOptionsKey: () => unawaited(showLibraryOptions(context, scope: OptionsScope.browse)),
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _MediaTabs(
+            value: s.type,
+            onChanged: (type) => change((x) => x.copyWith(type: type)),
+            gutter: context.breakpoint.isPhone ? 12 : 16,
           ),
-        ),
-      ],
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (docked)
+                  Container(
+                    width: 288,
+                    decoration: BoxDecoration(
+                      color: c.surface1,
+                      border: BorderDirectional(end: BorderSide(color: c.line)),
+                    ),
+                    child: CloudFilterPanel(search: s, onChange: change),
+                  ),
+                Expanded(
+                  child: state.error != null && state.results.isEmpty
+                      ? _ErrorState(error: state.error!, onRetry: () => unawaited(search.refresh()))
+                      : _results(state),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -239,40 +247,50 @@ class _CloudTextSearchState extends ConsumerState<CloudTextSearch> {
     final c = context.mam;
     final s = state.search;
     final search = ref.read(cloudSearchProvider.notifier);
-    return ResultsView<CloudAsset>(
-      page: 'search',
-      items: state.results,
-      asset: cloudResultsOf(ref),
-      actions: CloudResultActions(context, ref),
-      media: CloudResultMedia(ref),
-      total: state.total,
-      loading: state.loading && state.results.isEmpty,
-      fetchingMore: state.loadingMore,
-      hasMore: state.hasMore,
-      loadMore: () => unawaited(search.loadMore()),
-      ranked: state.plan is TextPlan,
-      highlight: [s.q, ?s.name].where((x) => x.trim().isNotEmpty).join(' '),
-      mode: ResultsMode.values[s.effectiveView.index],
-      onMode: (m) => unawaited(search.update((x) => x.copyWith(view: ViewMode.values[m.index]), replace: true)),
-      sort: ResultsSort.values[s.sort.index],
-      onSort: (o) => unawaited(search.update((x) => x.copyWith(sort: SortKey.values[o.index]), replace: true)),
-      // What the search does with the words: beside the result count.
-      aside: s.q.trim().isNotEmpty && s.hasFilters
-          ? Tooltip(
-              message: l10n.searchTextMatchesNamesTip,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(LucideIcons.info, size: 14, color: c.fgFaint),
-                  const SizedBox(width: 4),
-                  Text(l10n.cloudSearchTextNames, style: TextStyle(color: c.fgFaint, fontSize: MamType.xs)),
-                ],
-              ),
-            )
-          : null,
-      empty: s.isEmpty
-          ? const _StartSearching()
-          : _NoResults(search: s, onClear: () => unawaited(search.go(s.clearFilters()))),
+    // Cards and opening follow the View options (shared with the Library).
+    return LibraryCardDisplay(
+      child: ResultsView<CloudAsset>(
+        page: 'search',
+        items: state.results,
+        asset: cloudResultsOf(ref),
+        actions: CloudResultActions(context, ref),
+        media: CloudResultMedia(ref),
+        total: state.total,
+        loading: state.loading && state.results.isEmpty,
+        fetchingMore: state.loadingMore,
+        hasMore: state.hasMore,
+        loadMore: () => unawaited(search.loadMore()),
+        ranked: state.plan is TextPlan,
+        highlight: [s.q, ?s.name].where((x) => x.trim().isNotEmpty).join(' '),
+        mode: ResultsMode.values[s.effectiveView.index],
+        onMode: (m) => unawaited(search.update((x) => x.copyWith(view: ViewMode.values[m.index]), replace: true)),
+        sort: ResultsSort.values[s.sort.index],
+        onSort: (o) => unawaited(search.update((x) => x.copyWith(sort: SortKey.values[o.index]), replace: true)),
+        // What the search does with the words: beside the result count.
+        aside: s.q.trim().isNotEmpty && s.hasFilters
+            ? Tooltip(
+                message: l10n.searchTextMatchesNamesTip,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(LucideIcons.info, size: 14, color: c.fgFaint),
+                    const SizedBox(width: 4),
+                    Text(l10n.cloudSearchTextNames, style: TextStyle(color: c.fgFaint, fontSize: MamType.xs)),
+                  ],
+                ),
+              )
+            : null,
+        openWith: ref.watch(libraryOptionsProvider.select((o) => o.assetOpen)),
+        tools: const LibraryOptionsButton(scope: OptionsScope.browse),
+        backgroundMenu: (view) => [
+          ...view,
+          const MamMenuSeparator(),
+          libraryOptionsEntry(context, scope: OptionsScope.browse),
+        ],
+        empty: s.isEmpty
+            ? const _StartSearching()
+            : _NoResults(search: s, onClear: () => unawaited(search.go(s.clearFilters()))),
+      ),
     );
   }
 }

@@ -12232,6 +12232,289 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get libOptLibraryOptions => 'Library options';
+
+  @override
+  String get libOptViewOptions => 'View options';
+
+  @override
+  String get libOptViewOptionsDescription =>
+      'Shared with the Library. Folder options and file types are in the Library.';
+
+  @override
+  String get libOptGeneral => 'General';
+
+  @override
+  String get libOptView => 'View';
+
+  @override
+  String get libOptShow => 'Show';
+
+  @override
+  String get libOptRestoreDefaults => 'Restore defaults';
+
+  @override
+  String get libOptChangesApply => 'Changes apply right away.';
+
+  @override
+  String get libOptClickItems => 'Click items as follows';
+
+  @override
+  String get libOptOpenFolder => 'Open a folder';
+
+  @override
+  String get libOptOpenFolderSingleHint => 'One click opens it, like a web page.';
+
+  @override
+  String get libOptOpenFolderDoubleHint => 'One click selects it, a double-click opens it, like a desktop.';
+
+  @override
+  String get libOptSingleClick => 'Single click';
+
+  @override
+  String get libOptDoubleClick => 'Double-click';
+
+  @override
+  String get libOptOpenFile => 'Open a file';
+
+  @override
+  String get libOptOpenFileHint => 'What a double-click or Enter does. One click always shows it in the preview panel.';
+
+  @override
+  String get libOptAssetPage => 'Asset page';
+
+  @override
+  String get libOptQuickLook => 'Quick look';
+
+  @override
+  String get libOptNavigation => 'Navigation';
+
+  @override
+  String get libOptWhenOpens => 'When the library opens';
+
+  @override
+  String get libOptWhenOpensHint => 'What Library shows when no folder is chosen.';
+
+  @override
+  String get libOptStartFirst => 'The first folder';
+
+  @override
+  String get libOptStartLast => 'The last folder I used';
+
+  @override
+  String get libOptStartTop => 'All top-level folders';
+
+  @override
+  String get libOptShowTree => 'Show the folder tree';
+
+  @override
+  String get libOptShowTreeHint => 'The folders pane beside the files, on wide screens.';
+
+  @override
+  String get libOptBrowsing => 'Browsing';
+
+  @override
+  String get libOptLoadMore => 'Load more files';
+
+  @override
+  String get libOptAlsoInSearch => 'Also used in search results.';
+
+  @override
+  String get libOptAlsoInLibrary => 'Also used in the Library.';
+
+  @override
+  String get libOptWhileScrolling => 'While scrolling';
+
+  @override
+  String get libOptWithButton => 'With a button';
+
+  @override
+  String get libOptHoverPlay => 'Play videos when hovering';
+
+  @override
+  String get libOptHoverPlayHint => 'A muted preview plays under the pointer. Also used in search results.';
+
+  @override
+  String get libOptLayout => 'Layout';
+
+  @override
+  String get libOptThumbSizeHint => 'Also + and − on the keyboard.';
+
+  @override
+  String get libOptGroupHintLibrary =>
+      'Video, photos, audio and documents under their own headings, where a folder shows no subfolders. Also used in search results.';
+
+  @override
+  String get libOptGroupHintBrowse =>
+      'Video, photos, audio and documents under their own headings. Also used in the Library.';
+
+  @override
+  String get libOptFolderViews => 'Folder views';
+
+  @override
+  String get libOptPerFolder => 'Each folder keeps its own view';
+
+  @override
+  String get libOptPerFolderHint =>
+      'A layout or sort you choose stays with that folder. The others use the layout above.';
+
+  @override
+  String get libOptApplyToAll => 'Apply to all folders';
+
+  @override
+  String get libOptApplyToAllTip => 'Use this folder\'s layout and sort everywhere';
+
+  @override
+  String get libOptResetAllFolders => 'Reset all folders';
+
+  @override
+  String get libOptCards => 'Cards';
+
+  @override
+  String get libOptShowFacts => 'Show file facts and age';
+
+  @override
+  String get libOptShowFactsHint => 'Frame size, frame rate, audio channels and file type under the name.';
+
+  @override
+  String get libOptShowBadges => 'Show status badges';
+
+  @override
+  String get libOptShowBadgesHint => 'Rating, bookmark, shortcut and resolution on the picture.';
+
+  @override
+  String get libOptShowFlags => 'Show P / T / F letters';
+
+  @override
+  String get libOptShowFlagsHint =>
+      'Whether the proxy, thumbnail and fingerprint are ready. Face, text and transcript icons stay.';
+
+  @override
+  String get libOptShowExtensions => 'Show file extensions';
+
+  @override
+  String get libOptShowExtensionsHint => 'Interview.mp4 rather than Interview.';
+
+  @override
+  String get libOptThumbnails => 'Thumbnails';
+
+  @override
+  String get libOptFitHint => 'The whole picture, with bars when its shape differs.';
+
+  @override
+  String get libOptFillHint => 'Fill the card edge to edge; the edges may be cropped.';
+
+  @override
+  String get libOptFit => 'Fit';
+
+  @override
+  String get libOptFill => 'Fill';
+
+  @override
+  String get libOptFolders => 'Folders';
+
+  @override
+  String get libOptShowSubfolders => 'Show subfolders with the files';
+
+  @override
+  String get libOptShowSubfoldersHint => 'Folder cards come first. Off: reach subfolders from the folder tree.';
+
+  @override
+  String get libOptShowTypes => 'Show these file types';
+
+  @override
+  String get libOptShowAll => 'Show all';
+
+  @override
+  String get libOptTypesNote => 'Hidden types are left out of folder listings only; search still finds them.';
+
+  @override
+  String get libOptOtherItems => 'Other items';
+
+  @override
+  String get libOptShowShortcuts => 'Show shortcuts';
+
+  @override
+  String get libOptShowShortcutsHint => 'Links to assets that live in another folder.';
+
+  @override
+  String get libOptOnly => 'Only';
+
+  @override
+  String get libOptThisFolderOnly => 'This folder only';
+
+  @override
+  String get libOptOnCards => 'On cards';
+
+  @override
+  String get libOptNames => 'Names';
+
+  @override
+  String get libOptFactsAndAge => 'File facts and age';
+
+  @override
+  String get libOptStatusBadges => 'Status badges';
+
+  @override
+  String get libOptFileExtensions => 'File extensions';
+
+  @override
+  String get libOptFillThumbnails => 'Fill thumbnails';
+
+  @override
+  String get libOptFiles => 'Files';
+
+  @override
+  String get libOptDoubleClickQuickLook => 'Double-click opens Quick look';
+
+  @override
+  String get libOptSubfoldersWithFiles => 'Subfolders with the files';
+
+  @override
+  String get libOptOpenWithDoubleClick => 'Open with a double-click';
+
+  @override
+  String get libOptReset => 'Reset';
+
+  @override
+  String get libOptAllLibraryOptions => 'All library options';
+
+  @override
+  String get libOptAllViewOptions => 'All view options';
+
+  @override
+  String get libOptHiddenTip => 'Library options hide some file types here';
+
+  @override
+  String get libOptAllHidden => 'Everything here is hidden';
+
+  @override
+  String get libOptAllHiddenBody => 'Library options hide the file types in this folder.';
+
+  @override
+  String get libOptShowAllTypes => 'Show all file types';
+
+  @override
+  String libOptLayoutOf(String name) {
+    return 'Layout of $name';
+  }
+
+  @override
+  String libOptNFoldersOwnView(int n) {
+    return '$n folders have their own view';
+  }
+
+  @override
+  String libOptShowOnly(String type) {
+    return 'Show only $type';
+  }
+
+  @override
+  String libOptNHidden(String n) {
+    return '$n hidden · Show all';
+  }
+
+  @override
   String bulkEditNAssets(int n) {
     return 'Edit $n assets';
   }
