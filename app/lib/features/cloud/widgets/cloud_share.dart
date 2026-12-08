@@ -17,6 +17,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/ui/ui.dart';
 import '../../library/library_controller.dart';
 import '../cloud_account.dart';
+import 'cloud_publish.dart' show socialPublishingProvider;
 
 export '../../../data/cloud/cloud_api_share.dart' show ShareTarget, ShareLink, LinkState, ShareAccess;
 
@@ -1204,7 +1205,7 @@ class _LinkRowState extends ConsumerState<LinkRow> {
                   ],
                 ),
               ),
-              if (link.url != null && link.access == ShareAccess.public) ...[
+              if (link.url != null && link.access == ShareAccess.public && ref.watch(socialPublishingProvider)) ...[
                 const SizedBox(height: 8),
                 SocialRow(target: target, url: link.url!),
               ],
@@ -1316,6 +1317,7 @@ class SocialRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(socialPublishingProvider)) return const SizedBox.shrink();
     final l10n = context.l10n;
     final c = context.mam;
     Widget button(String tip, Widget icon, VoidCallback onTap) => Tooltip(
@@ -1455,7 +1457,7 @@ class _ShareDialogState extends ConsumerState<_ShareDialog> {
                     l10n.pgShSendToChosen,
                     style: TextStyle(fontSize: MamType.xs, color: c.fgMuted),
                   ),
-                ] else if (created.url != null) ...[
+                ] else if (created.url != null && ref.watch(socialPublishingProvider)) ...[
                   const SizedBox(height: 12),
                   SocialRow(target: t, url: created.url!),
                 ],

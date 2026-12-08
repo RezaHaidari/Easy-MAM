@@ -14,7 +14,7 @@ import '../../data/cloud/cloud_client.dart';
 import '../../shared/ui/ui.dart';
 import '../cloud/cloud_account.dart';
 import '../cloud/widgets/cloud_share.dart' show SharedLinksManager;
-import '../cloud/widgets/cloud_publish.dart' show SocialAccountsSection;
+import '../cloud/widgets/cloud_publish.dart' show SocialAccountsSection, socialPublishingProvider;
 import '../account/connect_ai.dart';
 import '../cloud/cloud_capabilities.dart';
 import '../settings/widgets/settings_frame.dart';
@@ -127,13 +127,15 @@ class _ManagePageState extends ConsumerState<ManagePage> {
         icon: LucideIcons.slidersHorizontal,
         description: l10n.pgMgTranscodeDesc,
       ),
-      FrameSection(
-        id: ManageSection.social,
-        group: l10n.pgMgContent,
-        label: l10n.pgMgSocial,
-        icon: LucideIcons.megaphone,
-        description: l10n.pgMgSocialDesc,
-      ),
+      // Only where social publishing is offered.
+      if (ref.watch(socialPublishingProvider))
+        FrameSection(
+          id: ManageSection.social,
+          group: l10n.pgMgContent,
+          label: l10n.pgMgSocial,
+          icon: LucideIcons.megaphone,
+          description: l10n.pgMgSocialDesc,
+        ),
       FrameSection(
         id: ManageSection.shares,
         group: l10n.pgMgContent,

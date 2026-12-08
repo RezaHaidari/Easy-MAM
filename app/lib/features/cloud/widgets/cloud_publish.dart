@@ -14,14 +14,21 @@ import '../../../shared/ui/ui.dart';
 import '../cloud_account.dart';
 import 'cloud_widgets.dart' show CloudThumbnail;
 
+/// Whether social publishing and the network buttons on shared links are offered (the web's
+/// `socialPublishingEnabled` in config.json). Off unless the build sets
+/// `--dart-define=SOCIAL_PUBLISHING=true`; ordinary share links work either way.
+final socialPublishingProvider = Provider<bool>((_) => const bool.fromEnvironment('SOCIAL_PUBLISHING'));
+
 /// Publishes a cloud video to a connected social account (the web's publish dialog): the
 /// account, how to post it, its visibility, the whole video or a trim, title and
 /// description, now or later. Progress is followed in toasts after the dialog closes.
-Future<void> showPublishDialog(BuildContext context, {required CloudAsset asset, List<CloudMark> trims = const []}) =>
-    showMamDialog<void>(
-      context,
-      builder: (_) => _PublishDialog(asset: asset, trims: trims),
-    );
+Future<void> showPublishDialog(BuildContext context, {required CloudAsset asset, List<CloudMark> trims = const []}) async {
+  if (!ProviderScope.containerOf(context, listen: false).read(socialPublishingProvider)) return;
+  await showMamDialog<void>(
+    context,
+    builder: (_) => _PublishDialog(asset: asset, trims: trims),
+  );
+}
 
 class _PublishDialog extends ConsumerStatefulWidget {
   const _PublishDialog({required this.asset, required this.trims});

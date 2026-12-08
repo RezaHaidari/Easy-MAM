@@ -8,6 +8,7 @@ import 'package:easy_mam/features/account/account_menu.dart';
 import 'package:easy_mam/features/account/plan.dart';
 import 'package:easy_mam/features/cloud/cloud_account.dart';
 import 'package:easy_mam/features/cloud/cloud_sign_in.dart';
+import 'package:easy_mam/features/cloud/widgets/cloud_publish.dart' show socialPublishingProvider;
 import 'package:easy_mam/features/manage/manage_page.dart';
 import 'package:easy_mam/features/settings/settings_controller.dart';
 import 'package:easy_mam/features/settings/settings_page.dart';
@@ -57,14 +58,17 @@ void main() {
     }
   }
 
-  Future<void> signIn(WidgetTester tester, {void Function(FakeCloud)? setUp}) async {
+  Future<void> signIn(WidgetTester tester, {void Function(FakeCloud)? setUp, bool social = false}) async {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.runAsync(() async => cloud = await FakeCloud.start());
     addTearDown(() => tester.runAsync(cloud.close));
     setUp?.call(cloud);
-    final h = TestHarness(settings: AppSettings(cloudServer: cloud.url, localAi: false, localProcessing: false));
+    final h = TestHarness(
+      settings: AppSettings(cloudServer: cloud.url, localAi: false, localProcessing: false),
+      extraOverrides: [if (social) socialPublishingProvider.overrideWithValue(true)],
+    );
     h.platform.onAuthenticate = (_) async => '${CloudSignIn.appCallback}?code=good-code';
     await pumpApp(tester, h, location: '/library');
     final c = containerOf(tester);
@@ -245,9 +249,23 @@ void main() {
       expect(find.text('Visual search index'), findsOneWidget);
       expect(find.text('Storage used'), findsOneWidget);
       expect(find.text('Integrations'), findsOneWidget);
+      // Social publishing is off unless the build turns it on.
+      expect(find.descendant(of: find.byType(ManagePage), matching: find.text('Social accounts')), findsNothing);
       await tester.tap(find.descendant(of: find.byType(ManagePage), matching: find.text('AI & API')));
       await wait(tester, () => find.text('1. Your token').evaluate().isNotEmpty);
       expect(GoRouter.of(tester.element(find.byType(ManagePage))).state.uri.toString(), '/manage?section=ai');
+      await settle(tester);
+    },
+  );
+
+  testWidgets(
+    'Manage offers Social accounts when the build turns social publishing on',
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    (tester) async {
+      await signIn(tester, social: true);
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/manage');
+      await wait(tester, () => find.text('Space used').evaluate().isNotEmpty);
+      expect(find.descendant(of: find.byType(ManagePage), matching: find.text('Social accounts')), findsWidgets);
       await settle(tester);
     },
   );

@@ -563,7 +563,7 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
         icon: LucideIcons.link2,
         onSelect: () => unawaited(shareCloudItem(context, id: asset.id, folder: false, name: asset.name)),
       ),
-      if (asset.isVideo)
+      if (asset.isVideo && ref.read(socialPublishingProvider))
         MenuItem(
           label: l10n.assetPublish,
           icon: LucideIcons.megaphone,

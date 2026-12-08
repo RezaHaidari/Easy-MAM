@@ -218,6 +218,7 @@ class TestHarness {
     bool mobile = false,
     this.device,
     this.signInRequired = false,
+    this.extraOverrides = const [],
   }) : platform = FakePlatformServices(mobile: mobile),
        library = InMemoryLibraryRepository()..videos = [...videos],
        // (Tests are of a library in use unless they say: on-device AI and processing on, as
@@ -251,6 +252,9 @@ class TestHarness {
   /// The app's login gate (off for tests of the library on its own).
   final bool signInRequired;
 
+  /// More providers to override (a build define, say).
+  final List<Override> extraOverrides;
+
   List<Override> overrides() => [
     bootstrapProvider.overrideWithValue(
       BootstrapData(
@@ -272,6 +276,7 @@ class TestHarness {
     mediaPlayerFactoryProvider.overrideWithValue(() => player),
     platformServicesProvider.overrideWithValue(platform),
     signInRequiredProvider.overrideWithValue(signInRequired),
+    ...extraOverrides,
   ];
 }
 

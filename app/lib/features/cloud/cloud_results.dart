@@ -606,16 +606,19 @@ class CloudResultActions extends ResultActions<CloudAsset> {
   @override
   void Function(BuildContext button)? share(CloudAsset item) => (button) {
     if (!item.ready) return;
-    if (item.isVideo) {
+    if (_publishes(item)) {
       unawaited(showMamMenuAt(button, entries: _shareEntries(item), alignEnd: true));
     } else {
       _share(item);
     }
   };
 
+  /// A video can also be published to social media, where that is offered.
+  bool _publishes(CloudAsset a) => a.isVideo && ref.read(socialPublishingProvider);
+
   List<MamMenuEntry> _shareEntries(CloudAsset a) => [
     MamMenuItem(label: tr.libShareLink, icon: LucideIcons.link2, onSelect: () => _share(a)),
-    if (a.isVideo)
+    if (_publishes(a))
       MamMenuItem(
         label: tr.libPublishToSocialMedia,
         icon: LucideIcons.megaphone,
@@ -644,7 +647,7 @@ class CloudResultActions extends ResultActions<CloudAsset> {
         MamMenuItem(label: tr.libOpen, icon: LucideIcons.externalLink, shortcut: 'Enter', onSelect: () => open(asset)),
         if (quickLook != null)
           MamMenuItem(label: tr.libQuickLook, icon: LucideIcons.eye, shortcut: 'Space', onSelect: quickLook),
-        if (asset.isVideo)
+        if (_publishes(asset))
           MamSubmenu(label: tr.libShare, icon: LucideIcons.share2, disabled: !asset.ready, items: _shareEntries(asset))
         else
           MamMenuItem(
