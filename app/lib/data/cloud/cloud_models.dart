@@ -247,6 +247,8 @@ class IdentityResult {
   });
 
   factory IdentityResult.fromJson(JsonMap j) {
+    // Nothing else is needed to try again; the other fields may be empty or hold Store credentials.
+    if (j['status'] == 'license_inactive') return const IdentityResult(status: 'license_inactive');
     final identity = j['identity'] is Map ? asJsonMap(j['identity']) : const <String, dynamic>{};
     final token = j['token'];
     return IdentityResult(
@@ -264,7 +266,8 @@ class IdentityResult {
   }
 
   /// login_ready, requires_registration, incomplete_registration,
-  /// requires_project_selection, force_login_required, no_project_membership, blocked …
+  /// requires_project_selection, force_login_required, no_project_membership, blocked,
+  /// license_inactive …
   final String status;
   final String? message;
   final CloudToken? token;

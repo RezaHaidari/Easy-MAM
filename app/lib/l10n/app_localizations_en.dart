@@ -2153,6 +2153,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cloudTakeOverContinue => 'Continue here';
 
   @override
+  String get cloudUpgradeTitle => 'Upgrade your plan';
+
+  @override
+  String get cloudUpgradeText => 'Your subscription may have ended. Choose a plan to get back to your project.';
+
+  @override
+  String get cloudUpgradePlan => 'Upgrade plan';
+
+  @override
+  String get cloudUpgradeActivated => 'Already activated your subscription?';
+
+  @override
+  String get cloudSignInAgain => 'Sign in again';
+
+  @override
+  String get cloudSignOutStore => 'Sign out of Easy MAM and EMS Store';
+
+  @override
+  String get cloudSigningOut => 'Signing out…';
+
+  @override
   String get cloudSignInToUpload => 'Sign in to Easy MAM Cloud to upload.';
 
   @override

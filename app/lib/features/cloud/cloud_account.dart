@@ -10,6 +10,7 @@ import '../../data/cloud/cloud_api.dart';
 import '../../data/cloud/cloud_client.dart';
 import '../../data/cloud/cloud_models.dart';
 import '../../data/cloud/shared_session.dart';
+import '../../data/cloud/store_links.dart';
 import '../settings/settings_controller.dart';
 import 'cloud_sign_in.dart';
 
@@ -33,6 +34,10 @@ enum CloudPhase {
 
   /// The account is signed in elsewhere: continuing here signs that session out.
   confirmTakeOver,
+
+  /// The project's license is not active: a plan is chosen in the Store, then signing in
+  /// again opens it.
+  licenseInactive,
   signedIn,
 }
 
@@ -179,6 +184,9 @@ class CloudAccount extends Notifier<CloudAccountState> {
 
   Future<CloudCapabilities> _caps() async => _capabilities ??= await _api.capabilities();
 
+  /// The server's Store product (null before its capabilities are read, or when it has none).
+  String? get storeProductId => _capabilities?.storeProductId;
+
   /// Opens the sign-in sheet ([register]: account creation; [force]: continue although
   /// signed in elsewhere) and finishes signing in, or moves to the step that needs the
   /// person (project choice, workspace creation, take-over).
@@ -255,6 +263,11 @@ class CloudAccount extends Notifier<CloudAccountState> {
         _fail(result.message ?? 'Your account is not part of a project yet. Ask a project owner to invite you.');
       case 'blocked':
         _fail(result.message ?? 'This account is blocked. Contact your administrator.');
+      case 'license_inactive':
+        // A sign-in that cannot open the project is not tried again by itself.
+        _client.forget();
+        await _save(null);
+        if (ref.mounted) state = const CloudAccountState(phase: CloudPhase.licenseInactive);
       default:
         _fail(result.message ?? 'Sign-in could not be completed. Please try again.');
     }
@@ -271,15 +284,31 @@ class CloudAccount extends Notifier<CloudAccountState> {
     state = const CloudAccountState(phase: CloudPhase.signedOut);
   }
 
-  /// Signs out here and on the server (other devices stay signed in).
-  Future<void> signOut() async {
+  /// Signs out here and on the server (other devices stay signed in). [store]: also out of
+  /// the identity provider and the EMS Store in the browser that signs in, so another account
+  /// can sign in next.
+  Future<void> signOut({bool store = false}) async {
+    const back = '${CloudSignIn.scheme}://auth/signed-out';
+    final platform = ref.read(platformServicesProvider);
+    String? endSession;
     try {
-      await _api.logout('${CloudSignIn.scheme}://auth/signed-out').timeout(const Duration(seconds: 10));
+      endSession = await _api.logout(back).timeout(const Duration(seconds: 10));
     } on Object {
       // signed out here all the same
     }
     _client.forget();
     await _save(null);
+    if (store) {
+      for (final url in [?endSession, storeLogoutUrl(back).toString()]) {
+        try {
+          await platform.authenticate(Uri.parse(url), callbackScheme: CloudSignIn.scheme);
+        } on Object {
+          // the next page is opened all the same
+        } finally {
+          await platform.cancelAuthentication();
+        }
+      }
+    }
     if (ref.mounted) state = const CloudAccountState(phase: CloudPhase.signedOut);
   }
 

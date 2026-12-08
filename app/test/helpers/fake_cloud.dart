@@ -363,6 +363,9 @@ class FakeCloud {
       case ('POST', '/api/Login/ExchangeCode'):
         if ((json() as Map)['code'] != 'good-code') {
           send({'code': 'invalid_exchange_code', 'detail': 'This sign-in link has expired.'}, status: 400);
+        } else if (exchangeStatus == 'license_inactive') {
+          // The project's license is not active: a 4xx the app reads as a sign-in outcome.
+          send({'status': 'license_inactive', 'return_url': '/', 'token': null}, status: 403);
         } else if (exchangeStatus == 'requires_project_selection') {
           send({
             'status': 'requires_project_selection',
@@ -395,7 +398,9 @@ class FakeCloud {
           send(_token());
         }
       case ('POST', '/api/Login/Logout'):
-        if (authorized()) send({'status': 'ok', 'endSessionUrl': null});
+        // Without a session it still clears the refresh cookie.
+        refreshCookie = '';
+        send({'status': 'ok', 'endSessionUrl': 'https://identity.example/end-session'});
       case ('GET', '/api/Login/ProjectQuota'):
         if (authorized()) {
           send({

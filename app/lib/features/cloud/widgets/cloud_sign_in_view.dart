@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../data/cloud/cloud_client.dart';
 import '../../../data/cloud/cloud_models.dart';
+import '../../../data/cloud/store_links.dart';
 import '../../../shared/layout/breakpoints.dart';
 import '../../../shared/widgets/notice_banner.dart';
 import '../../legal/legal_page.dart';
@@ -86,6 +88,7 @@ class CloudSignInView extends ConsumerWidget {
           TextButton(onPressed: account.cancelStep, child: Text(l10n.cancel)),
         ],
       ),
+      CloudPhase.licenseInactive => const _UpgradePlan(),
       CloudPhase.signedOut || CloudPhase.signedIn => _Welcome(error: state.error, busy: state.busy),
     };
     return Center(
@@ -145,6 +148,91 @@ class _Welcome extends ConsumerWidget {
           padding: const EdgeInsets.only(top: 16),
           decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
           child: PolicyLinks(center: true, fontSize: MamType.xs),
+        ),
+      ],
+    );
+  }
+}
+
+/// The project's license is not active (the web's `InactiveLicensePage`): a plan is chosen in
+/// the Store, then signing in again opens the project; or the person signs out of Easy MAM and
+/// the Store to sign in with another account.
+class _UpgradePlan extends ConsumerStatefulWidget {
+  const _UpgradePlan();
+
+  @override
+  ConsumerState<_UpgradePlan> createState() => _UpgradePlanState();
+}
+
+class _UpgradePlanState extends ConsumerState<_UpgradePlan> {
+  var _signingOut = false;
+  String? _error;
+
+  Future<void> _signOut() async {
+    setState(() {
+      _signingOut = true;
+      _error = null;
+    });
+    try {
+      await ref.read(cloudAccountProvider.notifier).signOut(store: true);
+    } on Object catch (e) {
+      if (mounted) {
+        setState(() {
+          _signingOut = false;
+          _error = e is CloudException ? e.message : '$e';
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final c = context.mam;
+    final account = ref.read(cloudAccountProvider.notifier);
+    final busy = _signingOut || ref.watch(cloudAccountProvider.select((s) => s.busy));
+    return _Step(
+      icon: Icons.workspace_premium_outlined,
+      title: l10n.cloudUpgradeTitle,
+      text: l10n.cloudUpgradeText,
+      error: _error,
+      children: [
+        FilledButton.icon(
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(40)),
+          onPressed: () => unawaited(
+            launchUrl(storeUpgradePlanUrl(account.storeProductId), mode: LaunchMode.externalApplication),
+          ),
+          icon: const Icon(Icons.open_in_new_rounded, size: 16),
+          label: Text(l10n.cloudUpgradePlan),
+        ),
+        const SizedBox(height: Gap.lg),
+        Container(
+          padding: const EdgeInsets.only(top: 16),
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.cloudUpgradeActivated,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: MamType.sm, color: c.fgMuted),
+              ),
+              const SizedBox(height: Gap.sm),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(40)),
+                onPressed: busy ? null : () => unawaited(account.signIn()),
+                icon: const Icon(Icons.login_rounded, size: 16),
+                label: Text(l10n.cloudSignInAgain),
+              ),
+              const SizedBox(height: Gap.sm),
+              TextButton.icon(
+                style: TextButton.styleFrom(minimumSize: const Size.fromHeight(40)),
+                onPressed: busy ? null : () => unawaited(_signOut()),
+                icon: const Icon(Icons.logout_rounded, size: 16),
+                label: Text(_signingOut ? l10n.cloudSigningOut : l10n.cloudSignOutStore),
+              ),
+            ],
+          ),
         ),
       ],
     );

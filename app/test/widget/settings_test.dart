@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:easy_mam/data/cloud/cloud_client.dart';
+import 'package:easy_mam/data/cloud/store_links.dart';
 import 'package:easy_mam/domain/entities/app_settings.dart';
 import 'package:easy_mam/features/account/connect_ai.dart';
 import 'package:easy_mam/features/account/account_menu.dart';
@@ -313,6 +314,63 @@ void main() {
       await settle(tester);
     },
   );
+
+  testWidgets(
+    'An inactive license offers the Store plan, signing in again, and signing out of both',
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.runAsync(() async => cloud = await FakeCloud.start());
+      addTearDown(() => tester.runAsync(cloud.close));
+      cloud.exchangeStatus = 'license_inactive';
+      final opened = <Uri>[];
+      final h = TestHarness(settings: AppSettings(cloudServer: cloud.url, localAi: false, localProcessing: false));
+      h.platform.onAuthenticate = (url) async {
+        opened.add(url);
+        return url.path.endsWith('/Login') ? '${CloudSignIn.appCallback}?code=good-code' : 'easymam://auth/signed-out';
+      };
+      await pumpApp(tester, h, location: '/library');
+      final c = containerOf(tester);
+      await wait(tester, () => c.read(cloudAccountProvider).phase == CloudPhase.signedOut);
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+      await wait(tester, () => c.read(cloudAccountProvider).phase == CloudPhase.licenseInactive);
+
+      // The 403 is a sign-in outcome, not an error; no session is kept.
+      expect(c.read(cloudAccountProvider).session, isNull);
+      expect(c.read(cloudAccountProvider).error, isNull);
+      expect(find.text('Upgrade your plan'), findsOneWidget);
+      expect(find.text('Your subscription may have ended. Choose a plan to get back to your project.'), findsOneWidget);
+      expect(find.text('Upgrade plan'), findsOneWidget);
+      expect(find.text('Already activated your subscription?'), findsOneWidget);
+      expect(find.text('Sign in again'), findsOneWidget);
+
+      // Signing out also ends the identity provider's and the Store's sessions.
+      opened.clear();
+      await tester.tap(find.text('Sign out of Easy MAM and EMS Store'));
+      await wait(tester, () => c.read(cloudAccountProvider).phase == CloudPhase.signedOut);
+      expect(cloud.requests.where((r) => r.contains('Login/Logout')), isNotEmpty);
+      expect(opened.map((u) => u.toString()), [
+        'https://identity.example/end-session',
+        'https://store.easymediasuite.com/logout?redirect_uri=easymam%3A%2F%2Fauth%2Fsigned-out',
+      ]);
+
+      // Once the plan is active, signing in opens the project.
+      cloud.exchangeStatus = 'login_ready';
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+      await wait(tester, () => c.read(cloudAccountProvider).signedIn);
+      await settle(tester);
+    },
+  );
+
+  test('the Store product page, with Easy MAM Cloud where the server names none', () {
+    expect(storeUpgradePlanUrl('p-1').toString(), 'https://store.easymediasuite.com/products/p-1');
+    expect(
+      storeUpgradePlanUrl(null).toString(),
+      'https://store.easymediasuite.com/products/4d716ac7-bc39-4f10-ae88-c83047a94732',
+    );
+  });
 
   testWidgets(
     'Manage offers Social accounts when the build turns social publishing on',

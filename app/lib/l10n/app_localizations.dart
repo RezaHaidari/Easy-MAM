@@ -3817,6 +3817,48 @@ abstract class AppLocalizations {
   /// **'Continue here'**
   String get cloudTakeOverContinue;
 
+  /// No description provided for @cloudUpgradeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade your plan'**
+  String get cloudUpgradeTitle;
+
+  /// No description provided for @cloudUpgradeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription may have ended. Choose a plan to get back to your project.'**
+  String get cloudUpgradeText;
+
+  /// No description provided for @cloudUpgradePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade plan'**
+  String get cloudUpgradePlan;
+
+  /// No description provided for @cloudUpgradeActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Already activated your subscription?'**
+  String get cloudUpgradeActivated;
+
+  /// No description provided for @cloudSignInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get cloudSignInAgain;
+
+  /// No description provided for @cloudSignOutStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of Easy MAM and EMS Store'**
+  String get cloudSignOutStore;
+
+  /// No description provided for @cloudSigningOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing out…'**
+  String get cloudSigningOut;
+
   /// No description provided for @cloudSignInToUpload.
   ///
   /// In en, this message translates to:

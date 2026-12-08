@@ -172,7 +172,16 @@ class CloudClient {
     Map<String, Object?> query = const {},
     bool auth = true,
     Map<String, String> headers = const {},
-  }) => send('POST', endpoint, query: query, body: body ?? const <String, Object?>{}, auth: auth, headers: headers);
+    bool signInStep = false,
+  }) => send(
+    'POST',
+    endpoint,
+    query: query,
+    body: body ?? const <String, Object?>{},
+    auth: auth,
+    headers: headers,
+    signInStep: signInStep,
+  );
 
   Future<Object?> put(String endpoint, {Object? body, Map<String, Object?> query = const {}}) =>
       send('PUT', endpoint, query: query, body: body ?? const <String, Object?>{});
@@ -193,6 +202,7 @@ class CloudClient {
     bool retried = false,
     int? attempts,
     Map<String, String> headers = const {},
+    bool signInStep = false,
   }) async {
     if (DateTime.now().isBefore(_coolDownUntil)) {
       throw CloudException(
@@ -267,6 +277,8 @@ class CloudClient {
       data = text;
     }
     if (status >= 200 && status < 300) return data;
+    // [signInStep]: an inactive license is a sign-in outcome, even when it comes with a 4xx.
+    if (signInStep && status >= 400 && status < 500 && data is Map && data['status'] == 'license_inactive') return data;
     final error = _error(status, data, response.headers.value('retry-after')).withRequest(name);
     if (status == 429 && !error.code.endsWith('_quota_exceeded')) {
       _coolDownUntil = DateTime.now().add(

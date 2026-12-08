@@ -32,7 +32,9 @@ class CloudApi {
   // ---- signing in ------------------------------------------------------------------------
 
   Future<IdentityResult> exchangeCode(String endpoint, String code) async =>
-      IdentityResult.fromJson(asJsonMap(await client.post(endpoint, body: {'code': code}, auth: false)));
+      IdentityResult.fromJson(
+        asJsonMap(await client.post(endpoint, body: {'code': code}, auth: false, signInStep: true)),
+      );
 
   Future<IdentityResult> selectProject(String selectionToken, int projectId) async => IdentityResult.fromJson(
     asJsonMap(
@@ -40,6 +42,7 @@ class CloudApi {
         'Login/SelectProject',
         body: {'projectSelectionToken': selectionToken, 'idProject': projectId},
         auth: false,
+        signInStep: true,
       ),
     ),
   );
@@ -64,14 +67,18 @@ class CloudApi {
             },
             auth: false,
             timeout: const Duration(minutes: 2),
+            signInStep: true,
           ),
         ),
       );
 
   /// Ends the project session on the server; returns the identity provider's sign-out
   /// address, when it gave one.
+  /// Without a session it still clears the refresh cookie.
   Future<String?> logout(String callbackUrl) async {
-    final data = asJsonMap(await client.post('Login/Logout', query: {'callbackUrl': callbackUrl}));
+    final data = asJsonMap(
+      await client.post('Login/Logout', query: {'callbackUrl': callbackUrl}, auth: client.session != null),
+    );
     final url = data['endSessionUrl'] ?? data['logtoLogoutUrl'];
     return url is String && url.startsWith('http') ? url : null;
   }
