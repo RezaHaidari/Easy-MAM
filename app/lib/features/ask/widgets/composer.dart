@@ -432,6 +432,9 @@ class _AskComposerState extends ConsumerState<AskComposer> {
         ? (widget.working > 0 ? l10n.askWorkPlaceholderN(widget.working) : l10n.askWorkPlaceholder)
         : widget.followUp
         ? l10n.askRefinePlaceholder
+        // A phone has room for the request, not its example.
+        : MediaQuery.sizeOf(context).width < 600
+        ? l10n.askDescribeWhat
         : l10n.askFindPlaceholder;
     final hint =
         _voice.error ??
@@ -482,8 +485,9 @@ class _AskComposerState extends ConsumerState<AskComposer> {
         focusedBorder: InputBorder.none,
         contentPadding: EdgeInsets.symmetric(horizontal: tw(6), vertical: tw(11)),
         hintText: placeholder,
-        hintMaxLines: 4,
-        hintStyle: TextStyle(fontSize: 15, height: 22 / 15, color: c.fgFaint),
+        // One line: on a narrow screen the example is cut short rather than wrapping.
+        hintMaxLines: 1,
+        hintStyle: TextStyle(fontSize: 15, height: 22 / 15, color: c.fgFaint, overflow: TextOverflow.ellipsis),
       ),
     );
 
