@@ -27,6 +27,7 @@ class _Server extends CloudClient {
     bool retried = false,
     int? attempts,
     Map<String, String> headers = const {},
+    bool signInStep = false,
   }) async {
     calls.add((method, endpoint, body));
     if (endpoint == 'Face/persons') {
