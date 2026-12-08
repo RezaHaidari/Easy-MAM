@@ -173,7 +173,7 @@ class FakeCloud {
     'video_duration_ms': 3900000,
     'calculated_at': '2026-11-24T09:00:00Z',
     'processing': [
-      {'job_type': 'Transcode', 'running_job_count': 2, 'completed_job_count': 40, 'failed_job_count': 1},
+      {'job_type': 5, 'running_job_count': 2, 'completed_job_count': 40, 'failed_job_count': 1},
     ],
   };
   bool statisticsPreparing = false;

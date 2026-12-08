@@ -12,6 +12,7 @@ import '../../data/cloud/cloud_api_manage.dart';
 import '../../data/cloud/cloud_api_more.dart';
 import '../../data/cloud/cloud_client.dart';
 import '../../shared/ui/ui.dart';
+import '../activity/widgets/job_result.dart' show JobTypeLabel;
 import '../cloud/cloud_account.dart';
 import 'manage_page.dart' show ManageSection;
 
@@ -676,7 +677,7 @@ abstract final class StatisticsPanels {
         ),
       ),
       _Panel(
-        title: l10n.mgByJobType,
+        title: l10n.mgProcessingJobs,
         subtitle: l10n.mgLive,
         link: l10n.pgOvActivity,
         onLink: onActivity,
@@ -691,7 +692,7 @@ abstract final class StatisticsPanels {
                   TableRow(
                     children: [
                       for (final (i, h) in [
-                        l10n.mgJobType,
+                        l10n.mgJobName,
                         l10n.mgWaiting,
                         l10n.pgOvRunning,
                         l10n.pgOvDoneLabel,
@@ -722,9 +723,9 @@ abstract final class StatisticsPanels {
                       children: [
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: Text(
-                            p.jobType is num ? l10n.mgJobTypeN('${p.jobType}') : formatToken('${p.jobType ?? ''}'),
+                          child: DefaultTextStyle.merge(
                             style: TextStyle(fontSize: MamType.sm, color: c.fg),
+                            child: JobTypeLabel(type: p.jobType),
                           ),
                         ),
                         cell(p.waiting, c.cued),

@@ -24067,11 +24067,11 @@ abstract class AppLocalizations {
   /// **'{n} original files · {m} transcoded outputs'**
   String mgOriginalsOutputs(String n, String m);
 
-  /// No description provided for @mgByJobType.
+  /// No description provided for @mgProcessingJobs.
   ///
   /// In en, this message translates to:
-  /// **'Processing by job type'**
-  String get mgByJobType;
+  /// **'Processing jobs'**
+  String get mgProcessingJobs;
 
   /// No description provided for @mgLive.
   ///
@@ -24085,17 +24085,11 @@ abstract class AppLocalizations {
   /// **'No processing jobs yet.'**
   String get mgNoJobs;
 
-  /// No description provided for @mgJobType.
+  /// No description provided for @mgJobName.
   ///
   /// In en, this message translates to:
-  /// **'Job type'**
-  String get mgJobType;
-
-  /// No description provided for @mgJobTypeN.
-  ///
-  /// In en, this message translates to:
-  /// **'Job type {type}'**
-  String mgJobTypeN(String type);
+  /// **'Job name'**
+  String get mgJobName;
 
   /// No description provided for @mgWaiting.
   ///

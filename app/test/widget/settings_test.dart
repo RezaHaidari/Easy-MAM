@@ -239,7 +239,10 @@ void main() {
       GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/manage');
       await wait(tester, () => find.text('Space used').evaluate().isNotEmpty);
       expect(find.text('Library totals'), findsOneWidget);
-      expect(find.text('Processing by job type'), findsOneWidget);
+      expect(find.text('Processing jobs'), findsOneWidget);
+      expect(find.text('JOB NAME'), findsOneWidget);
+      // A job type the server sends as a number reads as its name, not "Job type 5".
+      expect(find.text('Visual search index'), findsOneWidget);
       expect(find.text('Storage used'), findsOneWidget);
       expect(find.text('Integrations'), findsOneWidget);
       await tester.tap(find.descendant(of: find.byType(ManagePage), matching: find.text('AI & API')));

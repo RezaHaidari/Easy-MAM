@@ -243,18 +243,10 @@
       }
     }
   },
-  "mgByJobType": "Processing by job type",
+  "mgProcessingJobs": "Processing jobs",
   "mgLive": "Live",
   "mgNoJobs": "No processing jobs yet.",
-  "mgJobType": "Job type",
-  "mgJobTypeN": "Job type {type}",
-  "@mgJobTypeN": {
-    "placeholders": {
-      "type": {
-        "type": "String"
-      }
-    }
-  },
+  "mgJobName": "Job name",
   "mgWaiting": "Waiting",
   "mgCanceled": "Canceled",
   "mgFilesDone": "Files done",

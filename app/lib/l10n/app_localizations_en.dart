@@ -13591,7 +13591,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mgByJobType => 'Processing by job type';
+  String get mgProcessingJobs => 'Processing jobs';
 
   @override
   String get mgLive => 'Live';
@@ -13600,12 +13600,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mgNoJobs => 'No processing jobs yet.';
 
   @override
-  String get mgJobType => 'Job type';
-
-  @override
-  String mgJobTypeN(String type) {
-    return 'Job type $type';
-  }
+  String get mgJobName => 'Job name';
 
   @override
   String get mgWaiting => 'Waiting';
