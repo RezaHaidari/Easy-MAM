@@ -147,6 +147,15 @@ class _CloudPageState extends ConsumerState<CloudPage> {
 
   void _top() => context.go('/library');
 
+  /// Up one folder: to the one around the open folder, or the top level from a top-level one.
+  void _up() {
+    final path = _path;
+    if (path == null || path.length < 2) return _top();
+    final parent = path[path.length - 2];
+    _known = (parent.id, path.sublist(0, path.length - 1));
+    context.go('/library?bin=${parent.id}');
+  }
+
   /// Remembers the folder and its selected asset: "Library" in the navigation comes back here.
   void _remember(int? asset) {
     final bin = _bin;
@@ -245,7 +254,14 @@ class _CloudPageState extends ConsumerState<CloudPage> {
       ],
     );
 
-    return CallbackShortcuts(
+    // The device's Back (Android) climbs out of folders one at a time, as a file browser does;
+    // only at the top level does it leave the Library.
+    return PopScope(
+      canPop: _bin == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _up();
+      },
+      child: CallbackShortcuts(
       bindings: {
         primaryShortcut(LogicalKeyboardKey.keyV): () {
           final current = _current;
@@ -288,6 +304,7 @@ class _CloudPageState extends ConsumerState<CloudPage> {
               ],
             )
           : page,
+      ),
     );
   }
 
