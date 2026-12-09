@@ -317,7 +317,7 @@ class AccountPanel extends ConsumerWidget {
                   ),
                 _PanelRow(icon: LucideIcons.settings, label: l10n.navSettings, onTap: () => go('/settings')),
                 if (ref.watch(projectManagerProvider))
-                  _PanelRow(icon: LucideIcons.users, label: l10n.accountMembers, onTap: () => go('/settings')),
+                  _PanelRow(icon: LucideIcons.users, label: l10n.accountMembers, onTap: () => go('/settings/members')),
                 _PanelRow(
                   icon: LucideIcons.keyboard,
                   label: l10n.keyboardShortcuts,

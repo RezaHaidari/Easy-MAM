@@ -420,7 +420,14 @@ class _SheetRow extends StatelessWidget {
   final Color? swatch;
 
   @override
-  Widget build(BuildContext context) => Row(
+  Widget build(BuildContext context) => DefaultTextStyle.merge(
+    // Smaller than the sheet's 20-pt default, and up to two lines: long names read whole.
+    style: const TextStyle(fontSize: 17, height: 1.25),
+    textAlign: TextAlign.center,
+    child: _row(),
+  );
+
+  Widget _row() => Row(
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
       if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 10)],
@@ -432,7 +439,7 @@ class _SheetRow extends StatelessWidget {
         ),
         const SizedBox(width: 10),
       ],
-      Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis)),
+      Flexible(child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis)),
       if (checked) ...[const SizedBox(width: 8), const Icon(CupertinoIcons.check_mark, size: 18)],
       if (more) ...[const SizedBox(width: 6), const Icon(CupertinoIcons.chevron_right, size: 16)],
     ],

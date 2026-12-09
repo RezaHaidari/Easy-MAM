@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
+import '../ui/mam_field.dart' show MamSwitch;
 
 /// The text a settings page is filtered by; sections and rows that do not match hide.
 class SettingsQuery extends InheritedWidget {
@@ -167,7 +168,8 @@ class SettingRow extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: Gap.lg, vertical: usesDesktopSizes ? 10 : Gap.md),
       child: LayoutBuilder(
-        builder: (context, c) => c.maxWidth < stackBelow
+        // A switch stays beside its text however narrow the row.
+        builder: (context, c) => c.maxWidth < stackBelow && control is! MamSwitch
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

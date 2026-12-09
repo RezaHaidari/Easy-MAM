@@ -88,6 +88,17 @@ abstract class ResultMedia<T> {
   List<PreviewTab> tabs(BuildContext context, T item);
 }
 
+/// A fact about a list for the phone's info sheet: "Duration" · "12 min". [action] is a
+/// link after the value ("Show all").
+class ResultsFact {
+  const ResultsFact(this.label, this.value, {this.action, this.onAction});
+
+  final String label;
+  final String value;
+  final String? action;
+  final VoidCallback? onAction;
+}
+
 /// Everything below a page's own controls: the toolbar (or the batch bar while something is
 /// selected), the chosen view, selection with the rubber band, the keyboard, menus, the
 /// docked preview and quick look (the web's `results/results-view.tsx`). Shared by the
@@ -108,6 +119,9 @@ class ResultsView<T> extends ConsumerStatefulWidget {
     this.loadMore,
     this.heading,
     this.aside,
+    this.infoTitle,
+    this.facts = const [],
+    this.factsNote,
     this.before,
     this.ranked = true,
     this.initialFocus,
@@ -165,6 +179,16 @@ class ResultsView<T> extends ConsumerStatefulWidget {
 
   /// Notes and switches about this list, after the result count.
   final Widget? aside;
+
+  /// Phones: the info sheet's title (Info by default).
+  final String? infoTitle;
+
+  /// Phones: what the info sheet lists after the result count, in place of [aside] (the
+  /// folder's items, running time and size).
+  final List<ResultsFact> facts;
+
+  /// Phones: a line under [facts] (what they count, and when).
+  final String? factsNote;
 
   /// Above the results.
   final Widget? before;
@@ -667,20 +691,63 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
     return KeyEventResult.handled;
   }
 
-  /// View commands for a right-click on empty space.
-  List<MamMenuEntry> _viewEntries({bool compact = false}) {
+  /// View commands for a right-click on empty space ([compact]: the toolbar's View button;
+  /// [phone]: its short phone menu).
+  List<MamMenuEntry> _viewEntries({bool compact = false, bool phone = false}) {
     final ws = ref.read(workspaceProvider);
     final mode = _mode;
     final sort = _sortValue;
-    final modes = [
-      for (final (m, label, key) in [
-        (ResultsMode.grid, tr.libGrid, '1'),
-        (ResultsMode.justified, tr.libPhotoWall, '2'),
-        (ResultsMode.list, tr.libList, '3'),
-        (ResultsMode.filmstrip, tr.libFilmstripMenu, '4'),
-      ])
-        MamMenuItem(label: label, shortcut: key, checked: mode == m, onSelect: () => _setMode(m)),
+    const modeNames = [
+      (ResultsMode.grid, '1'),
+      (ResultsMode.justified, '2'),
+      (ResultsMode.list, '3'),
+      (ResultsMode.filmstrip, '4'),
     ];
+    String modeName(ResultsMode m) => switch (m) {
+      ResultsMode.grid => tr.libGrid,
+      ResultsMode.justified => tr.libPhotoWall,
+      ResultsMode.list => tr.libList,
+      ResultsMode.filmstrip => tr.libFilmstripMenu,
+    };
+    final modes = [
+      for (final (m, key) in modeNames)
+        MamMenuItem(label: modeName(m), shortcut: phone ? null : key, checked: mode == m, onSelect: () => _setMode(m)),
+    ];
+    final sizes = MamSubmenu(
+      label: tr.libThumbnailSize,
+      icon: LucideIcons.image,
+      items: [
+        for (final z in CardSize.values)
+          MamMenuItem(label: z.name.toUpperCase(), checked: _thumbnailSize(ws) == z, onSelect: () => _setSize(z)),
+      ],
+    );
+    if (phone) {
+      // Phones: a few short rows; the layout and the actions on the list are one row each,
+      // and there is no preview panel to show.
+      final actions = [
+        MamMenuItem(label: tr.libSelectAll, disabled: _items.isEmpty, onSelect: _selectAll),
+        if (_sel.isNotEmpty) MamMenuItem(label: tr.libClearSelection, onSelect: () => _sel.replace(const {})),
+        if (_items.isNotEmpty) ...widget.actions.resultsEntries(_items),
+      ];
+      return [
+        MamSubmenu(label: tr.phoneViewLayout(modeName(mode)), icon: LucideIcons.layoutGrid, items: modes),
+        if (mode == ResultsMode.grid || mode == ResultsMode.justified) sizes,
+        MamMenuItem(
+          label: tr.libOptNames,
+          checked: ws.cardLabels,
+          onSelect: () => unawaited(ref.setWorkspace({'card_labels': !ws.cardLabels})),
+        ),
+        if (widget.group == null)
+          MamMenuItem(
+            label: tr.phoneViewGroup,
+            icon: LucideIcons.layers,
+            checked: ws.groupByType,
+            onSelect: _toggleGrouped,
+          ),
+        const MamMenuSeparator(),
+        MamSubmenu(label: tr.phoneViewActions, icon: LucideIcons.listChecks, items: actions),
+      ];
+    }
     return [
       if (compact) ...modes else MamSubmenu(label: tr.libView, icon: LucideIcons.layoutGrid, items: modes),
       if (!compact)
@@ -696,15 +763,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
               ),
           ],
         ),
-      if (mode == ResultsMode.grid || mode == ResultsMode.justified)
-        MamSubmenu(
-          label: tr.libThumbnailSize,
-          icon: LucideIcons.image,
-          items: [
-            for (final z in CardSize.values)
-              MamMenuItem(label: z.name.toUpperCase(), checked: _thumbnailSize(ws) == z, onSelect: () => _setSize(z)),
-          ],
-        ),
+      if (mode == ResultsMode.grid || mode == ResultsMode.justified) sizes,
       MamMenuItem(
         label: tr.libShowNamesUnderThumbnails,
         checked: ws.cardLabels,
@@ -1089,7 +1148,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
             style: MamType.mono(size: 12, color: context.mam.fgMuted),
           ),
       actions: [
-        if (widget.heading != null || widget.aside != null)
+        if (widget.heading != null || widget.aside != null || widget.facts.isNotEmpty)
           Builder(
             builder: (anchor) => MamButton.icon(
               icon: LucideIcons.info,
@@ -1098,20 +1157,17 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
               onPressed: () => showMamPopover<void>(
                 anchor,
                 width: 280,
-                builder: (_) => Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(count),
-                      if (widget.aside != null)
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(mainAxisSize: MainAxisSize.min, children: [widget.aside!]),
-                        ),
-                    ],
-                  ),
+                builder: (_) => ResultsInfo(
+                  title: widget.infoTitle ?? tr.libInfo,
+                  facts: [
+                    ResultsFact(
+                      tr.phoneInfoResults,
+                      widget.loading ? '…' : MaterialLocalizations.of(context).formatDecimal(total),
+                    ),
+                    ...widget.facts,
+                  ],
+                  note: widget.factsNote,
+                  aside: widget.facts.isEmpty ? widget.aside : null,
                 ),
               ),
             ),
@@ -1140,7 +1196,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
         ToolbarMenuButton(
           icon: LucideIcons.layoutGrid,
           tooltip: tr.libView,
-          entries: () => _viewEntries(compact: true),
+          entries: () => _viewEntries(compact: true, phone: isNarrowPhone(context)),
         ),
         ?widget.tools,
       ],
@@ -2521,6 +2577,81 @@ class SectionHeading extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The toolbar's info sheet on phones: a short title, then the facts as two columns (label
+/// and value) and a note under them.
+class ResultsInfo extends StatelessWidget {
+  const ResultsInfo({super.key, required this.title, required this.facts, this.note, this.aside});
+
+  final String title;
+  final List<ResultsFact> facts;
+  final String? note;
+
+  /// The page's own note about the list, when it gives no facts.
+  final Widget? aside;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mam;
+    final value = TextStyle(fontSize: MamType.sm, color: c.fg, fontFeatures: const [FontFeature.tabularFigures()]);
+    return SingleChildScrollView(
+      // A sheet on phones has its drag handle above.
+      padding: EdgeInsets.fromLTRB(16, isNarrowPhone(context) ? 4 : 12, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: MamType.md, fontWeight: FontWeight.w600, color: c.fg),
+          ),
+          const SizedBox(height: 8),
+          for (final (i, f) in facts.indexed)
+            Container(
+              constraints: const BoxConstraints(minHeight: 32),
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              decoration: BoxDecoration(
+                border: i == 0 ? null : Border(top: BorderSide(color: c.line)),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(f.label, style: TextStyle(fontSize: MamType.sm, color: c.fgMuted)),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(f.value, style: value),
+                  if (f.action != null && f.onAction != null) ...[
+                    const SizedBox(width: 8),
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        Navigator.maybePop(context);
+                        f.onAction!();
+                      },
+                      child: Text(f.action!, style: TextStyle(fontSize: MamType.sm, color: c.accent)),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          if (note != null) ...[
+            const SizedBox(height: 6),
+            Text(note!, style: TextStyle(fontSize: MamType.xs, color: c.fgFaint, height: 1.35)),
+          ],
+          if (aside != null) ...[
+            const SizedBox(height: 8),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(mainAxisSize: MainAxisSize.min, children: [aside!]),
+            ),
+          ],
+        ],
       ),
     );
   }

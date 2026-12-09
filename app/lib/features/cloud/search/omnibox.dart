@@ -405,6 +405,8 @@ class _OmniboxState extends ConsumerState<Omnibox> {
                   tooltip: l10n.searchFiltersTooltip,
                   // Lit when filters narrow the search (visual search is its usual state).
                   active: chips.isNotEmpty || docked,
+                  // Short names (the long explanations are the wide box's tooltips); a check
+                  // shows when visual search is on.
                   entries: () => [
                     MamMenuItem(
                       label: chips.isEmpty ? l10n.searchFilters : '${l10n.searchFilters} (${chips.length})',
@@ -414,23 +416,26 @@ class _OmniboxState extends ConsumerState<Omnibox> {
                     if (canVisual || engine != null || (scoped && _useScope)) const MamMenuSeparator(),
                     if (canVisual)
                       MamMenuItem(
-                        label: visual ? l10n.searchVisualOnTip : l10n.searchVisualTip,
+                        label: l10n.phoneSearchVisual,
                         icon: LucideIcons.scanFace,
                         checked: visual,
+                        title: visual ? l10n.searchVisualOnTip : l10n.searchVisualTip,
                         onSelect: toggleVisual,
                       ),
                     if (engine != null)
                       MamMenuItem(
-                        label: engine == MediaEngine.fingerprint
+                        label: engine == MediaEngine.fingerprint ? l10n.phoneSearchByClip : l10n.phoneSearchByMedia,
+                        icon: LucideIcons.paperclip,
+                        title: engine == MediaEngine.fingerprint
                             ? l10n.searchFindByMediaFingerprintTip
                             : l10n.searchFindByMediaVisualTip,
-                        icon: LucideIcons.paperclip,
                         onSelect: () => unawaited(findByMedia(context, ref)),
                       ),
                     if (scoped && _useScope)
                       MamMenuItem(
-                        label: l10n.searchScopeTip,
+                        label: l10n.phoneSearchEverywhere,
                         icon: LucideIcons.folderSearch,
+                        title: l10n.searchScopeTip,
                         onSelect: () => setState(() => _useScope = false),
                       ),
                     if (chips.isNotEmpty) ...[

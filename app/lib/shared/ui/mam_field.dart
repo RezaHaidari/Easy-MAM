@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../app/theme.dart';
+import '../layout/breakpoints.dart';
 
 /// A labelled form row (the web's `Field`): the label in a 150-pt right-aligned column beside
 /// the control on wide desktops, above it when [stacked], on phones and in narrow panes; a
@@ -91,17 +92,28 @@ class MamField extends StatelessWidget {
   }
 }
 
-/// An on/off switch: the iOS switch on iPhone and iPad, the smaller macOS capsule elsewhere.
+/// An on/off switch: the iOS switch on iPhone and iPad (at [phoneScale] in phone-narrow
+/// windows), the smaller macOS capsule elsewhere.
 class MamSwitch extends StatelessWidget {
   const MamSwitch({super.key, required this.value, required this.onChanged});
 
   final bool value;
   final ValueChanged<bool>? onChanged;
 
+  /// The iOS switch's size in phone-narrow windows, where full-size switches crowd the rows.
+  static const phoneScale = 0.8;
+
   @override
   Widget build(BuildContext context) {
     if (!usesDesktopSizes) {
-      return CupertinoSwitch(value: value, onChanged: onChanged, activeTrackColor: const Color(0xFF34C759));
+      final ios = CupertinoSwitch(value: value, onChanged: onChanged, activeTrackColor: const Color(0xFF34C759));
+      if (!isNarrowPhone(context)) return ios;
+      // The switch with its margins is 59 × 39; scaled, it keeps its proportions and taps.
+      return SizedBox(
+        width: 59 * phoneScale,
+        height: 39 * phoneScale,
+        child: FittedBox(child: ios),
+      );
     }
     final c = context.mam;
     final enabled = onChanged != null;

@@ -14286,6 +14286,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setLegalPolicies => 'Legal policies';
 
   @override
+  String get phoneInfoResults => 'Results';
+
+  @override
+  String get phoneInfoItems => 'Items';
+
+  @override
+  String get phoneInfoHidden => 'Hidden';
+
+  @override
+  String get phoneInfoLibrary => 'Library';
+
+  @override
+  String get phoneSearchVisual => 'Visual search';
+
+  @override
+  String get phoneSearchByMedia => 'Search by image or video';
+
+  @override
+  String get phoneSearchByClip => 'Search by video clip';
+
+  @override
+  String get phoneSearchEverywhere => 'Search all folders';
+
+  @override
+  String get phoneOptFacts => 'File facts';
+
+  @override
+  String get phoneOptBadges => 'Badges';
+
+  @override
+  String get phoneOptExtensions => 'Extensions';
+
+  @override
+  String get phoneOptSubfolders => 'Subfolders';
+
+  @override
+  String get phoneOptPerFolder => 'View per folder';
+
+  @override
+  String get phoneOptAll => 'All options';
+
+  @override
+  String get phonePeopleIntro => 'Name someone once to find every clip with them.';
+
+  @override
+  String get phonePeopleAnalyse => 'Analyse';
+
+  @override
+  String phoneViewLayout(String name) {
+    return 'Layout: $name';
+  }
+
+  @override
+  String get phoneViewGroup => 'Group by type';
+
+  @override
+  String get phoneViewActions => 'Actions';
+
+  @override
   String get cshA4Landscape => 'A4 landscape';
 
   @override

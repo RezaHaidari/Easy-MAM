@@ -25285,6 +25285,120 @@ abstract class AppLocalizations {
   /// **'Legal policies'**
   String get setLegalPolicies;
 
+  /// No description provided for @phoneInfoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get phoneInfoResults;
+
+  /// No description provided for @phoneInfoItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get phoneInfoItems;
+
+  /// No description provided for @phoneInfoHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get phoneInfoHidden;
+
+  /// No description provided for @phoneInfoLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get phoneInfoLibrary;
+
+  /// No description provided for @phoneSearchVisual.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual search'**
+  String get phoneSearchVisual;
+
+  /// No description provided for @phoneSearchByMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by image or video'**
+  String get phoneSearchByMedia;
+
+  /// No description provided for @phoneSearchByClip.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by video clip'**
+  String get phoneSearchByClip;
+
+  /// No description provided for @phoneSearchEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Search all folders'**
+  String get phoneSearchEverywhere;
+
+  /// No description provided for @phoneOptFacts.
+  ///
+  /// In en, this message translates to:
+  /// **'File facts'**
+  String get phoneOptFacts;
+
+  /// No description provided for @phoneOptBadges.
+  ///
+  /// In en, this message translates to:
+  /// **'Badges'**
+  String get phoneOptBadges;
+
+  /// No description provided for @phoneOptExtensions.
+  ///
+  /// In en, this message translates to:
+  /// **'Extensions'**
+  String get phoneOptExtensions;
+
+  /// No description provided for @phoneOptSubfolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Subfolders'**
+  String get phoneOptSubfolders;
+
+  /// No description provided for @phoneOptPerFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'View per folder'**
+  String get phoneOptPerFolder;
+
+  /// No description provided for @phoneOptAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All options'**
+  String get phoneOptAll;
+
+  /// No description provided for @phonePeopleIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Name someone once to find every clip with them.'**
+  String get phonePeopleIntro;
+
+  /// No description provided for @phonePeopleAnalyse.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyse'**
+  String get phonePeopleAnalyse;
+
+  /// No description provided for @phoneViewLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout: {name}'**
+  String phoneViewLayout(String name);
+
+  /// No description provided for @phoneViewGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group by type'**
+  String get phoneViewGroup;
+
+  /// No description provided for @phoneViewActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions'**
+  String get phoneViewActions;
+
   /// No description provided for @cshA4Landscape.
   ///
   /// In en, this message translates to:

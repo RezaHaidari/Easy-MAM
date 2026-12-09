@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../app/theme.dart';
+import '../../../shared/layout/breakpoints.dart';
 import '../../../shared/ui/ui.dart';
 
 /// The web's rem: its root font size is `--text-base`, 13 px on desktops and 15 px on phones,
@@ -79,6 +82,8 @@ class SectionFrame<T> extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final wide = box.maxWidth >= 768;
+        // Phone-narrow: a tidy strip of small capsules, the open one scrolled into view.
+        final narrow = isNarrowPhone(context);
         final groups = <String>[];
         for (final s in sections) {
           if (!groups.contains(s.group)) groups.add(s.group);
@@ -106,7 +111,7 @@ class SectionFrame<T> extends StatelessWidget {
                           ),
                           Text(
                             active.description,
-                            maxLines: 1,
+                            maxLines: narrow ? 2 : 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
                           ),
@@ -119,8 +124,14 @@ class SectionFrame<T> extends StatelessWidget {
             Expanded(child: child),
           ],
         );
-        Widget item(FrameSection<T> s) =>
-            _NavRow(label: s.label, icon: s.icon, on: s.id == active.id, onTap: () => onSelect(s.id));
+        Widget item(FrameSection<T> s) => _NavRow(
+          key: narrow ? ValueKey(s.id) : null,
+          label: s.label,
+          icon: s.icon,
+          on: s.id == active.id,
+          compact: narrow,
+          onTap: () => onSelect(s.id),
+        );
         if (!wide) {
           return ColoredBox(
             color: c.surface0,
@@ -132,15 +143,26 @@ class SectionFrame<T> extends StatelessWidget {
                     color: c.surface1,
                     border: Border(bottom: BorderSide(color: c.line)),
                   ),
-                  padding: EdgeInsets.all(rem(context, 8)),
+                  padding: narrow ? const EdgeInsets.symmetric(vertical: 6) : EdgeInsets.all(rem(context, 8)),
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
+                    padding: narrow ? const EdgeInsets.symmetric(horizontal: 12) : null,
                     child: Row(
                       children: [
-                        for (final s in sections) ...[item(s), SizedBox(width: rem(context, 4))],
+                        for (final (i, s) in sections.indexed) ...[
+                          if (i > 0) SizedBox(width: narrow ? 6 : rem(context, 4)),
+                          item(s),
+                        ],
                         for (final l in links) ...[
-                          _NavRow(label: l.label, icon: l.icon, on: false, external: true, onTap: l.onTap),
-                          SizedBox(width: rem(context, 4)),
+                          SizedBox(width: narrow ? 6 : rem(context, 4)),
+                          _NavRow(
+                            label: l.label,
+                            icon: l.icon,
+                            on: false,
+                            external: true,
+                            compact: narrow,
+                            onTap: l.onTap,
+                          ),
                         ],
                       ],
                     ),
@@ -251,18 +273,23 @@ class SectionFrame<T> extends StatelessWidget {
 
 class _NavRow extends StatefulWidget {
   const _NavRow({
+    super.key,
     required this.label,
     required this.icon,
     required this.on,
     required this.onTap,
     this.external = false,
     this.fill = false,
+    this.compact = false,
   });
 
   final String label;
   final IconData icon;
   final bool on;
   final bool external;
+
+  /// A capsule in the phone's strip of sections (scrolled into view when it is the open one).
+  final bool compact;
 
   /// As wide as the sidebar, the external-link mark at its end (`ms-auto`).
   final bool fill;
@@ -276,9 +303,67 @@ class _NavRowState extends State<_NavRow> {
   var _hover = false;
 
   @override
+  void initState() {
+    super.initState();
+    _reveal();
+  }
+
+  @override
+  void didUpdateWidget(_NavRow old) {
+    super.didUpdateWidget(old);
+    if (widget.on && !old.on) _reveal();
+  }
+
+  /// The open section's capsule comes into view in the phone's strip.
+  void _reveal() {
+    if (!widget.compact || !widget.on) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(Scrollable.ensureVisible(context, alignment: 0.5, duration: MamMotion.of(context, MamMotion.slide)));
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final c = context.mam;
     final on = widget.on;
+    if (widget.compact) {
+      return Semantics(
+        button: true,
+        selected: on,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: Container(
+            height: 30,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: on ? c.surfaceSel : c.surface3,
+              borderRadius: BorderRadius.circular(MamRadius.capsule),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(widget.icon, size: 14, color: on ? c.accent : c.fgFaint),
+                const SizedBox(width: 6),
+                Text(
+                  widget.label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: on ? c.fg : c.fgMuted,
+                    fontWeight: on ? FontWeight.w600 : FontWeight.w400,
+                  ),
+                ),
+                if (widget.external) ...[
+                  const SizedBox(width: 6),
+                  Icon(LucideIcons.externalLink, size: 11, color: c.fgFaint),
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     return Semantics(
       button: true,
       selected: on,
