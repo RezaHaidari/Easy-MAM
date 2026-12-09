@@ -823,7 +823,12 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
 
     final Widget body;
     if (widget.loading) {
-      body = const _SkeletonGrid();
+      // The grid it stands for: the same columns and card height, so nothing jumps when it loads.
+      final details = CardDisplayScope.of(context).details;
+      body = _SkeletonGrid(
+        minWidth: (width) => _minCardWidth(ws, width),
+        height: (w) => resultCardHeight(w, label: ws.cardLabels, details: details),
+      );
     } else if (_items.isEmpty && !hasFolders && (widget.leading.isEmpty || mode != ResultsMode.grid)) {
       body = MamContextMenu(items: _backgroundEntries, child: widget.empty);
     } else {
@@ -1142,16 +1147,18 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
     );
   }
 
+  /// The narrowest a grid card may be in a view [width] wide.
+  double _minCardWidth(Workspace ws, double width) => CompactPanelHost.active(context)
+      ? panelCardWidth[ws.thumbnailSize(panel: true)]!
+      : width < 640
+      ? 140.0
+      : cardWidth[ws.cardSize]!;
+
   Widget _grid(Workspace ws) => LayoutBuilder(
     builder: (context, box) {
       final width = box.maxWidth;
       final inner = math.max(0.0, width - _pad * 2);
-      final panel = CompactPanelHost.active(context);
-      final min = panel
-          ? panelCardWidth[ws.thumbnailSize(panel: true)]!
-          : width < 640
-          ? 140.0
-          : cardWidth[ws.cardSize]!;
+      final min = _minCardWidth(ws, width);
       final cols = math.max(1, ((inner + _gap) / (min + _gap)).floor());
       final cardW = (inner - _gap * (cols - 1)) / cols;
       // Without the facts line (Library options) the name sits on a shorter label.
@@ -2394,26 +2401,30 @@ class _PreviewSplitState extends State<_PreviewSplit> {
 
 /// Placeholder cards while the first page loads.
 class _SkeletonGrid extends StatelessWidget {
-  const _SkeletonGrid();
+  const _SkeletonGrid({required this.minWidth, required this.height});
+
+  /// The narrowest card for a view this wide, and a card's height at a width (the grid's own).
+  final double Function(double width) minWidth;
+  final double Function(double cardWidth) height;
 
   @override
   Widget build(BuildContext context) {
     final c = context.mam;
     return LayoutBuilder(
       builder: (context, box) {
-        final inner = box.maxWidth - 32;
-        final cols = math.max(1, ((inner + 12) / (220 + 12)).floor());
-        final w = (inner - 12 * (cols - 1)) / cols;
+        final inner = math.max(0.0, box.maxWidth - _pad * 2);
+        final cols = math.max(1, ((inner + _gap) / (minWidth(box.maxWidth) + _gap)).floor());
+        final w = (inner - _gap * (cols - 1)) / cols;
         Widget bar(double width, double height) => Container(width: width, height: height, color: c.surface3);
         return ExcludeSemantics(
           child: GridView.builder(
             physics: const NeverScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(_pad),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: cols,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              mainAxisExtent: w * 9 / 16 + 48,
+              mainAxisSpacing: _gap,
+              crossAxisSpacing: _gap,
+              mainAxisExtent: height(w),
             ),
             itemCount: 12,
             itemBuilder: (context, i) => Container(
@@ -2430,11 +2441,20 @@ class _SkeletonGrid extends StatelessWidget {
                     aspectRatio: 16 / 9,
                     child: ColoredBox(color: c.surface3),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [bar(w * 0.75 - 16, 12), const SizedBox(height: 6), bar(w * 0.5 - 16, 10)],
+                  // The name lines, as far as the card has room for them (none without names).
+                  Expanded(
+                    child: ClipRect(
+                      child: OverflowBox(
+                        alignment: AlignmentDirectional.topStart,
+                        maxHeight: double.infinity,
+                        child: Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [bar(w * 0.75 - 16, 12), const SizedBox(height: 6), bar(w * 0.5 - 16, 10)],
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ],
