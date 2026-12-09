@@ -425,8 +425,13 @@ class AssetMarksPanel extends ConsumerWidget {
   }
 }
 
-/// A one-line field 28 pt high on desktops (the web's `h-7` inputs), touch-sized elsewhere.
-double? get _h7 => usesDesktopSizes ? 28 : null;
+/// A one-line field 28 pt high on desktops (the web's `h-7` inputs), 32 pt on phones (so more
+/// fits), touch-sized elsewhere.
+double? _h7(BuildContext context) => usesDesktopSizes
+    ? 28
+    : assetPhone(context)
+    ? 32
+    : null;
 
 /// The form of a mark (the web's `MarkForm`): kind, name, in (and out) with "set to playhead",
 /// notes; Return in the name saves, Esc cancels.
@@ -479,7 +484,7 @@ class _MarkFormState extends State<MarkForm> {
     return CallbackShortcuts(
       bindings: {const SingleActivator(LogicalKeyboardKey.escape): widget.onCancel},
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: EdgeInsets.all(assetPhone(context) ? 8 : 12),
         decoration: BoxDecoration(
           color: c.surface2,
           border: Border(bottom: BorderSide(color: c.accent.withValues(alpha: 0.5))),
@@ -498,7 +503,7 @@ class _MarkFormState extends State<MarkForm> {
                 const SizedBox(width: 8),
                 SizedBox(
                   width: 144,
-                  height: _h7,
+                  height: _h7(context),
                   child: MamFormSelect<bool>(
                     value: d.marker,
                     options: [MamOption(true, l10n.playerMarker), MamOption(false, l10n.markFormTrimRange)],
@@ -511,7 +516,7 @@ class _MarkFormState extends State<MarkForm> {
             MamInput(
               controller: _name,
               autofocus: !d.quiet,
-              height: _h7,
+              height: _h7(context),
               placeholder: l10n.markFormNameHint,
               onChanged: (v) => widget.onChange(d.copyWith(name: v)),
               onSubmitted: (_) => widget.onSave(),
@@ -646,7 +651,7 @@ class _TcFieldState extends State<_TcField> {
                 controller: _text,
                 focusNode: _focus,
                 mono: true,
-                height: _h7,
+                height: _h7(context),
                 onSubmitted: (_) => _commit(),
               ),
             ),
@@ -655,6 +660,7 @@ class _TcFieldState extends State<_TcField> {
               icon: LucideIcons.check,
               tooltip: l10n.markSetToPlayhead,
               variant: MamButtonVariant.standard,
+              size: assetPhone(context) ? MamButtonSize.sm : MamButtonSize.md,
               onPressed: () => widget.onChanged(widget.playhead()),
             ),
           ],
@@ -667,10 +673,20 @@ class _TcFieldState extends State<_TcField> {
 /// The Info tab (the web's `InfoPanel`): name and description (edited in place), the
 /// technical facts, the streams of the file(s) and the history.
 class AssetInfoPanel extends ConsumerStatefulWidget {
-  const AssetInfoPanel({super.key, required this.asset, required this.canEdit, required this.onSaved, this.extra});
+  const AssetInfoPanel({
+    super.key,
+    required this.asset,
+    required this.canEdit,
+    required this.onSaved,
+    this.extra,
+    this.top,
+  });
   final CloudAsset asset;
   final bool canEdit;
   final VoidCallback onSaved;
+
+  /// Shown first (on phones: the rating and the folder their one-row header leaves out).
+  final Widget? top;
 
   /// More sections after the name (where the file is also on this device …).
   final Widget? extra;
@@ -775,7 +791,7 @@ class _AssetInfoPanelState extends ConsumerState<AssetInfoPanel> {
           MamInput(
             controller: _name,
             autofocus: true,
-            height: _h7,
+            height: _h7(context),
             semanticLabel: l10n.gridName,
             onSubmitted: (_) {
               if (!_busy) unawaited(_save());
@@ -837,6 +853,7 @@ class _AssetInfoPanelState extends ConsumerState<AssetInfoPanel> {
     final groups = streamGroups(a.raw, _files);
 
     final sections = <Widget>[
+      ?widget.top,
       nameSection,
       ?widget.extra,
       if (a.isVideo) PublishedOn(key: ValueKey('posts ${a.id}'), assetId: a.id),
@@ -866,10 +883,11 @@ class _AssetInfoPanelState extends ConsumerState<AssetInfoPanel> {
         ],
       ),
     ];
+    final phone = assetPhone(context);
     return ListView(
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.all(phone ? 10 : 12),
       children: [
-        for (final (i, s) in sections.indexed) ...[if (i > 0) const SizedBox(height: 16), s],
+        for (final (i, s) in sections.indexed) ...[if (i > 0) SizedBox(height: phone ? 12 : 16), s],
       ],
     );
   }
@@ -1067,6 +1085,7 @@ class AssetMetadataAndTags extends StatelessWidget {
     final c = context.mam;
     final l10n = context.l10n;
     final caps = MamType.label(context);
+    final edge = assetPhone(context) ? 10.0 : 12.0;
     return ListView(
       padding: EdgeInsets.zero,
       children: [
@@ -1078,7 +1097,7 @@ class AssetMetadataAndTags extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                padding: EdgeInsets.fromLTRB(edge, edge, edge, 0),
                 child: Text(l10n.cloudTabTags, style: caps),
               ),
               _TagsSection(assetId: assetId, canEdit: canEdit),
@@ -1086,7 +1105,7 @@ class AssetMetadataAndTags extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+          padding: EdgeInsets.fromLTRB(edge, edge, edge, 0),
           child: Text(l10n.cloudTabMetadata, style: caps),
         ),
         MetadataPanel(assetId: assetId, asset: asset, canEdit: canEdit, scrollable: false),
@@ -1170,8 +1189,9 @@ class _TagsSectionState extends ConsumerState<_TagsSection> {
     final l10n = context.l10n;
     final details = ref.watch(cloudAssetDetailsProvider(widget.assetId));
     final tags = details.tags.value ?? const <CloudTag>[];
+    final phone = assetPhone(context);
     return Padding(
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.all(phone ? 10 : 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1181,7 +1201,7 @@ class _TagsSectionState extends ConsumerState<_TagsSection> {
                 Expanded(
                   child: MamInput(
                     controller: _text,
-                    height: _h7,
+                    height: _h7(context),
                     placeholder: l10n.assetPanelAddTagsHint,
                     semanticLabel: l10n.assetPanelNewTags,
                     onSubmitted: (_) => unawaited(_add()),
@@ -1193,12 +1213,13 @@ class _TagsSectionState extends ConsumerState<_TagsSection> {
                   builder: (context, _) => MamButton(
                     label: l10n.tagAddShort,
                     icon: LucideIcons.plus,
+                    size: phone ? MamButtonSize.sm : MamButtonSize.md,
                     onPressed: _text.text.trim().isEmpty || _adding ? null : () => unawaited(_add()),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: phone ? 8 : 12),
           ],
           if (details.tags.loading && details.tags.value == null)
             const SizedBox(height: 128, child: MamLoading())

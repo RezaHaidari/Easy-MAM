@@ -20635,6 +20635,18 @@ abstract class AppLocalizations {
   /// **'People on screen'**
   String get assetPeopleOnScreen;
 
+  /// No description provided for @assetPhoneOpenFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Open folder “{name}”'**
+  String assetPhoneOpenFolder(String name);
+
+  /// No description provided for @assetPhoneHideFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide find'**
+  String get assetPhoneHideFind;
+
   /// No description provided for @playerOverlays.
   ///
   /// In en, this message translates to:

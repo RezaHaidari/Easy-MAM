@@ -10,6 +10,7 @@ import '../../../data/cloud/cloud_api_features.dart';
 import '../../../data/cloud/cloud_client.dart';
 import '../../../data/cloud/cloud_models.dart';
 import '../cloud_account.dart';
+import '../cloud_asset_tabs.dart' show assetPhone;
 import '../cloud_asset_details.dart';
 import '../metadata_copy.dart';
 import 'metadata_scope_ui.dart';
@@ -113,7 +114,8 @@ class MetadataPanel extends ConsumerWidget {
   final int assetId;
 
   /// The asset, when known: its type keeps groups made for other media types out of the way
-  /// (hidden when empty, folded when filled), and Copy and Paste metadata show above the groups.
+  /// (hidden when empty, folded when filled), and Copy and Paste metadata show above the groups
+/// (on phones they are in the page's ⋯ menu only).
   final CloudAsset? asset;
   final bool canEdit;
   final bool scrollable;
@@ -149,8 +151,10 @@ class MetadataPanel extends ConsumerWidget {
     final noun = scopeNoun(l10n, scopeOf(type));
     Widget groupOf(MetadataPage p) =>
         _MetadataGroup(key: ValueKey(p.id), assetId: assetId, page: p, canEdit: canEdit && p.canEdit);
+    final phone = assetPhone(context);
+    final gap = SizedBox(height: phone ? 10 : 16);
     final groups = [
-      if (asset != null) ...[
+      if (asset != null && !phone) ...[
         Row(
           children: [
             Expanded(
@@ -181,23 +185,24 @@ class MetadataPanel extends ConsumerWidget {
         ),
         const SizedBox(height: 16),
       ],
-      for (final (i, p) in own.indexed) ...[if (i > 0) const SizedBox(height: 16), groupOf(p)],
+      for (final (i, p) in own.indexed) ...[if (i > 0) gap, groupOf(p)],
       if (own.isEmpty) MamEmpty(title: l10n.msNoGroupsFor(noun), body: l10n.msNoGroupsForBody),
       if (other.isNotEmpty) ...[
-        const SizedBox(height: 16),
+        gap,
         _OffTypeGroups(
           title: l10n.msNotUsuallyUsedFor(noun, other.length),
           groups: [for (final p in other) groupOf(p)],
         ),
       ],
     ];
+    final edge = EdgeInsets.all(phone ? 10 : 12);
     if (!scrollable) {
       return Padding(
-        padding: const EdgeInsets.all(12),
+        padding: edge,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: groups),
       );
     }
-    return ListView(padding: const EdgeInsets.all(12), children: groups);
+    return ListView(padding: edge, children: groups);
   }
 }
 
@@ -316,6 +321,7 @@ class _MetadataGroupState extends ConsumerState<_MetadataGroup> {
     final c = context.mam;
     final l10n = context.l10n;
     final page = widget.page;
+    final phone = assetPhone(context);
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
@@ -360,12 +366,12 @@ class _MetadataGroupState extends ConsumerState<_MetadataGroup> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(12),
+            padding: EdgeInsets.all(phone ? 8 : 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final (i, f) in page.fields.indexed) ...[
-                  if (i > 0) const SizedBox(height: 10),
+                  if (i > 0) SizedBox(height: phone ? 8 : 10),
                   MetaInput(
                     key: ValueKey(f.metadataId),
                     field: f,
@@ -474,7 +480,12 @@ class _MetaInputState extends ConsumerState<MetaInput> {
     final f = widget.field;
     final v = widget.value;
     final label = Text(f.name, style: TextStyle(fontSize: MamType.xs, color: c.fgFaint));
-    final h7 = usesDesktopSizes ? 28.0 : null;
+    // 28 pt on desktops (the web's `h-7`), 32 pt on phones so more fits, touch-sized elsewhere.
+    final h7 = usesDesktopSizes
+        ? 28.0
+        : assetPhone(context)
+        ? 32.0
+        : null;
     Widget labelled(Widget control) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [label, const SizedBox(height: 2), control],

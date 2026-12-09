@@ -1,0 +1,5 @@
+{
+  "assetPhoneOpenFolder": "Open folder “{name}”",
+  "@assetPhoneOpenFolder": { "placeholders": { "name": { "type": "String" } } },
+  "assetPhoneHideFind": "Hide find"
+}
