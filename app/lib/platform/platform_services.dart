@@ -305,11 +305,13 @@ abstract class PlatformServices {
 }
 
 /// [PlatformServices] over the `easymam/platform` channel (iOS: PlatformServices.swift;
-/// macOS: MainFlutterWindow.swift; Android: MainActivity.kt, sign-in returns only), with
-/// plugin fallbacks on Android, Windows and Linux.
+/// macOS: MainFlutterWindow.swift; Android: MainActivity.kt and Windows: url_scheme.cpp, sign-in
+/// returns only), with plugin fallbacks on Android, Windows and Linux.
 class NativePlatformServices implements PlatformServices {
   NativePlatformServices() {
-    if (Platform.isIOS || Platform.isMacOS || Platform.isAndroid) _channel.setMethodCallHandler(_onCall);
+    if (Platform.isIOS || Platform.isMacOS || Platform.isAndroid || Platform.isWindows) {
+      _channel.setMethodCallHandler(_onCall);
+    }
   }
 
   static const _channel = MethodChannel('easymam/platform');
@@ -349,7 +351,8 @@ class NativePlatformServices implements PlatformServices {
       case 'backgroundTaskExpired':
         _bgExpired.add(call.arguments as String? ?? 'refresh');
       case 'authCallback':
-        // Android: the browser opened easymam://auth/callback?… (see [authenticate]).
+        // Android and Windows: the browser opened easymam://auth/callback?… (see [authenticate];
+        // Windows: windows/runner/url_scheme.cpp).
         _browserSignIn?.complete(call.arguments as String?);
         _browserSignIn = null;
     }
@@ -566,7 +569,7 @@ class NativePlatformServices implements PlatformServices {
     }
     // The browser cannot hand the address back: the sign-in ends on the local return
     // address (see CloudAuthFlow), which then cancels this, or (Android) on the app's
-    // own address, which MainActivity passes back as 'authCallback'.
+    // own address, which MainActivity (Windows: url_scheme.cpp) passes back as 'authCallback'.
     _browserSignIn?.complete(null);
     final done = _browserSignIn = Completer<String?>();
     if (!await launchUrl(url, mode: LaunchMode.externalApplication)) return null;

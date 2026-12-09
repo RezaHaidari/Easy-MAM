@@ -81,6 +81,7 @@ scripts/bootstrap.sh          # Linux/macOS prerequisites (Windows: see docs/bui
 scripts/build_core.sh         # C++ core + tests
 scripts/build_app.sh          # desktop app
 scripts/build_ios.sh          # iOS engine (then: cd app && flutter run -d <iPhone>)
+build-all.cmd                 # Windows PC: Windows, Android and Linux (Docker) in one click
 ```
 
 Then open **Models** and download *SigLIP 2* (frame encoder), *Qwen3-VL*

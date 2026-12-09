@@ -40,3 +40,12 @@ __pycache__/
 # OS
 .DS_Store
 Thumbs.db
+
+# Release builds (build-*.cmd, scripts/build_*.ps1) and downloaded build dependencies
+/dist/
+/.deps/
+
+# Android release signing (app/android/key.properties, see docs/building.md)
+key.properties
+*.jks
+*.keystore

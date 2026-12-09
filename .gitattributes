@@ -1,0 +1,7 @@
+# Shell scripts must keep LF endings, also in a Windows checkout (they run in the Linux
+# build container); Windows launchers keep CRLF.
+*.sh  text eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.iss text eol=crlf

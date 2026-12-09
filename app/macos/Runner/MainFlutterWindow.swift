@@ -14,6 +14,12 @@ class MainFlutterWindow: NSWindow {
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
     self.contentViewController = flutterViewController
+    // A unified window: the app draws its own sidebar and toolbar under the traffic lights.
+    // Set before sizing: the style change resizes the frame.
+    self.styleMask.insert(.fullSizeContentView)
+    self.titlebarAppearsTransparent = true
+    self.titleVisibility = .hidden
+    self.toolbarStyle = .unified
     // Centre the initial window in the usable area. Later launches restore the saved frame.
     let screen = (self.screen ?? NSScreen.main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1600, height: 1035)
     let size = NSSize(
@@ -22,10 +28,11 @@ class MainFlutterWindow: NSWindow {
     self.setFrame(
       NSRect(x: screen.midX - size.width / 2, y: screen.midY - size.height / 2, width: size.width, height: size.height),
       display: true)
-    FileHandle.standardError.write("DBGFRAME screen=\(screen) size=\(size) after setFrame=\(self.frame)\n".data(using: .utf8)!)
     self.setFrameUsingName(Self.frameName)
-    FileHandle.standardError.write("DBGFRAME after using=\(self.frame)\n".data(using: .utf8)!)
     self.setFrameAutosaveName(Self.frameName)
+    // The autosaved frame is the one record of the window's size: macOS's own window
+    // restoration would put back an older frame after launch, over this one.
+    self.isRestorable = false
 
     RegisterGeneratedPlugins(registry: flutterViewController)
     registerMediaPicker(flutterViewController)
@@ -33,11 +40,6 @@ class MainFlutterWindow: NSWindow {
     // Closing the window while folders are watched keeps the app (and its engine) running.
     self.isReleasedWhenClosed = false
 
-    // A unified window: the app draws its own sidebar and toolbar under the traffic lights.
-    self.styleMask.insert(.fullSizeContentView)
-    self.titlebarAppearsTransparent = true
-    self.titleVisibility = .hidden
-    self.toolbarStyle = .unified
     // The layout is designed for 1024 pt and wider (the web app's desktop breakpoint).
     self.minSize = Self.minimumSize
     if self.frame.width < Self.minimumSize.width || self.frame.height < Self.minimumSize.height {
@@ -49,8 +51,6 @@ class MainFlutterWindow: NSWindow {
     }
 
     super.awakeFromNib()
-    FileHandle.standardError.write("DBGFRAME end=\(self.frame)\n".data(using: .utf8)!)
-    DispatchQueue.main.asyncAfter(deadline: .now() + 3) { FileHandle.standardError.write("DBGFRAME 3s=\(self.frame)\n".data(using: .utf8)!) }
   }
 
   /// The platform channel on macOS: one open panel for videos, images and folders

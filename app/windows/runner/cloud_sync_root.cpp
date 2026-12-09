@@ -30,6 +30,13 @@
 
 #pragma comment(lib, "cldapi.lib")
 
+// The size CfExecute expects for one CF_OPERATION_PARAMETERS member; Microsoft's
+// documented helper, which some Windows SDKs leave out of cfapi.h.
+#ifndef CF_SIZE_OF_OP_PARAM
+#define CF_SIZE_OF_OP_PARAM(field) \
+  (FIELD_OFFSET(CF_OPERATION_PARAMETERS, field) + RTL_FIELD_SIZE(CF_OPERATION_PARAMETERS, field))
+#endif
+
 namespace {
 
 using flutter::EncodableList;
@@ -804,4 +811,22 @@ void StopCloudSyncRoot() {
   Disconnect();
   g_channel = nullptr;
   g_window = nullptr;
+}
+
+void RemoveCloudSyncRootForUninstall() {
+  // The folder the Explorer sidebar entry points at is the one the app registered.
+  wchar_t path[MAX_PATH];
+  DWORD size = sizeof(path);
+  const std::wstring bag = std::wstring(L"Software\\Classes\\CLSID\\") + kNavClsid + L"\\Instance\\InitPropertyBag";
+  bool found = RegGetValueW(HKEY_CURRENT_USER, bag.c_str(), L"TargetFolderPath", RRF_RT_REG_SZ, nullptr, path,
+                            &size) == ERROR_SUCCESS;
+  RemoveFromSidebar();
+  if (!found) return;
+  const std::wstring root = path;
+  auto identity = RegisteredIdentity(root);
+  if (!identity || identity->rfind("easymam-project:", 0) != 0) return;
+  CfUnregisterSyncRoot(root.c_str());
+  // As when signing out: placeholders and downloaded copies of cloud files; the cloud keeps them.
+  std::error_code ignored;
+  std::filesystem::remove_all(root, ignored);
 }

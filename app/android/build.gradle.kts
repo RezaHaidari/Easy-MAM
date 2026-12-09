@@ -1,5 +1,6 @@
 allprojects {
     repositories {
+        System.getenv("EMAI_GOOGLE_MAVEN_MIRROR")?.let { maven(it) }
         google()
         mavenCentral()
     }

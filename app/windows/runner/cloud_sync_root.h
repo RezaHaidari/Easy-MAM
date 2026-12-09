@@ -18,4 +18,8 @@ bool HandleCloudSyncRootMessage(UINT message, WPARAM wparam, LPARAM lparam);
 // Disconnects (the app is closing; the folder stays, and reconnects at the next launch).
 void StopCloudSyncRoot();
 
+// Removes the folder and its Explorer sidebar entry (the uninstaller runs
+// `easy_mam.exe --uninstall-cleanup`).
+void RemoveCloudSyncRootForUninstall();
+
 #endif  // RUNNER_CLOUD_SYNC_ROOT_H_

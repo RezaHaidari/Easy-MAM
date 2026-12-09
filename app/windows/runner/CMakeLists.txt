@@ -10,6 +10,7 @@ add_executable(${BINARY_NAME} WIN32
   "cloud_sync_root.cpp"
   "flutter_window.cpp"
   "tray_panel.cpp"
+  "url_scheme.cpp"
   "main.cpp"
   "utils.cpp"
   "win32_window.cpp"

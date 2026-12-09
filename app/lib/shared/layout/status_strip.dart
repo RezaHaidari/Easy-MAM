@@ -11,7 +11,7 @@ import '../../features/library/library_controller.dart';
 import 'navigation.dart';
 
 /// The app's version, for the status strip (set with --dart-define=APP_VERSION=…).
-const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.1.0');
+const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.9.0');
 
 /// What the current page reports in the status strip ("1–120 of 12,431", "3 selected").
 final statusTextProvider = NotifierProvider<StatusText, ({String text, String selection})>(StatusText.new);

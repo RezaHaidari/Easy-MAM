@@ -4,6 +4,7 @@
 
 #include "cloud_sync_root.h"
 #include "flutter/generated_plugin_registrant.h"
+#include "url_scheme.h"
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
@@ -28,6 +29,8 @@ bool FlutterWindow::OnCreate() {
   RegisterPlugins(flutter_controller_->engine());
   // "Easy MAM" in File Explorer (served by the app while it runs).
   RegisterCloudSyncRoot(flutter_controller_->engine()->messenger(), GetHandle());
+  // Sign-ins returning by easymam:// (forwarded by a second easy_mam.exe).
+  RegisterUrlChannel(flutter_controller_->engine()->messenger());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
   tray_ = std::make_unique<TrayPanel>(GetHandle(), flutter_controller_.get());
 
@@ -61,6 +64,9 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   // Work the Easy MAM folder's callbacks bring to this (the platform) thread.
   if (HandleCloudSyncRootMessage(message, wparam, lparam)) {
     return 0;
+  }
+  if (HandleUrlMessage(message, wparam, lparam)) {
+    return TRUE;
   }
   // Give Flutter, including plugins, an opportunity to handle window messages.
   if (flutter_controller_) {

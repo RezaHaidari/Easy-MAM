@@ -10,6 +10,95 @@ Requirements on every platform:
 ONNX Runtime, llama.cpp and whisper.cpp are downloaded by CMake. FFmpeg comes from the
 system (Linux/macOS), from a prebuilt package (Windows) or is built from source (iOS).
 
+## One-click builds on a Windows PC
+
+One Windows PC builds three of the platforms. Double-click a launcher in the repository root:
+
+| Launcher | Builds | Output | Needs |
+|---|---|---|---|
+| `build-windows.cmd` | Windows app (with the C++ core) and its installer | `dist\windows\easy_mam-<version>-windows-x64-setup.exe`, the app folder and a `.zip` | Visual Studio 2022 or later (Desktop development with C++), Flutter, Inno Setup 6 or later |
+| `build-android.cmd` | Android APK + App Bundle | `dist\android\easy_mam-<version>-release.apk` / `.aab` | Flutter with the Android SDK (Android Studio) |
+| `build-linux.cmd` | Linux app, in a Docker container | `dist\linux\easy_mam-<version>-linux-x64\` + `.tar.gz` | Docker Desktop (Linux containers, WSL 2 backend) |
+| `build-all.cmd` | all three, one after the other | `dist\` | all of the above |
+
+Each launcher runs the PowerShell script of the same name in `scripts\` and keeps
+its window open at the end. They take options too, for example
+`build-android.cmd -SplitPerAbi`, `build-windows.cmd -OrtFlavor directml` or
+`build-all.cmd -Targets windows,android`.
+
+One-time setup:
+
+1. Install Git, Flutter, Visual Studio 2022 or later with *Desktop development with C++*,
+   Inno Setup 6 or later (`winget install JRSoftware.InnoSetup`), Android Studio
+   (then run `flutter doctor --android-licenses`) and Docker Desktop. In Android Studio's
+   SDK Manager › SDK Tools, tick *Show Package Details* and install the **NDK (Side by side)**
+   version Flutter asks for (for example 28.2.13676358): Gradle's automatic NDK install can fail.
+2. Turn on **Developer Mode** (Settings › System › For developers). Flutter needs it for plugin symlinks.
+3. Clone to a short path such as `C:\src\easy-mam-ai`. Native dependencies unpack into deep folders;
+   the script turns on git's long-path support for its own downloads. If a build still fails with
+   *path too long*, turn on Windows long paths once (administrator PowerShell, then reboot):
+   `New-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force`.
+4. Run `flutter doctor` and fix what it reports for Windows and Android.
+
+`build-windows.cmd` downloads a BtbN LGPL *shared* FFmpeg into `.deps\ffmpeg` the
+first time, or uses `-FFmpegRoot` or `FFMPEG_ROOT`. The C++ core builds in `.deps\core-build`
+(set `EMAI_CORE_BINARY_DIR` to change it), which keeps its deepest files under MSBuild's
+260-character path limit. It copies the Visual C++ runtime
+DLLs next to `easy_mam.exe`, so the zip runs on PCs without the redistributable.
+
+**Windows installer.** `build-windows.cmd` ends by compiling
+[`app/windows/installer/easy_mam.iss`](../app/windows/installer/easy_mam.iss) with Inno Setup
+into `easy_mam-<version>-windows-x64-setup.exe`. Without Inno Setup it skips this step and says
+so (`-NoInstaller` skips it on purpose). The installer:
+
+- installs for the current user without admin rights, or for all users when chosen on its first page;
+- adds a Start menu entry, an optional desktop icon, and *Easy MAM* in Settings › Apps;
+- registers `easymam://`, where the browser returns a cloud sign-in (the app also registers it
+  for the current user each time it starts, so an unzipped copy signs in too);
+- upgrades in place when a newer version is installed, and offers to close a running Easy MAM first;
+- on uninstall, removes the program and the Easy MAM folder with its File Explorer sidebar entry
+  and the `easymam://` registration (`easy_mam.exe --uninstall-cleanup`), as signing out does. The library, models and settings stay.
+
+The installer is not code-signed, so Windows SmartScreen warns on first run (*More info › Run anyway*).
+Signing it needs a code-signing certificate and `signtool`.
+
+**Docker.** Only Linux builds in Docker. A Windows app needs MSVC and the Windows SDK,
+which run only on Windows, so it is built on the PC itself. Docker's Windows containers
+also need a Windows host, and Flutter does not cross-compile to Windows. The Linux
+container (`tools/docker/linux`) is Ubuntu 24.04 with a pinned Flutter. It copies the
+checkout into a Docker volume, so its build caches never mix with the Windows build.
+The first run builds the image and takes about 10 minutes. On macOS the same build
+runs with `scripts/build_linux_docker.sh` (add `ARCH=arm64` for a native Apple Silicon build).
+The bundle uses the distribution's FFmpeg, libmpv and GTK 3, so it targets Ubuntu 24.04
+and distributions with the same library versions.
+
+**Android signing.** Release builds use the debug key unless `app/android/key.properties`
+exists (it is ignored by git):
+
+```properties
+# storeFile is relative to app/android
+storeFile=upload-keystore.jks
+storePassword=...
+keyAlias=upload
+keyPassword=...
+```
+
+Create the keystore with `keytool -genkey -v -keystore app/android/upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`.
+The engine is not built for Android yet, so the Android app has the cloud features only.
+
+**Networks that block Google's download servers.** Gradle then cannot fetch the Android
+build tools, and Flutter cannot fetch its engine files (HTTP 403 or 404 from
+`dl.google.com` or `storage.googleapis.com`). Use a VPN, or set mirrors once (for example
+with `setx`, then open a new window). The build scripts and the Linux container use them:
+
+| Variable | Used by | Example |
+|---|---|---|
+| `EMAI_GOOGLE_MAVEN_MIRROR` | Gradle (Android), tried before Google's Maven | `https://maven.aliyun.com/repository/google` |
+| `FLUTTER_STORAGE_BASE_URL` | Flutter engine downloads | `https://storage.flutter-io.cn` |
+| `PUB_HOSTED_URL` | Dart packages | `https://pub.flutter-io.cn` |
+
+Mirrors serve unsigned copies of these files. Use only mirrors you trust.
+
 ## Linux
 
 ```sh
@@ -25,13 +114,18 @@ system libraries (distribution packages, Flatpak or AppImage).
 
 ```sh
 scripts/bootstrap.sh            # Homebrew: cmake, ninja, ffmpeg
-scripts/build_core.sh macos     # also copies the dylibs into packages/emai_engine/macos/Libraries
+scripts/build_core.sh macos     # LGPL FFmpeg + core; copies the dylibs into packages/emai_engine/macos/Libraries
 cd app && flutter build macos
 ```
 
-Requires macOS 14 or later on Apple Silicon (ONNX Runtime no longer ships Intel macOS packages). llama.cpp uses Metal automatically. For distribution, relocate Homebrew's
-FFmpeg dylibs into the app bundle (for example with `dylibbundler`) and sign
-them.
+Requires macOS 14 or later on Apple Silicon (ONNX Runtime no longer ships Intel macOS packages). llama.cpp uses Metal automatically.
+
+`build_core.sh macos` builds FFmpeg from source with `scripts/ios/build_ffmpeg.sh` (the same pinned,
+LGPL-only configuration as iOS: VideoToolbox decoding and H.264 encoding, AAC) and links it statically
+into `libemai.dylib`, so the app runs on Macs without Homebrew and ships no GPL code. Homebrew's FFmpeg
+is GPL; `EMAI_SYSTEM_FFMPEG=1` uses it anyway for local development (delete `core/build/CMakeCache.txt`
+when switching). Software AV1 decoding (dav1d) is not included; Macs with an M3 or later decode AV1 in
+hardware. For distribution, sign the app with a Developer ID certificate and notarize it.
 
 ## iOS (iPhone and iPad)
 
