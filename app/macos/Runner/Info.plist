@@ -10,7 +10,7 @@
 	<true/>
 	<!-- Matches the app's file name; the name shown is the localized one (en.lproj/InfoPlist.strings: Easy MAM). -->
 	<key>CFBundleDisplayName</key>
-	<string>Easy MAM AI</string>
+	<string>Easy MAM</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIconFile</key>

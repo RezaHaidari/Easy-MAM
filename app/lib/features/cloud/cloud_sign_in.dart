@@ -137,7 +137,7 @@ class _Loopback {
       ..statusCode = request.uri.path == '/auth/callback' ? 200 : 404
       ..headers.contentType = ContentType.html
       ..headers.set('Cache-Control', 'no-store')
-      ..write(_page(ok ? 'You are signed in' : 'Sign-in was not completed', 'You can return to Easy MAM AI.'));
+      ..write(_page(ok ? 'You are signed in' : 'Sign-in was not completed', 'You can return to Easy MAM.'));
     await request.response.close();
     if (request.uri.path != '/auth/callback' || _code.isCompleted) return;
     if (ok) {
@@ -149,7 +149,7 @@ class _Loopback {
 
   static String _page(String title, String text) =>
       '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-      '<title>Easy MAM AI</title><body style="font:16px -apple-system,system-ui,sans-serif;display:grid;'
+      '<title>Easy MAM</title><body style="font:16px -apple-system,system-ui,sans-serif;display:grid;'
       'place-items:center;min-height:90vh;margin:0;background:#0f1115;color:#e8eaed"><div style="text-align:center">'
       '<h2 style="margin:0 0 8px">$title</h2><p style="opacity:.7;margin:0">$text</p></div>';
 

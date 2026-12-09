@@ -727,7 +727,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = dev.easymam.easyMam.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Easy MAM AI.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Easy MAM AI";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Easy MAM.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Easy MAM";
 			};
 			name = Debug;
 		};
@@ -742,7 +742,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = dev.easymam.easyMam.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Easy MAM AI.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Easy MAM AI";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Easy MAM.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Easy MAM";
 			};
 			name = Release;
 		};
@@ -757,7 +757,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = dev.easymam.easyMam.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Easy MAM AI.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Easy MAM AI";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Easy MAM.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Easy MAM";
 			};
 			name = Profile;
 		};

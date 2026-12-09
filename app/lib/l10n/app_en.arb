@@ -198,7 +198,7 @@
       }
     }
   },
-  "appTitle": "Easy MAM AI",
+  "appTitle": "Easy MAM",
   "back": "Back",
   "boxOnly": "box",
   "cacheCleared": "Analysis cache cleared",
@@ -1040,7 +1040,7 @@
       }
     }
   },
-  "backgroundPaused": "Paused — open Easy MAM AI to continue",
+  "backgroundPaused": "Paused — open Easy MAM to continue",
   "@backgroundPaused": {
     "description": "System progress subtitle while paused in the background"
   },
@@ -5845,7 +5845,7 @@
   "pgThumbnail": "Thumbnail",
   "panelOpenWindow": "Open main window",
   "panelHide": "Hide panel",
-  "panelQuit": "Quit Easy MAM AI",
+  "panelQuit": "Quit Easy MAM",
   "askGuidePeople": "People",
   "askGuideSaid": "What is said",
   "askGuideText": "Text in the picture",

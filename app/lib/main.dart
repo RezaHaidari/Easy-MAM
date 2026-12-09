@@ -92,7 +92,7 @@ Future<void> main(List<String> args) async {
   runApp(
     UncontrolledProviderScope(
       container: container,
-      // Video paths on the command line ("Open with Easy MAM AI") are imported at startup.
+      // Video paths on the command line ("Open with Easy MAM") are imported at startup.
       child: EasyMamApp(openFiles: args.where((a) => !a.startsWith('-')).toList()),
     ),
   );

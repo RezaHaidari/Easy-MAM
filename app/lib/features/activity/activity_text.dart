@@ -130,7 +130,7 @@ String activityReport(BuildContext context, ActivityRecord r, {DateTime? now}) {
   final l10n = context.l10n;
   final at = now ?? DateTime.now();
   final b = StringBuffer()
-    ..writeln('Easy MAM AI · ${kindLabel(l10n, r.kind)}')
+    ..writeln('Easy MAM · ${kindLabel(l10n, r.kind)}')
     ..writeln('${r.subject}${r.subjectPath != null && r.subjectPath != r.subject ? ' (${r.subjectPath})' : ''}')
     ..writeln(
       '${statusLabel(l10n, r.status)} · ${r.startedAt.toIso8601String().substring(0, 19).replaceFirst('T', ' ')}'

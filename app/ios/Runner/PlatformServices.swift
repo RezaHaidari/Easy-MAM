@@ -12,7 +12,7 @@ import UniformTypeIdentifiers
 /// device facts; keeping analysis going in the background (BGContinuedProcessingTask).
 ///
 /// Everything imported is copied into Documents/Imported, which the Files app shows under
-/// "Easy MAM AI", so items stay available whatever happens to the original.
+/// "Easy MAM", so items stay available whatever happens to the original.
 final class PlatformServices: NSObject, FlutterPlugin {
   static let shared = PlatformServices()
 
@@ -445,7 +445,7 @@ final class PlatformServices: NSObject, FlutterPlugin {
   /// A few more seconds after leaving the foreground, so the running step reaches a safe point.
   private func beginBackgroundWork() {
     guard backgroundTask == .invalid else { return }
-    backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Easy MAM AI analysis") { [weak self] in
+    backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Easy MAM analysis") { [weak self] in
       self?.send("backgroundExpired")
       self?.endBackgroundWork()
     }

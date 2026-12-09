@@ -286,7 +286,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get appTitle => 'Easy MAM AI';
+  String get appTitle => 'Easy MAM';
 
   @override
   String get back => 'Back';
@@ -1695,7 +1695,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get backgroundPaused => 'Paused — open Easy MAM AI to continue';
+  String get backgroundPaused => 'Paused — open Easy MAM to continue';
 
   @override
   String get pausedForHeat => 'Analysis is paused while your device cools down. It continues by itself.';
@@ -10121,7 +10121,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get panelHide => 'Hide panel';
 
   @override
-  String get panelQuit => 'Quit Easy MAM AI';
+  String get panelQuit => 'Quit Easy MAM';
 
   @override
   String get askGuidePeople => 'People';

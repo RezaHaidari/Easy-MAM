@@ -25,7 +25,7 @@ TrayPanel::TrayPanel(HWND main, flutter::FlutterViewController* controller)
   icon_.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP | NIF_SHOWTIP;
   icon_.uCallbackMessage = kTrayCallback;
   icon_.hIcon = LoadIconW(GetModuleHandle(nullptr), MAKEINTRESOURCEW(IDI_APP_ICON));
-  wcscpy_s(icon_.szTip, L"Easy MAM AI");
+  wcscpy_s(icon_.szTip, L"Easy MAM");
   channel_.SetMethodCallHandler([this](const auto& call, auto result) {
     const auto& method = call.method_name();
     if (method == "isCompact") {
@@ -145,7 +145,7 @@ void TrayPanel::Toggle() {
     cls.hCursor = LoadCursor(nullptr, IDC_ARROW);
     cls.style = CS_DROPSHADOW;
     if (!RegisterClassW(&cls) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS) return;
-    panel_ = CreateWindowExW(WS_EX_TOOLWINDOW, kPanelClass, L"Easy MAM AI",
+    panel_ = CreateWindowExW(WS_EX_TOOLWINDOW, kPanelClass, L"Easy MAM",
                              WS_POPUP | WS_BORDER | WS_CLIPCHILDREN, 0, 0, 0, 0, nullptr,
                              nullptr, cls.hInstance, this);
     if (!panel_) return;
@@ -193,7 +193,7 @@ void TrayPanel::ContextMenu() {
   AppendMenuW(menu, MF_STRING, 1, L"Open compact panel");
   AppendMenuW(menu, MF_STRING, 2, L"Open main window");
   AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-  AppendMenuW(menu, MF_STRING, 3, L"Quit Easy MAM AI");
+  AppendMenuW(menu, MF_STRING, 3, L"Quit Easy MAM");
   RECT rect = IconRect();
   SetForegroundWindow(main_);
   const auto command = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_RIGHTBUTTON, rect.left,

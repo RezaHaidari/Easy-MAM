@@ -1,6 +1,6 @@
-# Easy MAM AI — desktop app
+# Easy MAM — desktop app
 
-Flutter desktop UI (Windows, macOS, Linux) for the Easy MAM AI engine.
+Flutter desktop UI (Windows, macOS, Linux) for the Easy MAM engine.
 
 ```
 lib/

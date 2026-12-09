@@ -562,7 +562,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Easy MAM AI'**
+  /// **'Easy MAM'**
   String get appTitle;
 
   /// No description provided for @back.
@@ -3022,7 +3022,7 @@ abstract class AppLocalizations {
   /// System progress subtitle while paused in the background
   ///
   /// In en, this message translates to:
-  /// **'Paused — open Easy MAM AI to continue'**
+  /// **'Paused — open Easy MAM to continue'**
   String get backgroundPaused;
 
   /// Library banner
@@ -18016,7 +18016,7 @@ abstract class AppLocalizations {
   /// No description provided for @panelQuit.
   ///
   /// In en, this message translates to:
-  /// **'Quit Easy MAM AI'**
+  /// **'Quit Easy MAM'**
   String get panelQuit;
 
   /// No description provided for @askGuidePeople.

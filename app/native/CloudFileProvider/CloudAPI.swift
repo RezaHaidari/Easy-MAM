@@ -10,7 +10,7 @@ enum CloudError: Error, LocalizedError {
 
   var errorDescription: String? {
     switch self {
-    case .signedOut: return "Sign in to Easy MAM Cloud in the Easy MAM AI app."
+    case .signedOut: return "Sign in to Easy MAM Cloud in the Easy MAM app."
     case .http(let status, let detail, let request):
       return detail ?? "Easy MAM Cloud refused \(request) (HTTP \(status))."
     case .offline(let request): return "Easy MAM Cloud can't be reached (\(request))."

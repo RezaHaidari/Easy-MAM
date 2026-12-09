@@ -18,7 +18,7 @@ class AppDelegate: FlutterAppDelegate {
     let icon = NSImage(contentsOf: Bundle.main.bundleURL.appendingPathComponent(key))
     icon?.size = NSSize(width: 19, height: 19)
     icon?.isTemplate = true
-    icon?.accessibilityDescription = "Easy MAM AI"
+    icon?.accessibilityDescription = "Easy MAM"
     return icon
   }()
   private var activity: NSObjectProtocol?
@@ -83,7 +83,7 @@ class AppDelegate: FlutterAppDelegate {
     guard statusItem == nil else { return }
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     item.button?.image = statusIcon
-    item.button?.toolTip = "Easy MAM AI"
+    item.button?.toolTip = "Easy MAM"
     item.button?.target = self
     item.button?.action = #selector(statusClick(_:))
     item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -103,7 +103,7 @@ class AppDelegate: FlutterAppDelegate {
     if NSApp.currentEvent?.type == .rightMouseUp || NSApp.currentEvent?.modifierFlags.contains(.control) == true {
       let menu = NSMenu()
       menu.addItem(withTitle: "Open main window", action: #selector(openWindow), keyEquivalent: "").target = self
-      menu.addItem(withTitle: "Quit Easy MAM AI", action: #selector(quit), keyEquivalent: "").target = self
+      menu.addItem(withTitle: "Quit Easy MAM", action: #selector(quit), keyEquivalent: "").target = self
       menu.popUp(positioning: nil, at: NSPoint(x: 0, y: sender.bounds.minY), in: sender)
     } else if panel?.isVisible == true {
       hidePanel()
@@ -178,7 +178,7 @@ class AppDelegate: FlutterAppDelegate {
 private final class TrayPanel: NSPanel {
   init() {
     super.init(contentRect: .zero, styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
-    title = "Easy MAM AI"
+    title = "Easy MAM"
     titleVisibility = .hidden
     titlebarAppearsTransparent = true
     isMovable = false
