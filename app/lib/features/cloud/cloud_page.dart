@@ -423,16 +423,24 @@ class _Breadcrumbs extends ConsumerWidget {
           ToolbarMenuButton(
             icon: LucideIcons.moreHorizontal,
             tooltip: tr.libFolderActions,
-            entries: () => [
-              if (current != null)
-                ...actions.menu(current, RenameWhere.crumb).skip(1)
-              else
-                MamMenuItem(label: tr.libNewFolder, icon: LucideIcons.folderPlus, onSelect: () => actions.create(null)),
-              if (!clip.isEmpty)
-                MamMenuItem(label: tr.libClearTheClipboard, onSelect: ref.read(cloudClipboardProvider.notifier).clear),
-              const MamMenuSeparator(),
-              libraryOptionsEntry(context, bin: bin, folderName: current?.name),
-            ],
+            entries: () {
+              final folder = current != null
+                  ? actions.menu(current, RenameWhere.crumb).skip(1).toList()
+                  : <MamMenuEntry>[
+                      MamMenuItem(label: tr.libNewFolder, icon: LucideIcons.folderPlus, onSelect: () => actions.create(null)),
+                    ];
+              // Delete stays the last row.
+              final last = folder.lastOrNull;
+              final delete = last is MamMenuItem && last.danger ? folder.removeLast() : null;
+              return [
+                ...folder,
+                if (!clip.isEmpty)
+                  MamMenuItem(label: tr.libClearTheClipboard, onSelect: ref.read(cloudClipboardProvider.notifier).clear),
+                const MamMenuSeparator(),
+                libraryOptionsEntry(context, bin: bin, folderName: current?.name),
+                ?delete,
+              ];
+            },
           ),
         ],
       );

@@ -21577,6 +21577,12 @@ abstract class AppLocalizations {
   /// **'More'**
   String get browseMore;
 
+  /// No description provided for @libOrganize.
+  ///
+  /// In en, this message translates to:
+  /// **'Organize'**
+  String get libOrganize;
+
   /// No description provided for @browseEdit.
   ///
   /// In en, this message translates to:

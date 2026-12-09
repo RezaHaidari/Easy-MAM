@@ -148,6 +148,7 @@
   },
   "browseRate": "Rate",
   "browseMore": "More",
+  "libOrganize": "Organize",
   "browseEdit": "Edit",
   "browseEditHint": "Tags, metadata, rating or names of the selection",
   "browseSelection": "Selection",

@@ -12145,6 +12145,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get browseMore => 'More';
 
   @override
+  String get libOrganize => 'Organize';
+
+  @override
   String get browseEdit => 'Edit';
 
   @override

@@ -351,6 +351,7 @@ class CloudFolderActions {
 
   /// A folder's menu; [where] is where its name is shown, so Rename edits it there.
   List<MamMenuEntry> menu(CloudBin b, RenameWhere where) {
+    if (MediaQuery.sizeOf(context).width < 600) return _phoneMenu(b, where);
     final pinned = ref.read(bookmarksProvider.notifier).folder(b.id);
     return [
       MamMenuItem(label: tr.libOpen, icon: LucideIcons.folder, shortcut: 'Enter', onSelect: () => open(b)),
@@ -434,6 +435,85 @@ class CloudFolderActions {
         shortcut: 'Del',
         onSelect: () => unawaited(remove(b)),
       ),
+    ];
+  }
+
+  /// A phone's folder menu: the everyday actions, then Organize and More, then Delete, so the
+  /// action sheet stays short (the same actions as [menu]).
+  List<MamMenuEntry> _phoneMenu(CloudBin b, RenameWhere where) {
+    final pinned = ref.read(bookmarksProvider.notifier).folder(b.id);
+    final copied = ref.read(copiedMetadataProvider);
+    final following = ref.read(followsProvider).any((f) => f.id == b.id);
+    return [
+      MamMenuItem(label: tr.libOpen, icon: LucideIcons.folder, onSelect: () => open(b)),
+      MamMenuItem(label: tr.libUploadHere, icon: LucideIcons.upload, onSelect: () => unawaited(upload(b))),
+      MamMenuItem(label: tr.libNewFolder, icon: LucideIcons.folderPlus, onSelect: () => create(b)),
+      ...pasteEntry(b),
+      MamMenuItem(
+        label: tr.libShareLink,
+        icon: LucideIcons.link2,
+        onSelect: () => unawaited(shareCloudItem(context, id: b.id, folder: true, name: b.name)),
+      ),
+      MamMenuItem(label: tr.libSearchInThisFolder, icon: LucideIcons.search, onSelect: () => search(b)),
+      MamSubmenu(
+        label: tr.libOrganize,
+        icon: LucideIcons.folderCog,
+        items: [
+          MamMenuItem(label: tr.libRename, icon: LucideIcons.pencil, onSelect: () => rename(b, where)),
+          MamMenuItem(
+            label: tr.libMoveTo,
+            icon: LucideIcons.folderInput,
+            onSelect: () => unawaited(_moveOrCopy(b, copy: false)),
+          ),
+          MamMenuItem(label: tr.libCopyTo, icon: LucideIcons.files, onSelect: () => unawaited(_moveOrCopy(b, copy: true))),
+          MamMenuItem(label: tr.libCut, icon: LucideIcons.scissors, onSelect: () => cut(b)),
+          MamMenuItem(label: tr.libCopyForPasting, icon: LucideIcons.copy, onSelect: () => copy(b)),
+          MamMenuItem(label: tr.libCopyFolderLink, icon: LucideIcons.link2, onSelect: () => unawaited(copyLink(b))),
+          if (canManage) MamSubmenu(label: tr.libColour, icon: LucideIcons.palette, items: _colorEntries(b)),
+        ],
+      ),
+      MamSubmenu(
+        label: tr.browseMore,
+        icon: LucideIcons.moreHorizontal,
+        items: [
+          MamMenuItem(
+            label: pinned ? tr.browseRemoveBookmark : tr.browseBookmark,
+            icon: pinned ? LucideIcons.bookmarkMinus : LucideIcons.bookmark,
+            onSelect: () => unawaited(toggleBookmark(b)),
+          ),
+          MamMenuItem(
+            label: following ? tr.browseUnfollow : tr.browseFollowNewFiles,
+            icon: following ? LucideIcons.bellOff : LucideIcons.bellPlus,
+            onSelect: () => toggleFollow(b),
+          ),
+          MamMenuItem(
+            label: context.l10n.contactSheetTitle,
+            icon: LucideIcons.fileImage,
+            onSelect: () => context.go('/contact-sheet?bin=${b.id}'),
+          ),
+          MamMenuItem(
+            label: tr.seqPlayAsSequence,
+            icon: LucideIcons.clapperboard,
+            onSelect: () => unawaited(context.push('/sequence?bin=${b.id}')),
+          ),
+          MamMenuItem(
+            label: tr.browseExportAsCsv,
+            icon: LucideIcons.fileSpreadsheet,
+            onSelect: () => unawaited(exportFolderCsv(b)),
+          ),
+          if (copied != null)
+            pasteMetadataEntry(copied, () => unawaited(pasteMetadataInto(b)), label: tr.libPasteMetadataOntoItsAssets),
+          if (canManage) ...[
+            MamMenuItem(
+              label: tr.browseTranscodeFolder,
+              icon: LucideIcons.repeat2,
+              onSelect: () => unawaited(showTranscodeFolder(context, id: b.id, name: b.name)),
+            ),
+            MamSubmenu(label: tr.libFolderSettings, icon: LucideIcons.settings2, items: _settingsEntries(b)),
+          ],
+        ],
+      ),
+      MamMenuItem(label: tr.libDeleteFolder, icon: LucideIcons.trash2, danger: true, onSelect: () => unawaited(remove(b))),
     ];
   }
 
