@@ -1,0 +1,21 @@
+{
+  "mpMoreActions": "More actions",
+  "mpTabPresets": "Presets",
+  "mpTabLinks": "Links",
+  "mpTabSocial": "Social",
+  "mpDetails": "Details",
+  "mpDeleteWhat": "Delete {what}",
+  "@mpDeleteWhat": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "mpMembers": "Members",
+  "mpChoices": "Choices",
+  "mpPermAccess": "Allowed",
+  "mpPermNone": "No access",
+  "mpPermAll": "Everything",
+  "mpPermAbout": "About permissions"
+}

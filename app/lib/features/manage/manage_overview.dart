@@ -321,9 +321,11 @@ class _ManageOverviewState extends ConsumerState<ManageOverview> {
                     children: [
                       Icon(LucideIcons.checkCircle2, size: 16, color: c.ready),
                       const SizedBox(width: 8),
-                      Text(
-                        l10n.pgOvNoFailures,
-                        style: TextStyle(fontSize: MamType.sm, color: c.ready),
+                      Flexible(
+                        child: Text(
+                          l10n.pgOvNoFailures,
+                          style: TextStyle(fontSize: MamType.sm, color: c.ready),
+                        ),
                       ),
                     ],
                   )
@@ -618,9 +620,12 @@ abstract final class StatisticsPanels {
                   style: MamType.mono(size: MamType.xxl, color: c.fg, weight: FontWeight.w600),
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  l10n.mgStoredFiles(n(stats.storageObjects)),
-                  style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+                // Wraps under a narrow window (a phone) rather than running off it.
+                Flexible(
+                  child: Text(
+                    l10n.mgStoredFiles(n(stats.storageObjects)),
+                    style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+                  ),
                 ),
               ],
             ),

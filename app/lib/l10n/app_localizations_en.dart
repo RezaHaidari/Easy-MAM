@@ -13057,6 +13057,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ratingGroupNotCreated => 'The Review group could not be created.';
 
   @override
+  String get mpMoreActions => 'More actions';
+
+  @override
+  String get mpTabPresets => 'Presets';
+
+  @override
+  String get mpTabLinks => 'Links';
+
+  @override
+  String get mpTabSocial => 'Social';
+
+  @override
+  String get mpDetails => 'Details';
+
+  @override
+  String mpDeleteWhat(String what) {
+    return 'Delete $what';
+  }
+
+  @override
+  String get mpMembers => 'Members';
+
+  @override
+  String get mpChoices => 'Choices';
+
+  @override
+  String get mpPermAccess => 'Allowed';
+
+  @override
+  String get mpPermNone => 'No access';
+
+  @override
+  String get mpPermAll => 'Everything';
+
+  @override
+  String get mpPermAbout => 'About permissions';
+
+  @override
   String get msNounVideo => 'videos';
 
   @override
