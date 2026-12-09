@@ -23137,6 +23137,78 @@ abstract class AppLocalizations {
   /// **'The Review group could not be created.'**
   String get ratingGroupNotCreated;
 
+  /// No description provided for @mpMoreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get mpMoreActions;
+
+  /// No description provided for @mpTabPresets.
+  ///
+  /// In en, this message translates to:
+  /// **'Presets'**
+  String get mpTabPresets;
+
+  /// No description provided for @mpTabLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Links'**
+  String get mpTabLinks;
+
+  /// No description provided for @mpTabSocial.
+  ///
+  /// In en, this message translates to:
+  /// **'Social'**
+  String get mpTabSocial;
+
+  /// No description provided for @mpDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get mpDetails;
+
+  /// No description provided for @mpDeleteWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {what}'**
+  String mpDeleteWhat(String what);
+
+  /// No description provided for @mpMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get mpMembers;
+
+  /// No description provided for @mpChoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Choices'**
+  String get mpChoices;
+
+  /// No description provided for @mpPermAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get mpPermAccess;
+
+  /// No description provided for @mpPermNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No access'**
+  String get mpPermNone;
+
+  /// No description provided for @mpPermAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything'**
+  String get mpPermAll;
+
+  /// No description provided for @mpPermAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About permissions'**
+  String get mpPermAbout;
+
   /// No description provided for @msNounVideo.
   ///
   /// In en, this message translates to:

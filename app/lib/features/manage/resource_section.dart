@@ -7,6 +7,7 @@ import '../../app/l10n.dart';
 import '../../app/theme.dart';
 import '../../data/cloud/cloud_client.dart';
 import '../../shared/ui/ui.dart';
+import 'manage_phone.dart';
 
 enum FieldKind { text, email, password, number, bool, select, textarea }
 
@@ -56,6 +57,11 @@ class ResourceConfig<T> {
     this.detailWidth,
     this.note,
     this.storageKey,
+    this.shortTitle,
+    this.subtitle,
+    this.badge,
+    this.facts,
+    this.monoName = false,
   });
 
   final String title;
@@ -86,15 +92,35 @@ class ResourceConfig<T> {
   /// A line under the header (e.g. how people join).
   final Widget? note;
   final String? storageKey;
+
+  // On phones (a full-width list, each item on a page of its own):
+
+  /// The list's title in its one-row header ("Presets" for "Transcode presets").
+  final String? shortTitle;
+
+  /// The line under a row's name.
+  final String Function(T row)? subtitle;
+
+  /// At the end of a row (a status).
+  final Widget? Function(BuildContext context, T row)? badge;
+
+  /// What the item's page shows about it (label, value); the columns' values when null.
+  final List<(String, String)> Function(T row)? facts;
+
+  /// The name in the mono face (file extensions).
+  final bool monoName;
 }
 
 /// A management list (the web's `ResourceSection`): a titled band with a filter and New, the
 /// grid (double-click or Enter edits, ⌫ deletes after asking), a row menu (Edit, Duplicate,
 /// Copy name, the list's own, Delete), and the selected row's detail beside it.
 class ResourceSection<T> extends StatefulWidget {
-  const ResourceSection({super.key, required this.config});
+  const ResourceSection({super.key, required this.config, this.phoneTitle = true});
 
   final ResourceConfig<T> config;
+
+  /// On a phone, the list's title and count in its header (off under tabs that name it).
+  final bool phoneTitle;
 
   @override
   State<ResourceSection<T>> createState() => _ResourceSectionState<T>();
@@ -133,9 +159,10 @@ class _ResourceSectionState<T> extends State<ResourceSection<T>> {
 
   void _say(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
-  Future<void> _delete(T row) async {
+  /// True when it was deleted.
+  Future<bool> _delete(T row) async {
     final l10n = context.l10n;
-    if (c.remove == null) return;
+    if (c.remove == null) return false;
     final ok = await confirmAction(
       context,
       title: l10n.pgRsDeleteTitle(c.singular, c.nameOf(row)),
@@ -143,15 +170,46 @@ class _ResourceSectionState<T> extends State<ResourceSection<T>> {
       confirmLabel: l10n.pgRsDelete,
       destructive: true,
     );
-    if (!ok) return;
+    if (!ok) return false;
+    var deleted = false;
     try {
       await c.remove!(row);
+      deleted = true;
       if (mounted) _say(l10n.pgRsDeleted(c.nameOf(row)));
     } on CloudException catch (e) {
       if (mounted) _say('${l10n.pgRsCouldNotDelete}: ${e.message}');
     }
     await _load();
+    return deleted;
   }
+
+  /// [row] as the server has it now (after a change on its page).
+  Future<T?> _fresh(T row) async {
+    await _load();
+    return _rows?.where((r) => c.idOf(r) == c.idOf(row)).firstOrNull;
+  }
+
+  /// On a phone: the item's page (a new one when [row] is null, a copy when [duplicate]).
+  Future<void> _openPage(T? row, {bool duplicate = false}) async {
+    final l10n = context.l10n;
+    final saved = await pushPhonePage<Map<String, Object?>>(
+      context,
+      (_) => _PhoneRecordPage<T>(
+        config: c,
+        row: row,
+        duplicate: duplicate,
+        fresh: _fresh,
+        delete: _delete,
+        duplicateOf: (r) => unawaited(_openPage(r, duplicate: true)),
+      ),
+    );
+    if (saved == null || !mounted) return;
+    _say(l10n.pgRsCreated(_nameIn(saved)));
+    await _load();
+  }
+
+  static String _nameIn(Map<String, Object?> saved) =>
+      '${saved['name'] ?? saved['groupName'] ?? saved['title'] ?? saved['format'] ?? ''}';
 
   Future<void> _edit(T? row, {bool duplicate = false}) async {
     final l10n = context.l10n;
@@ -172,7 +230,7 @@ class _ResourceSectionState<T> extends State<ResourceSection<T>> {
       ),
     );
     if (saved == null || !mounted) return;
-    final name = '${saved['name'] ?? saved['groupName'] ?? saved['title'] ?? saved['format'] ?? ''}';
+    final name = _nameIn(saved);
     _say(isNew ? l10n.pgRsCreated(name) : l10n.pgRsSaved(name));
     await _load();
   }
@@ -186,6 +244,7 @@ class _ResourceSectionState<T> extends State<ResourceSection<T>> {
       for (final r in _rows ?? <T>[])
         if (q.isEmpty || (c.searchText?.call(r) ?? c.nameOf(r)).toLowerCase().contains(q)) r,
     ];
+    if (isManagePhone(context)) return _phone(context, rows, q);
     final selected = rows.where((r) => _sel.contains('${c.idOf(r)}')).firstOrNull;
     final grid = MamPageGrid<T>(
       storageKey: c.storageKey,
@@ -325,6 +384,318 @@ class _ResourceSectionState<T> extends State<ResourceSection<T>> {
                     ),
                   ),
           ),
+        ],
+      ),
+    );
+  }
+
+  /// The phone layout: a one-row header (title, count, filter, New) over the full-width list;
+  /// a row opens the item's page.
+  Widget _phone(BuildContext context, List<T> rows, String q) {
+    final l10n = context.l10n;
+    final m = context.mam;
+    String subtitle(T r) {
+      if (c.subtitle != null) return c.subtitle!(r);
+      return [
+        for (final col in c.columns.skip(1))
+          if (col.value?.call(r) case final String v when v.trim().isNotEmpty) v.trim(),
+      ].join(' · ');
+    }
+
+    return ColoredBox(
+      color: m.surface0,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PhoneListHeader(
+            title: widget.phoneTitle ? c.shortTitle ?? c.title : null,
+            count: _rows == null || !widget.phoneTitle ? null : rows.length,
+            filterHint: l10n.pgRsFilter,
+            onFilter: (v) => setState(() => _text = v),
+            newTooltip: l10n.pgRsNew(c.singular),
+            onNew: _canCreate ? () => unawaited(_openPage(null)) : null,
+          ),
+          if (c.note != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Gap.md, Gap.sm, Gap.md, Gap.sm),
+              child: DefaultTextStyle.merge(
+                style: TextStyle(fontSize: MamType.xs, color: m.fgFaint),
+                child: c.note!,
+              ),
+            ),
+          Expanded(
+            child: _error != null
+                ? MamErrorState(message: _error!, what: c.title.toLowerCase(), onRetry: () => unawaited(_load()))
+                : _rows == null
+                ? const MamLoading()
+                : rows.isEmpty
+                ? MamEmpty(title: q.isNotEmpty ? l10n.pgRsNothingMatches : l10n.pgRsNoneYet(c.title.toLowerCase()))
+                : ListView.builder(
+                    padding: const EdgeInsets.only(bottom: Gap.xl),
+                    itemCount: rows.length,
+                    itemBuilder: (context, i) {
+                      final r = rows[i];
+                      return PhoneListRow(
+                        title: c.nameOf(r),
+                        mono: c.monoName,
+                        subtitle: subtitle(r),
+                        badge: c.badge?.call(context, r),
+                        onTap: () => unawaited(_openPage(r)),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One item on a phone: its fields to edit (or what is known about it), the list's own part
+/// (members, choices …) and Delete. A new item: its fields and Create.
+class _PhoneRecordPage<T> extends StatefulWidget {
+  const _PhoneRecordPage({
+    super.key,
+    required this.config,
+    required this.row,
+    required this.duplicate,
+    required this.fresh,
+    required this.delete,
+    required this.duplicateOf,
+  });
+
+  final ResourceConfig<T> config;
+  final T? row;
+  final bool duplicate;
+  final Future<T?> Function(T row) fresh;
+  final Future<bool> Function(T row) delete;
+  final ValueChanged<T> duplicateOf;
+
+  @override
+  State<_PhoneRecordPage<T>> createState() => _PhoneRecordPageState<T>();
+}
+
+class _PhoneRecordPageState<T> extends State<_PhoneRecordPage<T>> {
+  late T? _row = widget.row;
+  late final bool _isNew = widget.row == null || widget.duplicate;
+  late final Map<String, Object?> _draft = {...?c.toRecord?.call(widget.row)};
+  late final List<FieldDef> _fields = [
+    for (final f in c.fields ?? const <FieldDef>[])
+      if (_isNew || !f.createOnly) f,
+  ];
+  final _controllers = <String, TextEditingController>{};
+  final _invalid = <String>{};
+  String? _error;
+  var _busy = false;
+
+  ResourceConfig<T> get c => widget.config;
+
+  bool get _canSave => c.fields != null && (_isNew ? c.create != null : c.update != null);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_controllers.isNotEmpty || _fields.isEmpty) return;
+    if (widget.duplicate && _draft['name'] is String) {
+      _draft['name'] = context.l10n.pgRsCopyOf(_draft['name']! as String);
+    }
+    for (final f in _fields) {
+      if (f.kind == FieldKind.bool || f.kind == FieldKind.select) continue;
+      _controllers[f.key] = TextEditingController(text: _draft[f.key] == null ? '' : '${_draft[f.key]}');
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final c in _controllers.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    _invalid.clear();
+    for (final f in _fields) {
+      final ctl = _controllers[f.key];
+      if (ctl == null) continue;
+      _draft[f.key] = f.kind == FieldKind.number ? int.tryParse(ctl.text.trim()) : ctl.text;
+      if (f.required && ctl.text.trim().isEmpty) _invalid.add(f.key);
+    }
+    if (_invalid.isNotEmpty) {
+      setState(() {});
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      if (_isNew) {
+        await c.create!(_draft);
+        if (mounted) Navigator.pop(context, _draft);
+        return;
+      }
+      await c.update!(_row as T, _draft);
+      final fresh = await widget.fresh(_row as T);
+      if (!mounted) return;
+      setState(() => _row = fresh ?? _row);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.pgRsSaved(c.nameOf(_row as T)))));
+    } on CloudException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _changed() async {
+    final fresh = await widget.fresh(_row as T);
+    if (mounted && fresh != null) setState(() => _row = fresh);
+  }
+
+  Widget _field(FieldDef f, int i) {
+    final m = context.mam;
+    if (f.kind == FieldKind.bool) {
+      return SizedBox(
+        height: 36,
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(f.label, style: TextStyle(fontSize: MamType.sm, color: m.fg)),
+            ),
+            MamSwitch(value: _draft[f.key] == true, onChanged: (v) => setState(() => _draft[f.key] = v)),
+          ],
+        ),
+      );
+    }
+    return MamField(
+      label: f.label,
+      required: f.required,
+      hint: f.hint,
+      stacked: true,
+      child: switch (f.kind) {
+        FieldKind.select => PhoneSelect<String>(
+          value: _draft[f.key]?.toString(),
+          options: f.options,
+          placeholder: f.label,
+          onChanged: (v) => setState(() => _draft[f.key] = v),
+        ),
+        FieldKind.textarea => MamInput(
+          controller: _controllers[f.key],
+          maxLines: 12,
+          minLines: 8,
+          mono: true,
+          fontSize: MamType.xs,
+          placeholder: f.placeholder,
+          semanticLabel: f.label,
+        ),
+        _ => MamInput(
+          controller: _controllers[f.key],
+          autofocus: _isNew && i == 0,
+          height: kPhoneControl,
+          fontSize: MamType.sm,
+          invalid: _invalid.contains(f.key),
+          obscure: f.kind == FieldKind.password,
+          keyboardType: switch (f.kind) {
+            FieldKind.email => TextInputType.emailAddress,
+            FieldKind.number => TextInputType.number,
+            _ => null,
+          },
+          placeholder: f.placeholder,
+          semanticLabel: f.label,
+          onSubmitted: (_) => unawaited(_submit()),
+        ),
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final m = context.mam;
+    final row = _row;
+    final facts = row == null || _isNew
+        ? const <(String, String)>[]
+        : c.facts?.call(row) ??
+              (_canSave
+                  ? const <(String, String)>[]
+                  : [
+                      for (final col in c.columns)
+                        if (col.value?.call(row) case final Object v)
+                          (col.header, v is bool ? (v ? l10n.pgRsYes : l10n.pgRsNo) : '$v'),
+                    ]);
+    return PhonePage(
+      title: _isNew ? l10n.pgRsNew(c.singular) : c.nameOf(row as T),
+      menu: _isNew
+          ? null
+          : () => [
+              if (c.fields != null && c.create != null)
+                MamMenuItem(
+                  label: l10n.pgRsDuplicate,
+                  icon: LucideIcons.copyPlus,
+                  onSelect: () => widget.duplicateOf(row as T),
+                ),
+              MamMenuItem(
+                label: l10n.pgRsCopyName,
+                icon: LucideIcons.copy,
+                onSelect: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  await Clipboard.setData(ClipboardData(text: c.nameOf(row as T)));
+                  messenger.showSnackBar(SnackBar(content: Text(l10n.pgRsCopied)));
+                },
+              ),
+              ...?c.menu?.call(row as T),
+            ],
+      action: _canSave
+          ? MamButton.primary(
+              label: _busy ? l10n.pgRsSaving : (_isNew ? l10n.pgRsCreate : l10n.pgRsSave),
+              size: MamButtonSize.sm,
+              onPressed: _busy ? null : () => unawaited(_submit()),
+            )
+          : null,
+      body: ListView(
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + Gap.xl),
+        children: [
+          if (_canSave) ...[
+            PhoneSectionLabel(l10n.mpDetails),
+            PhoneGroup(
+              padding: const EdgeInsets.all(Gap.md),
+              children: [
+                for (final (i, f) in _fields.indexed) ...[if (i > 0) const SizedBox(height: Gap.md), _field(f, i)],
+              ],
+            ),
+          ],
+          if (facts.isNotEmpty) ...[
+            if (_canSave) const SizedBox(height: Gap.md) else PhoneSectionLabel(l10n.mpDetails),
+            PhoneGroup(
+              children: [
+                for (final (i, (label, value)) in facts.indexed)
+                  PhoneFactRow(label: label, value: value, last: i == facts.length - 1),
+              ],
+            ),
+          ],
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Gap.md, Gap.sm, Gap.md, 0),
+              child: Text(_error!, style: TextStyle(fontSize: MamType.sm, color: m.danger)),
+            ),
+          if (!_isNew && row != null && c.detail != null) c.detail!(row, () => unawaited(_changed())),
+          if (!_isNew && row != null && c.remove != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Gap.md, Gap.xl, Gap.md, 0),
+              child: MamButton(
+                label: l10n.mpDeleteWhat(c.singular),
+                icon: LucideIcons.trash2,
+                variant: MamButtonVariant.danger,
+                size: MamButtonSize.sm,
+                expand: true,
+                onPressed: () async {
+                  final navigator = Navigator.of(context);
+                  if (await widget.delete(row)) navigator.pop();
+                },
+              ),
+            ),
         ],
       ),
     );

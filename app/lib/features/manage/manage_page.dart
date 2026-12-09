@@ -21,6 +21,7 @@ import '../cloud/cloud_capabilities.dart';
 import '../cloud/widgets/metadata_scope_ui.dart';
 import '../settings/widgets/settings_frame.dart';
 import 'manage_overview.dart';
+import 'manage_phone.dart';
 import 'resource_section.dart';
 
 enum ManageSection {
@@ -183,6 +184,45 @@ class _ManagePageState extends ConsumerState<ManagePage> {
       ManageSection.ai,
     }.contains(_section);
     final phone = MediaQuery.sizeOf(context).width < 768;
+    // A phone: the strip of short section names over full-width lists, no section header.
+    if (isManagePhone(context)) {
+      return ManagePhoneFrame<ManageSection>(
+        tabs: [
+          for (final s in sections)
+            PhoneTab(s.id, switch (s.id) {
+              ManageSection.presets => l10n.mpTabPresets,
+              ManageSection.shares => l10n.mpTabLinks,
+              ManageSection.social => l10n.mpTabSocial,
+              _ => s.label,
+            }),
+        ],
+        selected: _section,
+        onSelect: _open,
+        child: KeyedSubtree(
+          key: ValueKey(_section),
+          child: switch (_section) {
+            ManageSection.users => ResourceSection(config: _users(context)),
+            ManageSection.groups => ResourceSection(config: _groups(context)),
+            ManageSection.permissions => const _PermissionsSection(),
+            ManageSection.metadata => _SubTabs(
+              labels: [l10n.pgMetaTabFields, l10n.pgMetaTabGroups],
+              // The segmented control names the list: its header has the filter and New.
+              children: [
+                ResourceSection(config: _fields(context), phoneTitle: false),
+                ResourceSection(config: _metaGroups(context), phoneTitle: false),
+              ],
+            ),
+            ManageSection.formats => ResourceSection(config: _formats(context)),
+            ManageSection.presets => ResourceSection(config: _presets(context)),
+            // The pages that scroll as a whole.
+            ManageSection.overview => _phoneScroll(ManageOverview(onOpen: _open)),
+            ManageSection.social => _phoneScroll(const SocialAccountsSection()),
+            ManageSection.shares => _phoneScroll(const SharedLinksManager()),
+            ManageSection.ai => _phoneScroll(const ConnectAi()),
+          },
+        ),
+      );
+    }
     final body = KeyedSubtree(
       key: ValueKey(_section),
       child: switch (_section) {
@@ -231,6 +271,9 @@ class _ManagePageState extends ConsumerState<ManagePage> {
     );
   }
 
+  static Widget _phoneScroll(Widget child) =>
+      SingleChildScrollView(padding: const EdgeInsets.all(Gap.md), child: child);
+
   // ---------------------------------------------------------------- users and groups
 
   ResourceConfig<ProjectUser> _users(BuildContext context) {
@@ -245,15 +288,29 @@ class _ManagePageState extends ConsumerState<ManagePage> {
       idOf: (u) => u.id,
       nameOf: (u) => u.displayName,
       searchText: (u) => '${u.username} ${u.name} ${u.lastName} ${u.email}',
-      note: Row(
+      // Wraps where the line is too long for the window (a phone).
+      note: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text('${l10n.pgUsersInviteNote} '),
           GestureDetector(
-            onTap: () => unawaited(context.push('/settings')),
+            // Settings → Members (a bare /settings opens Preferences).
+            onTap: () => unawaited(context.push('/settings/members')),
             child: Text(l10n.pgUsersInviteLink, style: TextStyle(color: c.accent)),
           ),
         ],
       ),
+      subtitle: (u) => u.email.isEmpty ? u.username : u.email,
+      badge: (context, u) => u.admin
+          ? ToneBadge(l10n.pgAdmin, tone: Tone.info)
+          : (u.active ? null : ToneBadge(l10n.pgDisabled, tone: Tone.neutral)),
+      facts: (u) => [
+        (l10n.pgColUserName, u.username),
+        (l10n.pgColName, u.displayName),
+        (l10n.pgColEmailShort, u.email),
+        (l10n.pgColAdministrator, u.admin ? l10n.pgRsYes : l10n.pgRsNo),
+        (l10n.pgColStatus, u.active ? l10n.pgActive : l10n.pgDisabled),
+      ],
       columns: [
         MamGridColumn(id: 'username', header: l10n.pgColUserName, width: 150, value: (u) => u.username),
         MamGridColumn(id: 'name', header: l10n.pgColName, width: 200, value: (u) => u.displayName),
@@ -293,6 +350,8 @@ class _ManagePageState extends ConsumerState<ManagePage> {
       load: _api.groups,
       idOf: (g) => g.id,
       nameOf: (g) => g.name,
+      subtitle: (g) => g.directory ? l10n.pgColDirectoryGroup : '',
+      badge: (context, g) => g.active ? null : ToneBadge(l10n.pgDisabled, tone: Tone.neutral),
       columns: [
         MamGridColumn(id: 'name', header: l10n.pgColGroup, width: 260, value: (g) => g.name),
         MamGridColumn(
@@ -353,6 +412,8 @@ class _ManagePageState extends ConsumerState<ManagePage> {
       load: _api.metadataFields,
       idOf: (f) => f.id,
       nameOf: (f) => f.name,
+      shortTitle: l10n.pgMetaTabFields,
+      subtitle: (f) => metaTypeLabel(context, f.type),
       columns: [
         MamGridColumn(id: 'name', header: l10n.pgColField, width: 240, value: (f) => f.name),
         MamGridColumn(id: 'type', header: l10n.pgFieldType, width: 140, value: (f) => metaTypeLabel(context, f.type)),
@@ -373,6 +434,9 @@ class _ManagePageState extends ConsumerState<ManagePage> {
       remove: (f) => _api.deleteMetadataField(f.id),
       detail: (f, _) => f.type == 6
           ? _ListItems(key: ValueKey(f.id), field: f)
+          // A phone's field page has nothing more to show.
+          : isManagePhone(context)
+          ? const SizedBox.shrink()
           : Padding(
               padding: const EdgeInsets.all(12),
               child: Text(
@@ -393,6 +457,8 @@ class _ManagePageState extends ConsumerState<ManagePage> {
       load: _api.metadataGroups,
       idOf: (g) => g.id,
       nameOf: (g) => g.name,
+      shortTitle: l10n.pgMetaTabGroups,
+      subtitle: (g) => scopeText(l10n, g.types),
       // The name without its "[Video, Audio]" tag, and the types apart.
       columns: [
         MamGridColumn(id: 'name', header: l10n.pgColGroup, width: 220, value: (g) => g.name),
@@ -427,6 +493,17 @@ class _ManagePageState extends ConsumerState<ManagePage> {
       load: _api.supportedFormats,
       idOf: (f) => f.id,
       nameOf: (f) => f.extension,
+      shortTitle: l10n.pgMgFormats,
+      monoName: true,
+      subtitle: (f) => [
+        f.type.replaceAll('_', ' '),
+        if (f.description.trim().isNotEmpty) f.description.trim(),
+      ].join(' · '),
+      facts: (f) => [
+        (l10n.pgColExtension, f.extension),
+        (l10n.pgColMediaType, f.type.replaceAll('_', ' ')),
+        (l10n.pgColDescription, f.description),
+      ],
       searchText: (f) => '${f.extension} ${f.type} ${f.description}',
       columns: [
         MamGridColumn(id: 'format', header: l10n.pgColExtension, width: 120, mono: true, value: (f) => f.extension),
@@ -464,6 +541,15 @@ class _ManagePageState extends ConsumerState<ManagePage> {
       load: _api.transcodePresets,
       idOf: (p) => p.id,
       nameOf: (p) => p.title,
+      shortTitle: l10n.mpTabPresets,
+      // "MP4 · H264 · 1920x1080 · 5M": what the preset makes, in one line.
+      subtitle: (p) => [
+        attr(p, 'container').toUpperCase(),
+        attr(p, 'preset').toUpperCase(),
+        attr(p, 'resolution'),
+        attr(p, 'bitrate'),
+      ].where((v) => v.isNotEmpty).join(' · '),
+      facts: (p) => [(l10n.pgColUpdated, formatDateTime(p.updated, seconds: false))],
       columns: [
         MamGridColumn(id: 'title', header: l10n.pgColPreset, width: 220, value: (p) => p.title),
         MamGridColumn(
@@ -528,16 +614,39 @@ class _SubTabsState extends State<_SubTabs> {
   var _i = 0;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      MamTabStrip(labels: widget.labels, selected: _i, onSelected: (i) => setState(() => _i = i), height: 36),
-      const SizedBox(height: 12),
-      Expanded(
-        child: KeyedSubtree(key: ValueKey(_i), child: widget.children[_i]),
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final list = Expanded(
+      child: KeyedSubtree(key: ValueKey(_i), child: widget.children[_i]),
+    );
+    if (isManagePhone(context)) {
+      // A phone: a compact segmented control over the full-width list.
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.fromLTRB(Gap.md, Gap.sm, Gap.md, Gap.sm),
+            color: context.mam.surface1,
+            child: MamSegmented<int>(
+              dense: true,
+              expand: true,
+              segments: [for (final (i, l) in widget.labels.indexed) MamSegment(value: i, label: l)],
+              selected: _i,
+              onChanged: (i) => setState(() => _i = i),
+            ),
+          ),
+          list,
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MamTabStrip(labels: widget.labels, selected: _i, onSelected: (i) => setState(() => _i = i), height: 36),
+        const SizedBox(height: 12),
+        list,
+      ],
+    );
+  }
 }
 
 void _fail(BuildContext context, String title, CloudException e) =>
@@ -585,7 +694,8 @@ class _GroupMembersState extends ConsumerState<_GroupMembers> {
     } on CloudException catch (e) {
       if (mounted) _fail(context, failure, e);
     }
-    await _load();
+    // The page may have closed meanwhile (Back on a phone).
+    if (mounted) await _load();
   }
 
   @override
@@ -607,6 +717,47 @@ class _GroupMembersState extends ConsumerState<_GroupMembers> {
     ];
     void remove(ProjectUser u) =>
         unawaited(_change(() => api.removeFromGroup(g.id, u.id), l10n.pgCouldNotRemoveMember));
+    void add(int id) => unawaited(_change(() => api.addToGroup(g.id, id), l10n.pgCouldNotAddMember));
+    if (isManagePhone(context)) {
+      // A phone: Add a member over the members, each with × to remove.
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PhoneSectionLabel(l10n.mpMembers, trailing: _users == null ? null : PhoneCount(members.length)),
+          PhoneGroup(
+            children: [
+              PhoneBand(
+                divider: _users == null || members.isNotEmpty,
+                child: PhoneSelect<int>(
+                  value: null,
+                  icon: LucideIcons.plus,
+                  placeholder: l10n.pgAddMember,
+                  enabled: others.isNotEmpty,
+                  options: [for (final u in others) MamOption(u.id, u.displayName)],
+                  onChanged: add,
+                ),
+              ),
+              if (_users == null)
+                PhoneNote(l10n.pgLoading)
+              else if (members.isEmpty)
+                PhoneNote(l10n.pgNoMembersYet)
+              else
+                for (final (i, u) in members.indexed)
+                  PhoneListRow(
+                    title: u.displayName,
+                    subtitle: u.username,
+                    divider: i < members.length - 1,
+                    trailing: PhoneIconButton(
+                      icon: LucideIcons.x,
+                      tooltip: l10n.pgRemoveWho(u.displayName),
+                      onPressed: () => remove(u),
+                    ),
+                  ),
+            ],
+          ),
+        ],
+      );
+    }
     return Padding(
       padding: const EdgeInsets.all(12),
       child: Column(
@@ -620,7 +771,7 @@ class _GroupMembersState extends ConsumerState<_GroupMembers> {
             semanticLabel: l10n.pgAddMember,
             enabled: others.isNotEmpty,
             options: [for (final u in others) MamOption(u.id, u.displayName)],
-            onChanged: (id) => unawaited(_change(() => api.addToGroup(g.id, id), l10n.pgCouldNotAddMember)),
+            onChanged: add,
           ),
           const SizedBox(height: 8),
           SizedBox(
@@ -739,6 +890,128 @@ class _PermissionsSectionState extends ConsumerState<_PermissionsSection> {
     await _load();
   }
 
+  /// What [g] allows, in a few words ("View, Add, Edit +2").
+  String _summary(PermissionGrant g) {
+    final l10n = context.l10n;
+    final on = [
+      for (final p in PermissionGrant.permissions)
+        if (g.allowed.contains(p)) _label(p),
+    ];
+    if (on.isEmpty) return l10n.mpPermNone;
+    if (on.length == PermissionGrant.permissions.length) return l10n.mpPermAll;
+    return on.length <= 3 ? on.join(', ') : '${on.take(3).join(', ')} +${on.length - 3}';
+  }
+
+  /// On a phone: [g]'s page, a switch per permission.
+  Future<void> _openPhone(PermissionGrant g, PermissionGrant Function(PermissionGrant, bool Function(String)) all) =>
+      pushPhonePage<void>(
+        context,
+        (_) => _PermissionPage(
+          grant: g,
+          who: _who(g),
+          label: _label,
+          all: all,
+          save: (next) async {
+            await _save(next);
+            return [...?_grants, ..._pending].where((x) => _key(x) == _key(next)).firstOrNull;
+          },
+        ),
+      );
+
+  /// The phone layout: a short title (the long explanation behind ⓘ), Grant access to the full
+  /// width, then who has access; a row opens its switches.
+  Widget _phone(
+    BuildContext context,
+    List<PermissionGrant> rows,
+    List<MamOption<String>> free,
+    PermissionGrant Function(PermissionGrant, bool Function(String)) all,
+    ValueChanged<String> grant,
+  ) {
+    final l10n = context.l10n;
+    final c = context.mam;
+    return ColoredBox(
+      color: c.surface0,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.fromLTRB(Gap.md, 6, Gap.sm, Gap.sm),
+            decoration: BoxDecoration(
+              color: c.surface1,
+              border: Border(bottom: BorderSide(color: c.line)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: 34,
+                  child: Row(
+                    children: [
+                      Text(
+                        l10n.pgMgPermissions,
+                        style: TextStyle(fontSize: MamType.base, fontWeight: FontWeight.w600, color: c.fg),
+                      ),
+                      if (_grants != null) ...[const SizedBox(width: 6), PhoneCount(rows.length)],
+                      const Spacer(),
+                      Tooltip(
+                        message: l10n.pgPermProjectDesc,
+                        triggerMode: TooltipTriggerMode.tap,
+                        showDuration: const Duration(seconds: 4),
+                        child: Semantics(
+                          button: true,
+                          label: l10n.mpPermAbout,
+                          child: SizedBox(
+                            width: kPhoneControl,
+                            height: kPhoneControl,
+                            child: Icon(LucideIcons.info, size: 16, color: c.fgFaint),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: PhoneSelect<String>(
+                    value: null,
+                    icon: LucideIcons.plus,
+                    placeholder: l10n.pgPermGrantTo,
+                    enabled: free.isNotEmpty,
+                    options: free,
+                    onChanged: grant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: _error != null
+                ? MamErrorState(message: _error!, what: l10n.pgPermWhat, onRetry: () => unawaited(_load()))
+                : _grants == null
+                ? const MamLoading()
+                : rows.isEmpty
+                ? MamEmpty(title: l10n.pgPermNone, body: l10n.pgPermNoneBody)
+                : ListView(
+                    padding: const EdgeInsets.only(bottom: Gap.xl),
+                    children: [
+                      for (final g in rows)
+                        PhoneListRow(
+                          title: _who(g),
+                          subtitle: _summary(g),
+                          badge: ToneBadge(
+                            g.isGroup ? l10n.pgPermGroup : l10n.pgPermUser,
+                            tone: g.isGroup ? Tone.info : Tone.neutral,
+                          ),
+                          onTap: () => unawaited(_openPhone(g, all)),
+                        ),
+                    ],
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
   String _label(String p) {
     final l10n = context.l10n;
     return switch (p) {
@@ -778,6 +1051,19 @@ class _PermissionsSectionState extends ConsumerState<_PermissionsSection> {
           if (on(p)) p,
       },
     );
+    void grant(String v) {
+      final id = int.parse(v.substring(1));
+      final g = PermissionGrant(
+        userId: v[0] == 'u' ? id : null,
+        groupId: v[0] == 'g' ? id : null,
+        allowed: const {'canRead'},
+      );
+      setState(() => _pending.add(g));
+      // A phone opens the new one to choose what it may do.
+      if (isManagePhone(context)) unawaited(_openPhone(g, all));
+    }
+
+    if (isManagePhone(context)) return _phone(context, rows, free, all, grant);
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
@@ -818,18 +1104,7 @@ class _PermissionsSectionState extends ConsumerState<_PermissionsSection> {
                   semanticLabel: l10n.pgPermGrantTo,
                   enabled: free.isNotEmpty,
                   options: free,
-                  onChanged: (v) {
-                    final id = int.parse(v.substring(1));
-                    setState(
-                      () => _pending.add(
-                        PermissionGrant(
-                          userId: v[0] == 'u' ? id : null,
-                          groupId: v[0] == 'g' ? id : null,
-                          allowed: const {'canRead'},
-                        ),
-                      ),
-                    );
-                  },
+                  onChanged: grant,
                 ),
               ],
             ),
@@ -908,6 +1183,113 @@ class _PermissionsSectionState extends ConsumerState<_PermissionsSection> {
   }
 }
 
+/// A user's or group's project permissions on a phone: a switch per permission, saved at
+/// once; the … menu sets them all (Everything, View only …).
+class _PermissionPage extends StatefulWidget {
+  const _PermissionPage({
+    required this.grant,
+    required this.who,
+    required this.label,
+    required this.all,
+    required this.save,
+  });
+
+  final PermissionGrant grant;
+  final String who;
+  final String Function(String permission) label;
+  final PermissionGrant Function(PermissionGrant g, bool Function(String p) on) all;
+
+  /// Saves; gives the grant as the server has it now.
+  final Future<PermissionGrant?> Function(PermissionGrant next) save;
+
+  @override
+  State<_PermissionPage> createState() => _PermissionPageState();
+}
+
+class _PermissionPageState extends State<_PermissionPage> {
+  late var _grant = widget.grant;
+  var _busy = false;
+
+  Future<void> _set(PermissionGrant next) async {
+    setState(() {
+      _grant = next;
+      _busy = true;
+    });
+    final saved = await widget.save(next);
+    if (!mounted) return;
+    setState(() {
+      if (saved != null) _grant = saved;
+      _busy = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final c = context.mam;
+    final g = _grant;
+    void set(bool Function(String p) on) => unawaited(_set(widget.all(g, on)));
+    return PhonePage(
+      title: widget.who,
+      menu: () => [
+        MamMenuItem(label: l10n.pgPermEverything, onSelect: () => set((_) => true)),
+        MamMenuItem(label: l10n.pgPermViewOnly, onSelect: () => set((p) => p == 'canRead')),
+        MamMenuItem(
+          label: l10n.pgPermViewDownload,
+          onSelect: () => set((p) => p == 'canRead' || p == 'canDownload' || p == 'canDownloadProxy'),
+        ),
+        const MamMenuSeparator(),
+        MamMenuItem(label: l10n.pgPermRevoke, danger: true, onSelect: () => set((_) => false)),
+      ],
+      body: ListView(
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + Gap.xl),
+        children: [
+          PhoneSectionLabel(
+            l10n.mpPermAccess,
+            trailing: ToneBadge(
+              g.isGroup ? l10n.pgPermGroup : l10n.pgPermUser,
+              tone: g.isGroup ? Tone.info : Tone.neutral,
+            ),
+          ),
+          PhoneGroup(
+            children: [
+              for (final (i, p) in PermissionGrant.permissions.indexed)
+                Container(
+                  height: 44,
+                  padding: const EdgeInsets.symmetric(horizontal: Gap.md),
+                  decoration: BoxDecoration(
+                    border: i < PermissionGrant.permissions.length - 1
+                        ? Border(bottom: BorderSide(color: c.line))
+                        : null,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          widget.label(p),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: MamType.base, color: c.fg),
+                        ),
+                      ),
+                      Semantics(
+                        label: '${widget.label(p)}: ${widget.who}',
+                        child: MamSwitch(
+                          value: g.allowed.contains(p),
+                          onChanged: _busy ? null : (v) => unawaited(_set(g.withPermission(p, v))),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 // ---------------------------------------------------------------- list choices
 
 class _ListItems extends ConsumerStatefulWidget {
@@ -949,14 +1331,14 @@ class _ListItemsState extends ConsumerState<_ListItems> {
     } on CloudException catch (e) {
       if (mounted) _fail(context, context.l10n.pgMetaCouldNotChange, e);
     }
-    await _load();
+    if (mounted) await _load();
   }
 
   Future<void> _add() async {
     final v = _value.text.trim();
     if (v.isEmpty) return;
     await _change(() => ref.read(cloudApiProvider).addListItem(widget.field.id, v));
-    _value.clear();
+    if (mounted) _value.clear();
   }
 
   @override
@@ -965,6 +1347,59 @@ class _ListItemsState extends ConsumerState<_ListItems> {
     final api = ref.read(cloudApiProvider);
     final f = widget.field;
     void remove(String item) => unawaited(_change(() => api.removeListItem(f.id, item)));
+    if (isManagePhone(context)) {
+      // A phone: a new choice and +, over the choices, each with × to remove.
+      final items = _items ?? const <String>[];
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PhoneSectionLabel(l10n.mpChoices, trailing: _items == null ? null : PhoneCount(items.length)),
+          PhoneGroup(
+            children: [
+              PhoneBand(
+                divider: _items == null || items.isNotEmpty,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: MamInput(
+                        controller: _value,
+                        height: kPhoneControl,
+                        fontSize: MamType.sm,
+                        placeholder: l10n.pgMetaNewChoice,
+                        semanticLabel: l10n.pgMetaNewChoice,
+                        onSubmitted: (_) => unawaited(_add()),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    PhoneIconButton(
+                      icon: LucideIcons.plus,
+                      tooltip: l10n.pgMetaAddChoice,
+                      primary: true,
+                      onPressed: () => unawaited(_add()),
+                    ),
+                  ],
+                ),
+              ),
+              if (_items == null)
+                PhoneNote(l10n.pgLoading)
+              else if (items.isEmpty)
+                PhoneNote(l10n.pgMetaNoChoices)
+              else
+                for (final (i, x) in items.indexed)
+                  PhoneListRow(
+                    title: x,
+                    divider: i < items.length - 1,
+                    trailing: PhoneIconButton(
+                      icon: LucideIcons.x,
+                      tooltip: l10n.pgMetaRemoveItem(x),
+                      onPressed: () => remove(x),
+                    ),
+                  ),
+            ],
+          ),
+        ],
+      );
+    }
     return Padding(
       padding: const EdgeInsets.all(12),
       child: Column(
@@ -1172,6 +1607,7 @@ class _GroupFieldsState extends ConsumerState<_GroupFields> {
         ),
       ),
     );
+    if (isManagePhone(context)) return _phone(context, members, available);
     final label = MamType.label(context);
     return Padding(
       padding: const EdgeInsets.all(12),
@@ -1269,6 +1705,96 @@ class _GroupFieldsState extends ConsumerState<_GroupFields> {
           ],
         ],
       ),
+    );
+  }
+
+  /// A phone: Used for, the group's fields (× removes), then the others to add (tick several,
+  /// or + adds one). The page scrolls as a whole.
+  Widget _phone(BuildContext context, List<MetadataFieldDef> members, List<MetadataFieldDef> available) {
+    final l10n = context.l10n;
+    final c = context.mam;
+    String type(MetadataFieldDef f) => _ManagePageState.metaTypeLabel(context, f.type);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: Gap.lg),
+        PhoneGroup(
+          padding: const EdgeInsets.all(Gap.md),
+          children: [_GroupScope(group: widget.group, changed: widget.changed)],
+        ),
+        PhoneSectionLabel(l10n.pgMetaTabFields, trailing: _fields == null ? null : PhoneCount(members.length)),
+        PhoneGroup(
+          children: [
+            if (_fields == null)
+              PhoneNote(l10n.pgLoading)
+            else if (members.isEmpty)
+              PhoneNote(l10n.pgMetaNoFieldsYet)
+            else
+              for (final (i, f) in members.indexed)
+                PhoneListRow(
+                  title: f.name,
+                  subtitle: type(f),
+                  divider: i < members.length - 1,
+                  trailing: PhoneIconButton(
+                    icon: LucideIcons.x,
+                    tooltip: l10n.pgMetaRemoveField(f.name),
+                    onPressed: () => unawaited(_run(false, [f.id])),
+                  ),
+                ),
+          ],
+        ),
+        PhoneSectionLabel(
+          l10n.pgMetaAddFields,
+          trailing: available.length > 1
+              ? GestureDetector(
+                  onTap: () => unawaited(_run(true, [for (final f in available) f.id])),
+                  child: Text(
+                    l10n.pgMetaAddAll(available.length),
+                    style: TextStyle(fontSize: MamType.xs, color: c.accent),
+                  ),
+                )
+              : null,
+        ),
+        PhoneGroup(
+          children: [
+            PhoneBand(
+              divider: available.isNotEmpty,
+              child: PhoneFilter(hint: l10n.pgMetaFindField, onChanged: (v) => setState(() => _q = v)),
+            ),
+            if (available.isEmpty)
+              PhoneNote(_q.isNotEmpty ? l10n.pgMetaNoMatch(_q) : l10n.pgMetaEveryField)
+            else
+              for (final (i, f) in available.indexed)
+                PhoneListRow(
+                  title: f.name,
+                  subtitle: type(f),
+                  divider: i < available.length - 1,
+                  leading: MamCheckbox(
+                    value: _picked.contains(f.id),
+                    onChanged: (v) => setState(() => v ? _picked.add(f.id) : _picked.remove(f.id)),
+                  ),
+                  onTap: () => setState(() => _picked.contains(f.id) ? _picked.remove(f.id) : _picked.add(f.id)),
+                  chevron: false,
+                  trailing: PhoneIconButton(
+                    icon: LucideIcons.plus,
+                    tooltip: l10n.pgMetaAddField(f.name),
+                    onPressed: () => unawaited(_run(true, [f.id])),
+                  ),
+                ),
+          ],
+        ),
+        if (_picked.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Gap.md, Gap.md, Gap.md, 0),
+            child: MamButton.primary(
+              label: l10n.pgMetaAddSelected(_picked.length),
+              icon: LucideIcons.plus,
+              size: MamButtonSize.sm,
+              expand: true,
+              onPressed: () => unawaited(_run(true, [..._picked])),
+            ),
+          ),
+      ],
     );
   }
 }

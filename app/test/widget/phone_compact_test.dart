@@ -192,8 +192,6 @@ void main() {
   testWidgets(
     'Manage → Users: Invite members opens Settings → Members',
     variant: ios,
-    // Needs `/settings/members` in manage_page.dart's users note (the Manage page's owner).
-    skip: true,
     (tester) async {
       await open(tester, '/manage?section=users');
       await wait(tester, () => find.text('Invite members').evaluate().isNotEmpty);
