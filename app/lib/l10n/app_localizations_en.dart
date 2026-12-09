@@ -6987,6 +6987,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchDurOwnRange => 'Or set your own range';
 
   @override
+  String get searchDurCustom => 'Custom';
+
+  @override
   String get searchExport => 'Export';
 
   @override

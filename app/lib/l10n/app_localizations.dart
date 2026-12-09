@@ -12307,6 +12307,12 @@ abstract class AppLocalizations {
   /// **'Or set your own range'**
   String get searchDurOwnRange;
 
+  /// No description provided for @searchDurCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get searchDurCustom;
+
   /// No description provided for @searchExport.
   ///
   /// In en, this message translates to:

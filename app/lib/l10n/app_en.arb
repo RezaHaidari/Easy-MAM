@@ -4197,6 +4197,7 @@
   },
   "searchDurMaxBeforeMin": "The maximum must be longer than the minimum",
   "searchDurOwnRange": "Or set your own range",
+  "searchDurCustom": "Custom",
   "searchExport": "Export",
   "searchFavoritesTab": "Favorites",
   "searchFileFormat": "File format",

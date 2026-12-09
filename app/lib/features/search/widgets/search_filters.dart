@@ -354,6 +354,8 @@ class FilterSectionView extends StatefulWidget {
     this.onDragUpdate,
     this.onDragEnd,
     this.dragging = false,
+    this.summary,
+    this.menuButton = true,
   });
 
   /// Which sections the user folded or opened (by id), kept while the app runs (the library
@@ -371,6 +373,12 @@ class FilterSectionView extends StatefulWidget {
   final ValueChanged<Offset>? onDragUpdate;
   final VoidCallback? onDragEnd;
   final bool dragging;
+
+  /// The current value, shown in the header while the section is folded (phones).
+  final String? summary;
+
+  /// The ⋯ in the header (without it a long press or right-click still opens the menu).
+  final bool menuButton;
 
   @override
   State<FilterSectionView> createState() => _FilterSectionViewState();
@@ -423,7 +431,18 @@ class _FilterSectionViewState extends State<FilterSectionView> {
                       style: TextStyle(fontSize: MamType.sm, fontWeight: FontWeight.w500, color: c.fg),
                     ),
                   ),
-                  if (s.active) ...[
+                  if (s.active && widget.summary != null && !widget.open) ...[
+                    const SizedBox(width: 8),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 170),
+                      child: Text(
+                        widget.summary!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: MamType.xs, fontWeight: FontWeight.w500, color: c.accent),
+                      ),
+                    ),
+                  ] else if (s.active) ...[
                     const SizedBox(width: 8),
                     Semantics(
                       label: context.l10n.searchActive,
@@ -438,7 +457,7 @@ class _FilterSectionViewState extends State<FilterSectionView> {
               ),
             ),
           ),
-          if (widget.menu != null)
+          if (widget.menu != null && widget.menuButton)
             Opacity(
               opacity: _hover || !desktop ? 1 : 0,
               child: Builder(
@@ -986,11 +1005,15 @@ class FilterTextField extends StatefulWidget {
     required this.value,
     required this.onChanged,
     this.placeholder,
+    this.inlineLabel = false,
   });
   final String label;
   final String? value;
   final ValueChanged<String?> onChanged;
   final String? placeholder;
+
+  /// The label as the placeholder instead of above the field (phones).
+  final bool inlineLabel;
 
   @override
   State<FilterTextField> createState() => _FilterTextFieldState();
@@ -1017,16 +1040,18 @@ class _FilterTextFieldState extends State<FilterTextField> {
   }
 
   @override
-  Widget build(BuildContext context) => FilterLabelled(
-    label: widget.label,
-    child: FilterInput(
+  Widget build(BuildContext context) {
+    final input = FilterInput(
       controller: _text,
-      placeholder: widget.placeholder,
+      placeholder: widget.inlineLabel
+          ? (widget.placeholder == null ? widget.label : '${widget.label} · ${widget.placeholder}')
+          : widget.placeholder,
       semanticLabel: widget.label,
       onSubmitted: (_) => _commit(),
       onBlur: _commit,
-    ),
-  );
+    );
+    return widget.inlineLabel ? input : FilterLabelled(label: widget.label, child: input);
+  }
 }
 
 /// A choice from a list in the web's select control (a menu of the options).

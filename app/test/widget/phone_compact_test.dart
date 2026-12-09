@@ -6,6 +6,7 @@ import 'package:easy_mam/data/cloud/cloud_client.dart';
 import 'package:easy_mam/domain/entities/app_settings.dart';
 import 'package:easy_mam/features/cloud/cloud_account.dart';
 import 'package:easy_mam/features/cloud/cloud_sign_in.dart';
+import 'package:easy_mam/features/cloud/search/filter_panel.dart';
 import 'package:easy_mam/features/people/people_page.dart';
 import 'package:easy_mam/features/settings/settings_page.dart';
 import 'package:easy_mam/features/settings/widgets/preference_cards.dart';
@@ -275,13 +276,15 @@ void main() {
     await frames(tester);
     expectNoError(tester);
 
-    // Browse's View options: short names, smaller switches, nothing about double-clicks or
-    // hovering.
+    // Browse's View options, in the View menu (the bar has Filters there): short names,
+    // smaller switches, nothing about double-clicks or hovering.
     GoRouter.of(tester.element(find.byType(Navigator).first)).go('/search');
     await frames(tester);
-    final viewOptions = find.byWidgetPredicate((w) => w is Tooltip && (w.message ?? '').startsWith('View options'));
-    await wait(tester, () => viewOptions.evaluate().isNotEmpty);
-    await tester.tap(viewOptions.first);
+    await wait(tester, () => find.byTooltip('View').evaluate().isNotEmpty);
+    await tester.tap(find.byTooltip('View').first);
+    await frames(tester);
+    sheet = find.byType(CupertinoActionSheet);
+    await tester.tap(find.descendant(of: sheet, matching: find.text('View options')));
     await frames(tester);
     expect(find.text('File facts'), findsOneWidget);
     expect(find.text('Double-click opens Quick look'), findsNothing);
@@ -306,6 +309,31 @@ void main() {
     expectWhole(tester, sheet, reason: 'action sheet');
     expectNoError(tester);
     await tester.tap(find.descendant(of: sheet, matching: find.text('Cancel')));
+    await frames(tester);
+
+    // Filters in the results bar: a sheet from the bottom, every section folded, a picked
+    // value shown on its folded header and counted on the button; Reset beside the results.
+    await tester.tap(find.widgetWithText(MamButton, 'Filters'));
+    await frames(tester);
+    final panel = find.byType(CloudFilterPanel);
+    expect(panel, findsOneWidget);
+    expect(find.descendant(of: panel, matching: find.text('Duration')), findsOneWidget);
+    expect(find.text('Under 30 s'), findsNothing);
+    expect(find.text('Asset name'), findsNothing); // labels sit inside the fields
+    await tester.tap(find.descendant(of: panel, matching: find.text('Duration')));
+    await frames(tester);
+    await tester.tap(find.text('2 – 10 min'));
+    await frames(tester);
+    await tester.tap(find.descendant(of: panel, matching: find.text('Duration')));
+    await frames(tester);
+    expect(find.descendant(of: panel, matching: find.text('2 – 10 min')), findsOneWidget);
+    expect(find.text('Under 30 s'), findsNothing);
+    expect(find.widgetWithText(MamButton, 'Filters · 1'), findsOneWidget);
+    await tester.tap(find.widgetWithText(MamButton, 'Reset'));
+    await frames(tester);
+    expect(find.descendant(of: panel, matching: find.text('2 – 10 min')), findsNothing);
+    expectNoError(tester);
+    Navigator.of(tester.element(panel)).pop();
     await frames(tester);
     await end(tester);
   });

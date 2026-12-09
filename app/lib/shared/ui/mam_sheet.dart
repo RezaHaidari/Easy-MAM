@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../app/l10n.dart';
@@ -52,10 +54,13 @@ class _Sheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.mam;
     final size = MediaQuery.sizeOf(context);
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final bottomInset = keyboard > 0 ? 0.0 : MediaQuery.paddingOf(context).bottom;
     final bottom = side == MamSheetSide.bottom;
     final panel = Material(
       color: c.surface1,
+      clipBehavior: bottom ? Clip.antiAlias : Clip.none,
+      borderRadius: bottom ? const BorderRadius.vertical(top: Radius.circular(14)) : null,
       child: Container(
         decoration: BoxDecoration(
           border: switch (side) {
@@ -65,7 +70,8 @@ class _Sheet extends StatelessWidget {
           },
           boxShadow: c.shadowPop,
         ),
-        padding: EdgeInsets.only(bottom: bottom ? bottomInset : 0),
+        // The footer's colour runs under the home indicator.
+        padding: EdgeInsets.only(bottom: bottom && footer.isEmpty ? bottomInset : 0),
         child: Column(
           mainAxisSize: bottom ? MainAxisSize.min : MainAxisSize.max,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -102,7 +108,7 @@ class _Sheet extends StatelessWidget {
             if (bottom) Flexible(child: builder(context)) else Expanded(child: builder(context)),
             if (footer.isNotEmpty)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + (bottom ? bottomInset : 0)),
                 decoration: BoxDecoration(
                   color: c.surface2,
                   border: Border(top: BorderSide(color: c.line)),
@@ -119,11 +125,18 @@ class _Sheet extends StatelessWidget {
       ),
     );
     return switch (side) {
-      MamSheetSide.bottom => Align(
-        alignment: Alignment.bottomCenter,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: size.height * 0.85, minWidth: size.width),
-          child: panel,
+      // The keyboard lifts a bottom sheet, so the field being typed in stays in view.
+      MamSheetSide.bottom => Padding(
+        padding: EdgeInsets.only(bottom: keyboard),
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: math.min(size.height * 0.85, size.height - keyboard - MediaQuery.paddingOf(context).top - 8),
+              minWidth: size.width,
+            ),
+            child: panel,
+          ),
         ),
       ),
       _ => Align(

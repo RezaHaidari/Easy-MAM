@@ -54,11 +54,37 @@ MamMenuItem libraryOptionsEntry(
   int? bin,
   String? folderName,
   OptionsScope scope = OptionsScope.library,
+  bool quick = false,
 }) => MamMenuItem(
   label: scope == OptionsScope.library ? context.l10n.libOptLibraryOptions : context.l10n.libOptViewOptions,
   icon: LucideIcons.settings2,
   shortcut: libraryOptionsShortcut,
-  onSelect: () => unawaited(showLibraryOptions(context, bin: bin, folderName: folderName, scope: scope)),
+  onSelect: () => unawaited(
+    quick
+        ? showQuickLibraryOptions(context, bin: bin, folderName: folderName, scope: scope)
+        : showLibraryOptions(context, bin: bin, folderName: folderName, scope: scope),
+  ),
+);
+
+/// The short list of options (a popover at [anchor], a sheet on phones), with "All options"
+/// opening the full dialog.
+Future<void> showQuickLibraryOptions(
+  BuildContext anchor, {
+  int? bin,
+  String? folderName,
+  OptionsScope scope = OptionsScope.library,
+}) => showMamPopover<void>(
+  anchor,
+  width: 340,
+  maxHeight: math.min(640, MediaQuery.sizeOf(anchor).height * 0.8),
+  builder: (popover) => _QuickOptions(
+    bin: bin,
+    scope: scope,
+    onAll: () {
+      Navigator.maybePop(popover);
+      unawaited(showLibraryOptions(anchor, bin: bin, folderName: folderName, scope: scope));
+    },
+  ),
 );
 
 /// The type of each of [typeGroups], for its icon and colour.
@@ -97,19 +123,7 @@ class LibraryOptionsButton extends ConsumerWidget {
                 icon: LucideIcons.slidersHorizontal,
                 tooltip: '${context.l10n.libOptViewOptions} (${platformShortcut(libraryOptionsShortcut)})',
                 onPressed: () => unawaited(
-                  showMamPopover<void>(
-                    anchor,
-                    width: 340,
-                    maxHeight: math.min(640, MediaQuery.sizeOf(context).height * 0.8),
-                    builder: (popover) => _QuickOptions(
-                      bin: bin,
-                      scope: scope,
-                      onAll: () {
-                        Navigator.maybePop(popover);
-                        unawaited(showLibraryOptions(context, bin: bin, folderName: folderName, scope: scope));
-                      },
-                    ),
-                  ),
+                  showQuickLibraryOptions(anchor, bin: bin, folderName: folderName, scope: scope),
                 ),
               ),
             ),

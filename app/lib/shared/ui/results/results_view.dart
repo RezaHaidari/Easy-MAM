@@ -139,7 +139,11 @@ class ResultsView<T> extends ConsumerStatefulWidget {
     this.onTopSection,
     this.openWith = AssetOpen.page,
     this.tools,
+    this.viewOptions,
   });
+
+  /// Phones: a row of the View menu for the page's own view options (in place of a button).
+  final MamMenuEntry? viewOptions;
 
   /// Double-click / Enter opens the asset page (default) or Quick look (Library options).
   final AssetOpen openWith;
@@ -744,6 +748,7 @@ class ResultsViewState<T> extends ConsumerState<ResultsView<T>> {
             checked: ws.groupByType,
             onSelect: _toggleGrouped,
           ),
+        ?widget.viewOptions,
         const MamMenuSeparator(),
         MamSubmenu(label: tr.phoneViewActions, icon: LucideIcons.listChecks, items: actions),
       ];

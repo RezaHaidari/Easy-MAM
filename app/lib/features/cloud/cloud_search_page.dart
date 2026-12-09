@@ -20,6 +20,7 @@ import '../../shared/ui/results/workspace.dart' show ResultsMode, ResultsSort;
 import 'cloud_favorites.dart';
 import 'cloud_results.dart';
 import 'cloud_search.dart';
+import 'search/chips.dart';
 import 'search/filter_panel.dart';
 import 'search/match_results.dart';
 import 'search/omnibox.dart';
@@ -95,6 +96,25 @@ class _CloudSearchPageState extends ConsumerState<CloudSearchPage> {
   }
 }
 
+/// Phones: Filters in the results bar, filled with the number of filters while any are on;
+/// it opens the filter sheet.
+class _PhoneFiltersButton extends ConsumerWidget {
+  const _PhoneFiltersButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final n = ref.watchSearchChips(l10n, ref.watch(cloudSearchProvider.select((s) => s.search))).length;
+    return MamButton(
+      label: n == 0 ? l10n.searchFilters : '${l10n.searchFilters} · $n',
+      icon: LucideIcons.slidersHorizontal,
+      size: MamButtonSize.sm,
+      variant: n == 0 ? MamButtonVariant.standard : MamButtonVariant.primary,
+      onPressed: () => ref.read(searchFilterSheetProvider.notifier).set(true),
+    );
+  }
+}
+
 /// The filter sheet is open (tablets and phones): the search box's Filters button opens it
 /// (the web's `filterSheet`).
 final searchFilterSheetProvider = NotifierProvider<SearchFilterSheet, bool>(SearchFilterSheet.new);
@@ -158,19 +178,40 @@ class _CloudTextSearchState extends ConsumerState<CloudTextSearch> {
     if (_sheetShown) return;
     _sheetShown = true;
     final l10n = context.l10n;
+    // Phones: a sheet from the bottom, folded sections, Reset beside the results button.
+    final phone = isNarrowPhone(context);
     await showMamSheet<void>(
       context,
       title: l10n.searchFilters,
+      side: phone ? MamSheetSide.bottom : MamSheetSide.start,
       builder: (sheet) => Consumer(
         builder: (context, ref, _) {
           final state = ref.watch(cloudSearchProvider);
           return CloudFilterPanel(
             search: state.search,
+            compact: phone,
             onChange: (f) => unawaited(ref.read(cloudSearchProvider.notifier).update(f)),
           );
         },
       ),
       footer: [
+        if (phone) ...[
+          Consumer(
+            builder: (context, ref, _) {
+              final search = ref.watch(cloudSearchProvider.select((s) => s.search));
+              return MamButton(
+                icon: LucideIcons.rotateCcw,
+                label: l10n.searchFiltersReset,
+                variant: MamButtonVariant.ghost,
+                size: MamButtonSize.sm,
+                onPressed: ref.watchSearchChips(l10n, search).isEmpty
+                    ? null
+                    : () => unawaited(ref.read(cloudSearchProvider.notifier).update((x) => x.clearFilters())),
+              );
+            },
+          ),
+          const Spacer(),
+        ],
         Consumer(
           builder: (context, ref, _) => MamButton.primary(
             label: l10n.searchShowResults(ref.watch(cloudSearchProvider.select((s) => s.total))),
@@ -281,7 +322,10 @@ class _CloudTextSearchState extends ConsumerState<CloudTextSearch> {
               )
             : null,
         openWith: ref.watch(libraryOptionsProvider.select((o) => o.assetOpen)),
-        tools: const LibraryOptionsButton(scope: OptionsScope.browse),
+        // Phones: Filters in the results bar, where it is seen; the view options in the View
+        // menu (one sliders icon, and it means filters).
+        tools: isNarrowPhone(context) ? const _PhoneFiltersButton() : const LibraryOptionsButton(scope: OptionsScope.browse),
+        viewOptions: isNarrowPhone(context) ? libraryOptionsEntry(context, scope: OptionsScope.browse, quick: true) : null,
         backgroundMenu: (view) => [
           ...view,
           const MamMenuSeparator(),

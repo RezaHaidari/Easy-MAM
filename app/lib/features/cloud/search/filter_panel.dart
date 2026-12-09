@@ -14,6 +14,7 @@ import '../../../shared/ui/ui.dart';
 import '../../search/widgets/search_filters.dart';
 import '../cloud_account.dart';
 import '../cloud_search.dart';
+import 'chips.dart';
 import 'filter_layout.dart';
 
 /// Which built-in filters make sense for each media tab (photos have no duration …).
@@ -78,9 +79,13 @@ typedef SearchChange = void Function(SearchState Function(SearchState s) change)
 /// back from Add filter; metadata groups of the schema are sections like any other. The API has
 /// no facet counts, so none are shown rather than guessed.
 class CloudFilterPanel extends ConsumerStatefulWidget {
-  const CloudFilterPanel({super.key, required this.search, required this.onChange, this.footer});
+  const CloudFilterPanel({super.key, required this.search, required this.onChange, this.footer, this.compact = false});
   final SearchState search;
   final SearchChange onChange;
+
+  /// The phone sheet: every section folded with its value in the header, choices as chips,
+  /// labels inside the fields, no header of its own (the sheet has the title and Reset).
+  final bool compact;
 
   /// Under the sections (the sheet's "Show results" on phones).
   final Widget? footer;
@@ -99,6 +104,12 @@ class _Drag {
 class _CloudFilterPanelState extends ConsumerState<CloudFilterPanel> {
   var _editing = false;
   _Drag? _drag;
+
+  /// Sections opened in the phone sheet (folded when it opens).
+  final _phoneOpen = <String, bool>{};
+
+  /// The phone's Duration: "Custom" picked, before a range is applied.
+  var _customDur = false;
   final _keys = <String, GlobalKey>{};
   OverlayEntry? _ghost;
 
@@ -250,6 +261,8 @@ class _CloudFilterPanelState extends ConsumerState<CloudFilterPanel> {
     final hiddenIds = ids.where((id) => !shown.contains(id)).toList();
     final list = _editing ? ids : shown;
     final drag = _drag;
+    final compact = widget.compact;
+    final summaries = compact ? _summaries(context, defs) : const <String, String>{};
     Widget line() => Container(height: 2, color: c.accent);
 
     final rows = <Widget>[
@@ -273,13 +286,18 @@ class _CloudFilterPanelState extends ConsumerState<CloudFilterPanel> {
               else
                 FilterSectionView(
                   section: byId[id]!,
-                  open: byId[id]!.active || (layout.open[id] ?? !byId[id]!.collapsed),
-                  onToggle: (open) => _layout.setOpen(id, open),
+                  open: compact
+                      ? _phoneOpen[id] ?? false
+                      : byId[id]!.active || (layout.open[id] ?? !byId[id]!.collapsed),
+                  onToggle: (open) => compact ? setState(() => _phoneOpen[id] = open) : _layout.setOpen(id, open),
                   menu: () => _menu(list, id),
+                  summary: summaries[id],
+                  menuButton: !compact,
                   dragging: drag?.id == id,
-                  onDragStart: (at) => _startDrag(list, id, byId[id]!.title, at),
-                  onDragUpdate: (at) => _updateDrag(list, at),
-                  onDragEnd: () => _endDrag(list),
+                  // A touch on a header scrolls the sheet; Customize filters reorders.
+                  onDragStart: compact ? null : (at) => _startDrag(list, id, byId[id]!.title, at),
+                  onDragUpdate: compact ? null : (at) => _updateDrag(list, at),
+                  onDragEnd: compact ? null : () => _endDrag(list),
                 ),
               if (drag != null && drag.over == i) Positioned(left: 0, right: 0, top: -1, child: line()),
             ],
@@ -316,40 +334,42 @@ class _CloudFilterPanelState extends ConsumerState<CloudFilterPanel> {
     return DefaultTextStyle.merge(
       style: TextStyle(fontSize: MamType.sm, color: c.fg),
       child: Column(
+        mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          FilterPanelHeader(
-            title: _editing ? l10n.searchCustomizeFilters : l10n.searchFilters,
-            children: _editing
-                ? [
-                    MamButton(
-                      label: l10n.searchResetLayout,
-                      variant: MamButtonVariant.ghost,
-                      size: MamButtonSize.sm,
-                      onPressed: _layout.reset,
-                    ),
-                    MamButton.primary(
-                      label: l10n.done,
-                      size: MamButtonSize.sm,
-                      onPressed: () => setState(() => _editing = false),
-                    ),
-                  ]
-                : [
-                    MamButton.icon(
-                      icon: LucideIcons.slidersHorizontal,
-                      tooltip: l10n.searchReorderFiltersTip,
-                      variant: MamButtonVariant.ghost,
-                      onPressed: () => setState(() => _editing = true),
-                    ),
-                    MamButton(
-                      icon: LucideIcons.rotateCcw,
-                      label: l10n.searchFiltersReset,
-                      variant: MamButtonVariant.ghost,
-                      size: MamButtonSize.sm,
-                      onPressed: () => _set((s) => s.clearFilters()),
-                    ),
-                  ],
-          ),
+          if (!compact || _editing)
+            FilterPanelHeader(
+              title: _editing ? l10n.searchCustomizeFilters : l10n.searchFilters,
+              children: _editing
+                  ? [
+                      MamButton(
+                        label: l10n.searchResetLayout,
+                        variant: MamButtonVariant.ghost,
+                        size: MamButtonSize.sm,
+                        onPressed: _layout.reset,
+                      ),
+                      MamButton.primary(
+                        label: l10n.done,
+                        size: MamButtonSize.sm,
+                        onPressed: () => setState(() => _editing = false),
+                      ),
+                    ]
+                  : [
+                      MamButton.icon(
+                        icon: LucideIcons.slidersHorizontal,
+                        tooltip: l10n.searchReorderFiltersTip,
+                        variant: MamButtonVariant.ghost,
+                        onPressed: () => setState(() => _editing = true),
+                      ),
+                      MamButton(
+                        icon: LucideIcons.rotateCcw,
+                        label: l10n.searchFiltersReset,
+                        variant: MamButtonVariant.ghost,
+                        size: MamButtonSize.sm,
+                        onPressed: () => _set((s) => s.clearFilters()),
+                      ),
+                    ],
+            ),
           if (_editing)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -362,7 +382,8 @@ class _CloudFilterPanelState extends ConsumerState<CloudFilterPanel> {
                 style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
               ),
             ),
-          Expanded(
+          Flexible(
+            fit: compact ? FlexFit.loose : FlexFit.tight,
             child: Semantics(
               label: l10n.searchFilters,
               child: SingleChildScrollView(
@@ -374,6 +395,48 @@ class _CloudFilterPanelState extends ConsumerState<CloudFilterPanel> {
         ],
       ),
     );
+  }
+
+  /// What each active section filters by, for its folded header: "2 – 10 min", "HD, mxf".
+  Map<String, String> _summaries(BuildContext context, List<FilterSection> defs) {
+    final l10n = context.l10n;
+    final schema = ref.watch(searchSchemaProvider).value;
+    final chips = ref.watchSearchChips(l10n, widget.search);
+    String? metaGroup(String field) {
+      for (final page in schema?.pages ?? const <MetadataPage>[]) {
+        if (page.fields.any((f) => '${f.relationId}' == field)) {
+          return 'meta:${page.title.isEmpty ? l10n.searchMetadata : page.title}';
+        }
+      }
+      return null;
+    }
+
+    final out = <String, List<String>>{};
+    for (final chip in chips) {
+      final id = chip.id;
+      final section = switch (id) {
+        'dur' => 'duration',
+        'size' => 'size',
+        'res' => 'resolution',
+        'minw' => 'minw',
+        'fps' => 'fps',
+        'aspect' => 'aspect',
+        'ach' => 'audio',
+        'created' => 'created',
+        'updated' => 'updated',
+        'by' => 'people',
+        'name' || 'desc' || 'format' => 'text',
+        'tag' || 'marker' => 'tags',
+        'rating' => 'rating',
+        'label' => 'label',
+        _ when id.startsWith('face:') => 'faces',
+        _ when id.startsWith('has:') => 'state',
+        _ when id.startsWith('m.') => metaGroup(id.substring(2)),
+        _ => null,
+      };
+      if (section != null) out.putIfAbsent(section, () => []).add(chip.value);
+    }
+    return {for (final MapEntry(:key, :value) in out.entries) key: value.join(', ')};
   }
 
   /// Every filter section that can appear, with its current state and controls.
@@ -409,6 +472,9 @@ class _CloudFilterPanelState extends ConsumerState<CloudFilterPanel> {
       for (final l in ColorLabel.values)
         if (labelsUsed.contains(l.name) || l == s.label) l,
     ];
+    final compact = widget.compact;
+    final bucket = durationBuckets.any((b) => b.id == s.dur);
+    final customDur = !bucket && (s.dur != null || _customDur);
     void setMeta(String id, String? value) => _set((x) {
       final meta = {...x.meta}..remove(id);
       if (value != null && value.isNotEmpty) meta[id] = value;
@@ -486,23 +552,34 @@ class _CloudFilterPanelState extends ConsumerState<CloudFilterPanel> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            FilterOptions<String>(
-              value: s.dur,
-              options: [for (final b in durationBuckets) (b.id, b.label(l10n))],
-              onChanged: (v) => _set((x) => x.copyWith(dur: v)),
-            ),
-            FilterDurationRange(
-              key: ValueKey(s.dur ?? ''),
-              min: durationBuckets.any((b) => b.id == s.dur) ? null : durationRange(s.dur)?.min,
-              max: durationBuckets.any((b) => b.id == s.dur) ? null : durationRange(s.dur)?.max,
-              onChanged: (min, max) => _set(
-                (x) => x.copyWith(
-                  dur: min == null && max == null
-                      ? null
-                      : '${min == null ? '' : min.round()}-${max == null ? '' : max.round()}',
+            if (compact)
+              FilterChoices(
+                value: customDur ? 'custom' : s.dur,
+                options: [for (final b in durationBuckets) (b.id, b.label(l10n)), ('custom', l10n.searchDurCustom)],
+                onChanged: (v) {
+                  setState(() => _customDur = v == 'custom');
+                  if (v == 'custom' ? bucket : v != s.dur) _set((x) => x.copyWith(dur: v == 'custom' ? null : v));
+                },
+              )
+            else
+              FilterOptions<String>(
+                value: s.dur,
+                options: [for (final b in durationBuckets) (b.id, b.label(l10n))],
+                onChanged: (v) => _set((x) => x.copyWith(dur: v)),
+              ),
+            if (!compact || customDur)
+              FilterDurationRange(
+                key: ValueKey(s.dur ?? ''),
+                min: durationBuckets.any((b) => b.id == s.dur) ? null : durationRange(s.dur)?.min,
+                max: durationBuckets.any((b) => b.id == s.dur) ? null : durationRange(s.dur)?.max,
+                onChanged: (min, max) => _set(
+                  (x) => x.copyWith(
+                    dur: min == null && max == null
+                        ? null
+                        : '${min == null ? '' : min.round()}-${max == null ? '' : max.round()}',
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),
@@ -510,11 +587,17 @@ class _CloudFilterPanelState extends ConsumerState<CloudFilterPanel> {
         'size',
         l10n.libFileSize,
         s.size != null,
-        FilterOptions<String>(
-          value: s.size,
-          options: [for (final b in sizeBuckets) (b.value, b.label(l10n))],
-          onChanged: (v) => _set((x) => x.copyWith(size: v)),
-        ),
+        compact
+            ? FilterChoices(
+                value: s.size,
+                options: [for (final b in sizeBuckets) (b.value, b.label(l10n))],
+                onChanged: (v) => _set((x) => x.copyWith(size: v)),
+              )
+            : FilterOptions<String>(
+                value: s.size,
+                options: [for (final b in sizeBuckets) (b.value, b.label(l10n))],
+                onChanged: (v) => _set((x) => x.copyWith(size: v)),
+              ),
         collapsed: true,
       ),
       FilterSection(
@@ -557,12 +640,14 @@ class _CloudFilterPanelState extends ConsumerState<CloudFilterPanel> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             FilterTextField(
+              inlineLabel: compact,
               label: l10n.filterTag,
               value: s.tag,
               onChanged: (v) => _set((x) => x.copyWith(tag: v)),
             ),
             const SizedBox(height: 8),
             FilterTextField(
+              inlineLabel: compact,
               label: l10n.searchMarkerOrTrimName,
               value: s.marker,
               onChanged: (v) => _set((x) => x.copyWith(marker: v)),
@@ -628,18 +713,21 @@ class _CloudFilterPanelState extends ConsumerState<CloudFilterPanel> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             FilterTextField(
+              inlineLabel: compact,
               label: l10n.searchAssetName,
               value: s.name,
               onChanged: (v) => _set((x) => x.copyWith(name: v)),
             ),
             const SizedBox(height: 8),
             FilterTextField(
+              inlineLabel: compact,
               label: l10n.filterDescription,
               value: s.desc,
               onChanged: (v) => _set((x) => x.copyWith(desc: v)),
             ),
             const SizedBox(height: 8),
             FilterTextField(
+              inlineLabel: compact,
               label: l10n.searchFileFormat,
               value: s.format,
               placeholder: 'mxf, mov, jpg',
