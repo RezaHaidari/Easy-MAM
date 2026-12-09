@@ -9,6 +9,11 @@ import '../../shared/layout/compact_panel.dart';
 import '../../shared/ui/ui.dart';
 import '../../shared/widgets/menu_entries.dart';
 
+/// Phones (a window under 600 pt wide, not the tray panel): the asset page's compact layout, with
+/// one header row, a larger picture, smaller tabs and tab tools as one row of icons.
+bool assetPhone(BuildContext context) =>
+    MediaQuery.sizeOf(context).width < 600 && !CompactPanelHost.active(context);
+
 /// A side tab of the asset page.
 class AssetSideTab {
   const AssetSideTab({
@@ -47,11 +52,12 @@ class AssetSideTabs extends StatefulWidget {
     required int active,
     required double width,
     double padding = 12,
+    double moreButton = moreWidth,
   }) {
     final count = natural.length;
     List<int> pick(int n) =>
         active >= n ? [for (var i = 0; i < n - 1; i++) i, active] : [for (var i = 0; i < n; i++) i];
-    double room(int n) => width - padding - (n < count ? moreWidth : 0);
+    double room(int n) => width - padding - (n < count ? moreButton : 0);
     double sum(List<int> l) => l.fold(0, (s, i) => s + natural[i]);
     var n = count;
     while (n > 1 && sum(pick(n)) > room(n)) {
@@ -94,14 +100,21 @@ class _AssetSideTabsState extends State<AssetSideTabs> {
   final _opened = <String>{};
 
   TextStyle _style(BuildContext context, {required bool on}) => TextStyle(
-    fontSize: CompactPanelHost.active(context) ? 11 : MamType.sm,
+    fontSize: CompactPanelHost.active(context)
+        ? 11
+        : assetPhone(context)
+        ? 13
+        : MamType.sm,
     fontWeight: on ? FontWeight.w600 : FontWeight.w500,
     height: 1.2,
   );
 
   /// A tab's natural width: its label (and count) at the active weight, its padding, and the gap.
+  /// On phones it is measured in the font the tab is drawn in, so a tab that fits is never cut.
   double _natural(BuildContext context, AssetSideTab tab) {
-    final style = _style(context, on: true);
+    final phone = assetPhone(context);
+    final own = _style(context, on: true);
+    final style = phone ? DefaultTextStyle.of(context).style.merge(own) : own;
     final painter = TextPainter(
       text: TextSpan(text: tab.count != null && tab.count! > 0 ? '${tab.label} ${tab.count}' : tab.label, style: style),
       textDirection: Directionality.of(context),
@@ -110,7 +123,7 @@ class _AssetSideTabsState extends State<AssetSideTabs> {
     )..layout();
     final w = painter.width;
     painter.dispose();
-    return (w + (CompactPanelHost.active(context) ? 12 : 20)).ceilToDouble() + 3;
+    return (w + (CompactPanelHost.active(context) || phone ? 12 : 20)).ceilToDouble() + 3;
   }
 
   @override
@@ -134,10 +147,15 @@ class _AssetSideTabsState extends State<AssetSideTabs> {
           child: LayoutBuilder(
             builder: (context, box) {
               final natural = [for (final t in tabs) _natural(context, t)];
+              // Phones size More to its name (it has no chevron there) so it is never cut.
+              final moreWidth = assetPhone(context)
+                  ? _natural(context, AssetSideTab(value: '', label: context.l10n.tabMore, content: const SizedBox()))
+                  : AssetSideTabs.moreWidth;
               final fit = AssetSideTabs.fit(
                 natural: natural,
                 active: active,
                 width: box.maxWidth + 12 - (showToggle ? 28 : 0),
+                moreButton: moreWidth,
               );
               return Row(
                 children: [
@@ -154,7 +172,7 @@ class _AssetSideTabsState extends State<AssetSideTabs> {
                     ),
                   if (fit.more.isNotEmpty)
                     SizedBox(
-                      width: AssetSideTabs.moreWidth - 4,
+                      width: moreWidth - 4,
                       child: Builder(
                         builder: (anchor) => _Pill(
                           label: context.l10n.tabMore,
@@ -253,8 +271,13 @@ class _PillState extends State<_Pill> {
     final c = context.mam;
     final on = widget.on;
     final color = on || _hover ? c.fg : c.fgMuted;
+    final phone = assetPhone(context);
     final style = TextStyle(
-      fontSize: CompactPanelHost.active(context) ? 11 : MamType.sm,
+      fontSize: CompactPanelHost.active(context)
+          ? 11
+          : phone
+          ? 13
+          : MamType.sm,
       fontWeight: on ? FontWeight.w600 : FontWeight.w500,
       color: color,
       height: 1.2,
@@ -276,7 +299,7 @@ class _PillState extends State<_Pill> {
             padding: EdgeInsets.symmetric(
               horizontal: widget.trailing != null
                   ? 4
-                  : CompactPanelHost.active(context)
+                  : CompactPanelHost.active(context) || phone
                   ? 6
                   : 10,
             ),

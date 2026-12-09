@@ -6726,6 +6726,15 @@
   "assetPeopleErrQueue": "Analysis is not available right now. Try again later.",
   "assetPeopleErrDisabled": "Face recognition is off for this project.",
   "assetPeopleOnScreen": "People on screen",
+  "assetPhoneOpenFolder": "Open folder “{name}”",
+  "@assetPhoneOpenFolder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assetPhoneHideFind": "Hide find",
   "playerOverlays": "Overlays",
   "playerShowOnPicture": "Show on the picture",
   "playerMarkOutSaveKey": "Mark out (O): name and save the trim",

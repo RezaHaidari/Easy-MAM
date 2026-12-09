@@ -199,13 +199,16 @@ class _AssetGridState<T> extends State<AssetGrid<T>> {
               ),
             ),
           ),
-          const SizedBox(width: 6),
-          Text(
-            _filter.text.trim().isEmpty
-                ? l10n.gridRows('${rows.length}')
-                : l10n.gridRowsOf('${rows.length}', '${widget.rows.length}'),
-            style: MamType.mono(size: 11, color: c.fgFaint),
-          ),
+          // Phones leave out the row count: the rows are right there.
+          if (!assetPhone(context)) ...[
+            const SizedBox(width: 6),
+            Text(
+              _filter.text.trim().isEmpty
+                  ? l10n.gridRows('${rows.length}')
+                  : l10n.gridRowsOf('${rows.length}', '${widget.rows.length}'),
+              style: MamType.mono(size: 11, color: c.fgFaint),
+            ),
+          ],
           const Spacer(),
           if (widget.exportName != null)
             _ToolbarText(

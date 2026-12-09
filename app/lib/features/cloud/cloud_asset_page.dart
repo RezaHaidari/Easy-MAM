@@ -38,6 +38,7 @@ import 'cloud_asset_vision.dart';
 import 'cloud_capabilities.dart';
 import 'cloud_clipboard.dart' show refreshCloudFrom;
 import 'cloud_downloads.dart';
+import 'metadata_copy.dart' show copiedMetadataProvider, copyMetadataOf;
 import 'search/media_search.dart' show MediaEngine, mediaEngineProvider, mediaSearchProvider;
 import 'widgets/asset_panels.dart';
 import 'widgets/cloud_collection_panels.dart';
@@ -46,6 +47,7 @@ import 'widgets/cloud_share.dart';
 import 'widgets/cloud_widgets.dart';
 import 'widgets/mark_batch_trims.dart';
 import 'widgets/mark_owner.dart';
+import 'widgets/paste_metadata_dialog.dart' show showPasteMetadata;
 
 enum _Download { original, preview, library }
 
@@ -59,7 +61,8 @@ typedef _Focus = ({String kind, int id, int n});
 /// (back, type, name with its media ID and folder, rating, state, resolution and facts, Edit,
 /// Share, Download, ⋯), then the media (player and timeline for what plays, the photo viewer,
 /// the document viewer) beside resizable side tabs (Markers, Info, Metadata, Transcript, People,
-/// OCR, Collection & CC, Versions, each where it applies); on phones the media on top.
+/// OCR, Collection & CC, Versions, each where it applies); on phones the media on top. Phones
+/// under 600 pt keep one header row (back, name, ⋯), a 16:9 picture and the tabs under it.
 class CloudAssetPage extends ConsumerStatefulWidget {
   const CloudAssetPage({super.key, required this.assetId, this.initial, this.startAt});
 
@@ -601,6 +604,44 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
     ];
   }
 
+  /// The phone header's one "⋯" menu: share, edit, copy and paste metadata and the folder, then
+  /// what the larger header's ⋯ has.
+  List<MenuEntry> _phoneMenu() {
+    final l10n = context.l10n;
+    final asset = _asset!;
+    final folder = _folder;
+    final copied = ref.read(copiedMetadataProvider);
+    return [
+      if (asset.ready) ..._shareMenu(),
+      if (isEditableAsset(asset))
+        MenuItem(
+          label: l10n.assetEdit,
+          icon: LucideIcons.crop,
+          onSelect: () => unawaited(openImageEditor(context, asset)),
+        ),
+      MenuItem(
+        label: l10n.libCopyMetadata,
+        icon: LucideIcons.clipboardCopy,
+        onSelect: () => unawaited(copyMetadataOf(ScaffoldMessenger.of(context), ref, asset)),
+      ),
+      if (_canEdit)
+        MenuItem(
+          label: l10n.libPasteMetadata,
+          icon: LucideIcons.clipboardPaste,
+          enabled: copied != null,
+          onSelect: () => unawaited(showPasteMetadata(context, ref, targets: [asset])),
+        ),
+      if (folder != null && (asset.binId ?? 0) > 0)
+        MenuItem(
+          label: l10n.assetPhoneOpenFolder(folder),
+          icon: LucideIcons.folder,
+          onSelect: () => context.go('/library?bin=${asset.binId}'),
+        ),
+      const MenuSeparator(),
+      ..._moreMenu(),
+    ];
+  }
+
   /// Right-click on empty timeline: logging at that exact time.
   List<MenuEntry> _timelineMenu(double s) {
     final l10n = context.l10n;
@@ -784,6 +825,7 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
       );
     }
     final panel = CompactPanelHost.active(context);
+    final phone = assetPhone(context);
     final playable = _playable;
     final canEdit = _canEdit;
     final marksState = ref.watch(cloudAssetDetailsProvider(asset.id).select((d) => d.marks));
@@ -816,6 +858,8 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
 
     final header = _AssetHeader(
       asset: asset,
+      phone: phone,
+      phoneMenu: _phoneMenu,
       folder: _folder,
       canDownload: _canDownload,
       onBack: _back,
@@ -865,6 +909,8 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
               overlay: _logging.overlay(context, _fps),
               captions: captions,
               keys: PlayerKeys.window,
+              // Phones give the picture the width: no meter column beside it.
+              meter: !phone,
               audio: asset.kind == CloudMediaKind.audio,
               poster: poster,
               fileName: asset.name,
@@ -931,7 +977,7 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
     }
     final timeline = playable && clock != null
         ? AssetTimeline(
-            compact: panel,
+            compact: panel || phone,
             duration: _mediaDuration > 0 ? _mediaDuration : 1,
             fps: _fps,
             time: clock.position,
@@ -1011,6 +1057,26 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
           asset: asset,
           canEdit: canEdit,
           onSaved: () => unawaited(_load()),
+          // Phones: the rating and the folder, which their one-row header leaves out.
+          top: phone
+              ? Row(
+                  children: [
+                    AssetRating(assetId: asset.id, name: asset.name),
+                    if (_folder != null) ...[
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: _FolderLink(
+                            name: _folder!,
+                            onTap: () => context.go('/library?bin=${asset.binId}'),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                )
+              : null,
           extra: local
               ? Row(
                   children: [
@@ -1157,6 +1223,30 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
                       ],
                     );
                   }
+                  if (phone) {
+                    // Phones: the picture at 16:9 of the width with its one-row transport, the
+                    // timeline folded to its header, and the tabs in the rest (scrolling past it
+                    // when the timeline is open or the keyboard is up).
+                    final mediaHeight = playable
+                        ? box.maxWidth * 9 / 16 + _playerChrome
+                        : box.maxWidth * 3 / 4;
+                    return SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SizedBox(height: mediaHeight, child: ColoredBox(color: c.stage, child: stage)),
+                          if (timeline != null) ColoredBox(color: c.stage, child: timeline),
+                          SizedBox(
+                            height: (box.maxHeight - mediaHeight - (timeline != null ? 24 : 0)).clamp(
+                              360.0,
+                              double.infinity,
+                            ),
+                            child: side,
+                          ),
+                        ],
+                      ),
+                    );
+                  }
                   if (box.maxWidth < 768) {
                     // Phones: the media (picture and timeline) at 16:9, then the side tabs (420 px at
                     // least). As on the web, the box grows past 16:9 so the picture keeps 144 px
@@ -1182,6 +1272,9 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
     );
   }
 }
+
+/// The player's scrubber (20) and its compact one-row control bar (34) under the picture.
+const _playerChrome = 54.0;
 
 /// The web's resizable panels for the asset page: the media at least 45 %, the side 32 % by
 /// default, at least 320 px and at most 50 %, with a 4 px separator that turns the accent.
@@ -1289,6 +1382,8 @@ String assetFacts(CloudAsset a) {
 class _AssetHeader extends ConsumerWidget {
   const _AssetHeader({
     required this.asset,
+    required this.phone,
+    required this.phoneMenu,
     required this.folder,
     required this.canDownload,
     required this.onBack,
@@ -1299,6 +1394,10 @@ class _AssetHeader extends ConsumerWidget {
     required this.downloading,
   });
   final CloudAsset asset;
+
+  /// One row on phones: back, the name and one ⋯ menu ([phoneMenu]).
+  final bool phone;
+  final List<MenuEntry> Function() phoneMenu;
   final String? folder;
   final bool canDownload;
   final VoidCallback onBack;
@@ -1308,10 +1407,47 @@ class _AssetHeader extends ConsumerWidget {
   final List<MenuEntry> Function() moreMenu;
   final bool downloading;
 
+  /// Back, the name on one line, and ⋯ (share, edit, downloads, metadata, the folder and the rest).
+  Widget _phoneRow(BuildContext context) {
+    final c = context.mam;
+    final l10n = context.l10n;
+    return Container(
+      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      decoration: BoxDecoration(
+        color: c.surface0,
+        border: Border(bottom: BorderSide(color: c.line)),
+      ),
+      child: Row(
+        children: [
+          _GhostIcon(icon: LucideIcons.arrowLeft, tooltip: l10n.assetBackEsc, onTap: onBack),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Text(
+              asset.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: MamType.md, fontWeight: FontWeight.w600, color: c.fg),
+            ),
+          ),
+          const SizedBox(width: 4),
+          Builder(
+            builder: (anchor) => _GhostIcon(
+              icon: LucideIcons.moreHorizontal,
+              tooltip: l10n.assetMore,
+              onTap: () => unawaited(showMenuEntriesAt(anchor, phoneMenu())),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.mam;
     final l10n = context.l10n;
+    if (phone) return _phoneRow(context);
     final width = MediaQuery.sizeOf(context).width;
     final md = width >= 768, lg = width >= 1024, sm = width >= 640;
     final (icon, tone) = switch (asset.kind) {

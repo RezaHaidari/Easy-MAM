@@ -126,7 +126,8 @@ void main() {
           await wait(() => c.read(cloudAccountProvider).signedIn);
           GoRouter.of(tester.element(find.byType(Navigator).first)).go('/asset?id=101');
           await wait(() => find.text('Interview: mayor').evaluate().isNotEmpty);
-          expect(find.byType(AudioMeter), findsOneWidget);
+          // Phones give the picture the width: no meter column.
+          expect(find.byType(AudioMeter), device.name == 'iphone' ? findsNothing : findsOneWidget);
           final interview = find.text('Interview: mayor').first;
           await tester.ensureVisible(interview);
           await tester.tap(interview);

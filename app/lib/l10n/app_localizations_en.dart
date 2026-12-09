@@ -11600,6 +11600,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assetPeopleOnScreen => 'People on screen';
 
   @override
+  String assetPhoneOpenFolder(String name) {
+    return 'Open folder “$name”';
+  }
+
+  @override
+  String get assetPhoneHideFind => 'Hide find';
+
+  @override
   String get playerOverlays => 'Overlays';
 
   @override

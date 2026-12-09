@@ -112,6 +112,9 @@ class _AssetTranscriptPanelState extends ConsumerState<AssetTranscriptPanel> {
   int? _editing;
   _Selection? _sel;
 
+  /// Phones: the find field shows under the tools once its icon is tapped.
+  bool _findOpen = false;
+
   /// Follow pauses while someone scrolls the transcript themselves.
   bool _paused = false;
   bool _starting = false;
@@ -476,6 +479,20 @@ class _AssetTranscriptPanelState extends ConsumerState<AssetTranscriptPanel> {
     _hitAt = 0;
   });
 
+  /// Phones: shows the find field (and puts the cursor in it), or hides and clears it.
+  void _toggleFind() {
+    if (_findOpen) {
+      _queryFocus.unfocus();
+      _clearQuery();
+      setState(() => _findOpen = false);
+      return;
+    }
+    setState(() => _findOpen = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _queryFocus.requestFocus();
+    });
+  }
+
   void _rowSelection(int index, bool selected) {
     if (selected ? _selRows.add(index) : _selRows.remove(index)) _queueSelection();
   }
@@ -703,6 +720,120 @@ class _AssetTranscriptPanelState extends ConsumerState<AssetTranscriptPanel> {
     );
   }
 
+  /// Phones: the tools as one row of icons (find, follow, captions, translate, summarize, then
+  /// export and ⋯), no counts line; find opens its field under the row.
+  Widget _phoneTools(BuildContext context, AssetJob? latest, TranscriptView view, List<int> hits) {
+    final c = context.mam;
+    final l10n = context.l10n;
+    final running = latest?.state == AssetJobState.pending || latest?.state == AssetJobState.active;
+    final lang = LocalAiPrompts.languageName(_tools.to);
+    Widget tool(IconData icon, String tip, VoidCallback onTap, {bool active = false}) => MamButton.icon(
+      icon: icon,
+      size: MamButtonSize.sm,
+      active: active,
+      tooltip: tip,
+      onPressed: onTap,
+    );
+    final open = _findOpen || _query.text.isNotEmpty;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(6, 4, 6, 4),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.line)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              tool(LucideIcons.search, open ? l10n.assetPhoneHideFind : l10n.transcriptFind, _toggleFind, active: open),
+              tool(
+                LucideIcons.locateFixed,
+                view.follow ? l10n.transcriptFollowing : l10n.transcriptFollowPlayhead,
+                () {
+                  ref.read(transcriptViewProvider.notifier).set(follow: !view.follow);
+                  setState(() => _paused = false);
+                },
+                active: view.follow,
+              ),
+              tool(
+                LucideIcons.subtitles,
+                view.onVideo ? l10n.transcriptHideOnPicture : l10n.transcriptShowOnPicture,
+                () => ref.read(transcriptViewProvider.notifier).set(onVideo: !view.onVideo),
+                active: view.onVideo,
+              ),
+              if (_tools.canTranslate)
+                tool(
+                  LucideIcons.languages,
+                  _tools.translating ? l10n.transcriptShowOriginalHint : l10n.transcriptTranslateInto(lang),
+                  _tools.toggleTranslate,
+                  active: _tools.translating,
+                ),
+              if (_tools.canSummarize)
+                tool(
+                  LucideIcons.sparkles,
+                  _tools.summaryOpen ? l10n.transcriptHideSummary : l10n.transcriptSummarize,
+                  () => unawaited(_tools.toggleSummary()),
+                  active: _tools.summaryOpen,
+                ),
+              const Spacer(),
+              if (_locked)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Tooltip(
+                    message: l10n.transcriptLockedHint,
+                    child: Icon(LucideIcons.lock, size: 14, color: c.fgFaint),
+                  ),
+                ),
+              Builder(
+                builder: (anchor) => tool(
+                  LucideIcons.download,
+                  l10n.export,
+                  () => unawaited(showMamMenuAt(anchor, entries: _exportItems(), alignEnd: true)),
+                ),
+              ),
+              if (_editable && fileIdOf(widget.asset.raw) != null)
+                Builder(
+                  builder: (anchor) => tool(
+                    LucideIcons.moreHorizontal,
+                    l10n.transcriptMoreOptions,
+                    () => unawaited(
+                      showMamMenuAt(
+                        anchor,
+                        alignEnd: true,
+                        entries: [
+                          MamMenuItem(
+                            label: l10n.transcriptAgain,
+                            icon: LucideIcons.rotateCcw,
+                            disabled: running || _starting,
+                            onSelect: () => unawaited(_start()),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          if (open) ...[
+            const SizedBox(height: 4),
+            SizedBox(
+              height: 32,
+              child: _FindField(
+                controller: _query,
+                focusNode: _queryFocus,
+                hits: hits.length,
+                at: hits.isEmpty ? 0 : math.min(_hitAt, hits.length - 1),
+                onChanged: () => setState(() => _hitAt = 0),
+                onStep: (dir) => _step(dir, hits.length),
+                onClear: _clearQuery,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   /// What this is, then the tools: find, follow, captions on the picture, export.
   Widget _header(
     BuildContext context,
@@ -711,6 +842,7 @@ class _AssetTranscriptPanelState extends ConsumerState<AssetTranscriptPanel> {
     TranscriptView view,
     List<int> hits,
   ) {
+    if (assetPhone(context)) return _phoneTools(context, latest, view, hits);
     final c = context.mam;
     final l10n = context.l10n;
     final done = latest?.state == AssetJobState.completed ? DateTime.tryParse(latest?.completeTime ?? '') : null;
