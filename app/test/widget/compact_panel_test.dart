@@ -166,7 +166,8 @@ void main() {
       }
 
       await hover(find.widgetWithText(SubmenuButton, 'Thumbnail size'));
-      expect(find.widgetWithText(MenuItemButton, 'Grid'), findsOneWidget);
+      // The compact View menu: the layout is one entry ("Layout: Grid ›").
+      expect(find.widgetWithText(SubmenuButton, 'Layout: Grid'), findsOneWidget);
       await tester.tap(find.text('S').last);
       await waitFor(() => tester.getSize(assets.first).width < 110);
       expect(tester.getTopLeft(assets.at(3)).dy, tester.getTopLeft(assets.first).dy);
