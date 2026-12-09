@@ -9,7 +9,7 @@ import 'search_label.dart';
 /// Unknown keys are preserved so hand edits and newer versions survive a save.
 class AppSettings {
   const AppSettings({
-    this.themeMode = ThemeMode.system,
+    this.themeMode = ThemeMode.dark,
     this.activeModels = const {},
     this.onnxProvider = 'auto',
     this.threads = 0,
@@ -70,7 +70,7 @@ class AppSettings {
       'device_processing',
     };
     return AppSettings(
-      themeMode: ThemeMode.values.asNameMap()[j['theme']] ?? ThemeMode.system,
+      themeMode: ThemeMode.values.asNameMap()[j['theme']] ?? ThemeMode.dark,
       activeModels: {
         for (final role in ModelRole.values)
           if (active[role.id] is String) role: active[role.id] as String,

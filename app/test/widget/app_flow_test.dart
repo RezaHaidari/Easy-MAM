@@ -221,15 +221,16 @@ void main() {
   testWidgets('settings changes are persisted', (tester) async {
     final h = TestHarness();
     await pumpApp(tester, h, location: '/settings');
-    await tester.tap(find.text('Dark'));
+    await tester.tap(find.text('Light'));
     await tester.pump();
-    expect(h.settingsRepo.settings.themeMode, ThemeMode.dark);
+    expect(h.settingsRepo.settings.themeMode, ThemeMode.light);
     // Reset is with the app's own Storage section (the web's Appearance has none).
     await tester.tap(find.text('Storage').first);
     await tester.pump();
     await tester.tap(find.widgetWithText(OutlinedButton, 'Reset'));
     await tester.pump();
-    expect(h.settingsRepo.settings.themeMode, ThemeMode.system);
+    // Dark unless chosen otherwise.
+    expect(h.settingsRepo.settings.themeMode, ThemeMode.dark);
   });
 
   testWidgets('memory is given back when the app is hidden, under pressure and on request', (tester) async {
