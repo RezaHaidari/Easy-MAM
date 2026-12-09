@@ -167,16 +167,26 @@ class AppFrameState extends ConsumerState<AppFrame> {
       onDrag: () => _windowCall('startWindowDrag'),
       onZoom: () => _windowCall('zoomWindow'),
     );
-    // The bars take the system's insets (status bar, home indicator); the page gets none.
-    final page = MediaQuery.removePadding(
+    // The bars take the system's insets (status bar, home indicator); the page gets none. The
+    // frame's Scaffold already gives way to the keyboard, so the page's own Scaffold must not
+    // shrink for it a second time (a page that needs to know reads the view's insets).
+    final page = MediaQuery.removeViewInsets(
       context: context,
-      removeTop: true,
-      removeBottom: phone,
-      child: ColoredBox(
-        color: c.surface0,
-        child: ShellChrome(toolbar: true, child: widget.child),
+      removeBottom: true,
+      child: Builder(
+        builder: (context) => MediaQuery.removePadding(
+          context: context,
+          removeTop: true,
+          removeBottom: phone,
+          child: ColoredBox(
+            color: c.surface0,
+            child: ShellChrome(toolbar: true, child: widget.child),
+          ),
+        ),
       ),
     );
+    // Typing on a phone: the keyboard takes the tab bar's place, as on iOS.
+    final keyboardUp = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     final panel = CompactPanelHost.active(context);
     Widget shell;
@@ -189,7 +199,7 @@ class AppFrameState extends ConsumerState<AppFrame> {
             child: Padding(padding: EdgeInsets.only(top: insets.top), child: top),
           ),
           Expanded(child: page),
-          if (!panel) BottomTabs(location: widget.location),
+          if (!panel && !keyboardUp) BottomTabs(location: widget.location),
         ],
       );
     } else {

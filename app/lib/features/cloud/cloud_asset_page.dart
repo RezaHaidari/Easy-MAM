@@ -87,6 +87,14 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
   final _playerKey = GlobalKey<MamPlayerState>();
   late final AssetLogging _logging;
 
+  /// Holds the focus of the tabs' fields (tags, metadata, a marker's name…): typing in one on a
+  /// phone gives the tabs the room above the keyboard.
+  late final FocusNode _tabsFocus = FocusNode(canRequestFocus: false, skipTraversal: true)
+    ..addListener(() => setState(() {}));
+
+  /// The phone page's scroll (back to the top while typing: the field's room is the window's).
+  final _phoneScroll = ScrollController();
+
   /// The tab picked (or asked for with `&tab=`); null: the one the asset has most to show in.
   String? _tab;
   String? _askedTab;
@@ -153,6 +161,8 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
   @override
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_onKey);
+    _tabsFocus.dispose();
+    _phoneScroll.dispose();
     _logging.dispose();
     _clock?.dispose();
     _still.dispose();
@@ -1194,9 +1204,12 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
     };
     // A tab that is not there (an old link, a module the server does not have) shows the first one.
     final shown = tabs.any((t) => t.value == wanted) ? wanted : tabs.first.value;
-    final side = Material(
-      color: c.surface1,
-      child: AssetSideTabs(tabs: tabs, value: shown, onChanged: (v) => setState(() => _tab = v)),
+    final side = Focus(
+      focusNode: _tabsFocus,
+      child: Material(
+        color: c.surface1,
+        child: AssetSideTabs(tabs: tabs, value: shown, onChanged: (v) => setState(() => _tab = v)),
+      ),
     );
 
     return Scaffold(
@@ -1226,23 +1239,41 @@ class _CloudAssetPageState extends ConsumerState<CloudAssetPage> with TickerProv
                   if (phone) {
                     // Phones: the picture at 16:9 of the width with its one-row transport, the
                     // timeline folded to its header, and the tabs in the rest (scrolling past it
-                    // when the timeline is open or the keyboard is up).
+                    // when the timeline is open).
                     final mediaHeight = playable
                         ? box.maxWidth * 9 / 16 + _playerChrome
                         : box.maxWidth * 3 / 4;
+                    // Typing (the keyboard is up), the field stays in view above it. In the tabs
+                    // (tags, metadata, a marker's name) the picture and timeline step aside and
+                    // the tabs take the room; in the quick bar over the picture (a trim's name)
+                    // the picture stays and the tabs give way. One tree either way, so the field
+                    // keeps its focus and the video plays on.
+                    // The keyboard is up: the view's own insets (the app frame takes it out of the
+                    // page's), read here as the frame shrinks the page for it.
+                    final keyboard = View.of(context).viewInsets.bottom > 0;
+                    final typingInTabs = keyboard && _tabsFocus.hasFocus;
+                    final shownMedia = typingInTabs ? 0.0 : math.min(mediaHeight, box.maxHeight);
+                    final sideHeight = keyboard
+                        ? math.max(0.0, box.maxHeight - shownMedia)
+                        : (box.maxHeight - mediaHeight - (timeline != null ? 24 : 0)).clamp(360.0, double.infinity);
+                    if (keyboard && _phoneScroll.hasClients && _phoneScroll.offset != 0) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (_phoneScroll.hasClients) _phoneScroll.jumpTo(0);
+                      });
+                    }
                     return SingleChildScrollView(
+                      controller: _phoneScroll,
+                      physics: keyboard ? const NeverScrollableScrollPhysics() : null,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          SizedBox(height: mediaHeight, child: ColoredBox(color: c.stage, child: stage)),
-                          if (timeline != null) ColoredBox(color: c.stage, child: timeline),
-                          SizedBox(
-                            height: (box.maxHeight - mediaHeight - (timeline != null ? 24 : 0)).clamp(
-                              360.0,
-                              double.infinity,
-                            ),
-                            child: side,
+                          Offstage(
+                            offstage: typingInTabs,
+                            child: SizedBox(height: shownMedia, child: ColoredBox(color: c.stage, child: stage)),
                           ),
+                          if (timeline != null)
+                            Offstage(offstage: keyboard, child: ColoredBox(color: c.stage, child: timeline)),
+                          SizedBox(height: sideHeight, child: side),
                         ],
                       ),
                     );
