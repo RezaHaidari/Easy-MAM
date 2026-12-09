@@ -945,6 +945,13 @@ class _FolderContents extends ConsumerWidget {
           ];
     final hidden = folder.assets.length - items.length;
     void showAll() => unawaited(ref.setLibraryOptions((o) => o.copyWith(hiddenTypes: const [], shortcuts: true)));
+    // Phones: the info sheet lists the folder's totals (subfolders included).
+    final l10n = context.l10n;
+    final figures = MaterialLocalizations.of(context);
+    final totals = ref.watch(folderTotalsProvider(bin)).value;
+    final running = totals == null ? 0 : totals.videoDurationMs + totals.audioDurationMs;
+    final when = totals?.calculatedAt;
+    final scope = bin > 0 ? l10n.browseThisFolderAndItsSubfolders : l10n.browseTheWholeLibrary;
     return LibraryCardDisplay(
       child: ResultsView<CloudAsset>(
         page: 'library',
@@ -968,6 +975,26 @@ class _FolderContents extends ConsumerWidget {
         initialFocus: reveal,
         onSelectionChange: (list) => onPicked(list.length == 1 ? list.single.id : null),
         aside: hidden > 0 ? _FolderAside(bin: bin, hidden: hidden, onShowAll: showAll) : _FolderTotals(bin: bin),
+        infoTitle: bin == 0
+            ? l10n.phoneInfoLibrary
+            : (current?.name.isNotEmpty ?? false)
+            ? current!.name
+            : null,
+        facts: [
+          if (totals != null) ...[
+            ResultsFact(l10n.phoneInfoItems, figures.formatDecimal(totals.assetCount)),
+            if (running > 0) ResultsFact(tr.libDuration, formatTotalDuration(running)),
+            ResultsFact(tr.libSize, formatBytesWeb(totals.storageSizeBytes)),
+          ],
+          if (hidden > 0)
+            ResultsFact(
+              l10n.phoneInfoHidden,
+              figures.formatDecimal(hidden),
+              action: l10n.libOptShowAll,
+              onAction: showAll,
+            ),
+        ],
+        factsNote: totals == null ? null : (when == null ? scope : '$scope · ${l10n.browseUpdatedWhen(relativeAge(when))}'),
         // Files uploading into this folder: cards in the grid, like the assets they become.
         leading: [
           for (final u in uploadsInto(ref.watch(cloudUploadsProvider), bin))

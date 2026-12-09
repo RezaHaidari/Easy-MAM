@@ -10,6 +10,7 @@ import '../../app/theme.dart';
 import '../../data/cloud/cloud_api_people.dart';
 import '../../data/cloud/cloud_client.dart';
 import '../../l10n/app_localizations.dart';
+import '../../shared/layout/breakpoints.dart';
 import '../../shared/ui/results/result_asset.dart' show formatDateTime;
 import '../../shared/ui/ui.dart';
 import '../cloud/cloud_account.dart';
@@ -84,17 +85,19 @@ class _PageColumn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 768;
+    // Phone-narrow: less air around and between the parts.
+    final narrow = isNarrowPhone(context);
     return SingleChildScrollView(
       controller: controller,
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1200),
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: wide ? 32 : 16, vertical: 24),
+            padding: EdgeInsets.symmetric(horizontal: wide ? 32 : 16, vertical: narrow ? 14 : 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final (i, c) in children.indexed) ...[if (i > 0) const SizedBox(height: 20), c],
+                for (final (i, c) in children.indexed) ...[if (i > 0) SizedBox(height: narrow ? 12 : 20), c],
               ],
             ),
           ),
@@ -162,11 +165,19 @@ class _DirectoryState extends ConsumerState<_Directory> {
     final l = context.l10n;
     final c = context.mam;
     final badge = _unassigned.data?.total ?? 0;
+    // Phone-narrow: a one-line title with the photo search as an icon, a short line under it,
+    // and the views as three equal tabs with short names.
+    final narrow = isNarrowPhone(context);
     final tabs = [
       (PeopleView.people, l.navPeople, const ToolIcon(ToolGlyph.usersRound, size: 16), 0),
       (PeopleView.identify, l.pplToIdentify, const ToolIcon(ToolGlyph.userRoundSearch, size: 16), badge),
-      (PeopleView.analyse, l.pplAnalyseMedia, const Icon(LucideIcons.scanFace, size: 16), 0),
+      (PeopleView.analyse, narrow ? l.phonePeopleAnalyse : l.pplAnalyseMedia, const Icon(LucideIcons.scanFace, size: 16), 0),
     ];
+    Future<void> searchWithPhoto() async {
+      final search = ref.read(photoSearchProvider.notifier);
+      if (await search.pick() && context.mounted) context.go('/search?fq=1');
+    }
+
     final header = Wrap(
       crossAxisAlignment: WrapCrossAlignment.end,
       spacing: 12,
@@ -201,32 +212,70 @@ class _DirectoryState extends ConsumerState<_Directory> {
         ),
       ],
     );
+    final phoneHeader = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            ToolIcon(ToolGlyph.usersRound, size: 18, color: c.accent),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                l.navPeople,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: MamType.lg, fontWeight: FontWeight.w600, color: c.fg, height: 1.3),
+              ),
+            ),
+            MamButton.icon(icon: LucideIcons.camera, tooltip: l.pplSearchWithPhoto, onPressed: searchWithPhoto),
+          ],
+        ),
+        Text(
+          l.phonePeopleIntro,
+          style: TextStyle(fontSize: MamType.xs, color: c.fgMuted, height: 1.35),
+        ),
+      ],
+    );
     final body = _PageColumn(
       controller: _scroll,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Expanded(child: header),
-            const SizedBox(width: 12),
-            MamButton(
-              label: l.pplSearchWithPhoto,
-              icon: LucideIcons.camera,
-              tooltip: l.pplSearchWithPhotoHint,
-              onPressed: () async {
-                final search = ref.read(photoSearchProvider.notifier);
-                if (await search.pick() && context.mounted) context.go('/search?fq=1');
-              },
-            ),
-          ],
-        ),
+        if (narrow)
+          phoneHeader
+        else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(child: header),
+              const SizedBox(width: 12),
+              MamButton(
+                label: l.pplSearchWithPhoto,
+                icon: LucideIcons.camera,
+                tooltip: l.pplSearchWithPhotoHint,
+                onPressed: searchWithPhoto,
+              ),
+            ],
+          ),
         Container(
           decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: c.line)),
           ),
           child: Semantics(
             label: l.pplViews,
-            child: SingleChildScrollView(
+            child: narrow
+                ? Row(
+                    children: [
+                      for (final (id, label, _, count) in tabs)
+                        Expanded(
+                          child: _TabLink(
+                            label: label,
+                            badge: count,
+                            active: widget.view == id,
+                            onTap: () => context.go(id == PeopleView.people ? '/people' : '/people?view=${id.name}'),
+                          ),
+                        ),
+                    ],
+                  )
+                : SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
@@ -306,14 +355,16 @@ class _DirectoryState extends ConsumerState<_Directory> {
 class _TabLink extends StatefulWidget {
   const _TabLink({
     required this.label,
-    required this.icon,
+    this.icon,
     required this.badge,
     required this.active,
     required this.onTap,
   });
 
   final String label;
-  final Widget icon;
+
+  /// Left out in the phone's equal tabs (the label and badge are scaled to fit, never cut).
+  final Widget? icon;
   final int badge;
   final bool active;
   final VoidCallback onTap;
@@ -324,6 +375,9 @@ class _TabLink extends StatefulWidget {
 
 class _TabLinkState extends State<_TabLink> {
   bool _hover = false;
+
+  /// The phone's equal tabs: shrunk to fit rather than cut short.
+  Widget _fit(Widget row) => widget.icon != null ? row : FittedBox(fit: BoxFit.scaleDown, child: row);
 
   @override
   Widget build(BuildContext context) {
@@ -341,16 +395,17 @@ class _TabLinkState extends State<_TabLink> {
           onTap: widget.onTap,
           child: Container(
             height: 36,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: EdgeInsets.symmetric(horizontal: widget.icon == null ? 4 : 12),
+            alignment: widget.icon == null ? Alignment.center : null,
             decoration: BoxDecoration(
               border: Border(bottom: BorderSide(color: widget.active ? c.accent : Colors.transparent, width: 2)),
             ),
             child: IconTheme.merge(
               data: IconThemeData(color: fg, size: 16),
-              child: Row(
+              child: _fit(Row(
+                mainAxisSize: widget.icon == null ? MainAxisSize.min : MainAxisSize.max,
                 children: [
-                  widget.icon,
-                  const SizedBox(width: 6),
+                  if (widget.icon != null) ...[widget.icon!, const SizedBox(width: 6)],
                   Text(
                     widget.label,
                     style: TextStyle(
@@ -374,7 +429,7 @@ class _TabLinkState extends State<_TabLink> {
                     ),
                   ],
                 ],
-              ),
+              )),
             ),
           ),
         ),
@@ -556,43 +611,42 @@ class _PeopleGridState extends ConsumerState<_PeopleGrid> {
     } else {
       content = AutoFillGrid(
         min: 190,
-        gap: 12,
+        gap: isNarrowPhone(context) ? 8 : 12,
         children: [for (final person in p.items) _PersonCard(person: person, menu: () => _menu(person))],
       );
     }
+    final field = MamInput(
+      controller: _q,
+      placeholder: l.pplFindPerson,
+      semanticLabel: l.pplFindPerson,
+      onChanged: (v) {
+        setState(() {});
+        _debounce(v);
+      },
+    );
+    final count = p.fetching
+        ? const MamSpinner(size: 14)
+        : Text(
+            l.pplPeopleCount(p.total),
+            style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
+          );
     return Semantics(
       label: l.pplEveryone,
       container: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              SizedBox(
-                width: 256,
-                child: MamInput(
-                  controller: _q,
-                  placeholder: l.pplFindPerson,
-                  semanticLabel: l.pplFindPerson,
-                  onChanged: (v) {
-                    setState(() {});
-                    _debounce(v);
-                  },
-                ),
-              ),
-              if (p.fetching)
-                const MamSpinner(size: 14)
-              else
-                Text(
-                  l.pplPeopleCount(p.total),
-                  style: TextStyle(fontSize: MamType.xs, color: c.fgFaint),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
+          // Phone-narrow: the field takes the row, the count beside it.
+          if (isNarrowPhone(context))
+            Row(children: [Expanded(child: field), const SizedBox(width: 8), count])
+          else
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [SizedBox(width: 256, child: field), count],
+            ),
+          SizedBox(height: isNarrowPhone(context) ? 8 : 12),
           content,
           const SizedBox(height: 12),
           SizedBox(height: 20, child: p.fetchingNext ? const Center(child: MamSpinner(size: 16)) : null),
@@ -622,6 +676,8 @@ class _PersonCardState extends State<_PersonCard> {
     final l = context.l10n;
     final p = widget.person;
     final sub = [l.pplMediaCount(p.media), if (p.videos > 0) l.pplVideoCount(p.videos)].join(' · ');
+    // Phone-narrow: a smaller face and less padding.
+    final narrow = isNarrowPhone(context);
     return MamContextMenu(
       items: widget.menu,
       child: Semantics(
@@ -634,7 +690,7 @@ class _PersonCardState extends State<_PersonCard> {
           child: GestureDetector(
             onTap: () => context.go('/people?id=${p.id}'),
             child: Container(
-              padding: const EdgeInsets.all(12),
+              padding: EdgeInsets.all(narrow ? 8 : 12),
               decoration: BoxDecoration(
                 color: _hover ? c.surface2 : c.surface1,
                 border: Border.all(color: _hover ? c.lineStrong : c.line),
@@ -642,8 +698,8 @@ class _PersonCardState extends State<_PersonCard> {
               ),
               child: Row(
                 children: [
-                  PersonAvatar.of(p, size: 52),
-                  const SizedBox(width: 12),
+                  PersonAvatar.of(p, size: narrow ? 42 : 52),
+                  SizedBox(width: narrow ? 10 : 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1414,63 +1470,77 @@ class _AnalyseMediaState extends ConsumerState<_AnalyseMedia> {
     final items = files.data?.items ?? const <FaceFile>[];
     final radius = BorderRadius.circular(usesDesktopSizes ? 10 : 12);
 
-    final toolbar = Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              SizedBox(
-                width: 256,
-                child: MamInput(
-                  controller: _q,
-                  placeholder: l.pplFindMedia,
-                  semanticLabel: l.pplFindMedia,
-                  onChanged: (v) {
-                    setState(() {});
-                    _debounce(v);
-                  },
-                ),
-              ),
-              MamButton(
-                label: _q.text.trim().isNotEmpty ? l.pplSelectAllNotAnalysedHere : l.pplSelectAllNotAnalysed,
-                icon: _selectingAll ? LucideIcons.loader2 : LucideIcons.checkSquare,
-                size: MamButtonSize.sm,
-                variant: MamButtonVariant.ghost,
-                onPressed: _selectingAll || total == 0 ? null : _selectAll,
-              ),
-              if (_picked.isNotEmpty)
-                MamButton(
-                  label: l.pplClear,
-                  size: MamButtonSize.sm,
-                  variant: MamButtonVariant.ghost,
-                  onPressed: () => setState(() => _picked = []),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              '${l.pplSelected(_picked.length)}${_picked.length >= _maxFiles ? ' · ${l.pplTheMostAtOnce}' : ''}',
-              style: MamType.mono(size: MamType.xs, color: c.fgMuted),
-            ),
-            const SizedBox(width: 8),
-            MamButton.primary(
-              label: l.pplFindPeople,
-              icon: _starting ? LucideIcons.loader2 : LucideIcons.scanFace,
-              size: MamButtonSize.sm,
-              onPressed: _picked.isEmpty || _starting ? null : _analyse,
-            ),
-          ],
-        ),
-      ],
+    final field = MamInput(
+      controller: _q,
+      placeholder: l.pplFindMedia,
+      semanticLabel: l.pplFindMedia,
+      onChanged: (v) {
+        setState(() {});
+        _debounce(v);
+      },
     );
+    final picks = [
+      MamButton(
+        label: _q.text.trim().isNotEmpty ? l.pplSelectAllNotAnalysedHere : l.pplSelectAllNotAnalysed,
+        icon: _selectingAll ? LucideIcons.loader2 : LucideIcons.checkSquare,
+        size: MamButtonSize.sm,
+        variant: MamButtonVariant.ghost,
+        onPressed: _selectingAll || total == 0 ? null : _selectAll,
+      ),
+      if (_picked.isNotEmpty)
+        MamButton(
+          label: l.pplClear,
+          size: MamButtonSize.sm,
+          variant: MamButtonVariant.ghost,
+          onPressed: () => setState(() => _picked = []),
+        ),
+    ];
+    final selected = Text(
+      '${l.pplSelected(_picked.length)}${_picked.length >= _maxFiles ? ' · ${l.pplTheMostAtOnce}' : ''}',
+      style: MamType.mono(size: MamType.xs, color: c.fgMuted),
+    );
+    final findPeople = MamButton.primary(
+      label: l.pplFindPeople,
+      icon: _starting ? LucideIcons.loader2 : LucideIcons.scanFace,
+      size: MamButtonSize.sm,
+      onPressed: _picked.isEmpty || _starting ? null : _analyse,
+    );
+    // Phone-narrow: the field, then the picking buttons, then the count and Find people.
+    final Widget toolbar = isNarrowPhone(context)
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              field,
+              const SizedBox(height: 6),
+              Wrap(spacing: 8, runSpacing: 6, children: picks),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Expanded(child: selected),
+                  const SizedBox(width: 8),
+                  findPeople,
+                ],
+              ),
+            ],
+          )
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [SizedBox(width: 256, child: field), ...picks],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [selected, const SizedBox(width: 8), findPeople],
+              ),
+            ],
+          );
 
     final Widget list;
     if (files.error != null && files.data == null) {

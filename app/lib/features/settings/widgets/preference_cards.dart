@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
 import '../../../domain/entities/search_label.dart';
+import '../../../shared/layout/breakpoints.dart';
 import '../../../shared/layout/compact_panel.dart';
 import '../../../shared/ui/results/workspace.dart';
 import '../../../shared/ui/ui.dart';
@@ -516,8 +517,9 @@ class _Switch extends StatelessWidget {
 }
 
 /// A labelled row of the Preferences cards (the web's `Field`): the label in a 150-pt
-/// right-aligned column beside the control, on phones too, as the web lays it out; a hint
-/// under the control.
+/// right-aligned column beside the control, as the web lays it out; a hint under the control.
+/// Phone-narrow windows: the label on the left (two lines at most) beside a switch, or above
+/// any other control.
 class PrefField extends StatelessWidget {
   const PrefField({super.key, required this.label, required this.child, this.hint});
 
@@ -529,6 +531,40 @@ class PrefField extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.mam;
     final size = usesDesktopSizes ? MamType.sm : 14.0;
+    final hintText = hint == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(hint!, style: TextStyle(fontSize: MamType.xs, color: c.fgFaint, height: 1.35)),
+          );
+    if (isNarrowPhone(context)) {
+      final labelText = Text(
+        label,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(fontSize: size, color: c.fg, height: 1.3),
+      );
+      if (child is _Switch) {
+        return Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [labelText, ?hintText],
+              ),
+            ),
+            const SizedBox(width: Gap.md),
+            MamSwitch(value: (child as _Switch).value, onChanged: (child as _Switch).onChanged),
+          ],
+        );
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [labelText, const SizedBox(height: 6), child, ?hintText],
+      );
+    }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -548,14 +584,7 @@ class PrefField extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
-            children: [
-              child,
-              if (hint != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Text(hint!, style: TextStyle(fontSize: MamType.xs, color: c.fgFaint, height: 1.35)),
-                ),
-            ],
+            children: [child, ?hintText],
           ),
         ),
       ],

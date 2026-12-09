@@ -8758,6 +8758,32 @@
   "mgFilesDone": "Files done",
   "setMobileData": "Mobile data",
   "setLegalPolicies": "Legal policies",
+  "phoneInfoResults": "Results",
+  "phoneInfoItems": "Items",
+  "phoneInfoHidden": "Hidden",
+  "phoneInfoLibrary": "Library",
+  "phoneSearchVisual": "Visual search",
+  "phoneSearchByMedia": "Search by image or video",
+  "phoneSearchByClip": "Search by video clip",
+  "phoneSearchEverywhere": "Search all folders",
+  "phoneOptFacts": "File facts",
+  "phoneOptBadges": "Badges",
+  "phoneOptExtensions": "Extensions",
+  "phoneOptSubfolders": "Subfolders",
+  "phoneOptPerFolder": "View per folder",
+  "phoneOptAll": "All options",
+  "phonePeopleIntro": "Name someone once to find every clip with them.",
+  "phonePeopleAnalyse": "Analyse",
+  "phoneViewLayout": "Layout: {name}",
+  "@phoneViewLayout": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneViewGroup": "Group by type",
+  "phoneViewActions": "Actions",
   "cshA4Landscape": "A4 landscape",
   "cshA4Portrait": "A4 portrait",
   "cshBack": "Back",

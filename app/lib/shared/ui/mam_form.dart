@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../app/theme.dart';
+import '../layout/breakpoints.dart';
 import '../widgets/native_menu.dart';
 import 'lucide_icons.dart';
 
@@ -373,6 +374,8 @@ class MamCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.mam;
+    // Phone-narrow windows: tighter padding and rows.
+    final narrow = isNarrowPhone(context);
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
@@ -406,11 +409,11 @@ class MamCard extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: padding ?? const EdgeInsets.all(16),
+            padding: padding ?? EdgeInsets.all(narrow ? 12 : 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final (i, w) in children.indexed) ...[if (i > 0) const SizedBox(height: 12), w],
+                for (final (i, w) in children.indexed) ...[if (i > 0) SizedBox(height: narrow ? 14 : 12), w],
               ],
             ),
           ),
@@ -430,6 +433,7 @@ class PropertyList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.mam;
+    final narrow = isNarrowPhone(context);
     final label = TextStyle(fontSize: MamType.sm, color: c.fgMuted);
     return DefaultTextStyle.merge(
       style: TextStyle(fontSize: MamType.sm, color: c.fg, fontFeatures: const [FontFeature.tabularFigures()]),
@@ -443,8 +447,9 @@ class PropertyList extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(
-                    width: labelWidth,
-                    child: Text(k, maxLines: 1, overflow: TextOverflow.ellipsis, style: label),
+                    // Phone-narrow windows: about a third of the row, the label on two lines.
+                    width: narrow ? (MediaQuery.sizeOf(context).width * 0.32).clamp(0.0, labelWidth) : labelWidth,
+                    child: Text(k, maxLines: narrow ? 2 : 1, overflow: TextOverflow.ellipsis, style: label),
                   ),
                   const SizedBox(width: 12),
                   Expanded(child: v),

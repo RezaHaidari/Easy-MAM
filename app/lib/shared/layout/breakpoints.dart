@@ -32,6 +32,13 @@ extension BreakpointContext on BuildContext {
   Breakpoint get breakpoint => Breakpoint.ofWidth(MediaQuery.sizeOf(this).width);
 }
 
+/// Windows narrower than this are a phone held upright: the compact rows, smaller switches and
+/// short titles of the phone layout.
+const narrowPhoneMax = 600.0;
+
+/// Whether the window is phone-narrow (under [narrowPhoneMax] wide).
+bool isNarrowPhone(BuildContext context) => MediaQuery.sizeOf(context).width < narrowPhoneMax;
+
 /// Whether the main input is touch (phones, tablets) rather than a mouse: bigger targets,
 /// long-press instead of right-click and hover.
 bool isTouchPlatform(BuildContext context) => switch (Theme.of(context).platform) {

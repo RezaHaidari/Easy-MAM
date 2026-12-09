@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/l10n.dart';
 import '../../../app/theme.dart';
+import '../../../shared/layout/breakpoints.dart';
 import '../../../shared/ui/lucide_glyph.dart';
 import '../../../shared/ui/results/library_options.dart';
 import '../../../shared/ui/results/result_asset.dart' show ResultKind, kindMeta;
@@ -148,9 +149,12 @@ class _QuickOptions extends ConsumerWidget {
     final ws = ref.watch(workspaceProvider);
     final library = scope == OptionsScope.library;
     final look = o.lookOf(bin);
+    // A touch phone: short names, tighter rows, and nothing about double-clicks or hovering.
+    final phone = isTouchPlatform(context) && isNarrowPhone(context);
+    final section = phone ? 8.0 : 12.0;
     void set(LibraryOptions Function(LibraryOptions o) change) => unawaited(ref.setLibraryOptions(change));
     Widget caps(String text) => Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: EdgeInsets.only(bottom: phone ? 2 : 4),
       child: Text(text.toUpperCase(), style: MamType.label(context)),
     );
     return Column(
@@ -185,7 +189,7 @@ class _QuickOptions extends ConsumerWidget {
         ),
         Flexible(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(12),
+            padding: phone ? const EdgeInsets.fromLTRB(16, 8, 16, 12) : const EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -223,10 +227,10 @@ class _QuickOptions extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: section),
                   caps(l10n.libOptShow),
                   const _TypeTiles(compact: true),
-                  const SizedBox(height: 12),
+                  SizedBox(height: section),
                 ],
                 caps(l10n.libOptOnCards),
                 _QuickSwitch(
@@ -235,17 +239,17 @@ class _QuickOptions extends ConsumerWidget {
                   onChanged: (v) => unawaited(ref.setWorkspace({'card_labels': v})),
                 ),
                 _QuickSwitch(
-                  label: l10n.libOptFactsAndAge,
+                  label: phone ? l10n.phoneOptFacts : l10n.libOptFactsAndAge,
                   value: o.details,
                   onChanged: (v) => set((o) => o.copyWith(details: v)),
                 ),
                 _QuickSwitch(
-                  label: l10n.libOptStatusBadges,
+                  label: phone ? l10n.phoneOptBadges : l10n.libOptStatusBadges,
                   value: o.badges,
                   onChanged: (v) => set((o) => o.copyWith(badges: v)),
                 ),
                 _QuickSwitch(
-                  label: l10n.libOptFileExtensions,
+                  label: phone ? l10n.phoneOptExtensions : l10n.libOptFileExtensions,
                   value: o.extensions,
                   onChanged: (v) => set((o) => o.copyWith(extensions: v)),
                 ),
@@ -254,35 +258,39 @@ class _QuickOptions extends ConsumerWidget {
                   value: o.thumbFit == ThumbFit.fill,
                   onChanged: (v) => set((o) => o.copyWith(thumbFit: v ? ThumbFit.fill : ThumbFit.fit)),
                 ),
-                const SizedBox(height: 12),
-                caps(l10n.libOptFiles),
-                _QuickSwitch(
-                  label: l10n.libOptDoubleClickQuickLook,
-                  value: o.assetOpen == AssetOpen.quickLook,
-                  onChanged: (v) => set((o) => o.copyWith(assetOpen: v ? AssetOpen.quickLook : AssetOpen.page)),
-                ),
-                if (!library)
-                  _QuickSwitch(
-                    label: l10n.libOptHoverPlay,
-                    value: ws.hoverPreview,
-                    onChanged: (v) => unawaited(ref.setWorkspace({'hover_preview': v})),
-                  ),
-                if (library) ...[
+                // Double-clicks and hovering: not on a touch phone.
+                if (!phone) ...[
                   const SizedBox(height: 12),
+                  caps(l10n.libOptFiles),
+                  _QuickSwitch(
+                    label: l10n.libOptDoubleClickQuickLook,
+                    value: o.assetOpen == AssetOpen.quickLook,
+                    onChanged: (v) => set((o) => o.copyWith(assetOpen: v ? AssetOpen.quickLook : AssetOpen.page)),
+                  ),
+                  if (!library)
+                    _QuickSwitch(
+                      label: l10n.libOptHoverPlay,
+                      value: ws.hoverPreview,
+                      onChanged: (v) => unawaited(ref.setWorkspace({'hover_preview': v})),
+                    ),
+                ],
+                if (library) ...[
+                  SizedBox(height: section),
                   caps(l10n.libOptFolders),
                   _QuickSwitch(
-                    label: l10n.libOptSubfoldersWithFiles,
+                    label: phone ? l10n.phoneOptSubfolders : l10n.libOptSubfoldersWithFiles,
                     value: o.showFolders,
                     onChanged: (v) => set((o) => o.copyWith(showFolders: v)),
                   ),
+                  if (!phone)
+                    _QuickSwitch(
+                      label: l10n.libOptOpenWithDoubleClick,
+                      value: o.folderOpen == FolderOpen.doubleClick,
+                      onChanged: (v) =>
+                          set((o) => o.copyWith(folderOpen: v ? FolderOpen.doubleClick : FolderOpen.single)),
+                    ),
                   _QuickSwitch(
-                    label: l10n.libOptOpenWithDoubleClick,
-                    value: o.folderOpen == FolderOpen.doubleClick,
-                    onChanged: (v) =>
-                        set((o) => o.copyWith(folderOpen: v ? FolderOpen.doubleClick : FolderOpen.single)),
-                  ),
-                  _QuickSwitch(
-                    label: l10n.libOptPerFolder,
+                    label: phone ? l10n.phoneOptPerFolder : l10n.libOptPerFolder,
                     value: o.perFolder,
                     onChanged: (v) => set((o) => o.copyWith(perFolder: v)),
                   ),
@@ -304,15 +312,20 @@ class _QuickOptions extends ConsumerWidget {
                   alignment: AlignmentDirectional.centerStart,
                   child: MamButton(
                     icon: LucideIcons.settings2,
-                    label: library ? l10n.libOptAllLibraryOptions : l10n.libOptAllViewOptions,
+                    label: phone
+                        ? l10n.phoneOptAll
+                        : (library ? l10n.libOptAllLibraryOptions : l10n.libOptAllViewOptions),
                     size: MamButtonSize.sm,
                     variant: MamButtonVariant.ghost,
                     onPressed: onAll,
                   ),
                 ),
               ),
-              Text(platformShortcut(libraryOptionsShortcut), style: MamType.mono(size: 10, color: c.fgFaint)),
-              const SizedBox(width: 4),
+              // No keyboard shortcut to show on a touch phone.
+              if (!phone) ...[
+                Text(platformShortcut(libraryOptionsShortcut), style: MamType.mono(size: 10, color: c.fgFaint)),
+                const SizedBox(width: 4),
+              ],
             ],
           ),
         ),
@@ -331,7 +344,8 @@ class _QuickSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 28,
+    // Phones: room for the smaller iOS switch and a little air.
+    height: isNarrowPhone(context) && !usesDesktopSizes ? 36 : 28,
     child: Row(
       children: [
         Expanded(
@@ -342,7 +356,7 @@ class _QuickSwitch extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: MamType.sm, color: context.mam.fg),
+              style: TextStyle(fontSize: isNarrowPhone(context) && !usesDesktopSizes ? 15 : MamType.sm, color: context.mam.fg),
             ),
           ),
         ),
